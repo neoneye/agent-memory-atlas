@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 911 reports.**
+**This page covers all 912 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8433,3 +8433,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 58,312 lines of Python in 887 commits from 18 to 28 November 2026, nearly all by one author; called Cortex before 0.6.2; 2,891 pytest functions run in CI, none run here. Seven marks: `tombstone`, `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `human_review`, `negative_eval`.
 - Study when: several AI apps on one machine share one person's memory and a model's guess, a relayed yes and the person's own word must stay distinct all the way to the prompt.
 - Do not copy when: agents write files in the vault, a promotion must require the person, or apps must be kept from each other's slice against a client that misstates its name.
+
+### [`cof`](../systems/cof/)
+- Best idea: **a user's layer that shadows shared canon by derivation.** A lived node derives from the author's node, is personal, and excludes its ancestor only on reads that include personal nodes; without the flag the character is as its author wrote it, with no undo to run.
+- Second idea: one scored selection in two languages. Python and JavaScript apply the same filters, weights and seeded draw, parity fixtures hold them together, and every node left out comes back with a reason the player shows.
+- Biggest risk: **the read filter decides what may be revised.** The personal flag is off at each opening, so a second session is offered the canon node again and writes a sibling revision; with the flag on both are told, and no case holds two heirs.
+- Second risk: writes that lose or double memories. A saved conversation's default gist has no content; undated Hermes entries re-import when the file's day changes; a note that quotes canon is dropped whole; `cof memory add` writes canon unless told otherwise; `pack` rewrites the only copy in place.
+- Most reusable component: `select` and `_supersede` in `cli/cof_cli/selection.py:648-927` and `:986-1014`, with `tests/shared/cofselect_parity.js`.
+- Maturity impression: MIT code with CC BY specifications and some CC BY-NC example assets; 16,075 lines of Python in the CLI and nine releases in 1,181 commits from 9 October to 28 November 2026, nearly all under one account; 538 pytest functions, not run by either workflow and none run here. Four marks: `bitemporal`, `scope_enforced`, `human_review`, `negative_eval`.
+- Study when: a character's or persona's past must be portable between hosts, with one user's history kept apart from what ships to everyone.
+- Do not copy when: several users share a store, several processes write it, or the agent must recall what was said last week.

@@ -237,6 +237,8 @@ In [marm-memory](../../systems/marm-memory/) the bundled console is not the seco
 
 **[remindb](../../systems/remindb/) has two editing surfaces, and the one the agent holds loses at every session start.** Notes are files a person edits, compiled into nodes whose id is file, parent and sibling index, and the agent holds `MemoryWrite`, `MemorySummarize` and `MemoryForget` on the same rows. The rescan's first scan after each `serve` start compiles every file, so an edit or summary on a file-derived node goes back to the file's text and a forgotten one comes back (`pkg/mcp/rescan/rescan.go:136`, `:273-277`, `pkg/diff/engine.go:14-64`); only nodes under the pseudo-file `mcp:write` keep the agent's change. The `memorize` skill warns about the write and not about the summary or the forget, which the server's cold-node notice asks for. **When a compiled view is authoritative, an editor on the view has to write back to the source or be refused.**
 
+**[COF](../../systems/cof/) puts the editor in front of the write.** In its browser player a model proposes memories and psyche revisions from the conversation; code sets each to unticked whatever the model said, the person edits the text, feeling and salience, and only ticked items reach the file (`tools/player/player.js:2970-3004`, `:3062-3076`). The dialog states what will be added and what will not. The cost is in the default: the conversation is ticked and the proposals are not, so a person who only confirms stores a transcript nothing searches under a gist that counts its messages.
+
 ## Tests to write first
 
 - Edit a unit, then run the automatic pass, and assert the edit survives.
