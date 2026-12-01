@@ -437,6 +437,8 @@ permanent."*
 
 **[JoeBro](../../systems/joebro/) delivers mostly through a brief that does not reinforce, so the facts it serves every session fade like unused ones.** Strength moves a quarter of the way to 1.0 on each recall and halves every 30 days from the last one; a pin freezes it (`JoeBro/Backend/jb_sharedmem.py:180-185`, `:239-242`). The session-start brief ranks by that strength and deliberately leaves it alone (`:371-396`), and a nightly pass merges weak facts of one topic at Jaccard 0.4 into the strongest, keeping only its text, and archives those below 0.12 (`:400-437`). A fact written at 0.5 and read only in the brief falls below 0.12 after about 62 days and is archived, however often an agent acted on it. **If the brief is the main delivery path, a decay that counts only pulls retires what the brief serves.**
 
+**[librocat](../../systems/librocat/) reinforces an answer per question and forgets to ask whether it was retired.** Each search is logged under its folded words, the first result the asker opens within ten minutes becomes its answer, and the next search with those words moves the most-voted answer to first (`apps/web/convex/reference.ts:88-139`). The step runs after deprecated hits were sunk and reads no status, so a superseded concept still in the list is lifted above its replacement, and being first it is the one opened next. Votes are the last 50 askings and are pruned at 90 days. Its other usage signal counts `get_concept` only, so a concept whose description answers from the search result is proposed for retirement as never retrieved (`apps/web/convex/mcp.ts:334`, `apps/web/convex/libro.ts:146-166`).
+
 ## Implementation checklist
 
 - Store retrieval strength separately from confidence and trust.

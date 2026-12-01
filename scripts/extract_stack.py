@@ -67,7 +67,7 @@ END = "<!-- END GENERATED STACK -->"
 STORAGE_VOCAB = [
     "sqlite", "postgres", "files", "graph", "chroma", "qdrant", "lancedb",
     "milvus", "weaviate", "pinecone", "faiss", "elastic", "redis", "mongo",
-    "duckdb", "kv", "memory", "delegated", "tepindb", "dolt", "clickhouse",
+    "duckdb", "kv", "memory", "delegated", "tepindb", "dolt", "clickhouse", "convex",
 ]
 ARM_VOCAB = ["lexical", "vector", "graph"]
 
@@ -79,6 +79,7 @@ STORAGE_LABELS = {
     "redis": "Redis", "mongo": "MongoDB", "duckdb": "DuckDB",
     "kv": "Embedded key-value", "memory": "In-process only",
     "tepindb": "TepinDB", "dolt": "Dolt", "clickhouse": "ClickHouse",
+    "convex": "Convex",
     "delegated": "Delegated to the adopter",
 }
 ARM_LABELS = {"lexical": "Lexical", "vector": "Vector", "graph": "Graph"}

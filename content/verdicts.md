@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 912 reports.**
+**This page covers all 913 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8443,3 +8443,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT code with CC BY specifications and some CC BY-NC example assets; 16,075 lines of Python in the CLI and nine releases in 1,181 commits from 9 October to 28 November 2026, nearly all under one account; 538 pytest functions, not run by either workflow and none run here. Four marks: `bitemporal`, `scope_enforced`, `human_review`, `negative_eval`.
 - Study when: a character's or persona's past must be portable between hosts, with one user's history kept apart from what ships to everyone.
 - Do not copy when: several users share a store, several processes write it, or the agent must recall what was said last week.
+
+### [`librocat`](../systems/librocat/)
+- Best idea: **staleness as a property of what a concept cites.** A concept names the files, pages or attachments it came from; a path index turns a commit's changed files into the concepts to check, a refetched page does the same, and the flag clears only when someone verifies or rewrites it.
+- Second idea: a librarian that selects and never writes. The cataloger picks a description from the concept's own sentences and tags from the library's vocabulary, records which fields it filled, and gives a field up when a writer changes it; a proposal is filed once per kind, subject and target, so a dismissal stays dismissed.
+- Biggest risk: **the proposer approves.** `propose` and `decide` sit on the same MCP surface with a sentence asking the agent to wait for a yes, the end-to-end suite runs both from one client, and `decidedBy` holds the same user id for a click and an agent's call.
+- Second risk: steps that act on an old state. The ready-reference answer is moved to first after deprecated hits sink and reads no status; an approved merge overwrites edits made since the draft; `verified` survives a rewritten body; `ingest` over a retired id makes it live; `delete` erases the concept's revisions.
+- Most reusable component: `pathsAbove`, `coversPath` and `markChanged` in `packages/core/src/format.ts:799-865` with `changed` and `reviewCiters` in `apps/web/convex/model.ts:2122-2245`.
+- Maturity impression: Apache-2.0; 18,895 lines of Convex TypeScript in 21 commits from 27 October to 30 November 2026 under one name, the first a whole drop; about 350 test cases, the storage ones in an end-to-end suite CI does not run, none run here. Two marks: `scope_enforced`, `negative_eval`.
+- Study when: a team's agents keep decisions and runbooks about code that moves, and the question is how a note learns it may be out of date.
+- Do not copy when: an approval must come from a person, a retired answer must stay below its replacement, or history must outlive a delete.

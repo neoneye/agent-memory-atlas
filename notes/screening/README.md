@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 911 of 912 screened at the report's current pin.**
+**Progress: 912 of 913 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,8 +17,8 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 443 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 408 |
+| Repositories with an auto-run surface (`RUNS`) | 444 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 409 |
 | Repositories with build-time execution (`EXEC`) | 655 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
@@ -231,6 +231,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`lcm-x`](../../content/systems/lcm-x.md) | `adapters/claude-code/.claude-plugin/plugin.json`, `adapters/claude-code/.mcp.json`, `adapters/claude-code/hooks/`, `adapters/claude-code/hooks/hooks.json` |
 | [`leankg`](../../content/systems/leankg.md) | `.claude-plugin/` |
 | [`leteo`](../../content/systems/leteo.md) | `.claude-plugin/`, `plugin/claude-code/.claude-plugin/plugin.json`, `plugin/claude-code/.mcp.json`, `plugin/claude-code/hooks/`, `plugin/claude-code/hooks/hooks.json`, `plugin/zcode/.mcp.json`, `plugin/zcode/hooks/`, `plugin/zcode/hooks/hooks.json` |
+| [`librocat`](../../content/systems/librocat.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json` |
 | [`light-mem`](../../content/systems/light-mem.md) | `.claude-plugin/`, `.claude/settings.json`, `.github/copilot-instructions.md` |
 | [`lindahaviv-second-brain`](../../content/systems/lindahaviv-second-brain.md) | `.claude/settings.json` |
 | [`linggen-memory`](../../content/systems/linggen-memory.md) | `.claude-plugin/`, `plugins/linggen/.claude-plugin/plugin.json`, `plugins/linggen/.mcp.json`, `plugins/linggen/hooks/`, `plugins/linggen/hooks/hooks.json` |
