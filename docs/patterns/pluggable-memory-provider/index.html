@@ -424,6 +424,22 @@ completion or compaction callback. Declarations compile, and
 <code>validateMemoryBindings</code> refuses them at session admission
 (<code>services/managed-agents/src/edge/memory-bindings.ts:96-98</code>);
 only the built-in document store runs.</p>
+<p><strong><a href="../../systems/openjarvis/">OpenJarvis</a> has one
+storage contract, and its scheduled agents were written against
+another.</strong> Every registered backend implements
+<code>store(content, *, source, metadata)</code> and a
+<code>retrieve</code> that returns a ranked list; the operator agents
+call <code>store(key, value)</code> and treat <code>retrieve(key)</code>
+as a lookup (<code>src/openjarvis/tools/storage/_stubs.py:56-78</code>,
+<code>src/openjarvis/agents/operative.py:258-325</code>). The write is a
+<code>TypeError</code> swallowed at debug, and the read becomes a word
+search on the key, whose hits are injected as the agent's previous
+state. The one class with the matching signature is not registered, and
+the tests pass on a fake with the caller's shape
+(<code>tests/operators/test_operators.py:41-72</code>). <strong>Run the
+caller's tests against a provider that implements the published
+contract</strong>, and do not let a best-effort <code>except</code>
+cover a call that cannot succeed.</p>
 <h3 id="the-vendor-neutral-contract-nobody-signed-up-for">The
 vendor-neutral contract nobody signed up for</h3>
 <p>Every interface above is a host's, and each was designed by people

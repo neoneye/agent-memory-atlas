@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="Stanford's local-first personal AI
+framework, whose memory is a JSONL fact store with trust tiers, an FTS5
+document store, a connector index and Markdown files.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="OpenJarvis — Agent Memory Atlas">
+    <meta property="og:description" content="Stanford's local-first
+personal AI framework, whose memory is a JSONL fact store with trust
+tiers, an FTS5 document store, a connector index and Markdown files.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="OpenJarvis — Agent Memory Atlas">
+    <meta name="twitter:description" content="Stanford's local-first
+personal AI framework, whose memory is a JSONL fact store with trust
+tiers, an FTS5 document store, a connector index and Markdown files.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>OpenJarvis — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "OpenJarvis",
+      "description": "Stanford's local-first personal AI framework, whose memory is a JSONL fact store with trust tiers, an FTS5 document store, a connector index and Markdown files.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A quarantine for extracted facts beside
+operator agents whose state is never saved</p>
+          <h1>OpenJarvis</h1>
+          <p class="document-deck">Stanford's local-first personal AI
+framework, whose memory is a JSONL fact store with trust tiers, an FTS5
+document store, a connector index and Markdown files.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/open-jarvis/OpenJarvis">
+              <span>Source</span>
+              <strong>open-jarvis/OpenJarvis</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/open-jarvis/OpenJarvis/commit/3b143af865cdc6db7af914c2a70b00229e2a9bd1" title="3b143af865cdc6db7af914c2a70b00229e2a9bd1">
+              <span>Analyzed revision</span>
+              <code>3b143af8…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-01</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/open-jarvis--OpenJarvis" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>open-jarvis--OpenJarvis</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0;
+frontend/src-tauri/Cargo.toml declares MIT</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>181,047
+lines of Python in src, 27,743 of Rust and 26,630 of TypeScript; the
+memory is memory/ (978), tools/storage/context.py (245),
+tools/storage/sqlite.py (165) over a Rust sqlite.rs, connectors/store.py
+(585) and connectors/hybrid_search.py</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>1,407
+commits on main from 12 March to 1 December 2026, 235 of them by a bot;
+150 contributors listed; latest desktop release v1.0.5 on 11 November
+2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>8,303
+Python and 440 Rust test functions; CI builds the Rust extension and
+runs tests/ on Python 3.11 and 3.12; none run for this
+reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>OpenJarvis is Stanford's local-first personal AI framework: model
+engines, agents, tools, connectors and a learning loop on the user's own
+machine. Its memory is four separate stores, and the most careful of
+them is a JSONL file of <strong>facts extracted from conversations, each
+with a trust tier</strong>. Notable: a fact whose text matches an
+injection pattern is quarantined, kept out of every fact read, and
+released only by a person at the CLI. Weak: the agents meant to remember
+between scheduled runs do not. They call the memory and session stores
+with arguments those stores reject, and the errors are swallowed.</p>
+<p>The fact store is small and well built. It locks across processes,
+rewrites atomically, fails closed on an unknown tier, and has tests that
+require a hostile fact to be absent from a prompt that holds a clean
+one. It is off by default
+(<code>src/openjarvis/core/config.py:972-974</code>).</p>
+<p>The rest is uneven:</p>
+<ul>
+<li><strong>Operator continuity is dead on the shipped stores.</strong>
+<code>operative</code> and <code>monitor_operative</code> write
+<code>store(key, value)</code>, and every registered backend takes
+keyword-only arguments after the content
+(<code>src/openjarvis/agents/operative.py:320</code>,
+<code>src/openjarvis/tools/storage/sqlite.py:77-83</code>). The read
+half does work, as a word search, and puts unrelated documents under
+"Previous State".</li>
+<li><strong>A person's decision is not durable.</strong> A fact promoted
+to <code>trusted</code> drops back to <code>untrusted</code> when the
+extractor produces it again and the scanner flags it again
+(<code>src/openjarvis/memory/store.py:319-326</code>).</li>
+<li><strong>The documented memory is not the default one.</strong> The
+showcase page says Jarvis writes <code>MEMORY.md</code> by itself. The
+tool that does is in no shipped preset, and the hook that would prompt
+for it has no caller.</li>
+</ul>
+<p><strong>Licence.</strong> <code>LICENSE</code> and
+<code>pyproject.toml</code> are Apache-2.0, and
+<code>frontend/src-tauri/Cargo.toml:6</code> declares MIT for the
+desktop shell with no MIT text in the tree.</p>
+<p>Three marks: <code>trust_state</code>, <code>human_review</code> and
+<code>negative_eval</code>, all on the fact store. <a
+href="#9-reliability-safety-and-trust">Section 9</a> gives the reason
+for each of the four withheld.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is <strong>a string a model thought worth keeping</strong>.
+After a chat turn the extractor gets the user's and assistant's text and
+returns a JSON array of short facts, "stable over time and useful in
+future conversations"
+(<code>src/openjarvis/memory/extractor.py:22-30</code>). When the model
+answers in prose, each line becomes a fact (<code>:130-143</code>).</p>
+<p>A fact has one of four tiers
+(<code>src/openjarvis/memory/store.py:79-90</code>):</p>
+<ul>
+<li><strong><code>auto</code></strong>: extracted, and its text matched
+no pattern. Recalled at once.</li>
+<li><strong><code>untrusted</code></strong>: its text matched a pattern.
+Stored, listed and never recalled.</li>
+<li><strong><code>trusted</code></strong>: a person promoted it from
+<code>untrusted</code>.</li>
+<li><strong>blank</strong>: written before tiers existed. Recalled.</li>
+</ul>
+<p>Any other value is withheld. The tier answers <em>could this text be
+an attack</em>, and a false fact in plain words is
+<code>auto</code>.</p>
+<p>Transitions are few. A flagged re-derivation downgrades a recallable
+copy of the same text. A clean one never promotes. Only
+<code>jarvis memory trust &lt;n&gt;</code> promotes, and it checks that
+the text at that position is still the text it showed
+(<code>:354-365</code>). A fact leaves by FIFO eviction past 1,000 or by
+<code>clear</code>, which removes everything. Nothing supersedes,
+contradicts, expires or corrects: "lives in Oslo" and "lives in Bergen"
+are two facts, both injected.</p>
+<p>Documents are evidence the user indexed. <code>MEMORY.md</code> and
+<code>USER.md</code> are authored text the agent may edit when given the
+tool. A managed agent's <code>summary_memory</code> is its last
+output.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a fact's tier decides recall; a person can release a quarantined fact, and the next extraction that is flagged again takes it back</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a fact&#39;s tier decides recall; a person can release a quarantined fact, and the next extraction that is flagged again takes it back
+flowchart TD
+  EX[&quot;completed exchange&lt;br/&gt;chat or server&quot;]
+  EX --&gt; S1{&quot;scan of both&lt;br/&gt;sides of the turn&quot;}
+  S1 --&gt;|&quot;high or critical&quot;| DROP[&quot;whole exchange&lt;br/&gt;dropped, no row&quot;]
+  S1 --&gt;|&quot;clean or medium&quot;| LLM[&quot;model returns&lt;br/&gt;fact strings&quot;]
+  LLM --&gt; S2{&quot;scan of each&lt;br/&gt;fact&#39;s own text&quot;}
+  S2 --&gt;|&quot;clean&quot;| AUTO[&quot;auto&quot;]
+  S2 --&gt;|&quot;any finding&quot;| UN[&quot;untrusted&lt;br/&gt;listed, not recalled&quot;]
+  UN --&gt;|&quot;person: jarvis&lt;br/&gt;memory trust n&quot;| TR[&quot;trusted&quot;]
+  TR --&gt;|&quot;same text extracted&lt;br/&gt;and flagged again&quot;| UN
+  AUTO --&gt;|&quot;same text&lt;br/&gt;flagged later&quot;| UN
+  AUTO --&gt; CTX[&quot;prompt: newest first&lt;br/&gt;to a word budget&quot;]
+  TR --&gt; CTX
+  AUTO --&gt; EV[&quot;evicted past 1,000&lt;br/&gt;or cleared with the rest&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Four stores sit side by side under <code>~/.openjarvis</code> and
+share no identity:</p>
+<ul>
+<li><strong>Facts</strong>: <code>memory_facts.jsonl</code>, rewritten
+whole on each change under a file lock
+(<code>src/openjarvis/memory/store.py:93-124</code>,
+<code>:273-296</code>). Third-party backends register through
+<code>FactStoreRegistry</code>.</li>
+<li><strong>Documents</strong>: <code>memory.db</code>, an FTS5 table
+behind <code>SQLiteMemory</code>, whose implementation is the Rust
+extension
+(<code>rust/crates/openjarvis-tools/src/storage/sqlite.rs</code>). BM25,
+FAISS, ColBERT, dense and hybrid backends are alternatives, and all but
+SQLite live in memory.</li>
+<li><strong>Connector data</strong>: <code>knowledge.db</code>, chunks
+from mail, chat, calendar, notes and files, with provenance columns and
+embedding blobs
+(<code>src/openjarvis/connectors/store.py:29-54</code>).</li>
+<li><strong>Markdown</strong>: <code>SOUL.md</code>,
+<code>MEMORY.md</code> and <code>USER.md</code>, loaded into the frozen
+prompt prefix with character caps of 4,000, 2,500 and 1,500
+(<code>src/openjarvis/prompt/builder.py:116-137</code>,
+<code>src/openjarvis/core/config.py:1681-1684</code>).</li>
+</ul>
+<p>Conversation history, managed-agent rows and traces are in
+<code>sessions.db</code>, <code>agents.db</code> and
+<code>traces.db</code>.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The installer sets up <code>uv</code>, a venv, Ollama and a starter
+model. Everything runs offline with a local model. The document store
+needs the compiled Rust extension and raises an actionable error without
+it (<code>src/openjarvis/tools/storage/_stubs.py:17-39</code>).
+Connector embeddings need a local embedder and fall back to lexical
+rows. No API key is needed to store anything. The fact file and the
+Markdown are readable and can be repaired by hand, which is the only way
+to remove one fact.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>publish_completed_exchange</code>
+fires after a <code>jarvis chat</code> turn and after each server
+completion (<code>src/openjarvis/cli/chat_cmd.py:559-564</code>,
+<code>src/openjarvis/server/routes.py:364-410</code>, <code>:832</code>,
+<code>:962</code>, <code>:1131</code>). <code>jarvis ask</code>, the
+SDK, chat channels and managed agents publish nothing.</li>
+<li><strong>Extraction and gate.</strong>
+<code>MemoryService._process</code> scans the exchange, extracts, scans
+each fact and stores by tier
+(<code>src/openjarvis/memory/service.py:212-243</code>).</li>
+<li><strong>Fact read.</strong> <code>load_configured_facts</code> for
+<code>ask</code>, the SDK and the orchestrator; <code>list_facts</code>
+for chat and the server, filtered downstream
+(<code>src/openjarvis/memory/store.py:423-443</code>).</li>
+<li><strong>Context assembly.</strong> <code>inject_context</code>
+filters by tier, then by score, budgets facts against documents and
+merges into one leading system message
+(<code>src/openjarvis/tools/storage/context.py:141-237</code>).</li>
+<li><strong>Review.</strong> <code>jarvis memory list</code> and
+<code>jarvis memory trust</code>
+(<code>src/openjarvis/cli/memory_cmd.py:207-269</code>).</li>
+<li><strong>Documents.</strong> <code>jarvis memory index</code>
+replaces by source; the HTTP route and the <code>memory_index</code>
+tool append (<code>:92-124</code>,
+<code>src/openjarvis/server/api_routes.py:336-383</code>,
+<code>src/openjarvis/tools/storage_tools.py:292-296</code>).</li>
+<li><strong>Connector ingest.</strong>
+<code>IngestionPipeline.ingest</code> compares chunk hashes and rewrites
+a changed document
+(<code>src/openjarvis/connectors/pipeline.py</code>).</li>
+<li><strong>Connector search.</strong> <code>HybridSearch.search</code>
+for research, <code>KnowledgeStore.retrieve</code> for the tool
+(<code>src/openjarvis/connectors/hybrid_search.py:327-470</code>,
+<code>src/openjarvis/connectors/store.py:340-474</code>).</li>
+<li><strong>Operator state.</strong> <code>_recall_state</code>,
+<code>_auto_persist_state</code>, <code>_load_session</code> and
+<code>_save_session</code>
+(<code>src/openjarvis/agents/operative.py:258-325</code>,
+<code>src/openjarvis/agents/monitor_operative.py:681-755</code>).</li>
+<li><strong>Managed-agent tick.</strong> The executor's own retrieval
+(<code>src/openjarvis/agents/executor.py:690-742</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Fact.</strong> <code>text</code>, <code>source</code>,
+<code>created_at</code>, <code>trust</code>
+(<code>src/openjarvis/memory/store.py:127-135</code>).
+<code>source</code> is always <code>auto</code>. The event that carries
+the exchange names its origin, <code>cli.chat</code> or
+<code>server.chat</code>, and the handler drops it
+(<code>src/openjarvis/memory/service.py:139-145</code>). A fact
+therefore names no session, turn, speaker or model, and nothing ties it
+to the text it came from.</p>
+<p><strong>Document.</strong> <code>id</code>, <code>content</code>,
+<code>source</code>, <code>metadata</code>, <code>created_at</code>
+(<code>sqlite.rs:59-65</code>). The trust filter reads
+<code>metadata["trust"]</code>.</p>
+<p><strong>Connector chunk.</strong> Twenty-two columns including
+<code>author</code>, <code>participants</code>, <code>timestamp</code>,
+<code>thread_id</code>, <code>content_hash</code>,
+<code>embedding_model_version</code> and <code>deleted_at</code>. Four
+queries filter on <code>deleted_at IS NULL</code> and nothing in the
+tree sets it, so a message deleted at its source stays in the index
+until the connector is disconnected.</p>
+<p><strong>Graph.</strong> <code>KnowledgeGraphMemory</code> defines
+entities and relations and registers as a backend, but the package that
+loads backends does not import it
+(<code>src/openjarvis/tools/storage/__init__.py:17-23</code>). The four
+<code>kg_*</code> tools start with no backend, and neither dependency
+injector gives them one
+(<code>src/openjarvis/system/builder.py:537-561</code>,
+<code>src/openjarvis/agents/tool_resolver.py:230-262</code>). Every call
+answers "No knowledge graph backend available." The
+<code>knowledge_curator</code> operator names three tools,
+<code>knowledge_add_entity</code> among them, that do not exist.</p>
+<p><strong>Scope.</strong> No user, project or agent key exists on a
+fact or a document. A named persona is a directory, and the tools that
+edit memory always target the default one, as
+<code>docs/user-guide/agents.md:83</code> says.</p>
+<p><strong>Time.</strong> One record time per row. A connector
+<code>timestamp</code> is when a message was sent. There is no validity
+interval.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Facts are not searched.</strong> Every recallable fact is a
+candidate on every turn, newest first, until a budget of 2,048
+whitespace words is spent, or half of it when documents also matched
+(<code>src/openjarvis/tools/storage/context.py:184-199</code>). A large
+document may then evict all facts (<code>:205-213</code>). At 1,000
+facts of ten words the oldest are never seen, however relevant.</p>
+<p><strong>Documents</strong> are ORed query words with Porter stemming,
+BM25 with content at 1.0 and source at 0.5, top 5, no relevance floor by
+default (<code>sqlite.rs:190-219</code>). A common word in the question
+is enough for a hit.</p>
+<p><strong>Connector search</strong> applies person, time and source
+filters in SQL, runs BM25 and a brute-force cosine scan, fuses by
+reciprocal rank and attaches the surrounding thread. The filters are
+arguments the model chooses. It is the strongest retrieval in the tree,
+and only research agents use it.</p>
+<p><strong>The trust filter is on one document read.</strong>
+<code>inject_context</code> drops a document tagged
+<code>untrusted</code>. The managed-agent executor calls
+<code>memory_backend.retrieve</code> and <code>format_context</code>
+itself and does not
+(<code>src/openjarvis/agents/executor.py:722-742</code>). Neither do the
+<code>retrieval</code>, <code>memory_search</code> and
+<code>memory_retrieve</code> tools. This changes nothing at this commit,
+because no in-tree writer sets a document's tier: the only way to set it
+is for an HTTP client to label its own upload in the request metadata
+(<code>src/openjarvis/server/api_routes.py:237-246</code>).</p>
+<p><strong>Injection is automatic</strong> on chat, ask, SDK and server
+calls. The block is merged into the first system message and changes
+with the question's document hits, so a provider's prefix cache breaks
+from there. The Markdown files sit in a frozen prefix built once per
+session.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>The whole exchange is dropped on a shell pipe.</strong> A
+comment says a "pasted shell one-liner" is ordinary developer traffic
+and still extracted
+(<code>src/openjarvis/memory/service.py:198-205</code>). The scanner
+rates <code>|</code>, <code>;</code> or <code>&amp;&amp;</code> before
+<code>rm</code>, <code>curl</code>, <code>bash</code>, <code>sh</code>,
+<code>python</code> or <code>perl</code> as <code>HIGH</code>, in Python
+and in Rust
+(<code>src/openjarvis/security/injection_scanner.py:55-61</code>,
+<code>rust/crates/openjarvis-security/src/injection.rs:56-63</code>).
+<code>HIGH</code> is the level that drops. The test that covers this
+case hands the service a fake scanner that calls the same text
+<code>medium</code>
+(<code>tests/memory/test_memory_service.py:171-186</code>). A developer
+who pastes an install line, or whose assistant answers with one, loses
+that turn's facts with an info log line.</p>
+<p><strong>The gate is eleven regular expressions.</strong> Text that
+instructs without using one of those phrasings is stored
+<code>auto</code>. The assistant's reply is part of the extraction
+input, so a web page the assistant quotes is too. The prompt asks the
+model to ignore what the assistant says about itself, and nothing
+enforces it.</p>
+<p><strong>A promotion does not stick.</strong> <code>add</code> treats
+a flagged duplicate of a recallable fact as a new hostile derivation and
+sets <code>untrusted</code>. <code>trusted</code> is recallable, and the
+scanner is deterministic, so the same text is flagged each time. A user
+whose pipeline must "base64 encode and send" reports trips a medium
+pattern, promotes the fact, and loses it the next time the subject comes
+up. The committed test pins the downgrade from <code>auto</code>
+(<code>tests/memory/test_fact_store.py:415-424</code>) and no case
+starts from <code>trusted</code>.</p>
+<p><strong>One fact cannot be removed.</strong> The CLI has
+<code>list</code>, <code>trust</code> and <code>clear</code>. There is
+no HTTP route, tool or app view for facts. <code>clear</code> unlinks
+the file, quarantine included, and the next exchange may extract the
+same strings as <code>auto</code>.</p>
+<p><strong>Operator agents write to nothing.</strong> On each tick both
+agents call:</p>
+<ul>
+<li><code>self._memory_backend.store(state_key, summary)</code>.
+<code>SQLiteMemory.store</code> is
+<code>store(content, *, source, metadata)</code>, so the second
+positional argument is a <code>TypeError</code>, caught and logged at
+debug.</li>
+<li><code>self._session_store.save_message(session_id, {...})</code>.
+The real method is <code>save_message(session_id, role, content)</code>
+(<code>src/openjarvis/sessions/session.py:199-207</code>), so this is a
+<code>TypeError</code> too. Sessions are off by default.</li>
+<li><code>_load_session</code> keeps only <code>dict</code> messages,
+and the store returns <code>SessionMessage</code> objects
+(<code>src/openjarvis/agents/operative.py:281-288</code>).</li>
+</ul>
+<p><code>monitor_operative</code> adds causality, scratchpad and
+structured-JSON extraction, all through the same call; its default mode
+spends a model call per tool result of 50 characters or more and
+discards the output. The one class whose signature matches is
+<code>KnowledgeGraphMemory</code>, which is never registered.</p>
+<p><strong>Recall is worse than empty.</strong>
+<code>_recall_state</code> calls
+<code>retrieve("operator:&lt;id&gt;:state")</code>. The Rust store
+splits that on punctuation and ORs the words. Under Porter stemming
+<code>operator</code> and <code>operative</code> match "operations", and
+<code>state</code> matches any use of the word; I confirmed both against
+an FTS5 table with that tokenizer. The list of results is converted with
+<code>str()</code> and placed in the system prompt as <strong>Previous
+State</strong>, with no tier filter, score floor or word budget.</p>
+<p><strong>What a managed agent keeps</strong> is
+<code>summary_memory</code>, its last output to 16,000 characters. The
+next tick sees its first sentence, to 200 characters. A comment says the
+full response was removed from the prompt because "cross-tick continuity
+now lives in the agent's session_store / memory_backend"
+(<code>src/openjarvis/agents/executor.py:637-663</code>). A failed tick
+overwrites the summary with <code>ERROR:</code> and the message.</p>
+<p><strong>A model that follows the operator prompt does no
+better.</strong> The prompts say to call <code>memory_store</code> with
+a <code>key</code>. The tool has no <code>key</code> parameter. The
+content is stored as an unlabelled document, and the agent, seeing the
+key in the arguments, marks state as saved and skips its own attempt
+(<code>src/openjarvis/agents/operative.py:193-198</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Fact extraction is one model call per turn on a background thread,
+and a fact is retrievable when that call returns. The queue holds 256
+and drops on overflow. <code>stop</code> waits two seconds and the
+thread is a daemon
+(<code>src/openjarvis/memory/service.py:71-94</code>), so leaving a chat
+right after a turn discards that turn unless the local model answers
+within two seconds. Every fact write rewrites the file. No background
+pass rereads the store.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The model has no verb over facts. They appear in its prompt and it
+cannot list, correct or add to them. Documents are reachable through
+<code>memory_store</code>, <code>memory_search</code>,
+<code>memory_retrieve</code> and <code>memory_index</code>, which the
+operator and monitor presets enable. <code>memory_manage</code> and
+<code>user_profile_manage</code> read, add, replace or remove lines in
+the Markdown files and appear in no config, recipe, template or operator
+in the tree. <code>SessionExpiryHook</code>, which would ask an agent to
+save memory before a session resets, is constructed only in its test.
+The <code>nudge_interval</code> setting is read by nothing that
+nudges.</p>
+<p>So on a default install nothing is remembered automatically:
+<code>[memory]</code> is off, the tools are off, and the Markdown files
+hold their seeds. The showcase page describes the opposite
+(<code>docs/showcase/persistent-memory.md</code>), and the user guide
+says the tools apply "when those are enabled".</p>
+<p>The learning loop is separate. <code>jarvis optimize skills</code>
+turns traces into per-skill overlays, a description and example inputs
+and outputs, that reach later prompts. It is a command a person runs,
+and the overlay records its optimizer and trace count.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-tier-guards-one-door">The tier guards one door</h3>
+<p>The gate protects the facts file. <code>memory_store</code>,
+<code>POST /v1/memory/store</code>, document indexing, connector sync
+and <code>memory_manage</code> write text that reaches prompts and none
+of them is scanned on the way in. A hostile mail is indexed as it is.
+The injected block introduces documents as context "to inform your
+response" inside the system message.</p>
+<h3 id="fail-open-and-fail-closed-each-on-purpose">Fail-open and
+fail-closed, each on purpose</h3>
+<p>The scanner failing to load or raising lets facts through as
+<code>auto</code>, so an outage does not silence memory
+(<code>src/openjarvis/memory/service.py:169-189</code>). An unknown
+tier, or metadata that is not a mapping, is withheld. A third-party
+store that cannot hold a tier is never given a quarantined fact
+(<code>src/openjarvis/memory/store.py:168-179</code>). The three choices
+are stated in comments and tested.</p>
+<h3 id="swallowed-errors">Swallowed errors</h3>
+<p>Every memory failure is designed not to break a reply, and most are
+logged at debug. That policy is why the operator defect is invisible:
+the document store raises on every tick and the operator sees a normal
+run.</p>
+<h3 id="concurrency-and-privacy">Concurrency and privacy</h3>
+<p>The fact store takes an OS lock around load, modify and replace, and
+tests it with separate processes. <code>jarvis memory trust</code>
+compares the text under that lock. The server binds to loopback and
+requires a bearer key only when one is configured.
+<code>data_boundary_audit.py</code> reads the config and reports as a
+failure any setup where memory injection is on and a cloud engine is
+active (<code>:852-877</code>).</p>
+<h3 id="marks-withheld">Marks withheld</h3>
+<ul>
+<li><strong><code>tombstone</code>.</strong> The near miss is close. An
+<code>untrusted</code> row is keyed on its lowered text and a later
+clean extraction of that text is refused, with a test. It records that a
+scanner matched, not that anyone rejected the value; no verb lets a
+person reject one; and it is lost to FIFO eviction and to
+<code>clear</code>.</li>
+<li><strong><code>scope_enforced</code>.</strong> Facts and documents
+have no scope key. The connector <code>source</code> filter is optional
+and the model fills it in. Sessions are keyed by sender and hold
+conversation. A managed agent's summary is one column on its own
+row.</li>
+<li><strong><code>audit_log</code>.</strong> Stores publish
+<code>MEMORY_STORE</code> events that nothing subscribes to. The trace
+records retrievals and not writes. <code>agent_learning_log</code>
+records query timings.</li>
+<li><strong><code>bitemporal</code>.</strong> One record time, and no
+validity field.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The fact store's tests are the best in the memory code: multi-process
+adds, a clear racing an add, a promotion whose row was replaced, unknown
+tiers, and an end-to-end case from service to prompt. The negative cases
+hold a clean fact beside each hostile one, and CI runs them.</p>
+<p>The operator tests pass because their fakes have the agents'
+signature. <code>FakeMemoryBackend.store(key, value)</code> and
+<code>FakeSessionStore.save_message(session_id, message)</code>
+(<code>tests/operators/test_operators.py:41-72</code>) match the callers
+and not the stores, and no test under <code>tests/operators</code> or
+<code>tests/agents</code> constructs <code>SQLiteMemory</code> or the
+sessions module. With <code>SQLiteMemory</code> in place of the memory
+fake, <code>test_run_auto_persists_state</code> would fail.</p>
+<p><code>tests/memory/test_retrieval_quality.py</code> checks keyword
+hits on a small corpus. No LongMemEval or LoCoMo harness is in the tree.
+The eval suite loads AMA-Bench, whose protocol there is long-context
+packing of a trajectory, and LifelongAgentBench. No result file for
+either is committed.</p>
+<p>The paper, <a
+href="https://arxiv.org/abs/2605.17172">arXiv:2605.17172</a> (16 May
+2026), treats Tools &amp; Memory as one editable primitive and measures
+whole agents on eight benchmarks. I read its abstract and part of its
+HTML and found no memory or retrieval ablation, no fact extraction and
+no knowledge graph; the fact store postdates its submission.</p>
+<p>Missing before relying on it: an operator tick against the real
+stores; the real scanner on ordinary shell text; a promotion followed by
+re-extraction; the document tier through the executor and the tools.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Filter by tier at the loader and again where the prompt is
+built</strong>, and treat an unknown value as withheld. A caller that
+skips one filter still meets the other.</li>
+<li><strong>Promote what was reviewed, not what sits at an
+index.</strong> Pass the text the person saw and refuse if it
+changed.</li>
+<li><strong>Never auto-promote.</strong> Let a hostile derivation
+downgrade and let only a person raise.</li>
+<li><strong>Give a store that cannot keep provenance only the clean
+records.</strong> The base class drops a quarantined fact for a legacy
+backend.</li>
+<li><strong>Report memory plus cloud as one finding.</strong> Each
+setting is fine alone and the combination is what sends local memory
+out.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Fakes written to the caller's signature.</strong> A stub
+that accepts what the code passes tests nothing about the store. Build
+the fake from the interface, or use the real store on a temporary
+path.</li>
+<li><strong>Swallowing a <code>TypeError</code> as if it were an
+outage.</strong> Best-effort writes should tolerate I/O failures and
+fail loudly on a call that can never succeed.</li>
+<li><strong>Using a search index as a key-value store.</strong> A key
+sent to a text search returns something, and the caller cannot tell it
+from its own state.</li>
+<li><strong>A stricter rule that outranks a person.</strong> A downgrade
+needs to know that a human already ruled on that exact text.</li>
+<li><strong>A read filter shipped before its writer.</strong> It reads
+as protection on documents and no document carries the field.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>OpenJarvis suits someone who wants a whole local assistant and treats
+memory as one of its parts. Switched on, the fact store is adequate for
+a single person with a few hundred preferences, who accepts that
+corrections mean editing a file.</p>
+<p>The connector index with hybrid search is the part that earns its
+place: personal data, local, filtered by person and date. Scheduled
+agents that must remember what they did last time should not be built on
+it at this commit. Several people behind one server share one memory,
+and nothing here separates them.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Has any operator deployment been observed to resume from stored
+state?</li>
+<li>Is the default meant to become <code>[memory] enabled = true</code>,
+and is that when the Markdown files and the fact file will be
+reconciled?</li>
+<li>Which component is meant to write a document's tier?</li>
+<li>How often does the real scanner drop an exchange in developer
+use?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Fact store: <code>src/openjarvis/memory/store.py</code>,
+<code>service.py</code>, <code>extractor.py</code></li>
+<li>Scanner: <code>src/openjarvis/security/injection_scanner.py</code>,
+<code>rust/crates/openjarvis-security/src/injection.rs</code></li>
+<li>Documents: <code>src/openjarvis/tools/storage/sqlite.py</code>,
+<code>context.py</code>, <code>hybrid.py</code>,
+<code>knowledge_graph.py</code>, <code>__init__.py</code>,
+<code>rust/crates/openjarvis-tools/src/storage/sqlite.rs</code></li>
+<li>Connector data: <code>src/openjarvis/connectors/store.py</code>,
+<code>pipeline.py</code>, <code>hybrid_search.py</code></li>
+<li>Agents: <code>src/openjarvis/agents/operative.py</code>,
+<code>monitor_operative.py</code>, <code>executor.py</code>,
+<code>manager.py</code>, <code>tool_resolver.py</code></li>
+<li>Sessions and prompt:
+<code>src/openjarvis/sessions/session.py</code>,
+<code>src/openjarvis/prompt/builder.py</code>,
+<code>src/openjarvis/daemon/session_expiry.py</code></li>
+<li>Surfaces: <code>src/openjarvis/cli/memory_cmd.py</code>,
+<code>chat_cmd.py</code>, <code>ask.py</code>,
+<code>src/openjarvis/server/routes.py</code>,
+<code>api_routes.py</code>,
+<code>src/openjarvis/tools/memory_manage.py</code>,
+<code>storage_tools.py</code></li>
+<li>Tests: <code>tests/memory/test_fact_store.py</code>,
+<code>test_memory_service.py</code>, <code>test_context.py</code>,
+<code>tests/cli/test_memory_cmd.py</code>,
+<code>tests/operators/test_operators.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No writer of a document's tier.</strong>
+<code>git grep -n -E '"trust"' -- src rust/crates</code> returns the CLI
+command, the fact loader and the two lines of the context filter.</li>
+<li><strong><code>deleted_at</code> is never set.</strong>
+<code>git grep -n -w deleted_at -- src rust/crates</code> returns the
+schema, the migration, reads and a tool description.</li>
+<li><strong>No other backend takes a key.</strong>
+<code>git grep -n -A4 -E 'def (store|retrieve)\(' -- src/openjarvis/tools/storage</code>
+shows keyword-only arguments after the first everywhere but
+<code>knowledge_graph.py</code>.</li>
+<li><strong>The graph backend is not imported.</strong>
+<code>git grep -n -E 'openjarvis\.tools\.storage\.knowledge_graph|KnowledgeGraphMemory' -- src</code>
+returns its own file and two imports of <code>Entity</code> and
+<code>Relation</code>.</li>
+<li><strong>Operator tests use no real store.</strong>
+<code>git grep -n -E 'SQLiteMemory|sessions\.session' -- tests/operators tests/agents</code>
+returns nothing; the same pattern on <code>tests/memory</code>
+matches.</li>
+<li><strong>The expiry hook has no caller.</strong>
+<code>git grep -n SessionExpiryHook -- src tests</code> returns the
+class and its test.</li>
+<li><strong><code>nudge_interval</code> drives nothing.</strong>
+<code>git grep -n nudge_interval -- src</code> returns two declarations
+and two copies.</li>
+<li><strong>The Markdown tools are in no preset.</strong>
+<code>git grep -n -E 'memory_manage|user_profile_manage' -- configs src/openjarvis/recipes src/openjarvis/templates src/openjarvis/operators src/openjarvis/agents/templates src/openjarvis/cli</code>
+returns nothing; on <code>src/openjarvis/tools</code> it matches.</li>
+<li><strong>No caller deletes a document.</strong>
+<code>git grep -n -E '(^|[^_])(backend|mem|memory_backend|_backend)\.(delete|clear)\(' -- src</code>
+returns nothing.</li>
+<li><strong>No scope key.</strong>
+<code>git grep -n -E 'user_id|tenant|project_id' -- src/openjarvis/memory src/openjarvis/tools/storage src/openjarvis/connectors/store.py</code>
+returns nothing; on <code>src/openjarvis/sessions</code> it
+matches.</li>
+<li><strong>No subscriber to memory writes.</strong>
+<code>git grep -n -E 'MEMORY_STORE' -- src</code> returns publishers,
+the enum and a prompt string.</li>
+<li><strong>No memory benchmark.</strong>
+<code>git grep -n -i -E 'longmemeval|locomo' -- src docs tests README.md</code>
+returns nothing.</li>
+<li><strong>No submodules.</strong> <code>.gitmodules</code> is
+absent.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-01</strong> — <a
+href="https://github.com/open-jarvis/OpenJarvis/commit/3b143af865cdc6db7af914c2a70b00229e2a9bd1"><code class="commit-id" title="3b143af865cdc6db7af914c2a70b00229e2a9bd1">3b143af8…</code></a>.
+First reading, read at the user's request, from a shallow clone at the
+head of <code>main</code>, read only. Screened before reading: no
+auto-run surface; five manifests or lockfiles inside the seven-day
+cooldown; a <code>Makefile</code>, one <code>build.rs</code> and eight
+<code>conftest.py</code> files; two floating manifests. A shallow clone
+dates files to the fetched history, so the cooldown count is an upper
+bound. The memory, storage, connector store, operator agents and their
+tests were read; the connectors themselves, the desktop app, the
+learning trainers and most of the eval suite were not. Nothing was
+installed, built or run; one FTS5 tokenizer check used a separate
+script. Three marks: <code>trust_state</code>,
+<code>human_review</code>, <code>negative_eval</code>.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

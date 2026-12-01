@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 913 reports.</strong></p>
+<p><strong>This page covers all 914 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -37970,6 +37970,46 @@ date.</li>
 <li>Do not copy when: an approval must come from a person, a retired
 answer must stay below its replacement, or history must outlive a
 delete.</li>
+</ul>
+<h3 id="openjarvis"><a
+href="../systems/openjarvis/"><code>openjarvis</code></a></h3>
+<ul>
+<li>Best idea: <strong>a quarantine only a person can lift.</strong> An
+extracted fact whose text matches an injection pattern is stored and
+listed but withheld by the loader and again by the prompt builder; a
+clean re-extraction cannot promote it, an unknown tier is withheld, and
+the CLI promotes only the text the person was shown.</li>
+<li>Second idea: one finding for a pair of settings. The data-boundary
+audit reports a failure when memory injection is on and a cloud engine
+is active, where each alone is fine.</li>
+<li>Biggest risk: <strong>operator state that is never written.</strong>
+<code>operative</code> and <code>monitor_operative</code> call
+<code>store(key, value)</code> and <code>save_message(id, dict)</code>,
+the registered stores raise <code>TypeError</code>, the errors are
+logged at debug, and recall ORs the words of the state key into a BM25
+search whose hits enter the prompt as previous state. The tests use
+fakes with the caller's signature.</li>
+<li>Second risk: rules that outrank people. A promoted fact drops back
+when the same text is flagged again; a shell pipe anywhere in a turn
+drops all its facts while the comment and a fake scanner say otherwise;
+one fact cannot be deleted; <code>[memory]</code> and the Markdown tools
+are off by default.</li>
+<li>Most reusable component: <code>LocalFactStore</code> with
+<code>promote_reviewed</code> and <code>trusted_for_recall</code> in
+<code>src/openjarvis/memory/store.py:93-443</code>, and
+<code>inject_context</code> in
+<code>src/openjarvis/tools/storage/context.py:141-237</code>.</li>
+<li>Maturity impression: Apache-2.0; 181,047 lines of Python in 1,407
+commits from 12 March to 1 December 2026 with 150 listed contributors;
+8,303 Python test functions run in CI, none run here. Three marks:
+<code>trust_state</code>, <code>human_review</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: facts extracted from conversation may carry hostile text
+and you want a small, testable gate between extraction and the
+prompt.</li>
+<li>Do not copy when: scheduled agents must resume from stored state,
+several people share the server, or a wrong fact must be corrected in
+place.</li>
 </ul>
         </article>
       </div>

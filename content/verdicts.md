@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 913 reports.**
+**This page covers all 914 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8453,3 +8453,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 18,895 lines of Convex TypeScript in 21 commits from 27 October to 30 November 2026 under one name, the first a whole drop; about 350 test cases, the storage ones in an end-to-end suite CI does not run, none run here. Two marks: `scope_enforced`, `negative_eval`.
 - Study when: a team's agents keep decisions and runbooks about code that moves, and the question is how a note learns it may be out of date.
 - Do not copy when: an approval must come from a person, a retired answer must stay below its replacement, or history must outlive a delete.
+
+### [`openjarvis`](../systems/openjarvis/)
+- Best idea: **a quarantine only a person can lift.** An extracted fact whose text matches an injection pattern is stored and listed but withheld by the loader and again by the prompt builder; a clean re-extraction cannot promote it, an unknown tier is withheld, and the CLI promotes only the text the person was shown.
+- Second idea: one finding for a pair of settings. The data-boundary audit reports a failure when memory injection is on and a cloud engine is active, where each alone is fine.
+- Biggest risk: **operator state that is never written.** `operative` and `monitor_operative` call `store(key, value)` and `save_message(id, dict)`, the registered stores raise `TypeError`, the errors are logged at debug, and recall ORs the words of the state key into a BM25 search whose hits enter the prompt as previous state. The tests use fakes with the caller's signature.
+- Second risk: rules that outrank people. A promoted fact drops back when the same text is flagged again; a shell pipe anywhere in a turn drops all its facts while the comment and a fake scanner say otherwise; one fact cannot be deleted; `[memory]` and the Markdown tools are off by default.
+- Most reusable component: `LocalFactStore` with `promote_reviewed` and `trusted_for_recall` in `src/openjarvis/memory/store.py:93-443`, and `inject_context` in `src/openjarvis/tools/storage/context.py:141-237`.
+- Maturity impression: Apache-2.0; 181,047 lines of Python in 1,407 commits from 12 March to 1 December 2026 with 150 listed contributors; 8,303 Python test functions run in CI, none run here. Three marks: `trust_state`, `human_review`, `negative_eval`.
+- Study when: facts extracted from conversation may carry hostile text and you want a small, testable gate between extraction and the prompt.
+- Do not copy when: scheduled agents must resume from stored state, several people share the server, or a wrong fact must be corrected in place.
