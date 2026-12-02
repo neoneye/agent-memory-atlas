@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 919 reports.**
+**This page covers all 920 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8513,3 +8513,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 87,962 lines of Python in `wavemind/` in 1,026 commits from 17 June to 11 September 2026, nearly all by one account; 1,718 test functions, 277 of them for Brain, run in CI on Python 3.10 and 3.11, none run here. Six marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `human_review`, `negative_eval`.
 - Study when: one owner must approve every fact an agent acts on and later say what was believed when and from which file.
 - Do not copy when: memory must accumulate without a reviewer, a store holds more than a few thousand claims, or the experience runtime's activation is meant as a safety property.
+
+### [`engramory`](../systems/engramory/)
+- Best idea: **a size cap that refuses only growth.** The Claude Code hook and the dsh guard simulate the pending edit with the host's own matching rules and deny only a write that ends over 200 lines or 25,600 bytes and grew, so an over-cap index can be compacted one edit at a time.
+- Second idea: an index re-sent on dsh only when its digest changes, tracked in a session projection that a compaction resets, beside an end-to-end harness that fails on any dsh tool not yet classified as guarded, read-only or a documented bypass.
+- Biggest risk: **a scope key nothing reads.** `scope: repo` is written into notes to keep repo-only rules out of other projects, validated by the doctor and consulted by no recall path; on dsh the default store is global and injected into every conversation.
+- Second risk: a correction overwrites the note with no prior text, in a store the protocol requires be git-ignored; each index edit appends another full copy to a dsh conversation; shell tools bypass both caps.
+- Most reusable component: `hooks/engramory_index_guard.py`, a 389-line hook with no dependencies, and `refuseOversizedIndex` with `simulateEdit` in `adapters/dsh/plugin/index.js:2771-3127`.
+- Maturity impression: MIT; 2,984 lines of Python and 5,407 of JavaScript around a 739-line protocol, in 189 commits from 14 June to 25 November 2026 and 60 tags to v2.1.1; 277 Python functions and 248 node cases run in CI on three operating systems, an end-to-end harness with 524 recorded runs, all on Windows, outside CI; none run here. One mark: `negative_eval`.
+- Study when: an always-loaded memory file must stay inside a host's load window and the agent must still be able to compact it.
+- Do not copy when: several agents write one store, a project's notes must stay out of other projects without a store per project, or a corrected value must be recoverable.

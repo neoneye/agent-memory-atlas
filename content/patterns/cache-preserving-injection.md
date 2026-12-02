@@ -276,6 +276,8 @@ falls under the KV-cache scope boundary in the
 
 **[Ditto Harness](../../systems/ditto-harness/) keeps the system prompt stable and puts the recalled block right after it.** `insert_after_system` places a second system message, *"Relevant memory context for this turn"*, before the first non-system message, so it sits ahead of the whole conversation history, and `prepare` rebuilds it from each turn's user input (`crates/harness/src/chat.rs:136-181`, `:270-352`). Nothing bounds it in bytes: the first two of eight entries carry both texts of the exchange whole until a dream writes a summary, and the rest fall back to the full prompt as a title (`crates/harness/src/memory/prompt_context.rs:286-378`). The fixed system prompt stays cacheable, and the history behind the block does not.
 
+**[Engramory](../../systems/engramory/) moved its index out of the runtime context because the context is resent whole.** Its dsh plugin first registered `MEMORY.md` as a runtime context; dsh joins every runtime context into one snapshot and sends it again whenever any part changes, and the plugin's comment records six copies of a 20 KB index in a 13-step session (`adapters/dsh/plugin/index.js:297-303`). The index now goes out as a message of its own, appended to the step, and a session projection folds the SHA-256 of the copy the session holds, so it is sent again only when the text changes or a compaction has taken the copy out (`:1595-1654`). What remains is the cost of change itself: each edit to the index appends another full copy, up to the 25,600-byte cap, and the earlier ones stay until a compaction.
+
 ## The same constraint, one layer down
 
 Everything above is about where a *memory system* puts its recall block. The same

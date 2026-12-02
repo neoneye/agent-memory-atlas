@@ -499,6 +499,19 @@ writes a summary, and the rest fall back to the full prompt as a title
 (<code>crates/harness/src/memory/prompt_context.rs:286-378</code>). The
 fixed system prompt stays cacheable, and the history behind the block
 does not.</p>
+<p><strong><a href="../../systems/engramory/">Engramory</a> moved its
+index out of the runtime context because the context is resent
+whole.</strong> Its dsh plugin first registered <code>MEMORY.md</code>
+as a runtime context; dsh joins every runtime context into one snapshot
+and sends it again whenever any part changes, and the plugin's comment
+records six copies of a 20 KB index in a 13-step session
+(<code>adapters/dsh/plugin/index.js:297-303</code>). The index now goes
+out as a message of its own, appended to the step, and a session
+projection folds the SHA-256 of the copy the session holds, so it is
+sent again only when the text changes or a compaction has taken the copy
+out (<code>:1595-1654</code>). What remains is the cost of change
+itself: each edit to the index appends another full copy, up to the
+25,600-byte cap, and the earlier ones stay until a compaction.</p>
 <h2 id="the-same-constraint-one-layer-down">The same constraint, one
 layer down</h2>
 <p>Everything above is about where a <em>memory system</em> puts its

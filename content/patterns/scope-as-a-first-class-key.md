@@ -1044,6 +1044,8 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [COF](../../systems/cof/) stores a user's layer beside shared canon and lets the read decide which is told. A lived revision derives from its canon node and is `personal`; every selection, export and extract drops personal nodes by default, and when the caller opts in the heir excludes its ancestor (`cli/cof_cli/selection.py:717`, `:986-1014`), with a populated case in both directions. The value names no user, so two people who share a file share the layer. The read filter is also the wrong input to the writer: the player offers for revision what the flags admit, the flags reset at each opening, and a second session revises the canon node again (`tools/player/player.js:1263`, `:2932-2938`). Two heirs of one ancestor are not on one chain, so both are then told.
 
+[Engramory](../../systems/engramory/) writes the key on every note and keeps it out of recall on purpose. Its protocol adds `scope: global | repo` as *what keeps a memory from being recalled somewhere it was never true*, then keeps it out of the index because *it governs curation, not recall*; the doctor validates the value and nothing else reads it (`SKILL.md:228-253`, `tools/engramory_doctor.py:685-690`). Recall is the whole index, whose lines carry no scope, so there is nothing for a filter to act on. On dsh the default store is one global directory injected into every conversation, and a repo-only note filed there reaches every project, the leak the protocol gives as the reason for the key.
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)

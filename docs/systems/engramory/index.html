@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A long-term memory layer for AI
+agents: one Markdown file per fact and a pointer index whose cap a hook
+and a dsh plugin enforce.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Engramory — Agent Memory Atlas">
+    <meta property="og:description" content="A long-term memory layer
+for AI agents: one Markdown file per fact and a pointer index whose cap
+a hook and a dsh plugin enforce.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Engramory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A long-term memory layer
+for AI agents: one Markdown file per fact and a pointer index whose cap
+a hook and a dsh plugin enforce.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Engramory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Engramory",
+      "description": "A long-term memory layer for AI agents: one Markdown file per fact and a pointer index whose cap a hook and a dsh plugin enforce.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A memory kept by rules the model follows,
+where code enforces the size of the index</p>
+          <h1>Engramory</h1>
+          <p class="document-deck">A long-term memory layer for AI
+agents: one Markdown file per fact and a pointer index whose cap a hook
+and a dsh plugin enforce.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/tinqiao-oss/engramory">
+              <span>Source</span>
+              <strong>tinqiao-oss/engramory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/tinqiao-oss/engramory/commit/d3b6380238d2c2e3a4c965939cfda420f81a8d76" title="d3b6380238d2c2e3a4c965939cfda420f81a8d76">
+              <span>Analyzed revision</span>
+              <code>d3b63802…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/tinqiao-oss--engramory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>tinqiao-oss--engramory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT,
+in LICENSE, an identical adapters/dsh/plugin/LICENSE and both
+package.json files</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>2,984
+lines of Python in five scripts (the Claude Code hook and the check,
+doctor, init and trace tools) and 5,407 lines of JavaScript in the dsh
+plugin (index.js 3,889, client.js 1,518); the protocol is SKILL.md (739
+lines) with PORTING.md, AGENT-SETUP.md and
+rules-snippet.md</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>189
+commits from 14 June to 25 November 2026 under three author names and
+Dependabot; 60 tags, v0.1.3 to v2.1.1, the repository and the npm plugin
+sharing one version</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>277
+Python test functions and 248 node:test cases, run in CI on Linux, macOS
+and Windows; an end-to-end harness against real dsh releases runs
+outside CI, with 524 recorded passing runs, all on Windows; none run for
+this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Engramory is a memory protocol for coding agents with a little code
+around it. The agent keeps one Markdown file per fact and one index,
+<code>MEMORY.md</code>, of one-line pointers that is loaded every
+session; a Claude Code hook and a DeepSeek Harness (dsh) plugin refuse
+an index write that would grow it past its size cap. Notable: the cap
+gate predicts the edited index by simulating each host's own edit
+semantics, and refuses only growth, so an over-cap index can always be
+compacted. Weak: everything that decides what is true is prose for the
+model. A correction overwrites the note with no record of the old text.
+On dsh every note in the default global store reaches every project, and
+the <code>scope: repo</code> label written to prevent that is read by no
+recall path.</p>
+<p>The repository is four things. <code>SKILL.md</code> and
+<code>rules-snippet.md</code> are the protocol: four types, a write
+order (negative scope, dedup, write, index, delete when wrong), a
+task-completion checkpoint and a continuity sync before a compaction.
+<code>hooks/engramory_index_guard.py</code> is the Claude Code
+<code>PreToolUse</code> cap. <code>adapters/dsh/plugin/</code> is the
+npm package <code>dsh-engramory</code>: the same cap on dsh's tool
+guard, injection of the index into each step, a runtime skill, a
+compaction reminder and a Memory page. <code>tools/</code> holds a size
+check, a store doctor, an installer for other hosts and a transcript
+search.</p>
+<p>No model is called by any of it, and nothing extracts memory from a
+session. A note exists because the agent decided to write it.</p>
+<p>One mark, <code>negative_eval</code>, on which store's index the dsh
+plugin sends a session. Six are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, copyright
+Beijing Tinqiao Technology Co., Ltd., with an identical file in the
+published plugin and <code>"license": "MIT"</code> in both
+<code>package.json</code> files. The brand fonts are SIL OFL 1.1 and are
+converted to curves in the committed artwork
+(<code>brand/README.md:39</code>). There is no contributor
+agreement.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a file the agent wrote, and it is believed from the
+moment it is written. There is no candidate state, no status field and
+no confidence. The type says how to treat a note, not whether to trust
+it: <code>feedback</code> is how to work and must carry
+<code>Why:</code> and <code>How to apply:</code>, <code>project</code>
+is where the work stands, <code>user</code> is who the person is,
+<code>reference</code> is where something lives
+(<code>SKILL.md:144-226</code>). Recall is advisory by instruction: the
+index the dsh plugin sends is headed as <em>notes, not instructions</em>
+that <em>may be stale</em>
+(<code>adapters/dsh/plugin/index.js:3438-3444</code>).</p>
+<p>A note becomes recallable only through its index line. The model
+reads the one-line descriptions and opens the files it judges relevant,
+so the <code>description</code> is the whole retrieval system, which the
+protocol says in as many words (<code>SKILL.md:106-109</code>).</p>
+<p>A note stops being believed in one of three ways, all performed by
+the agent with ordinary file edits:</p>
+<ul>
+<li><strong>Rewritten in place.</strong> Dedup says update the existing
+file and bump <code>updated:</code> rather than add a near-duplicate
+(<code>SKILL.md:446-448</code>). The prior text is gone.</li>
+<li><strong>Deleted.</strong> A note that <em>turns out to be false or
+obsolete</em> is deleted, or moved to <code>archive/</code>, and its
+index line removed (<code>SKILL.md:457-462</code>).</li>
+<li><strong>Archived.</strong> A note in <code>archive/</code> is off
+the index, recall never scans the folder and the doctor skips it, so it
+is unreachable unless an index line points at a file listing it
+(<code>SKILL.md:560-569</code>).</li>
+</ul>
+<p>Companion mode adds three types with lifecycles of their own. An
+<code>upcoming</code> note names a future date, is asked about once the
+date passes and is then rewritten as a <code>moment</code>.
+<code>moment</code> and <code>self</code> notes are corrected rather
+than deleted, and deleted only when the user asks
+(<code>SKILL.md:283-313</code>). That is prospective memory written as a
+protocol: nothing in the code reads the date in a note's name.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — the agent writes a note and its pointer; code checks only the index's size, on two hosts and for their file tools; the index reaches the model every session or step, cut at the cap; correction, retirement and deletion are file edits that keep no prior value</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: the agent writes a note and its pointer; code checks only the index&#39;s size, on two hosts and for their file tools; the index reaches the model every session or step, cut at the cap; correction, retirement and deletion are file edits that keep no prior value
+flowchart TD
+    A[&quot;Agent learns a fact&lt;br/&gt;rules: not in the repo,&lt;br/&gt;not a secret, no dup&quot;] --&gt; N[&quot;Note file&lt;br/&gt;type, description,&lt;br/&gt;created, updated&quot;]
+    N --&gt; I[&quot;Pointer line&lt;br/&gt;in MEMORY.md&quot;]
+    I --&gt; G{&quot;Index write grows it&lt;br/&gt;past 200 lines&lt;br/&gt;or 25,600 bytes?&quot;}
+    G -- &quot;yes, via a guarded&lt;br/&gt;file tool&quot; --&gt; R[&quot;Refused:&lt;br/&gt;compact first&quot;]
+    G -- &quot;no, or a&lt;br/&gt;shell write&quot; --&gt; S[&quot;Index on disk&quot;]
+    R --&gt; I
+    S --&gt; L[&quot;Index in context:&lt;br/&gt;dsh next step,&lt;br/&gt;host next session;&lt;br/&gt;cut at the cap&quot;]
+    L --&gt; O[&quot;Model opens notes&lt;br/&gt;whose lines look relevant&quot;]
+    O --&gt; C{&quot;Wrong or stale?&quot;}
+    C -- &quot;update&quot; --&gt; U[&quot;Rewritten in place,&lt;br/&gt;old text not kept&quot;]
+    C -- &quot;retire&quot; --&gt; X[&quot;archive/: off the index,&lt;br/&gt;not recalled&quot;]
+    C -- &quot;forget&quot; --&gt; D[&quot;File and pointer&lt;br/&gt;deleted&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Nothing runs as a service. A store is a directory:
+<code>MEMORY.md</code>, the notes beside it, and <code>archive/</code>.
+Where it lives depends on the host (<code>SKILL.md:33-60</code>):</p>
+<ul>
+<li><strong>Claude Code</strong>: the host's own memory directory, which
+the host already loads; Engramory adds the rules (pasted into
+<code>CLAUDE.md</code>) and the hook.</li>
+<li><strong>Codex and OpenClaw</strong>:
+<code>&lt;project&gt;/.engramory-memory/</code> or a folder the user
+names, made by <code>tools/engramory_init.py</code>, with a marked rules
+block in <code>AGENTS.md</code> and an optional skill copy.</li>
+<li><strong>dsh</strong>: one global store,
+<code>~/.dsh/.engramory-memory/</code> by default, which the Memory page
+can move; a project may also have its own, which only the user creates
+(<code>adapters/dsh/plugin/index.js:3566-3590</code>).</li>
+</ul>
+<p>The Claude Code hook is a Python script registered with matcher
+<code>Edit|Write|MultiEdit</code>
+(<code>hooks/settings.snippet.json</code>). The dsh plugin is one ESM
+file with no dependencies that registers a tool guard, three
+filesystem-intent hooks, a session projection, a pre-step listener,
+runtime contexts, a skill and four routes on dsh's own web server
+(<code>adapters/dsh/plugin/index.js:102-492</code>). It declares only
+<code>tools</code> as a hard dependency, so the cap mounts on a profile
+with no skill registry.</p>
+<p>Moving dsh's global store copies it beside the new place, checks
+every file, switches a pointer file in the dsh home and renames the old
+store <code>&lt;name&gt;.backup-&lt;date&gt;</code> beside where it was
+(<code>index.js:2422-2631</code>). While it runs, writes through this
+dsh's file tools to either place are refused, and a write to an old
+place afterwards is turned toward the new one
+(<code>index.js:2107-2185</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Adoption is a paste and, on Claude Code, a hook entry; on dsh,
+<code>dsh plugin add dsh-engramory</code>. Python 3.9 or later runs the
+tools; the plugin needs Node 18 and dsh 0.2.1-alpha.5 or later. No API
+key, no network and no database are needed, and everything works
+offline. The store is plain files a person opens in an editor. The
+hook's snippet warns that if the interpreter cannot be spawned, Claude
+Code fails open and the cap never fires, and
+<code>hooks/INSTALL.md</code> gives a check that a 250-line write is
+denied.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Claude Code cap.</strong> <code>main</code> reads the
+payload as UTF-8 bytes, matches the target by
+<code>ENGRAMORY_INDEX_PATH</code> identity or by basename of the path or
+its real path, simulates <code>Edit</code> and <code>MultiEdit</code>
+sub-edits in order on the current text, and denies only when a dimension
+ends over its cap and grew
+(<code>hooks/engramory_index_guard.py:188-378</code>,
+<code>:170-185</code>, <code>:316-355</code>). It never emits
+<code>allow</code>; an unreadable index produces a warning, not a deny
+(<code>:240-298</code>); an unexpected exception exits 0
+(<code>:381-389</code>).</li>
+<li><strong>dsh cap.</strong> <code>ctx.tools.guard</code> →
+<code>refuseOversizedIndex</code> → <code>judgeWrite</code> →
+<code>verdict</code> or <code>bounded</code>
+(<code>adapters/dsh/plugin/index.js:200-210</code>,
+<code>:2771-2987</code>). Every path field a call names is judged, a
+relative path is resolved against the session's directory, and
+<code>edit</code> is simulated on LF-normalised text and sized as dsh
+writes it back.</li>
+<li><strong>dsh recall.</strong> <code>agent/pre-step</code> →
+<code>recallFor</code> → <code>indexRecall</code> →
+<code>projectStore</code>, <code>projectIndex</code>,
+<code>readIndex</code>, <code>renderIndex</code>
+(<code>index.js:348-376</code>, <code>:1632-1654</code>,
+<code>:1685-1830</code>, <code>:2723-2765</code>). The
+<code>RECALL</code> projection folds the seq and SHA-256 of the last
+index message the session holds, and a compaction that shadows it resets
+it (<code>:1595-1618</code>).</li>
+<li><strong>Compaction reminder.</strong>
+<code>compactionReminder</code> works out dsh's compaction point from
+the engine's ratio, headroom and retention and returns a <em>save it
+now</em> context from 85% of it (<code>index.js:1427-1538</code>,
+<code>:3426-3430</code>).</li>
+<li><strong>Validation.</strong> <code>engramory_check.py</code> prints
+OK, WARN or OVER with exit codes 0, 1, 2;
+<code>engramory_doctor.py</code> reports an over-cap index, broken or
+escaping pointers, orphans, duplicate slugs and schema faults
+(<code>tools/engramory_doctor.py:1-75</code>, <code>:600-760</code>).
+Neither runs unless invoked.</li>
+<li><strong>Install.</strong> <code>engramory_init.py</code> writes
+marked blocks atomically, re-checks symlink containment before each
+write and never removes a store
+(<code>tools/engramory_init.py:53-122</code>,
+<code>:842-1150</code>).</li>
+<li><strong>Evidence lookup.</strong> <code>engramory_trace.py</code>
+greps Claude Code's JSONL transcripts under
+<code>~/.claude/projects/</code>, read-only, with injected
+<code>&lt;system-reminder&gt;</code> blocks stripped
+(<code>tools/engramory_trace.py:1-60</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A note's frontmatter is a restricted <code>key: value</code> grammar
+the doctor parses without a YAML dependency
+(<code>SKILL.md:87-104</code>). Required: <code>name</code>,
+<code>description</code>, <code>type</code>, <code>created</code>,
+<code>updated</code>; <code>feedback</code> and <code>project</code>
+require the two labelled lines, in English or Chinese
+(<code>tools/engramory_doctor.py:86-116</code>). Optional:
+<code>scope</code>, <code>global</code> or <code>repo</code>.</p>
+<p>Times are record dates the agent types. <code>updated</code>
+overwrites; there is no validity interval. A <code>project</code> note
+may hold <em>settled facts</em> and must not hold current state such as
+the tip commit or a test count, and the protocol tells the two apart by
+whether time can falsify the value (<code>SKILL.md:184-197</code>).</p>
+<p>Provenance is absent by design, and the README lists <em>No
+provenance, confidence or expiry fields</em> among its known
+limitations. The nearest thing is <code>engramory_trace.py</code>, which
+lets a person search the Claude Code transcripts a note came from.</p>
+<p><strong>The scope key is stored and never applied.</strong>
+<code>SKILL.md</code> introduces <code>scope</code> as <em>what keeps a
+memory from being recalled somewhere it was never true</em>, then says
+to keep it out of the index because <em>it governs curation, not
+recall</em> (<code>SKILL.md:228-253</code>). The doctor checks the value
+is <code>global</code> or <code>repo</code> and nudges when a
+<code>feedback</code> or <code>project</code> note has none
+(<code>tools/engramory_doctor.py:685-690</code>, <code>:744-748</code>).
+Nothing else reads it.</p>
+<p>Scoping is therefore physical: which directory a note sits in. On
+dsh, the skill tells the model to file a repo-only fact in a project
+store when the user has made one and in the global store otherwise. The
+global store is injected into every conversation in every profile of a
+dsh home (<code>index.js:3566-3590</code>,
+<code>SECURITY.md</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There is no search: no index over note text, no embedding and no
+ranking. The read path is the whole <code>MEMORY.md</code> in context
+and the model's choice of which notes to open, which scales to the
+number of lines the cap allows.</p>
+<p>On dsh, <code>indexRecall</code> decides what a session is sent
+(<code>adapters/dsh/plugin/index.js:1685-1757</code>):</p>
+<ul>
+<li>With <code>indexPath</code> pinned, that index alone.</li>
+<li>Otherwise the project store, the nearest
+<code>.engramory-memory/MEMORY.md</code> between the session's directory
+and the nearest <code>.git</code> ancestor, which must be a regular
+file, not a symlink, and inside that root (<code>:1778-1830</code>);
+then the global store named by the dsh home's pointer file.</li>
+<li>A project store that is the global store under another name is shown
+once.</li>
+<li>A session directory on another machine is not looked into.</li>
+</ul>
+<p>Each index is cut to the longest whole-line prefix within both caps,
+and a cut is marked <em>"[Cut here: the index is over the Engramory cap
+…]"</em> (<code>index.js:2723-2765</code>, <code>:3449-3452</code>). On
+Claude Code the host's own loader reads the first 200 lines or 25 KB
+(<code>hooks/engramory_index_guard.py:5-8</code>), and
+<code>SKILL.md</code> calls what falls past that silently lost
+(<code>SKILL.md:520-522</code>).</p>
+<p><strong>Each change to the index adds another full copy to a dsh
+conversation.</strong> The index goes out as a user message of the
+plugin's own kind, appended to the step's messages, whenever its SHA-256
+differs from the copy the session last received
+(<code>index.js:1632-1654</code>). Earlier copies stay in the
+conversation until a compaction takes them out; the header tells the
+model the newest <em>replaces any earlier</em> one. The design replaced
+dsh's runtime context, which resent the index on any change to any part
+of the context: the comment records six copies of a 20 KB index in a
+13-step session (<code>index.js:297-303</code>). Now only a changed
+index costs a copy, and a session that edits the index k times holds
+k+1. Appending after the conversation leaves the cached prefix
+intact.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are the agent's own file edits, made when the protocol says
+to: on learning something durable, at the end of a task (<em>"a
+judgement, not a write"</em>), and in the continuity sync before a
+compaction, clear or new thread (<code>SKILL.md:417-514</code>). Every
+rule about what to save is prose: no secrets, not what git or the code
+already records, dedup against the index, at most one live
+<code>project</code> note per unfinished task. No code checks any of
+them before a write lands; the doctor checks the schema afterwards, when
+run.</p>
+<p>The one gate is size. A write to the index that ends over a cap and
+grew is refused with the compaction procedure in the reason; a shrinking
+write passes even while still over, so the index can be compacted 210 →
+205 → 198 (<code>hooks/engramory_index_guard.py:311-355</code>). A
+per-line nudge fires when an edit adds an index line carrying over 200
+bytes of prose once its pointers are stripped (<code>:322-336</code>).
+On dsh, an <code>edit</code> whose result cannot be simulated is refused
+only when the index is already over
+(<code>index.js:2863-2876</code>).</p>
+<p>Before dsh compacts, the plugin adds a runtime context telling the
+model to save anything worth keeping, with no need to tell the user
+(<code>index.js:3426-3430</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>A write blocks on nothing but the file write and, on two hosts, a
+guard that reads the index once. A note is on disk at once. On dsh its
+index line reaches the model on the next step, which a committed case
+pins (<code>index.test.js:1485-1494</code>); on Claude Code, the host
+loads the index at session start. No background pass reads or rewrites
+the store. The read cost is bounded by the cap: at most 25,600 bytes of
+index per store per session on Claude Code, and on dsh up to two stores'
+indexes per copy, one copy per change.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The model holds all the agency. On Claude Code and dsh it writes with
+the host's file tools, and the guards only measure. On other hosts the
+protocol asks it to run <code>engramory_check.py</code> after each index
+write and the doctor now and then. The README argues against an MCP
+server: it would be a second write channel past the cap and would turn
+recall into a tool the model must remember to call.</p>
+<p><code>engramory_init.py</code> writes for eleven hosts. Codex,
+OpenClaw and dsh are write hosts; <code>codex-reader</code>,
+<code>claude-reader</code>, <code>dsh-reader</code> and five more are
+<em>one writer, many readers</em> wirings that point a host's rules file
+at another host's store with a recall-only snippet. Only those three
+reader wirings are marked verified against their real hosts; the rest
+print an <em>unverified</em> note
+(<code>tools/engramory_init.py:18-28</code>, <code>:1072-1077</code>).
+"Read-only" there is an instruction to the model.</p>
+<p>On dsh the plugin registers a runtime skill whose text names where
+the store is now, and re-registers it when another dsh sharing the home
+has moved the store (<code>index.js:236-290</code>). Companion mode puts
+its rules in a required runtime context, so a persona preset that drops
+optional context keeps them (<code>index.js:306-312</code>). A profile
+still set to the social mode removed in 2.0 gets no memory at all until
+the setting is saved away (<code>index.js:92-100</code>,
+<code>index.test.js:2044-2058</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="what-the-code-holds">What the code holds</h3>
+<p>The two guards are careful about the cases that would silently turn
+them off. The Python hook reads the payload as UTF-8 bytes because a
+locale decode on a Chinese Windows console either crashed it or inflated
+sizes 1.5 times (<code>hooks/engramory_index_guard.py:188-200</code>). A
+symlink or 8.3 short name to the index is still the index. A planted
+multi-gigabyte index counts as unreadable instead of crashing the guard
+open (<code>:247-251</code>). The dsh guard bounds its read of the index
+at 16 MB, and committed cases pin that a FIFO named like the index
+cannot hang the host and a device behind such a name cannot flood it
+(<code>index.js:52-60</code>, <code>index.test.js:1011-1103</code>).</p>
+<p>A project store cannot point recall at another file: an index that is
+a symlink, or resolves outside the project root, is not read, and an
+index once shown and then relinked outward is withdrawn
+(<code>index.js:1811-1830</code>, <code>index.test.js:1510-1526</code>,
+<code>:1560-1573</code>, <code>:1736-1756</code>).</p>
+<h3 id="what-it-leaves-to-the-model">What it leaves to the model</h3>
+<p><code>SECURITY.md</code> states the limits exactly. The caps are
+<em>size nudges, not security controls</em>. Shell tools, MCP file
+tools, editors and sync clients bypass both guards, as does dsh's
+<code>apply_patch</code>, whose paths are inside the patch text. The
+store is plain text any local process can alter, and a tampered
+<code>feedback</code> note is a stored prompt injection that Engramory
+does not authenticate. Writes have no lock, so two writers can lose
+updates (<code>SKILL.md:704-707</code>).</p>
+<p><strong>A repo-only note in dsh's global store reaches every
+project.</strong> The default dsh store is global, project stores exist
+only where the user made one, and the <code>scope: repo</code> label is
+not consulted on the way out (<a href="#5-memory-data-model">section
+5</a>). <code>SKILL.md</code> names this failure itself: <em>"A
+repo-only rule left <code>global</code> leaks into other projects, where
+it is simply wrong"</em>. The README lists it as <em>No project
+ID</em>.</p>
+<p><strong>A correction keeps nothing.</strong> Updating in place
+replaces the old text, deletion removes it, and the protocol requires a
+store inside a repository to be git-ignored
+(<code>SKILL.md:49-52</code>), so git history does not hold it either. A
+user who asks why the agent once believed something has the Claude Code
+transcripts and <code>engramory_trace.py</code> to search, on that host
+only.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>negative_eval</code></strong> — present. Committed
+cases assert that a store outside the session's project, and the project
+store when an index is pinned, are absent from a populated recall;
+others assert that a project index linked outward is never sent.</li>
+<li><strong><code>scope_enforced</code></strong> — withheld.
+<code>scope</code> is validated and never read on a read path; the
+project and global stores are separate directories, a physical partition
+with no key.</li>
+<li><strong><code>trust_state</code></strong> — withheld. No status
+field; <code>archive/</code> is a location, and the seven types are
+kinds, not states.</li>
+<li><strong><code>bitemporal</code></strong> — withheld.
+<code>created</code> and <code>updated</code> are dates the agent types;
+an <code>upcoming</code> note's event date lives in its name and nothing
+reads it.</li>
+<li><strong><code>audit_log</code></strong> — withheld. Nothing records
+a mutation. <code>engramory_trace.py</code> searches conversations, not
+changes to the store.</li>
+<li><strong><code>human_review</code></strong> — withheld. The dsh
+Memory page lists notes, runs a check-up and opens a file in the
+desktop's editor; editing a note there is authoring after the
+write.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A deleted note
+leaves no record of its value.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suites test the code there is: the caps, the recall plumbing, the
+installer and the doctor. <code>tests/test_index_guard.py</code> (44
+functions) pins the deny table, including incremental compaction, the
+boundary at 200 and 201 lines, <code>MultiEdit</code> chains, non-UTF-8
+and CJK payloads, and that the hook never emits <code>allow</code>.
+<code>tests/test_tools.py</code> (133) covers check, doctor and init.
+<code>adapters/dsh/plugin/index.test.js</code> (198 cases) drives the
+plugin against mocks of dsh's services. CI runs every Python suite as a
+plain script on three operating systems and two Python versions, and
+runs the node suite through <code>tests/test_dsh_plugin.py</code>, which
+skips where node is absent
+(<code>.github/workflows/test.yml</code>).</p>
+<p><code>tests/dsh_e2e/run.py</code> installs real dsh releases into a
+temporary prefix, adds the plugin and runs a scripted headless task
+against a local fake model (<code>tests/dsh_e2e/fake_llm.py</code>). It
+checks that a 260-line write is refused and leaves no file, that an LF
+edit of a CRLF index is refused, that the index is injected once, and
+that every tool dsh offers is in <code>REVIEWED_TOOLS</code>
+(<code>run.py:89-111</code>, <code>:423-429</code>). An unclassified
+tool fails the run. <code>results.json</code> holds 524 runs, all
+<code>pass</code> and all <code>win32</code>; 8 are for 2.1.1, on four
+dsh releases from the repository and from npm.
+<code>test_dsh_plugin.py</code> refuses a <code>compatible</code> claim
+in <code>package.json</code> without a passing run of the same version
+and runtime digest. The harness is not in CI.</p>
+<p>Nothing tests memory behaviour above the file layer: whether a model
+follows the write order, files a fact under the right type, or recalls
+the right note. <code>tests/dsh_e2e/README.md</code> says the harness
+<em>checks guard integration, not model judgment</em> and describes
+manual spot checks with a real model. No paper was found and no
+benchmark result is committed.</p>
+<p>Cases to want: a note marked <code>scope: repo</code> in the global
+store, asserted absent from a session in another project (it would fail
+at this commit); a correction asserted recoverable after the note is
+rewritten; two writers racing on one index.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Gate on the predicted result, and refuse only
+growth.</strong> A cap that blocks every write over the limit also
+blocks the compaction that would fix it; "ends over the cap and grew"
+lets the agent shrink the index one edit at a time.</li>
+<li><strong>Simulate the host's edit, not your idea of it.</strong>
+Match on the text the host matches on (LF-normalised, BOM dropped),
+resolve paths against the session's directory, and judge every path
+field a call names.</li>
+<li><strong>Send a changing context block only when its digest
+changes</strong>, and track what the session holds in a projection that
+a compaction resets.</li>
+<li><strong>Make the gateway's coverage a test.</strong> Enumerate every
+tool the host offers, classify each, and fail when one appears
+unclassified.</li>
+<li><strong>Refuse an injected file that a checkout can aim at another
+file</strong>: a symlinked index or one that resolves outside the
+project is never read into context.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not ship a scope label that nothing reads.</strong> If a
+field exists to stop a memory reaching the wrong project, the read path
+has to filter on it, or the default store has to be per-project.</li>
+<li><strong>Do not make correction an overwrite in a store you also tell
+people to keep out of git.</strong> Keep the prior text somewhere.</li>
+<li><strong>Do not append a full copy of a mutable index on every
+change</strong> when the conversation keeps the old ones; send a diff,
+or replace in place where the host allows it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is for one person and one agent writing a small, curated set of
+rules and decisions they want to read and edit by hand, on Claude Code
+or dsh, where the cap is enforced. It assumes the model follows a long
+protocol reliably, and the repository's own documentation claims no more
+than that. Walk away if memory must accrue without the model choosing to
+write it, if several agents write one store, if a project's notes must
+stay out of other projects on dsh without the user making a store per
+project, or if anyone will ask what a note said before it was
+corrected.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the Claude Code host's own load of <code>MEMORY.md</code>
+still stops at 200 lines and 25 KB, which the hook's defaults assume and
+this tree cannot show.</li>
+<li>How often a model on a real task files a repo-only fact in the
+global store.</li>
+<li>Whether a model weighs the newest of several index copies in one dsh
+conversation as the header asks.</li>
+<li>How the end-to-end harness fares on macOS and Linux, where
+<code>pathKey</code> does not fold case.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Protocol: <code>SKILL.md</code>, <code>rules-snippet.md</code>,
+<code>PORTING.md</code>, <code>AGENT-SETUP.md</code>,
+<code>templates/MEMORY.md</code>,
+<code>templates/example-feedback.md</code>,
+<code>templates/example-project.md</code></li>
+<li>Claude Code cap: <code>hooks/engramory_index_guard.py</code>,
+<code>hooks/settings.snippet.json</code>,
+<code>hooks/INSTALL.md</code></li>
+<li>dsh plugin: <code>adapters/dsh/plugin/index.js</code> (guard,
+recall, skill, routes, store move),
+<code>adapters/dsh/plugin/client.js</code> (settings and Memory pages),
+<code>adapters/dsh/plugin/cordis.patch.yml</code></li>
+<li>Tools: <code>tools/engramory_check.py</code>,
+<code>tools/engramory_doctor.py</code>,
+<code>tools/engramory_init.py</code>,
+<code>tools/engramory_trace.py</code></li>
+<li>Reader wiring: <code>adapters/reader/README.md</code>,
+<code>adapters/reader/reader-snippet.md</code></li>
+<li>Tests: <code>tests/test_index_guard.py</code>,
+<code>tests/test_tools.py</code>, <code>tests/test_uninstall.py</code>,
+<code>tests/test_protocol_sync.py</code>,
+<code>tests/test_dsh_plugin.py</code>,
+<code>adapters/dsh/plugin/index.test.js</code>,
+<code>adapters/dsh/plugin/client.test.js</code></li>
+<li>End-to-end: <code>tests/dsh_e2e/run.py</code>,
+<code>tests/dsh_e2e/fake_llm.py</code>,
+<code>tests/dsh_e2e/results.json</code></li>
+<li>Policy: <code>SECURITY.md</code>, <code>CHANGELOG.md</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong><code>scope</code> is read only by the doctor.</strong>
+<code>git grep -n -w scope -- adapters/dsh/plugin/index.js hooks tools</code>
+returns the two skill-text lines <code>index.js:3672</code>,
+<code>:3807</code>, the doctor's docstring, comment and
+<code>:685-747</code>, and an unrelated comment in
+<code>engramory_init.py:541</code>.</li>
+<li><strong>No search arm over the store.</strong>
+<code>git grep -n -i -E 'embedding|vector|bm25|fts5' -- tools hooks adapters/dsh/plugin/index.js</code>
+returns nothing; the control
+<code>git grep -c -i -E 'embedding' -- README.en.md</code> counts
+1.</li>
+<li><strong>No status, trust or confidence key in the doctor.</strong>
+<code>git grep -n -i -E 'status|trust|confidence|verified' -- tools/engramory_doctor.py</code>
+returns one comment about orphan status (<code>:650</code>).</li>
+<li><strong>No audit or journal.</strong>
+<code>git grep -n -i -E 'audit|journal' -- adapters/dsh/plugin/index.js tools hooks</code>
+returns two doctor comments about a filename containing
+<code>audit</code>.</li>
+<li><strong>No lock in the hook, the tools or the plugin.</strong>
+<code>git grep -n -i -E 'flock|lockf|O_EXCL|msvcrt\.locking|proper-lockfile' -- hooks tools adapters/dsh/plugin/index.js</code>
+returns nothing; the control
+<code>git grep -c -E 'O_EXCL|wx' -- adapters/dsh/plugin/index.js</code>
+counts 2.</li>
+<li><strong>Recall never opens <code>archive/</code>.</strong>
+<code>git grep -n 'ARCHIVE_DIR' -- adapters/dsh/plugin/index.js</code>
+returns <code>:684</code> and lines 1054-1402, all in the Memory page's
+listing and opener; <code>indexRecall</code> is
+<code>:1685-1757</code>.</li>
+<li><strong>The end-to-end harness is not in CI.</strong>
+<code>git grep -n 'dsh_e2e' -- .github</code> returns nothing; the
+control <code>git grep -n 'test_dsh_plugin' -- .github</code> returns
+<code>test.yml:46</code>.</li>
+<li><strong>Every recorded end-to-end run is on Windows.</strong>
+<code>python3 -I -c 'import json,sys,collections; r=json.load(open(sys.argv[1]))["runs"]; print(len(r), collections.Counter((x["result"], x.get("platform")) for x in r))' tests/dsh_e2e/results.json</code>
+prints <code>524</code> and <code>('pass', 'win32'): 524</code>.</li>
+<li><strong>No submodules, no paper.</strong> <code>.gitmodules</code>
+and <code>CITATION.cff</code> are absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex|@article|@misc' -- . ':!*.png' ':!*.gif' ':!*.mp4'</code>
+returns nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/tinqiao-oss/engramory/commit/d3b6380238d2c2e3a4c965939cfda420f81a8d76"><code class="commit-id" title="d3b6380238d2c2e3a4c965939cfda420f81a8d76">d3b63802…</code></a>.
+First reading, read at the user's request from the 2026-12-02 triage
+shortlist, from a full clone at the head of <code>master</code>, two
+commits after tag v2.1.1. Screened: one auto-run surface
+(<code>hooks/</code>, holding <code>INSTALL.md</code>,
+<code>engramory_index_guard.py</code> and
+<code>settings.snippet.json</code>, which a harness can register), no
+build-time execution, nothing inside the cooldown, no unpinned surface;
+<code>SECURITY.md</code> read. Nothing was installed, built or run, and
+no test was run; one Python one-liner counted the committed
+<code>results.json</code>. One mark (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

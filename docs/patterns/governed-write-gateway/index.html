@@ -644,6 +644,20 @@ already in the store when you turned the guard on. They are not
 substitutes, and a system with a governed write gateway of its own has
 the better version of the first half — because it knows which writes are
 writes.</p>
+<p><a href="../../systems/engramory/">Engramory</a> meets AEGIS's
+problem from inside the host and turns it into a test. Its dsh plugin
+gates one property, the size of the memory index, through dsh's tool
+guard, so it too recognises only the writes it can name:
+<code>write</code>, <code>edit</code>, <code>str_replace</code>,
+<code>insert</code> and <code>str_replace_editor</code>'s write commands
+(<code>adapters/dsh/plugin/index.js:62-72</code>,
+<code>:2794-2801</code>). Its end-to-end harness lists every tool a real
+dsh release offers and fails the run on any not in
+<code>REVIEWED_TOOLS</code>, or on a reviewed non-writer whose schema
+has grown both a path and a body argument
+(<code>tests/dsh_e2e/run.py:89-115</code>, <code>:423-429</code>). The
+shell tools sit in that list as documented bypasses, so the test keeps
+the list current without closing the gap.</p>
 <p><a href="../../systems/mama/">MAMA</a> has the gate and shows where
 its policy stops. Every <code>decisions</code> mutation outside
 migrations runs inside <code>appendJudgmentOnAdapter</code>, which
