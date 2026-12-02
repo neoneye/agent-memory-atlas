@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A pure-Go binary that distills
+coding-agent sessions or NDJSON corpora into observations, versioned
+per-lens facets with confidence decay, and narrative profiles, served
+over MCP.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="witness — Agent Memory Atlas">
+    <meta property="og:description" content="A pure-Go binary that
+distills coding-agent sessions or NDJSON corpora into observations,
+versioned per-lens facets with confidence decay, and narrative profiles,
+served over MCP.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="witness — Agent Memory Atlas">
+    <meta name="twitter:description" content="A pure-Go binary that
+distills coding-agent sessions or NDJSON corpora into observations,
+versioned per-lens facets with confidence decay, and narrative profiles,
+served over MCP.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>witness — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "witness",
+      "description": "A pure-Go binary that distills coding-agent sessions or NDJSON corpora into observations, versioned per-lens facets with confidence decay, and narrative profiles, served over MCP.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A dated history of how a person changed,
+dated by when the reviewer noticed</p>
+          <h1>witness</h1>
+          <p class="document-deck">A pure-Go binary that distills
+coding-agent sessions or NDJSON corpora into observations, versioned
+per-lens facets with confidence decay, and narrative profiles, served
+over MCP.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/IngTian/witness">
+              <span>Source</span>
+              <strong>IngTian/witness</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/IngTian/witness/commit/f3998902bdcdd1a6a026f9123746d103ebfbcc34" title="f3998902bdcdd1a6a026f9123746d103ebfbcc34">
+              <span>Analyzed revision</span>
+              <code>f3998902…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/IngTian--witness" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>IngTian--witness</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, matching the five npm manifests</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>33,066
+lines of non-test Go and 49,867 of Go tests; the memory is
+internal/store (7,775), internal/distill (5,014), internal/mcp (462) and
+internal/vector (69), with prompts under prompts/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>181
+commits from 2 July to 24 November 2026, 162 of them by one author and
+19 by three others; 35 tags, latest v0.15.1 on 23 November
+2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,224
+top-level Go test functions in 228 files; CI runs go test ./... on
+Ubuntu and Windows and -race on two packages, with OpenCode and Codex
+contract suites in their own workflows; none run for this
+reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>witness is a single pure-Go binary that turns a text stream into a
+dated record of how its subject changed. It captures Claude Code,
+OpenCode and Codex sessions through hooks, or any corpus through NDJSON
+ingest, into one SQLite file. A background worker distills them in three
+model-driven passes: raw turns into <strong>observations</strong>,
+observations into versioned <strong>facets</strong>, facets into
+Markdown <strong>portraits</strong>. Notable: the model judges and Go
+applies the rules. A facet changes value only on a flagged
+contradiction, confidence moves at most 0.1 per review and decays on
+read, and a deleted observation reaches the facets without a refold.
+Weak: the headline. A facet version's <code>valid_from</code> and
+<code>recorded_at</code> come from the same review clock, so the dated
+history records when witness noticed a change, not when it happened.</p>
+<p>The design is collect-only. Nothing is injected into a session. An
+agent reads the archive over five MCP tools, a person reads
+<code>witness profile</code> or a static HTML view, and every derived
+layer is regenerable from the verbatim raw turns.</p>
+<p>Three things matter more than the rest:</p>
+<ul>
+<li><strong>One clock under two names.</strong> All six writers of a
+facet version set <code>ValidFrom: nowStr, RecordedAt: nowStr</code>,
+and the field's own comment says <em>"review time, not content ts"</em>
+(<code>internal/store/types.go:108</code>). The source dates exist one
+layer down, and the HTML view computes the real arrival from them,
+<em>"a median of 15 days later on the reference clone"</em>
+(<code>internal/view/traits.go:172-186</code>). Nothing stores it.</li>
+<li><strong>Backfills fold in completion order.</strong> The review
+reads observations by insertion sequence, which a parallel drain sets by
+whichever model call returned first. The prompt tells the model they are
+<em>"in chronological order (oldest first)"</em>
+(<code>prompts/default/review.md:9</code>).</li>
+<li><strong>The agent holds both evidence verbs.</strong>
+<code>record_observation</code> stores the agent's sentence verbatim as
+evidence and <code>delete_observation</code> removes any observation by
+id. Neither is authenticated.</li>
+</ul>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, matching the
+five npm manifests. The Windows zip built by
+<code>make package-windows</code> ships the multilingual-e5-small
+weights and tokenizer with no licence file beside them
+(<code>Makefile:37-49</code>).</p>
+<p>One mark, <code>negative_eval</code>. <a
+href="#9-reliability-safety-and-trust">Section 9</a> gives the reason
+for each of the six withheld.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>facet</strong>: a named attribute of the
+subject within a lens and a dimension, such as
+<code>default · thinking · diagnoses_before_acting</code>, whose value
+is a paragraph of model prose. Beneath it sit
+<strong>observations</strong>, one sentence each with an evidence anchor
+and a poignancy, and beneath those the <strong>raw</strong> turns,
+append-only and never touched by a model
+(<code>internal/store/types.go:5-13</code>).</p>
+<p>A facet has a list of versions and at most one open one. The review
+model sees the new observations and the live facets of one lens, and
+returns assertions with <code>contradicts_prior</code>
+(<code>internal/distill/reviewer.go:76-84</code>). Go then applies one
+of four branches (<code>:304-402</code>):</p>
+<ul>
+<li><strong>New key</strong>: a version opens.</li>
+<li><strong>No open version</strong>: a version reopens.</li>
+<li><strong>Contradiction with a different value</strong>: the open
+version gets <code>valid_to</code> and a new one opens.</li>
+<li><strong>Anything else</strong>: confidence steps toward the returned
+number by at most 0.1, and the cited ids are merged in.</li>
+</ul>
+<p>Absence never closes a version. It lowers confidence on read, by half
+every 3,000 observations of that lens since the facet was last
+confirmed, floored at 0.1
+(<code>internal/store/types.go:123-199</code>).</p>
+<p>A facet leaves the live profile in two ways, both archival.
+Compaction merges several facets into a survivor or retires one, on a
+model's plan that a person confirms. A review retires a facet whose
+current version cited observations that have all been deleted
+(<code>internal/distill/reviewer.go:248-283</code>). A retired key comes
+back when a later review asserts it again, and an assertion on a merged
+key lands on the survivor (<code>:314-320</code>).</p>
+<p>The facet is never verified. Every assertion is live the moment it is
+written, and confidence describes how often the evidence recurred, not
+whether the claim may be acted on.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a facet version opens and closes on the review clock; source dates stop at the observation, and a delete reaches the facet at the next review</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a facet version opens and closes on the review clock; source dates stop at the observation, and a delete reaches the facet at the next review
+flowchart TD
+  SRC[&quot;raw turn or record&lt;br/&gt;ts = capture time,&lt;br/&gt;or caller&#39;s ts on ingest&quot;]
+  SRC --&gt; OBS[&quot;observation&lt;br/&gt;ts = session&#39;s last turn&quot;]
+  AG[&quot;record_observation&lt;br/&gt;agent text, verbatim&quot;] --&gt; OBS
+  OBS --&gt; WIN[&quot;review window&lt;br/&gt;insertion order,&lt;br/&gt;not ts order&quot;]
+  WIN --&gt; M{&quot;model asserts:&lt;br/&gt;contradicts_prior?&quot;}
+  M --&gt;|&quot;new key&quot;| OPEN[&quot;version opens&lt;br/&gt;valid_from = recorded_at&lt;br/&gt;= review clock&quot;]
+  M --&gt;|&quot;yes, new value&quot;| CLOSE[&quot;old valid_to =&lt;br/&gt;review clock;&lt;br/&gt;new version opens&quot;]
+  M --&gt;|&quot;no&quot;| STEP[&quot;confidence moves&lt;br/&gt;at most 0.1&quot;]
+  OPEN --&gt; LIVE[&quot;live facet&lt;br/&gt;decays on read to 0.1&quot;]
+  CLOSE --&gt; LIVE
+  STEP --&gt; LIVE
+  DEL[&quot;delete_observation&quot;] --&gt; PR[&quot;next review strips id;&lt;br/&gt;no evidence left:&lt;br/&gt;retired&quot;]
+  PR --&gt; ARCH[&quot;archived&lt;br/&gt;out of every live read&quot;]
+  LIVE --&gt;|&quot;compact: person&#39;s y&lt;br/&gt;or --yes&quot;| ARCH
+  ARCH --&gt;|&quot;retired key&lt;br/&gt;asserted again&quot;| LIVE</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One binary, <code>witness</code>, serves every role: hook entry
+points, the MCP server, the CLI and the detached worker. The data
+directory holds <code>witness.db</code> and <code>profile/*.md</code>,
+located by <code>resolveRoot</code> over <code>dataDirNames</code>
+(<code>internal/store/store.go:13-25</code>).</p>
+<ul>
+<li><strong>Store.</strong> SQLite through the pure-Go modernc driver,
+one connection per process, WAL, <code>busy_timeout=5000</code>, foreign
+keys on (<code>internal/store/db.go:136-150</code>). The database is
+also the work queue: a <code>progress</code> row per session and lens is
+the mining watermark. The schema is at version 15
+(<code>internal/store/testdata/schema/v15.sql</code>).</li>
+<li><strong>Embeddings.</strong> multilingual-e5-small in ONNX, run in
+Go through GoMLX, 384 dimensions, fetched once from a pinned Hugging
+Face revision and checked by SHA-256
+(<code>internal/model/fetch.go:36-44</code>).</li>
+<li><strong>Search.</strong> A brute-force cosine scan
+(<code>internal/vector/vector.go</code>).</li>
+<li><strong>Models.</strong> Every model call goes to the user's own
+runner: <code>claude -p</code> with <code>--safe-mode</code> and
+<code>--tools ""</code>
+(<code>internal/platform/claude/runner.go:253</code>), a private
+<code>opencode serve</code> with a deny-all tool policy, or
+<code>codex exec</code> under a witness-owned login.</li>
+</ul>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>./install.sh claude</code> builds the binary, fetches the 448
+MB model and wires hooks and MCP; npm packages carry prebuilt binaries
+for OpenCode. Capture and local reads need no account and no network.
+Distillation needs one of the three agent CLIs signed in, and without
+one no observation, facet or portrait is ever written. The store is
+plain SQLite and Markdown, readable and repairable by hand.
+<code>witness export --all</code> copies database, config and lenses;
+<code>witness merge</code> folds another archive in after showing a
+plan.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>cmdCapture</code> appends one raw
+record per hook event and always returns nil
+(<code>cmd/commands/capture.go:37-71</code>,
+<code>internal/platform/claude/capture.go:20-43</code>). OpenCode and
+Codex are imported from their own SQLite and JSONL histories.</li>
+<li><strong>Ingest.</strong> <code>groupSessions</code> turns NDJSON
+into <code>file:</code> sessions and normalises a caller's
+<code>ts</code>, falling back to now
+(<code>cmd/commands/ingest.go:94-177</code>). A changed body under the
+same id replaces the session's suffix and rolls the watermark back
+(<code>internal/store/raw.go:26-72</code>).</li>
+<li><strong>Mining.</strong> <code>MineSession</code> runs each enabled
+lens's extract prompt over that lens's delta; <code>CommitMining</code>
+writes observations and advances watermarks in one generation-guarded
+transaction (<code>internal/distill/worker.go:206-551</code>).</li>
+<li><strong>Review.</strong> <code>Reviewer.Run</code> prunes deleted
+evidence, then <code>foldLensWindowed</code> folds each lens in windows,
+writing facets and confidence events together and stamping the per-lens
+watermark after each
+(<code>internal/distill/reviewer.go:87-227</code>).</li>
+<li><strong>Facet write.</strong> <code>WriteFacetsPruned</code> deletes
+every facet row and reinserts the whole profile under
+<code>BEGIN IMMEDIATE</code>
+(<code>internal/store/facets.go:125-229</code>).</li>
+<li><strong>Compaction.</strong> <code>witness compact</code> plans per
+dimension, prints the plan and asks; <code>Compactor.Apply</code>
+archives absorbed and retired facets and rewrites survivors
+(<code>cmd/commands/compact.go:63-181</code>,
+<code>internal/distill/compact.go:880-995</code>).</li>
+<li><strong>Portraits.</strong> <code>Summarizer</code> regenerates a
+lens's Markdown when the signature of model, prompt and facet text
+changes; <code>Resolver</code> links portrait sentences to the traits
+they rest on (<code>internal/distill/summarize.go</code>,
+<code>internal/distill/sources.go</code>).</li>
+<li><strong>MCP.</strong> Five tools
+(<code>internal/mcp/server.go:190-382</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Raw.</strong> <code>session</code>, <code>seq</code>,
+<code>ts</code>, <code>role</code>, <code>effort</code>,
+<code>text</code>. Claude Code turns carry capture time; imported and
+ingested turns carry their source's time.</p>
+<p><strong>Observation.</strong> <code>obs_id</code> is the first 12 hex
+characters of <code>sha1(session|lens|text)</code>, so the same sentence
+in the same session is one row
+(<code>internal/store/obs.go:11-18</code>). <code>ts</code> is the
+session's last raw turn at mining time, since the extract prompt returns
+none (<code>internal/distill/worker.go:227</code>,
+<code>:449-451</code>). <code>source</code> is <code>mined</code> or
+<code>active</code>. An embedding failure keeps the row without a
+vector, and search skips it.</p>
+<p><strong>Facet.</strong> <code>UNIQUE(lens, dimension, key)</code>
+with <code>last_seen</code>, <code>archived_at</code>,
+<code>merged_into</code> and <code>archive_reason</code>. Versions sit
+in <code>facet_versions</code>, keyed by <code>(facet_id, pos)</code>,
+with <code>value</code>, <code>claim</code>, <code>confidence</code>,
+<code>confidence_seq</code>, <code>because_of</code> as a JSON list, and
+the three time columns. Row ids change on every write, so
+<code>merged_into</code> names a facet by <code>dimension/key</code>
+text.</p>
+<p><strong>Time.</strong> <code>valid_from</code> and
+<code>recorded_at</code> are equal on every version, and
+<code>valid_to</code> is the time of the review that closed it. A
+<code>state</code> facet, which the review prompt asks the model to
+close by recency, closes at the review that notices.</p>
+<p><strong>Confidence log.</strong> <code>confidence_log</code> takes
+one row per accepted assertion and per compaction survivor: facet name,
+time, clock, from, to and one of seven kinds
+(<code>internal/store/confidencelog.go:5-31</code>).</p>
+<p><strong>Scope.</strong> A lens tag on every observation and facet;
+session ids prefixed <code>opencode:</code>, <code>codex:</code>,
+<code>file:</code> or <code>mcp:</code>; <code>session_meta.cwd</code>,
+read only by <code>witness merge</code>
+(<code>internal/store/types.go:67-76</code>). Separate corpora are meant
+to live in separate data directories.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Observations</strong> are searched by cosine against the
+query's embedding, filtered to one lens before ranking, top 8 by
+default, with no score floor
+(<code>internal/vector/vector.go:46-69</code>,
+<code>internal/mcp/server.go:196-232</code>). Every call reads and
+decodes all of that lens's embeddings. The query is capped at 8,000
+characters because the tokenizer allocates per byte.</p>
+<p><strong>Facets</strong> are not searched. <code>get_facets</code>
+prints every live facet of a lens with its full <code>Value</code> and
+its decayed confidence (<code>internal/mcp/server.go:443-462</code>).
+The review prompt uses the short <code>Claim</code> because values are
+long: a comment records 2,039 facets carrying 2,411,507 characters of
+value on the author's archive
+(<code>internal/distill/reviewer.go:600-612</code>). Compaction reduces
+the count. Without it, one <code>get_facets</code> call on a lens that
+size returns megabytes into the agent's context.</p>
+<p><strong>Portraits</strong> are served as stored, with a note when the
+facets have moved since
+(<code>internal/mcp/server.go:335-357</code>).</p>
+<p>Nothing is automatic. The agent chooses to call a tool, so the
+provider's prefix cache is untouched.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Mining</strong> sends a session's new turns to one model call
+per lens, with chunking off by default, and keeps every returned
+observation that has text
+(<code>internal/distill/worker.go:561-601</code>). The observation log
+keeps every occurrence: a cosine dedup that dropped near-duplicates was
+removed on the stated ground that repetition is the reinforcement signal
+(<code>:419-434</code>). Truncated JSON is a retryable failure; prose
+with no JSON array advances the watermark and is counted as drift.</p>
+<p><strong>The review fold</strong> sends at most 16,000 characters of
+observations per call with the lens's live facets, re-reads the profile
+between windows, and asks the model only which facets the new evidence
+bears on (<code>internal/distill/reviewer.go:150-227</code>). Its order
+is <code>seq</code>, chosen so a window boundary never skips a row
+(<code>:138-149</code>). In live capture <code>seq</code> roughly
+follows time. In a backfill it does not: pending sessions are ordered by
+session id (<code>internal/store/queue.go:551</code>), and the drain
+commits each session when its model call returns, <em>"we drop only the
+ORDER"</em> (<code>internal/distill/drain.go:274-281</code>). A corpus
+ingested in one run is folded in an order unrelated to its dates, and
+each window's contradiction verdicts are judged against whatever earlier
+windows left.</p>
+<p><strong>Agent writes</strong> go through
+<code>record_observation</code>, staged verbatim as <code>active</code>
+and drained at the next mine, capped at 200 per session and 5,000 in
+total (<code>internal/mcp/server.go:242-293</code>,
+<code>internal/store/obs.go:65-101</code>).</p>
+<p><strong>Deletion</strong> removes the observation row and appends its
+id to a pending list in <code>meta</code>, in one transaction
+(<code>internal/store/obs.go:211-230</code>). The next review strips the
+id from every version of every facet and retires an active facet whose
+current version is left citing nothing, logging a <code>retire</code>
+event (<code>internal/distill/reviewer.go:248-283</code>). The docstring
+calls the delete <em>"Durable against re-mining"</em> because
+<em>"obs_id dedup would catch it even if it did"</em>
+(<code>internal/store/obs.go:197-199</code>). It would not: the dedup is
+<code>INSERT OR IGNORE</code> against a row that no longer exists, and
+<code>PendingDeletedObservations</code> drops any id that names an
+observation again (<code>:241-245</code>). A re-mine after a raw replace
+or <code>lens backfill --fresh</code> can put the row back, and a
+paraphrase gets a new id regardless. The prune's own test requires that
+outcome: <code>TestPruneSkipsADeletedIDThatExistsAgain</code> re-stages
+a deleted sentence and requires the facet to keep citing it
+(<code>internal/distill/prunedeleted_test.go:134-147</code>).</p>
+<p><strong>Compaction</strong> is the one structural rewrite, planned by
+a model per dimension and validated in Go
+(<code>internal/distill/compact.go:16-80</code>). It runs only on
+<code>witness compact</code>.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Capture is one SQLite insert per turn on the hook's path. Mining runs
+in a detached worker that the session-start and session-end hooks spawn
+(<code>cmd/commands/session.go:22-53</code>), one model call per session
+per lens. An observation is searchable once its session is mined, at the
+next session boundary. A facet moves at the next review, after five
+mined sessions or 30 points of poignancy by default
+(<code>internal/store/config.go:112-113</code>, <code>:701-708</code>).
+A review that changes facets also regenerates every affected portrait
+and resolves its sources, so portraits cost model calls whether or not
+anyone reads them, as <code>docs/how-it-works.md</code> says. No model
+pass re-reads the whole store unprompted. Every facet write rewrites the
+whole facets table in SQLite.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>witness wire claude|opencode|codex</code> installs capture and
+the MCP entry. The five tools are <code>search_observations</code>,
+<code>get_facets</code>, <code>get_profile</code>,
+<code>record_observation</code> and <code>delete_observation</code>. The
+profile tool defaults to the cross-lens <code>unified</code> portrait
+and the two read tools to the <code>default</code> lens. Hooks print no
+context, so the agent sees memory only when it asks.</p>
+<p>The model has write power over the evidence and none over the facets.
+The tool descriptions call facets reviewer-owned and name adding or
+deleting an observation as the supported correction. A lens is a
+directory of <code>lens.json</code>, an extract prompt and a review
+prompt, registered centrally and never read from a repository, so a
+cloned repository cannot change what gets noticed.
+<code>witness lens try</code> previews a lens on real sessions without
+writing.</p>
+<p>Adapting it to another agent means an importer for that agent's
+transcript store: <code>internal/platform/registry.go</code> requires
+only identity and treats capture, import and running as optional.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="what-the-dates-mean">What the dates mean</h3>
+<p>A reader of <code>witness facets --expand</code>, or of the README's
+<code>2026-02 → 2026-05</code> example, would take those as when a habit
+changed. They are the dates of the reviews that wrote and closed each
+version. For a person's own sessions the gap is the review lag. For a
+corpus spanning 2024 to 2026 ingested in one evening, every facet opens
+that evening, and the only dates that describe the subject are on the
+observations. The code computes evidence time in two places, the view's
+arrival and the merge's <code>evidenceTime</code>, the latest timestamp
+among a version's cited observations
+(<code>internal/store/merge.go:1316-1330</code>). Neither writes it to
+the version.</p>
+<h3 id="provenance">Provenance</h3>
+<p>Every version cites observation ids, and every observation carries an
+evidence anchor and its session, so a claim traces back to turns. The
+citations are the model's: a comment counts 48 facets on a real archive
+resting on ids the model invented
+(<code>internal/distill/reviewer.go:240-242</code>).</p>
+<h3 id="prompt-injection-and-the-agents-reach">Prompt injection and the
+agent's reach</h3>
+<p>The extractor runs with tools disabled, so hostile text in a session
+can at worst shape what is noticed. The agent's reach is larger.
+<code>record_observation</code> writes any sentence as evidence about
+the user, with poignancy up to 10, so three calls cross the default
+poignancy trigger for a review. <code>delete_observation</code> takes
+any id. The server's own comment calls the record tool unauthenticated
+and bounds it by quantity alone
+(<code>internal/mcp/server.go:54-58</code>).</p>
+<h3 id="concurrency-and-data-loss">Concurrency and data loss</h3>
+<p>One connection per process, WAL, <code>BEGIN IMMEDIATE</code> on
+facet writes, and a worker lock across review, compaction and merge.
+Mined observations commit with the watermark under a raw-generation
+check, so a replace landing mid-mine discards the stale result. Capture
+swallows every error by contract. <code>lens backfill --fresh</code>
+deletes a lens's observations, facets and confidence history and warns
+first, because <code>active</code> observations are not re-created by a
+re-mine (<code>internal/store/queue.go:419-472</code>).</p>
+<h3 id="marks-withheld">Marks withheld</h3>
+<ul>
+<li><strong><code>bitemporal</code>.</strong> One clock. All six writers
+set <code>valid_from</code> and <code>recorded_at</code> from
+<code>nowStr</code> (<code>internal/distill/reviewer.go:326</code>,
+<code>:348</code>, <code>:358</code>,
+<code>internal/distill/compact.go:928</code>, <code>:951</code>,
+<code>:980</code>), and no read filters on either column. Content time
+exists on observations and is derived for display, never stored on a
+version.</li>
+<li><strong><code>tombstone</code>.</strong> The pending-delete list is
+consumed by the next review and ignores ids that exist again.
+<code>witness merge</code> says in its own header that <em>"There are no
+tombstones that cross"</em>
+(<code>internal/store/merge.go:26-27</code>).</li>
+<li><strong><code>trust_state</code>.</strong> A facet is active or
+archived, and every assertion is active when written. Confidence is a
+float that decays to a floor and never withholds. <code>mined</code> and
+<code>active</code> record provenance, not belief.</li>
+<li><strong><code>scope_enforced</code>.</strong> The lens is applied as
+a filter on every read, and it partitions by analytic question, not by
+owner or context: every enabled lens mines every session, and the caller
+names the lens per call. Separate archives are separate
+directories.</li>
+<li><strong><code>audit_log</code>.</strong> <code>confidence_log</code>
+is the near miss. It is written in the same transaction as the facets
+and no review truncates it. It records no row for a facet that
+compaction archives, none for the claim pass or a merge, and nothing for
+the deletion of an observation. <code>lens backfill --fresh</code>
+deletes it, and a merge renames rows in place
+(<code>internal/store/queue.go:459-462</code>,
+<code>internal/store/merge.go:367-376</code>).</li>
+<li><strong><code>human_review</code>.</strong> Nothing waits. Facets
+are live on write. Compaction's confirmation is a prompt inside one
+invocation with a <code>--yes</code> flag for scripts
+(<code>cmd/commands/compact.go:51</code>), and the agent holds the
+evidence verbs.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific. Many tests pin a past defect by
+name: a review that could only ratchet confidence up, a delete that
+refolded a whole lens, archived facets resurrected by the next fold,
+source-scan tests that broke on CRLF checkouts. Store tests open real
+SQLite in a temporary directory, and schema dumps from five past
+versions are migrated and compared to a fresh archive.</p>
+<p>The negative cases concern archived facets. The CLI listing, the
+review prompt and the HTML view each hold a live facet beside merged and
+retired ones and require only the live one
+(<code>cmd/commands/facets_archived_test.go:46-60</code>,
+<code>internal/distill/compactintegration_test.go:18-39</code>,
+<code>internal/view/traits_test.go:342-373</code>).
+<code>TestDeleteThenReviewRetiresWithoutRefolding</code> runs delete,
+review and re-assertion end to end on a real store with a fake model
+(<code>internal/distill/prunedeleted_test.go:263-301</code>).</p>
+<p>Gaps:</p>
+<ul>
+<li><code>vector.Search</code>'s lens filter, which its comment marks
+<em>"CRITICAL"</em>, has no test;
+<code>internal/vector/vector_test.go</code> holds
+<code>TestCosine</code> only.</li>
+<li>The MCP tests use a fake store whose <code>ReadObservations</code>
+ignores the lens, so a leak across lenses would pass them
+(<code>internal/mcp/fakestore_test.go:46-50</code>).</li>
+<li>No case requires a deleted observation to stay gone after a re-mine,
+folds a backfill out of order, or asserts what <code>valid_from</code>
+means.</li>
+</ul>
+<p>There is no retrieval-quality eval, no benchmark harness and no
+paper. The README's numbers for its worked examples, such as 188
+articles to 392 observations to 52 facets, describe committed sample
+output under <code>examples/</code>; none was re-run.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Let the model judge and let code apply.</strong> The model
+says which facets the evidence bears on and whether a change is
+sustained; code decides what a change does to the history and refuses a
+malformed assertion.</li>
+<li><strong>Decay on read, on an evidence clock.</strong> Store
+confidence as of its last confirmation, decay it by the observations of
+that lens since, floor it, and show the model the decayed value so
+agreement cannot snap it back.</li>
+<li><strong>Cap the step per review in both directions.</strong> A
+symmetric 0.1 stops one weak window from flattening a facet built on
+forty observations, and stops a <code>max()</code> from turning
+confidence into a ratchet.</li>
+<li><strong>Make deletion reach the derived layer by list, not by
+refold.</strong> Record the deleted id, strip it at the next fold under
+the writer's lock, and retire what is left citing nothing.</li>
+<li><strong>Split the claim from the analysis.</strong> Send the review
+one sentence per facet and keep the prose for people.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Calling record time validity time.</strong> If a version's
+start comes from the writer's clock, the column is a second copy of
+<code>recorded_at</code>. Carry the evidence's time through to the
+version, or name the column for what it is.</li>
+<li><strong>Telling a model its input is chronological when the queue is
+not.</strong> Sort each window by the time the prompt promises, or state
+the real order in the prompt.</li>
+<li><strong>Docstrings that assert durability.</strong> A claim that a
+delete survives a re-mine needs the test that re-mines.</li>
+<li><strong>Unbounded structured reads.</strong> A tool that returns
+every full record of a growing set needs a budget before the archive
+reaches the size its author already measured.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>witness suits one person who wants a reflective record of their own
+working habits over months, accepts model calls every few sessions on
+their own subscription, and never wants memory injected into a session.
+Read its dates as review dates and it does what it says. It is a poor
+base for the README's second use, a dated history of a corpus whose
+events carry dates of their own, because those dates do not reach the
+facets. It is also a poor fit for an agent that must act on what it
+remembers: nothing is verified, the agent can edit the evidence, and the
+read surface is a profile of a person rather than facts for a task.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>valid_from</code> meant to take the evidence time once a
+backfill path exists, and would the merge and the view then read it
+instead of deriving it?</li>
+<li>How large does <code>get_facets</code> get on archives never
+compacted, and has an agent been observed truncating it?</li>
+<li>How often does a backfill's out-of-order fold produce a
+close-and-reopen arc that a time-ordered fold would not?</li>
+<li>Is anything done with the 48 invented citations beyond counting
+them?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Store and schema: <code>internal/store/types.go</code>,
+<code>db.go</code>, <code>facets.go</code>, <code>obs.go</code>,
+<code>raw.go</code>, <code>queue.go</code>,
+<code>confidencelog.go</code>, <code>merge.go</code>,
+<code>testdata/schema/v15.sql</code></li>
+<li>Distillation: <code>internal/distill/worker.go</code>,
+<code>drain.go</code>, <code>reviewer.go</code>,
+<code>compact.go</code>, <code>claim.go</code>,
+<code>summarize.go</code>, <code>sources.go</code></li>
+<li>Prompts: <code>prompts/default/extract.md</code>,
+<code>review.md</code>, <code>prompts/summarize/</code></li>
+<li>Retrieval: <code>internal/vector/vector.go</code>,
+<code>internal/embed/embed.go</code>,
+<code>internal/model/fetch.go</code></li>
+<li>Surfaces: <code>internal/mcp/server.go</code>,
+<code>cmd/commands/capture.go</code>, <code>session.go</code>,
+<code>ingest.go</code>, <code>facets.go</code>, <code>compact.go</code>,
+<code>observations.go</code></li>
+<li>View: <code>internal/view/traits.go</code></li>
+<li>Tests: <code>cmd/commands/facets_archived_test.go</code>,
+<code>internal/distill/compactintegration_test.go</code>,
+<code>prunedeleted_test.go</code>, <code>confidencelog_test.go</code>,
+<code>reviewer_test.go</code>,
+<code>internal/mcp/fakestore_test.go</code>,
+<code>internal/view/traits_test.go</code>,
+<code>internal/vector/vector_test.go</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>Every version start is the review clock.</strong>
+<code>git grep -n -E 'ValidFrom:' -- '*.go' ':!*_test.go'</code> returns
+six writers, each <code>ValidFrom: nowStr, RecordedAt: nowStr</code>,
+and the reader in <code>facets.go</code>.</li>
+<li><strong>No read filters on validity.</strong>
+<code>git grep -n -i -E 'valid_from|valid_to' -- '*.go' ':!*_test.go'</code>
+returns the schema, one SELECT, one INSERT and comments; no WHERE
+clause.</li>
+<li><strong>No trust state on a facet or observation.</strong>
+<code>git grep -n -i -E 'status|verified|trusted|candidate|rejected' -- internal/store/testdata/schema/v15.sql internal/store/types.go</code>
+returns nothing; <code>archived|merged_into</code> on the same files
+matches.</li>
+<li><strong>No scope key beyond cwd.</strong>
+<code>git grep -n -i -E 'user_id|tenant|project_id|cwd' -- internal/store/testdata/schema/v15.sql internal/distill internal/mcp</code>
+returns only <code>session_meta.cwd</code>.</li>
+<li><strong>The pending-delete list has one consumer.</strong>
+<code>git grep -n -E 'PendingDeletedObservations|deletedObsPendingKey' -- '*.go' ':!*_test.go'</code>
+returns the writer and reader in <code>obs.go</code>, the prune in
+<code>reviewer.go</code>, the facet write that clears it and the
+interface; no mining or append path appears.</li>
+<li><strong>Two of four facet writers log nothing.</strong>
+<code>git grep -n -E '\.WriteFacets(Logged|Pruned)?\(|writeFacetsTx\(' -- '*.go' ':!*_test.go'</code>
+shows the claim pass on <code>WriteFacets</code> and the merge on
+<code>writeFacetsTx</code>, neither with events.</li>
+<li><strong>The lens filter in search is untested.</strong>
+<code>grep -n 'func Test' internal/vector/vector_test.go</code> returns
+<code>TestCosine</code> only.</li>
+<li><strong>No memory benchmark.</strong>
+<code>git grep -n -i -E 'longmemeval|locomo' -- .</code> returns
+nothing; <code>poignancy|locomo</code> on the same tree matches.</li>
+<li><strong>No paper.</strong>
+<code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|doi\.org' -- .</code>
+returns only ingest-id examples in <code>cmd/commands/ingest.go</code>
+and its test; <code>CITATION.cff</code> is absent.</li>
+<li><strong>No submodules.</strong> <code>.gitmodules</code> is
+absent.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/IngTian/witness/commit/f3998902bdcdd1a6a026f9123746d103ebfbcc34"><code class="commit-id" title="f3998902bdcdd1a6a026f9123746d103ebfbcc34">f3998902…</code></a>.
+First reading at the pin, read at the user's request from the 2026-12-02
+triage shortlist, from a full clone at the head of <code>main</code>
+(tag v0.15.1), read only. Screened: two auto-run surfaces
+(<code>hooks/witness.sh</code>, which a plugin manifest can register,
+and <code>server.json</code>, an MCP manifest whose start command
+fetches a package with <code>npx</code>), two build-time surfaces
+(<code>Makefile</code> and the <code>prepublishOnly</code> script in
+<code>npm/opencode/package.json</code>), nothing inside the cooldown,
+<code>go.sum</code> unchanged for 151 days; <code>AGENTS.md</code> and
+<code>CLAUDE.md</code> read as data. Nothing was installed, built or
+run, and no test was run. One mark (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

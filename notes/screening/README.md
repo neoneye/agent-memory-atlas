@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 913 of 914 screened at the report's current pin.**
+**Progress: 914 of 915 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 444 |
+| Repositories with an auto-run surface (`RUNS`) | 445 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 410 |
-| Repositories with build-time execution (`EXEC`) | 656 |
+| Repositories with build-time execution (`EXEC`) | 657 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
 
@@ -463,6 +463,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`windie-sandbox`](../../content/systems/windie-sandbox.md) | `.gitmodules` |
 | [`windieos`](../../content/systems/windieos.md) | `.vscode/settings.json` |
 | [`windvane`](../../content/systems/windvane.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
+| [`witness`](../../content/systems/witness.md) | `hooks/`, `server.json` |
 | [`yantrik-mind`](../../content/systems/yantrik-mind.md) | `.codex/config.toml` |
 | [`yantrikdb-mcp`](../../content/systems/yantrikdb-mcp.md) | `.mcp.json`, `mcp.json`, `server.json` |
 | [`yggdrasil`](../../content/systems/yggdrasil.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json`, `server.json` |

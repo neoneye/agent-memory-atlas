@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 914 reports.</strong></p>
+<p><strong>This page covers all 915 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38010,6 +38010,51 @@ prompt.</li>
 <li>Do not copy when: scheduled agents must resume from stored state,
 several people share the server, or a wrong fact must be corrected in
 place.</li>
+</ul>
+<h3 id="witness"><a
+href="../systems/witness/"><code>witness</code></a></h3>
+<ul>
+<li>Best idea: <strong>the model judges, Go applies the
+history.</strong> The review model says only which facets the new
+evidence bears on and whether a change is a contradiction;
+<code>applyFacet</code> refuses a supersede without
+<code>contradicts_prior</code>, never closes a version on absence, and
+steps confidence from the decayed value the model was shown by at most
+0.1 in either direction.</li>
+<li>Second idea: deletion reaches the derived layer by list, not by
+refold. A deleted observation's id is queued in the same transaction,
+stripped from every facet version at the next review under the worker
+lock, and a facet left citing nothing is retired with a logged
+reason.</li>
+<li>Biggest risk: <strong>one clock under two names.</strong> All six
+version writers set <code>valid_from</code> and <code>recorded_at</code>
+from the same <code>nowStr</code>, so
+<code>witness facets --expand</code> and the README's month ranges show
+when a review noticed a change, not when it happened. The evidence time
+is computed for the HTML view and for <code>witness merge</code> and
+never stored, and a backfill folds in model-completion order under a
+prompt that calls its input chronological.</li>
+<li>Second risk: the agent holds the evidence verbs.
+<code>record_observation</code> writes any sentence as evidence with
+poignancy up to 10 and <code>delete_observation</code> takes any id,
+both unauthenticated; a deleted observation returns on a re-mine against
+a docstring that says it cannot; <code>get_facets</code> returns every
+full facet value of a lens with no budget.</li>
+<li>Most reusable component: <code>Reviewer.applyFacet</code> in
+<code>internal/distill/reviewer.go:308-402</code>,
+<code>FacetVersion.DecayedConfidence</code> in
+<code>internal/store/types.go:123-199</code>, and the pending-delete
+prune in <code>internal/distill/reviewer.go:248-283</code>.</li>
+<li>Maturity impression: MIT; 33,066 lines of non-test Go and 49,867 of
+tests in 181 commits from 2 July to 24 November 2026, mostly by one
+author; 1,224 test functions run in CI on Ubuntu and Windows, none run
+here. One mark: <code>negative_eval</code>.</li>
+<li>Study when: a model must maintain a slowly changing profile from a
+stream of evidence and you want code, not the model, to decide what a
+change does to the record and how fast confidence may move.</li>
+<li>Do not copy when: the history must be dated by when things were
+true, a deletion must survive re-ingest, or the agent that reads the
+memory must not be able to write and delete its evidence.</li>
 </ul>
         </article>
       </div>

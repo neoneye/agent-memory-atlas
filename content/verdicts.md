@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 914 reports.**
+**This page covers all 915 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8463,3 +8463,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 181,047 lines of Python in 1,407 commits from 12 March to 1 December 2026 with 150 listed contributors; 8,303 Python test functions run in CI, none run here. Three marks: `trust_state`, `human_review`, `negative_eval`.
 - Study when: facts extracted from conversation may carry hostile text and you want a small, testable gate between extraction and the prompt.
 - Do not copy when: scheduled agents must resume from stored state, several people share the server, or a wrong fact must be corrected in place.
+
+### [`witness`](../systems/witness/)
+- Best idea: **the model judges, Go applies the history.** The review model says only which facets the new evidence bears on and whether a change is a contradiction; `applyFacet` refuses a supersede without `contradicts_prior`, never closes a version on absence, and steps confidence from the decayed value the model was shown by at most 0.1 in either direction.
+- Second idea: deletion reaches the derived layer by list, not by refold. A deleted observation's id is queued in the same transaction, stripped from every facet version at the next review under the worker lock, and a facet left citing nothing is retired with a logged reason.
+- Biggest risk: **one clock under two names.** All six version writers set `valid_from` and `recorded_at` from the same `nowStr`, so `witness facets --expand` and the README's month ranges show when a review noticed a change, not when it happened. The evidence time is computed for the HTML view and for `witness merge` and never stored, and a backfill folds in model-completion order under a prompt that calls its input chronological.
+- Second risk: the agent holds the evidence verbs. `record_observation` writes any sentence as evidence with poignancy up to 10 and `delete_observation` takes any id, both unauthenticated; a deleted observation returns on a re-mine against a docstring that says it cannot; `get_facets` returns every full facet value of a lens with no budget.
+- Most reusable component: `Reviewer.applyFacet` in `internal/distill/reviewer.go:308-402`, `FacetVersion.DecayedConfidence` in `internal/store/types.go:123-199`, and the pending-delete prune in `internal/distill/reviewer.go:248-283`.
+- Maturity impression: MIT; 33,066 lines of non-test Go and 49,867 of tests in 181 commits from 2 July to 24 November 2026, mostly by one author; 1,224 test functions run in CI on Ubuntu and Windows, none run here. One mark: `negative_eval`.
+- Study when: a model must maintain a slowly changing profile from a stream of evidence and you want code, not the model, to decide what a change does to the record and how fast confidence may move.
+- Do not copy when: the history must be dated by when things were true, a deletion must survive re-ingest, or the agent that reads the memory must not be able to write and delete its evidence.

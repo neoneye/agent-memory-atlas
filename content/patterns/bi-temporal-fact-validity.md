@@ -183,6 +183,8 @@ land a fact whose validity **precedes its own row**. If a backfill cannot expres
 "this was true from March, and I am only learning it now", the second time
 dimension is decorative no matter what the column is called.
 
+[witness](../../systems/witness/) fails that diagnostic in its most instructive form: it computes the evidence time and never writes it. Every facet version carries `valid_from`, `valid_to` and `recorded_at`, and all six writers set the first and the last from the same `nowStr` (`internal/distill/reviewer.go:326`, `internal/distill/compact.go:928`); the struct's comment says *"review time, not content ts"* (`internal/store/types.go:108`). The source dates sit one layer down on the observations a version cites. The HTML view derives an arrival from them, and `witness merge` takes their latest as `evidenceTime` (`internal/store/merge.go:1316-1330`), but neither result reaches the version. A corpus spanning two years ingested in one evening therefore opens every facet that evening, and `valid_to` is the review that noticed the change.
+
 [Midas](../../systems/midas/) implements the smallest version that still answers
 the question. A retired belief keeps `superseded_at` in its metadata, `created_at`
 is caller-supplied so importers set it from the source turn, and `recall(as_of=)`

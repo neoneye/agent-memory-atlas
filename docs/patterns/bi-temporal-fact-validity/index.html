@@ -306,6 +306,22 @@ whether any caller can land a fact whose validity <strong>precedes its
 own row</strong>. If a backfill cannot express "this was true from
 March, and I am only learning it now", the second time dimension is
 decorative no matter what the column is called.</p>
+<p><a href="../../systems/witness/">witness</a> fails that diagnostic in
+its most instructive form: it computes the evidence time and never
+writes it. Every facet version carries <code>valid_from</code>,
+<code>valid_to</code> and <code>recorded_at</code>, and all six writers
+set the first and the last from the same <code>nowStr</code>
+(<code>internal/distill/reviewer.go:326</code>,
+<code>internal/distill/compact.go:928</code>); the struct's comment says
+<em>"review time, not content ts"</em>
+(<code>internal/store/types.go:108</code>). The source dates sit one
+layer down on the observations a version cites. The HTML view derives an
+arrival from them, and <code>witness merge</code> takes their latest as
+<code>evidenceTime</code>
+(<code>internal/store/merge.go:1316-1330</code>), but neither result
+reaches the version. A corpus spanning two years ingested in one evening
+therefore opens every facet that evening, and <code>valid_to</code> is
+the review that noticed the change.</p>
 <p><a href="../../systems/midas/">Midas</a> implements the smallest
 version that still answers the question. A retired belief keeps
 <code>superseded_at</code> in its metadata, <code>created_at</code> is
