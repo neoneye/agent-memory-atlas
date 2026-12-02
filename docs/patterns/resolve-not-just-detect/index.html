@@ -891,6 +891,20 @@ retired (<code>core/memory/stale-cleaner.ts:193</code>,
 association expansion fetches neighbours by id after the supersession
 filter, so the <code>supersedes</code> edge the resolver writes can pull
 the retired row back.</p>
+<p><a href="../../systems/curion/">Curion</a> detects on the write path
+and resolves nothing. When a new summary matches one of its supersession
+phrases, older active rows that share its words get a
+<code>supersededBy</code> pointer and stay <code>active</code>
+(<code>src/retrieval/supersession.ts:314-408</code>,
+<code>src/storage/storage.ts:575-648</code>); recall multiplies a
+superseded row's score by 0.01 only when its replacement is in the same
+candidate set, and otherwise the old value ranks as before
+(<code>src/retrieval/superseded-demotion.ts:37</code>,
+<code>:68-130</code>). The common correction phrasings,
+<code>X, not Y</code> and <code>use Y instead of X</code>, are refused
+at the pre-check with a question about replacing older memories, and
+neither tool takes an answer
+(<code>src/controller/remember-controller.ts:274-291</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert

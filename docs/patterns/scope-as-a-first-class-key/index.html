@@ -2241,6 +2241,18 @@ plugin and the instructions file read through it. The entity-first arm
 reads an entity's facts by status alone
 (<code>src/memory/facts/entity-linker.js:72-80</code>), and the agent is
 an environment value the caller sets.</p>
+<p><a href="../../systems/curion/">Curion</a> partitions physically and
+then reads across the partition by default. Each project is its own
+SQLite file with no key on a row, and every project that saves or
+recalls joins a per-user <code>registry.json</code>
+(<code>src/tools/remember.ts:287-289</code>,
+<code>src/tools/recall.ts:989-991</code>). Every other project's recall
+opens those files, searches them and appends their summaries unless
+<code>.curion/config.json</code> says <code>isPrivate</code>, which no
+command writes (<code>src/tools/recall.ts:335-406</code>,
+<code>src/config/project-config.ts:42-95</code>). The lexical pass runs
+with semantic retrieval off, and a committed test requires it to
+(<code>tests/cross-project-semantic.test.ts:230-300</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

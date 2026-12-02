@@ -1079,6 +1079,19 @@ holds. The filter is a query option no default sets,
 <code>contested</code> comes only from a conflict table nothing fills,
 and <code>deprecated</code> has no writer. <strong>Reset the state when
 the content changes.</strong></p>
+<p><a href="../../systems/curion/">Curion</a> shipped the readers before
+the writer. <code>state</code> holds <code>active</code>,
+<code>superseded</code> or <code>invalidated</code>, and all three
+active-list queries filter on it
+(<code>src/storage/storage.ts:274-291</code>, <code>:695</code>,
+<code>:821</code>, <code>:977</code>), so the consumer exists. The only
+writer is the insert, with <code>active</code>; the type's comment says
+the MVP writes nothing else. Supersession writes a
+<code>supersededBy</code> pointer into the relationship JSON instead,
+which demotes a row only when its replacement is also a candidate, and a
+test asserts the old row stays active
+(<code>tests/supersession-wiring.test.ts:145</code>). <strong>A filter
+with no producer reads as a lifecycle and is a constant.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Prove candidates cannot enter verified-only context.</li>

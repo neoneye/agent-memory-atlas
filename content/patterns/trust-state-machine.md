@@ -480,6 +480,8 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [MemForge](../../systems/memforge/) earns the state on usage and keeps it through a rewrite. A warm memory is `provisional` until the sleep cycle sees at least three corroborations and positive retrievals on two distinct days, then `established`; it drops back when stale and unread for 30 days (`src/sleep-cycle.ts:1766-1815`). The same cycle has a model rewrite flagged rows in place and does not touch the status (`:923-933`), so the evidence was for text the row no longer holds. The filter is a query option no default sets, `contested` comes only from a conflict table nothing fills, and `deprecated` has no writer. **Reset the state when the content changes.**
 
+[Curion](../../systems/curion/) shipped the readers before the writer. `state` holds `active`, `superseded` or `invalidated`, and all three active-list queries filter on it (`src/storage/storage.ts:274-291`, `:695`, `:821`, `:977`), so the consumer exists. The only writer is the insert, with `active`; the type's comment says the MVP writes nothing else. Supersession writes a `supersededBy` pointer into the relationship JSON instead, which demotes a row only when its replacement is also a candidate, and a test asserts the old row stays active (`tests/supersession-wiring.test.ts:145`). **A filter with no producer reads as a lifecycle and is a constant.**
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.

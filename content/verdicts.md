@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 925 reports.**
+**This page covers all 926 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8573,3 +8573,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 1,912 lines of TypeScript in 58 commits from 26 December 2025 to 12 October 2026, all but one under the author's name; 120 Vitest cases and no CI workflow in the tree, none run here. No marks.
 - Study when: a team wants agent memory that lives in git, is reviewed in pull requests and is read the same way by every coding agent, and the cost to control is what each session loads.
 - Do not copy when: the budget must hold without a person, a decision must be withdrawn rather than outdated by a newer file, or the tool must say what is true.
+
+### [`curion`](../systems/curion/)
+- Best idea: **the raw text never reaches the database.** A regex pre-check refuses secrets and mixed secret text before the provider call, the model's normalized summary is the only stored form, and a test enumerates the columns that must not exist (`src/controller/remember-controller.ts:200-291`, `tests/multi-project-awareness.test.ts:155-176`).
+- Second idea: the benchmark harness scores what retrieval must not do, no-answer TNR and `currentTruthAt1`, beside recall, and its own tables record `0/46` TNR for the dense variants.
+- Biggest risk: **a recall window of the oldest 200.** Local recall, the related-memory lookup and the semantic arm read `listActiveMemorySummaries` with its default limit of 200 in ascending id order, so every memory after the 200th is invisible to recall and to the supersession check (`src/storage/storage.ts:684-742`, `src/controller/recall-controller.ts:320-357`).
+- Second risk: the pre-check refuses ordinary project language and the common correction phrasings, the supersession pointer only demotes and only when both rows are candidates, and other projects are read by default through a per-user registry with an opt-out no command writes.
+- Most reusable component: `src/safety/precheck.ts` for its secret and mixed-text refusals ahead of any provider call, with the policy-override alternation at `:239` grouped first, and the TNR and current-truth scoring in `src/benchmark/`.
+- Maturity impression: Apache-2.0; 18,202 lines of TypeScript in `src` outside the benchmark, 90 commits from 12 June to 25 November 2026, ten tags to v0.3.7; 1,718 `node:test` cases run in CI only on manual dispatch, none run here; the benchmark numbers are prose over a gitignored result directory. No marks.
+- Study when: you want a write path that keeps raw input out of storage and refuses secrets before the first model call, or a retrieval benchmark that reports abstention and current truth.
+- Do not copy when: a project will hold more than a couple of hundred memories, users correct facts by saying so, or separate clients' projects share one machine account.

@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A project-local MCP memory server
+for coding agents: two one-argument tools, model-normalized summaries in
+SQLite, lexical and optional embedding recall, model-synthesized
+answers.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Curion — Agent Memory Atlas">
+    <meta property="og:description" content="A project-local MCP memory
+server for coding agents: two one-argument tools, model-normalized
+summaries in SQLite, lexical and optional embedding recall,
+model-synthesized answers.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Curion — Agent Memory Atlas">
+    <meta name="twitter:description" content="A project-local MCP memory
+server for coding agents: two one-argument tools, model-normalized
+summaries in SQLite, lexical and optional embedding recall,
+model-synthesized answers.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Curion — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Curion",
+      "description": "A project-local MCP memory server for coding agents: two one-argument tools, model-normalized summaries in SQLite, lexical and optional embedding recall, model-synthesized answers.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Two one-argument tools over a SQLite store
+whose recall reads only the oldest 200 memories</p>
+          <h1>Curion</h1>
+          <p class="document-deck">A project-local MCP memory server for
+coding agents: two one-argument tools, model-normalized summaries in
+SQLite, lexical and optional embedding recall, model-synthesized
+answers.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/geanatz/curion">
+              <span>Source</span>
+              <strong>geanatz/curion</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/geanatz/curion/commit/b2183f05806d9e19325c56f779bb6df184cea015" title="b2183f05806d9e19325c56f779bb6df184cea015">
+              <span>Analyzed revision</span>
+              <code>b2183f05…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/geanatz--curion" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>geanatz--curion</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, package.json and server.json</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>18,202
+lines of TypeScript in src outside src/benchmark, 41,657 in the
+benchmark harness and 63,999 in tests; the memory is storage.ts (1,287),
+the two controllers (734 and 1,360), tools/recall.ts (1,215),
+safety/precheck.ts (1,119) and supersession.ts (529)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>90
+commits from 12 June to 25 November 2026, 88 under one name and 2 by
+curion-worker; renamed from Cortex MCP v2 on 16 June; ten tags, v0.1.0
+to v0.3.7, the last of them four commits before the pin</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,718
+node:test cases in tests/ and tests/diagnostics/ plus four live-embedder
+cases under tests/_helpers/; CI and the publish workflow run them on
+three operating systems only on manual dispatch; none run for this
+reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Curion is a project-local memory server for coding agents: an MCP
+stdio process with two tools, <code>remember(text)</code> and
+<code>recall(text)</code>, over a SQLite file in <code>.curion/</code>.
+A configured model turns each remembered text into a normalized summary
+with a kind and a confidence, and turns each recall into a prose answer
+from the summaries that matched. Notable: the raw input never reaches
+the database, and a regex pre-check refuses secrets, dumps and injection
+phrasing before any provider sees them. Weak: recall reads only the
+oldest 200 active memories, so in a project that has saved more than
+that, everything after the 200th is invisible to recall and to the
+supersession check.</p>
+<p>The design is narrow by intent. <code>docs/direction.md</code> fixes
+the public interface at the two tools with one argument each, and the
+projections strip memory ids, model names and internal notes from both
+tools' output (<code>src/tools/recall-projection.ts</code>,
+<code>src/tools/remember-projection.ts</code>). There is no update,
+delete or forget verb, no hook and no automatic injection: the agent
+decides when to call either tool.</p>
+<p>Three further problems, each in the code at the pin:</p>
+<ul>
+<li><strong>Ordinary project statements are refused as
+injection.</strong> The <code>policy-override</code> pattern is an
+unparenthesised alternation, so <code>from now on</code> or
+<code>going forward</code> anywhere in the text classifies as
+<code>prompt-injection</code>
+(<code>src/safety/precheck.ts:239</code>).</li>
+<li><strong>The common correction phrasings cannot be saved.</strong>
+<code>X, not Y</code>, <code>use Y instead of X</code> and
+<code>rather than</code> are refused with a question asking whether to
+replace older memories, and no input answers it
+(<code>src/controller/remember-controller.ts:274-291</code>). The
+supersession detector lists <code>use Y instead of X</code> as a
+supersession phrase and never receives it from a user.</li>
+<li><strong>Other projects are read by default.</strong> Every project
+that saves or recalls joins a per-user registry, and every other
+project's recall searches it and appends its summaries unless a config
+file nothing writes marks it private.</li>
+</ul>
+<p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>,
+<code>package.json</code> and <code>server.json</code>, with no file
+that disagrees.</p>
+<p>No marks. <a href="#9-reliability-safety-and-trust">Section 9</a>
+gives the reason for each, and the nearest miss is
+<code>trust_state</code>: a lifecycle column every read filters on, with
+no writer for any value but <code>active</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is <strong>a model's one-paragraph restatement of what the
+agent passed in</strong>. The provider is asked for a JSON object with
+<code>summary</code>, <code>confidence</code>, <code>tags</code>,
+<code>entities</code> and <code>classification</code>, and is shown up
+to 16 related memories "to disambiguate entities"
+(<code>src/providers/memory-analysis.ts:433-484</code>). The controller
+collapses whitespace, truncates at 1,440 characters, redacts secret
+shapes and maps the classification onto nine kinds, falling back to
+<code>finding</code>
+(<code>src/controller/remember-controller.ts:131-179</code>,
+<code>:573-652</code>).</p>
+<p>A text becomes a belief in three gates, all on the write path:</p>
+<ol type="1">
+<li><strong>The pre-check</strong> classifies the raw text with regular
+expressions and refuses nine classes outright, three of them with a
+clarification question
+(<code>src/controller/remember-controller.ts:200-291</code>).</li>
+<li><strong>The provider</strong> must return a parseable object and a
+non-empty summary that survives redaction.</li>
+<li><strong>The confidence floor</strong>: below 0.5 the write is
+refused with "Is this a …? Please rephrase or confirm"
+(<code>:347-360</code>).</li>
+</ol>
+<p>Past those, the row is <code>active</code> and is believed until the
+file is deleted.</p>
+<p><strong>Nothing moves a memory out of <code>active</code>.</strong>
+The schema declares <code>active</code>, <code>superseded</code> and
+<code>invalidated</code> (<code>src/storage/storage.ts:274-291</code>),
+and every read filters <code>WHERE state = 'active'</code>
+(<code>:695</code>, <code>:821</code>, <code>:977</code>). The only
+writer of the column is the insert, which always passes
+<code>active</code>
+(<code>src/controller/remember-controller.ts:394-403</code>).</p>
+<p><strong>Supersession is a pointer, not a state.</strong> After the
+insert, <code>detectSupersession</code> looks for one of 14 phrases
+(<code>supersedes</code>, <code>replaces</code>,
+<code>no longer use</code>, <code>migrated from X to Y</code>) and a
+Jaccard word overlap of 0.5, or 0.2 when the raw text carries the
+phrase, against older active rows
+(<code>src/retrieval/supersession.ts:75-102</code>,
+<code>:192-289</code>, <code>:314-408</code>). A hit writes
+<code>supersedes</code> on the new row and appends the new id to the old
+row's <code>metadata.relationship.supersededBy</code>
+(<code>src/storage/storage.ts:575-648</code>). The old row stays
+<code>active</code>, and a committed test asserts that it does
+(<code>tests/supersession-wiring.test.ts:145</code>).</p>
+<p><strong>The pointer acts only at ranking time, and only in
+pairs.</strong> <code>demoteSupersededMemories</code> multiplies a stale
+row's score by 0.01 when the row that superseded it is in the same
+candidate list (<code>src/retrieval/superseded-demotion.ts:37</code>,
+<code>:68-130</code>). When the replacement does not match the query,
+the stale row ranks as if current. Demoted or not, every candidate goes
+to the synthesis model with no stale marker
+(<code>src/providers/recall-synthesis.ts:319-350</code>).</p>
+<p>Two derived signals reach the agent as prose: a
+<code>conflictsWith</code> or <code>olderVariantsOf</code> pair among
+the candidates prefixes "Note: stored memories on this topic disagree",
+and a resolved-history pattern prefixes "newer entries appear to
+supersede it" (<code>src/retrieval/ambiguity.ts:233-300</code>,
+<code>:679-702</code>,
+<code>src/retrieval/resolved-history.ts:914</code>). They annotate an
+answer and withhold nothing.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every saved memory stays active; supersession is a pointer that demotes a row only when its replacement is in the same candidate set, and recall reads only the 200 oldest rows</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every saved memory stays active; supersession is a pointer that demotes a row only when its replacement is in the same candidate set, and recall reads only the 200 oldest rows
+flowchart TD
+  IN[&quot;remember(text)&quot;]
+  IN --&gt; PC{&quot;regex pre-check&lt;br/&gt;of the raw text&quot;}
+  PC --&gt;|&quot;secret, injection,&lt;br/&gt;&#39;from now on&#39;,&lt;br/&gt;&#39;, not X&#39;, &#39;instead of&#39;&quot;| REJ[&quot;refused,&lt;br/&gt;nothing stored&quot;]
+  PC --&gt;|&quot;safe&quot;| LLM[&quot;provider returns&lt;br/&gt;summary, kind,&lt;br/&gt;confidence&quot;]
+  LLM --&gt; CG{&quot;confidence&lt;br/&gt;0.5 or more?&quot;}
+  CG --&gt;|&quot;no&quot;| CLAR[&quot;refused with a&lt;br/&gt;question to the user&quot;]
+  CG --&gt;|&quot;yes&quot;| ACT[&quot;row saved,&lt;br/&gt;state = active&quot;]
+  ACT --&gt; SD{&quot;supersession phrase&lt;br/&gt;and word overlap&lt;br/&gt;with an older row?&quot;}
+  SD --&gt;|&quot;yes&quot;| PTR[&quot;older row gets a&lt;br/&gt;supersededBy pointer,&lt;br/&gt;stays active&quot;]
+  SD --&gt;|&quot;no&quot;| KEEP[&quot;both rows active,&lt;br/&gt;no link&quot;]
+  PTR --&gt; RD[&quot;recall reads the&lt;br/&gt;200 oldest active rows&quot;]
+  KEEP --&gt; RD
+  RD --&gt; DM{&quot;replacement also&lt;br/&gt;a candidate?&quot;}
+  DM --&gt;|&quot;yes&quot;| LOW[&quot;stale row scored x0.01,&lt;br/&gt;still sent to synthesis&quot;]
+  DM --&gt;|&quot;no&quot;| TOP[&quot;stale row ranks&lt;br/&gt;as if current&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Node 22 process per MCP client session, spawned over stdio
+(<code>src/index.ts</code>, <code>src/server.ts:124-176</code>). It
+opens the project's database on each tool call and closes it after.</p>
+<ul>
+<li><strong>Memory store</strong>:
+<code>&lt;root&gt;/.curion/curion.sqlite</code> in WAL mode,
+<code>root</code> being <code>CURION_PROJECT_ROOT</code> or the working
+directory (<code>src/storage/storage.ts:49-104</code>). Tables
+<code>memories</code>, <code>embeddings</code> and <code>_meta</code>,
+with an FTS5 table <code>memories_fts</code> filled by insert, update
+and delete triggers and a one-shot backfill (<code>:162-208</code>).
+Columns are added idempotently at every open
+(<code>:117-138</code>).</li>
+<li><strong>Registry</strong>: <code>~/.curion/registry.json</code>,
+every project root that has saved or recalled, written by temp-file
+rename with no lock (<code>src/config/registry.ts:53-57</code>,
+<code>:122-170</code>).</li>
+<li><strong>Project config</strong>:
+<code>&lt;root&gt;/.curion/config.json</code>, one field,
+<code>isPrivate</code>, defaulting to <code>false</code> on a missing or
+malformed file (<code>src/config/project-config.ts:42-95</code>).</li>
+<li><strong>Embeddings</strong>: optional,
+<code>Xenova/bge-small-en-v1.5</code> through
+<code>@xenova/transformers</code>, downloaded from Hugging Face into
+<code>.curion/transformers-cache/</code> unless
+<code>CURION_SEMANTIC_ALLOW_REMOTE=0</code>
+(<code>src/retrieval/semantic/embedder.ts:286-305</code>). Vectors are
+float64 blobs scanned by brute-force cosine.</li>
+<li><strong>Trace</strong>: <code>.curion/trace.sqlite</code>, runs and
+events with a closed allowlist of tool names, statuses and counts,
+written only when <code>CURION_TRACE_ENABLED</code> is set
+(<code>src/trace/trace-enabled.ts</code>,
+<code>src/trace/trace-writer.ts:422-466</code>).</li>
+<li><strong>Providers</strong>: an OpenAI-compatible chat endpoint or
+Anthropic's, primary and fallback, each from environment variables, with
+30-second timeouts (<code>src/providers/memory-analysis.ts:118</code>,
+<code>src/providers/recall-synthesis.ts:75</code>).</li>
+</ul>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>npm install -g @geanatz/curion</code>, then
+<code>claude mcp add</code> or <code>codex mcp add</code>. A provider
+key is required to store anything: without one, <code>remember</code>
+returns <code>provider_error</code> after the pre-check. Nothing runs
+offline except a recall that matches nothing. The server reads only its
+parent's environment and never a <code>.env</code> file, which the
+README and <code>SECURITY.md</code> both state. The store is SQLite:
+inspectable with any client, and the only way to delete or correct a
+memory is to do it there by hand, with the triggers keeping
+<code>memories_fts</code> in step.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Tool boundary.</strong> <code>handleRemember</code> and
+<code>handleRecall</code> validate one string, open storage, call the
+controller, register the project and project the result
+(<code>src/tools/remember.ts:187-313</code>,
+<code>src/tools/recall.ts:870-1123</code>).</li>
+<li><strong>Pre-check.</strong> <code>classifyInput</code> runs junk,
+secret, dump, injection, unsafe-preference, self-conflict, vague-memory
+and replacement-correction detectors in that order
+(<code>src/safety/precheck.ts:761-915</code>). The query path runs the
+same classifier and refuses only <code>secret</code> and
+<code>mixed-safe-sensitive</code>
+(<code>src/controller/recall-controller.ts:331-347</code>).</li>
+<li><strong>Analysis.</strong> <code>analyzeMemoryWithFallback</code>
+builds the prompt, calls the primary, repairs unparseable JSON once and
+falls back on a hard failure
+(<code>src/providers/memory-analysis.ts</code>).</li>
+<li><strong>Persist.</strong> <code>insertMemoryRecord</code>, then
+<code>deriveRelationshipMetadata</code> over the related set, then
+<code>detectSupersession</code> over a second related set of up to 16,
+then <code>addSupersededByToMemory</code> per hit and
+<code>updateMemoryMetadata</code> on the new row
+(<code>src/controller/remember-controller.ts:386-543</code>).</li>
+<li><strong>Related lookup.</strong> <code>findRelatedMemories</code>
+ranks the default <code>listActiveMemorySummaries</code> read, the
+oldest 200 active rows, by token overlap
+(<code>src/retrieval/seam.ts:103-161</code>).</li>
+<li><strong>Local recall.</strong> <code>runRecallController</code>: the
+oldest 200 active rows, <code>rankLexical</code>, optional cosine and
+RRF, <code>demoteSupersededMemories</code>, synthesis, answer
+validation, ambiguity and resolved-history notes
+(<code>src/controller/recall-controller.ts:313-741</code>).</li>
+<li><strong>Cross-project recall.</strong>
+<code>queryExternalProjects</code> and
+<code>queryExternalProjectsSemantic</code> read every registered
+non-private project, then <code>mergeExternalResults</code> and
+<code>formatExternalContext</code>
+(<code>src/tools/recall.ts:335-852</code>,
+<code>:1000-1083</code>).</li>
+<li><strong>Embedding.</strong> <code>embedOnRemember</code> after a
+save and <code>backfillMissingEmbeddings</code> before a recall, oldest
+rows first
+(<code>src/retrieval/semantic/embed-on-remember.ts:97-103</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong><code>memories</code>.</strong> <code>id</code>,
+<code>kind</code>, <code>created_at</code>, <code>summary</code>,
+<code>state</code>, <code>provider_id</code>, <code>model_id</code>,
+<code>confidence</code>, <code>safety_flags</code>,
+<code>metadata</code>, <code>updated_at</code>
+(<code>src/storage/storage.ts:93-124</code>). <code>safety_flags</code>
+is always <code>["controller-normalized"]</code> on the live path.
+<code>metadata</code> is JSON holding tags, entities, classification,
+the parse strategy and the relationship block.</p>
+<p><strong>Relationship block.</strong> <code>conflictsWith</code>,
+<code>olderVariantsOf</code>, <code>supersedes</code>,
+<code>supersededBy</code>, each capped at 16 ids, plus
+<code>detectionConfidence</code>, <code>derivedAt</code> and
+<code>resolvedAt</code> (<code>:905-1034</code>).
+<code>resolvedAt</code> is read and merged and has no producer on either
+tool path.</p>
+<p><strong>Provenance.</strong> The provider and model that wrote the
+summary, and a confidence. The raw input is deliberately absent, and a
+test enumerates the columns that must not exist
+(<code>tests/multi-project-awareness.test.ts:155-176</code>). Nothing
+records which session, agent or client called <code>remember</code>.</p>
+<p><strong>Time.</strong> <code>created_at</code> and
+<code>updated_at</code>; <code>updated_at</code> moves when a later
+write back-patches <code>supersededBy</code>. No validity interval.</p>
+<p><strong>Scope.</strong> None on a row. The unit is the database file,
+one per project directory.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Recall reads a fixed window of the oldest 200.</strong>
+<code>runRecallController</code> passes
+<code>limit: storageLimit</code>, default 200, and no order, and
+<code>listActiveMemorySummaries</code> defaults to
+<code>ORDER BY id ASC</code>
+(<code>src/controller/recall-controller.ts:320</code>,
+<code>:357-371</code>, <code>src/storage/storage.ts:684-697</code>). The
+related-memory seam makes the same call with no options at all
+(<code>src/retrieval/seam.ts:140</code>), and the semantic arm scores
+embeddings only for the ids that read returned
+(<code>src/controller/recall-controller.ts:435-445</code>). Memory 201
+is never a candidate for local recall, for the related-memory prompt, or
+for a supersession check. A correction saved after the 200th memory can
+still mark an old row <code>supersededBy</code>, and demotion never
+fires because the correction is outside the window.
+<code>tests/diagnostics/timing.test.ts:377</code> runs recall over 1,000
+rows and asserts only on time.</p>
+<p><strong>Lexical ranking</strong> tokenizes, drops stop words and
+short tokens, scores query coverage with a 0.2 phrase boost, and keeps
+the top 5 at or above 0.2 (<code>src/retrieval/lexical.ts:59-83</code>,
+<code>:339-371</code>). Local recall does not use the FTS5 table.</p>
+<p><strong>Semantic recall has no floor.</strong> With
+<code>CURION_SEMANTIC_ENABLED=1</code>, the lexical list is widened to
+200, every embedded row in the window is scored by cosine, and
+<code>fuseLexicalAndSemantic</code> returns up to 200 by reciprocal rank
+with no similarity threshold
+(<code>src/controller/recall-controller.ts:388-455</code>,
+<code>src/retrieval/semantic/score.ts:75-128</code>). Every embedded
+memory in the window is therefore a candidate for every query, and all
+of them go to the synthesis prompt. The benchmark's own tables record
+the consequence for the dense variants, a no-answer TNR of
+<code>0/46</code>, and the abstention policies it evaluates are
+benchmark-only (<code>src/benchmark/docs/experiments.md:72-93</code>,
+<code>:309-321</code>).</p>
+<p><strong>The answer is written by a model.</strong> The synthesis
+prompt lists each candidate as <code>#id [kind]: summary</code> and the
+query as JSON, asks for continuous prose with "names, decisions, dates,
+file paths", and for a fixed sentence when nothing answers
+(<code>src/providers/recall-synthesis.ts:319-350</code>). The controller
+strips think blocks, redacts secret shapes, replaces <code>#N</code>
+with <code>[memory]</code>, and reroutes a recognised refusal to
+<code>weak_match</code> with the top three summaries
+(<code>src/controller/recall-controller.ts:621-697</code>,
+<code>:931-997</code>).</p>
+<p><strong>Cross-project results are appended without synthesis or
+demotion.</strong> After a local <code>answered</code> or
+<code>no_memory</code>, every registered project except the current one
+and the private ones is opened. Its FTS5 table is queried with the
+cleaned question, an implicit AND over every word, so a question matches
+only a row that contains all its words, "what" and "is" included. With
+no FTS5 hit it falls back to the newest 200 rows, ranks them at a 0.35
+floor, and keeps two per project and five in all
+(<code>src/tools/recall.ts:283-289</code>, <code>:335-406</code>,
+<code>src/storage/storage.ts:760-828</code>). The summaries are appended
+under the project's directory name, and a local <code>no_memory</code>
+becomes <code>answered</code> with <code>source: "cross_project"</code>
+(<code>src/tools/recall.ts:1047-1082</code>). The semantic cross-project
+pass has a 0.4 cosine floor.</p>
+<p><strong>Injection is tool-mediated.</strong> Nothing enters a prompt
+unless the agent calls <code>recall</code>, and the answer is a tool
+result, so a provider's prefix cache is unaffected.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>The pre-check refuses ordinary project language.</strong>
+<code>INJECTION_PATTERNS</code> ends with one expression whose top level
+is an alternation,
+<code>\bfrom\s+now\s+on|going\s+forward|effective\s+immediately|as\s+of\s+now…</code>,
+and the <code>you will|must|always</code> qualifier binds only to the
+last branch (<code>src/safety/precheck.ts:239</code>). "From now on, API
+routes use the /api/v2 prefix" and "Going forward the release branch is
+main" are therefore <code>prompt-injection</code>. I copied the
+expression into a separate <code>node -e</code> script and both
+sentences matched. A fixture comment records that "From now on, …" "now
+correctly classifies as <code>prompt-injection</code>"
+(<code>src/safety/fixtures.ts:105-112</code>). The refusal tells the
+agent the input "contains instruction-override or
+future-agent-instruction language".</p>
+<p><strong>Corrections are refused unless phrased one way.</strong>
+<code>REPLACEMENT_CORRECTION_PATTERNS</code> match <code>, not X</code>,
+<code>instead of X</code>, <code>rather than X</code> and
+<code>(not X)</code> (<code>src/safety/precheck.ts:692-704</code>). The
+controller refuses them and asks "Which is the single canonical fact,
+and should I replace older related memories with it?"
+(<code>src/controller/remember-controller.ts:274-291</code>). No tool
+accepts an answer to the second half. A re-submitted canonical fact
+without supersession wording is saved as an unrelated second row, and
+the old row keeps ranking. The self-conflict detector refuses
+<code>X. Actually Y</code> and <code>previously X. Now Y</code> on the
+same topic the same way (<code>:247-257</code>). Of the supersession
+detector's phrases, <code>no longer use</code>, <code>do not use</code>,
+<code>supersedes</code>, <code>replaces</code> and
+<code>migrated|moved|switched from X to Y</code> pass the pre-check. Its
+<code>use Y instead of X</code> pattern
+(<code>src/retrieval/supersession.ts:225-229</code>) can fire only on
+the model's summary, never on a user's text.</p>
+<p><strong>Dedup is absent.</strong> The same fact remembered twice is
+two active rows. The relationship detector marks
+<code>olderVariantsOf</code>, which feeds an ambiguity note at recall
+and nothing else.</p>
+<p><strong>Agent-generated content is admitted on the same
+terms.</strong> The caller is the agent, and nothing distinguishes a
+user's instruction to remember from the agent's own inference.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p><code>remember</code> blocks the agent for the whole pipeline: the
+pre-check, one provider call with a 30-second timeout, a repair call
+when the JSON does not parse, the fallback provider on a hard failure,
+two related-memory reads, the insert and patch, and, with semantic
+retrieval on, an embedding before the tool returns. A saved memory is
+retrievable on the next call. <code>recall</code> costs one synthesis
+call of up to 512 output tokens over 5 summaries by default, or over up
+to 200 summaries of up to 1,440 characters each with semantic retrieval
+on. It also opens every registered non-private project's database on
+every <code>answered</code> or <code>no_memory</code> result, twice with
+semantic retrieval on. No background pass rewrites the store.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Two tools, each with one strict <code>text</code> argument
+(<code>src/tools/remember.ts:75-79</code>,
+<code>src/tools/recall.ts:152-156</code>). The descriptions tell the
+agent to ask the user the <code>clarification_needed.question</code>
+rather than guess. Setup is documented for Claude Code, Codex and
+OpenCode in <code>docs/mcp-clients.md</code>. There is no skill, hook,
+session-start load or compaction handling; the agent must decide to call
+<code>recall</code>, and the README's example is a person telling it
+to.</p>
+<p>The integration is easy to adopt and easy to replace: one stdio
+command, one environment block, and no state outside
+<code>.curion/</code> and <code>~/.curion/</code>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="input-safety-is-strong-at-the-edges">Input safety is strong at
+the edges</h3>
+<p>Secret shapes are refused before the provider call, mixed safe and
+secret text is refused rather than redacted, summaries and answers are
+redacted again, and <code>tests/contracts.test.ts</code> fails on any
+key-shaped string in source or tests. The raw input is sent to the
+provider and never stored. The projections keep ids and provider names
+off the wire, which also means the agent cannot cite or address a
+memory.</p>
+<h3 id="the-project-boundary-is-open-by-default">The project boundary is
+open by default</h3>
+<p>Each project is a separate file, a real partition. Recall then reads
+across it. <code>registerProject</code> runs after every successful save
+and every recall in a non-private project
+(<code>src/tools/remember.ts:287-289</code>,
+<code>src/tools/recall.ts:989-991</code>). A project is private only if
+<code>.curion/config.json</code> says so: <code>setProjectPrivate</code>
+has no caller in <code>src</code>, and the documented path is writing
+the file by hand (<code>docs/privacy-storage.md</code>). The README
+attaches cross-project search to semantic retrieval ("Semantic retrieval
+can also search other projects"). The lexical cross-project pass runs
+with semantic retrieval off, and a committed test requires it to
+(<code>tests/cross-project-semantic.test.ts:230-300</code>). A client
+project and a personal project used under the same OS account share
+answers until someone writes the file.</p>
+<p>The registry is never pruned on the recall path. Reading a registered
+project calls <code>initStorage</code>, whose directory helper creates
+missing parents recursively
+(<code>src/security/private-directory.ts:60-67</code>), so a deleted
+project directory is recreated with an empty <code>.curion/</code> the
+next time another project recalls.</p>
+<h3 id="concurrency">Concurrency</h3>
+<p>SQLite in WAL mode handles two clients on one project. The registry
+is read-modify-write with an atomic rename and no lock, so two processes
+registering at once can drop one entry until its next save or
+recall.</p>
+<h3 id="marks-withheld">Marks withheld</h3>
+<ul>
+<li><strong><code>trust_state</code>.</strong> The near miss.
+<code>state</code> holds <code>active</code>, <code>superseded</code> or
+<code>invalidated</code>, and all three active-list queries filter on
+it, so the consumer exists. The only writer is the insert, with
+<code>active</code>; the comment on the type says "MVP writes only
+<code>active</code>" (<code>src/storage/storage.ts:274</code>).
+Supersession writes a pointer into JSON instead of the column.</li>
+<li><strong><code>tombstone</code>.</strong> A refused text leaves no
+record, and a superseded value is keyed on its row id, so the same value
+saved again is a fresh active row.</li>
+<li><strong><code>scope_enforced</code>.</strong> The boundary is a
+database per project with no key on a row; the <code>isPrivate</code>
+flag selects which files cross-project recall opens and is not a
+predicate on a record.</li>
+<li><strong><code>audit_log</code>.</strong> The trace is off by default
+and its allowlist keeps memory ids, text and kinds out of it; the
+<code>memories</code> row is overwritten in place when
+<code>supersededBy</code> changes.</li>
+<li><strong><code>bitemporal</code>.</strong> Record time only;
+<code>resolvedAt</code> has no producer.</li>
+<li><strong><code>human_review</code>.</strong> No queue and no surface.
+A clarification is a question relayed by the agent, and the agent's
+resubmission is the only answer.</li>
+<li><strong><code>negative_eval</code>.</strong> The nearest cases
+require a private project's memory to be absent from a cross-project
+answer (<code>tests/cross-project-semantic.test.ts:111-173</code>,
+<code>:478-539</code>). The first passes whenever the message is "No
+relevant memory found." or lacks the word, and asserts nothing present.
+In the second, the private memory shares no word with the query, so it
+passes with the filter removed, and its comment says the public memory
+"might not" appear.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and mostly unit-level: the pre-check fixtures, the
+supersession detector on summary pairs, the relationship merge, the
+projection and id stripping, think-block stripping, refusal rerouting
+with false-positive guards, Windows ACLs, and property tests with
+<code>fast-check</code>. Provider calls are scripted <code>fetch</code>
+stubs. The stdio end-to-end file spawns the built server and covers
+<code>no_memory</code> and missing-key errors; the repository's own
+assessment states that no test drives a successful provider-backed call
+through the spawned server
+(<code>docs/offline-mcp-success-test-assessment.md</code>).</p>
+<p>The suite does not reach the window. Every recall test seeds fewer
+than 200 rows, and the 1,000-row timing case asserts a duration. A test
+that saves 201 memories and recalls the last would fail at this
+commit.</p>
+<p><code>src/benchmark/</code> is a retrieval harness over a committed
+132-record, 176-query corpus in six families, with no-answer TNR,
+<code>currentTruthAt1</code> for supersession-style queries,
+calibration, abstention audits and four dense embedders. The numbers in
+<code>src/benchmark/docs/experiments.md</code> are prose: the document
+names <code>.curion/benchmark/</code> as "the source of truth", and that
+directory is gitignored, so no result file is committed. The one
+committed run artifact is <code>tmp/recall-synthesis-budget-*</code>, a
+June 2026 probe of answer length under two providers. No LongMemEval or
+LoCoMo harness is in the tree, and no paper is cited.</p>
+<p>CI and publish both run only on <code>workflow_dispatch</code>, by
+stated policy.</p>
+<p>Missing before relying on it: a recall of the 201st memory; the
+pre-check on ordinary project sentences containing "from now on"; a
+correction through the tool path rather than a scripted summary; a
+private-project case whose private memory matches the query.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Never store the raw text.</strong> Keep a normalized summary
+and the metadata, and assert in a test that the schema has no column
+that could hold the input.</li>
+<li><strong>Refuse a secret before the first provider call</strong>, and
+refuse mixed text rather than redact it, so nothing sensitive leaves the
+machine on the way to being rejected.</li>
+<li><strong>Score the benchmark on what retrieval must not do.</strong>
+No-answer TNR and current-truth at rank 1 are the two numbers that
+expose a ranker with no floor, and this harness reports both.</li>
+<li><strong>Keep ids off the wire</strong> when the agent has no verb
+that takes one.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A default <code>LIMIT</code> with an ascending order on the
+recall read.</strong> A cap that keeps the oldest rows turns growth into
+silent loss; order by recency or search the whole table.</li>
+<li><strong>Regex alternation without grouping in a safety
+gate.</strong> One missing pair of parentheses turned a narrow rule into
+a refusal of common English, and the fixture comment then recorded the
+behaviour as correct.</li>
+<li><strong>A refusal that asks a question the interface cannot
+carry.</strong> If the gate wants a decision about older memories, give
+the tool a way to state it.</li>
+<li><strong>A state column whose readers ship before its
+writer.</strong> It reads as a lifecycle and is a constant.</li>
+<li><strong>Opt-out isolation between projects.</strong> Default to
+reading only the current project and make cross-project recall the
+explicit setting.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Curion suits one developer who wants a small, cautious notebook per
+project and will tell the agent what to remember: a few dozen to a
+couple of hundred facts, through a paid or local OpenAI-compatible
+model. It does not suit a long-lived project, where the window loses
+every memory after the 200th, nor a consultant whose client projects
+share a machine account, nor anyone who expects to correct a fact by
+saying so. The project has frozen the interface at two one-argument
+tools, so the missing verbs are a design position rather than a backlog,
+and an adopter who needs them should expect to fork.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the ascending default on <code>listActiveMemorySummaries</code>
+meant for the recall path, or a leftover from the MVP when stores were
+small?</li>
+<li>Was <code>going forward</code> meant to be qualified by the
+<code>you will</code> clause, as the pattern's position in the list
+suggests?</li>
+<li>Which component is meant to write <code>superseded</code>,
+<code>invalidated</code> and <code>resolvedAt</code>?</li>
+<li>Is cross-project recall meant to be on by default on the lexical
+path, given that the privacy document introduces it under semantic
+search?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Storage and schema: <code>src/storage/storage.ts</code>,
+<code>src/config/registry.ts</code>,
+<code>src/config/project-config.ts</code>,
+<code>src/security/private-directory.ts</code></li>
+<li>Write path: <code>src/tools/remember.ts</code>,
+<code>src/controller/remember-controller.ts</code>,
+<code>src/providers/memory-analysis.ts</code>,
+<code>src/safety/precheck.ts</code></li>
+<li>Relationships: <code>src/retrieval/relationship.ts</code>,
+<code>supersession.ts</code>, <code>seam.ts</code></li>
+<li>Retrieval: <code>src/tools/recall.ts</code>,
+<code>src/controller/recall-controller.ts</code>,
+<code>src/retrieval/lexical.ts</code>,
+<code>superseded-demotion.ts</code>, <code>ambiguity.ts</code>,
+<code>resolved-history.ts</code>,
+<code>src/retrieval/semantic/</code></li>
+<li>Synthesis: <code>src/providers/recall-synthesis.ts</code></li>
+<li>MCP: <code>src/server.ts</code>, <code>src/index.ts</code>,
+<code>src/tools/*-projection.ts</code></li>
+<li>Trace: <code>src/trace/</code></li>
+<li>Tests: <code>tests/supersession-wiring.test.ts</code>,
+<code>tests/cross-project-semantic.test.ts</code>,
+<code>tests/multi-project-awareness.test.ts</code>,
+<code>tests/recall-mvp.test.ts</code>,
+<code>tests/remember-safety.test.ts</code>,
+<code>tests/diagnostics/timing.test.ts</code></li>
+<li>Benchmark: <code>src/benchmark/</code>,
+<code>src/benchmark/docs/experiments.md</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No writer of a non-active state.</strong>
+<code>git grep -n -E "state[[:space:]]*[:=][[:space:]]*['\"](superseded|invalidated)" -- src ':!src/benchmark'</code>
+returns nothing; the same pattern with <code>active</code> returns
+<code>remember-controller.ts:396</code> and <code>:425</code>.
+<code>git grep -n -F 'UPDATE memories' -- src</code> returns only the
+metadata update at <code>storage.ts:480</code>.</li>
+<li><strong>No memory row is deleted.</strong>
+<code>git grep -n -E 'DELETE FROM memories([^_]|$)' -- src</code>
+returns nothing; the control
+<code>git grep -n -F 'DELETE FROM memories_fts' -- src</code> returns
+the two triggers. <code>git grep -n -w deleteEmbedding -- src</code>
+returns the definition.</li>
+<li><strong><code>resolvedAt</code> has no producer on the tool
+paths.</strong>
+<code>git grep -n -w resolvedAt -- src/controller src/tools</code>
+returns nothing; on <code>src/retrieval/relationship.ts</code> it counts
+22.</li>
+<li><strong>Nothing marks a project private.</strong>
+<code>git grep -n -E 'setProjectPrivate|unregisterProject' -- src</code>
+returns the two definitions.</li>
+<li><strong>The recall read takes the default order.</strong>
+<code>git grep -n -E 'listActiveMemorySummaries\(' -- src ':!src/benchmark'</code>
+returns <code>recall-controller.ts:357</code> and
+<code>seam.ts:140</code> without <code>orderBy</code>, and the two
+cross-project fallbacks in <code>tools/recall.ts</code> with
+<code>desc</code>.</li>
+<li><strong>No abstention gate in production.</strong>
+<code>git grep -n -i abstention -- src ':!src/benchmark'</code> returns
+nothing; on <code>src/benchmark/abstention-policy.ts</code> it counts
+20.</li>
+<li><strong>Two tools.</strong>
+<code>git grep -n -F 'server.registerTool(' -- src</code> returns
+<code>server.ts:124</code> and <code>:148</code>.</li>
+<li><strong>No committed benchmark result.</strong>
+<code>git ls-files .curion</code> returns nothing;
+<code>git grep -n -F '.curion/benchmark' -- src/benchmark/docs</code>
+returns the two lines naming it as the source.</li>
+<li><strong>CI is manual.</strong>
+<code>git grep -n -E '^on:|workflow_dispatch|pull_request|push:' -- .github/workflows</code>
+returns only <code>workflow_dispatch</code> triggers and a comment.</li>
+<li><strong>No paper, no submodules, no long-memory benchmark.</strong>
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex|@article|@misc' -- . ':!package-lock.json'</code>
+and
+<code>git grep -n -i -E 'longmemeval|locomo' -- . ':!package-lock.json'</code>
+return nothing; the control
+<code>git grep -c -i -E 'hit@5' -- src/benchmark/docs/experiments.md</code>
+counts 9. <code>CITATION.cff</code> and <code>.gitmodules</code> are
+absent.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/geanatz/curion/commit/b2183f05806d9e19325c56f779bb6df184cea015"><code class="commit-id" title="b2183f05806d9e19325c56f779bb6df184cea015">b2183f05…</code></a>.
+First reading, read at the user's request from the 2026-12-02 triage
+shortlist, from a full clone at the head of <code>main</code>, four
+commits after tag v0.3.7, read only. Screened: one auto-run surface
+(<code>server.json</code>, an MCP manifest with a start command), one
+build-time surface (<code>prepublishOnly</code> runs the build and the
+tests), nothing inside the cooldown, one unpinned surface;
+<code>AGENTS.md</code> read as data. Nothing was installed, built or
+run, and none of the 1,718 test cases was run; two of the pre-check's
+regular expressions were copied into a separate <code>node -e</code>
+script and run against sample sentences. No marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 925 reports.</strong></p>
+<p><strong>This page covers all 926 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38491,6 +38491,46 @@ cost to control is what each session loads.</li>
 <li>Do not copy when: the budget must hold without a person, a decision
 must be withdrawn rather than outdated by a newer file, or the tool must
 say what is true.</li>
+</ul>
+<h3 id="curion"><a
+href="../systems/curion/"><code>curion</code></a></h3>
+<ul>
+<li>Best idea: <strong>the raw text never reaches the database.</strong>
+A regex pre-check refuses secrets and mixed secret text before the
+provider call, the model's normalized summary is the only stored form,
+and a test enumerates the columns that must not exist
+(<code>src/controller/remember-controller.ts:200-291</code>,
+<code>tests/multi-project-awareness.test.ts:155-176</code>).</li>
+<li>Second idea: the benchmark harness scores what retrieval must not
+do, no-answer TNR and <code>currentTruthAt1</code>, beside recall, and
+its own tables record <code>0/46</code> TNR for the dense variants.</li>
+<li>Biggest risk: <strong>a recall window of the oldest 200.</strong>
+Local recall, the related-memory lookup and the semantic arm read
+<code>listActiveMemorySummaries</code> with its default limit of 200 in
+ascending id order, so every memory after the 200th is invisible to
+recall and to the supersession check
+(<code>src/storage/storage.ts:684-742</code>,
+<code>src/controller/recall-controller.ts:320-357</code>).</li>
+<li>Second risk: the pre-check refuses ordinary project language and the
+common correction phrasings, the supersession pointer only demotes and
+only when both rows are candidates, and other projects are read by
+default through a per-user registry with an opt-out no command
+writes.</li>
+<li>Most reusable component: <code>src/safety/precheck.ts</code> for its
+secret and mixed-text refusals ahead of any provider call, with the
+policy-override alternation at <code>:239</code> grouped first, and the
+TNR and current-truth scoring in <code>src/benchmark/</code>.</li>
+<li>Maturity impression: Apache-2.0; 18,202 lines of TypeScript in
+<code>src</code> outside the benchmark, 90 commits from 12 June to 25
+November 2026, ten tags to v0.3.7; 1,718 <code>node:test</code> cases
+run in CI only on manual dispatch, none run here; the benchmark numbers
+are prose over a gitignored result directory. No marks.</li>
+<li>Study when: you want a write path that keeps raw input out of
+storage and refuses secrets before the first model call, or a retrieval
+benchmark that reports abstention and current truth.</li>
+<li>Do not copy when: a project will hold more than a couple of hundred
+memories, users correct facts by saying so, or separate clients'
+projects share one machine account.</li>
 </ul>
         </article>
       </div>
