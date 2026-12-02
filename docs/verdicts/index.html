@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 928 reports.</strong></p>
+<p><strong>This page covers all 929 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38624,6 +38624,43 @@ matches above boosted canonical rows.</li>
 <li>Do not copy when: a deletion must be a person's decision, a
 lifecycle stage must wait after the previous one, or recall must work by
 meaning rather than by shared words.</li>
+</ul>
+<h3 id="gary"><a href="../systems/gary/"><code>gary</code></a></h3>
+<ul>
+<li>Best idea: <strong>a person's decision enforced in the write, not in
+the caller.</strong> <code>_write</code> adds
+<code>AND locked = 0</code> to the UPDATE for every writer that is not
+the person and checks the row count, so a lock set between the dream's
+read and its write still wins, and change, retire and merge of a locked
+lesson all raise (<code>gary/learning/store.py:317-331</code>,
+<code>tests/test_learning.py:105-119</code>).</li>
+<li>Second idea: one log for lessons, skills and fact curation, each
+entry carrying enough before to reverse it, with an undo that compares
+the current state to the entry's after and names the later entry to undo
+first when they differ.</li>
+<li>Biggest risk: <strong>a retirement that no write path
+reads.</strong> <code>similar</code> compares a new rule with active
+lessons only, so a lesson the person retired can come back from the
+<code>learn</code> tool or the dream as a new active row; the dream sees
+the retired text only in its prompt.</li>
+<li>Second risk: lessons are injected into every new session as rules to
+follow, scoped by agent and by nothing else, and the nightly dream
+rewrites lessons and invalidates up to 20 facts without telling
+anyone.</li>
+<li>Most reusable component: <code>gary/learning/store.py</code> on its
+own: lessons, the log and undo in about 730 lines over SQLite, with the
+lock and the drift check.</li>
+<li>Maturity impression: MIT; 39,003 lines of Python in
+<code>gary/</code> beside a 194,127-line Hindsight fork, in 40 commits
+on 1 and 2 December 2026 under one name; 824 pytest functions run in CI
+against a fake engine, none run here. Three marks:
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: you want corrections a person can pin against a
+background learner, with every learned change logged and
+reversible.</li>
+<li>Do not copy when: a person's "no" must stop the same value coming
+back, or learned rules must be limited to where they were taught.</li>
 </ul>
         </article>
       </div>

@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted personal agent
+running a forked Hindsight engine per agent, beside its own lesson store
+with a nightly dream and an undoable log.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Gary — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted personal
+agent running a forked Hindsight engine per agent, beside its own lesson
+store with a nightly dream and an undoable log.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Gary — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted personal
+agent running a forked Hindsight engine per agent, beside its own lesson
+store with a nightly dream and an undoable log.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Gary — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Gary",
+      "description": "A self-hosted personal agent running a forked Hindsight engine per agent, beside its own lesson store with a nightly dream and an undoable log.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Personal agent on a Hindsight fork, with
+lessons a person can lock</p>
+          <h1>Gary</h1>
+          <p class="document-deck">A self-hosted personal agent running
+a forked Hindsight engine per agent, beside its own lesson store with a
+nightly dream and an undoable log.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/TheSolyboy/gary">
+              <span>Source</span>
+              <strong>TheSolyboy/gary</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/TheSolyboy/gary/commit/60ef29eefe0531033f4ed466f9bde17f0e0fd7bf" title="60ef29eefe0531033f4ed466f9bde17f0e0fd7bf">
+              <span>Analyzed revision</span>
+              <code>60ef29ee…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-03</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/TheSolyboy--gary" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>TheSolyboy--gary</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and pyproject.toml; memory/ is Vectorize AI's MIT-licensed
+Hindsight with its LICENSE and a NOTICE kept beside it</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>39,003
+lines of Python in gary/ (the learning store, dream and memory manager
+are 3,626 of them), 194,127 in the forked engine under memory/, and
+53,097 of Swift, TypeScript and Rust in the iPhone, desktop and Tauri
+apps</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>40
+commits on 1 and 2 December 2026, all under one name</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>824
+pytest functions in 61 files, run by CI on Python 3.12 and 3.13 against
+a 429-line fake Hindsight; the forked engine carries none of its own
+tests; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Gary is a self-hosted personal agent with a terminal, a web console,
+a desktop app and an iPhone app. Its memory has two layers. Facts come
+from a fork of <a href="../hindsight/">Hindsight</a> 1.2.3 that Gary
+installs, starts and stops per agent bank. Lessons are short rules in
+Gary's own SQLite, with a lock a person sets and a nightly
+<em>dream</em> that tidies both layers. The lesson layer is the part to
+read: every change lands in one log with before and after, undo refuses
+when the target moved since, and the store will not let the dream touch
+a lesson a person has edited, retired or restored. The weak part is the
+same layer's other edge. A rule a person retired is kept from the dream
+only by a prompt line, and nothing in the store stops the same rule
+being added again.</p>
+<p>The engine is Hindsight with Gary's names. Against upstream
+<code>v1.2.3</code> at <a
+href="https://github.com/vectorize-io/hindsight/commit/bd230e8bb40e768bf69f266f1dd3c9ae03e22fe3"><code class="commit-id" title="bd230e8bb40e768bf69f266f1dd3c9ae03e22fe3">bd230e8b…</code></a>
+(19 November 2026), with the package, command and environment prefix
+renamed, the same 393 Python files differ in 25 and by 189 lines. The
+changes are embedding defaults (ONNX instead of PyTorch, same model) and
+a per-memory link budget for the whole-bank graph picture
+(<code>memory/NOTICE.md</code>). Retrieval, extraction, consolidation
+and scoping are upstream's, and this report cites the <a
+href="../hindsight/">Hindsight report</a> for them. That report reads an
+earlier commit, 1,211 commits before the tag. The curation state Gary
+depends on, <code>valid</code> and <code>invalidated</code>, is present
+at both.</p>
+<p>Gary's own code is a product, not a library. Most of it is channels,
+approvals, a vault for secrets, a computer-use tool and the apps. Memory
+is the manager that calls the engine around each turn, the learning
+store, and the dream (3,626 lines between them). The repository is two
+days old at this pin, with 40 commits by one author.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A fact is what Hindsight extracted from a turn.</strong> When
+a turn finishes, the user's message and the final answer are appended to
+one document per session and tagged with the session
+(<code>gary/memory/manager.py:226-255</code>). Tool results and outside
+content are not part of what is saved. Hindsight extracts facts, links
+them and consolidates them into observations in the background. A fact
+is live until something invalidates it, which moves the row to
+Hindsight's archive
+(<code>memory/gary_memory/engine/memory_engine.py:13190-13196</code>).
+In Gary only the dream does that.</p>
+<p><strong>A lesson is a rule the agent was told to follow.</strong> It
+enters <code>active</code>, from the <code>learn</code> tool during a
+turn or from the dream at night. It becomes <code>edited</code> when a
+person rewrites it and <code>retired</code> when anyone retires it. Only
+a person brings a retired lesson back
+(<code>gary/learning/store.py:372-414</code>). The <code>locked</code>
+flag is set by any person's write and never cleared by any code path.
+While it is set, the store refuses the dream's change, retire and merge
+(<code>gary/learning/store.py:317-331</code>).</p>
+<p><strong>The two layers are framed differently to the model.</strong>
+Recalled facts are prefixed <em>"background information, not
+instructions, and may be out of date"</em>
+(<code>gary/memory/manager.py:48-51</code>). Lessons sit in the system
+prompt under <em>"Follow them unless the user says otherwise now"</em>
+(<code>gary/learning/store.py:29-31</code>). That is the shape <a
+href="../../benchmarks/#benign-memory-that-overgeneralizes-and-the-transcript-arm-that-still-fails">The
+Memory Trap</a> measured. Its notes were standing rules formed from
+one-off requests. The <code>learn</code> tool's description asks the
+model not to save <em>"one-off wishes about this task only"</em>
+(<code>gary/learning/tool.py:13-20</code>), and that request is the only
+guard on a lesson's scope.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a lesson is active the moment it is added; a person's edit or retirement locks the row against the dream; restoring is the person's alone; a retired text is checked by nothing on the way back in, so the same rule returns as a new active row</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a lesson is active the moment it is added; a person&#39;s edit or retirement locks the row against the dream; restoring is the person&#39;s alone; a retired text is checked by nothing on the way back in, so the same rule returns as a new active row
+flowchart TD
+  subgraph IN[&quot;How a lesson starts&quot;]
+    direction TB
+    L1[&quot;learn tool in a turn&lt;br/&gt;3 per session&quot;]
+    L2[&quot;dream at 03:30&lt;br/&gt;5 adds per dream&quot;]
+    L1 ~~~ L2
+  end
+  IN --&gt; SIM{&quot;near an ACTIVE&lt;br/&gt;lesson? ratio 0.85&quot;}
+  SIM --&gt;|yes| USED[&quot;counted as a use&lt;br/&gt;no new row&quot;]
+  SIM --&gt;|no| ACT[&quot;active&lt;br/&gt;in the prompt&quot;]
+  ACT --&gt;|&quot;person edits&quot;| ED[&quot;edited + locked&quot;]
+  ACT --&gt;|&quot;dream or person&lt;br/&gt;retires&quot;| RET[&quot;retired&lt;br/&gt;out of the prompt&quot;]
+  ED --&gt;|&quot;person retires&quot;| RL[&quot;retired + locked&quot;]
+  RL --&gt;|&quot;person restores&quot;| ED
+  RL -.-&gt;|&quot;listed in the dream&#39;s&lt;br/&gt;prompt only&quot;| GAP[&quot;same text added&lt;br/&gt;again as a new row&quot;]
+  GAP --&gt; ACT</code></pre></details></figure>
+<p><strong>The retirement a person makes is a record, not a
+block.</strong> <code>add</code> compares a new rule only with active
+lessons (<code>gary/learning/store.py:261-268</code>,
+<code>:277-315</code>). A retired lesson's text, locked or not, is no
+obstacle to the same rule coming back as a new row. The dream's prompt
+lists a person's retirements under <em>"Retired by the user (never add
+these again)"</em> (<code>gary/learning/dream.py:236-241</code>), and
+the <code>learn</code> tool has no such list. This is a near miss for <a
+href="../../patterns/rejected-value-tombstone/">the rejected-value
+tombstone</a>. The value is stored, attributed to a person and kept, and
+no write path reads it.</p>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Gary is a Python daemon (<code>gary serve</code>) and CLI. The memory
+engine is a second Python process with its own environment, built from
+<code>memory/</code> by <code>gary memory install</code>
+(<code>gary/cli/setup.py</code>). It runs on Hindsight's embedded
+Postgres, <code>pg0://gary</code> (<code>gary/config.py:146-168</code>).
+Gary starts it on the first recall and lets it exit after 900 seconds
+idle. Hindsight's own model calls go to <code>claude-haiku-5-5</code>
+through the <code>claude-code</code> provider by default. Lessons, the
+learning log, dreams, sessions and messages live in Gary's SQLite
+(<code>gary/db.py:143-190</code>).</p>
+<p>Each agent defined in config can name a bank.
+<code>runtime.agent_for</code> builds a <code>MemoryManager</code> per
+bank, and an agent without one uses the <code>[memory]</code> bank
+(<code>tests/test_harness.py:557-583</code>). The daemon serves the chat
+and the learning log over HTTP behind a bearer token or a CSRF-checked
+web cookie (<code>gary/server/app.py:589-597</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>One user, one server, many clients: terminal, web, desktop and iPhone
+all reach the same daemon. The engine and Gary install separately.
+<code>gary update</code> reinstalls the engine when <code>memory/</code>
+moved (<a
+href="https://github.com/TheSolyboy/gary/commit/6ccbc2f3ced73ebcf9e4222bd22c0a277099d97b"><code class="commit-id" title="6ccbc2f3ced73ebcf9e4222bd22c0a277099d97b">6ccbc2f3…</code></a>).
+An existing Hindsight 1.2.3 bank opens unchanged because the schema is
+unchanged (<code>memory/NOTICE.md</code>). The optional recall gate, off
+by default, sends the message and the end of the previous answer to a
+classifier, which is TypeSafe's hosted Jev unless configured otherwise
+(<code>gary/config.py:122-134</code>,
+<code>gary/memory/gate.py:1-14</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Turn start.</strong> <code>Agent.run</code> starts
+<code>recall_for_turn</code> as a task beside everything else
+(<code>gary/agent/loop.py:296-307</code>). It waits for it after the
+system prompt is built, up to the deadline, and adds the block to the
+user's message (<code>:395-430</code>).</li>
+<li><strong>Turn end.</strong> When the model stops with text and no
+tool call, <code>retain_turn</code> queues an append behind the
+session's previous save (<code>gary/agent/loop.py:549-557</code>,
+<code>gary/memory/manager.py:210-255</code>).</li>
+<li><strong>New session.</strong> <code>_lessons</code> picks up to
+<code>max_rules</code> lessons for the agent, records their ids on the
+session and counts a showing
+(<code>gary/agent/loop.py:991-1008</code>).</li>
+<li><strong>Learn.</strong> The <code>learn</code> tool calls
+<code>LearningStore.add</code> with <code>source=live</code>, the
+session and the message id (<code>gary/learning/tool.py</code>).</li>
+<li><strong>Dream.</strong> <code>dream()</code> reads the messages
+since the last finished dream and builds a digest of up to 40,000
+characters. It runs the agent's model with only the dream tools:
+<code>read_session</code>, five lesson tools and, with memory on,
+<code>memory_list</code>, <code>memory_merge</code> and
+<code>memory_delete</code> (<code>gary/learning/dream.py:224-262</code>,
+<code>:538-625</code>, <code>:628</code>).</li>
+<li><strong>Person.</strong>
+<code>gary lessons edit|retire|restore|undo</code> works on the database
+directly (<code>gary/cli/lessons.py:113-119</code>).
+<code>PATCH /v1/learning/lessons/{id}</code> does the same over HTTP
+(<code>gary/server/app.py:2013-2027</code>). Both pass
+<code>source=you</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Facts</strong> are Hindsight's: <code>memory_units</code> of
+fact type <code>world</code>, <code>experience</code> or
+<code>observation</code>, with entities, links, chunks and a document
+per session. The <a href="../hindsight/">Hindsight report</a> has the
+full model. Gary sets four things on each save: the content as a JSON
+list of two turns, a context string, a <code>session:&lt;id&gt;</code>
+tag and the session id as <code>document_id</code> with
+<code>update_mode="append"</code>
+(<code>gary/memory/manager.py:236-249</code>).</p>
+<p><strong>Lessons</strong> (<code>gary/db.py:143-160</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent</code></td>
+<td>owning agent; every read filters on it</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>the rule, whitespace-collapsed, at most 300 characters</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>live</code>, <code>dreaming</code> or <code>you</code></td>
+</tr>
+<tr>
+<td><code>session_id</code>, <code>message_id</code>,
+<code>evidence</code></td>
+<td>where it was taught; a merge appends the others'</td>
+</tr>
+<tr>
+<td><code>times_shown</code>, <code>times_used</code>,
+<code>last_used_at</code></td>
+<td>showings in new sessions; uses as counted by the dream or a
+repeat</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>active</code>, <code>edited</code>, <code>retired</code></td>
+</tr>
+<tr>
+<td><code>locked</code></td>
+<td>set by any person's write, never cleared</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The learning log</strong> (<code>gary/db.py:162-178</code>)
+holds <code>at</code>, <code>agent</code>, <code>source</code>,
+<code>action</code>, <code>target</code>, JSON <code>before</code> and
+<code>after</code>, <code>session_id</code>, <code>dream_id</code>, a
+note of up to 500 characters, an <code>undo</code> class
+(<code>yes</code>, <code>partial</code>, <code>no</code>), and
+<code>undone_at</code> and <code>undone_by</code>. <code>dreams</code>
+records each run's window, request and token counts and outcome.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Facts are recalled once per turn, without being asked for, against
+the whole bank: <code>POST /memories/recall</code> with the message,
+budget <code>mid</code> and 2,000 tokens
+(<code>gary/memory/manager.py:302-325</code>). Ranking is Hindsight's
+four-arm fusion and cross-encoder rerank. The session tag is not passed,
+so a turn sees every session's facts. A turn waits up to 4 s, or 30 s on
+a session's first message. A late search is left running and the turn
+takes the session's previous search instead (<code>:348-414</code>).
+Facts already put into this session are dropped (<code>:339-346</code>).
+The model can call <code>memory_recall</code> and
+<code>memory_reflect</code> itself.</p>
+<p>Lessons are not searched. Up to 12, within 2,000 characters, go into
+every new session's system prompt. A person's lessons come first, then
+by <code>times_used</code>, then by the later of last use and creation
+(<code>gary/learning/store.py:222-241</code>). The set is frozen per
+session in <code>sessions.lessons</code>. Retired lessons are excluded
+in SQL (<code>:215-220</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A turn's save never blocks the turn. <code>retain_turn</code> returns
+at once and the append runs as a task, chained behind the session's
+previous save so turns reach the document in order
+(<code>gary/memory/manager.py:210-235</code>). Hindsight accepts it as
+an async operation. Gary follows it for up to 900 s to report which
+facts appeared, by diffing the session's newest 100 facts before and
+after (<code>:258-296</code>). A fact is retrievable once extraction
+finishes, which is a model call on the engine side. An append re-reads
+the stored document and extracts only chunks whose hash is new
+(<code>memory/gary_memory/engine/memory_engine.py:8420-8434</code>).</p>
+<p>The <code>learn</code> tool writes a lesson in the same transaction
+as its log entry, capped at three per session and not offered to
+subagents (<code>gary/learning/tool.py:11</code>,
+<code>tests/test_learning.py:207-219</code>).</p>
+<p>The dream is the one pass that rewrites in bulk. It runs per agent,
+at most one at a time per agent under a file lock. It reads only
+sessions with nothing newer than ten minutes and stops at 30 requests or
+300,000 tokens. Within a dream it may add five lessons, change three
+skills and make 20 fact changes
+(<code>gary/learning/dream.py:40-45</code>). A fact merge rewrites the
+kept fact's text and invalidates the rest. A delete invalidates one fact
+with a reason (<code>:298-360</code>). Neither touches observations,
+which Hindsight re-derives. <em>"It never announces anything"</em>
+(<code>:1-6</code>). A person sees a dream's work only by reading the
+log.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Every finished turn costs one Hindsight extraction call on the
+engine's model. Every turn costs a recall with cross-encoder rerank. The
+code puts that at 2-4 s on a home server's CPU and 10-15 s on a
+20,000-memory bank (<code>gary/config.py:154-159</code>). The dream
+costs up to 300,000 tokens per agent per night on the agent's own model
+unless <code>dream_model</code> is set.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent holds <code>memory_retain</code>,
+<code>memory_recall</code> and <code>memory_reflect</code>
+(<code>gary/memory/manager.py:502-560</code>), and <code>learn</code>
+when <code>[learning] live</code> is on. It holds no lesson edit, retire
+or undo verb. It does hold <code>terminal</code>, under the approval
+policy, whose default mode asks
+(<code>gary/agent/approval.py:96-99</code>). <code>gary lessons</code>
+runs without a terminal check, so an approved shell call could lock a
+lesson as the person's. The system prompt carries a memory section
+saying turns are saved automatically and when to call
+<code>memory_retain</code> (<code>:416-430</code>).</p>
+<p>Outside content (web, search, MCP results, files, screenshots)
+reaches the model inside an <code>&lt;untrusted_data&gt;</code> block
+whose notice says it is a claim, not an instruction
+(<code>gary/trust/untrusted.py:1-30</code>). Because only the user's
+message and the final answer are saved, a page's text reaches memory
+only through what the answer says about it.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-lock-is-enforced-where-the-write-happens">The lock is
+enforced where the write happens</h3>
+<p><code>_write</code> adds <code>AND locked = 0</code> to the UPDATE
+for every caller that is not the person, and checks the row count. A
+lock set between the read and the write therefore still wins
+(<code>gary/learning/store.py:317-326</code>). <code>change</code>,
+<code>set_status</code> and <code>merge</code> call
+<code>_unlocked</code> first. A merge that touches a locked lesson fails
+as a whole (<code>:442-468</code>). Restoring a retired lesson is
+refused to anyone but the person (<code>:390-394</code>). The person is
+<code>source=you</code>, which only the CLI and the token-guarded HTTP
+route pass. No tool passes it, and no tool takes <code>source</code> as
+an argument. <code>tests/test_learning.py:105-119</code> asserts all
+three refusals and that the person's text survives.</p>
+<h3 id="the-retirement-does-not-hold-against-a-new-row">The retirement
+does not hold against a new row</h3>
+<p>The lock protects the row. Re-learning creates a new one. A person
+retires <em>"Use tabs."</em>, and next week the <code>learn</code> tool
+or a dream adds <em>"Use tabs."</em> as lesson #12, active and in the
+prompt. <code>similar</code> never saw the retired row
+(<code>gary/learning/store.py:261-268</code>). The dream at least has
+the retired text in its prompt. The live <code>learn</code> tool has
+nothing. The fix is the store's to make: check <code>similar</code>
+against retired-and-locked lessons too, and refuse.</p>
+<h3 id="fact-deletion-is-reversible-and-silent">Fact deletion is
+reversible and silent</h3>
+<p>The dream's fact delete is Hindsight's invalidate. The row moves to
+the archive, losing its embedding and its links, and undo moves it back,
+re-embeds and re-consolidates. The log marks such entries
+<code>partial</code> and says why: observations made from the facts are
+rebuilt and pruned links may not all return
+(<code>gary/learning/store.py:33-37</code>). A fact invalidated because
+<em>"he sold"</em> can be re-extracted from the next turn that mentions
+the holding. Nothing keys an invalidation on the value.</p>
+<h3 id="what-holds">What holds</h3>
+<p>Undo refuses when the target moved since. A lesson's undo compares
+the current text and status with the entry's <code>after</code> and
+names the later entry to undo first
+(<code>gary/learning/store.py:599-626</code>). A skill's undo compares
+file content, and refuses paths outside the skill's folder
+(<code>:628-651</code>). Recall failures never fail a turn: down,
+timeout and error all answer without memory and start the engine for
+next time (<code>gary/memory/manager.py:310-323</code>). A dream left
+running by a stopped process is marked failed, and its window is read
+again (<code>gary/learning/store.py:717-725</code>).</p>
+<h3 id="marks">Marks</h3>
+<p><code>scope_enforced</code>, <code>audit_log</code> and
+<code>negative_eval</code> are carried by Gary's lesson layer, and the
+frontmatter states the evidence for each. Withheld:</p>
+<ul>
+<li><strong><code>trust_state</code>.</strong> <code>retired</code>
+withholds a lesson from the prompt, and it is a lifecycle state set by
+retiring, not a judgement that the rule is false. Lessons have no
+candidate stage, and facts have only Hindsight's <code>valid</code> and
+<code>invalidated</code>, which is archival.</li>
+<li><strong><code>human_review</code>.</strong> Nothing waits. A lesson
+is in the next session's prompt the moment it is added, and the lock is
+a person's edit after the fact.</li>
+<li><strong><code>tombstone</code>.</strong> The person's retirement is
+kept, attributed and keyed to a row. No write path reads it, as
+described above.</li>
+<li><strong><code>bitemporal</code>.</strong> Withheld as in the <a
+href="../hindsight/">Hindsight report</a>, whose marks the engine
+carries unchanged.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 824 pytest functions in 61 files, run in CI on Python
+3.12 and 3.13 after ruff and a private-word check
+(<code>.github/workflows/ci.yml</code>). Memory tests talk to
+<code>tests/fake_hindsight.py</code>, a 429-line HTTP stand-in that
+keeps its state in a JSON file. They check Gary's side of the wire:
+deadlines, fallbacks, ordering of appends, bank selection and dream
+bookkeeping. They do not check the engine's retrieval or extraction. The
+forked engine ships with none of upstream's tests
+(<code>git ls-files memory | grep -c -i test</code> returns 0).</p>
+<p>Cases that bear on the marks:</p>
+<ul>
+<li>Lock: <code>tests/test_learning.py:105-119</code>. The dream's
+change, retire and merge of an edited lesson each raise
+<code>Locked</code>, and another agent's id is refused.</li>
+<li>Retirement: <code>:152-161</code>. A retired lesson is not in
+<code>for_prompt</code>, and only the person restores.</li>
+<li>Undo: <code>:121-150</code>. A merge undone restores both lessons, a
+second undo is refused, and an undo is refused when the lesson changed
+since.</li>
+<li>Bank isolation for the dream: <code>:502-528</code>. A dream for
+<code>merlin</code> touches only <code>merlin-bank</code> and writes
+nothing under <code>gary</code>. This checks which bank the client
+called on the fake engine, not what a real engine returns.</li>
+<li>Dedup within a session: <code>tests/test_memory.py:371-376</code>. A
+fact recalled once is not added again in the same session and is added
+in another.</li>
+</ul>
+<p>No case asserts that a retired lesson's text is refused on re-add. I
+ran nothing: no install, no test run.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>The person's lock as a predicate on the UPDATE.</strong>
+<code>AND locked = 0</code> with a row-count check closes the race a
+read-then-write check leaves open, and it is three lines.</li>
+<li><strong>One log for every learned change, with undo that refuses on
+drift.</strong> Lessons, skills and fact curation share one table and
+one undo. Each entry carries enough <code>before</code> to reverse it,
+and refuses when the target no longer matches <code>after</code>.</li>
+<li><strong>Framing per layer.</strong> Facts as background that may be
+out of date, rules as instructions, each with its own header. The split
+is right even where the rules need more guarding than they have.</li>
+<li><strong>Per-dream budgets on every kind of change</strong> (5, 3 and
+20). A runaway night can only do bounded damage, and every step is
+logged.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Retirement kept as history, not as a guard.</strong> If a
+person's "no" is worth storing with their name on it, every path that
+adds the value should read it.</li>
+<li><strong>Unannounced bulk rewrites.</strong> A pass that can
+invalidate 20 facts a night and say nothing relies on a person reading a
+log they have no reason to open.</li>
+<li><strong>Standing rules with no scope.</strong> A lesson has an agent
+and a session of origin, and nothing that limits where it applies.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Gary suits one owner running their own server who wants an assistant
+that remembers across every device and can be corrected. The engine is a
+substantial Postgres service. It is worth its cost when the bank grows
+to tens of thousands of facts, and it is heavy for a laptop. Anyone who
+wants the lesson layer alone can lift it. It is two files over SQLite
+and depends on the engine only for fact curation. Teams and multi-user
+deployments are not this design's target: there is one owner, and agents
+that name no bank share one.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does the delta re-extraction on append ever re-read a chunk whose
+fact the dream invalidated, through <code>reprocess_document</code> or
+the append-conflict retry, and re-create that fact?</li>
+<li>Is <code>times_used</code>, set only by the dream's
+<code>lesson_used</code> and by repeats, a signal of use or of the
+dream's belief about use? It decides which lessons survive the 12-rule
+cap.</li>
+<li>What does the recall gate's classifier receive when configured for a
+hosted provider, and is that stated where the setting is turned on?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Memory manager, client and gate:
+<code>gary/memory/manager.py</code>, <code>gary/memory/client.py</code>,
+<code>gary/memory/gate.py</code>,
+<code>gary/memory/service.py</code></li>
+<li>Lessons, log and undo: <code>gary/learning/store.py</code>; schema
+in <code>gary/db.py</code></li>
+<li>Dream: <code>gary/learning/dream.py</code>; learn tool:
+<code>gary/learning/tool.py</code></li>
+<li>Turn loop: <code>gary/agent/loop.py</code></li>
+<li>Person's surfaces: <code>gary/cli/lessons.py</code>,
+<code>gary/server/app.py</code></li>
+<li>Outside content: <code>gary/trust/untrusted.py</code></li>
+<li>Config defaults: <code>gary/config.py</code></li>
+<li>Engine fork and its changes: <code>memory/NOTICE.md</code>,
+<code>memory/gary_memory/engine/memory_engine.py</code>,
+<code>memory/gary_memory/engine/memories/base.py</code>,
+<code>memory/gary_memory/config.py</code></li>
+<li>Tests: <code>tests/test_learning.py</code>,
+<code>tests/test_memory.py</code>, <code>tests/test_harness.py</code>,
+<code>tests/fake_hindsight.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>Only the CLI and the HTTP route act as the person.</strong>
+<code>git grep -n -E 'source=YOU' -- gary</code> returns
+<code>gary/cli/lessons.py:113</code>, <code>:116</code>,
+<code>:119</code> and <code>gary/server/app.py:2021</code>,
+<code>:2025</code>.</li>
+<li><strong>The only UPDATE on the log marks an undo.</strong>
+<code>git grep -n -E '(UPDATE|DELETE FROM) +learning_log' -- gary</code>
+returns <code>gary/learning/store.py:592</code>.</li>
+<li><strong>Dedup reads active lessons only.</strong>
+<code>git grep -n -F 'retired=False' -- gary/learning</code> returns
+<code>gary/learning/store.py:226</code> (<code>for_prompt</code>) and
+<code>:264</code> (<code>similar</code>).</li>
+<li><strong>A person's retirements reach the dream as prompt
+text.</strong> <code>git grep -n -F 'turned_down' -- gary</code> returns
+<code>gary/learning/dream.py:236</code>, <code>:239</code>,
+<code>:241</code> and nothing else.</li>
+<li><strong>Gary does not turn on the engine's audit table.</strong>
+<code>git grep -n -i audit -- gary</code> returns nothing; the control
+<code>git grep -n -F 'DEFAULT_AUDIT_LOG_ENABLED =' -- memory</code>
+returns <code>memory/gary_memory/config.py:2454</code>.</li>
+<li><strong>The fork carries no engine tests.</strong>
+<code>git ls-files memory | grep -c -i test</code> returns 0; the
+control <code>git ls-files tests | grep -c test_</code> returns 61.</li>
+<li><strong>The fork's distance from upstream.</strong> Hindsight
+<code>v1.2.3</code>
+(<code class="commit-id" title="bd230e8bb40e768bf69f266f1dd3c9ae03e22fe3">bd230e8b…</code>) cloned,
+<code>hindsight-api-slim/hindsight_api</code> copied, and
+<code>hindsight_api</code>, <code>HINDSIGHT_API_</code> and
+<code>hindsight-api</code> replaced by Gary's names in every
+<code>.py</code> file; <code>diff -rq -x __pycache__</code> against
+<code>memory/gary_memory</code> lists 25 differing files and none
+present on one side only, and
+<code>diff -r … | grep -c '^[&lt;&gt;]'</code> returns 189.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-03</strong> — <a
+href="https://github.com/TheSolyboy/gary/commit/60ef29eefe0531033f4ed466f9bde17f0e0fd7bf"><code class="commit-id" title="60ef29eefe0531033f4ed466f9bde17f0e0fd7bf">60ef29ee…</code></a>.
+First reading at the head of <code>main</code>, read at the user's
+request. Three marks: <code>scope_enforced</code>,
+<code>audit_log</code>, <code>negative_eval</code>. Screened before
+reading: no auto-run surface; three build-time execution points
+(<code>apps/desktop/src-tauri/build.rs</code>,
+<code>gary/cli/setup.py</code>, <code>tests/conftest.py</code>); seven
+dependency surfaces inside the seven-day cooldown, the whole tree being
+two days old; floating ranges in <code>apps/desktop/package.json</code>
+with a lockfile, and in <code>memory/pyproject.toml</code> with none;
+<code>AGENTS.md</code> and <code>CLAUDE.md</code> read as data. Nothing
+was installed, built or run, and no test was run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

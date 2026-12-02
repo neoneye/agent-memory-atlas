@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-928, generated from each report's frontmatter —
+929, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-928, generated from each report's frontmatter —
+929, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-928, generated from each report's frontmatter —
+929, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 928, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 929, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-928, generated from each report's frontmatter —
+929, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 928 systems by the seven mechanisms
+filters all 929 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -13352,6 +13352,56 @@ dedup or compression; extracted facts all have subject User and
 supersede each other across users; recall never refreshes access, so
 ordinary episodes are archived about 20 days after ingest; the REST
 server has no auth and allows any CORS origin</td>
+</tr>
+<tr>
+<td><a href="../systems/gary/"><code>gary</code></a></td>
+<td>Two kinds. Facts and observations in a forked Hindsight bank,
+extracted from each turn's user message and final answer. Lessons:
+one-sentence rules of at most 300 characters per agent, with the session
+and message that taught them, a status (active, edited, retired), use
+counts and a person's lock</td>
+<td>Hindsight 1.2.3, forked, on its own embedded Postgres (pg0) with
+ONNX embeddings and reranking; lessons, the learning log, dreams and
+sessions in Gary's SQLite database</td>
+<td>Before each turn, Hindsight recall over the agent's bank (budget
+mid, 2,000 tokens) with a 4 s deadline, 30 s on a session's first
+message, falling back to the previous turn's search; results already
+shown in the session are dropped. Up to 12 lessons (2,000 characters) in
+a new session's system prompt, the person's first, then by use and
+recency</td>
+<td>Every finished turn is appended in the background to one Hindsight
+document per session, tagged with the session; the model also has
+memory_retain. Lessons come from the learn tool (three per session, not
+for subagents) and from the nightly dream; a near-duplicate of an active
+lesson counts as a use</td>
+<td>Lessons are rewritten, retired, merged and restored through the
+store, each step logged and undoable while nothing has changed since.
+Facts are invalidated by the dream, which moves them to Hindsight's
+archive, and restored by undo; no fact delete on the chat surface</td>
+<td>One Hindsight bank per agent when the agent's config names one, else
+the shared [memory] bank; lessons keyed by agent and filtered by it; a
+session tag on every saved turn, used to list a session's facts and not
+as a recall filter</td>
+<td>memory_retain, memory_recall, memory_reflect and learn tools on the
+agent; automatic recall and save around every turn; a terminal chat, an
+HTTP daemon with bearer-token auth, a web console, a Tauri desktop app
+and an iPhone app; gary lessons and gary dream on the CLI</td>
+<td>Hindsight's own extraction, consolidation into observations and
+graph maintenance; a nightly dream per agent at 03:30 that adds, merges
+and retires lessons, writes skills and merges or invalidates up to 20
+facts, under a 30-request, 300,000-token budget</td>
+<td>A lesson a person edits, retires or restores is locked, and the
+store refuses every dream change to it; recalled facts arrive under a
+header calling them background, not instructions; lessons arrive as
+rules to follow. No candidate or verified state on either</td>
+<td>A lock that the store enforces on every non-person write path,
+inside the same transaction as the change; one log for lessons, skills
+and fact curation, with undo that refuses when the target changed since;
+recall that never holds a turn past its deadline</td>
+<td>A person's retirement of a lesson reaches the dream only as a prompt
+list, and add() compares only against active lessons, so the same rule
+can return; dream changes are never announced; lessons are injected as
+standing rules; agents without a bank share one</td>
 </tr>
 <tr>
 <td><a href="../systems/gastown/"><code>gastown</code></a></td>
@@ -42272,7 +42322,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>89 of 928:</em> <a
+<p><em>89 of 929:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -42365,7 +42415,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>241 of 928:</em> <a
+<p><em>241 of 929:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -42615,7 +42665,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>162 of 928:</em> <a
+<p><em>162 of 929:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -42788,7 +42838,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>412 of 928:</em> <a
+<p><em>413 of 929:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
 href="../systems/active-memory-index/"><code>active-memory-index</code></a>,
@@ -42925,7 +42975,8 @@ href="../systems/flair/"><code>flair</code></a>, <a
 href="../systems/forgetful/"><code>forgetful</code></a>, <a
 href="../systems/friday/"><code>friday</code></a>, <a
 href="../systems/gambletan-cortex/"><code>gambletan-cortex</code></a>,
-<a href="../systems/gbrain/"><code>gbrain</code></a>, <a
+<a href="../systems/gary/"><code>gary</code></a>, <a
+href="../systems/gbrain/"><code>gbrain</code></a>, <a
 href="../systems/genome/"><code>genome</code></a>, <a
 href="../systems/gini-agent/"><code>gini-agent</code></a>, <a
 href="../systems/gobii/"><code>gobii</code></a>, <a
@@ -43220,7 +43271,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>320 of 928:</em> <a
+<p><em>321 of 929:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-context-os/"><code>agent-context-os</code></a>,
@@ -43323,6 +43374,7 @@ href="../systems/fernme/"><code>fernme</code></a>, <a
 href="../systems/fireweed-mcp/"><code>fireweed-mcp</code></a>, <a
 href="../systems/flowly/"><code>flowly</code></a>, <a
 href="../systems/forgetful/"><code>forgetful</code></a>, <a
+href="../systems/gary/"><code>gary</code></a>, <a
 href="../systems/genome/"><code>genome</code></a>, <a
 href="../systems/global-agent-memory/"><code>global-agent-memory</code></a>,
 <a href="../systems/gmeow-ontology/"><code>gmeow-ontology</code></a>, <a
@@ -43553,7 +43605,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>115 of 928:</em> <a
+<p><em>115 of 929:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -43672,7 +43724,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>611 of 928:</em> <a
+<p><em>612 of 929:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/active-memory-index/"><code>active-memory-index</code></a>,
@@ -43864,7 +43916,8 @@ href="../systems/forgetful/"><code>forgetful</code></a>, <a
 href="../systems/friday/"><code>friday</code></a>, <a
 href="../systems/gaius/"><code>gaius</code></a>, <a
 href="../systems/gambletan-cortex/"><code>gambletan-cortex</code></a>,
-<a href="../systems/gbrain/"><code>gbrain</code></a>, <a
+<a href="../systems/gary/"><code>gary</code></a>, <a
+href="../systems/gbrain/"><code>gbrain</code></a>, <a
 href="../systems/genome/"><code>genome</code></a>, <a
 href="../systems/gh-aw/"><code>gh-aw</code></a>, <a
 href="../systems/gini-agent/"><code>gini-agent</code></a>, <a
@@ -44322,8 +44375,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-611 repositories of
-928 assert that particular material must
+612 repositories of
+929 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -44396,7 +44449,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 928 is the real figure for the second kind, and
+of 929 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

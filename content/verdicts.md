@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 928 reports.**
+**This page covers all 929 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8603,3 +8603,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 28,088 lines of non-test TypeScript in `packages/core` in 130 commits from 30 April to 10 October 2026, all under one name; 417 vitest cases that the only workflow does not run, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: you want a project-scoped recall predicate with its leak regression, or deterministic substring ranking that keeps on-topic matches above boosted canonical rows.
 - Do not copy when: a deletion must be a person's decision, a lifecycle stage must wait after the previous one, or recall must work by meaning rather than by shared words.
+
+### [`gary`](../systems/gary/)
+- Best idea: **a person's decision enforced in the write, not in the caller.** `_write` adds `AND locked = 0` to the UPDATE for every writer that is not the person and checks the row count, so a lock set between the dream's read and its write still wins, and change, retire and merge of a locked lesson all raise (`gary/learning/store.py:317-331`, `tests/test_learning.py:105-119`).
+- Second idea: one log for lessons, skills and fact curation, each entry carrying enough before to reverse it, with an undo that compares the current state to the entry's after and names the later entry to undo first when they differ.
+- Biggest risk: **a retirement that no write path reads.** `similar` compares a new rule with active lessons only, so a lesson the person retired can come back from the `learn` tool or the dream as a new active row; the dream sees the retired text only in its prompt.
+- Second risk: lessons are injected into every new session as rules to follow, scoped by agent and by nothing else, and the nightly dream rewrites lessons and invalidates up to 20 facts without telling anyone.
+- Most reusable component: `gary/learning/store.py` on its own: lessons, the log and undo in about 730 lines over SQLite, with the lock and the drift check.
+- Maturity impression: MIT; 39,003 lines of Python in `gary/` beside a 194,127-line Hindsight fork, in 40 commits on 1 and 2 December 2026 under one name; 824 pytest functions run in CI against a fake engine, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: you want corrections a person can pin against a background learner, with every learned change logged and reversible.
+- Do not copy when: a person's "no" must stop the same value coming back, or learned rules must be limited to where they were taught.
