@@ -289,7 +289,7 @@ and decisions.
 
 | Resource | Default ceiling |
 | --- | ---: |
-| Candidate feed, decoded | 16 MiB |
+| Candidate feed, decoded | 32 MiB |
 | One source blob, decoded | 256 KiB |
 | Blobs per inspected repository | 12 |
 | Source text per inspected repository | 2 MiB |

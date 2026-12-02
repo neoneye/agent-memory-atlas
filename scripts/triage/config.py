@@ -35,7 +35,7 @@ class Limits:
     its own ceiling. These are application ceilings, not a promise that the
     whole feed can be inspected in a day."""
 
-    feed_bytes: int = 16 * 1024 * 1024
+    feed_bytes: int = 32 * 1024 * 1024
     blob_bytes: int = 256 * 1024
     blobs_per_repo: int = 12
     source_text_bytes_per_repo: int = 2 * 1024 * 1024
