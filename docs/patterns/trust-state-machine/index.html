@@ -1033,6 +1033,22 @@ a <code>trusted</code> row as a new hostile derivation and sets
 person's ruling lasts until the subject comes up. <strong>A downgrade
 rule needs a case that starts from the reviewed state.</strong> The tier
 is also read on documents, where nothing in the tree writes it.</p>
+<p><a href="../../systems/wavemind/">WaveMind</a> carries two state
+machines in one repository and shows which half decides the mark.
+Brain's claim status is derived, never written:
+<code>propose_claims</code> stamps <code>_review=none</code>, the
+owner's decision is the only input, and <code>_reconcile</code>
+recomputes <code>proposed</code>, <code>active</code>,
+<code>conflicted</code>, <code>superseded</code> or <code>revoked</code>
+for every record on every write
+(<code>wavemind/brain/reconcile.py:710-882</code>,
+<code>:463-622</code>). The experience runtime has the same shape,
+<code>shadow</code> to <code>canary</code> to <code>active</code> on
+validation counts, but the validation's source and verifier are request
+fields, and an HTTP writer can ingest a record as <code>active</code>
+directly (<code>wavemind/experience_runtime.py:137-158</code>,
+<code>wavemind/memory_firewall.py:206-237</code>). <strong>The states
+are the same; the writer of the transition is what differs.</strong></p>
 <p><a href="../../systems/infinity-context/">Infinity Context</a>
 filters on its lifecycle in two places and lets a queued candidate past
 both. A fact is <code>active</code>, <code>disputed</code>,

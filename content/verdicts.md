@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 918 reports.**
+**This page covers all 919 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8503,3 +8503,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 with no named copyright holder and no licence in the package manifests; 1,106,640 lines of Python in 2,817 commits from 25 May to 28 October 2026, 655 under agent identities, called alpha in its README; 11,204 test functions run in CI against PostgreSQL 18, none run here. Five marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: several agents share a project memory that must keep its history, answer as-of questions and keep scopes apart, and vector or graph stores sit beside a canonical database.
 - Do not copy when: approval must come from a person and you will run the installer's defaults, a forgotten value must leave the database, or a small team cannot carry a monorepo with two fact models and three stores.
+
+### [`wavemind`](../systems/wavemind/)
+- Best idea: **an agent's kind read from its credential, with review verbs it can never hold.** `issue_agent` writes `agent` on the credential row, `_membership` refuses `review` and `verify_outcome` to that kind whatever the grant lists, and a claim's status is recomputed from the owner's decision on every write, so no caller can submit one.
+- Second idea: corrections that clip instead of overwrite. An approved replacement states when it takes effect and ends its predecessor's interval there, and context is built at a caller-chosen moment, so "what applied then" still answers.
+- Biggest risk: **verification the caller describes.** The experience runtime accepts `source: test` or `operator`, the verifier name and success from the request, refuses only a self-declared `llm_self_assessed` flag, and its MCP adapter registers `approve_experience` beside capture and verify; a write-role HTTP caller can also ingest a trajectory as `explicit_user` and `active`.
+- Second risk: cost and release. Every Brain proposal and review re-derives the whole Brain and rewrites every row, every context read writes a packet and an audit row, and Brain is not in the published v2.14.0 release.
+- Most reusable component: `require_access` and `allowed_sources` in `wavemind/brain/access.py:24-108`, and `_reconcile` in `wavemind/brain/reconcile.py:463-622`.
+- Maturity impression: MIT; 87,962 lines of Python in `wavemind/` in 1,026 commits from 17 June to 11 September 2026, nearly all by one account; 1,718 test functions, 277 of them for Brain, run in CI on Python 3.10 and 3.11, none run here. Six marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `human_review`, `negative_eval`.
+- Study when: one owner must approve every fact an agent acts on and later say what was believed when and from which file.
+- Do not copy when: memory must accumulate without a reviewer, a store holds more than a few thousand claims, or the experience runtime's activation is meant as a safety property.

@@ -837,6 +837,21 @@ copy the record time into it
 (<code>src/kairn/importers/git.py:175</code>, <code>:198</code>), and no
 tool accepts either field, so wherever both clocks are set they hold one
 value.</p>
+<p><a href="../../systems/wavemind/">WaveMind</a> clips instead of
+overwriting. A Brain claim carries <code>valid_from</code>,
+<code>valid_until</code> and <code>event_time</code> from the proposer
+and <code>recorded_at</code> from the clock. An approved correction must
+share the claim's kind and key and state when it takes effect;
+<code>_reconcile</code> then sets the predecessor's
+<code>effective_valid_until</code> to that start and marks it
+<code>superseded</code>, and a correction with no start stays
+<code>proposed</code> as <code>needs_effective_time</code>
+(<code>wavemind/brain/reconcile.py:499-575</code>).
+<code>build_context</code> evaluates every claim at a caller-chosen
+moment, half-open, and a packet expires at the next validity boundary it
+touched (<code>wavemind/brain/context.py:397-421</code>).
+<code>recorded_at</code> is stored and read by no context path, so there
+is no as-of-record-time query.</p>
 <p><a href="../../systems/memengine-memory-api/">MemoryOS
 (memengine)</a> takes validity only from the writer and does not close
 it on supersession. A registered service sends
