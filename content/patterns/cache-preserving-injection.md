@@ -256,6 +256,7 @@ on how to write one.
   ref numbers and first-sight timestamps are stored once, so a restart
   re-renders the same bytes. The README treats a sustained cache-hit rate
   below 95% as a fault to diagnose.
+- **[Context Bank](../../systems/context-bank/)** — the bounded variant without the refusal. Each always-loaded file has a character cap and a read policy in `AGENTS.md`, `rules.md` every session and `active-context.md` on resume, and a session-start hook injects a `doctor` finding when one is over. Nothing refuses the write: compaction runs only when a person asks, and it copies the whole file to a dated archive before shrinking it. What leaves the prefix is kept on disk, which is the record [Hermes Agent](../../systems/hermes-agent/)'s refusal loop does not leave, at the price of a budget that holds only as well as someone runs the command.
 
 Note that [MemOS](../../systems/memos/)'s "activation memory: KV/prefix cache" is
 a *different* mechanism — reusing model state rather than positioning text — and

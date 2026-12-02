@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 924 reports.**
+**This page covers all 925 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8563,3 +8563,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 78,961 lines of non-test TypeScript in `core/` in 348 commits from 28 February to 7 November 2026, 308 under one author name; 339 bun test files, a subset run in CI with typecheck and lint allowed to fail, none run here; the 2.2.0 source is not the published package. Five marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: you want an abstention contract on recall, or a worked example of how to publish calibration with the per-query data behind it.
 - Do not copy when: a memory must never disappear without a record, an old fact must stay retrievable after correction, or the session hooks are expected to load memory unaided.
+
+### [`context-bank`](../systems/context-bank/)
+- Best idea: **a read policy per file, with a cap a tool measures.** `AGENTS.md` says when each `.ai/` file is read (always, on resume, when planning, never preloaded), `CAPS` gives each a character budget, and a session-start hook injects `doctor`'s findings only when a file is over it.
+- Second idea: write, read back, then delete. The v2-to-v3 migration splits a story file into one decision per file, checks each contains its body, removes everything it made on failure, and only then deletes the source, with a test that injects the failure.
+- Biggest risk: **caps nothing enforces, and a compaction that keeps by heading.** Nothing refuses an over-cap write; `compact` runs only on request, keeps `Current Focus` and `Next Steps` from `active-context.md` and moves every other section to an archive no session preloads; roadmap compaction is untested and archives open items past line 80 under a pointer that says completed.
+- Second risk: the old contract outlives migration. `migrate` rewrites pointer files only where they name `.ai/story.md`, so a v1 `GEMINI.md`, `CONVENTIONS.md` or Copilot file keeps "After EVERY task, you MUST update" four files, `doctor` never reads them, and the repository's own copies carry it. A reversed decision stays searchable beside its reversal.
+- Most reusable component: `addDecision` and `readAll` in `src/lib/decisions.ts:36-102`, `migrateStoryToV3` in `src/lib/migrate-v3.ts:141-241`, and `leavesRoot` in `src/lib/scan.ts:31-56`.
+- Maturity impression: MIT; 1,912 lines of TypeScript in 58 commits from 26 December 2025 to 12 October 2026, all but one under the author's name; 120 Vitest cases and no CI workflow in the tree, none run here. No marks.
+- Study when: a team wants agent memory that lives in git, is reviewed in pull requests and is read the same way by every coding agent, and the cost to control is what each session loads.
+- Do not copy when: the budget must hold without a person, a decision must be withdrawn rather than outdated by a newer file, or the tool must say what is true.

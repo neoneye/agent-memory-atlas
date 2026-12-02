@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 924 reports.</strong></p>
+<p><strong>This page covers all 925 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38448,6 +38448,49 @@ it.</li>
 <li>Do not copy when: a memory must never disappear without a record, an
 old fact must stay retrievable after correction, or the session hooks
 are expected to load memory unaided.</li>
+</ul>
+<h3 id="context-bank"><a
+href="../systems/context-bank/"><code>context-bank</code></a></h3>
+<ul>
+<li>Best idea: <strong>a read policy per file, with a cap a tool
+measures.</strong> <code>AGENTS.md</code> says when each
+<code>.ai/</code> file is read (always, on resume, when planning, never
+preloaded), <code>CAPS</code> gives each a character budget, and a
+session-start hook injects <code>doctor</code>'s findings only when a
+file is over it.</li>
+<li>Second idea: write, read back, then delete. The v2-to-v3 migration
+splits a story file into one decision per file, checks each contains its
+body, removes everything it made on failure, and only then deletes the
+source, with a test that injects the failure.</li>
+<li>Biggest risk: <strong>caps nothing enforces, and a compaction that
+keeps by heading.</strong> Nothing refuses an over-cap write;
+<code>compact</code> runs only on request, keeps
+<code>Current Focus</code> and <code>Next Steps</code> from
+<code>active-context.md</code> and moves every other section to an
+archive no session preloads; roadmap compaction is untested and archives
+open items past line 80 under a pointer that says completed.</li>
+<li>Second risk: the old contract outlives migration.
+<code>migrate</code> rewrites pointer files only where they name
+<code>.ai/story.md</code>, so a v1 <code>GEMINI.md</code>,
+<code>CONVENTIONS.md</code> or Copilot file keeps "After EVERY task, you
+MUST update" four files, <code>doctor</code> never reads them, and the
+repository's own copies carry it. A reversed decision stays searchable
+beside its reversal.</li>
+<li>Most reusable component: <code>addDecision</code> and
+<code>readAll</code> in <code>src/lib/decisions.ts:36-102</code>,
+<code>migrateStoryToV3</code> in
+<code>src/lib/migrate-v3.ts:141-241</code>, and <code>leavesRoot</code>
+in <code>src/lib/scan.ts:31-56</code>.</li>
+<li>Maturity impression: MIT; 1,912 lines of TypeScript in 58 commits
+from 26 December 2025 to 12 October 2026, all but one under the author's
+name; 120 Vitest cases and no CI workflow in the tree, none run here. No
+marks.</li>
+<li>Study when: a team wants agent memory that lives in git, is reviewed
+in pull requests and is read the same way by every coding agent, and the
+cost to control is what each session loads.</li>
+<li>Do not copy when: the budget must hold without a person, a decision
+must be withdrawn rather than outdated by a newer file, or the tool must
+say what is true.</li>
 </ul>
         </article>
       </div>

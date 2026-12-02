@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 923 of 924 screened at the report's current pin.**
+**Progress: 924 of 925 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 452 |
+| Repositories with an auto-run surface (`RUNS`) | 453 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 411 |
-| Repositories with build-time execution (`EXEC`) | 661 |
+| Repositories with build-time execution (`EXEC`) | 662 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
 
@@ -115,6 +115,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`concilium`](../../content/systems/concilium.md) | `.claude-plugin/`, `integrations/claude-code/.claude-plugin/plugin.json`, `integrations/claude-code/hooks/`, `integrations/claude-code/hooks/hooks.json` |
 | [`coniso`](../../content/systems/coniso.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
 | [`connapse`](../../content/systems/connapse.md) | `.claude/settings.json`, `server.json` |
+| [`context-bank`](../../content/systems/context-bank.md) | `.claude-plugin/`, `.claude/settings.json`, `.cursor/rules/`, `.gemini/settings.json`, `.github/copilot-instructions.md`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |
 | [`context-engineering`](../../content/systems/context-engineering.md) | `.gitattributes` |
 | [`context-keeper`](../../content/systems/context-keeper.md) | `hooks/`, `server.json` |
 | [`context-mem`](../../content/systems/context-mem.md) | `.claude-plugin/`, `.mcp.json`, `hooks/`, `hooks/hooks.json`, `server.json` |

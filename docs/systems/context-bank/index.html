@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A CLI, library and Claude Code
+plugin keeping project memory as capped Markdown files in .ai/, with one
+file per decision, searched rather than preloaded.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Context
+Bank — Agent Memory Atlas">
+    <meta property="og:description" content="A CLI, library and Claude
+Code plugin keeping project memory as capped Markdown files in .ai/,
+with one file per decision, searched rather than preloaded.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Context
+Bank — Agent Memory Atlas">
+    <meta name="twitter:description" content="A CLI, library and Claude
+Code plugin keeping project memory as capped Markdown files in .ai/,
+with one file per decision, searched rather than preloaded.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Context Bank — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Context Bank",
+      "description": "A CLI, library and Claude Code plugin keeping project memory as capped Markdown files in .ai/, with one file per decision, searched rather than preloaded.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Capped live files in git, overflow copied
+out on request</p>
+          <h1>Context Bank</h1>
+          <p class="document-deck">A CLI, library and Claude Code plugin
+keeping project memory as capped Markdown files in .ai/, with one file
+per decision, searched rather than preloaded.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/kadiresen/context-bank">
+              <span>Source</span>
+              <strong>kadiresen/context-bank</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/kadiresen/context-bank/commit/1c3ad1eef262127228f23c152f33d02e813dbbe1" title="1c3ad1eef262127228f23c152f33d02e813dbbe1">
+              <span>Analyzed revision</span>
+              <code>1c3ad1ee…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/kadiresen--context-bank" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>kadiresen--context-bank</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE; package.json, the plugin manifest and the skill's
+frontmatter agree</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>1,912
+lines of TypeScript in src, of which compact.ts (334), migrate.ts (319),
+migrate-v3.ts (241), doctor.ts (160) and decisions.ts (129) are the
+memory; a 40-line plugin hook; 1,766 lines of tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>58
+commits on main from 26 December 2025 to 12 October 2026, 57 under the
+author's name and one merged from a second contributor; no tags; package
+and plugin at 3.0.3</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>120
+Vitest cases in nine files; no CI workflow in the tree; none run for
+this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Context Bank is an npm CLI, TypeScript library and Claude Code plugin
+that keeps a project's agent memory as Markdown files under
+<code>.ai/</code>, committed to git and named in <code>AGENTS.md</code>
+so every coding agent reads the same contract. Notable: it inverts the
+read-everything memory bank it grew out of. Two small files are read
+each session, each decision is its own file and is searched rather than
+preloaded, and a <code>doctor</code> command measures each file against
+a character cap. Weak: every cap is advisory. Nothing refuses an
+over-cap write, and compaction runs only when a person asks. It keeps
+two named sections of <code>active-context.md</code> and moves
+everything else to an archive that no session reads unless a live file
+points there.</p>
+<p>The code is small and careful where it touches files. Every read and
+write passes a symlink guard that treats <code>.git</code> as outside
+the repository, and the v2-to-v3 migration writes each decision, reads
+it back, and only then deletes the source, with a test that injects the
+verification failure.</p>
+<p>The weak points are in the contract rather than the code:</p>
+<ul>
+<li><strong>A cap is a measurement.</strong> <code>doctor</code> reports
+an over-cap file and the session-start hook tells the agent to suggest
+<code>/context-bank:compact</code>
+(<code>plugin/hooks/session-start.mjs:24-30</code>).
+<code>rules.md</code> and <code>architecture.md</code> have no
+compaction path at all.</li>
+<li><strong>A reversed decision is still a decision.</strong> Decision
+files are never edited (<code>src/lib/contract.ts:35</code>), so a
+reversal is a second file and both match a search, ordered only by the
+date in the file name.</li>
+<li><strong>Migration leaves the old contract behind in pointer
+files.</strong> A v1 bank's <code>GEMINI.md</code>,
+<code>CONVENTIONS.md</code> and
+<code>.github/copilot-instructions.md</code> keep "After EVERY task, you
+MUST update" four files, <code>story.md</code> among them, after
+<code>migrate</code>, and <code>doctor</code> never reads them. The
+repository's own copies of those three files are an instance.</li>
+</ul>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, copyright 2025
+Kadir Esen, with <code>"license": "MIT"</code> in
+<code>package.json</code> and
+<code>plugin/.claude-plugin/plugin.json</code> and
+<code>license: MIT</code> in the skill's frontmatter. No file
+disagrees.</p>
+<p>No marks. <a href="#9-reliability-safety-and-trust">Section 9</a>
+names each of the seven and why it is withheld.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is <strong>text in a file the contract tells the agent to
+read</strong>. There is no record type, no status and no extraction
+step. What an agent believes is whatever the files it opened say, and
+the contract's job is to decide which files it opens.
+<code>AGENTS.md</code> assigns each file a read policy and a role
+(<code>src/lib/contract.ts:27-38</code>), and <code>CAPS</code> gives
+each a character budget (<code>:67-73</code>):</p>
+<ul>
+<li><strong><code>rules.md</code></strong>: always read; stack and
+conventions; 12,000 characters.</li>
+<li><strong><code>active-context.md</code></strong>: read when resuming;
+current work only; 8,000 characters or 80 lines.</li>
+<li><strong><code>roadmap.md</code></strong>: read when planning; open
+work; 20,000 characters.</li>
+<li><strong><code>architecture.md</code></strong>: read when structure
+matters; current shape, not a changelog; 40,000 characters.</li>
+<li><strong><code>.ai/story/</code></strong>: never preloaded; one
+decision per file, 4,000 characters each; searched when a past decision
+is needed.</li>
+<li><strong><code>.ai/archive/</code></strong>: never preloaded; read
+only when a live file points at it
+(<code>plugin/skills/context-bank/SKILL.md:16-23</code>).</li>
+</ul>
+<p>Everything in a live file is treated as true. A thing stops being
+believed in three ways, and the tool records none of them:</p>
+<ul>
+<li><strong>Edited away.</strong> The skill tells the agent to replace
+stale lines in <code>active-context.md</code> rather than append
+(<code>SKILL.md:31</code>). Git keeps the old text.</li>
+<li><strong>Compacted out.</strong> A person runs <code>compact</code>
+and the live file loses everything outside its kept sections, which
+survive in a dated archive copy.</li>
+<li><strong>Never, for a decision.</strong> The contract forbids editing
+an old decision. A reversal is a new file, and the old one is equally
+searchable. The only signal that one replaces the other is the date in
+the file name.</li>
+</ul>
+<p>Who moves things: the agent writes every file with its own file
+tools, the person approves <code>compact</code> and
+<code>migrate</code>, and the CLI never runs unless one of them starts
+it. Nothing runs in the background.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a cap is checked at session start and enforced only when a person compacts; decisions are never rewritten, so a reversal sits beside what it reverses</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a cap is checked at session start and enforced only when a person compacts; decisions are never rewritten, so a reversal sits beside what it reverses
+flowchart TD
+  W[&quot;agent edits a live&lt;br/&gt;.ai/ file with its&lt;br/&gt;own file tools&quot;]
+  W --&gt; DOC{&quot;doctor at startup:&lt;br/&gt;file over its&lt;br/&gt;character cap?&quot;}
+  DOC --&gt;|&quot;no&quot;| QUIET[&quot;hook stays silent&quot;]
+  DOC --&gt;|&quot;yes&quot;| NOTE[&quot;finding injected;&lt;br/&gt;agent told to&lt;br/&gt;suggest compact&quot;]
+  NOTE --&gt; ASK{&quot;person runs&lt;br/&gt;compact, or&lt;br/&gt;approves it&quot;}
+  ASK --&gt;|&quot;active-context&quot;| AC[&quot;whole file copied&lt;br/&gt;to archive; live keeps&lt;br/&gt;Current Focus and&lt;br/&gt;Next Steps, 8 lines each&quot;]
+  ASK --&gt;|&quot;roadmap&quot;| RM[&quot;whole file copied&lt;br/&gt;to archive; live drops&lt;br/&gt;Completed, then cut&lt;br/&gt;at 80 lines&quot;]
+  ASK --&gt;|&quot;rules or&lt;br/&gt;architecture&quot;| HAND[&quot;no compaction;&lt;br/&gt;a hand rewrite&quot;]
+  AC --&gt; ARC[&quot;archive: never&lt;br/&gt;preloaded, read when&lt;br/&gt;a pointer says so&quot;]
+  RM --&gt; ARC
+  ARC ~~~ D
+  D[&quot;new decision&quot;] --&gt; DF[&quot;one file in .ai/story/,&lt;br/&gt;date and slug in&lt;br/&gt;the name, never edited&quot;]
+  DF --&gt; REV[&quot;a reversal is a&lt;br/&gt;second file; a search&lt;br/&gt;returns both,&lt;br/&gt;newest first&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>There is no server, database or index. The package is a Node CLI with
+four commands (<code>src/index.ts:20-56</code>), a library entry
+exporting the same logic (<code>src/lib/index.ts:1-21</code>), and a
+<code>templates/</code> directory that <code>init</code> copies. The
+bank is the project's own <code>.ai/</code> directory, committed with
+everything else.</p>
+<p>The Claude Code plugin lives in <code>plugin/</code> and adds:</p>
+<ul>
+<li><strong>A SessionStart hook</strong> on <code>startup</code> that
+runs <code>npx -y context-bank@3.0.3 doctor</code> with a 25-second
+timeout and injects only <code>error</code> and <code>warn</code> lines,
+plus advice, as <code>additionalContext</code>
+(<code>plugin/hooks/hooks.json:3-14</code>,
+<code>plugin/hooks/session-start.mjs:7-39</code>).</li>
+<li><strong>A model-invocable skill</strong>, <code>context-bank</code>,
+carrying the read and write policy
+(<code>plugin/skills/context-bank/SKILL.md</code>).</li>
+<li><strong>Three user-only skills</strong>, <code>doctor</code>,
+<code>compact</code> and <code>init</code>, each marked
+<code>disable-model-invocation: true</code>.</li>
+</ul>
+<p><code>init --legacy-pointers</code> also writes Cursor and Windsurf
+rule files, a Copilot instructions file, <code>CONVENTIONS.md</code> for
+Aider with an <code>.aider.conf.yml</code> entry, and
+<code>GEMINI.md</code> with a <code>.gemini/settings.json</code> that
+loads <code>AGENTS.md</code>, <code>GEMINI.md</code> and
+<code>.ai/rules.md</code> as context
+(<code>src/lib/init-bank.ts:74-130</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to be running. <code>npx context-bank init</code> writes
+the files. The plugin hook fetches the pinned CLI from npm on first use
+and exits silently when it cannot (<code>session-start.mjs:16</code>).
+No API key or model is involved, and it works offline once npx has
+cached the package. Every file is plain Markdown in git, readable and
+repairable by hand, which is the point of the design.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Contract text and caps.</strong> <code>V3_AGENTS_MD</code>,
+<code>V3_CLAUDE_MD</code>, <code>V3_RULES_PROTOCOL</code> and
+<code>CAPS</code> (<code>src/lib/contract.ts:27-73</code>).
+<code>isLegacyContract</code> detects the v1 every-task contract by two
+signature lines or any two legacy phrases beside a Context Bank marker
+(<code>:75-115</code>).</li>
+<li><strong>Decision write.</strong> <code>addDecision</code> collapses
+whitespace in the title, checks the date and suffix, renders
+<code># Title</code>, <code>Date:</code> and body, refuses over 4,000
+characters, and creates the file with flag <code>wx</code>, adding
+<code>-2</code>, <code>-3</code> on collision
+(<code>src/lib/decisions.ts:36-69</code>).</li>
+<li><strong>Decision read.</strong> <code>readAll</code> lists regular
+<code>.md</code> files in <code>.ai/story/</code>, takes the date from
+the file name and the title from the first <code># </code> line, and
+sorts newest first (<code>:73-102</code>). <code>listDecisions</code>
+and <code>searchDecisions</code> sit on it (<code>:104-129</code>).</li>
+<li><strong>Health check.</strong> <code>diagnose</code> checks for
+<code>rules.md</code> and <code>AGENTS.md</code>, the v1 contract in
+<code>AGENTS.md</code> and the four bank files, a Turkish placeholder
+marker (<code>HENÜZ COMMIT YOK</code>), each file's cap, a v2
+<code>story.md</code>, each decision's cap, and Cline leftovers
+(<code>src/lib/doctor.ts:28-160</code>).</li>
+<li><strong>Compaction.</strong> <code>compactBank</code> handles
+<code>active-context.md</code> and <code>roadmap.md</code> only
+(<code>src/lib/compact.ts:276-334</code>), through
+<code>compactActiveContext</code> (<code>:226-254</code>) and
+<code>compactRoadmap</code> (<code>:256-274</code>).</li>
+<li><strong>Migration.</strong> <code>migrateBank</code> runs a symlink
+pre-flight on every target, imports a Cline bank, rewrites the contract
+in <code>AGENTS.md</code> and <code>CLAUDE.md</code>, restores banners,
+splits the story, replaces owned pointer files, and strips the v2 merge
+drivers from <code>.gitattributes</code>
+(<code>src/lib/migrate.ts:151-319</code>). <code>migrateStoryToV3</code>
+does the split (<code>src/lib/migrate-v3.ts:141-241</code>).</li>
+<li><strong>Cline import.</strong> <code>importClineBank</code> maps six
+Cline files onto <code>.ai/</code>, copies <code>memory-bank/</code> to
+<code>.ai/archive/cline-memory-bank/</code>, and replaces a dedicated
+<code>.clinerules</code> file with a pointer
+(<code>src/lib/cline.ts:79-139</code>).</li>
+<li><strong>Path safety.</strong> <code>leavesRoot</code>,
+<code>assertNoSymlinkPath</code>, <code>readInRoot</code> and
+<code>writeInRoot</code> (<code>src/lib/scan.ts:43-79</code>).</li>
+<li><strong>Injection.</strong> The SessionStart hook
+(<code>plugin/hooks/session-start.mjs</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Decision file.</strong>
+<code># &lt;title&gt;\n\nDate: &lt;YYYY-MM-DD&gt;\n\n&lt;body&gt;\n</code>,
+named
+<code>&lt;date&gt;-&lt;slug&gt;[-&lt;suffix&gt;][-&lt;n&gt;].md</code>
+(<code>src/lib/decisions.ts:32-34</code>, <code>:57-61</code>). The slug
+strips diacritics and maps Turkish <code>İ</code> and <code>ı</code>
+explicitly, and is truncated to 60 characters (<code>:13-25</code>). On
+read the date comes from the file name, not the <code>Date:</code> line,
+so a hand-renamed file reorders history (<code>:87-88</code>). A file
+whose name does not parse gets an empty date and sorts last.</p>
+<p><strong>Live files.</strong> Free Markdown. The tool reads structure
+only during compaction, by matching headings against
+<code>/current (work )?focus/i</code>,
+<code>/next steps|^##\s+next$/i</code> and <code>/completed/i</code>
+(<code>src/lib/compact.ts:227-228</code>, <code>:263</code>).</p>
+<p><strong>Archive files.</strong>
+<code>active-context-&lt;date&gt;.md</code>,
+<code>roadmap-completed-&lt;date&gt;.md</code> and
+<code>&lt;basename&gt;-&lt;date&gt;.md</code> for a contract file
+migrate replaced, each with <code>-2</code>, <code>-3</code> when the
+name is taken (<code>compact.ts:286-294</code>,
+<code>migrate.ts:174-183</code>).</p>
+<p><strong>Time.</strong> A decision carries one date, set by the
+caller. <code>addDecision</code> defaults to today in UTC and takes any
+<code>date</code> the caller passes (<code>decisions.ts:45</code>).
+Migration uses the heading's date, an undated entry's nearest dated
+neighbour, or <code>0000-00-00</code> for a story with no dated entry
+(<code>migrate-v3.ts:7</code>, <code>:201-212</code>). Git holds the
+only record time.</p>
+<p><strong>Scope.</strong> One bank per repository root. Nothing on a
+file names a user, agent or branch. The <code>suffix</code> option
+exists so that two branches recording the same decision on the same day
+produce different file names (<code>decisions.ts:49-51</code>,
+<code>:57</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is reading files. The host loads <code>AGENTS.md</code>, or
+<code>CLAUDE.md</code>, which imports it, and the agent opens what the
+contract names for the task. With the legacy pointers, Gemini CLI loads
+<code>.ai/rules.md</code> directly as a context file
+(<code>src/lib/init-bank.ts:126-129</code>). Cursor and Windsurf get an
+always-on rule naming the same files.</p>
+<p>Decisions are found by search. The skill tells the agent to grep
+(<code>plugin/skills/context-bank/SKILL.md:22</code>). The library's
+<code>searchDecisions</code> lower-cases the query and keeps each file
+whose whole text contains it as one contiguous string, newest file-name
+date first. It adds files until a 16,000-byte budget is spent and skips,
+but continues past, a match that would overflow it
+(<code>src/lib/decisions.ts:108-129</code>). There is no ranking, no
+tokenisation and no stemming: "postgres decision" matches nothing unless
+those words are adjacent. Neither the CLI nor the plugin calls
+<code>searchDecisions</code>; it is reachable only by importing the
+package.</p>
+<p>What reaches the model per session is bounded by convention. If the
+files respect their caps, the always-read set is <code>rules.md</code>
+at up to 12,000 characters, and <code>active-context.md</code> adds up
+to 8,000 on resume. The README's before-and-after table, from four
+private banks, measures tokens as characters divided by four. The files
+are loaded once at session start and do not change under a session
+unless the agent edits them, so they sit where a provider's prefix cache
+can hold them.</p>
+<p>The failure modes follow from the shape. A reversed decision and its
+reversal both match. A decision phrased in other words is missed.
+Material moved to the archive is invisible unless the agent follows an
+<code>Older notes:</code> pointer, and each compaction keeps only the
+newest pointer in the live file, so older archives are reachable only
+through the chain of archive copies.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The agent writes. <code>AGENTS.md</code> says to update
+<code>active-context.md</code> when the focus changed, add a decision
+file only for "a decision a future agent cannot recover from git", and
+keep <code>rules.md</code> small (<code>src/lib/contract.ts:37</code>).
+The skill adds what never to write: transcripts, diffs, secrets,
+duplicates, and changes that loosen <code>rules.md</code> without the
+user asking (<code>SKILL.md:37-43</code>). These are instructions to the
+model, and no code checks a write against them.</p>
+<p>The library's <code>addDecision</code> is the one guarded writer. It
+refuses an empty title, a malformed date or suffix, and a rendered file
+over 4,000 characters. Its exclusive create cannot overwrite an existing
+decision. An agent following the skill writes the file with its own
+tools and gets none of that, and <code>doctor</code> reports an
+oversized decision only at the next check
+(<code>src/lib/doctor.ts:105-120</code>).</p>
+<p><code>init</code> writes templates only where files are missing, adds
+a placeholder "Project inception" decision when <code>.ai/story/</code>
+has none, and prepends
+<code>&lt;!-- AI-CONTEXT: .ai/rules.md --&gt;</code> to an existing
+<code>README.md</code> (<code>src/lib/init-bank.ts:49-72</code>).</p>
+<h3 id="what-the-cap-does-to-old-entries">What the cap does to old
+entries</h3>
+<p><code>compactBank</code> acts on two files and only when one is over
+its cap (<code>src/lib/compact.ts:301-331</code>):</p>
+<ul>
+<li><strong><code>active-context.md</code></strong>, over 8,000
+characters or 80 lines. The whole file is copied to
+<code>.ai/archive/active-context-&lt;date&gt;.md</code> before the live
+file is rewritten (<code>:307-313</code>). The new live file is a fixed
+header, the <code>Current Focus</code> section cut to 8 content lines
+and 4,000 characters, the <code>Next Steps</code> section cut to 8 lines
+and 1,500 characters, and an <code>Older notes:</code> pointer
+(<code>:226-254</code>). Any other section, such as a "Waiting on
+others" list, leaves the live file entirely. Paragraphs, list items and
+code fences are kept whole or cut at a sentence or word with a
+<code>(continued in the archive)</code> marker (<code>:134-174</code>).
+With neither heading present, the first 40 lines are kept.</li>
+<li><strong><code>roadmap.md</code></strong>, over 20,000 characters.
+The whole file is copied to
+<code>.ai/archive/roadmap-completed-&lt;date&gt;.md</code>. The first
+section whose heading contains "completed" is removed, so a heading such
+as "Not completed" goes too, and if the rest is still over the cap it is
+cut to its first 80 lines. The live file then ends with a
+<code>## Completed</code> section reading "Long completed lists live in"
+the archive (<code>:256-274</code>). Open items past line 80 are in the
+archive too, under a pointer that does not say so.</li>
+</ul>
+<p>Nothing is deleted: the archive copy is written before the live file
+and holds the original text. <code>rules.md</code> and
+<code>architecture.md</code> are never compacted. <code>doctor</code>
+tells the person to trim <code>architecture.md</code> by hand
+(<code>src/lib/doctor.ts:83-84</code>). For an over-cap
+<code>rules.md</code>, the hook's generic advice is "Do not preload
+over-cap files" (<code>plugin/hooks/session-start.mjs:30</code>), which
+covers the file the contract says to always read. Decisions are never
+compacted.</p>
+<h3 id="migration">Migration</h3>
+<p><code>migrateStoryToV3</code> splits <code>.ai/story.md</code> and
+every <code>.ai/archive/story-*.md</code> into one decision per dated or
+level-marked heading, ignoring headings inside code fences. A section
+over the cap becomes <code>(part n)</code> files rather than being
+truncated (<code>src/lib/migrate-v3.ts:69-113</code>,
+<code>:171-185</code>). Every created file is read back and checked to
+contain its body. Any failure removes every created file and leaves the
+sources, and only after all pass are the sources deleted
+(<code>:216-231</code>). A contract file migrate replaces wholesale is
+first copied to the archive
+(<code>src/lib/migrate.ts:186-200</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Writes are ordinary file edits by the agent and are visible on the
+next read. No model is called anywhere in the tree and nothing runs in
+the background. <code>doctor</code> reads every decision file on each
+session start, which is linear in the number of decisions and costs
+nothing a person would notice at the hundreds the README reports.
+Compaction and migration rewrite only the files they touch.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The contract is the integration. Any agent that reads
+<code>AGENTS.md</code> gets the same read and write policy, and Claude
+Code reaches it through <code>CLAUDE.md</code>'s <code>@AGENTS.md</code>
+import (<code>src/lib/contract.ts:40-44</code>). The agent has no memory
+tool: it reads and writes <code>.ai/</code> with its general file tools,
+so it can do anything to any file, and every rule about what it should
+do is prose.</p>
+<p>The plugin adds three things:</p>
+<ul>
+<li><strong>Startup check.</strong> The hook runs only when
+<code>.ai/</code> or <code>memory-bank/</code> exists, and says nothing
+when <code>doctor</code> finds no warning or error. Otherwise it injects
+the finding lines and an advice text chosen by finding: migrate for a v2
+story, migrate for a v1 or Cline contract, or suggest
+<code>/context-bank:compact</code> "never without approval"
+(<code>plugin/hooks/session-start.mjs:8</code>,
+<code>:18-30</code>).</li>
+<li><strong>The read policy as a skill.</strong> The model may load
+<code>context-bank</code> itself.</li>
+<li><strong>User-only commands.</strong> <code>doctor</code>,
+<code>compact</code> and <code>init</code> cannot be invoked by the
+model as skills. The <code>compact</code> skill runs a dry run, asks,
+and only then writes (<code>plugin/skills/compact/SKILL.md:7-10</code>).
+The model-invocable skill also names
+<code>npx -y context-bank@3.0.3 compact</code> and asks for approval in
+prose (<code>plugin/skills/context-bank/SKILL.md:48</code>), so an agent
+with a shell can compact on its own.</li>
+</ul>
+<p>The repository's own <code>.claude/settings.json</code> registers a
+<code>Stop</code> hook that prints "update .ai/active-context.md,
+roadmap.md, story.md and architecture.md if this task changed anything"
+at every stop (<code>.claude/settings.json:3-11</code>). That is the
+every-task, four-file instruction the v3 contract retired, and it names
+<code>story.md</code>, which v3 removed. It is not in the published
+package or the plugin.</p>
+<p>Adapting it to another agent costs nothing: the files are Markdown
+and the contract is one paragraph.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-pointer-files-keep-the-v1-contract">The pointer files keep
+the v1 contract</h3>
+<p>The v1.1 templates for <code>GEMINI.md</code>,
+<code>CONVENTIONS.md</code> and
+<code>.github/copilot-instructions.md</code> carried "MANDATORY: Update
+Context Files After Every Task" with four files and "Do NOT ask
+permission". <code>migrate</code> rewrites those files only where they
+contain the literal <code>.ai/story.md</code>
+(<code>src/lib/migrate.ts:295-302</code>), and replaces wholesale only
+the Cursor and Windsurf files it owns (<code>:133</code>,
+<code>:285-293</code>). The v1 text names bare <code>story.md</code>, so
+it is left as it was. <code>diagnose</code> reads <code>AGENTS.md</code>
+and the four bank files and none of the pointer files
+(<code>src/lib/doctor.ts:40-89</code>).</p>
+<p>A migrated v1 bank with legacy pointers therefore reports healthy
+while Copilot, Aider and Gemini CLI are told to update four files after
+every task. Gemini CLI loads both contracts, since
+<code>.gemini/settings.json</code> lists <code>AGENTS.md</code> and
+<code>GEMINI.md</code>. The repository is its own example: its
+<code>GEMINI.md</code>, <code>CONVENTIONS.md</code> and
+<code>.github/copilot-instructions.md</code> carry the v1 block at the
+pin, last changed on 17 June 2026, beside a v3
+<code>AGENTS.md</code>.</p>
+<h3 id="path-safety-is-the-strongest-code">Path safety is the strongest
+code</h3>
+<p><code>leavesRoot</code> walks each path component and reports any
+symlink that dangles, or whose real path is outside the repository or
+inside its <code>.git</code> (<code>src/lib/scan.ts:31-56</code>). Reads
+through such a path return absent, and writes throw.
+<code>migrate</code> checks every fixed target before writing anything
+(<code>src/lib/migrate.ts:202-221</code>). A cloned repository cannot
+use <code>.ai</code>, <code>AGENTS.md</code> or <code>README.md</code>
+links to make <code>init</code> or <code>migrate</code> write into
+<code>.git/hooks</code> or outside the tree. The tests snapshot the
+outside directory before and after.</p>
+<h3 id="trust">Trust</h3>
+<p>There is none on content. <code>rules.md</code> is "the always-on
+source of truth", and whatever a commit puts there is an instruction to
+every agent on the branch. The review gate is the team's pull-request
+process, outside the tool. The skill asks the agent not to write secrets
+or personal data, and nothing checks.</p>
+<h3 id="concurrency-and-merges">Concurrency and merges</h3>
+<p>Two agents on two branches edit the same files and git merges them.
+v2 installed <code>merge=ours</code> for <code>active-context.md</code>
+and <code>merge=union</code> for <code>story.md</code>. v3's
+<code>migrate</code> strips both
+(<code>src/lib/migrate.ts:135-149</code>, <code>:304-311</code>), so a
+conflicting <code>active-context.md</code> is now an ordinary merge
+conflict. One decision per file removes the conflict the union driver
+handled.</p>
+<h3 id="supply-chain">Supply chain</h3>
+<p>The plugin pins the CLI to <code>3.0.3</code>, and a test checks
+every reference in <code>plugin/</code> against
+<code>package.json</code> (<code>tests/plugin.test.ts:43-51</code>). The
+package's four runtime dependencies are caret ranges
+(<code>package.json:49-54</code>) and no
+<code>npm-shrinkwrap.json</code> is published, so <code>npx</code>
+resolves them afresh on first run.</p>
+<h3 id="marks-withheld">Marks withheld</h3>
+<ul>
+<li><strong><code>tombstone</code>.</strong> Nothing records a rejected
+value. A reversed decision stays searchable beside its reversal, and
+nothing stops an agent re-asserting an edited-away line.</li>
+<li><strong><code>trust_state</code>.</strong> No file or decision
+carries a status.</li>
+<li><strong><code>bitemporal</code>.</strong> A decision has one
+caller-set date, the day it was made rather than an interval it holds
+for; git keeps record time. Nothing reads the two against each
+other.</li>
+<li><strong><code>scope_enforced</code>.</strong> The bank is the
+repository's directory, a physical partition with no key on a file and
+no predicate on a read.</li>
+<li><strong><code>audit_log</code>.</strong> Git history is the record
+of every change, and compaction's dated archive copies are pre-images of
+one operation. Neither is an append-only event record in the tool's own
+store.</li>
+<li><strong><code>human_review</code>.</strong> A person approves
+<code>compact</code> and <code>migrate</code>, which reshape files; no
+memory waits for a person before it takes effect. The agent writes live
+files directly, and a pull-request review happens after the write.</li>
+<li><strong><code>negative_eval</code>.</strong> The near miss is
+<code>tests/decisions.test.ts:151-162</code>. A populated
+<code>listDecisions</code> call returns the in-repository decision and
+excludes a symlinked file from outside the repository. It asserts a
+filesystem boundary on a listing, not that material stays out of a
+search. The search-side case in <code>tests/safety.test.ts:81-91</code>
+runs over a bank with no in-repository decision, so it passes on an
+empty result. The compaction tests' <code>not.toContain</code> checks
+assert what leaves the live file. That material is still retrievable
+from the archive, so it is not excluded from retrieval.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>There are 120 Vitest cases in nine files. The tree has no CI
+workflow; <code>.github/</code> holds only the Copilot instructions.
+None was run for this reading.</p>
+<p>The migration tests are the strongest. One asserts every non-banner
+line of a v2 story appears in the decision files, and that the source is
+gone (<code>tests/migrate.test.ts:88-126</code>). One replaces
+<code>fs.readFile</code> with a spy that returns garbage for decision
+files, expects migration to throw, checks that <code>story.md</code>
+survived and <code>.ai/story/</code> is empty, then reruns cleanly
+(<code>:369-381</code>). That is a negative control on the verification
+step. Another checks each migrated chunk stays within the cap with its
+header (<code>:494-505</code>).</p>
+<p>The safety suite builds hostile layouts (<code>.ai</code> linked
+outside, dangling links, <code>AGENTS.md</code> linked into
+<code>.git/hooks</code>) and compares snapshots of the outside directory
+before and after (<code>tests/safety.test.ts:67-124</code>,
+<code>:227-255</code>).</p>
+<p>Gaps:</p>
+<ul>
+<li><strong>Roadmap compaction has no test.</strong>
+<code>tests/compact.test.ts</code> never mentions <code>roadmap</code>,
+so the "completed" heading match, the 80-line cut and the pointer text
+are unexercised.</li>
+<li><strong>No compaction test compares the archive with the
+original.</strong> The cases assert that the archive file exists, and
+the overwrite case compares two archive copies with each other
+(<code>tests/compact.test.ts:41-44</code>, <code>:60-83</code>).
+"Nothing is deleted" rests on the order of two writes, not on an
+assertion.</li>
+<li><strong>The contract's effect is untested.</strong> Nothing measures
+whether an agent given v3 reads less or writes less. The README's token
+table comes from the author's own four banks, which are not in the tree,
+with tokens estimated as characters divided by four.</li>
+<li><strong>No pointer-file legacy check.</strong> No test runs
+<code>diagnose</code> or <code>migrateBank</code> over a v1
+<code>GEMINI.md</code> or Copilot file carrying the mandatory
+block.</li>
+</ul>
+<p>No paper or benchmark is cited (searches recorded below).</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Give each memory file a read policy, not only a
+size.</strong> "Always", "when resuming", "when planning" and "never
+preload, search" is a small vocabulary that keeps the session-start cost
+a known number.</li>
+<li><strong>One decision per file with an exclusive create and a branch
+suffix.</strong> It turns the append-only log that conflicts on every
+merge into files that never collide.</li>
+<li><strong>Write, read back, then delete.</strong> When a migration
+reshapes the store, verify every new record before removing the source,
+roll back what you made on failure, and test it by injecting the
+failure.</li>
+<li><strong>Treat <code>.git</code> as outside the repository in your
+path guard.</strong> A memory tool that writes into a cloned repository
+is a tool a hostile repository can aim at its own hooks.</li>
+<li><strong>Copy before you shrink.</strong> A compaction that writes
+the whole original to a dated file first can be undone by hand.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A cap with no refusal.</strong> Measured caps drift until
+someone runs the fix. If the budget matters, refuse the write, as <a
+href="../../systems/engramory/">Engramory</a>'s hook does for its
+index.</li>
+<li><strong>Keeping sections by heading name.</strong> A compaction that
+keeps "Current Focus" and "Next Steps" drops whatever the team called
+its other sections, and the regex for "completed" also matches "not
+completed".</li>
+<li><strong>A pointer that understates what moved.</strong> If the live
+file says only completed items were archived, a reader will not look
+there for open ones.</li>
+<li><strong>A migration that upgrades the files it detects and not the
+files it installed.</strong> Every file an earlier version wrote is part
+of the contract, and the health check should read all of them.</li>
+<li><strong>A development repository whose own hooks teach the retired
+contract.</strong> The maintainer's agents receive, at every stop, the
+instruction the product exists to remove.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team that already reviews everything in pull requests
+and wants a memory any agent can read with no service and no lock-in.
+The budget it assumes is a person who runs <code>doctor</code>, reads
+its warnings and approves compactions. In return the bank stays small
+and every change is a reviewable diff. It does not suit anyone who needs
+the tool to decide what is true: there is no status, no supersession and
+no correction beyond editing a file. A team that wants to search
+hundreds of decisions by meaning should expect to build that on top. For
+a bank migrated from v1, check the pointer files by hand.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Do agents following the v3 contract in practice keep
+<code>active-context.md</code> under 80 lines, or do banks reach the cap
+and wait for a person?</li>
+<li>Is a stale <code>GEMINI.md</code> or Copilot file after migration
+seen in the field, and is <code>diagnose</code> meant to read them?</li>
+<li>Is <code>searchDecisions</code> used by any tool outside this
+repository, given that neither the CLI nor the plugin calls it?</li>
+<li>Was the open-items cut in <code>compactRoadmap</code> intended to be
+reported as "completed lists"?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Contract and caps: <code>src/lib/contract.ts</code></li>
+<li>Decisions: <code>src/lib/decisions.ts</code></li>
+<li>Health check: <code>src/lib/doctor.ts</code>,
+<code>src/commands/doctor.ts</code></li>
+<li>Compaction: <code>src/lib/compact.ts</code>,
+<code>src/commands/compact.ts</code></li>
+<li>Migration: <code>src/lib/migrate.ts</code>,
+<code>src/lib/migrate-v3.ts</code>, <code>src/lib/cline.ts</code>,
+<code>src/commands/migrate.ts</code></li>
+<li>Init and templates: <code>src/lib/init-bank.ts</code>,
+<code>templates/</code></li>
+<li>Path safety and versions: <code>src/lib/scan.ts</code>,
+<code>src/lib/version.ts</code></li>
+<li>Surfaces: <code>src/index.ts</code>, <code>src/lib/index.ts</code>,
+<code>plugin/hooks/hooks.json</code>,
+<code>plugin/hooks/session-start.mjs</code>,
+<code>plugin/skills/*/SKILL.md</code></li>
+<li>Repository's own configuration: <code>.claude/settings.json</code>,
+<code>GEMINI.md</code>, <code>CONVENTIONS.md</code>,
+<code>.github/copilot-instructions.md</code>,
+<code>.gemini/settings.json</code></li>
+<li>Tests: <code>tests/decisions.test.ts</code>,
+<code>tests/compact.test.ts</code>, <code>tests/migrate.test.ts</code>,
+<code>tests/safety.test.ts</code>, <code>tests/doctor.test.ts</code>,
+<code>tests/plugin.test.ts</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No CLI or plugin path adds, lists or searches
+decisions.</strong>
+<code>git grep -n -E 'addDecision|searchDecisions|listDecisions' -- src/index.ts src/commands plugin</code>
+returns nothing; on <code>src/lib</code> it matches the definitions, the
+export, <code>init</code> and the migration.</li>
+<li><strong>No status, trust or supersession field.</strong>
+<code>git grep -n -i -E 'status|trust|verified|confidence|supersed' -- src</code>
+returns nothing; <code>git grep -c -i severity -- src</code> matches the
+doctor.</li>
+<li><strong>No validity time.</strong>
+<code>git grep -n -i -E 'valid_?(from|to|until)|expires?|ttl' -- src</code>
+returns nothing.</li>
+<li><strong>No event log.</strong>
+<code>git grep -n -i -E 'appendFile|audit|journal|events?\.jsonl' -- src</code>
+returns nothing; <code>git grep -c writeFile -- src</code> matches the
+two writers.</li>
+<li><strong>Compaction touches two files.</strong>
+<code>git grep -n -E 'rules\.md|architecture\.md' -- src/lib/compact.ts</code>
+returns nothing; the same search for
+<code>roadmap\.md|active-context\.md</code> matches.</li>
+<li><strong>The doctor reads no pointer file.</strong>
+<code>git grep -n -i -E 'GEMINI|copilot' -- src/lib/doctor.ts</code>
+returns nothing; <code>AGENTS</code> matches.</li>
+<li><strong>Roadmap compaction is untested.</strong>
+<code>git grep -n -i roadmap -- tests/compact.test.ts</code> returns
+nothing; on <code>tests/</code> it matches the Cline, migrate, plugin
+and safety suites.</li>
+<li><strong>No compaction test reads an archive against its
+source.</strong>
+<code>git grep -n -B2 'archive/active-context' -- tests/compact.test.ts</code>
+returns <code>pathExists</code> checks, a dry-run list and the two reads
+of the overwrite case.</li>
+<li><strong>No CI workflow.</strong> <code>git ls-files .github</code>
+returns only <code>.github/copilot-instructions.md</code>.</li>
+<li><strong>No shrinkwrap.</strong>
+<code>git ls-files | grep -i shrinkwrap</code> returns nothing.</li>
+<li><strong>No paper.</strong>
+<code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|citation|doi\.org'</code>
+returns nothing;
+<code>git grep -c -i -E 'licen[sc]e' -- README.md</code> matches.</li>
+<li><strong>No submodules.</strong> <code>.gitmodules</code> is
+absent.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/kadiresen/context-bank/commit/1c3ad1eef262127228f23c152f33d02e813dbbe1"><code class="commit-id" title="1c3ad1eef262127228f23c152f33d02e813dbbe1">1c3ad1ee…</code></a>.
+First reading at the pin, read at the user's request from the 2026-12-02
+triage shortlist, from a full clone at the head of <code>main</code>,
+read only. Screened: eight auto-run surfaces
+(<code>.claude-plugin/</code>, <code>.claude/settings.json</code> with a
+<code>Stop</code> echo, <code>.cursor/rules/</code>,
+<code>.gemini/settings.json</code> with no <code>mcpServers</code>,
+<code>.github/copilot-instructions.md</code>,
+<code>plugin/.claude-plugin/plugin.json</code>, and
+<code>plugin/hooks/</code> with <code>hooks.json</code> registering one
+<code>SessionStart</code> command), one build-time surface
+(<code>prepublishOnly: tsc</code>), nothing inside the cooldown, one
+manifest with floating ranges beside two lockfiles;
+<code>AGENTS.md</code>, <code>CLAUDE.md</code> and
+<code>GEMINI.md</code> read as data. Nothing was installed, built or
+run, and the 120 test cases were not run. No marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
