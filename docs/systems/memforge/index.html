@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A deprecated TypeScript memory
+server on PostgreSQL whose sleep cycle scores, evicts and LLM-rewrites
+consolidated memories, behind REST, an MCP server and SDKs.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="MemForge — Agent Memory Atlas">
+    <meta property="og:description" content="A deprecated TypeScript
+memory server on PostgreSQL whose sleep cycle scores, evicts and
+LLM-rewrites consolidated memories, behind REST, an MCP server and
+SDKs.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MemForge — Agent Memory Atlas">
+    <meta name="twitter:description" content="A deprecated TypeScript
+memory server on PostgreSQL whose sleep cycle scores, evicts and
+LLM-rewrites consolidated memories, behind REST, an MCP server and
+SDKs.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>MemForge — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "MemForge",
+      "description": "A deprecated TypeScript memory server on PostgreSQL whose sleep cycle scores, evicts and LLM-rewrites consolidated memories, behind REST, an MCP server and SDKs.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A sleep cycle that rewrites memories in
+place</p>
+          <h1>MemForge</h1>
+          <p class="document-deck">A deprecated TypeScript memory server
+on PostgreSQL whose sleep cycle scores, evicts and LLM-rewrites
+consolidated memories, behind REST, an MCP server and SDKs.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/salishforge/memforge">
+              <span>Source</span>
+              <strong>salishforge/memforge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/salishforge/memforge/commit/f07e137053931ef3b0840d2f55b0cded2daf0643" title="f07e137053931ef3b0840d2f55b0cded2daf0643">
+              <span>Analyzed revision</span>
+              <code>f07e1370…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/salishforge--memforge" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>salishforge--memforge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>18,508
+lines of TypeScript in src, of which memory-manager.ts is 5,175 and
+sleep-cycle.ts 1,993; schema/schema.sql of 981 lines and 25 migrations;
+a 1,326-line Python SDK</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>227
+commits on main from 17 March to 16 November 2026 under five author
+names, 20 of them Dependabot; tags to v3.7.0; deprecated on 16 November
+2026 with no further releases or security fixes</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>507
+node:test cases in 35 files and 34 Python SDK tests; CI runs the
+security, integration, LLM-path, HTTP, cache and load suites against
+pgvector; nine files are in no npm script; none run for this
+reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>MemForge is a self-hosted memory server for agents: TypeScript on
+Express over PostgreSQL with pgvector and pg_trgm, reached through a
+REST API, a stdio MCP server and TypeScript and Python SDKs. Memories
+move from a hot tier of raw events to a warm tier of consolidated rows,
+and a <strong>sleep cycle</strong> rescores the warm tier, evicts what
+scores low to a cold tier, and asks a model to rewrite rows it flags.
+The author deprecated it on 16 November 2026, with no further releases
+or security fixes, and the README's own notice states the two
+authorization gaps described below.</p>
+<p>Notable: <strong>a rewrite keeps the old text twice.</strong> Before
+a revised row is updated in place, the prior and new text go into
+<code>memory_revisions</code> and into a per-target, HMAC-chained
+<code>audit_chain</code> whose <code>content_before</code> is readable
+by <code>/audit</code> history and a point-in-time route. Event time
+(<code>occurred_at</code>) is kept apart from ingestion time and
+filtered on all four retrieval arms.</p>
+<p>Weak:</p>
+<ul>
+<li><strong>The model's rewrite replaces content and confidence and
+leaves the status.</strong> An <code>established</code> row stays
+established after a model rewrites it, and the new confidence is the
+model's own number (<code>src/sleep-cycle.ts:923-933</code>).</li>
+<li><strong>Conflict resolution has nothing to resolve.</strong> Phase
+2.5 reads <code>memory_conflicts</code>, and no code in
+<code>src/</code> inserts into it. The only insert is a test
+fixture.</li>
+<li><strong>Authorization stops at the token.</strong> The agent is a
+path segment, any valid token reaches any agent, and with no token
+configured every caller is anonymous with read and write scope
+(<code>src/auth.ts:82-164</code>,
+<code>src/app.ts:1711-1717</code>).</li>
+<li><strong>Summarize mode keeps no raw event.</strong> Consolidation
+deletes the hot rows in the same transaction that writes the summary
+(<code>src/memory-manager.ts:1779-1784</code>).</li>
+</ul>
+<p>Five marks: <code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>. The sleep cycle's rewriting earns none of
+them by itself.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory starts as <strong>an event an agent posted</strong> and
+becomes <strong>a paragraph a consolidation pass wrote</strong>. The hot
+tier is not searchable; only the warm tier answers queries, so an event
+is retrievable after someone calls <code>POST /consolidate</code>.</p>
+<p>The warm row is the unit everything else acts on. It carries:</p>
+<ul>
+<li><strong><code>importance</code></strong>, recomputed for every warm
+row of the agent on each sleep cycle from access, feedback, recency and
+graph signals;</li>
+<li><strong><code>confidence</code></strong>, which decays, drops on a
+supersession hint or a lost conflict, and is replaced by the model on a
+rewrite;</li>
+<li><strong><code>epistemic_status</code></strong>,
+<code>provisional</code> at birth, promoted to <code>established</code>
+by corroboration and positive retrievals, demoted when stale;</li>
+<li><strong><code>occurred_at</code></strong>, the earliest event time
+of the batch, when the caller gave one.</li>
+</ul>
+<p>The sleep cycle is a maintenance pass the caller triggers. It does
+three things to stored knowledge, and they differ in what survives:</p>
+<ul>
+<li><strong>Rescoring</strong> changes numbers on every row and keeps no
+history of them beyond a batch count.</li>
+<li><strong>Eviction</strong> copies a row below importance 0.1 to
+<code>cold_tier</code> and deletes it from the warm tier; the row's
+revision history goes with it by cascade.</li>
+<li><strong>Revision</strong> replaces a flagged row's text with the
+model's, keeping the prior text in <code>memory_revisions</code> and
+<code>audit_chain</code>.</li>
+</ul>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — an event is searchable only after consolidation; the sleep cycle rescores every row, evicts the lowest and rewrites the flagged ones in place, and the prior text survives in two tables until eviction or the audit retention window</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: an event is searchable only after consolidation; the sleep cycle rescores every row, evicts the lowest and rewrites the flagged ones in place, and the prior text survives in two tables until eviction or the audit retention window
+flowchart TD
+  ADD[&quot;POST /memory&lt;br/&gt;secrets redacted&quot;]
+  ADD --&gt; HOT[&quot;hot_tier row&lt;br/&gt;not searchable&quot;]
+  HOT --&gt;|&quot;POST /consolidate&quot;| MODE{&quot;concat or&lt;br/&gt;summarize&quot;}
+  MODE --&gt;|&quot;concat, default&quot;| WARM[&quot;warm_tier row&lt;br/&gt;provisional&quot;]
+  MODE --&gt;|&quot;summarize&quot;| WARM
+  MODE -.-&gt;|&quot;same transaction&quot;| DEL[&quot;hot rows deleted&quot;]
+  WARM --&gt; QRY[&quot;query: four arms&lt;br/&gt;agent and namespace&quot;]
+  WARM --&gt;|&quot;POST /sleep&quot;| P1[&quot;phase 1: rescore&lt;br/&gt;every warm row&quot;]
+  P1 --&gt; P2{&quot;importance below&lt;br/&gt;0.1, or flagged?&quot;}
+  P2 --&gt;|&quot;low importance&quot;| COLD[&quot;copy to cold_tier,&lt;br/&gt;warm row deleted,&lt;br/&gt;revisions cascade&quot;]
+  P2 --&gt;|&quot;flagged, at&lt;br/&gt;most 50&quot;| REV[&quot;phase 3: model&lt;br/&gt;returns new text&quot;]
+  REV --&gt; KEEP[&quot;prior text into&lt;br/&gt;memory_revisions&lt;br/&gt;and audit_chain&quot;]
+  KEEP --&gt;|&quot;UPDATE in place,&lt;br/&gt;status unchanged&quot;| WARM
+  KEEP --&gt;|&quot;90 days after a&lt;br/&gt;later record&quot;| HASH[&quot;cold_audit:&lt;br/&gt;hashes only&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP server</td>
+<td>Express routes, auth, rate limits, OpenAPI</td>
+<td><code>src/app.ts</code>, <code>src/auth.ts</code>,
+<code>src/server.ts</code>, <code>src/openapi.ts</code></td>
+</tr>
+<tr>
+<td>Memory manager</td>
+<td>add, consolidate, query, clear, resume, pools, bootstrap, Anthropic
+bridge</td>
+<td><code>src/memory-manager.ts</code></td>
+</tr>
+<tr>
+<td>Sleep cycle</td>
+<td>phased scoring, eviction, revision, graph upkeep, reflection,
+promotion</td>
+<td><code>src/sleep-cycle.ts</code></td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>per-target HMAC chain, history, point-in-time, archive</td>
+<td><code>src/audit.ts</code></td>
+</tr>
+<tr>
+<td>Classifier</td>
+<td>secret and PII detection, redaction</td>
+<td><code>src/classifier.ts</code>, <code>src/llm-safety.ts</code></td>
+</tr>
+<tr>
+<td>MCP server</td>
+<td>46 stdio tools that call the REST API</td>
+<td><code>src/mcp.ts</code>, <code>src/client.ts</code></td>
+</tr>
+<tr>
+<td>Dream runs</td>
+<td>a polled queue for batch passes and Anthropic Dreams
+compatibility</td>
+<td><code>src/dream-runs.ts</code></td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>25 migrations and a canonical <code>schema.sql</code></td>
+<td><code>schema/</code></td>
+</tr>
+<tr>
+<td>Python SDK</td>
+<td>HTTP client</td>
+<td><code>python/</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>AuditChain</code> is constructed unconditionally and handed to
+the manager, the sleep cycle and the app
+(<code>src/server.ts:42-45</code>). Without <code>AUDIT_HMAC_KEY</code>
+it falls back to a default key outside production and refuses to start
+in production.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The CI jobs install <code>schema.sql</code> into
+<code>pgvector/pgvector:pg16</code>. The <code>docker-compose.yml</code>
+mounts the same file into <code>postgres:16-alpine</code>, an image that
+ships no pgvector, so <code>CREATE EXTENSION IF NOT EXISTS vector</code>
+(<code>schema/schema.sql:14</code>) fails on a compose install, and the
+official image's init scripts stop on the first error.
+<code>schema.sql:57</code> also creates
+<code>warm_tier_occurred_idx</code> on <code>warm_tier</code> sixteen
+lines before the table exists; <code>psql -f</code> without
+<code>ON_ERROR_STOP</code> continues, so a fresh install has no
+event-time index and CI does not notice.
+<code>migration-v3.13.sql:30</code> creates it for upgrades.</p>
+<p><code>pip install memforge</code> installs an unrelated project; the
+README says so. Remote model calls are refused unless
+<code>ALLOW_REMOTE_LLM</code> is set.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Add.</strong> <code>POST /memory</code> validates,
+classifies the content, replaces restricted values with
+<code>[REDACTED:type]</code> and stores the redacted text
+(<code>src/app.ts:387-389</code>). <code>add</code> skips an identical
+hash in the same namespace within an hour, strips reserved metadata
+keys, inserts into <code>hot_tier</code>, and, if
+<code>hints.supersedes</code> names a warm id, lowers that row's
+confidence to at most 0.3 and tags it <code>_superseded</code> without
+waiting (<code>src/memory-manager.ts:534-626</code>).</li>
+<li><strong>Consolidate.</strong> Under an advisory lock, inner batches
+of hot rows are taken <code>FOR UPDATE SKIP LOCKED</code>, joined or
+summarized, written as one warm row with the earliest
+<code>occurred_at</code>, audited as <code>create</code>, and deleted
+from <code>hot_tier</code>
+(<code>src/memory-manager.ts:1367-1858</code>).</li>
+<li><strong>Query.</strong> Arms by mode, each filtered by agent and
+namespace; RRF; scoring passes; optional epistemic filter; a floor at 10
+percent of the top score; retrieval logging
+(<code>src/memory-manager.ts:694-1006</code>).</li>
+<li><strong>Sleep.</strong> <code>sleep()</code> refuses a second cycle
+for the same agent in the same process, requires a model, caps the token
+budget at 200,000 and runs the phases
+(<code>src/memory-manager.ts:2477-2533</code>,
+<code>src/sleep-cycle.ts:132-446</code>).</li>
+<li><strong>Revise one row.</strong> <code>reviseMemory</code> prompts
+with the row, its entities, recent retrievals and up to five related
+rows; <code>none</code> raises confidence by 0.1; any other action
+writes the revision row, re-embeds, updates the warm row and appends an
+audit record (<code>src/sleep-cycle.ts:795-947</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>warm_tier</code> (<code>schema/schema.sql:73-130</code>) holds
+the content, two generated tsvectors, a <code>halfvec</code> embedding,
+<code>source_hot_ids</code>, <code>occurred_at</code>,
+<code>time_start</code> and <code>time_end</code>,
+<code>consolidated_at</code>, <code>importance</code>,
+<code>confidence</code>, <code>staleness_score</code>,
+<code>revision_count</code>, <code>graduated</code>,
+<code>namespace</code>, <code>valid_until</code>,
+<code>epistemic_status</code> (default <code>provisional</code>) and
+<code>evidence_count</code>. The TypeScript type admits five statuses,
+<code>established</code>, <code>provisional</code>,
+<code>contested</code>, <code>deprecated</code> and
+<code>inferred</code> (<code>src/types.ts:24</code>).</p>
+<p><code>memory_revisions</code>
+(<code>schema/schema.sql:307-322</code>) keeps
+<code>previous_content</code>, <code>new_content</code>, the revision
+type (<code>augment</code>, <code>correct</code>, <code>merge</code>,
+<code>compress</code>), reason, delta summary, confidence and model. Its
+<code>warm_tier_id</code> is <code>ON DELETE CASCADE</code>.</p>
+<p><code>cold_tier</code> (<code>:155-165</code>) is a content snapshot
+keyed by source table and id.</p>
+<p><code>audit_chain</code> (<code>:360-388</code>) covers
+<code>warm_tier</code>, <code>entities</code>,
+<code>relationships</code>, <code>reflections</code> and
+<code>procedures</code>, not <code>hot_tier</code>. Each record holds
+the operation, <code>valid_from</code> and <code>valid_until</code>,
+<code>content_before</code> and <code>content_after</code>, a content
+HMAC, the previous record's chain hash for the same target, its own
+chain hash, the trigger and the model. <code>cold_audit</code>
+(<code>:398-411</code>) keeps hashes and metadata and no content.</p>
+<p><code>memory_conflicts</code> (<code>:419-431</code>) has a pair of
+warm ids and a resolution. Shared pools (<code>:467-508</code>) hold
+published copies with hop counts and base confidence. RLS policies exist
+for each agent-keyed table (<code>:768-946</code>) without
+<code>FORCE</code>, so the owning role the server connects as bypasses
+them; the changelog says so.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Four arms, chosen by mode, all reading <code>warm_tier</code> with
+<code>agent_id = $1 AND namespace = $n</code>:</p>
+<ul>
+<li>keyword: an OR-joined <code>tsquery</code> over the content tsvector
+(<code>src/memory-manager.ts:1041-1061</code>);</li>
+<li>code: the code-token tsvector (<code>:1091-1103</code>);</li>
+<li>trigram: <code>pg_trgm</code> similarity
+(<code>:1129-1141</code>);</li>
+<li>semantic: <code>halfvec</code> cosine
+(<code>:1170-1184</code>).</li>
+</ul>
+<p>Hybrid mode fuses them by reciprocal rank at k 60
+(<code>:1191-1265</code>). Shared-pool hits from pools the agent belongs
+to are merged with a trust weight (<code>:759-810</code>). Then come
+time decay, temporal proximity (on <code>consolidated_at</code>), an
+entity boost, an optional model rerank, snippets, a token budget and
+dedup.</p>
+<p><strong>The time window reads event time.</strong>
+<code>buildTimeFilter</code> compares
+<code>COALESCE(occurred_at, time_end, consolidated_at)</code> with
+<code>after</code> and
+<code>COALESCE(occurred_at, time_start, consolidated_at)</code> with
+<code>before</code> (<code>:1269-1286</code>), on every arm.
+<code>timeline</code> orders by
+<code>COALESCE(time_start, consolidated_at)</code>, which is ingestion
+time.</p>
+<p><strong>The status filter is opt-in and post-limit.</strong>
+<code>opts.epistemic</code> drops rows below the requested level after
+the arms have returned their limit (<code>:928-946</code>).
+<code>include_provisional</code> admits established and provisional and
+so excludes <code>inferred</code>. The HTTP query route passes the
+option only when given; <code>memforge_certainty</code> describes
+<code>include_provisional</code> as its default and sends nothing when
+the agent omits it (<code>src/mcp.ts:555-568</code>,
+<code>:957-963</code>). <code>resume</code> returns the top rows by
+importance with no status filter
+(<code>src/memory-manager.ts:2648-2713</code>).</p>
+<p>After a query, the access-count update runs
+<code>WHERE id = ANY($1)</code> with no agent predicate, and the
+retrieval-log insert takes the same ids (<code>:988-1002</code>). When
+pool hits are merged, their ids are <code>shared_memories</code>
+ids.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Writes do not block on a model.</strong> <code>add</code> is
+one insert, and the supersession update is fire-and-forget.
+Consolidation calls a model only in summarize mode.</p>
+<p><strong>Lag.</strong> An event is not retrievable until consolidation
+runs, and nothing runs it on a timer: the advisory endpoint and the MCP
+description both state that MemForge has no built-in scheduler
+(<code>src/app.ts:1147</code>, <code>src/mcp.ts:297</code>). The lag is
+whatever the caller's cron or agent chooses.</p>
+<p><strong>Consolidation.</strong> Concat, the default
+(<code>src/server.ts:55</code>), keeps the raw text inside the warm row.
+Summarize replaces a batch with a model summary, and the hot rows are
+deleted in the same transaction
+(<code>src/memory-manager.ts:1779-1784</code>); the audit record's
+<code>content_after</code> is the summary, so the raw events survive
+nowhere.</p>
+<p><strong>What a sleep cycle rewrites.</strong></p>
+<ul>
+<li><strong>The whole store's scores.</strong> Phase 1 recomputes
+<code>importance</code>, staleness and confidence decay for every warm
+row of the agent in SQL (<code>src/sleep-cycle.ts:533-632</code>), with
+one batch audit record.</li>
+<li><strong>Low-importance rows, out.</strong> Phase 2 copies rows below
+0.1 into <code>cold_tier</code> and deletes them from the warm tier
+(<code>:659-674</code>); capacity eviction does the same
+(<code>:768-784</code>). Each is a batch audit record with target 0. The
+cold copy holds the latest text, and <code>memory_revisions</code> rows
+are removed by cascade.</li>
+<li><strong>Up to 50 flagged rows, rewritten.</strong> A row is flagged
+below confidence 0.4, with at least two negative feedbacks forming a
+majority, or when cited by a reflection that found a contradiction
+(<code>:636-737</code>). The model gets
+<code>REVISION_SYSTEM_PROMPT</code> (<code>:26-50</code>) and returns
+<code>none</code>, <code>augment</code>, <code>correct</code>,
+<code>merge</code> or <code>compress</code>. Anything but
+<code>none</code> writes <code>memory_revisions</code>
+(<code>:905-910</code>), re-embeds, and runs
+<code>UPDATE warm_tier SET content = $2, confidence = $3</code> with the
+model's confidence (<code>:923-933</code>), then appends an audit
+<code>revise</code> with the old and new text (<code>:936-944</code>).
+<code>merge</code> rewrites the one row and leaves the others.
+<code>epistemic_status</code> is not touched.</li>
+<li><strong>Related context crosses namespaces.</strong> The
+related-memories query that feeds the revision prompt filters on agent
+only (<code>:821-832</code>), so a row in one namespace can be rewritten
+with text from another.</li>
+<li><strong>Status.</strong> Phase 5.12 promotes and demotes, and adds
+evidence for positive feedback in the last day
+(<code>:1766-1815</code>). Phase 5.6 cuts confidence by 0.2 on a row
+whose <code>valid_until</code> has passed (<code>:1314-1330</code>).
+Phase 5.10 decays rows in deprecated namespaces
+(<code>:1489-1516</code>).</li>
+</ul>
+<p><strong>Other in-place overwrites.</strong>
+<code>pullFromAnthropic</code> with the default
+<code>anthropic-wins</code> replaces warm content from an external store
+with no revision row and no audit record
+(<code>src/memory-manager.ts:4175-4184</code>).
+<code>setMemoryValidity</code> sets <code>valid_until</code> with no
+audit (<code>:3519-3526</code>).</p>
+<p><strong>Deletion.</strong> No route deletes one memory; the app's
+delete routes are pool, role and namespace operations.
+<code>clear</code> archives the hot and warm tiers to cold and deletes
+them (<code>:1862-1926</code>). Cold rows are hard-deleted only when
+<code>COLD_TIER_RETENTION_DAYS</code> is set (<code>:2545</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>A sleep cycle is synchronous on the request and holds an in-process
+lock per agent, so two server processes can run two cycles on one agent.
+Revision is bounded by the 50-row limit and the token budget; scoring
+touches every warm row each time.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server is a client of the REST API, configured by
+<code>MEMFORGE_URL</code>, <code>MEMFORGE_TOKEN</code>,
+<code>MEMFORGE_NAMESPACE</code> and <code>MEMFORGE_SESSION_ID</code>
+(<code>src/client.ts:103-104</code>). It exposes 46 tools, against the
+17 the README lists. Three matter here:</p>
+<ul>
+<li><code>memforge_add</code> sends content, metadata and namespace and
+no <code>occurred_at</code> or hints (<code>src/mcp.ts:768-769</code>),
+so an MCP agent writes no event time and cannot supersede.</li>
+<li><code>memforge_sleep</code> lets the agent start the cycle that
+rewrites its memories.</li>
+<li><code>memforge_certainty</code> is the only MCP path to the status
+filter.</li>
+</ul>
+<p>The bridge to Anthropic's managed-agent memory stores pushes and
+pulls warm rows; <code>createDreamRun</code> refuses a
+<code>new_namespace</code> output mode
+(<code>src/memory-manager.ts:3706-3712</code>).
+<code>bootstrapAgent</code> copies another agent's established rows into
+a new agent as <code>inferred</code> at half importance and confidence,
+with audit records (<code>:5040-5104</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-status-is-a-filter-the-caller-has-to-ask-for">The status is
+a filter the caller has to ask for</h3>
+<p><code>trust_state</code> is earned on the producer and the filter:
+Phase 5.12 writes <code>established</code> and <code>provisional</code>,
+bootstrap writes <code>inferred</code>, and the query drops rows below
+the requested level. What it promises is narrower than the name:</p>
+<ul>
+<li>Corroboration is <code>evidence_count</code> from positive feedback
+and positive retrievals on two days, both reported by the agent that
+reads the memory.</li>
+<li><code>contested</code> is written only by conflict resolution, whose
+input table no code fills, and <code>deprecated</code> has no writer at
+all.</li>
+<li>A rewritten row keeps its status. The model can change what an
+<code>established</code> row says, and the badge stays.</li>
+</ul>
+<h3 id="two-copies-of-the-old-text-each-with-an-expiry">Two copies of
+the old text, each with an expiry</h3>
+<p><code>memory_revisions.previous_content</code> is written on every
+revision and read by no route; it is deleted with its warm row on
+eviction or clear. <code>audit_chain</code> keeps
+<code>content_before</code> and is readable through history and
+point-in-time routes (<code>src/app.ts:1540-1599</code>).
+<code>archiveExpired</code> moves records older than the retention
+window, 90 days by default, and closed by a later record, to
+<code>cold_audit</code> with hashes only, and deletes them under a
+session flag the delete trigger honours
+(<code>src/audit.ts:347-386</code>). <code>verify</code> requires an
+empty <code>previous_hash</code> at the first record it reads
+(<code>:189-264</code>), so a target whose early records were archived
+reports a broken chain. <code>SECURITY.md</code> lists audit-chain
+verification among the known unfixed limitations: it can report
+tampering on healthy data, and concurrent writers can fork the
+chain.</p>
+<h3 id="what-the-chain-does-not-see">What the chain does not see</h3>
+<p>Hot-tier writes, supersession hints, <code>setMemoryValidity</code>
+and the Anthropic pull write no record. Evictions and rescoring are
+counts at <code>target_id</code> 0. The audit write in a revision is
+awaited; the <code>content_hash</code> update on the warm row after it
+is not. The previous-hash read and the insert are not in one
+transaction, which is how two concurrent writes to one target chain from
+the same parent.</p>
+<h3 id="authorization">Authorization</h3>
+<p>The README's deprecation notice and <code>SECURITY.md</code> state
+it: without <code>MEMFORGE_TOKEN</code> or OAuth2 the server accepts
+unauthenticated requests, the shipped compose file does not pass the
+token through, and any valid token reads and writes every agent's
+memory. OAuth2 introspection records a <code>client_id</code> for device
+identity and does not bind it to an agent.</p>
+<h3 id="privacy">Privacy</h3>
+<p>On the HTTP add path the classifier replaces credential patterns,
+SSNs and card numbers with <code>[REDACTED:type]</code> before storage
+and tags email, phone and IBAN matches in metadata
+(<code>src/classifier.ts:80-223</code>,
+<code>src/app.ts:387-389</code>); <code>llm-safety.ts</code> sanitizes
+text again before any model call. <code>SECURITY.md</code>'s design
+section says no PII-specific handling is built in, and the code has this
+classifier.</p>
+<h3 id="marks-withheld">Marks withheld</h3>
+<ul>
+<li><strong><code>tombstone</code></strong>: <code>_superseded</code>
+and <code>_conflict_loser</code> are metadata flags on the old row. No
+read path consults them; they feed conflict scoring, and the lower
+confidence sends the row to revision. Nothing refuses the same content
+when it is posted again.</li>
+<li><strong><code>human_review</code></strong>: no state waits for a
+person. Conflicts are scored by a heuristic, revisions apply at once,
+and the agent can trigger both the sleep cycle and the feedback that
+promotes.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>Tests run under <code>node --test</code> against a real PostgreSQL.
+CI runs <code>test:security</code> without a database and
+<code>test:integration</code>, <code>test:llm</code> and
+<code>test:http</code> against <code>pgvector/pgvector:pg16</code>, plus
+cache and load jobs and an RLS check. <code>npm test</code> lists 24
+files, among them <code>epistemic-confidence</code> and
+<code>contested-conflicts</code>, which CI does not run. Nine files are
+in no script: <code>bitemporal</code>, <code>cold-tier-retention</code>,
+<code>cold-tier-search</code>, <code>consolidation-metadata</code>,
+<code>memory-budgeting</code>, <code>memory-namespaces</code>,
+<code>sleep-advisory</code>, <code>snippet</code> and
+<code>streaming-consolidation</code>.</p>
+<p>Populated negatives:</p>
+<ul>
+<li><code>tests/epistemic-confidence.test.ts:236-256</code> seeds an
+established and a provisional row and requires a non-empty result of
+only established rows. The contested-exclusion case at
+<code>:267-276</code> passes on an empty result, and
+<code>:285-290</code> pins that no filter is the default.</li>
+<li><code>tests/bitemporal.test.ts:102-119</code> requires one row
+absent from the last hour and present in its 2023 window.</li>
+<li><code>tests/memory-namespaces.test.ts:128-175</code> asserts
+<code>length === 0</code> across namespaces with positive controls in
+sibling cases. The CI namespace case,
+<code>tests/http-api.test.ts:496-507</code>, is a <code>.some</code>
+check that passes on empty.</li>
+</ul>
+<p><code>tests/contested-conflicts.test.ts:94</code> inserts into
+<code>memory_conflicts</code> itself.
+<code>tests/llm-paths.test.ts:230-290</code> checks that a revision is
+recorded; no case checks that <code>previous_content</code> equals the
+text before the rewrite.</p>
+<p>Benchmarks: <code>benchmarks/OFFICIAL-RESULTS.md</code> reports
+LongMemEval-S QA at 67.6 percent on 29 July 2026 with a gpt-4o judge,
+recall@5 95.4 and complete-evidence recall 91.8. No per-question results
+are committed. The README retracts an earlier 93.2 percent recall@5
+because the scorer ignored k. The benchmark harness never runs a sleep
+cycle, so no number measures the rewriting.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Write the prior text before the rewrite, in the store you
+will query.</strong> A revision row and an audit record with before and
+after text, from the same code path that updates the row.</li>
+<li><strong>Chain per target.</strong> One chain per memory keeps
+verification local and lets a point-in-time read rebuild one row.</li>
+<li><strong>Filter event time on every arm.</strong> One helper applied
+to keyword, trigram and vector alike, with ingestion time as the
+fallback.</li>
+<li><strong>Redact at the API edge</strong>, before the store and before
+any model.</li>
+<li><strong>A model rewrite is one of five named actions</strong>, with
+a reason and a delta, which makes a review queue cheap to add
+later.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Letting the model set the confidence of its own
+rewrite</strong>, and keeping a status earned by the old text.</li>
+<li><strong>A resolver whose detector was never written.</strong> Phase
+2.5 and the <code>contested</code> status read a table nothing fills,
+and the test fills it by hand.</li>
+<li><strong>Cascading the revision history away with the row.</strong>
+Eviction to a cold copy of the latest text loses every earlier
+version.</li>
+<li><strong>Archiving an audit record's text while verification still
+expects the chain to start at it.</strong></li>
+<li><strong>A scope that is a path parameter</strong> behind a token
+that is not bound to it.</li>
+<li><strong>An init script that continues past errors</strong> and
+installs without the index the feature needs.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Nobody should deploy MemForge new: its author deprecated it with no
+security fixes, and by its own account every token holder is one trust
+domain. Someone already running it for one agent on a private network
+has a sound base in the concat consolidation and the revision audit, and
+should leave summarize mode off, set the token and the HMAC key, and
+schedule consolidation themselves.</p>
+<p>As a design to borrow from, it suits a team that wants a model to
+tidy memories in the background and needs to answer what a memory said
+before. It does not suit a product where <code>established</code> must
+mean someone checked it, a superseded memory must stay out of results,
+or several tenants share one server: each of those needs a mechanism
+this code lacks, not a setting.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Pool hits merged into a query pass <code>shared_memories</code> ids
+to the warm-tier access-count update and the retrieval-log insert.
+Whether that bumps another row or fails the insert on its foreign key
+depends on id overlap at run time.</li>
+<li>Whether a deployment that follows the README rather than
+docker-compose ever had the event-time index depends on its migration
+history.</li>
+<li>The README lists <code>/conflicts</code> and <code>/hints</code>
+routes that <code>src/app.ts</code> does not register.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Server and auth: <code>src/app.ts</code>, <code>src/auth.ts</code>,
+<code>src/server.ts</code>, <code>src/openapi.ts</code></li>
+<li>Memory: <code>src/memory-manager.ts</code>,
+<code>src/types.ts</code></li>
+<li>Sleep cycle: <code>src/sleep-cycle.ts</code></li>
+<li>Audit: <code>src/audit.ts</code></li>
+<li>Safety: <code>src/classifier.ts</code>,
+<code>src/llm-safety.ts</code></li>
+<li>Agent surfaces: <code>src/mcp.ts</code>, <code>src/client.ts</code>,
+<code>src/dream-runs.ts</code>, <code>python/</code></li>
+<li>Schema: <code>schema/schema.sql</code>,
+<code>schema/migration-v3.13.sql</code>,
+<code>docker-compose.yml</code></li>
+<li>Tests: <code>tests/epistemic-confidence.test.ts</code>,
+<code>tests/bitemporal.test.ts</code>,
+<code>tests/memory-namespaces.test.ts</code>,
+<code>tests/http-api.test.ts</code>,
+<code>tests/contested-conflicts.test.ts</code>,
+<code>tests/llm-paths.test.ts</code></li>
+<li>CI and benchmarks: <code>.github/workflows/ci.yml</code>,
+<code>benchmarks/OFFICIAL-RESULTS.md</code>,
+<code>benchmarks/RESULTS.md</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>Nothing in <code>src</code> fills
+<code>memory_conflicts</code>.</strong>
+<code>git grep -n 'INSERT INTO memory_conflicts'</code> returns only
+<code>tests/contested-conflicts.test.ts:94</code>.</li>
+<li><strong>No writer of <code>deprecated</code>.</strong>
+<code>git grep -n -E "epistemic_status *= *'deprecated'" -- src</code>
+returns nothing; the same pattern for <code>'contested'</code> returns
+<code>src/sleep-cycle.ts:1066</code>.</li>
+<li><strong><code>previous_content</code> is never read.</strong>
+<code>git grep -n previous_content -- src</code> returns the insert and
+the type.</li>
+<li><strong>The supersession flags are not read filters.</strong>
+<code>git grep -n -E '_superseded|_conflict_loser' -- src</code> returns
+the writers and conflict scoring.</li>
+<li><strong>No single-memory delete route.</strong>
+<code>grep -n "app\.delete(" src/app.ts</code> returns four pool, role
+and namespace routes.</li>
+<li><strong>No scheduler.</strong>
+<code>git grep -n -E 'setInterval|cron|schedule' -- src</code> returns
+the OAuth token-cache sweep, the dashboard refresh, the database health
+check, the dream-runs poll, the reflection trigger enum, and four
+statements that MemForge has no built-in scheduler.</li>
+<li><strong>The benchmarks never sleep.</strong>
+<code>git grep -n -i -E 'sleep|revise|reflect' -- benchmarks</code>
+returns one README line.</li>
+<li><strong>No paper of its own.</strong>
+<code>git grep -n -i -E 'arxiv|bibtex|CITATION'</code> returns other
+projects' papers cited in planning documents.</li>
+<li><strong>The event-time index precedes its table.</strong>
+<code>git grep -n warm_tier_occurred_idx</code> returns
+<code>schema/schema.sql:57</code> and
+<code>schema/migration-v3.13.sql:30</code>;
+<code>CREATE TABLE IF NOT EXISTS warm_tier</code> is at
+<code>schema/schema.sql:73</code>.</li>
+<li><strong>Test files outside every script.</strong> For each file in
+<code>tests/</code>, a search of <code>package.json</code> for its name;
+nine return nothing.</li>
+<li><strong>No submodules.</strong> <code>.gitmodules</code> is
+absent.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/salishforge/memforge/commit/f07e137053931ef3b0840d2f55b0cded2daf0643"><code class="commit-id" title="f07e137053931ef3b0840d2f55b0cded2daf0643">f07e1370…</code></a>.
+First reading, read at the user's request from the 2026-12-02 triage
+shortlist, from a full clone at the head of <code>main</code>, read
+only. Screened before reading: one auto-run surface,
+<code>.claude/settings.local.json</code>, a local permissions file; no
+build-time execution; nothing inside the cooldown; two unpinned
+surfaces, <code>package.json</code> with 17 floating ranges beside a
+<code>package-lock.json</code> unchanged for 127 days, and
+<code>python/pyproject.toml</code> with no lockfile;
+<code>CLAUDE.md</code> read as data. The server, memory manager, sleep
+cycle, audit, auth, MCP server, schema and the tests behind each mark
+were read; the dashboard, the dream-runs worker beyond its entry points
+and the Python SDK's internals were not. Nothing was installed, built or
+run, and none of the 507 test cases was run. Five marks:
+<code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

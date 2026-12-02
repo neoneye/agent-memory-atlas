@@ -1275,6 +1275,22 @@ opened without it mutates a journalled file and the chain still verifies
 <code>created_at</code> is outside the hash, and the tests pin tail
 truncation and backdating as undetected
 (<code>tests/test_journal_verification.py:192-270</code>).</p>
+<p><a href="../../systems/memforge/">MemForge</a> chains per memory and
+then archives the start of the chain. Consolidation, model revisions,
+cold restores and bootstrap append to <code>audit_chain</code> with the
+old and new text, a content HMAC and the previous record's chain hash
+for the same target, and a trigger refuses <code>DELETE</code> unless a
+session flag is set (<code>src/audit.ts:107-165</code>,
+<code>schema/schema.sql:966-981</code>). <code>archiveExpired</code>
+sets that flag and moves closed records older than 90 days to
+<code>cold_audit</code> with hashes only, while <code>verify</code>
+still requires an empty <code>previous_hash</code> at the first
+surviving record (<code>src/audit.ts:189-264</code>,
+<code>:347-386</code>). Hot-tier writes, supersession hints, validity
+changes and the Anthropic pull write nothing, and evictions are a count
+at target 0. <strong>A retention job has to leave the chain verifiable,
+and the before-text is what a retention job most wants to
+drop.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

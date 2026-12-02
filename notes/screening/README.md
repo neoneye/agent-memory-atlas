@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 914 of 915 screened at the report's current pin.**
+**Progress: 915 of 916 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 445 |
+| Repositories with an auto-run surface (`RUNS`) | 446 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 410 |
 | Repositories with build-time execution (`EXEC`) | 657 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
@@ -267,6 +267,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`memesh`](../../content/systems/memesh.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
 | [`memex-zero-rag`](../../content/systems/memex-zero-rag.md) | `.mcp.json` |
 | [`memex-zettel`](../../content/systems/memex-zettel.md) | `.claude-plugin/`, `.cursorrules`, `hooks/`, `hooks/hooks.json`, `server.json`, `smithery.yaml` |
+| [`memforge`](../../content/systems/memforge.md) | `.claude/settings.local.json` |
 | [`memgraph-ai-toolkit`](../../content/systems/memgraph-ai-toolkit.md) | `.claude-plugin/`, `context-graph/plugins/memgraph-context-graph-claude/.claude-plugin/plugin.json`, `context-graph/plugins/memgraph-context-graph-claude/.mcp.json`, `context-graph/plugins/memgraph-context-graph-claude/hooks/`, `context-graph/plugins/memgraph-context-graph-claude/hooks/hooks.json` |
 | [`memini`](../../content/systems/memini.md) | `.claude-plugin/`, `.devcontainer/devcontainer.json`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json`, `plugin/hooks/`, `plugin/hooks/hooks.claude.json` |
 | [`memo-local`](../../content/systems/memo-local.md) | `-` |

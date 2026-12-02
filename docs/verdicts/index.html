@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 915 reports.</strong></p>
+<p><strong>This page covers all 916 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38055,6 +38055,50 @@ change does to the record and how fast confidence may move.</li>
 <li>Do not copy when: the history must be dated by when things were
 true, a deletion must survive re-ingest, or the agent that reads the
 memory must not be able to write and delete its evidence.</li>
+</ul>
+<h3 id="memforge"><a
+href="../systems/memforge/"><code>memforge</code></a></h3>
+<ul>
+<li>Best idea: <strong>a rewrite that writes down what it
+replaced.</strong> Before the sleep cycle updates a warm row with a
+model's revision, it stores the old and new text, the action, reason and
+model in <code>memory_revisions</code> and appends a per-target
+HMAC-chained <code>audit_chain</code> record with
+<code>content_before</code>, readable through history and a
+point-in-time route.</li>
+<li>Second idea: event time on every arm. <code>buildTimeFilter</code>
+compares <code>COALESCE(occurred_at, time range, consolidated_at)</code>
+in the keyword, code, trigram and vector queries alike, so a memory
+stored today about 2023 answers a 2023 window.</li>
+<li>Biggest risk: <strong>the model's rewrite inherits trust it did not
+earn.</strong> The revision replaces content and sets confidence to the
+number the model returned, <code>epistemic_status</code> is not touched,
+so an <code>established</code> row stays established, and the related
+context fed to the model ignores namespace.</li>
+<li>Second risk: authorization and loss. Any valid token reads and
+writes every agent and no token means anonymous access, as the
+deprecation notice says; summarize consolidation deletes the raw events;
+eviction cascades the revision history away; the Anthropic pull
+overwrites with no record; conflict resolution reads a table no code
+fills.</li>
+<li>Most reusable component: <code>reviseMemory</code> in
+<code>src/sleep-cycle.ts:795-947</code> with the <code>AuditChain</code>
+in <code>src/audit.ts:107-341</code>, and <code>buildTimeFilter</code>
+in <code>src/memory-manager.ts:1269-1286</code>.</li>
+<li>Maturity impression: MIT; 18,508 lines of TypeScript in 227 commits
+from 17 March to 16 November 2026 under five author names; 507 node:test
+cases, the integration, LLM-path and HTTP suites in CI against pgvector,
+the status and event-time negatives outside it, none run here;
+deprecated by its author on 16 November 2026. Five marks:
+<code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: a background pass will let a model rewrite stored
+memories, and you want to see what has to be kept, where, and for how
+long.</li>
+<li>Do not copy when: more than one caller shares the server,
+<code>established</code> must mean someone checked it, or a superseded
+memory must stay out of results.</li>
 </ul>
         </article>
       </div>

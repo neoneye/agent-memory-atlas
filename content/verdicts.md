@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 915 reports.**
+**This page covers all 916 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8473,3 +8473,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 33,066 lines of non-test Go and 49,867 of tests in 181 commits from 2 July to 24 November 2026, mostly by one author; 1,224 test functions run in CI on Ubuntu and Windows, none run here. One mark: `negative_eval`.
 - Study when: a model must maintain a slowly changing profile from a stream of evidence and you want code, not the model, to decide what a change does to the record and how fast confidence may move.
 - Do not copy when: the history must be dated by when things were true, a deletion must survive re-ingest, or the agent that reads the memory must not be able to write and delete its evidence.
+
+### [`memforge`](../systems/memforge/)
+- Best idea: **a rewrite that writes down what it replaced.** Before the sleep cycle updates a warm row with a model's revision, it stores the old and new text, the action, reason and model in `memory_revisions` and appends a per-target HMAC-chained `audit_chain` record with `content_before`, readable through history and a point-in-time route.
+- Second idea: event time on every arm. `buildTimeFilter` compares `COALESCE(occurred_at, time range, consolidated_at)` in the keyword, code, trigram and vector queries alike, so a memory stored today about 2023 answers a 2023 window.
+- Biggest risk: **the model's rewrite inherits trust it did not earn.** The revision replaces content and sets confidence to the number the model returned, `epistemic_status` is not touched, so an `established` row stays established, and the related context fed to the model ignores namespace.
+- Second risk: authorization and loss. Any valid token reads and writes every agent and no token means anonymous access, as the deprecation notice says; summarize consolidation deletes the raw events; eviction cascades the revision history away; the Anthropic pull overwrites with no record; conflict resolution reads a table no code fills.
+- Most reusable component: `reviseMemory` in `src/sleep-cycle.ts:795-947` with the `AuditChain` in `src/audit.ts:107-341`, and `buildTimeFilter` in `src/memory-manager.ts:1269-1286`.
+- Maturity impression: MIT; 18,508 lines of TypeScript in 227 commits from 17 March to 16 November 2026 under five author names; 507 node:test cases, the integration, LLM-path and HTTP suites in CI against pgvector, the status and event-time negatives outside it, none run here; deprecated by its author on 16 November 2026. Five marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: a background pass will let a model rewrite stored memories, and you want to see what has to be kept, where, and for how long.
+- Do not copy when: more than one caller shares the server, `established` must mean someone checked it, or a superseded memory must stay out of results.

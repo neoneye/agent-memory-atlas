@@ -843,6 +843,21 @@ same key refuses a better merge draft after the first was dismissed.
 agent's call alike (<code>apps/web/convex/libro.ts:1424-1476</code>).
 Retrieval honours the disposition by sinking the superseded concept, and
 the ready-reference step that runs afterwards can lift it back.</p>
+<p><a href="../../systems/memforge/">MemForge</a> built the resolver and
+not the detector. Its sleep cycle's phase 2.5 reads up to 20 unresolved
+rows of <code>memory_conflicts</code>, scores each side, marks both
+<code>contested</code> when the scores are within one point and
+otherwise drops the loser's confidence to at most 0.2 with a
+<code>_conflict_loser</code> flag
+(<code>src/sleep-cycle.ts:951-1104</code>). No code in <code>src/</code>
+inserts into <code>memory_conflicts</code>; the one insert is the test
+that exercises the phase
+(<code>tests/contested-conflicts.test.ts:94</code>), so
+<code>contested</code> has no producer and the README's
+<code>/conflicts</code> route is not registered. The disposition is a
+confidence number no read filters on, which sends the loser to the model
+for rewriting on the next cycle. <strong>Test the resolver with rows the
+detector wrote.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert
