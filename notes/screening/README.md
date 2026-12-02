@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 920 of 921 screened at the report's current pin.**
+**Progress: 921 of 922 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 449 |
+| Repositories with an auto-run surface (`RUNS`) | 450 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 411 |
 | Repositories with build-time execution (`EXEC`) | 660 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
@@ -414,6 +414,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`sgme`](../../content/systems/sgme.md) | `.githooks/` |
 | [`shisad`](../../content/systems/shisad.md) | `.gitattributes` |
 | [`shodh-memory`](../../content/systems/shodh-memory.md) | `.claude/hooks/`, `.claude/settings.json`, `.mcp.json`, `hooks/` |
+| [`sigil`](../../content/systems/sigil.md) | `.mcp.json` |
 | [`signetai`](../../content/systems/signetai.md) | `.githooks/` |
 | [`silica`](../../content/systems/silica.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json`, `mcp.json`, `server.json` |
 | [`sillytavern`](../../content/systems/sillytavern.md) | `.vscode/settings.json` |

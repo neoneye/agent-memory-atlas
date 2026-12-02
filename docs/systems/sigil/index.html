@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="Persistent memory for coding
+agents: a local daemon that extracts facts from Claude Code, Codex,
+Cursor and Hermes into embedded Postgres and serves hybrid recall.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Sigil — Agent Memory Atlas">
+    <meta property="og:description" content="Persistent memory for
+coding agents: a local daemon that extracts facts from Claude Code,
+Codex, Cursor and Hermes into embedded Postgres and serves hybrid
+recall.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Sigil — Agent Memory Atlas">
+    <meta name="twitter:description" content="Persistent memory for
+coding agents: a local daemon that extracts facts from Claude Code,
+Codex, Cursor and Hermes into embedded Postgres and serves hybrid
+recall.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Sigil — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Sigil",
+      "description": "Persistent memory for coding agents: a local daemon that extracts facts from Claude Code, Codex, Cursor and Hermes into embedded Postgres and serves hybrid recall.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Agent-scoped visibility on a fact store
+that retires its own contradictions</p>
+          <h1>Sigil</h1>
+          <p class="document-deck">Persistent memory for coding agents:
+a local daemon that extracts facts from Claude Code, Codex, Cursor and
+Hermes into embedded Postgres and serves hybrid recall.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Anmol-Srv/sigil">
+              <span>Source</span>
+              <strong>Anmol-Srv/sigil</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Anmol-Srv/sigil/commit/5105c5436ca460165c4693dfe658076418bf0fa8" title="5105c5436ca460165c4693dfe658076418bf0fa8">
+              <span>Analyzed revision</span>
+              <code>5105c543…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Anmol-Srv--sigil" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Anmol-Srv--sigil</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>35,106
+lines of JavaScript in src outside tests and the GUI, 8,041 in the GUI;
+the memory is src/memory (8,025), src/ingestion, src/hooks and 47 knex
+migrations</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>230
+commits on master from 13 March to 19 November 2026, one author under
+two addresses; latest tag v0.23.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>95
+Vitest files with about 667 cases; CI runs the unit suite and an
+Ollama-backed reliability suite; none run for this
+reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Sigil is persistent memory for coding agents: a local Node daemon
+that turns the user's messages in Claude Code, Codex, Cursor and Hermes
+into short third-person facts, stores them in Postgres with pgvector,
+and injects the relevant ones into the next prompt. Notable: a fact that
+a later one contradicts is <strong>retired to <code>superseded</code> or
+<code>contradicted</code> and never served again</strong>, and a fact
+addressed to one agent ("call me sir") is <strong>kept out of every
+other agent's prompt</strong>, with populated tests against the
+production query in CI. Weak: that scoping holds on the hook and MCP
+paths and is lifted on the CLI path that Hermes and the agent
+instructions use; and forget is a bare <code>DELETE</code> that leaves
+no record and can be refused by the schema.</p>
+<p><strong>Which store runs.</strong> Postgres in every configuration.
+<code>sigil init</code> offers PGlite first, labelled "Built-in database
+(recommended)": Postgres with pgvector compiled to WASM, running inside
+the daemon at <code>~/.sigil/db</code>
+(<code>src/cli-handlers/init.js:104-105</code>). Local Postgres, Docker
+and an external URL are the alternatives. <code>knex</code> builds every
+query and <code>pg</code> is the driver for the three external modes.
+There is no implicit default: <code>selectDriver</code> throws
+<code>not_configured</code> until setup has chosen
+(<code>src/db/drivers/index.js:25-60</code>), and PGlite is an optional
+dependency.</p>
+<p>The rest:</p>
+<ul>
+<li><strong>The retirement is model-judged.</strong> A new fact whose
+nearest active neighbour scores between 0.78 and 0.88 goes to one model
+call that answers ADD, UPDATE or CONTRADICT, and the prompt says "Err on
+the side of UPDATE" (<code>prompts/audm-decision.md:5</code>). At 0.88
+or above the new fact is dropped as a duplicate with no model call.</li>
+<li><strong>Scope has two bypasses in the product's own paths.</strong>
+<code>sigil search</code> passes <code>visibility: 'any'</code> and
+global pods (<code>src/cli.js:1991</code>, <code>:1998</code>), and the
+entity-first arm reads an entity's facts by status alone.</li>
+<li><strong>Forget is a hard delete.</strong> It writes no history row,
+fails on the foreign keys of a fact that retired another or anchors a
+relation, and a later <code>remember</code> of the same text is reported
+as already known and stored nowhere.</li>
+</ul>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code> and
+<code>package.json</code>.</p>
+<p>Four marks: <code>trust_state</code>, <code>scope_enforced</code>,
+<code>audit_log</code> and <code>negative_eval</code>. <a
+href="#9-reliability-safety-and-trust">Section 9</a> gives the reason
+for each of the three withheld.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is <strong>a sentence about the user</strong>. When a Claude
+Code turn ends, the Stop hook takes the last user message, asks a model
+for third-person facts of under 25 words that would still be true later,
+and skips instructions aimed at the assistant itself
+(<code>src/hooks/stop-classify.js</code>). An explicit
+<code>remember</code> and the MCP <code>remember</code> and
+<code>ingest</code> tools write the same unit.</p>
+<p>A fact becomes a belief by passing two gates. The first is an
+admission document keyed
+<code>thought:&lt;sha256 of the text&gt;</code>: a text whose document
+already yielded facts is skipped and reported as already known
+(<code>src/ingestion/pipeline.js:436-448</code>). The second is a
+comparison with the active facts of the same namespace: near-identical
+is dropped, ambiguous goes to the model, distant is added
+(<code>src/memory/facts/store.js:48-128</code>).</p>
+<p>A belief stops being one in three ways. A later fact the model judges
+an UPDATE or CONTRADICT sets the old row to <code>superseded</code> or
+<code>contradicted</code>, points it at its replacement, closes its
+<code>valid_until</code> and writes a history row. Re-ingesting a
+changed document supersedes the facts it no longer produces.
+<code>forget</code> deletes the row.</p>
+<p>Two keys decide who sees a belief. <strong>Visibility</strong> is
+<code>shared</code> by default and narrows to <code>agent</code> when a
+preference reads as an instruction to the assistant, or to
+<code>device</code> on request. <strong>Pods</strong> group facts by
+kind — directive, Claude session, project, person, playbook, Hermes
+profile, vital — and the active pods for the working directory decide
+what is injected.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a fact is admitted once per text, judged against its neighbours, retired by a later one, and read through scope filters that two paths lift</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a fact is admitted once per text, judged against its neighbours, retired by a later one, and read through scope filters that two paths lift
+flowchart TD
+  IN[&quot;Stop hook, remember&lt;br/&gt;or MCP ingest&quot;]
+  IN --&gt; ADM{&quot;thought:sha256 doc&lt;br/&gt;already has facts?&quot;}
+  ADM --&gt;|&quot;yes&quot;| KNOWN[&quot;reported already&lt;br/&gt;known, not stored&quot;]
+  ADM --&gt;|&quot;no&quot;| NB[&quot;embed; find active&lt;br/&gt;facts in namespace&quot;]
+  NB --&gt; SIM{&quot;top similarity&quot;}
+  SIM --&gt;|&quot;0.88 or more&quot;| DUP[&quot;dropped as&lt;br/&gt;duplicate&quot;]
+  SIM --&gt;|&quot;0.78 to 0.88&quot;| LLM[&quot;one model call:&lt;br/&gt;ADD, UPDATE,&lt;br/&gt;CONTRADICT&quot;]
+  SIM --&gt;|&quot;below 0.78&quot;| NEW[&quot;insert active fact&lt;br/&gt;valid_from = now&quot;]
+  LLM --&gt; NEW
+  LLM --&gt;|&quot;UPDATE or&lt;br/&gt;CONTRADICT&quot;| RET[&quot;old fact superseded&lt;br/&gt;or contradicted&quot;]
+  RET --&gt; HIS[&quot;history row:&lt;br/&gt;old and new text&quot;]
+  NEW --&gt; READ{&quot;read path&quot;}
+  READ --&gt;|&quot;hook, MCP,&lt;br/&gt;hot context&quot;| SCOPED[&quot;active, namespace,&lt;br/&gt;visibility, pods&quot;]
+  READ --&gt;|&quot;sigil search CLI&quot;| WIDE[&quot;active, namespace;&lt;br/&gt;visibility any,&lt;br/&gt;pods global&quot;]
+  READ --&gt;|&quot;entity-first arm&quot;| ENT[&quot;active only&quot;]
+  SCOPED --&gt; FORGET[&quot;forget: DELETE row,&lt;br/&gt;no history&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One daemon, <code>sigild</code>, owns the database and serves every
+client. It listens on a Unix socket for the CLI and hooks and on HTTP at
+<code>127.0.0.1:7777</code> for the GUI and MCP over HTTP, with a bearer
+or cookie token on everything but <code>/healthz</code>
+(<code>src/daemon/http-server.js:1-15</code>, <code>:142</code>). Each
+socket request carries an <code>agent</code> field, which the daemon
+binds to the request in AsyncLocalStorage
+(<code>src/daemon/socket-server.js:116-126</code>,
+<code>src/daemon/request-context.js:49-57</code>).</p>
+<p>Storage is Postgres through a lazily created knex pool. Under PGlite
+the database lives in the daemon's process and the pool waits up to 120
+seconds for a connection (<code>src/db/cortex.js:45</code>). Startup
+keeps three rolling dumps of the cluster and can move a corrupt data
+directory aside or restore a dump (<code>src/db/snapshots.js:27</code>,
+<code>src/setup/db/embedded.js</code>). The schema is 47 knex
+migrations. Embeddings are 1024-dimensional and stored as
+<code>halfvec</code> behind an HNSW index; CI pulls
+<code>mxbai-embed-large</code> through Ollama.</p>
+<p>Fact writes run under a write lock inside one transaction per batch
+(<code>src/ingestion/pipeline.js:208-227</code>, <code>:321-330</code>);
+document ingestion and entity enrichment are queued jobs. Devices pair
+over Iroh, and each RPC method needs a role, with
+<code>forgetFact</code> and <code>setFactVisibility</code> requiring
+writer (<code>src/net/auth.js</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Install is an npm package with committed <code>dist/</code> bundles.
+<code>sigil init</code> picks the database, embedding and model
+providers, writes hooks into each client's settings, and adds an
+<code>@~/.sigil/CLAUDE.md</code> import to
+<code>~/.claude/CLAUDE.md</code>
+(<code>src/lib/clients/claude-code.js:83-90</code>). The default needs
+nothing installed beyond Node and a model provider. Its cost is one
+process: nothing else can open the PGlite directory while the daemon
+holds it. An optional reranker, Jev, calls <code>api.typesafe.ai</code>
+and is off by default
+(<code>src/setup/config-store.js:90-97</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Turn capture.</strong> <code>src/hooks/stop.js</code> reads
+the last user message of 15 to 8,000 characters, deduplicates by cursor,
+spools on failure, and hands Cursor and Codex turns to a detached copy
+(<code>:35-36</code>, <code>:47-76</code>).
+<code>src/hooks/stop-classify.js</code> makes the model call and calls
+<code>ingestAtomicFacts</code>.</li>
+<li><strong>Admission and comparison.</strong>
+<code>ingestAtomicFacts</code> in
+<code>src/ingestion/pipeline.js:403-541</code>;
+<code>prepareFactBatch</code> and <code>applyPreparedFactBatch</code> in
+<code>src/memory/facts/store.js:48-209</code>; the verdict call
+<code>askAudmBatch</code> at <code>:234-294</code>.</li>
+<li><strong>Retirement.</strong> <code>markContradicted</code> and
+<code>markSuperseded</code> at
+<code>src/memory/facts/store.js:406-416</code>;
+<code>supersedeStaleDocFacts</code> at <code>:434-476</code>.</li>
+<li><strong>Forget.</strong>
+<code>src/daemon/handlers/forget-fact.js</code> matches by id or uid
+prefix and calls <code>deleteFact</code>
+(<code>src/memory/facts/store.js:635-646</code>).</li>
+<li><strong>Recall.</strong> <code>search</code> in
+<code>src/memory/search/hybrid.js</code>, the SQL in
+<code>src/memory/search/hybrid-sql.js:44-243</code>, filters in
+<code>src/memory/search/filters.js</code>, the daemon handler in
+<code>src/daemon/handlers/search.js</code>.</li>
+<li><strong>Injection.</strong>
+<code>src/hooks/user-prompt-submit.js</code> per prompt, and
+<code>src/memory/facts/hot-context.js</code> for the snapshot in
+<code>~/.sigil/CLAUDE.md</code>.</li>
+<li><strong>Visibility.</strong> <code>src/memory/visibility.js</code>
+and migration <code>20260811130000</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>fact</code> holds <code>uid</code>, <code>content</code>,
+<code>category</code>, <code>confidence</code>, <code>namespace</code>,
+<code>status</code> (default <code>active</code>),
+<code>superseded_by_id</code> and <code>contradicted_by_id</code> as
+foreign keys to <code>fact</code> with no delete action,
+<code>source_document_ids</code>, an embedding, a <code>tsvector</code>,
+<code>valid_from</code> and <code>valid_until</code>,
+<code>importance</code> and <code>importance_score</code>,
+<code>created_by_device_id</code>, <code>created_by_agent</code> and
+<code>visibility</code>
+(<code>src/db/migrations/20260310120002_create-cortex-fact-table.cjs:11-12</code>).
+The <code>visibility</code> column is
+<code>NOT NULL DEFAULT 'shared'</code> with a check for
+<code>shared</code>, <code>agent</code> and <code>device</code>.</p>
+<p><code>fact_lifecycle</code> holds access count, last access and a
+stage of <code>fresh</code>, <code>stable</code> or
+<code>editing</code>. <code>history</code> holds target type and id,
+event, old and new content and a trigger. <code>trace_event</code>
+records searches and ingests with agent and session.
+<code>relation</code> links two entities and names its
+<code>source_fact_id</code>, again with no delete action
+(<code>src/db/migrations/20260310120004_create-cortex-relation-table.cjs:17</code>).
+Pods and <code>pod_membership</code> are polymorphic over facts and
+documents, and the membership has no foreign key to
+<code>fact</code>.</p>
+<p>Two declared pieces have no producer. <code>superseded_at</code> and
+<code>superseded_by_fact_uid</code> are added by migration
+<code>20260514023428</code> and written by nothing in <code>src</code>.
+Each pod kind declares <code>ttlDays</code> (90 for Claude sessions),
+and the only readers print it (<code>src/cli.js:2664</code>,
+<code>:2694</code>).</p>
+<p>Both times are record time. <code>insertFact</code> stamps
+<code>valid_from</code> with <code>new Date()</code>
+(<code>src/memory/facts/store.js:352</code>), and retirement sets
+<code>valid_until</code> to now.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>hybridSearchFacts</code> runs two CTEs over <code>fact</code>:
+halfvec cosine distance and a <code>tsvector</code> keyword match. Each
+carries <code>namespace = ANY(?)</code>, <code>status = 'active'</code>
+and the confidence, time, category, visibility and pod clauses
+(<code>src/memory/search/hybrid-sql.js:135-142</code>,
+<code>:158-165</code>). The two ranks are fused by weighted RRF with K
+of 20, vector weight 1.0 and keyword weight 0.7, then scaled by an ACT-R
+activation term <code>softplus(ln(n+1) - 0.5 ln(age))</code> at weight
+0.10, a vital multiplier and a confidence multiplier
+(<code>src/memory/search/scoring-constants.js:9-45</code>).</p>
+<p>Pod scope <code>auto</code> resolves the active pods for the working
+directory. A requested scope also admits facts with no pod membership,
+so a fact filed under another project stays out and an unfiled one does
+not (<code>src/memory/search/hybrid-sql.js:50-83</code>). With no pod
+active, the scope falls back to global only while no pods exist
+(<code>src/memory/search/hybrid.js:325-360</code>).</p>
+<p>Three arms sit beside the core search:</p>
+<ul>
+<li><strong>Entity-first.</strong> A query that matches an entity name
+runs <code>getFactsForEntity</code>, which reads
+<code>fact_entity</code> joined to <code>fact</code> with
+<code>status = 'active'</code> and nothing else
+(<code>src/memory/facts/entity-linker.js:72-80</code>,
+<code>src/memory/search/hybrid.js:391-397</code>). Those facts skip the
+relevance floor (<code>:96</code>).</li>
+<li><strong>Graph expansion.</strong> <code>applyFactScope</code>
+re-applies namespace, status, confidence, time, visibility and pods to
+every fact a traversal reaches
+(<code>src/memory/search/graph-enhancement.js:15-46</code>).</li>
+<li><strong>Routing and rerank.</strong> An optional model router, and
+Jev when enabled.</li>
+</ul>
+<p>The prompt hook searches with pods <code>auto</code>, a 0.6
+similarity floor, at most 20 facts and 4,800 characters, and gives up
+after nine seconds (<code>src/hooks/user-prompt-submit.js:44-52</code>,
+<code>:119-129</code>). The hot-context snapshot blends each kind's
+facts in registration order and falls back to recent facts only when the
+blend is empty (<code>src/memory/facts/hot-context.js:60-95</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Thresholds default to skip 0.88, ambiguous 0.78, supersede floor 0.72
+and a scan of eight candidates
+(<code>src/setup/config-store.js:79-80</code>). Candidates include
+earlier facts in the same batch, so a batch deduplicates against itself.
+When the top match clears 0.78, the model sees every candidate below the
+skip threshold down to the floor; a missing verdict is re-asked, and an
+incomplete answer throws (<code>src/memory/facts/store.js:96-98</code>,
+<code>:280-294</code>).</p>
+<p>An insert sets <code>status: 'active'</code>, <code>confidence</code>
+medium unless given (atomic facts are <code>high</code>), the request's
+agent and device, and a visibility that is explicit or inferred by regex
+from the text (<code>src/memory/visibility.js:105-131</code>). A
+retirement and its history row commit in the same transaction as the
+insert.</p>
+<p>The Claude Code Stop hook waits for the classifier call and the save;
+Cursor and Codex hand off to a detached process. A fact is retrievable
+as soon as the transaction commits, and the snapshot file is rewritten
+after each save. No background pass rewrites the store: stage promotion
+runs only from a maintenance CLI command
+(<code>src/cli.js:2396-2404</code>), and nothing on the write or read
+path reads <code>stage</code>.</p>
+<p>The 0.88 skip has no model in the loop. "The API listens on port
+8080" and the same sentence with 8081 can clear it, and the correction
+is then dropped as a duplicate while the stale value stays active.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Each captured turn costs one classifier call and one embedding per
+fact. A verdict call is added only for a batch with a neighbour between
+0.78 and 0.88, one call per batch. Each search embeds the query and
+optionally calls the router, and writes access counts and Hebbian edge
+weights fire-and-forget. Entity enrichment runs as a queued job.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<ul>
+<li><strong>Claude Code.</strong> UserPromptSubmit injects and Stop
+captures. The imported <code>~/.sigil/CLAUDE.md</code> carries the
+hot-context block and instructions to run <code>sigil search</code> and
+<code>sigil remember --bg</code> from the shell
+(<code>src/lib/clients/instructions.js</code>).</li>
+<li><strong>Codex and Cursor.</strong> The same hook scripts with
+<code>--agent=</code>; Cursor gets no prompt-time injection. The agent
+comes from the hook's command line
+(<code>src/hooks/env-loader.js:12</code>).</li>
+<li><strong>Hermes.</strong> A Python plugin shells out to
+<code>sigil search ... --no-graph --no-route --no-synthesize</code> with
+<code>SIGIL_AGENT=hermes</code>
+(<code>integrations/hermes/plugin/__init__.py:88-97</code>).</li>
+<li><strong>MCP.</strong> <code>prime</code>, <code>search</code>,
+<code>search_entity</code>, <code>traverse_graph</code>,
+<code>get_fact_context</code>, <code>get_entity_context</code>,
+<code>get_pod</code>, <code>list_pods</code>, document list and get,
+<code>status</code>, <code>ingest</code> and <code>remember</code>
+(<code>src/mcp/tools/</code>). There is no forget or visibility tool.
+<code>search</code> accepts namespaces, <code>podScope</code> (global
+allowed) and <code>pointInTime</code>, not visibility.</li>
+<li><strong>GUI and CLI.</strong> Browse, search, forget and change
+visibility.</li>
+</ul>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="scope-holds-on-two-doors-of-four">Scope holds on two doors of
+four</h3>
+<p>The visibility filter is in the SQL of both search CTEs, in hot
+context, in directives and in graph expansion, and its tests run the
+production clause. Four reads do not apply it as intended:</p>
+<ul>
+<li><strong><code>sigil search</code>.</strong> <code>runSearch</code>
+sets <code>podScope</code> to global unless <code>--scope</code> is
+passed, and <code>visibility: 'any'</code> always
+(<code>src/cli.js:1991</code>, <code>:1998</code>). Hermes uses this
+command, so a Hermes agent reads every other agent's agent-scoped facts,
+and so does any agent following the instructions file.</li>
+<li><strong>The entity-first arm.</strong>
+<code>getFactsForEntity</code> ignores viewer, pods, namespace,
+confidence and time, and its results skip the floor. A query naming an
+entity can put another agent's or another namespace's fact into an
+injected prompt.</li>
+<li><strong><code>get_entity_context</code> over MCP</strong>, which
+calls the same function
+(<code>src/daemon/handlers/get-entity-context.js:27</code>).</li>
+<li><strong>The snapshot file.</strong> <code>getHotFacts</code>
+resolves the viewer of whichever agent triggered the save. After a Codex
+turn, the block Claude Code imports holds Codex's agent-scoped
+directives and not its own.</li>
+</ul>
+<p>Two inputs are the caller's. The agent is <code>SIGIL_AGENT</code>,
+set by the CLI to <code>cli</code> when unset
+(<code>src/cli.js:21</code>) and sent in the request envelope, so a fact
+written through <code>sigil remember</code> from Claude Code's shell is
+scoped to <code>cli</code>. And the neighbour search behind a verdict
+filters by namespace and status only
+(<code>src/memory/facts/store.js:478-506</code>), so one agent's fact
+can retire another agent's scoped fact.</p>
+<h3 id="forget">Forget</h3>
+<p><code>deleteFact</code> deletes the <code>fact_entity</code> rows and
+the fact. It writes no history row, and leaves
+<code>pod_membership</code> rows and the source document's
+<code>fact_count</code> behind. Because <code>superseded_by_id</code>,
+<code>contradicted_by_id</code> and <code>relation.source_fact_id</code>
+have no delete action, forgetting a fact that retired another or anchors
+a relation is refused by Postgres; this follows from the schema and was
+not run. A forgotten fact survives in up to three rolling dumps.</p>
+<h3 id="the-model-decides-what-is-stale">The model decides what is
+stale</h3>
+<p>A verdict is a model's judgement of two sentences, and the newer one
+always wins. Nothing returns a retired row to <code>active</code>, and
+<code>get_fact_context</code> returns a fact in any status, so a retired
+fact stays reachable by id.</p>
+<h3 id="privacy">Privacy</h3>
+<p>Secrets are masked before embedding and storage
+(<code>src/memory/facts/store.js:54</code>). Everything else stays local
+unless Jev is enabled, which sends the query and candidates to a
+third-party API.</p>
+<h3 id="marks-withheld">Marks withheld</h3>
+<ul>
+<li><strong><code>tombstone</code>: no.</strong> The
+<code>thought:&lt;sha256&gt;</code> admission document does block a
+verbatim re-remember after forget or retirement, and it is an
+idempotency record, not a rejection: it was written when the fact was
+accepted, it refuses the person as well as the extractor, a paraphrase
+passes, and document ingest does not consult it. <a
+href="../mnemosyne-os/">Mnemosyne OS</a> has the same accident.</li>
+<li><strong><code>bitemporal</code>: no.</strong>
+<code>valid_from</code> is the insert time and <code>valid_until</code>
+the retirement time, so <code>pointInTime</code> is an as-of over record
+time. Relations take <code>valid_at</code> as today.</li>
+<li><strong><code>human_review</code>: no.</strong> No state waits for a
+person. Forget and visibility changes in the GUI and CLI are edits after
+the fact, and the verdict is a model's.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 95 Vitest files with about 667 cases. CI runs two jobs
+(<code>.github/workflows/reliability.yml</code>):
+<code>npx vitest run</code> over the unit and integration tests, and a
+reliability job that installs Ollama, pulls
+<code>mxbai-embed-large</code> with three retries and runs
+<code>npm run test:reliability</code>. The reliability suites open with
+<code>ready ? describe : describe.skip</code>
+(<code>test/reliability/audm.test.js:14</code>), so a failed pull leaves
+them green with nothing asserted.</p>
+<p>The negative cases that hold are on visibility.
+<code>src/memory/pods/kinds/directive.test.js:148-163</code> runs the
+production <code>fetchFacts</code> on PGlite and requires "User prefers
+tabs" present and the Hermes-scoped "User wants to be called sir" absent
+for <code>claude-code</code>.
+<code>src/memory/multi-device.integration.test.js</code> applies the
+real migration, checks agent, device and namespace cases, and checks
+that the knex and raw-SQL filters agree (<code>:243-264</code>).</p>
+<p>Weaker cases:</p>
+<ul>
+<li>The fact half of
+<code>src/memory/search/pod-scope.integration.test.js</code> copies the
+SQL clause rather than calling it; the chunk half calls
+<code>buildChunkPodFilter</code> (<code>:98-104</code>).</li>
+<li><code>test/reliability/lifecycle.test.js:23-32</code> asserts a
+superseded fact is absent from a search seeded with that one fact, which
+an empty result also passes.</li>
+<li>The AUDM path is unit-tested with a mocked database and model
+(<code>src/memory/facts/store.test.js:152-181</code>).</li>
+<li>No test calls <code>deleteFact</code> or
+<code>forgetFact</code>.</li>
+</ul>
+<p><strong>LongMemEval.</strong>
+<code>eval/longmemeval/RESULTS.md</code> reports recall@1, @3 and @10 of
+100% and 43% answer correctness on 100 questions of the oracle split,
+run with <code>SIGIL_EAGER_EXTRACT=false</code>, so chunks were searched
+and no facts were extracted. Recall counts a hit when any retrieved item
+comes from an answer session
+(<code>eval/longmemeval/run-eval.js:126-158</code>); the oracle haystack
+holds only answer sessions, so any retrieval scores. No per-question
+output is committed.</p>
+<p><strong>Paper.</strong> None: no arXiv, BibTeX or DOI reference and
+no <code>CITATION.cff</code> in the tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Visibility as a column the read path filters, keyed to the
+writer.</strong> An instruction to one agent narrows to that agent;
+everything else stays shared. The check constraint and
+<code>NOT NULL DEFAULT 'shared'</code> make an upgrade lose nothing
+(<code>src/memory/visibility.js</code>,
+<code>src/memory/search/filters.js:29-37</code>).</li>
+<li><strong>A test that two implementations of one filter
+agree.</strong> The knex and raw-SQL visibility paths are compared row
+for row
+(<code>src/memory/multi-device.integration.test.js:243-264</code>).</li>
+<li><strong>One verdict call per batch, with within-batch
+candidates.</strong> Pairs from a whole turn go to the model together,
+and a missing verdict is re-asked rather than defaulted.</li>
+<li><strong>Graph expansion that re-applies the caller's scope</strong>
+to every node it reaches
+(<code>src/memory/search/graph-enhancement.js:15-46</code>).</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A scope parameter with a permissive value on a shipped
+path.</strong> One <code>visibility: 'any'</code> in the CLI undoes the
+filter for every agent that reads through the CLI. Derive scope from the
+caller, not from an argument.</li>
+<li><strong>A fast path that bypasses the filter.</strong> The
+entity-first arm is the cheapest read and the one with no scope.</li>
+<li><strong>Content-hash admission as dedup</strong> when forget exists:
+it becomes an undeclared tombstone that refuses the user.</li>
+<li><strong>A skip threshold with no model behind it</strong> on short
+facts whose meaning is a number.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Sigil suits one developer moving between Claude Code, Codex and
+Cursor on a machine or two, who wants preferences and decisions carried
+across tools with no server to run. PGlite makes that a single install,
+and Postgres leaves room to grow. Walk away if agent separation is a
+security property rather than a courtesy: the agent is self-declared and
+two shipped reads ignore it. Walk away too if forgetting must be
+provable, since deletion is unrecorded and can fail.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does forgetting a fact that superseded another fail in practice, or
+does a path not visible in <code>deleteFact</code> clear the references
+first?</li>
+<li>How often does the 0.88 skip drop a real correction with the
+configured embedding model?</li>
+<li>Is the CLI's <code>visibility: 'any'</code> meant for a human at the
+terminal only, and if so, should Hermes and the instructions file use
+another command?</li>
+<li>With what agent identity does an MCP client over HTTP read, given
+that the daemon scrubs <code>SIGIL_AGENT</code> from its own
+environment?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Store: <code>src/memory/facts/store.js</code>,
+<code>entity-linker.js</code>, <code>hot-context.js</code>,
+<code>src/memory/visibility.js</code></li>
+<li>Search: <code>src/memory/search/hybrid.js</code>,
+<code>hybrid-sql.js</code>, <code>filters.js</code>,
+<code>graph-enhancement.js</code>,
+<code>scoring-constants.js</code></li>
+<li>Ingestion: <code>src/ingestion/pipeline.js</code>,
+<code>prompts/audm-decision.md</code></li>
+<li>Hooks: <code>src/hooks/stop.js</code>,
+<code>stop-classify.js</code>, <code>user-prompt-submit.js</code>,
+<code>env-loader.js</code>, <code>host.js</code></li>
+<li>Daemon: <code>src/daemon/handlers/search.js</code>,
+<code>remember.js</code>, <code>forget-fact.js</code>,
+<code>ingest-turn.js</code>, <code>end-session.js</code>,
+<code>get-entity-context.js</code>, <code>request-context.js</code>,
+<code>http-server.js</code>, <code>mcp-http.js</code></li>
+<li>Database: <code>src/db/drivers/index.js</code>,
+<code>cortex.js</code>, <code>snapshots.js</code>,
+<code>src/setup/db/embedded.js</code>,
+<code>src/db/migrations/</code></li>
+<li>Pods: <code>src/memory/pods/kinds/</code>,
+<code>src/memory/lifecycle/stage-manager.js</code></li>
+<li>Surfaces: <code>src/cli.js</code>,
+<code>src/mcp/build-server.js</code>, <code>src/mcp/tools/</code>,
+<code>integrations/hermes/plugin/__init__.py</code>,
+<code>src/lib/clients/</code></li>
+<li>Tests: <code>src/memory/multi-device.integration.test.js</code>,
+<code>src/memory/pods/kinds/directive.test.js</code>,
+<code>src/memory/search/pod-scope.integration.test.js</code>,
+<code>src/memory/facts/store.test.js</code>,
+<code>test/reliability/</code>, <code>eval/longmemeval/</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong><code>valid_from</code> is only ever now.</strong>
+<code>git grep -n -E 'validFrom|valid_from' -- src ':!src/db/migrations'</code>
+returns the insert at <code>store.js:352</code> and two read
+clauses.</li>
+<li><strong><code>superseded_at</code> has no writer.</strong>
+<code>git grep -n -E 'supersededAt|superseded_at|supersededByFactUid|superseded_by_fact_uid' -- src</code>
+returns only the migration.</li>
+<li><strong>No test exercises forget.</strong>
+<code>git grep -n -E 'deleteFact|forgetFact' -- '*.test.js' test</code>
+returns nothing; on <code>src</code> it matches five files.</li>
+<li><strong><code>ttlDays</code> is only printed.</strong>
+<code>git grep -n -w ttlDays -- src</code> returns the kind
+declarations, a registry comment and two <code>console.log</code>
+lines.</li>
+<li><strong>History is insert-only.</strong>
+<code>git grep -n -E "'history'|recordHistory" -- src</code> returns the
+migration, three inserts and the helper;
+<code>git grep -n -E "from\('history'\)|table\('history'\)" -- src</code>
+returns nothing.</li>
+<li><strong>No delete action on the fact references.</strong>
+<code>git grep -n -E 'source_fact_id|superseded_by_id|contradicted_by_id' -- src/db/migrations</code>
+returns three bare <code>.references(...)</code>;
+<code>git grep -n -i -E 'onDelete' -- src/db/migrations</code> lists the
+cascades, none on these columns.</li>
+<li><strong>The CLI lifts visibility.</strong>
+<code>git grep -n "visibility: 'any'" -- src</code> returns
+<code>src/cli.js:1998</code> only.</li>
+<li><strong>Entity facts are read in two places.</strong>
+<code>git grep -n getFactsForEntity -- src</code> returns the
+definition, <code>hybrid.js:397</code> and
+<code>get-entity-context.js:27</code>.</li>
+<li><strong>No paper.</strong>
+<code>git grep -n -i -E 'arxiv|bibtex|doi\.org' -- .</code> returns
+nothing; <code>git grep -c -i -E 'https://' -- README.md</code> returns
+7. <code>CITATION.cff</code> is absent.</li>
+<li><strong>No submodules.</strong> <code>.gitmodules</code> is
+absent.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/Anmol-Srv/sigil/commit/5105c5436ca460165c4693dfe658076418bf0fa8"><code class="commit-id" title="5105c5436ca460165c4693dfe658076418bf0fa8">5105c543…</code></a>.
+First reading at the pin, read at the user's request from the 2026-12-02
+triage shortlist, from a full clone at the head of <code>master</code>,
+read only. Screened before reading: one auto-run surface,
+<code>.mcp.json</code>, which declares no servers; no build-time
+execution; nothing inside the cooldown; one unpinned surface, 23
+floating ranges in <code>package.json</code> beside its lockfile;
+<code>CLAUDE.md</code> read as data. The memory, search, ingestion,
+hooks, daemon handlers, migrations and their tests were read; the GUI
+and most of <code>research/</code> were not. Nothing was installed,
+built or run, and no test was run. Four marks: <code>trust_state</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

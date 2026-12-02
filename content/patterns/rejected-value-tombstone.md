@@ -1141,6 +1141,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 **[Katra](../../systems/katra/) keeps a retraction by omission and nowhere else.** `retract_memory` sets `status: 'retracted'` on a semantic fact, and neither upsert names `status`: `store_memory` matches on a hash of user and trimmed content, and extraction first looks for the same proposition key in the same user and `shared_id` (`server/src/mcp-server.ts:1681-1689`, `:1743-1754`, `server/src/services/memory/memory-manager.ts:390-398`, `:420-428`). An exact restatement therefore merges into the retracted row and stays hidden, while `store_memory` replies that the memory was stored. Nothing reads the status on write, a restatement under another `shared_id` inserts a live row, the insert-only writers bypass it, the episodic event carrying the same words stays searchable, and no test covers any of it.
 
+**[Sigil](../../systems/sigil/) refuses a forgotten fact by accident, through its admission record.** Every atomic fact is first written as a document keyed `thought:<sha256>` of its text, and a text whose document has a nonzero `fact_count` is skipped and reported as already known (`src/ingestion/pipeline.js:436-448`). `forget` deletes the fact and leaves the document and its count, so the same text remembered again stores nothing; a superseded or contradicted fact is refused the same way. As with [Mnemosyne OS](../../systems/mnemosyne-os/), the record was written at acceptance, refuses the person as well as the extractor, and a paraphrase passes.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

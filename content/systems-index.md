@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **921 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **922 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -896,6 +896,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/shodh-memory/"><span class="az-id">Shodh-Memory</span><span class="az-what">A cognitive substrate with no LLM</span><code class="az-repo">varun29ankuS/shodh-memory</code><span class="az-caps"><span class="az-cap">Mutation audit</span></span></a></li>
 <li><a class="az-row" href="../systems/sibyl-memory/"><span class="az-id">Sibyl Memory</span><span class="az-what">Five tiers, one SQLite file, no vectors</span><code class="az-repo">Sibyl-Labs/Sibyl-Memory</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Human review</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/sift-kg/"><span class="az-id">sift-kg</span><span class="az-what">Documents to a browsable graph</span><code class="az-repo">juanceresa/sift-kg</code><span class="az-caps"></span></a></li>
+<li><a class="az-row" href="../systems/sigil/"><span class="az-id">Sigil</span><span class="az-what">Agent-scoped visibility on a fact store that retires its own contradictions</span><code class="az-repo">Anmol-Srv/sigil</code><span class="az-caps"><span class="az-cap">Trust state</span><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/signetai/"><span class="az-id">Signet AI</span><span class="az-what">Cross-harness memory behind an exact-quote gate</span><code class="az-repo">Signet-AI/signetai</code><span class="az-caps"><span class="az-cap">Bi-temporal</span><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/silica/"><span class="az-id">Silica</span><span class="az-what">A governed vault it cut to a search tool</span><code class="az-repo">kiycoh/silica-core</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/sillytavern/"><span class="az-id">SillyTavern</span><span class="az-what">Memory people write by hand</span><code class="az-repo">SillyTavern/SillyTavern</code><span class="az-caps"></span></a></li>

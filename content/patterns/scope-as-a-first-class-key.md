@@ -1046,6 +1046,8 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [Engramory](../../systems/engramory/) writes the key on every note and keeps it out of recall on purpose. Its protocol adds `scope: global | repo` as *what keeps a memory from being recalled somewhere it was never true*, then keeps it out of the index because *it governs curation, not recall*; the doctor validates the value and nothing else reads it (`SKILL.md:228-253`, `tools/engramory_doctor.py:685-690`). Recall is the whole index, whose lines carry no scope, so there is nothing for a filter to act on. On dsh the default store is one global directory injected into every conversation, and a repo-only note filed there reaches every project, the leak the protocol gives as the reason for the key.
 
+[Sigil](../../systems/sigil/) enforces a per-agent key in the SQL and lifts it with one argument on a shipped path. Each fact carries `visibility` of `shared`, `agent` or `device` and the creating agent and device, and both search CTEs, directives, hot context and graph expansion admit only shared rows and the viewer's own (`src/memory/search/hybrid-sql.js:135-142`, `src/memory/search/filters.js:29-37`), with populated tests on the production clause. `sigil search` passes `visibility: 'any'` and global pods (`src/cli.js:1991`, `:1998`), and the Hermes plugin and the instructions file read through it. The entity-first arm reads an entity's facts by status alone (`src/memory/facts/entity-linker.js:72-80`), and the agent is an environment value the caller sets.
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 921 reports.**
+**This page covers all 922 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8533,3 +8533,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: its own non-commercial licence, MIT before 20 September 2026; 6,265 lines of Python in 26 commits from 16 September to 6 October 2026; 49 unittest cases run in CI on three operating systems, none run here; the published benchmark's engine hash matches no committed `hkp.py`. One mark: `negative_eval`.
 - Study when: an agent runtime compacts its context and you want every removed turn kept exactly and readable by range, with the compaction refused when the archive cannot be written.
 - Do not copy when: the archive must be byte-exact outside a raw file, several people or projects must not search each other's sessions, or anything the tool writes to the host's own session table needs a person's approval.
+
+### [`sigil`](../systems/sigil/)
+- Best idea: **visibility as a column the SQL filters, keyed to the writing agent.** A preference phrased as an instruction to the assistant narrows to `agent`, everything else stays `shared`, the column is `NOT NULL DEFAULT 'shared'` so an upgrade hides nothing, and populated tests on the production query require "call me sir" told to Hermes absent from Claude Code's directives.
+- Second idea: one model verdict per batch over a fact's active neighbours and the batch's own earlier facts, which retires the loser to `superseded` or `contradicted` with a history row in the same transaction, and a status every recall, injection and graph read filters on.
+- Biggest risk: **the scope is lifted on shipped paths.** `sigil search` passes `visibility: 'any'` and global pods, and Hermes and the instructions file use it; the entity-first arm and `get_entity_context` read by entity and status alone; the agent is a self-declared environment value.
+- Second risk: forget is a bare `DELETE` with no history row, refused by the schema for a fact that retired another or anchors a relation, and a later `remember` of the same text is reported as already known and stored nowhere.
+- Most reusable component: `buildVisibilityFilter` and `scopeVisibility` in `src/memory/visibility.js` and `src/memory/search/filters.js:29-37`, with the knex-versus-SQL agreement test in `src/memory/multi-device.integration.test.js:243-264`.
+- Maturity impression: MIT; 35,106 lines of JavaScript in `src` outside tests and the GUI, in 230 commits from 13 March to 19 November 2026 by one author; 95 Vitest files with about 667 cases, run in CI with an Ollama-backed reliability job that skips itself when the model is missing, none run here. Four marks: `trust_state`, `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: several coding agents on one machine share memory and an instruction to one must not reach another, or contradictions should retire facts rather than accumulate.
+- Do not copy when: agent separation is a security boundary, deletion must be recorded or provable, or corrections are short numeric facts the 0.88 duplicate skip can swallow.
