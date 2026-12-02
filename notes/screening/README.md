@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 919 of 920 screened at the report's current pin.**
+**Progress: 920 of 921 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 448 |
+| Repositories with an auto-run surface (`RUNS`) | 449 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 411 |
 | Repositories with build-time execution (`EXEC`) | 660 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
@@ -140,6 +140,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`ctx-open`](../../content/systems/ctx-open.md) | `.devcontainer/devcontainer.json` |
 | [`ctxvault`](../../content/systems/ctxvault.md) | `server.json` |
 | [`cua`](../../content/systems/cua.md) | `.vscode/settings.json` |
+| [`czip`](../../content/systems/czip.md) | `.claude-plugin/` |
 | [`daem0n-mcp`](../../content/systems/daem0n-mcp.md) | `.claude-plugin/`, `.opencode/`, `hooks/`, `opencode.json` |
 | [`daimon`](../../content/systems/daimon.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json` |
 | [`deepseekbot`](../../content/systems/deepseekbot.md) | `.agents/skills/material-3/.claude-plugin/plugin.json`, `.claude/settings.json` |

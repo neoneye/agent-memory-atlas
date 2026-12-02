@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 920 reports.**
+**This page covers all 921 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8523,3 +8523,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 2,984 lines of Python and 5,407 of JavaScript around a 739-line protocol, in 189 commits from 14 June to 25 November 2026 and 60 tags to v2.1.1; 277 Python functions and 248 node cases run in CI on three operating systems, an end-to-end harness with 524 recorded runs, all on Windows, outside CI; none run here. One mark: `negative_eval`.
 - Study when: an always-loaded memory file must stay inside a host's load window and the agent must still be able to compact it.
 - Do not copy when: several agents write one store, a project's notes must stay out of other projects without a store per project, or a corrected value must be recoverable.
+
+### [`czip`](../systems/czip/)
+- Best idea: **archive before the compaction stands.** The context engine diffs the message list around Hermes's own compressor, appends what was removed to an exact JSONL and a pack copy under a file lock, checks the pack's message count against the archive, and returns the uncompacted context to Hermes when any step fails.
+- Second idea: a vector hit is re-read from the current source before it is shown. The job index drops a semantic candidate whose stored hash differs from the source's or whose case list lacks the requested number, and a query holding a number the case does not explain never reaches the semantic arm.
+- Biggest risk: **a lossless mode that is not.** `sikistir` collapses whitespace in content, reasoning and tool arguments before it reads the mode, the record builder drops fields in every mode, the documented `--full` is not parsed and yields a truncating smart pack, and the committed round-trip test has four messages with none of the characters the cleaning removes.
+- Second risk: writes and ranking the README denies. Merge keeps any repeated message once, so two sessions' "yes" become one, and closes the source sessions in Hermes's `state.db`, from a background script with no person; cross-pack search orders FTS5 hits by pack modification time and never reads rank; the PII tokeniser has no caller on the pack path and its identity-number pattern is nine digits.
+- Most reusable component: `_czip_store` and `compress` in `hermes_context_engine/czip/__init__.py:297-363`, and `JobIndex.search` in `is_kaynagi.py:80-121`.
+- Maturity impression: its own non-commercial licence, MIT before 20 September 2026; 6,265 lines of Python in 26 commits from 16 September to 6 October 2026; 49 unittest cases run in CI on three operating systems, none run here; the published benchmark's engine hash matches no committed `hkp.py`. One mark: `negative_eval`.
+- Study when: an agent runtime compacts its context and you want every removed turn kept exactly and readable by range, with the compaction refused when the archive cannot be written.
+- Do not copy when: the archive must be byte-exact outside a raw file, several people or projects must not search each other's sessions, or anything the tool writes to the host's own session table needs a person's approval.

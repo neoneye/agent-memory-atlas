@@ -619,6 +619,17 @@ default call BM25 adds nothing the dense lane did not already return.
 The cut is then rescored on a distance scale, which makes the limit at
 the fusion step, not the final ranking, the decision about which lane
 contributes.</p>
+<p><strong><a href="../../systems/czip/">Czip</a> re-reads every vector
+hit from the current source before fusing it.</strong> Its job index
+fuses BM25 over title, tags and text with a local EmbeddingGemma arm by
+reciprocal rank at k = 60, weights 1.0 and 0.8; each semantic candidate
+is fetched again from the <code>sources</code> table and dropped when
+its stored hash differs or its extracted case list lacks the case the
+query named, and a query holding a number the case does not explain
+never takes the semantic arm (<code>is_kaynagi.py:80-121</code>). Tests
+require a stale vector and another case's record absent from populated
+results, with the semantic backend mocked
+(<code>tests/test_semantic_retrieval.py:28-35</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Exact identifiers, paraphrases, dates, negation, and typo

@@ -328,6 +328,8 @@ is the thing a deletion request has to survive.
 
 [CarryMem](../../systems/carrymem/) keeps the model off the write path and puts a rule classifier in the admission seat instead. `classify_and_remember` redacts, types the message with pattern detectors and stores each match in one synchronous SQLite transaction; a message no rule matches is reported as `should_remember: False` and kept nowhere, so there is no raw event for a later pass to enrich (`src/carrymem/core/_memory_crud.py:223-313`). That trades the pattern's availability guarantee for a recall guarantee the classifier's phrasing coverage sets. Model calls arrive only as optional MCP sampling for consolidation and session summaries, borrowed from the client (`src/carrymem/integration/layer2_mcp/server.py:375-416`).
 
+[Czip](../../systems/czip/) captures at the moment the host discards. Its Hermes context engine runs the native compressor, diffs the message list before and after, and appends every removed message to a per-session JSONL and a lossless pack copy under a file lock before the compaction is accepted; when the write or the count check fails it returns the uncompacted context (`hermes_context_engine/czip/__init__.py:297-363`). No model touches the archive, and ranges page the raw JSONL with a hash per field, so the copy a later session reads is the bytes that left the window, which the same project's pack path does not guarantee: it cleans whitespace in every mode.
+
 ## Implementation checklist
 
 - Assign a stable event ID before acknowledging capture.

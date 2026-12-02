@@ -634,6 +634,17 @@ classifier's phrasing coverage sets. Model calls arrive only as optional
 MCP sampling for consolidation and session summaries, borrowed from the
 client
 (<code>src/carrymem/integration/layer2_mcp/server.py:375-416</code>).</p>
+<p><a href="../../systems/czip/">Czip</a> captures at the moment the
+host discards. Its Hermes context engine runs the native compressor,
+diffs the message list before and after, and appends every removed
+message to a per-session JSONL and a lossless pack copy under a file
+lock before the compaction is accepted; when the write or the count
+check fails it returns the uncompacted context
+(<code>hermes_context_engine/czip/__init__.py:297-363</code>). No model
+touches the archive, and ranges page the raw JSONL with a hash per
+field, so the copy a later session reads is the bytes that left the
+window, which the same project's pack path does not guarantee: it cleans
+whitespace in every mode.</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Assign a stable event ID before acknowledging capture.</li>

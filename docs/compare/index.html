@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-920, generated from each report's frontmatter —
+921, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-920, generated from each report's frontmatter —
+921, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-920, generated from each report's frontmatter —
+921, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 920, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 921, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-920, generated from each report's frontmatter —
+921, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 920 systems by the seven mechanisms
+filters all 921 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -9189,6 +9189,61 @@ proactive prompts; decay archives episodes recalled one to ten times and
 never touches unrecalled ones; channel senders write the desktop user's
 profile; the judge's turn buffer mixes conversations; memory.json is
 rewritten non-atomically every turn</td>
+</tr>
+<tr>
+<td><a href="../systems/czip/"><code>czip</code></a></td>
+<td>A pack: one session's messages (role, content, tool calls,
+reasoning, timestamp) in an LZMA-compressed HKP1 file with a six-letter
+id in kayit.json; also a saved prompt or plan as a two-message pack, a
+per-session raw JSONL archive of what Hermes compaction removed, and an
+index row per plan, Kanban task or archive map</td>
+<td>HKP1 files under one pack directory with a JSON id registry; a
+SQLite FTS5 file indexing every pack per message and per eight-message
+block; per-session JSONL plus HKP copies under the Hermes home for the
+context engine; a second SQLite FTS5 file for jobs and plans; an
+optional SQLite vector cache written by a loopback embedding
+service</td>
+<td>Per pack, an all-words substring scan in message order; across
+packs, FTS5 phrase match, then all terms, then the rarest three, two and
+one, with a block-level retry, ordered by pack modification time rather
+than rank; the job index ranks BM25 over title, tags and text and fuses
+a local EmbeddingGemma arm by reciprocal rank when the service is
+enabled</td>
+<td>A CLI, slash command or MCP tool packs a Hermes session read from
+state.db, a Claude Code transcript or any file; a background script
+packs long idle sessions; the context engine archives what a compaction
+removes before the compaction is accepted; the model-facing prompt flow
+saves approved prompts through a shell command</td>
+<td>No update and no delete verb. A pack is replaced only by writing a
+new one; deleting the file drops its rows at the next index run and
+leaves its id in the registry; merge closes and archives the source
+sessions in Hermes's state.db, reversible from an undo file</td>
+<td>None on the pack archive: one directory, every pack searchable. The
+context engine keeps one archive per session id and its continuations, a
+physical partition. The job index filters by source kind and by a case
+number extracted from text</td>
+<td>A Python CLI (czip), a Hermes plugin with slash commands, a Hermes
+context-engine plugin with four tools, a stdio FastMCP server with
+twelve tools, skills for Hermes, Claude Code and Codex, a Claude Code
+plugin manifest, and two Hermes hook plugins</td>
+<td>czip_auto.py, started from a session-start hook at most every 30
+minutes, packs ended sessions of 1,500 or more messages, merges groups
+above a lexical threshold and closes their sources, then refreshes the
+index; a 15-minute sentinel writes pack offers for a plugin that is not
+in the tree; the embedding service refreshes every five minutes</td>
+<td>None. A pack is a transcript and is treated as one; the job index
+labels every hit as a retrieval candidate whose delivery claims need
+separate checking, and marks a provider's snapshot stale when it
+fails</td>
+<td>A compaction wrapper that refuses to compact when its archive write
+fails; exact paged reads with a hash from the raw JSONL; hybrid hits
+re-read from the current source and dropped on a hash mismatch; a merge
+that records how to undo what it did to the host</td>
+<td>The lossless mode cleans whitespace and drops fields; the documented
+--full, last and longest are not parsed; cross-pack search ignores
+relevance; the merger drops any repeated message; the PII layer never
+runs on a pack; the published benchmark's engine hash matches no
+committed hkp.py</td>
 </tr>
 <tr>
 <td><a href="../systems/daem0n-mcp/"><code>daem0n-mcp</code></a></td>
@@ -41884,7 +41939,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>88 of 920:</em> <a
+<p><em>88 of 921:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -41976,7 +42031,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>238 of 920:</em> <a
+<p><em>238 of 921:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -42223,7 +42278,7 @@ href="../systems/weknora/"><code>weknora</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>160 of 920:</em> <a
+<p><em>160 of 921:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -42394,7 +42449,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>407 of 920:</em> <a
+<p><em>407 of 921:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
 href="../systems/active-memory-index/"><code>active-memory-index</code></a>,
@@ -42821,7 +42876,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>316 of 920:</em> <a
+<p><em>316 of 921:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-context-os/"><code>agent-context-os</code></a>,
@@ -43151,7 +43206,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>114 of 920:</em> <a
+<p><em>114 of 921:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -43269,7 +43324,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>605 of 920:</em> <a
+<p><em>606 of 921:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/active-memory-index/"><code>active-memory-index</code></a>,
@@ -43406,6 +43461,7 @@ href="../systems/csm/"><code>csm</code></a>, <a
 href="../systems/ctx-open/"><code>ctx-open</code></a>, <a
 href="../systems/ctxvault/"><code>ctxvault</code></a>, <a
 href="../systems/cyrene-agent/"><code>cyrene-agent</code></a>, <a
+href="../systems/czip/"><code>czip</code></a>, <a
 href="../systems/daimon/"><code>daimon</code></a>, <a
 href="../systems/datamind/"><code>datamind</code></a>, <a
 href="../systems/deepcode/"><code>deepcode</code></a>, <a
@@ -43913,8 +43969,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-605 repositories of
-920 assert that particular material must
+606 repositories of
+921 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -43987,7 +44043,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 920 is the real figure for the second kind, and
+of 921 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

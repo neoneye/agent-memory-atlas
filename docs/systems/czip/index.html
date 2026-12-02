@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A session-archive tool for Hermes
+and Claude Code: transcripts packed into LZMA files with short ids,
+searched with FTS5 and read back by message range.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Czip — Agent Memory Atlas">
+    <meta property="og:description" content="A session-archive tool for
+Hermes and Claude Code: transcripts packed into LZMA files with short
+ids, searched with FTS5 and read back by message range.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Czip — Agent Memory Atlas">
+    <meta name="twitter:description" content="A session-archive tool for
+Hermes and Claude Code: transcripts packed into LZMA files with short
+ids, searched with FTS5 and read back by message range.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Czip — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Czip",
+      "description": "A session-archive tool for Hermes and Claude Code: transcripts packed into LZMA files with short ids, searched with FTS5 and read back by message range.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A session archive read through a map,
+beside a lossless claim its pack does not keep</p>
+          <h1>Czip</h1>
+          <p class="document-deck">A session-archive tool for Hermes and
+Claude Code: transcripts packed into LZMA files with short ids, searched
+with FTS5 and read back by message range.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Jilazem/Czip">
+              <span>Source</span>
+              <strong>Jilazem/Czip</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Jilazem/Czip/commit/9314a97bd6afbf0d75cf8a92120a7e2f117886f2" title="9314a97bd6afbf0d75cf8a92120a7e2f117886f2">
+              <span>Analyzed revision</span>
+              <code>9314a97b…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Jilazem--Czip" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Jilazem--Czip</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Custom
+czip / HKP1 licence in LICENSE, with a Turkish text in LICENSE_tr.md:
+free for personal, learning, research, teaching, evaluation and
+non-commercial open-source use; any commercial use needs a separate
+written licence; commits before 20 September 2026 stay MIT; GitHub
+reports NOASSERTION</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>6,265
+lines of Python in 19 files outside tests; the engine is hkp.py at 1,851
+lines, then the Hermes context engine (582), the Hermes plugin (541),
+the archive index depo.py (466), the session merger birlestir.py (432)
+and the job index is_kaynagi.py (241)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>26
+commits on main from 16 September to 6 October 2026 under three author
+names; four other branches, the newest dated 16 October 2026; no
+tags</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>49
+unittest cases in five files under tests/, run in CI on Ubuntu, Windows
+and macOS with Python 3.11 and 3.13, plus a four-message round-trip
+script and a 15-check Hermes integration script that needs Hermes
+importable; none run for this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Czip is a session archive for the Hermes agent runtime, with readers
+for Claude Code transcripts: it packs a conversation into an LZMA file
+with a six-letter id, indexes every pack with SQLite FTS5, and gives the
+next session a short map plus search and range reads instead of the
+transcript. Notable: the Hermes context engine wraps the native
+compressor, writes everything a compaction removes to a raw JSONL file
+before accepting the compaction, and returns the uncompacted context
+when that write fails. Weak: the pack's "lossless" mode is not lossless,
+the documented flags for it are not parsed, and several headline numbers
+have no artifact in the tree.</p>
+<p>Nothing in Czip makes a belief. What survives a session is the record
+of what was said, under an id that can be read, searched and deleted,
+and the only correction is removing a file. That is session-log
+retrieval, in scope on the same terms as <a
+href="../session-export/">UniSessions</a> and <a
+href="../session-recall/">Session Recall</a>, and closest in mechanism
+to <a href="../lcm-x/">LCM-X</a>, the other Hermes context engine here
+that keeps every removed turn.</p>
+<p>There are four stores. <strong>Packs</strong> (<code>hkp.py</code>)
+are the archive. The <strong>index</strong> (<code>depo.py</code>) is a
+derived FTS5 file over all packs. The <strong>context archive</strong>
+(<code>hermes_context_engine/czip/__init__.py</code>) is one exact JSONL
+per session with a pack beside it. The <strong>job index</strong>
+(<code>is_kaynagi.py</code>) reads Hermes Kanban tasks, plan Markdown
+and archive maps into a second FTS5 file, with an optional local
+embedding arm. A task store (<code>gorev.py</code>) saves approved
+prompts and plans as small packs in the same directory.</p>
+<p>One mark is present, <code>negative_eval</code>, on the job index.
+Six are withheld (<a href="#9-reliability-safety-and-trust">section
+9</a>).</p>
+<p><strong>Licence.</strong> The commercial clause reaches use, not only
+redistribution: using the software <em>"in commercial activity"</em>,
+including <em>"using it to produce a paid service"</em>, needs a
+separate written licence whose terms are stated nowhere and which is
+requested by opening a public issue (<code>LICENSE</code>, second
+section). The MIT grant that survives covers the four commits up to 19
+September 2026, ending at <code>65ee356</code>; the map, deduplication,
+archive index, merge, task store and context engine all arrived on or
+after 20 September. The Turkish text, which the English one points to,
+adds that the new terms apply only to later versions and recommends
+PolyForm Noncommercial 1.0.0 for <em>"the same intent"</em> without
+adopting it; neither file says which text governs.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A pack is a transcript copy. It has no status, no confidence and no
+notion of being right; a later session reads it as evidence of what
+happened, and the map's instruction tells the reader to fetch exact
+ranges before relying on anything (<code>hkp.py:1052-1059</code>). The
+job index says the same in every hit: its <code>evidence_claim</code>
+field reads <em>"indexed source; file existence/hash and delivery claims
+need separate verification"</em> (<code>is_kaynagi.py:147</code>).</p>
+<p>Three things change what a pack holds, all at write time:</p>
+<ul>
+<li><strong>Smart mode</strong> (<code>akilli</code>, the default) cuts
+each tool output longer than about 4,040 characters to its first and
+last 2,000, replaces the second and later copies of an identical tool
+output or tool argument with a pointer such as
+<code>[AYNI-#12 …]</code>, and records each cut in the result
+(<code>hkp.py:715-781</code>).</li>
+<li><strong>The decision gate</strong> (<code>--jev</code>) asks a
+model, by default a local one, whether each tool output above 1,200
+characters is still needed, keeps those with an error word unasked, and
+replaces the ones scored below 0.30 with
+<code>[JEV-SILINDI noul=… — kaynak girdide duruyor]</code>
+(<code>hkp.py:315-323</code>, <code>:485-572</code>,
+<code>:720-726</code>).</li>
+<li><strong>Whitespace cleaning</strong> runs in every mode, before the
+mode is consulted (<code>hkp.py:700-709</code>), which is the finding in
+<a href="#the-lossless-mode">section 9</a>.</li>
+</ul>
+<p>After that a pack never changes. A merge writes a new pack and leaves
+the old ones; the context engine rewrites its session pack from the
+JSONL on every compaction. A pack stops being findable when its file is
+deleted and <code>czip index</code> runs again
+(<code>depo.py:189-201</code>). Its id stays in <code>kayit.json</code>,
+and a read by that id fails on the missing path.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every source passes one packer that cleans whitespace in both modes; a pack is a file with an id, found through an index that follows the directory; the context engine keeps the exact bytes in JSONL beside its pack</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every source passes one packer that cleans whitespace in both modes; a pack is a file with an id, found through an index that follows the directory; the context engine keeps the exact bytes in JSONL beside its pack
+flowchart TD
+    A[&quot;Hermes session from&lt;br/&gt;state.db, a Claude&lt;br/&gt;Code transcript,&lt;br/&gt;or any file&quot;] --&gt; P
+    G[&quot;merge of 2+ sessions:&lt;br/&gt;same role and text&lt;br/&gt;kept once&quot;] --&gt; P
+    G --&gt; Z[&quot;sources ended and&lt;br/&gt;archived in state.db;&lt;br/&gt;undo file written&quot;]
+    P[&quot;sikistir: whitespace&lt;br/&gt;cleaned in both modes&quot;] --&gt; M{&quot;mode&quot;}
+    M -- &quot;akilli&quot; --&gt; T[&quot;tool output cut;&lt;br/&gt;repeats become&lt;br/&gt;AYNI-#N; optional&lt;br/&gt;model gate drops&quot;]
+    M -- &quot;eksiksiz&quot; --&gt; L[&quot;no cut, no dedup&quot;]
+    T --&gt; H[&quot;HKP1 file with a&lt;br/&gt;six-letter id&quot;]
+    L --&gt; H
+    H --&gt; I[&quot;czip index: FTS5&lt;br/&gt;per message and per&lt;br/&gt;8-message block&quot;]
+    I --&gt; Q[&quot;asearch: newest&lt;br/&gt;pack first&quot;]
+    Q --&gt; R[&quot;range: messages&lt;br/&gt;by index&quot;]
+    R ~~~ C[&quot;Hermes compaction&lt;br/&gt;removes messages&quot;]
+    C --&gt; J[&quot;raw JSONL, exact,&lt;br/&gt;plus a pack copy;&lt;br/&gt;failure keeps context&quot;]
+    J --&gt; K[&quot;czip_search and&lt;br/&gt;czip_range, this&lt;br/&gt;session&#39;s lineage only&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A directory of Python modules, the engine in the standard library.
+<code>czip_cli.py</code> dispatches <code>find</code>,
+<code>find-index</code> and <code>find-drive</code> to
+<code>is_kaynagi.py</code> and every other verb to <code>hkp.py</code>
+(<code>czip_cli.py:7-16</code>). The Hermes plugin, the MCP server and
+the context engine load <code>hkp.py</code> by path and call its
+functions directly (<code>plugin/__init__.py:29-47</code>,
+<code>hermes_context_engine/czip/__init__.py:75-84</code>).</p>
+<p>Storage is files and SQLite:</p>
+<ul>
+<li><strong>HKP1.</strong> <code>"HKP1"</code>, two 4-byte lengths
+packed little-endian (<code>&lt;II</code>), then LZMA preset 9 extreme
+of a JSON meta block and of a JSON list of short records
+(<code>hkp.py:628-656</code>). The README describes the lengths as
+big-endian. Meta holds the title, a string dictionary for repeated
+fields and lines, values constant across the session, and the message
+count. Repeated values of 40 characters or more and lines of 24 or more
+seen three times become <code>␟N␞</code> tokens
+(<code>hkp.py:575-625</code>).</li>
+<li><strong>Registry.</strong> <code>kayit.json</code> maps an id to a
+path, title and time, written by temporary file and rename with no lock
+(<code>hkp.py:37-72</code>). The task store keeps its own
+<code>gorev.json</code> beside it.</li>
+<li><strong>Archive index.</strong> <code>czip-index.db</code>: a
+<code>packages</code> table and two FTS5 tables, <code>mfts</code> per
+message and <code>bfts</code> per block of eight messages, with Turkish
+diacritics folded (<code>depo.py:43-69</code>). It is rebuilt
+incrementally by mtime and size.</li>
+<li><strong>Context archive.</strong>
+<code>$HERMES_HOME/czip/context/&lt;session&gt;.jsonl</code> and
+<code>.hkp</code>, plus <code>aliases/&lt;session&gt;.json</code> naming
+the root session when Hermes rotates an id
+(<code>hermes_context_engine/czip/__init__.py:250-288</code>).</li>
+<li><strong>Job index.</strong>
+<code>runtime/czip-is-kaynagi/index.db</code>: <code>sources</code> with
+a SHA-256 per document, an FTS5 <code>search</code> table, and a
+<code>meta</code> table recording each provider's coverage and failures
+(<code>is_kaynagi.py:11-15</code>).</li>
+<li><strong>Vectors.</strong> An optional resident service,
+<code>embedding_service.py</code>, embeds job-index sources in
+1,200-character chunks with <code>google/embeddinggemma-2</code> at a
+pinned revision, serves search on loopback behind a bearer token, and
+pauses on macOS memory pressure
+(<code>embedding_service.py:22-35</code>, <code>:252-313</code>).</li>
+</ul>
+<p>Two defaults are the author's machine. The pack directory defaults to
+<code>~/007-HERMES/05-CIKTILAR/oturum-paketleri</code>
+(<code>hkp.py:32</code>); the skill tells agents packs live in
+<code>~/.hermes/session-packs</code>. <code>czip_auto.py</code> reads
+<code>~/007-HERMES/20-HERMES/state.db</code> and imports the merger from
+<code>~/007-HERMES/20-HERMES/czip-source</code>, both hardcoded
+(<code>czip_auto.py:11-17</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The CLI needs Python 3.9 and nothing else; packing and archive search
+run offline with no key. <code>install.sh</code> writes a launcher to
+<code>~/.local/bin</code>, copies the Hermes plugin and the Turkish
+skill, and when <code>hermes</code> is on the path registers the MCP
+server and enables the plugin with tool override allowed
+(<code>install.sh:9-26</code>). The MCP server needs the
+<code>mcp</code> package, which no manifest in the tree names. The
+context engine is a manual symlink into the Hermes checkout and a config
+change. The decision gate's default motor, Laya, runs from a virtual
+environment at a hardcoded path and asks a local model on port 8888 to
+translate Turkish first (<code>hkp.py:332-357</code>,
+<code>laya_kapi.py:17-24</code>). The embedding service needs PyTorch
+and Transformers from <code>requirements-embedding.txt</code>.</p>
+<p>Packs are binary and cannot be repaired by hand;
+<code>czip range</code> and the MCP <code>iceri_ac</code> print them as
+JSON. The context engine's JSONL is plain text and is the authoritative
+copy.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Pack.</strong> <code>_main_ici</code> <code>paketle</code> →
+<code>oturum_oku</code> (state.db, read-only URI) or
+<code>girdi_ayristir</code> (a file) → <code>sikistir</code> →
+<code>paket_yaz</code> → <code>id_ata</code>
+(<code>hkp.py:1375-1508</code>, <code>:916-934</code>,
+<code>:147-197</code>, <code>:689-798</code>).</li>
+<li><strong>Claude Code input.</strong> <code>girdi_ayristir</code>
+detects Claude Code JSONL and flattens text, tool-use and tool-result
+blocks, tool results under a <code>tool</code> role
+(<code>hkp.py:90-144</code>); <code>ccd_dokum.py</code> does the same
+for exported zips used by merge.</li>
+<li><strong>Map, read, range, search.</strong> <code>harita</code>,
+<code>kilavuz</code>, <code>mesaj_araligi</code>, <code>paket_ara</code>
+(<code>hkp.py:1020-1060</code>, <code>:806-841</code>,
+<code>:844-855</code>, <code>:858-878</code>).</li>
+<li><strong>Archive search.</strong> <code>index</code> →
+<code>depo.guncelle</code>; <code>arsivara</code> →
+<code>depo.ara</code>, falling back to opening every pack when the index
+is missing (<code>hkp.py:1619-1743</code>, <code>depo.py:116-207</code>,
+<code>:265-417</code>).</li>
+<li><strong>Merge.</strong> <code>birlestir.adaylari_bul</code> →
+<code>gruplari_kur</code> → <code>oturumlari_birlestir</code> →
+<code>sikistir</code> → <code>pasife_al</code>; undo is
+<code>geri_al</code> (<code>birlestir.py:93-122</code>,
+<code>:153-199</code>, <code>:211-276</code>,
+<code>:290-396</code>).</li>
+<li><strong>Context engine.</strong> <code>compress</code> and
+<code>prune_tool_results_only</code> diff the message list before and
+after the native compressor, <code>_czip_store</code> appends the
+removed messages, and <code>_inject_section</code> writes the archive
+appendix into the summary message
+(<code>hermes_context_engine/czip/__init__.py:297-463</code>).</li>
+<li><strong>Job index.</strong> <code>build</code> reads plans, Kanban
+tasks with their latest run and attachments, verified archive maps and a
+Drive name cache; <code>JobIndex.search</code> runs BM25 and the
+optional semantic arm (<code>is_kaynagi.py:154-219</code>,
+<code>:80-149</code>).</li>
+<li><strong>Task store.</strong> <code>gorev.kaydet</code> packs the raw
+request and the approved text in lossless mode under a
+<code>[PROMT]</code> or <code>[PLAN]</code> title
+(<code>gorev.py:57-87</code>).</li>
+<li><strong>Background.</strong> <code>czip_auto.main</code>
+(<code>czip_auto.py:48-180</code>), started by the
+<code>czip-auto</code> hook
+(<code>plugins-extra/czip-auto/__init__.py:14-34</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A pack record is a short dict: <code>r</code> role, <code>c</code>
+content, <code>tc</code> a list of <code>{n, a, i}</code> tool calls,
+<code>e</code> and <code>e2</code> reasoning, <code>f</code> a finish
+reason other than <code>stop</code>, and <code>x</code> a bag of
+<code>id</code>, <code>tool_call_id</code>, <code>tool_name</code>,
+<code>platform_message_id</code>, <code>timestamp</code>,
+<code>token_count</code>, <code>observed</code> and
+<code>compacted</code> (<code>hkp.py:237-287</code>).
+<code>api_content</code> is dropped on purpose, because Hermes rebuilds
+its memory injection per session. <code>oturum_oku</code> also selects
+<code>effect_disposition</code> and <code>reasoning_details</code> when
+the columns exist, and <code>kayit_yap</code> keeps neither
+(<code>hkp.py:922-926</code>). A tool call keeps its name, arguments and
+id and loses its <code>type</code>, <code>call_id</code> and any other
+field.</p>
+<p>Identity is the pack's id and a message's index inside it. Nothing
+else carries an identifier across packs: the same message merged into
+two packs has two addresses.</p>
+<p>Time is whatever the source recorded. Packs keep the message
+timestamps; the index keeps the file's mtime; nothing records when
+something was true.</p>
+<p>Scope is absent on the pack archive. Every pack in the directory is
+one corpus, and the MCP <code>hafiza_ara</code> searches all of it. The
+context archive is one file per session lineage, so a session reads its
+own removed messages and no other's — a physical partition. The job
+index stores a source <code>kind</code> and a list of case numbers
+(<code>esaslar</code>) extracted from text by regex
+(<code>is_kaynagi.py:37-48</code>).</p>
+<p>The task store's record is a pack holding the raw request as a
+<code>user</code> message and the approved text as an
+<code>assistant</code> message; <code>gorev.json</code> lists them and
+is rebuilt from the directory when lost
+(<code>gorev.py:90-115</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Nothing is injected automatically from the pack archive. The agent
+runs <code>czip map</code>, <code>search</code> and <code>range</code>,
+or the MCP tools, and the skills tell it to read ranges rather than
+whole packs.</p>
+<p><strong>The map is bounded on the command line and not over
+MCP.</strong> <code>harita</code> returns role counts, the twelve
+most-used tools, the last 40 user requests cut to 96 characters, and the
+last six messages in full (<code>hkp.py:1020-1060</code>). The CLI
+prints each tail message cut to 700 characters
+(<code>hkp.py:1798-1820</code>); the MCP <code>hafiza_harita</code>,
+whose docstring promises about 1.5k tokens, returns the dict as JSON
+with the six messages whole, reasoning included
+(<code>mcp_server.py:216-228</code>). The context engine's
+<code>czip_map</code> keeps two and clips fields to 1,500 characters
+(<code>hermes_context_engine/czip/__init__.py:552-559</code>). The map's
+title is <code>meta.get("b")</code>, a key nothing writes, so it is
+always the file name (<code>hkp.py:1047</code>);
+<code>depo.py:177-180</code> carries a comment describing exactly this
+defect and the fix that was applied there only.</p>
+<p><strong>Search inside a pack</strong> lower-cases the query, splits
+it into words of two or more characters, and returns the first eight
+messages, in message order, whose decoded content contains every word as
+a substring (<code>hkp.py:858-878</code>). Tool-call arguments are not
+searched.</p>
+<p><strong>Search across packs ignores relevance.</strong>
+<code>depo.ara</code> tries the whole query as an FTS5 phrase, then
+every meaningful term ANDed, then the rarest three, two and one, and
+when the message layer falls to a single term or nothing it retries the
+full query against the eight-message blocks and adds those ranges
+(<code>depo.py:265-417</code>). Every query orders by
+<code>p.mtime DESC</code> and takes the first
+<code>limit * paket_limit</code> rows (<code>depo.py:291-305</code>).
+FTS5's rank is never read, so the hits shown are the matches in the most
+recently written packs. A diagnostic note says which rung matched, and a
+total miss names the terms no pack contains.</p>
+<p>The block layer is attributed in code to STAIR, <a
+href="https://arxiv.org/abs/2609.03874">arXiv:2609.03874</a>
+(<code>depo.py:34-38</code>, <code>:272-277</code>). That paper,
+submitted 3 September 2026, describes an LLM-based retriever guided by a
+document's table of contents and argues against fixed-length chunking.
+The code's blocks are fixed windows of eight messages
+(<code>idx // BLOK</code>).</p>
+<p><strong>The job index is the one ranked path.</strong> Terms are
+folded for Turkish, and a handful are stemmed by prefix; BM25 weights
+title 4, tags 6 and text 1, with recency second
+(<code>is_kaynagi.py:24-35</code>, <code>:134</code>). With no hit it
+retries with OR, except when the query holds a number. One case number
+in the query becomes an exact filter. The semantic arm is skipped when
+the query holds a number the case does not explain, and its hits are
+fused by reciprocal rank at k = 60 with weight 0.8 against 1.0 for
+keywords, one hit per group (<code>is_kaynagi.py:80-121</code>). Every
+hit carries a source hash, the coverage of each provider, and a stale
+flag after a day or a failed refresh.</p>
+<p><strong>The context engine's search is this session only.</strong>
+<code>czip_search</code> runs <code>paket_ara</code> over the session
+pack and falls back to scoring messages by the number of query words
+they contain; <code>czip_range</code> pages the raw JSONL with a SHA-256
+per field and a <code>next</code> cursor; <code>czip_find</code> is the
+job index (<code>hermes_context_engine/czip/__init__.py:512-573</code>).
+An empty archive points the agent at <code>czip_find</code>. The archive
+packs are not in the pack directory, so the cross-pack index never sees
+them.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every write is a pack. The CLI, the <code>/czip</code> command and
+the MCP <code>sikistir</code> and <code>oturum_sikistir</code> tools
+pack on request; <code>/czip-son</code> packs the active session and
+then closes and archives it in state.db
+(<code>plugin/__init__.py:284-317</code>). After a pack, the CLI scans
+the last seven days for sessions with overlapping words and suggests a
+merge (<code>hkp.py:1491-1508</code>,
+<code>birlestir.py:399</code>).</p>
+<p><strong>Merge drops any repeated message, not just a duplicated
+one.</strong> Sessions are interleaved by timestamp with a boundary
+marker, and a message is skipped when any earlier message in the merged
+stream had the same role and the same first 4,000 characters of cleaned
+content (<code>birlestir.py:203-265</code>). A user's "continue" or
+"yes" survives once across all merged sessions, the same repetition the
+context engine has a test to preserve
+(<code>tests/test_engine_regression.py:48-49</code>). Candidates are
+pairs whose Jaccard overlap of title and first three user messages
+reaches 0.18; a pair is merged at 0.45 locally or at a model score of
+0.60, and pairs join transitively through union-find
+(<code>birlestir.py:29-33</code>, <code>:180-198</code>).</p>
+<p><strong>The prompt store's approval is a word in the
+instructions.</strong> The command and the always-on
+<code>czip-promt</code> context tell the model to show the prompt, wait
+for a yes, then run <code>czip gorev kaydet</code> with the text on
+stdin (<code>commands/czip_promt.md:21-40</code>). The same context says
+that when handing work to another profile the save needs no approval at
+all (<code>plugins-extra/czip-promt/__init__.py:24-26</code>). The CLI
+accepts any caller.</p>
+<p><strong>The context engine writes before it lets the compaction
+stand.</strong> Under a thread lock and an OS file lock it reloads the
+JSONL, appends the removed messages, writes the JSONL and a lossless
+pack to temporary files, checks that the pack's message count equals the
+archive's, and renames the pack then the JSONL into place
+(<code>hermes_context_engine/czip/__init__.py:297-332</code>). Any
+exception returns the uncompacted list to Hermes
+(<code>hermes_context_engine/czip/__init__.py:349-363</code>). An
+unreadable existing archive blocks every later write instead of being
+overwritten.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>A pack is synchronous: one read of state.db, the cleaning passes, and
+LZMA at preset 9 extreme over the whole session, with no model unless
+<code>--jev</code> is given; the gate then batches 20 questions per call
+within a 90-second budget (<code>hkp.py:315-323</code>). A new pack is
+searchable across packs only after <code>czip index</code>, which the
+auto script runs at the end of each pass and nothing else runs
+(<code>czip_auto.py:173-179</code>). The context engine rewrites the
+session's whole JSONL and repacks the whole archive at every compaction,
+so its cost grows with the session. A map from the CLI is a few thousand
+characters; the MCP map is unbounded, as above.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Five surfaces, each with its own verbs:</p>
+<ul>
+<li><strong>CLI</strong> with English and Turkish verbs
+(<code>hkp.py:1063-1080</code>).</li>
+<li><strong>Hermes plugin</strong>: <code>/czip</code>,
+<code>/czip-son</code> and <code>/czip_end</code>,
+<code>/czip_ex</code>, <code>/czip_search</code>,
+<code>/czip_merge</code>, <code>/czip_auto</code>,
+<code>/czip_esik</code>, the prompt and plan stores, and aliases in
+three spellings (<code>plugin/__init__.py:420-541</code>).</li>
+<li><strong>Context engine</strong>: <code>czip_search</code>,
+<code>czip_range</code>, <code>czip_map</code>, <code>czip_find</code>,
+plus an appendix in every compaction summary listing the archived range
+and the last 25 user requests
+(<code>hermes_context_engine/czip/__init__.py:435-504</code>).</li>
+<li><strong>MCP server</strong>: twelve tools, the original seven and
+five <code>hafiza_*</code> (memory) tools
+(<code>mcp_server.py:21-260</code>). The README says seven.</li>
+<li><strong>Skills</strong> for Hermes, Claude Code and Codex, and a
+Claude Code plugin manifest.</li>
+</ul>
+<p><strong>The English skill teaches arguments the engine does not
+accept.</strong> <code>skills/czip-session-pack/SKILL.md</code> and the
+README tell the agent to run
+<code>czip pack &lt;session_id|last|longest&gt; [--full]</code> and
+<code>czip read &lt;id|last&gt;</code>. The pack verb checks only
+<code>--eksiksiz</code> (<code>hkp.py:1381</code>), so
+<code>--full</code> produces a smart, truncating pack with no warning.
+Session selection accepts <code>son</code>, <code>en-son</code>,
+<code>en-uzun</code> and <code>en-buyuk</code>
+(<code>hkp.py:937-954</code>); <code>last</code> and
+<code>longest</code> fall to a prefix match and fail.
+<code>id_coz</code> treats <code>son</code> as the newest pack and
+anything else as an id or a path (<code>hkp.py:75-82</code>).</p>
+<p><strong>Two flows depend on code outside the tree.</strong> The
+sentinel <code>scripts/context-nobetci.py</code> writes pack offers for
+a <code>czip-tasi</code> plugin that the skill describes and the
+repository does not contain, and the <code>oto</code>,
+<code>oto_pasif</code> and <code>jev</code> settings it forwards are
+read by nothing else here. The job index admits an archive map only when
+a <code>receipt.json</code> beside it says <code>verified</code>, and
+the archiver that writes those, <code>oturum-arsivcisi</code>, is not
+here either (<code>is_kaynagi.py:197-209</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-lossless-mode">The lossless mode</h3>
+<p>The README promises that <code>--full</code> returns every byte and
+that the round-trip is <em>"bit-exact (test suite: 210/210 messages,
+bit-for-bit)"</em>. In the code, <code>sikistir</code> runs
+<code>bosluk_temizle</code> over content, reasoning and tool arguments
+before it reads the mode (<code>hkp.py:700-709</code>). For text without
+a code hint that collapses runs of spaces and tabs, trims spaces around
+newlines, squeezes three or more newlines to two and strips the ends;
+for code it converts CRLF and strips the ends
+(<code>hkp.py:290-300</code>). Fields outside the kept set are dropped
+in every mode, as in <a href="#5-memory-data-model">section 5</a>. The
+committed round-trip test packs four messages whose text has none of
+these features (<code>tests/test_roundtrip.py:10-22</code>), and no
+210-message test exists in the tree.</p>
+<p>The context engine does not depend on the claim: it treats the JSONL
+as the exact copy and reads ranges from it, and its paging test asserts
+byte equality on text with leading spaces, tabs and doubled spaces
+(<code>tests/test_engine_regression.py:52-56</code>). The CLI, the MCP
+server and the task store read packs.</p>
+<h3 id="what-the-hosts-database-sees">What the host's database sees</h3>
+<p>The README says <code>state.db</code> is always opened read-only and
+the engine cannot delete or corrupt anything. <code>hkp.py</code> does
+open it read-only. <code>birlestir.pasife_al</code> opens it read-write
+and sets <code>ended_at</code>, <code>end_reason</code> and
+<code>archived = 1</code> on each source session, and writes an undo
+file with the previous values (<code>birlestir.py:290-363</code>). It
+runs from <code>/czip-son</code>, from <code>czip merge auto</code>,
+from <code>czip pack --oto-pasif</code>, and from
+<code>czip_auto.py</code> for any merge group idle 48 hours, with no
+person involved (<code>czip_auto.py:105-167</code>). Messages are not
+deleted. <code>geri_al</code> restores the recorded values.</p>
+<h3 id="the-pii-layer">The PII layer</h3>
+<p>The README says personal data in a pack is tokenised and encrypted,
+and its Limits section says packs are not encrypted. The second is what
+the code does. <code>kvkk.uygula</code>, which tokenises names,
+addresses and identity numbers and keeps the map under Fernet, is called
+by <code>kvkk.py</code>'s own outbound gate and its self-test; its
+docstring names a <code>--kvkk</code> flag on <code>paketle</code> that
+the CLI does not parse. The outbound gate guards only the cloud decision
+engine, which is off by default. Its identity-number pattern is nine
+digits, <code>(?&lt;!\d)[1-9]\d{8}(?!\d)</code>
+(<code>kvkk.py:33</code>), while a Turkish national identity number has
+eleven, so a real one is never counted, and a body with no other finding
+is sent without a prompt (<code>kvkk.py:90-92</code>).</p>
+<h3 id="the-tool-surface">The tool surface</h3>
+<p>The MCP <code>sikistir</code> takes an input that may be any readable
+path and an output path the model chooses, and <code>iceri_ac</code> and
+<code>hafiza_getir</code> read any HKP path
+(<code>mcp_server.py:21-61</code>, <code>:199-213</code>). A model
+holding the server can copy any file it can name into a pack and read it
+back.</p>
+<h3 id="concurrency">Concurrency</h3>
+<p>The context engine serialises writers across processes, and a test
+runs two spawned processes against one archive
+(<code>tests/test_engine_regression.py:103-115</code>).
+<code>kayit.json</code> and <code>gorev.json</code> are read, changed
+and replaced with no lock, so a background pack and a foreground one can
+each drop the other's new id.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>negative_eval</code></strong> — present, on the job
+index: a semantic candidate whose stored hash differs from the source's
+is refused, a candidate from another case is refused from a populated
+list, and a numeric query never takes the semantic arm
+(<code>tests/test_semantic_retrieval.py:28-35</code>). The suite sits on
+the job index, not on the pack archive.</li>
+<li><strong><code>scope_enforced</code></strong> — withheld. The pack
+archive has no key. The case number in the job index is a filter on the
+read path, and it is a value extracted from text by regex, so a record
+that names two cases carries both and one that names none escapes every
+case filter. The context engine's per-session files are a
+partition.</li>
+<li><strong><code>trust_state</code></strong> — withheld. Nothing holds
+a status. The job index's <code>verified</code> receipt gate is a filter
+on a field whose writer is outside the tree; <code>stale</code> is a
+label on coverage that withholds nothing.</li>
+<li><strong><code>human_review</code></strong> — withheld. The prompt
+store's approval is an instruction to the model, and the save is a shell
+command any caller can run. The auto-merge prints undecided pairs as
+awaiting approval and nothing queues them.</li>
+<li><strong><code>audit_log</code></strong> — withheld. The undo files
+record changes to the host's sessions, one file per operation; the
+context JSONL is the archive itself.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A gate deletion
+leaves a marker in one record of one pack.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. Message
+timestamps and file times only.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The CI workflow runs <code>unittest discover</code> and the
+round-trip script on three operating systems and two Python versions
+(<code>.github/workflows/tests.yml</code>). The 49 cases cover the job
+index (12), the semantic fusion with a mocked backend (12), the context
+engine against a stub of Hermes's compressor (17), the CLI (4) and the
+plugin manifests (4). The engine regression file is the strongest:
+archive failure returns the original context, a failed pack commits
+neither file, a rotated session id finds its root archive, exact
+pagination, and two processes writing one archive.
+<code>hermes_context_engine/test_czip_engine.py</code> runs against a
+real Hermes import and prints PASS or FAIL for 15 checks; CI does not
+run it.</p>
+<p>The pack engine has the round-trip script and nothing else. No
+committed test covers smart mode, deduplication, the dictionary, the
+map's size, merge, <code>depo.ara</code>, the task store or
+<code>czip_auto.py</code>.</p>
+<p>One negative case passes on an empty result.
+<code>test_deleted_plan_removed_after_successful_snapshot</code> deletes
+the plan and asserts no hit of kind <code>plan</code> for
+<code>yangin</code>; the Kanban task that remains carried the word only
+through the deleted plan's tags, so the search returns nothing at all
+(<code>tests/test_is_kaynagi.py:37-38</code>). A control asserting the
+task is still found would make it bite.</p>
+<p><strong>Headline numbers against artifacts.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Where</th>
+<th>Artifact in this tree</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>93,417 to 1,561 tokens, about 60×</td>
+<td>README, <code>hkp.py:1013-1018</code></td>
+<td>None; a comment records a 3,421-message private session and no
+tokenizer is imported</td>
+</tr>
+<tr>
+<td>12,217,023 to 479,724 B; 39.8 MB to 1.44 MB over five sessions</td>
+<td>README</td>
+<td>None</td>
+</tr>
+<tr>
+<td>18.0× and 8.4× on two sessions</td>
+<td>README</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Round-trip bit-exact on all 210 messages</td>
+<td>README</td>
+<td>None; the committed test has four messages</td>
+</tr>
+<tr>
+<td>A model scored a false merge 0.13 against 0.75 locally</td>
+<td>README</td>
+<td>None</td>
+</tr>
+<tr>
+<td>80/80 single-hop, 0/40 blind, 6/20 two-hop</td>
+<td><code>benchmarks/super-context-proof.md</code></td>
+<td>The page says its harness and outputs are not committed; 748,800 /
+112 does give the stated 6,685×</td>
+</tr>
+<tr>
+<td>8/8 for Czip, summary and full history on 615 messages; 16/16
+against 2/16 on two 4,015-message seeds</td>
+<td>README</td>
+<td>In a separate repository,
+<code>Jilazem/czip-continuity-gauntlet</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The last row recomputes. Summing the four <code>results.json</code>
+files under <code>results/2026-09-30</code> gives Czip 71,243 prompt
+tokens with 8 grounded of 8; full history 369,536; the rolling summary
+10,928 for answers plus 77,243 for its setup calls, 88,171 in all; the
+last-24 control 1 of 8 on each seed; and 73,004 and 72,547 tokens for
+Czip on the two large seeds. The ratio 369,536 / 71,243 is the reported
+5.19×. Every Czip run there packs in lossless mode and records engine
+SHA-256 <code>a219624c…</code>, the hash of the <code>hkp.py</code> the
+harness loaded, and the results page attributes it to commit
+<code>6a2273f</code>. No <code>hkp.py</code> in any of the 33 commits on
+this repository's five branches hashes to that value; at
+<code>6a2273f</code> the file hashes to <code>fb6012f3…</code>. The run
+used an engine committed nowhere in this repository. Its own page calls
+it a synthetic demonstration of one model on one template.</p>
+<p>No paper of its own; the one citation is the STAIR attribution in <a
+href="#6-retrieval-mechanics">section 6</a>.</p>
+<p>Tests to want first: a smart and a lossless pack of messages with
+doubled spaces and leading indentation, compared byte for byte;
+<code>--full</code>, <code>last</code> and <code>longest</code> on the
+CLI; a merge of two sessions that each say "yes"; an archive search
+where the older pack is the better match; and the deleted-plan case with
+the task as a control.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Archive what compaction removes before letting it stand, and
+refuse the compaction when the archive write fails.</strong> Diff the
+message list around the host's compressor rather than reimplementing it,
+so every rule the host has keeps working.</li>
+<li><strong>Keep the exact bytes in a plain file and the search copy
+beside it.</strong> Read ranges from the exact file, page long fields,
+and return a hash per page.</li>
+<li><strong>Persist the continuation when the host rotates a session
+id</strong>, so a new process finds the original archive.</li>
+<li><strong>Re-read every vector hit from the current source and drop it
+when the hashes differ.</strong> A stale embedding then cannot cite text
+that is gone.</li>
+<li><strong>Keep a numeric constraint away from similarity
+search.</strong> A case or ticket number in the query either filters
+exactly or the semantic arm does not run.</li>
+<li><strong>Write the undo record for anything done to a host's
+state</strong>, with the previous values, before telling the user it is
+done.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not normalise text in a mode named lossless.</strong> Put
+any cleaning behind the mode check, and test with the characters it
+would remove.</li>
+<li><strong>Do not deduplicate a conversation by content.</strong> "Yes"
+twice is two turns. Deduplicate by message id, or not at all.</li>
+<li><strong>Do not order full-text hits by file time and cut.</strong>
+Read the engine's rank, then break ties by recency.</li>
+<li><strong>Do not let the documentation's flags drift from the
+parser.</strong> An unknown flag should fail.</li>
+<li><strong>Do not publish a benchmark hash without the commit that
+produces it.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one person running Hermes on their own machine who wants long
+sessions carried forward without a summary they cannot check, and who
+will read and search the record as a record. The context engine is the
+part with engineering behind it and stands on its own. The CLI and
+plugin assume the author's directory layout, a Turkish-first workflow
+and a local model server for the optional gate.</p>
+<p>Walk away if the archive must be byte-exact outside the context
+engine, if two people or projects must not search each other's sessions,
+if anything written to the host's session table must be approved by a
+person, or if commercial use is on the table, where the licence asks for
+a separate agreement on unstated terms.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Which <code>hkp.py</code> produced engine hash
+<code>a219624c…</code> in the published benchmark runs.</li>
+<li>Whether <code>harita</code> is meant to read the title from
+<code>baslik</code>, as <code>depo.py</code> was changed to.</li>
+<li>Whether the <code>czip-tasi</code> plugin and the
+<code>oturum-arsivcisi</code> archiver are to be published, and what
+writes <code>receipt.json</code>'s <code>verified</code>.</li>
+<li>What the branch <code>fix/session-isolation-i18n-20261015</code>
+changes, dated 16 October 2026 and not merged at this pin.</li>
+<li>Whether <code>kvkk.uygula</code> is meant to run on every pack.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Engine, format, CLI: <code>hkp.py</code></li>
+<li>Archive index: <code>depo.py</code></li>
+<li>Merge and host-state writes: <code>birlestir.py</code>,
+<code>ccd_dokum.py</code></li>
+<li>Task store: <code>gorev.py</code></li>
+<li>Context engine: <code>hermes_context_engine/czip/__init__.py</code>,
+<code>hermes_context_engine/README.md</code></li>
+<li>Job index and vectors: <code>is_kaynagi.py</code>,
+<code>semantic_client.py</code>, <code>embedding_service.py</code>,
+<code>EMBEDDINGS.md</code></li>
+<li>Surfaces: <code>mcp_server.py</code>,
+<code>plugin/__init__.py</code>, <code>czip_cli.py</code>,
+<code>plugins-extra/czip-auto/__init__.py</code>,
+<code>plugins-extra/czip-promt/__init__.py</code>,
+<code>commands/</code>, <code>skills/</code></li>
+<li>Background: <code>czip_auto.py</code>,
+<code>scripts/context-nobetci.py</code>, <code>ayar.py</code></li>
+<li>Decision gate and PII: <code>laya_kapi.py</code>,
+<code>kvkk.py</code></li>
+<li>Tests: <code>tests/test_engine_regression.py</code>,
+<code>tests/test_is_kaynagi.py</code>,
+<code>tests/test_semantic_retrieval.py</code>,
+<code>tests/test_cli.py</code>, <code>tests/test_manifest.py</code>,
+<code>tests/test_roundtrip.py</code>,
+<code>hermes_context_engine/test_czip_engine.py</code></li>
+<li>Benchmark: <code>benchmarks/super-context-proof.md</code></li>
+<li>Licence: <code>LICENSE</code>, <code>LICENSE_tr.md</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong><code>--full</code> is not a pack flag.</strong>
+<code>git grep -n -e '--full' -- '*.py'</code> returns
+<code>hkp.py:1140</code>, <code>:1156</code> and <code>:1622</code>, all
+for <code>index</code>; the control
+<code>git grep -n -e '--eksiksiz' -- hkp.py</code> returns the pack
+check at <code>:1381</code>.</li>
+<li><strong><code>last</code> and <code>longest</code> are not session
+selectors.</strong>
+<code>git grep -n -E '"last"|"longest"' -- '*.py'</code> returns
+nothing; the control <code>git grep -n -F '"en-uzun"' -- hkp.py</code>
+returns <code>:941</code>.</li>
+<li><strong>Whitespace cleaning precedes the mode.</strong>
+<code>git grep -n -E 'bosluk_temizle|mod != "eksiksiz"' -- hkp.py</code>
+returns the calls at <code>:703</code> and <code>:709</code> and the
+mode checks at <code>:745</code> and <code>:766</code>.</li>
+<li><strong>Nothing writes the map's title key.</strong>
+<code>git grep -n -E 'meta\[.b.\]' -- '*.py'</code> returns nothing;
+<code>git grep -n -F 'meta.get("b")' -- '*.py'</code> returns
+<code>depo.py:180</code> and <code>hkp.py:1047</code>; the control
+<code>git grep -n -F 'meta["baslik"]' -- '*.py'</code> returns
+<code>hkp.py:634</code>.</li>
+<li><strong>Archive search orders by file time.</strong>
+<code>git grep -n -E 'ORDER BY|rank' -- depo.py</code> returns the three
+<code>ORDER BY p.mtime DESC</code> lines and no read of
+<code>rank</code> or <code>bm25</code>.</li>
+<li><strong>Writes to the host's sessions.</strong>
+<code>git grep -n -F 'UPDATE sessions' -- '*.py'</code> returns
+<code>birlestir.py:341</code>, <code>:344</code>, <code>:384</code> and
+<code>:387</code>.</li>
+<li><strong>The pack-time PII pass has no caller.</strong>
+<code>git grep -n -F 'uygula(' -- '*.py'</code> returns
+<code>kvkk.py:193</code>, <code>:295</code> and <code>:327</code>;
+<code>git grep -n -e '--kvkk'</code> returns only
+<code>kvkk.py:15</code>.</li>
+<li><strong>No delete verb.</strong>
+<code>git grep -n -i -E 'os\.remove|\.unlink\(|rmtree|delete from' -- '*.py' ':!tests' ':!hermes_context_engine/test_czip_engine.py'</code>
+returns index-row deletes in <code>depo.py</code>,
+<code>is_kaynagi.py</code> and <code>embedding_service.py</code>, and
+temporary-file cleanup in the context engine.</li>
+<li><strong>The offer consumer and the archive receipt writer are
+absent.</strong> <code>git ls-files | grep -i tasi</code> returns
+nothing, while <code>git grep -l -F 'czip-tasi'</code> lists
+<code>hkp.py</code>, the three skill files and
+<code>scripts/context-nobetci.py</code>;
+<code>git grep -n -F 'receipt.json'</code> returns the reader at
+<code>is_kaynagi.py:202</code> and the test fixture.</li>
+<li><strong>No headline artifact.</strong>
+<code>git grep -n -i -E 'tiktoken|o200k'</code> returns the two READMEs
+only; <code>git grep -n -F '210'</code> returns README lines and two
+cover-image scripts, no test.</li>
+<li><strong>The benchmark engine hash.</strong> In bash,
+<code>for c in $(git rev-list --all); do git show "$c:hkp.py" | shasum -a 256; done | sort -u</code>
+prints 17 distinct hashes over 33 commits, none <code>a219624c…</code>;
+at <code>6a2273f</code> the hash is <code>fb6012f3…</code>.</li>
+<li><strong>No paper, no submodules.</strong> <code>.gitmodules</code>
+and <code>CITATION.cff</code> are absent;
+<code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|doi\.org'</code>
+returns <code>depo.py:34</code> and <code>:272</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/Jilazem/Czip/commit/9314a97bd6afbf0d75cf8a92120a7e2f117886f2"><code class="commit-id" title="9314a97bd6afbf0d75cf8a92120a7e2f117886f2">9314a97b…</code></a>.
+First reading, read at the user's request from the 2026-12-02 triage
+shortlist, from a full clone at the head of <code>main</code>, read
+only. Screened: one auto-run surface (<code>.claude-plugin/</code> with
+<code>plugin.json</code>, a marketplace entry a harness installs from),
+no build-time execution, nothing inside the cooldown, no unpinned
+surface. Nothing was installed, built or run, and none of the 49 test
+cases or the two scripts was run; the published benchmark's
+<code>results.json</code> files were read through the GitHub API and
+their totals recomputed. One mark (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
