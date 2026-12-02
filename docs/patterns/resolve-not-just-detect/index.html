@@ -873,6 +873,24 @@ that exercises the phase
 confidence number no read filters on, which sends the loser to the model
 for rewriting on the next cycle. <strong>Test the resolver with rows the
 detector wrote.</strong></p>
+<p><a href="../../systems/squish-memory/">Squish</a> fuses detection and
+resolution into one synchronous step on the write path. Before
+<code>squish_remember</code> returns, <code>resolveContradictions</code>
+compares the new text with up to 100 active rows of the project,
+selected with no <code>ORDER BY</code>, by Jaccard word overlap in seven
+scenarios, and <code>applySupersession</code> retires every match:
+<code>superseded</code>, <code>is_active = 0</code>,
+<code>valid_to</code> closed
+(<code>core/memory/contradiction-resolver.ts:375-394</code>,
+<code>:442-570</code>, <code>:698-760</code>). An optional model
+validator can veto; nothing else stands between a word-overlap score and
+retirement. There is no audit row, no confidence floor, no proposal and
+no un-supersede, and deleting the replacement leaves the predecessor
+retired (<code>core/memory/stale-cleaner.ts:193</code>,
+<code>:1364</code>). The read side then undoes part of it by accident:
+association expansion fetches neighbours by id after the supersession
+filter, so the <code>supersedes</code> edge the resolver writes can pull
+the retired row back.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert

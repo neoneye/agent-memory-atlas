@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 922 of 923 screened at the report's current pin.**
+**Progress: 923 of 924 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 451 |
+| Repositories with an auto-run surface (`RUNS`) | 452 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 411 |
 | Repositories with build-time execution (`EXEC`) | 661 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
@@ -425,6 +425,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`smythos-sre`](../../content/systems/smythos-sre.md) | `.claude/settings.local.json`, `.cursor/rules/` |
 | [`sqlite-graph-memory`](../../content/systems/sqlite-graph-memory.md) | `server.json` |
 | [`sqlite-memory-mcp`](../../content/systems/sqlite-memory-mcp.md) | `hooks/` |
+| [`squish-memory`](../../content/systems/squish-memory.md) | `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/hooks/`, `plugins/claude-code/hooks/hooks.json`, `server.json` |
 | [`state-memory-mcp`](../../content/systems/state-memory-mcp.md) | `.cursor/mcp.json`, `.cursor/rules/`, `.github/copilot-instructions.md`, `server.json` |
 | [`stella`](../../content/systems/stella.md) | `.claude/hooks/`, `.claude/settings.json`, `.githooks/` |
 | [`superlocalmemory`](../../content/systems/superlocalmemory.md) | `.claude-plugin/`, `.gitattributes`, `codex-plugin/.claude-plugin/plugin.json`, `codex-plugin/.mcp.json`, `codex-plugin/hooks/`, `codex-plugin/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json` |

@@ -870,6 +870,22 @@ dated while it held
 <code>api/services/retriever.py:1185</code>). The as-of path also
 returns before the current read's holds and claim gate run
 (<code>api/services/retriever.py:222</code>).</p>
+<p><a href="../../systems/squish-memory/">Squish</a> closes the interval
+correctly and then cannot read it. <code>valid_from</code> comes from
+the caller's <code>occurredAt</code> or <code>observedAt</code>,
+<code>recorded_at</code> from the clock, and a supersession ends the
+predecessor's <code>valid_to</code> at the replacement's start and
+refuses an empty interval (<code>core/memory/memory-write.ts:581</code>,
+<code>core/memory/contradiction-resolver.ts:698-724</code>). Both SQL
+legs filter <code>valid_from &lt;= T &lt; valid_to</code> at the
+request's <code>referenceDate</code>, and also require
+<code>is_active = 1</code>, which supersession clears
+(<code>core/memory/keyword-search.ts:164-175</code>). A recall at a date
+inside the predecessor's interval therefore never sees it, and
+supersession rewrites the predecessor's <code>recorded_at</code>, so the
+record-time axis is overwritten too. <strong>An as-of read must not
+share a predicate with the lifecycle flag that correction
+sets.</strong></p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

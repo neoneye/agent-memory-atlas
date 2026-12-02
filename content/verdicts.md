@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 923 reports.**
+**This page covers all 924 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8553,3 +8553,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 27,682 lines of Python in 278 commits from 9 May to 28 October 2026 under two names; 928 test functions, with every v1 hook and claim test integration-marked and outside CI, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: an agent edits code that its memory makes claims about, and the question is how to stop it acting on a claim whose evidence moved.
 - Do not copy when: claims must come from the agent's own work today, a person's rejection must remove a fact from reads, or one graph serves several repositories.
+
+### [`squish-memory`](../systems/squish-memory/)
+- Best idea: **a recall contract that can say nothing.** `buildRecallResponse` drops every result whose recall confidence is under 0.60, reports `ok`, `partial` or `none`, and lists the query parts no result covered, so an agent gets `NO CONFIDENT MATCH` instead of five weak hits (`core/retrieval/recall-response.ts:28-61`).
+- Second idea: supersession closes the predecessor's valid time at the replacement's `valid_from`, taken from the caller's `occurredAt`, and refuses a supersession that would leave an empty interval.
+- Biggest risk: **retirement by word overlap on the write path.** Every write awaits a Jaccard resolver over up to 100 active rows chosen with no ordering; a match sets the older row `superseded` and inactive with no audit row, no confidence floor, no review and no un-supersede, and association expansion can bring the retired row back beside its replacement.
+- Second risk: the evidence and the integration. The recall confidence scores AUROC 0.50 between hits and misses on its own in-sample 46-query fixture, where a constant would score ECE zero; the SessionStart hook calls `squish context` with no topic and injects nothing; the installer reads a deleted `plugin/` directory; a nightly job labelled dry-run deletes.
+- Most reusable component: `core/retrieval/recall-response.ts` with the tiers in `core/scoring/recall-confidence.ts:264-286`, and the committed per-query `tests/golden/baseline-report.json` that makes the headline recomputable.
+- Maturity impression: MIT; 78,961 lines of non-test TypeScript in `core/` in 348 commits from 28 February to 7 November 2026, 308 under one author name; 339 bun test files, a subset run in CI with typecheck and lint allowed to fail, none run here; the 2.2.0 source is not the published package. Five marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: you want an abstention contract on recall, or a worked example of how to publish calibration with the per-query data behind it.
+- Do not copy when: a memory must never disappear without a record, an old fact must stay retrievable after correction, or the session hooks are expected to load memory unaided.

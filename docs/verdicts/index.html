@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 923 reports.</strong></p>
+<p><strong>This page covers all 924 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38404,6 +38404,50 @@ moved.</li>
 <li>Do not copy when: claims must come from the agent's own work today,
 a person's rejection must remove a fact from reads, or one graph serves
 several repositories.</li>
+</ul>
+<h3 id="squish-memory"><a
+href="../systems/squish-memory/"><code>squish-memory</code></a></h3>
+<ul>
+<li>Best idea: <strong>a recall contract that can say nothing.</strong>
+<code>buildRecallResponse</code> drops every result whose recall
+confidence is under 0.60, reports <code>ok</code>, <code>partial</code>
+or <code>none</code>, and lists the query parts no result covered, so an
+agent gets <code>NO CONFIDENT MATCH</code> instead of five weak hits
+(<code>core/retrieval/recall-response.ts:28-61</code>).</li>
+<li>Second idea: supersession closes the predecessor's valid time at the
+replacement's <code>valid_from</code>, taken from the caller's
+<code>occurredAt</code>, and refuses a supersession that would leave an
+empty interval.</li>
+<li>Biggest risk: <strong>retirement by word overlap on the write
+path.</strong> Every write awaits a Jaccard resolver over up to 100
+active rows chosen with no ordering; a match sets the older row
+<code>superseded</code> and inactive with no audit row, no confidence
+floor, no review and no un-supersede, and association expansion can
+bring the retired row back beside its replacement.</li>
+<li>Second risk: the evidence and the integration. The recall confidence
+scores AUROC 0.50 between hits and misses on its own in-sample 46-query
+fixture, where a constant would score ECE zero; the SessionStart hook
+calls <code>squish context</code> with no topic and injects nothing; the
+installer reads a deleted <code>plugin/</code> directory; a nightly job
+labelled dry-run deletes.</li>
+<li>Most reusable component:
+<code>core/retrieval/recall-response.ts</code> with the tiers in
+<code>core/scoring/recall-confidence.ts:264-286</code>, and the
+committed per-query <code>tests/golden/baseline-report.json</code> that
+makes the headline recomputable.</li>
+<li>Maturity impression: MIT; 78,961 lines of non-test TypeScript in
+<code>core/</code> in 348 commits from 28 February to 7 November 2026,
+308 under one author name; 339 bun test files, a subset run in CI with
+typecheck and lint allowed to fail, none run here; the 2.2.0 source is
+not the published package. Five marks: <code>trust_state</code>,
+<code>bitemporal</code>, <code>scope_enforced</code>,
+<code>audit_log</code>, <code>negative_eval</code>.</li>
+<li>Study when: you want an abstention contract on recall, or a worked
+example of how to publish calibration with the per-query data behind
+it.</li>
+<li>Do not copy when: a memory must never disappear without a record, an
+old fact must stay retrievable after correction, or the session hooks
+are expected to load memory unaided.</li>
 </ul>
         </article>
       </div>

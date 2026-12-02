@@ -188,6 +188,8 @@ the one that matters — is unknown in every case.
 
 [MemoHood](../../systems/memohood/) gates capture in two bands and fails each direction on purpose. `compute_signals` scores a turn on weighted keyword patterns; a score of zero drops it, four or more keeps it with no model call, and only the band between reaches one Gemini classification (`capture.py:577-598`). The supersede judge is gated the same way, by a cosine band, by the capture's kind and by whether a Gemini key is set (`capture.py:271-274`). Past the monthly spend ceiling the borderline band fails closed and the turn is not stored, while the recall gate, a pass-through by default, returns recall on every error (`gate.py:403-443`). The keyword list is where a memorable turn is lost without a call, and no test measures how often.
 
+[Squish](../../systems/squish-memory/) builds the abstention and loses the gate. Its MCP recall contract drops every result whose rule-based confidence is under 0.60 and answers `NO CONFIDENT MATCH` when nothing is left (`core/retrieval/recall-response.ts:28-61`). The confidence itself does not discriminate on the project's committed fixture: the six misses among 46 golden queries score 0.80 to 0.96, the AUROC against the 40 hits is 0.50, and a constant would calibrate perfectly. The Codex plugin's prompt gate decides whether to search and then spawns `squish context` detached with `stdio: 'ignore'`, so the search it pays for reaches no prompt (`cli/commands/gate.ts:84-93`, `plugins/codex/scripts/new-hook.js:49-59`). **Measure the gate's discrimination, not only its calibration, and check that its output arrives.**
+
 ## Tests to require
 
 - Feed the gate turns that plainly need memory and turns that plainly do not,

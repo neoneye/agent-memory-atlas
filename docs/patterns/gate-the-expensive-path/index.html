@@ -337,6 +337,21 @@ borderline band fails closed and the turn is not stored, while the
 recall gate, a pass-through by default, returns recall on every error
 (<code>gate.py:403-443</code>). The keyword list is where a memorable
 turn is lost without a call, and no test measures how often.</p>
+<p><a href="../../systems/squish-memory/">Squish</a> builds the
+abstention and loses the gate. Its MCP recall contract drops every
+result whose rule-based confidence is under 0.60 and answers
+<code>NO CONFIDENT MATCH</code> when nothing is left
+(<code>core/retrieval/recall-response.ts:28-61</code>). The confidence
+itself does not discriminate on the project's committed fixture: the six
+misses among 46 golden queries score 0.80 to 0.96, the AUROC against the
+40 hits is 0.50, and a constant would calibrate perfectly. The Codex
+plugin's prompt gate decides whether to search and then spawns
+<code>squish context</code> detached with <code>stdio: 'ignore'</code>,
+so the search it pays for reaches no prompt
+(<code>cli/commands/gate.ts:84-93</code>,
+<code>plugins/codex/scripts/new-hook.js:49-59</code>). <strong>Measure
+the gate's discrimination, not only its calibration, and check that its
+output arrives.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Feed the gate turns that plainly need memory and turns that plainly

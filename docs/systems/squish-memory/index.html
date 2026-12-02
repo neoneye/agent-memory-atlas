@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first TypeScript memory
+runtime on SQLite, served over MCP, a CLI and agent plugins, with hybrid
+recall, per-result confidence tiers and abstention.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Squish — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first TypeScript
+memory runtime on SQLite, served over MCP, a CLI and agent plugins, with
+hybrid recall, per-result confidence tiers and abstention.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Squish — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first TypeScript
+memory runtime on SQLite, served over MCP, a CLI and agent plugins, with
+hybrid recall, per-result confidence tiers and abstention.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Squish — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Squish",
+      "description": "A local-first TypeScript memory runtime on SQLite, served over MCP, a CLI and agent plugins, with hybrid recall, per-result confidence tiers and abstention.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Confidence tiers and abstention over a
+store that supersedes on word overlap</p>
+          <h1>Squish</h1>
+          <p class="document-deck">A local-first TypeScript memory
+runtime on SQLite, served over MCP, a CLI and agent plugins, with hybrid
+recall, per-result confidence tiers and abstention.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/michielhdoteth/squish-memory">
+              <span>Source</span>
+              <strong>michielhdoteth/squish-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/michielhdoteth/squish-memory/commit/d78b074a102e9cc465f2bc0688f42b5aa7c2b728" title="d78b074a102e9cc465f2bc0688f42b5aa7c2b728">
+              <span>Analyzed revision</span>
+              <code>d78b074a…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/michielhdoteth--squish-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>michielhdoteth--squish-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE (copyright 4M Labs), package.json and both plugin manifests;
+a 1 October 2026 commit titled 'fix: license MIT-&gt;AGPLv3' is in the
+history, and the README links a LICENSING.md outside the
+tree</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>78,961
+lines of non-test TypeScript in core/, 10,186 in db/, 3,660 in cli/ and
+3,421 in mcp/; the memory is memory-write.ts (1,511), hybrid-search.ts
+(1,236), contradiction-resolver.ts (899), recall-confidence.ts (565),
+stale-cleaner.ts (1,687) and schema-sqlite.ts (1,436)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>348
+commits from 28 February to 7 November 2026 under five author names, 308
+under one; tags v0.2.7 to v2.1.0; the source is 2.2.0, which the README
+does not yet offer for installation, and the 7 November commit replaced
+plugin/ with plugins/ across 801 files</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>339
+bun test files with about 3,400 cases and 46 Python test functions; CI
+runs a listed subset with --pass-with-no-tests and lets typecheck and
+lint fail; none run for this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Squish is a local-first memory runtime for coding agents, written in
+TypeScript for Bun. It stores memories in SQLite and serves them through
+an MCP server, a CLI and plugins for Claude Code, Codex, OpenCode,
+OpenClaw and Hermes. Notable: recall attaches a rule-based confidence to
+every result, and the MCP recall contract drops results under 0.60 and
+answers <code>NO CONFIDENT MATCH</code> instead of padding. Weak: a
+heuristic resolver retires an older memory on every write by word
+overlap, with no audit row and no way back. The calibration figure the
+project leads with does not survive its own committed data as a measure
+of discrimination.</p>
+<p>The confidence claim, checked against the committed artifacts:</p>
+<ul>
+<li><strong>The 0.055 figure recomputes, from a superseded
+baseline.</strong> The repository description quotes ECE 0.055. The
+per-query baseline committed on 25 August 2026
+(<code>tests/golden/baseline-report.json</code> at
+<code>ea0b70e6</code>) recomputes to 0.0550. The README now says not to
+reuse 0.055 as a current result. The baseline at the pin recomputes to
+0.0429, matching <code>docs/BENCHMARK.md</code>.</li>
+<li><strong>The confidence does not separate hits from misses.</strong>
+On the 46-query golden fixture at the pin, the top result is right for
+40 queries in every committed baseline. The six misses score between
+0.80 and 0.96. The lowest-confidence query, at 0.215, is a hit. The area
+under the ROC curve for hit against miss is 0.502. A constant confidence
+of 0.87 would score an ECE of zero on this fixture.</li>
+<li><strong>The fixture is in-sample.</strong> Sixty memories and 46
+queries, the same file under <code>tests/golden/</code> and
+<code>benchmark/datasets/golden/</code>, with no held-out split. The
+pin's baseline records a dirty tree, query expansion on, and a commit
+that is not in the history.</li>
+<li><strong><code>benchmark/reports/v2.1.0-benchmark.md</code>
+contradicts itself.</strong> It states ECE 0.055 above a five-band table
+that recomputes to 0.027, and whose band hit rates imply about 0.45
+against the Hit@1 of 0.870 it also reports.</li>
+</ul>
+<p>The description also calls Squish the only runtime that tells an
+agent how much to trust each result. That is a market claim and is not
+assessed here.</p>
+<p>Three integration defects at the pin:</p>
+<ul>
+<li><strong>The Claude Code SessionStart hook injects nothing.</strong>
+It calls <code>squish context</code> with no topic, which exits 1, and
+reads a JSON key the command never emits
+(<code>plugins/claude-code/scripts/session-start.sh:8-13</code>,
+<code>cli/commands/context.ts:26-40</code>). The Codex session-start and
+pre-compact hooks have the same shape.</li>
+<li><strong>The Codex prompt gate discards its own search.</strong> It
+spawns <code>squish context</code> detached with output ignored
+(<code>cli/commands/gate.ts:84-93</code>).</li>
+<li><strong>The installer reads hook templates from
+<code>plugin/</code></strong>, which the 7 November commit deleted
+(<code>bin/installer-core.mjs:37-38</code>).</li>
+</ul>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>,
+<code>package.json</code> and both plugin manifests. A 1 October 2026
+commit is titled "fix: license MIT-&gt;AGPLv3"; every declaration at the
+pin says MIT.</p>
+<p>Five marks: <code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>. <a
+href="#9-reliability-safety-and-trust">Section 9</a> gives why
+<code>tombstone</code> and <code>human_review</code> are withheld, and
+why <code>trust_state</code> rests on beliefs and not on memories.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is believed from the moment it is written until
+something retires it.</strong> <code>rememberMemoryInternal</code>
+inserts the row as <code>active</code> and <code>is_active = 1</code>
+with <code>confidence_level</code> at its column default,
+<code>speculative</code> (<code>core/memory/memory-write.ts:732</code>,
+<code>db/bootstrap.ts:105</code>). Nothing has to confirm it first. It
+is retrievable as soon as the call returns.</p>
+<p>It stops being believed in four ways:</p>
+<ul>
+<li><strong>Supersession on write.</strong> Before the write returns,
+<code>resolveContradictions</code> compares the new text with up to 100
+active rows of the same project, chosen with no ordering, using Jaccard
+word overlap in seven scenarios
+(<code>core/memory/contradiction-resolver.ts:375-394</code>,
+<code>:442-570</code>). A near-duplicate above 0.85 retires the older
+row. <code>applySupersession</code> sets it <code>superseded</code>,
+<code>is_active = 0</code>, ends its <code>valid_to</code> at the new
+row's <code>valid_from</code>, and links the two
+(<code>:698-760</code>). An optional model validator can only veto, and
+is off by default.</li>
+<li><strong>Merge.</strong> Nightly dedup auto-merges pairs at 0.95
+similarity, up to 25 a run.</li>
+<li><strong>Expiry.</strong> <code>expires_at</code> or a closed
+<code>valid_to</code> drops the row from both SQL legs at the request's
+reference time.</li>
+<li><strong>Deletion.</strong> <code>forget</code>, or the nightly stale
+step: an active, unpinned row older than 30 days with
+<code>importance_score &lt;= 40</code> and <code>confidence_level</code>
+of <code>speculative</code> or <code>outdated</code> is deleted outright
+(<code>core/memory/stale-cleaner.ts:1212-1252</code>,
+<code>core/consolidation.ts:203-230</code>).</li>
+</ul>
+<p><strong>Beliefs are a second, slower layer.</strong> Each write
+queues an <code>analyze_memory</code> job. The hourly worker extracts
+beliefs and strategies into the <code>knowledge</code> table, each with
+a status (<code>core/memory/fact-extraction-worker.ts:393-396</code>). A
+belief can be <code>disputed</code> and stay on record without being
+served. Memories have no such state: one is either live or retired.</p>
+<p><strong>Recall confidence is attached at read time and never
+stored.</strong> <code>attachRecallConfidence</code> derives a number
+per result from agreement between the vector, lexical and graph legs,
+the margin over the runner-up, conflict and freshness signals
+(<code>core/scoring/recall-confidence.ts:1-19</code>). Tiers are HIGH at
+0.90, QUALIFIED at 0.60 and LOW below. It ranks nothing and filters only
+at the MCP boundary.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a memory is believed on write, retired by word overlap before the call returns, and filtered by confidence only at the MCP boundary</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a memory is believed on write, retired by word overlap before the call returns, and filtered by confidence only at the MCP boundary
+flowchart TD
+  W[&quot;squish_remember&lt;br/&gt;or a plugin hook&quot;]
+  W --&gt; A[&quot;active, is_active 1&lt;br/&gt;confidence speculative&quot;]
+  A --&gt; J[&quot;analyze_memory job&lt;br/&gt;queued&quot;]
+  A --&gt; R{&quot;resolver: Jaccard vs&lt;br/&gt;100 unordered rows&quot;}
+  R --&gt;|&quot;overlap above&lt;br/&gt;scenario threshold&quot;| S[&quot;older row superseded&lt;br/&gt;is_active 0, valid_to set&quot;]
+  R --&gt; RET[&quot;returns to the agent&quot;]
+  J --&gt;|&quot;hourly worker&quot;| B[&quot;belief: active&lt;br/&gt;or disputed&quot;]
+  A --&gt;|&quot;nightly: 30 days old,&lt;br/&gt;importance 40 or less&quot;| D[&quot;deleted&quot;]
+  Q[&quot;squish_recall&quot;] --&gt; L[&quot;FTS5, vector and&lt;br/&gt;active-belief legs&quot;]
+  A --&gt; L
+  B --&gt; L
+  L --&gt; X[&quot;supersession filter,&lt;br/&gt;then neighbour expansion&quot;]
+  S -.-&gt;|&quot;supersedes edge&quot;| X
+  X --&gt; C[&quot;recall confidence&lt;br/&gt;per result&quot;]
+  C --&gt;|&quot;under 0.60&quot;| N[&quot;dropped; NO CONFIDENT&lt;br/&gt;MATCH if none left&quot;]
+  C --&gt;|&quot;0.60 and over&quot;| OUT[&quot;returned with tier&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<ul>
+<li><strong>Core.</strong> <code>core/</code> holds the write path, the
+retrieval pipeline, the contradiction resolver, the knowledge layer, the
+scheduler and maintenance. The runtime facade is
+<code>core/squish-runtime.ts</code>.</li>
+<li><strong>Storage.</strong> <code>db/drizzle/schema-sqlite.ts</code>
+defines <code>memories</code>, <code>knowledge</code>,
+<code>knowledge_edges</code>, associations, edit proposals, jobs and
+<code>trust_audit_log</code>. <code>audit_log</code> is created on first
+write by <code>core/knowledge/audit.ts:34-66</code>. A PostgreSQL schema
+exists for team mode. Embeddings are stored on the row and searched by
+cosine in process.</li>
+<li><strong>Retrieval.</strong>
+<code>core/memory/hybrid-search.ts</code> runs a fixed stage list:
+routing, vector, keyword and belief legs, RRF fusion, boosts, graph
+boost, supersession, association expansion, multi-hop graph, temporal
+validity, rerankers, dedup, MMR, scoring, recall confidence and a
+top-score gate (<code>:1075-1118</code>).</li>
+<li><strong>Surfaces.</strong> An MCP stdio server (<code>mcp/</code>,
+19 tools, 20 with maintenance), a CLI (<code>cli/</code>), and plugins
+under <code>plugins/</code> for Claude Code, Codex, OpenCode, OpenClaw
+and Hermes. <code>server.json</code> is an npm MCP manifest.</li>
+<li><strong>Background.</strong> An in-process cron scheduler
+(<code>core/scheduler/cron-scheduler.ts</code>) runs while the server
+runs, with <code>cronEnabled</code> on by default
+(<code>core/config.ts:640-641</code>).</li>
+<li><strong>Trust policy.</strong> <code>local-compatible</code> by
+default; <code>strict</code> binds a verified caller, signs provenance
+with <code>SQUISH_PROVENANCE_PRIVATE_KEY</code>, and disables several
+unscoped surfaces (<code>core/acl/trust-policy.ts:4-10</code>).</li>
+</ul>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The README withholds installation instructions for the 2.2.0 source;
+the published npm package is 1.9.0. From source it needs Bun and a local
+SQLite file, with no API key on the default local embedding path.
+Optional model providers enable query expansion, reranking and the
+contradiction validator. The store is a plain SQLite file. The plugins
+assume a <code>squish</code> binary on <code>PATH</code>, and the Claude
+Code plugin ships committed <code>__pycache__</code> files beside its
+scripts.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Write.</strong> <code>rememberMemoryInternal</code> binds
+the caller under strict trust, embeds synchronously, computes
+importance, inserts the row, creates the knowledge projection and the
+analysis job in one transaction, runs write-time dedup, emits
+<code>memory:stored</code>, then awaits contradiction resolution
+(<code>core/memory/memory-write.ts:329-1301</code>).</li>
+<li><strong>Supersession.</strong> <code>resolveContradictions</code>,
+<code>detectContradictions</code> and <code>applySupersession</code>
+(<code>core/memory/contradiction-resolver.ts:375-760</code>).</li>
+<li><strong>Recall.</strong> <code>squish_recall</code> resolves the
+project, routes a UUID query to <code>getById</code> and everything else
+to <code>search</code> (<code>mcp/tools/memory.ts:381-444</code>), then
+<code>buildRecallResponse</code> applies the floor
+(<code>core/retrieval/recall-response.ts:28-61</code>).</li>
+<li><strong>Confidence.</strong> <code>assessRecall</code> and the tier
+constants (<code>core/scoring/recall-confidence.ts:264-286</code>,
+<code>:516-560</code>).</li>
+<li><strong>Belief extraction.</strong>
+<code>processMemoryAnalysisJobs</code>
+(<code>core/memory/fact-extraction-worker.ts</code>) and
+<code>extractBeliefs</code>
+(<code>core/knowledge/extractor.ts</code>).</li>
+<li><strong>Maintenance.</strong> <code>runFullMaintenance</code> steps
+decay, score, tiers, dedup, prune-links and stale
+(<code>core/consolidation.ts:63-230</code>); <code>runAutoClean</code>
+(<code>core/memory/stale-cleaner.ts:1525</code>).</li>
+<li><strong>Edits.</strong> <code>squish_edits</code> proposals with
+approve, reject, correct and history
+(<code>mcp/tools/edits.ts:23-112</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Memory</strong>
+(<code>db/drizzle/schema-sqlite.ts:57-264</code>). Content,
+<code>type</code> (<code>note</code> by default), project, user and team
+ids, <code>tier</code>, <code>sector</code>,
+<code>visibility_scope</code>, <code>read_scope</code>,
+<code>write_scope</code>, <code>status</code> (<code>active</code>,
+<code>superseded</code>, <code>merged</code>, <code>expired</code>,
+<code>archived</code>), <code>is_active</code>, <code>confidence</code>
+and <code>confidence_level</code> (<code>certain</code>,
+<code>speculative</code>, <code>outdated</code>),
+<code>importance_score</code> 0-100, <code>expires_at</code>,
+<code>valid_from</code>, <code>valid_to</code>,
+<code>recorded_at</code>, <code>superseded_by</code>, merge fields and
+the embedding.</p>
+<p><strong>Knowledge</strong> (<code>:700-894</code>). One table for
+three kinds: <code>memory</code> (a projection of each memory row),
+<code>belief</code> and <code>strategy</code>. Beliefs carry a status
+from <code>active</code>, <code>superseded</code>,
+<code>deprecated</code>, <code>experimental</code>,
+<code>disputed</code> (<code>core/knowledge/types.ts:60-61</code>),
+confidence, valid time and <code>recorded_at</code>.</p>
+<p><strong>Edges.</strong> <code>knowledge_edges</code>
+(<code>:896-927</code>) carry <code>valid_from</code>,
+<code>valid_to</code>, <code>recorded_at</code> and
+<code>recorded_to</code>. Memory associations carry a type, such as
+<code>supersedes</code> or <code>updates</code>, and a weight.</p>
+<p><strong>Audit.</strong> <code>audit_log</code> (knowledge id, action,
+agent, project, session, details, time) records mutations of the
+knowledge layer. <code>trust_audit_log</code> (<code>:1389-1400</code>)
+records access decisions under strict trust with hashed actor and
+resource.</p>
+<p><strong>Scope.</strong> Project id, with <code>NULL</code> meaning
+shared across projects; team id with <code>NULL</code> meaning personal;
+user id for the ACL.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Candidates.</strong> The keyword leg runs FTS5; the vector
+leg runs cosine over stored embeddings. Both exclude
+<code>expired</code> and <code>archived</code>, require
+<code>is_active = 1</code>, require
+<code>valid_from &lt;= T &lt; valid_to</code> and an unexpired
+<code>expires_at</code> at the request's reference time, and exclude
+consolidated sources
+(<code>core/memory/keyword-search.ts:164-190</code>,
+<code>core/memory/vector-search.ts:213-253</code>). The belief leg reads
+active beliefs and strategies. RRF fuses the three.</p>
+<p><strong>Supersession and expansion.</strong> The supersession stage
+drops rows marked superseded or merged, using an id list capped at 1,000
+rows with no ordering that fails open to an empty set
+(<code>core/memory/search-scoring.ts:136-159</code>). It is relaxed for
+past-referencing queries. Association expansion runs after it. For each
+of the top three results it fetches up to five neighbours by id with no
+project, <code>is_active</code> or <code>superseded</code> predicate,
+skipping only <code>expired</code> and <code>archived</code>
+(<code>core/associations.ts:582-611</code>,
+<code>core/memory/search-scoring.ts:386-441</code>).
+<code>applySupersession</code> creates a <code>supersedes</code> edge
+from replacement to predecessor, so a retired row can re-enter the
+candidate list whenever its replacement ranks in the top three.</p>
+<p><strong>Time.</strong> With <code>latestOnly</code> the temporal
+stage is a hard point-in-time filter; <code>validTimeFrom</code> and
+<code>validTimeTo</code> are a hard window; a natural-language time
+reference only boosts
+(<code>core/memory/hybrid-search.ts:794-873</code>).</p>
+<p><strong>Confidence and abstention.</strong> Each result gets a recall
+confidence and tier. The pipeline's own gate empties the result only
+when the best score is under 0.3 (<code>:1017-1027</code>). The MCP
+recall response then drops every result with a numeric confidence under
+0.60, keeps results without one, and reports <code>ok</code>,
+<code>partial</code> or <code>none</code> with the query parts left
+unmatched (<code>core/retrieval/recall-response.ts:28-61</code>).
+<code>squish recall</code> on the CLI uses the same contract;
+<code>squish context</code>, which the hooks call, does not.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>A write blocks on embedding and on the resolver.</strong> The
+embedding is awaited in the call
+(<code>core/memory/memory-write.ts:556</code>).
+<code>resolveContradictions</code> and <code>applySupersession</code>
+are awaited before the call returns, on SQLite, outside strict trust and
+unless <code>SQUISH_SKIP_CONTRADICTION</code> is set
+(<code>:1288-1301</code>). With the model validator enabled, up to five
+validator calls join the write
+(<code>core/memory/contradiction-resolver.ts:278-282</code>).</p>
+<p><strong>Supersession has no confidence floor and no review.</strong>
+Any scenario match supersedes. The 100 compared rows are whatever SQLite
+returns first, so on a large project the row that should have been
+retired may not be compared at all. With no project, every active memory
+is a candidate. The update is a direct <code>UPDATE</code> with no audit
+row. No verb un-supersedes. Deleting the replacement clears
+<code>superseded_by</code> and leaves the predecessor
+<code>superseded</code> and inactive
+(<code>core/memory/stale-cleaner.ts:193</code>, <code>:1364</code>);
+merged sources are restored on the same path, superseded ones are
+not.</p>
+<p><strong>Belief extraction is asynchronous.</strong> The
+<code>analyze_memory</code> job is written in the memory's transaction
+and run by the hourly worker in batches of ten
+(<code>core/scheduler/cron-scheduler.ts:224-230</code>), so a belief
+appears up to an hour after its memory.</p>
+<p><strong>Hooks capture by excerpt.</strong> The Claude Code Stop hook
+writes a transcript excerpt of at most 2,048 bytes as
+<code>--type context --place inbox</code>; SessionEnd writes another to
+<code>archive</code>
+(<code>plugins/claude-code/scripts/session-stop.sh:12</code>,
+<code>session-end.sh:12</code>, <code>session_excerpt.py:11</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<ul>
+<li><strong>Every write waits</strong> for an embedding and a comparison
+against up to 100 rows, plus model calls when the validator is
+enabled.</li>
+<li><strong>A memory is retrievable immediately</strong>; its beliefs
+follow within the hour.</li>
+<li><strong>The nightly job rewrites the store.</strong>
+<code>auto_maintenance</code> runs at 03:00 with
+<code>dryRun: false</code>, although its comment says the stale step is
+a dry run. It recalculates importance for every active row, re-tiers,
+merges, prunes links and deletes
+(<code>core/scheduler/cron-scheduler.ts:174-187</code>). Weekly and
+monthly jobs add consolidation and inbox processing.</li>
+<li><strong>What the delete reaches.</strong> Importance is
+<code>0.5 × base + 0.3 × surprise + 0.2 × emotion</code>, and the
+recalculation fixes surprise at 0.5
+(<code>core/memory/importance.ts:157-190</code>, <code>:218-297</code>).
+A <code>note</code> or <code>observation</code> never recalled and with
+no emotion keyword scores <code>40 + R/2</code>, where the recency term
+R starts at 30 and halves every 30 days; it rounds to 40, and becomes
+eligible, about 147 days after it was written. A <code>context</code>
+row, which is what the hooks write, never falls below 43.</li>
+</ul>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server exposes <code>squish_remember</code>,
+<code>squish_recall</code>, <code>squish_feedback</code>,
+<code>squish_edits</code>, <code>squish_dedup</code>,
+<code>squish_team</code> and others. <code>squish_remember</code>
+accepts <code>observedAt</code> or <code>occurredAt</code>, a source id,
+a team and outcome fields (<code>mcp/tools/memory.ts:170-376</code>).
+<code>squish_recall</code> takes the project, team, user, reference
+date, <code>latestOnly</code> and a valid-time window from the caller
+(<code>:381-444</code>).</p>
+<p>The plugins are where the integration is thinnest at the pin:</p>
+<ul>
+<li><strong>Claude Code.</strong> SessionStart runs
+<code>squish context --json --limit 5 --project</code> with no topic.
+<code>context</code> exits 1 with
+<code>Provide a topic or --file</code>, a case
+<code>tests/cli/context-command.test.ts:105-106</code> asserts. The
+script then reads <code>durableMemories</code>, which the command never
+emits, and prints nothing. Stop and SessionEnd capture.</li>
+<li><strong>Codex.</strong> <code>UserPromptSubmit</code> prints
+<code>{"continue":true,"suppressOutput":true}</code> and spawns
+<code>squish gate --json --exec</code> detached with output ignored
+(<code>plugins/codex/scripts/new-hook.js:49</code>, <code>:59</code>).
+When the gate decides to search, it spawns
+<code>squish context &lt;hint&gt;</code> with
+<code>stdio: 'ignore'</code>. The session-start and pre-compact scripts
+repeat the topic-less call.</li>
+<li><strong>Installer.</strong>
+<code>bin/installer-core.mjs:37-38</code> reads
+<code>plugin/templates/hooks</code> and <code>package.json</code>
+publishes <code>plugin</code>, a directory absent at the pin.</li>
+</ul>
+<p>The working path at the pin is the MCP server called by the
+model.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="strict-and-local-compatible">Strict and local-compatible</h3>
+<p>Under <code>strict</code>, writes and reads bind a verified caller,
+team membership is checked, provenance is signed, association expansion
+and graph stages are switched off, and unscoped maintenance is denied.
+Under the default <code>local-compatible</code>, scope is whatever the
+tool call names and the ACL read gate logs decisions without filtering
+unless <code>SQUISH_ACL_ENFORCE=true</code>
+(<code>core/acl/read-gate.ts:5-7</code>, <code>:71-75</code>). The two
+policies are different products; the marks below are earned under the
+default.</p>
+<h3 id="the-resolver-is-the-risk">The resolver is the risk</h3>
+<p>A word-overlap match retires a memory before the agent's call
+returns, without an audit row, a confidence floor, a review step or an
+undo. The candidate set is capped without ordering. A wrong retirement
+is invisible to recall except through association expansion, which can
+bring the retired row back.</p>
+<h3 id="calibration">Calibration</h3>
+<p>The confidence is honest about what it is: the module calls itself
+rules over agreement signals, not a probability. What it does not do on
+the committed fixture is rank misses below hits. A low ECE on 46
+in-sample queries, 40 of them hits, is consistent with a near-constant
+score. The abstention floor is a reasonable mechanism; whether 0.60 is
+the right floor is not established by the artifacts.</p>
+<h3 id="data-loss">Data loss</h3>
+<p>The nightly stale step deletes rows without a dry run. Supersession
+of the wrong row is not reversible from any tool. CI lets typecheck and
+lint fail (<code>.github/workflows/ci.yml:48</code>,
+<code>:51</code>).</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>trust_state</code> — awarded, on beliefs
+only.</strong> Belief status is discrete, includes
+<code>disputed</code>, has producers on reachable paths and is a filter
+on the belief leg. Memories have no epistemic state; recall confidence
+is a score.</li>
+<li><strong><code>bitemporal</code> — awarded.</strong> Valid time comes
+from the caller and record time from the clock, and supersession closes
+the interval instead of overwriting it. Knowledge edges keep both axes
+properly: a change closes <code>recorded_to</code> and appends a
+corrected row (<code>core/memory/temporal-facts.ts:150-176</code>). On
+memories, record time is overwritten on supersession, and a past-time
+recall cannot reach a superseded row because the SQL legs require
+<code>is_active = 1</code>.</li>
+<li><strong><code>scope_enforced</code> — awarded.</strong> Project and
+team are SQL predicates on both legs. Association expansion bypasses
+them.</li>
+<li><strong><code>audit_log</code> — awarded.</strong> Insert-only rows
+on create, update and delete of the knowledge layer. Supersession,
+expiry and merges are not recorded.</li>
+<li><strong><code>negative_eval</code> — awarded.</strong> Populated
+filter cases in CI.</li>
+<li><strong><code>tombstone</code> — withheld.</strong> No record keyed
+on a rejected value. A rejected edit proposal is a status on the
+proposal; a forgotten memory is deleted and the same text written again
+is a new active row.</li>
+<li><strong><code>human_review</code> — withheld.</strong>
+<code>squish_edits</code> offers <code>approve</code> and
+<code>reject</code> to the model that proposed the edit,
+<code>squish_dedup</code> offers <code>approve</code> and
+<code>reverse</code>, and <code>correct</code> writes without a proposal
+(<code>mcp/tools/edits.ts:23</code>, <code>:98-112</code>,
+<code>mcp/tools/dedup.ts:32</code>). Strict trust withholds approve, but
+nothing distinguishes a human from the agent; the only stdin TTY check
+in the tree is the gate's.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large: 339 bun test files and 46 Python test functions.
+CI runs a named subset, including <code>tests/core/memory</code>,
+<code>tests/db</code> and <code>tests/mcp/recall-surface.test.ts</code>,
+with <code>--pass-with-no-tests</code>.
+<code>tests/core/retrieval</code>, where the temporal-update cases live,
+is not in it.</p>
+<p><code>tests/core/memory/search-candidate-filters.test.ts</code> is
+the strongest file: it seeds live and dead rows that match the same
+query and asserts the dead ones absent on every leg. It also asserts
+that superseded rows remain SQL candidates by status alone
+(<code>:133-143</code>), which is true only for rows superseded with
+<code>is_active</code> left at 1.</p>
+<p>The calibration evidence is in <a href="#1-executive-summary">section
+1</a>. The committed per-query baselines make it checkable. Across four
+committed baselines ECE moved from 0.093 to 0.041 to 0.055 to 0.043
+while Hit@1 stayed at 40/46, so the changes are in the confidence
+mapping. <code>docs/BENCHMARK.md</code> ties its run to a commit absent
+from the history and names a <code>bench/runners/</code> path that does
+not exist; the runner is <code>benchmark/runners/retrieval.ts</code>. A
+LoCoMo figure of 49% covers 200/1,540 questions with no committed
+artifact.</p>
+<p>No paper describes Squish.</p>
+<p>Missing before relying on it: a held-out calibration set with enough
+misses to measure discrimination; a test that a superseded row does not
+return through association expansion; a test that the SessionStart hook
+prints memories; a test of what the nightly stale step deletes.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>A recall contract that can say nothing.</strong> Drop
+results under a floor, report <code>none</code> or <code>partial</code>,
+and list the query parts no result covered.</li>
+<li><strong>Commit the per-query baseline with the score.</strong>
+Squish's golden baselines are what make its own headline figure
+checkable.</li>
+<li><strong>Close the predecessor's valid time at the replacement's
+start</strong>, and refuse a supersession that would leave an empty
+interval.</li>
+<li><strong>A strict policy that turns off whole stages</strong> —
+association expansion, graph traversal, unscoped maintenance — when it
+cannot scope them.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Supersession on the write path by word overlap</strong>,
+with no floor, no review, no audit and no undo. Detect on write; resolve
+where someone can see it.</li>
+<li><strong>A capped candidate scan with no
+<code>ORDER BY</code></strong>, in the resolver and the superseded-id
+list both.</li>
+<li><strong>Reporting ECE without discrimination.</strong> On a fixture
+with 87% hits, a constant scores well. Report AUROC or a reliability
+plot with miss counts.</li>
+<li><strong>Graph expansion after the lifecycle filter.</strong> Expand
+first, filter last.</li>
+<li><strong>A maintenance job labelled dry-run that
+deletes.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Squish suits a single developer who will call it through MCP from one
+agent, wants hybrid recall with an explicit "no confident match", and
+can tolerate a memory occasionally disappearing behind a newer one. It
+assumes a maintainer who reads the code: at the pin the hooks do not
+load memory, the installer is broken, and the release that matches the
+source is not published. A team that needs every retirement explained,
+or an old fact kept retrievable after it is superseded, should not adopt
+it as shipped; at minimum it needs
+<code>SQUISH_SKIP_CONTRADICTION=true</code> and the scheduler off.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does a superseded row brought back by association expansion survive
+the MCP floor, given that it enters with no similarity of its own?</li>
+<li>Is the 2.2.0 installer expected to regenerate <code>plugin/</code>,
+or is the package layout mid-migration?</li>
+<li>Will the golden fixture gain a held-out split and enough misses to
+measure discrimination?</li>
+<li>Is the stale step's <code>dryRun: false</code> intended?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Write: <code>core/memory/memory-write.ts</code>,
+<code>core/memory/importance.ts</code>,
+<code>mcp/tools/memory.ts</code></li>
+<li>Supersession: <code>core/memory/contradiction-resolver.ts</code>,
+<code>core/associations.ts</code></li>
+<li>Retrieval: <code>core/memory/hybrid-search.ts</code>,
+<code>core/memory/keyword-search.ts</code>,
+<code>core/memory/vector-search.ts</code>,
+<code>core/memory/belief-search.ts</code>,
+<code>core/memory/search-scoring.ts</code>,
+<code>core/scoring/recall-confidence.ts</code>,
+<code>core/retrieval/recall-response.ts</code>,
+<code>core/retrieval/profiles.ts</code></li>
+<li>Knowledge: <code>core/knowledge/types.ts</code>,
+<code>extractor.ts</code>, <code>knowledge-crud.ts</code>,
+<code>audit.ts</code>,
+<code>core/memory/fact-extraction-worker.ts</code>,
+<code>core/memory/reinforcement.ts</code></li>
+<li>Maintenance: <code>core/scheduler/cron-scheduler.ts</code>,
+<code>core/consolidation.ts</code>,
+<code>core/memory/stale-cleaner.ts</code></li>
+<li>Trust: <code>core/acl/trust-policy.ts</code>,
+<code>core/acl/read-gate.ts</code>, <code>mcp/tools/edits.ts</code>,
+<code>mcp/tools/dedup.ts</code></li>
+<li>Schema: <code>db/drizzle/schema-sqlite.ts</code>,
+<code>db/bootstrap.ts</code></li>
+<li>Plugins: <code>plugins/claude-code/hooks/hooks.json</code>,
+<code>plugins/claude-code/scripts/session-start.sh</code>,
+<code>plugins/codex/scripts/new-hook.js</code>,
+<code>cli/commands/context.ts</code>, <code>cli/commands/gate.ts</code>,
+<code>bin/installer-core.mjs</code></li>
+<li>Benchmarks: <code>docs/BENCHMARK.md</code>,
+<code>docs/calibration-report.md</code>,
+<code>benchmark/reports/v2.1.0-benchmark.md</code>,
+<code>benchmark/runners/retrieval.ts</code>,
+<code>benchmark/scoring/calibration.ts</code>,
+<code>tests/golden/baseline-report.json</code>,
+<code>tests/golden/golden-set.json</code></li>
+<li>Tests:
+<code>tests/core/memory/search-candidate-filters.test.ts</code>,
+<code>tests/core/memory/reinforcement.test.ts</code>,
+<code>tests/knowledge/audit.test.ts</code>,
+<code>tests/cli/context-command.test.ts</code>,
+<code>.github/workflows/ci.yml</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No tombstone.</strong>
+<code>git grep -n -i tombstone -- core db mcp cli</code> returns
+nothing; the control
+<code>git grep -c -i supersed -- core/memory/contradiction-resolver.ts</code>
+counts 57.</li>
+<li><strong>audit_log is never changed.</strong>
+<code>git grep -n -E "(DELETE FROM|UPDATE) audit_log" -- core db mcp cli</code>
+returns nothing; the control
+<code>git grep -n "INSERT INTO audit_log" -- core</code> returns
+<code>core/knowledge/audit.ts:123</code>.</li>
+<li><strong>Audit producers.</strong>
+<code>git grep -n -E "logAuditEntry\(" -- core</code> returns
+<code>knowledge-crud.ts:350</code>, <code>:454</code>,
+<code>:478</code>, <code>edit-workflow.ts:384</code> and
+<code>stale-cleaner.ts:1017</code> besides the definition; none in
+<code>contradiction-resolver.ts</code>, which has two
+<code>UPDATE knowledge</code> statements.</li>
+<li><strong>No un-supersede.</strong>
+<code>git grep -n -i -E "unsupersede|restoreSuperseded|reviveSuperseded" -- core mcp cli</code>
+returns nothing; the control
+<code>git grep -n restoreMergedSourcesAfterCanonicalDeletion -- core</code>
+returns <code>stale-cleaner.ts:1033</code> and <code>:1340</code>.</li>
+<li><strong>One TTY check.</strong>
+<code>git grep -n -E "isTTY" -- core mcp cli</code> returns
+<code>cli/colors.ts:13</code> and
+<code>cli/commands/gate.ts:51</code>.</li>
+<li><strong>No test that the belief leg withholds a disputed
+belief.</strong>
+<code>git grep -l -E "beliefSearch|belief-search" -- tests | xargs grep -l -E "disputed|superseded|deprecated"</code>
+returns nothing; the control
+<code>git grep -n disputed -- tests/core/memory/reinforcement.test.ts</code>
+returns <code>:110</code>, <code>:117</code> and <code>:228</code>.</li>
+<li><strong>No paper, no submodules.</strong> <code>.gitmodules</code>
+and <code>CITATION.cff</code> are absent;
+<code>git grep -n -i -E "arxiv|bibtex|@article|@misc|doi\.org" -- README.md docs</code>
+returns nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/michielhdoteth/squish-memory/commit/d78b074a102e9cc465f2bc0688f42b5aa7c2b728"><code class="commit-id" title="d78b074a102e9cc465f2bc0688f42b5aa7c2b728">d78b074a…</code></a>.
+First reading, read at the user's request from the 2026-12-02 triage
+shortlist, from a full clone at the head of <code>main</code>, read
+only. Screened: four auto-run surfaces
+(<code>plugins/claude-code/.claude-plugin/plugin.json</code>,
+<code>plugins/claude-code/hooks/</code> and its <code>hooks.json</code>,
+which registers SessionStart, Stop and SessionEnd scripts, and
+<code>server.json</code>, an MCP manifest with a start command); no
+build-time execution; nothing inside the cooldown; 30 floating ranges in
+<code>package.json</code> beside its lockfile and one in
+<code>plugins/opencode/package.json</code> with no lockfile. Nothing was
+installed, built or run, and no test was run. I ran Python scripts under
+<code>python3 -I</code> over committed JSON artifacts
+(<code>tests/golden/baseline-report.json</code> at four commits) to
+recompute ECE and the AUROC of top-1 confidence for hits against misses.
+Five marks (<a href="#9-reliability-safety-and-trust">section
+9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
