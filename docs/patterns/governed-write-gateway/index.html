@@ -509,6 +509,22 @@ manager connection, so a manager agent can approve another agent's
 prompt with no person in the loop. A gateway on the instructions an
 agent may follow needs to cover every store that reaches the same
 context.</p>
+<p><a href="../../systems/memengine-memory-api/">MemoryOS
+(memengine)</a> governs the write path and leaves the edit path beside
+it. Every extraction goes through the resolver, which writes the memory,
+its claim revision, a version, an audit row and a vector outbox row in
+one transaction, and the operator decision re-reads all of it under row
+locks against the preview's versions
+(<code>api/services/conflict_resolver.py:2919-3036</code>,
+<code>api/services/service_correction_service.py:225-299</code>).
+<code>update_memory</code>, behind PATCH and the MCP
+<code>correct</code> route, assigns the new text, records a
+<code>manual_edit</code> version and commits with no claim and no audit
+row (<code>api/services/memory_service.py:628-722</code>); the read gate
+compares claim to revision and not to the text, so the edit is served as
+the claim's winner, and the operator path then refuses the record
+because the revision no longer matches its content
+(<code>api/services/service_correction_service.py:151</code>).</p>
 <h3 id="gates-on-something-other-than-a-write">Gates on something other
 than a write</h3>
 <p>These are analogies rather than instances. Each puts one gate, or one

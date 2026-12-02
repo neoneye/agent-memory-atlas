@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 916 reports.**
+**This page covers all 917 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8483,3 +8483,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 18,508 lines of TypeScript in 227 commits from 17 March to 16 November 2026 under five author names; 507 node:test cases, the integration, LLM-path and HTTP suites in CI against pgvector, the status and event-time negatives outside it, none run here; deprecated by its author on 16 November 2026. Five marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: a background pass will let a model rewrite stored memories, and you want to see what has to be kept, where, and for how long.
 - Do not copy when: more than one caller shares the server, `established` must mean someone checked it, or a superseded memory must stay out of results.
+
+### [`memengine-memory-api`](../systems/memengine-memory-api/)
+- Best idea: **a correction no rule can settle is held, and what it would replace is withheld.** A registered writer's correction that the resolver cannot bind to a target becomes a pending candidate, every current read withholds the owner's records in the same category and exact source scope with an `unavailable` notice, and only a tenant admin key applies or declines it, carrying the preview's review and target versions.
+- Second idea: authority between sources is configuration. Each registered service has a default priority and per-category overrides, a writer bound to a key refuses any other key, and the resolver decides by priority and event time before a model classifies anything.
+- Biggest risk: **an edit route beside the ledger.** `update_memory`, reached by PATCH and by the MCP `correct` route, rewrites the text in place with a version row, no claim change and no audit row; the read gate compares claim and revision to each other, so the new text is served as the winner and the operator preview then refuses the record.
+- Second risk: history that loses the value. Supersession archives the predecessor without closing its validity interval, so an unbounded value drops out of every `as_of` read, and `as_of` skips the holds and the claim gate; a declined correction returns as a new candidate with the next event.
+- Most reusable component: `RetrieverService._final_current_read`, `_withhold_pending_source_corrections` and `_project_source_claims` in `api/services/retriever.py:228-436`, and `load_preview` with `decide` in `api/services/service_correction_service.py:111-299`.
+- Maturity impression: MIT; 66,051 lines of Python under `api/` in 541 commits from 20 March to 25 November 2026, 538 under two author names, no tags; 1,957 Python test functions with the unit suite and 16 integration files run in CI and the service-correction suite opt-in, none run here. Six marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `human_review`, `negative_eval`.
+- Study when: several backend systems write facts about the same customer and disagree, and an operator can answer a correction queue.
+- Do not copy when: memory must recall what was said rather than what is true, the deployment is one process and a file, or the agent is the only writer.

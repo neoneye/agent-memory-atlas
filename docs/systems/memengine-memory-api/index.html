@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A multi-tenant FastAPI memory
+service over PostgreSQL and Qdrant that ranks registered source services
+and withholds disputed records from retrieval.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="MemoryOS
+(memengine) — Agent Memory Atlas">
+    <meta property="og:description" content="A multi-tenant FastAPI
+memory service over PostgreSQL and Qdrant that ranks registered source
+services and withholds disputed records from retrieval.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MemoryOS
+(memengine) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A multi-tenant FastAPI
+memory service over PostgreSQL and Qdrant that ranks registered source
+services and withholds disputed records from retrieval.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>MemoryOS (memengine) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "MemoryOS (memengine)",
+      "description": "A multi-tenant FastAPI memory service over PostgreSQL and Qdrant that ranks registered source services and withholds disputed records from retrieval.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Registered services write with a ranked
+authority, and a correction no rule can settle waits for an operator</p>
+          <h1>MemoryOS (memengine)</h1>
+          <p class="document-deck">A multi-tenant FastAPI memory service
+over PostgreSQL and Qdrant that ranks registered source services and
+withholds disputed records from retrieval.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/memengine/memory-api">
+              <span>Source</span>
+              <strong>memengine/memory-api</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/memengine/memory-api/commit/e3bcbd4292dd07143349a5a3577d9d7f715356d8" title="e3bcbd4292dd07143349a5a3577d9d7f715356d8">
+              <span>Analyzed revision</span>
+              <code>e3bcbd42…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/memengine--memory-api" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>memengine--memory-api</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and in each SDK's LICENSE and manifest; the root
+pyproject.toml declares none; the hosted service's billing code is in
+the same tree</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>66,051
+lines of Python in 272 files under api/, 57,022 in tests and 28,464 in
+benchmarks; the memory is conflict_resolver.py (3,207),
+extraction_service.py (3,145), retriever.py (2,001), extraction_tasks.py
+(1,942), memory_service.py (1,468), claim_ledger_service.py (702),
+service_correction_service.py (360) and db/models.py
+(3,431)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>541
+commits from 20 March to 25 November 2026, 538 under two author names;
+no tags; Python SDK 0.1.2 and TypeScript SDK 0.1.3</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,957
+Python test functions, 1,591 unit and 356 integration; CI runs the unit
+suite and 16 integration files against PostgreSQL and Redis; four
+integration files carry an opt-in skip, the service-correction suite
+among them; none run for this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>6</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>MemoryOS is a multi-tenant memory API for agents that talk to
+customers: an application or a registered backend service sends a
+conversation or an event, a worker extracts facts with an LLM, and a
+later call retrieves the current records with their source. Notable:
+authority between sources is configured, not inferred. Each registered
+service carries a priority per category, a correction the rules cannot
+settle is held rather than guessed, and while it is held retrieval
+withholds the record it would replace and says so. Weak: the ledger that
+enforces all of this is bypassed by the plain edit route. PATCH and the
+agent-facing correct route rewrite a record's text in place, so the
+served text and the claim ledger disagree from then on.</p>
+<p>The design treats retrieval as a reading of current state, not a
+similarity search. A vector hit only nominates an id; PostgreSQL decides
+whether the row is current, in scope, inside its validity interval, and
+the coherent winner of its claim
+(<code>api/services/retriever.py:228-436</code>). A record withheld for
+any of those reasons produces a <code>memory_visibility</code> notice in
+the response, and the agent is expected to read it before answering.</p>
+<p>Six marks are present. <code>tombstone</code> is withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>,
+<code>sdk/python/LICENSE</code> and <code>sdk/typescript/LICENSE</code>,
+and in both SDK manifests. The root <code>pyproject.toml</code> names no
+licence, and the copyright line reads <code>memoryos</code> at the root
+and <code>MemoryO</code> in the SDKs. The hosted product's billing,
+Razorpay webhooks and plan limits are in the same tree.
+<code>SECURITY.md</code> asks for vulnerabilities by private email, not
+public issues.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory becomes current through the resolver, and the resolver's
+first question is who said it. Conversation turns from an application
+carry a server-assigned evidence authority: 20 for a client assertion,
+50 for a legacy conversation, 60 for an application-attested turn
+(<code>api/services/evidence_policy.py:10-17</code>). A backend event
+sent with a registered <code>source.service</code> carries that
+service's <code>authority_rules</code>, a default priority and optional
+per-category overrides between 0 and 100
+(<code>api/services/conflict_resolver.py:2386-2397</code>). The
+extraction model must cite the user turn that supports each fact, and it
+labels each one <code>asserted</code>, <code>correction</code> or
+<code>uncertain_change</code>
+(<code>api/services/extraction_service.py:2203-2343</code>).</p>
+<p>For each extracted fact the resolver finds candidates by vector
+search inside the owner and, for a registered source, the exact source
+scope (<code>api/services/conflict_resolver.py:899-985</code>). Then, in
+order:</p>
+<ul>
+<li><strong>Higher authority wins outright.</strong> If both sides have
+explicit rules and the incoming priority is higher, the result is
+<code>UPDATE</code>; if lower, <code>REJECT</code>, and a lower client
+assertion against trusted evidence becomes <code>CLARIFY</code>
+(<code>api/services/conflict_resolver.py:2399-2526</code>).</li>
+<li><strong>Same source, older event loses.</strong> An event observed
+before the stored one is rejected.</li>
+<li><strong>Equal authority, two writers, different text</strong> is
+<code>CLARIFY</code> for the tenant: the new value is stored archived,
+and a cross-user conflict row is opened
+(<code>api/services/conflict_resolver.py:1066-1086</code>,
+<code>:1184-1238</code>).</li>
+<li><strong>Otherwise a model classifies</strong> the pair, unless years
+in the two texts differ, which keeps both.</li>
+<li><strong>A correction from a registered writer with no safe
+target</strong> is not stored. It becomes a pending candidate with
+reason <code>source_correction_unresolved</code>
+(<code>api/services/conflict_resolver.py:1351-1362</code>).</li>
+</ul>
+<p><code>UPDATE</code> and <code>MERGE</code> archive the predecessor
+and link the successor through <code>previous_version_id</code>.
+<code>REJECT</code> writes an audit row holding the rejected text and
+nothing else. A claim ledger records each write: one
+<code>memory_claims</code> row per owner, category, scope and exact
+proposition, with revisions <code>activated</code>,
+<code>asserted</code>, <code>superseded</code>, <code>disputed</code>,
+<code>rejected</code> or <code>archived</code>, and a partial unique
+index allowing one <code>activated</code> revision per claim
+(<code>api/db/models.py:866-1083</code>).</p>
+<p>A record stops being believed in four ways: a successor archives it,
+decay archives it after 90 days unread at importance below 1.5
+(<code>api/tasks/decay_tasks.py:37-66</code>), its validity interval or
+<code>expires_at</code> passes, or a delete removes it. A pending
+correction suspends belief without changing the record: while it waits,
+retrieval withholds the incumbent.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — the resolver decides by writer authority and event time before any model; a correction it cannot bind is held, the incumbent is withheld from reads while it waits, and only an admin key applies or declines it; PATCH reaches the record without the ledger</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: the resolver decides by writer authority and event time before any model; a correction it cannot bind is held, the incumbent is withheld from reads while it waits, and only an admin key applies or declines it; PATCH reaches the record without the ledger
+flowchart TD
+    I[&quot;Chat turn or&lt;br/&gt;registered service event&quot;] --&gt; X[&quot;LLM extraction:&lt;br/&gt;cited user span,&lt;br/&gt;claim_state&quot;]
+    X --&gt; R[&quot;Resolver: candidates&lt;br/&gt;in owner and&lt;br/&gt;exact source scope&quot;]
+    R -- &quot;authority or&lt;br/&gt;event time&quot; --&gt; U[&quot;Winner current,&lt;br/&gt;loser archived&lt;br/&gt;or rejected&quot;]
+    R -- &quot;equal authority,&lt;br/&gt;two writers&quot; --&gt; C[&quot;Value stored archived,&lt;br/&gt;tenant conflict opened&quot;]
+    R -- &quot;correction,&lt;br/&gt;no safe target&quot; --&gt; P[&quot;Pending candidate,&lt;br/&gt;not a memory&quot;]
+    P --&gt; H[&quot;Reads withhold the&lt;br/&gt;incumbent: same category,&lt;br/&gt;same scope, notice&quot;]
+    H --&gt; O[&quot;Operator, admin key:&lt;br/&gt;preview, then apply&lt;br/&gt;or decline by version&quot;]
+    O -- &quot;apply&quot; --&gt; U
+    O -- &quot;decline&quot; --&gt; D[&quot;dismissed;&lt;br/&gt;incumbent returns&quot;]
+    U --&gt; Q[&quot;Read: claim active,&lt;br/&gt;revision, memory and&lt;br/&gt;source coherent&quot;]
+    E[&quot;PATCH or MCP correct:&lt;br/&gt;text rewritten,&lt;br/&gt;ledger untouched&quot;] --&gt; Q</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A FastAPI service, a Celery worker, a Celery beat scheduler,
+PostgreSQL, Redis and Qdrant, with LocalStack standing in for the key
+service in the Docker beta (<code>beta/compose.yml</code>). Writes
+return a job id; the worker runs extraction and resolution and commits
+memories, claims, versions, audit rows and a vector outbox row in one
+transaction. A publisher drains the outbox to Qdrant every 5 seconds
+(<code>api/tasks/vector_sync_tasks.py:24-29</code>). Memory content is
+also written into a per-tenant encrypted envelope column during a
+rollout in which the plaintext column stays authoritative
+(<code>api/db/models.py:756-758</code>).</p>
+<p>The default extraction model is <code>gpt-4o-mini</code> and the
+default embedding <code>text-embedding-3-small</code>
+(<code>api/infra/llm_providers/openai_provider.py:11-12</code>); Gemini,
+Anthropic, Cohere and a local provider are routable. Every embedding
+model gets its own Qdrant collection, and retrieval queries each model a
+user's memories were written with
+(<code>api/services/retriever.py:1944-1991</code>).</p>
+<p>Three feature-flagged planes sit beside the main one: explicit
+preference claims (<code>EXPLICIT_PREFERENCE_CLAIMS_ENABLED</code>),
+EdTech and support domain schemas, and a cross-tenant "memory passport"
+whose routers mount only under <code>MEMORY_PASSPORT_ENABLED</code>
+(<code>api/main.py:377-384</code>, <code>api/settings.py:81-83</code>).
+This report reads the main plane and the preference gates where they
+touch it.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Five services and an OpenAI key, which the beta guide says is needed
+to store anything (<code>beta/README.md</code>).
+<code>beta/bootstrap.py</code> creates one tenant, one admin key and two
+writer keys with priorities 20 and 95, and refuses any database but the
+Compose one. <code>examples/demo/run.py</code> simulates the Billing and
+CRM correction offline with mocked extraction. The store is relational
+and inspectable with <code>psql</code>; repairing it by hand means
+keeping memories, claims, revisions and the outbox consistent, which the
+code checks on every read.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Write.</strong> <code>POST /v1/memories/add</code> → quality
+gate → <code>ProxyUserService.resolve</code> →
+<code>MemoryService.queue_memory_add</code>
+(<code>api/routers/memories.py:235-420</code>,
+<code>api/services/memory_service.py:218</code>). The writer is resolved
+from <code>source.service</code> or the key's binding, and a writer
+bound to a key refuses any other key
+(<code>api/services/provenance_service.py:143-186</code>).</li>
+<li><strong>Extraction.</strong> <code>process_extraction_job</code> →
+<code>run_extraction_pipeline</code> → <code>ExtractionService</code>,
+then evidence verification of cited spans
+(<code>api/tasks/extraction_tasks.py:1408</code>, <code>:1907</code>,
+<code>api/services/extraction_service.py:2480-2560</code>).</li>
+<li><strong>Resolution.</strong>
+<code>ConflictResolver.check_and_store</code>
+(<code>api/services/conflict_resolver.py:854-1393</code>),
+<code>_authority_conflict_decision</code> (<code>:2399-2526</code>),
+<code>_store_new_memory</code> (<code>:2919-3036</code>),
+<code>_archive_memory</code> (<code>:3107-3140</code>), and
+<code>ClaimLedgerService.record_memory</code>
+(<code>api/services/claim_ledger_service.py:60-185</code>).</li>
+<li><strong>Pending candidates.</strong>
+<code>_buffer_source_candidate</code> →
+<code>_persist_pending_extraction_candidates</code>
+(<code>api/services/conflict_resolver.py:1660-1672</code>,
+<code>api/tasks/extraction_tasks.py:750-869</code>).</li>
+<li><strong>Retrieve.</strong> <code>RetrieverService.retrieve</code> →
+<code>_retrieve_candidates</code> → <code>_final_current_read</code> →
+<code>_project_source_claims</code> →
+<code>_withhold_pending_source_corrections</code>
+(<code>api/services/retriever.py:198-436</code>, <code>:475-822</code>),
+then <code>ContextBuilder</code>
+(<code>api/services/context_builder.py:15-110</code>).</li>
+<li><strong>Operator correction.</strong>
+<code>/v1/memories/service-corrections</code> list, preview and decision
+→ <code>load_preview</code> and <code>decide</code>
+(<code>api/routers/service_corrections.py:33-62</code>,
+<code>api/services/service_correction_service.py:111-299</code>).</li>
+<li><strong>Edit and delete.</strong>
+<code>MemoryService.update_memory</code> and <code>delete_memory</code>
+(<code>api/services/memory_service.py:628-786</code>); profile deletion
+<code>ProxyUserService.delete_all_memories</code>
+(<code>api/services/proxy_user_service.py:159-197</code>).</li>
+<li><strong>Background.</strong> Beat schedule in
+<code>api/celery_app.py:58-75</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><code>memories</code>: content, category, importance, confidence,
+<code>effective_from</code>, <code>effective_until</code>,
+<code>expires_at</code>, <code>previous_version_id</code>,
+<code>source_event_id</code>, <code>agent_id</code>,
+<code>is_archived</code>, access counters, and
+<code>metadata.provenance</code> holding the writer snapshot and the
+extraction evidence (<code>api/db/models.py:725-863</code>).</li>
+<li><code>memory_source_events</code>: tenant, owner, writer, key,
+service, external event id, <code>observed_at</code>,
+<code>received_at</code>, payload hash, scope and evidence references,
+unique on tenant, service and event id
+(<code>api/db/models.py:514-595</code>).</li>
+<li><code>service_writers</code>: service key, bound API key,
+<code>authority_rules</code>, <code>is_active</code>
+(<code>api/db/models.py:458-512</code>).</li>
+<li><code>memory_claims</code> and <code>memory_claim_revisions</code>,
+described in section 2.</li>
+<li><code>memory_versions</code>: a full snapshot per change with
+<code>change_type</code> and <code>changed_by</code> in
+<code>system</code>, <code>user</code> or <code>operator</code>
+(<code>api/db/models.py:1084-1127</code>).</li>
+<li><code>pending_extraction_candidates</code>: content, reason,
+fingerprint, status <code>pending</code>, <code>promoted</code>,
+<code>dismissed</code> or <code>expired</code>, and the extraction
+evidence (<code>api/db/models.py:3014-3136</code>).</li>
+<li><code>audit_logs</code>: action, memory, old and new values,
+metadata (<code>api/db/models.py:1130-1175</code>).</li>
+</ul>
+<p>The owner is a proxy user, one per tenant and
+<code>external_user_id</code>, hashed for lookup. Times are three:
+<code>observed_at</code> from the source, <code>created_at</code> on
+write, and the validity interval when a writer sends one in
+<code>source.scope</code>
+(<code>api/services/temporal_validity.py:7-20</code>). Nothing defaults
+the interval to the write time.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated: the application calls
+<code>/v1/memories/retrieve</code> with a query and gets ranked records,
+a prompt-ready <code>system_prompt_addition</code> capped at 500 tokens
+by default, and a visibility notice
+(<code>api/routers/memories.py:571-760</code>,
+<code>api/services/context_builder.py:15</code>).</p>
+<p>The candidate path is tiered. A hot tier and a Redis cache nominate
+ids, and any cached ranking is re-hydrated from PostgreSQL and discarded
+whole if one row changed
+(<code>api/services/retriever.py:550-570</code>). Below five memories,
+or while the owner has outbox rows unpublished, retrieval lists rows
+from SQL instead of searching (<code>:606-640</code>). Otherwise each
+relevant embedding model is queried in Qdrant with tenant, owner,
+category, agent and archive filters, results below cosine 0.315 are
+dropped, and the rest are scored
+<code>0.60·semantic + 0.25·importance/10 + 0.15·recency</code>
+(<code>:76</code>, <code>:107-117</code>, <code>:779-785</code>). A
+circuit breaker on Qdrant falls back to SQL listing.</p>
+<p>Then one <code>REPEATABLE READ</code> snapshot decides what may be
+shown (<code>api/services/retriever.py:228-335</code>):</p>
+<ul>
+<li><strong>Runtime hold.</strong> An extraction job in flight on the
+runtime route, or one that failed, can withhold the whole profile,
+returning nothing with <code>processing</code> or
+<code>unavailable</code>.</li>
+<li><strong>Claim projection.</strong> A writer-sourced candidate is
+replaced by its claim's winner, and dropped unless claim, revision,
+memory, source event and owner all agree and the claim is
+<code>active</code> (<code>:84-104</code>, <code>:388-436</code>).</li>
+<li><strong>Pending corrections.</strong> Any pending
+<code>source_correction_unresolved</code> candidate withholds the
+owner's current writer-sourced records in the same category and exact
+scope (<code>:341-386</code>).</li>
+</ul>
+<p><strong><code>as_of</code> skips all three.</strong>
+<code>retrieve</code> returns the candidate list before the snapshot
+whenever <code>as_of</code> is set
+(<code>api/services/retriever.py:222</code>), and the router skips
+source reviews for it. A historical read can therefore return a record
+that a current read would withhold.</p>
+<p>Recall is narrow by design. The project's own LongMemEval and LoCoMo
+audits, committed with their numbers, conclude that the product stores
+durable state and not a searchable transcript, and close both tracks
+(<code>benchmarks/public/README.md</code>,
+<code>benchmarks/public/longmemeval/longmemeval-root-cause-audit.md</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every write is a queued job. The route returns a job id, an ETA and
+<code>X-MemoryOS-Processing</code>; the caller polls
+<code>/v1/memories/jobs/{id}</code>. Extraction is one model call per
+job plus one classifier call per conflicting pair, and the
+source-decision path counts its own calls and tokens
+(<code>api/services/conflict_resolver.py:873-876</code>).</p>
+<p>The extractor admits a fact only with a cited user turn. A citation
+is checked against eligible user turns; a fact without one is dropped as
+<code>unsupported_user_evidence</code>, and the evidence records whether
+the span was verified, a registered proposal, or legacy token overlap
+(<code>api/services/extraction_service.py:2522-2556</code>). Questions
+alone do not produce facts.</p>
+<p>Deduplication of pending candidates uses a fingerprint over category,
+normalised text and the source binding (writer, event, scope), plus a
+similarity and polarity check for reinforcement
+(<code>api/tasks/extraction_tasks.py:560-652</code>). A new event from
+the same service therefore opens a new candidate even with the same
+text.</p>
+<p><strong>An edit bypasses the ledger.</strong>
+<code>update_memory</code> assigns the new content, re-embeds, records a
+<code>manual_edit</code> version and commits; it reads no claim and
+writes no audit row
+(<code>api/services/memory_service.py:628-722</code>). The claim keeps
+the old proposition as <code>active_value</code>, the read gate compares
+revision and claim to each other and not to the memory's text, and so
+the edited text is served as the claim's winner. The operator path then
+refuses that record, because it requires
+<code>revision.asserted_value == target.content</code>
+(<code>api/services/service_correction_service.py:151</code>). The
+public MCP <code>correct</code> route calls the same function for the
+caller's own profile (<code>api/routers/mcp.py:574-592</code>).</p>
+<p><strong>A superseded value keeps an open interval.</strong>
+<code>_archive_memory</code> sets <code>is_archived</code> and records a
+version; it does not set <code>effective_until</code>
+(<code>api/services/conflict_resolver.py:3107-3140</code>). The as-of
+query admits an archived row only when it has a bound
+(<code>api/services/retriever.py:1185</code>), so a value replaced
+before anyone sent validity is invisible to every as-of read, including
+those dated while it was true.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The agent does not block on extraction; a memory is retrievable once
+the worker commits, and from SQL before the outbox publishes. Lag is the
+queue wait plus one or two model calls. No pass rewrites the whole
+store: decay and forgetting select by predicate nightly, validity
+transitions run every 5 minutes, and a lifecycle pass runs weekly
+(<code>api/tasks/lifecycle_tasks.py:21-39</code>). Per read, the
+injection is bounded by <code>context_max_tokens</code>, and the MCP
+session capsule uses a fixed query and six records
+(<code>api/routers/mcp.py:216-220</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The primary surface is the REST API through the SDKs, called by the
+application's server with a tenant key.
+<code>/v1/memories/prepare-turn</code> combines admission and retrieval
+for a chat turn. A LangGraph example reads with the visibility notice in
+the graph state.</p>
+<p><code>/v1/mcp/tenant/*</code> serves a public MCP client: remember,
+context, session-context, list, explain, correct, forget, clarifications
+and answer. These require a Clerk session and the header
+<code>x-memoryos-mcp-client: public-v1</code>, and the profile is
+derived from the tenant and the Clerk subject, so a caller cannot name
+another user (<code>api/routers/mcp.py:291-306</code>). Writes from it
+are <code>client_assertion</code> with authority 20. The MCP server that
+calls these routes is not in this tree.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="what-the-read-gates-hold">What the read gates hold</h3>
+<p>The three gates in section 6 run on every current read with a tenant
+and an owner, in one snapshot, after any cache. The integration suite
+builds a cache entry for another profile's memory and requires the read
+to return only the caller's own
+(<code>tests/integration/test_retrieval_cache_currentness_postgres.py:415-490</code>).
+A withheld record is never silently missing: the response names the
+state and the scope, and the context builder renders a notice in its
+place.</p>
+<h3 id="who-settles-a-correction">Who settles a correction</h3>
+<p>The service-correction queue is the one place a person decides. List,
+preview and decision accept only an API key and check in SQL that it is
+an active tenant admin; a Clerk org admin is refused
+(<code>api/routers/service_corrections.py:22-30</code>,
+<code>api/services/service_correction_service.py:82-94</code>). The
+preview lists blockers (source disabled, credential revoked, lower
+authority, older observation, validity not current), and
+<code>apply</code> is offered only without them. The decision must carry
+the preview's <code>review_version</code> and
+<code>target_version</code>, and the final transaction re-reads
+everything under row locks (<code>:225-299</code>). A decision is
+replayable with the same request digest and refused with any other.</p>
+<p>Two other queues exist. Self-scoped clarifications are answered by
+the end user's application or by the MCP client, which is the model
+(<code>api/routers/mcp.py:670-753</code>). Cross-writer conflicts are
+resolved on <code>/v1/tenant/conflicts/{id}/resolve</code> under tenant
+admin.</p>
+<h3 id="what-a-decline-remembers">What a decline remembers</h3>
+<p>A decline sets the candidate to <code>dismissed</code> and keeps the
+incumbent. The candidate's fingerprint includes its source event, so the
+same correction sent in the next event from the same service opens a new
+pending candidate and withholds the incumbent again. <code>REJECT</code>
+keeps the rejected text only in an audit row that nothing reads
+back.</p>
+<h3 id="deletion">Deletion</h3>
+<p>A soft delete archives and queues a vector delete. A hard delete
+removes the memory; its versions and claim revisions cascade with it,
+and the claim is re-pointed to a remaining activated revision or
+archived (<code>api/services/memory_service.py:724-855</code>). The
+version recorded just before the delete is removed by the same cascade.
+Profile deletion deletes every memory and writes one audit row with the
+counts (<code>api/services/proxy_user_service.py:159-197</code>).</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>trust_state</code></strong> — present. A pending
+candidate is a state that withholds both itself and the record it would
+replace, and a writer-sourced memory is read only through an
+<code>active</code> claim.</li>
+<li><strong><code>bitemporal</code></strong> — present. Validity from
+the writer's scope, separate from record and observation time, enforced
+on current reads and queryable by <code>as_of</code>.</li>
+<li><strong><code>scope_enforced</code></strong> — present. Tenant and
+owner on every SQL and vector arm.</li>
+<li><strong><code>audit_log</code></strong> — present, for resolver,
+operator, decay and deletion paths. Direct edits and deletes write
+versions and no audit row.</li>
+<li><strong><code>human_review</code></strong> — present, for
+registered-writer corrections, decided by an admin key that writer keys
+and MCP sessions cannot use.</li>
+<li><strong><code>negative_eval</code></strong> — present, on scope and
+on a superseded value, in CI.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A decline is
+keyed on the candidate and its source event, a <code>REJECT</code> is an
+audit row, and the comment calling an archived preference claim a
+"tombstone" describes a property reference with no value.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>CI installs the package and runs migrations against PostgreSQL 15 and
+Redis 7, then <code>pytest tests/unit/</code>, 16 named integration
+files, and a "fast" benchmark tier that blocks the build
+(<code>.github/workflows/ci.yml:51-132</code>). The integration files
+exercise the real resolver and SQL with a fake embedder and scripted
+model decisions: source decisions, preference lifecycles, cache
+currentness and a two-process cache test.</p>
+<p>The service-correction suite is thorough and opt-in. It covers apply,
+decline, replay, stale previews, revoked keys mid-embedding, foreign
+owners, injected outbox failure and a five-way concurrent retry, and
+requires after apply that the source projection returns only the
+successor
+(<code>tests/integration/test_service_correction_resolution.py:51</code>,
+<code>:197-203</code>). It runs only with
+<code>MEMORYOS_SERVICE_CORRECTION_SQL=1</code>, and CI does not set
+it.</p>
+<p>Cases to want first: a PATCH on a writer-sourced record followed by a
+read and an operator preview; an as-of read during a pending correction;
+an as-of read dated before a supersession of an unbounded value; a
+declined correction re-sent as a new event.</p>
+<p><code>benchmarks/internal</code> holds datasets, baselines and
+runners for extraction, conflict, temporal, retrieval, deletion and
+fault injection, with a holdout the public runner refuses to load.
+<code>benchmarks/public</code> holds LongMemEval and LoCoMo adapters and
+the audits that closed both; the root-cause audit reports 54.70% mean
+answer-turn coverage on a 30-case sample and attributes the weak preview
+to an architecture with no episodic store. No paper describes the
+system; the one arXiv link is to MemoryAgentBench, reviewed and not
+adopted.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Rank sources by configuration, per category.</strong> A
+priority per writer and category decides most conflicts before any model
+is asked, and the decision records which rule fired.</li>
+<li><strong>Hold a correction you cannot bind, and withhold what it
+would replace.</strong> The agent gets a notice and no stale answer;
+nothing is guessed.</li>
+<li><strong>Let a vector hit nominate and SQL decide.</strong>
+Re-hydrate every cached or searched id through the same predicate as a
+fresh read, and drop a cached ranking whole when one row changed.</li>
+<li><strong>Make the operator decision a compare-and-swap on the
+preview.</strong> A digest of everything shown, re-checked under locks,
+refuses a decision on state the operator did not see.</li>
+<li><strong>Bind a writer to its key.</strong> A service name that
+arrives with another key is refused.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not keep an edit route beside the ledger.</strong> Every
+text change should pass through the path that writes the claim, or the
+read gate checks the wrong thing.</li>
+<li><strong>Close the predecessor's interval on supersession</strong>,
+or historical reads lose the value they exist to answer.</li>
+<li><strong>Do not let a historical read skip the current read's
+holds</strong> without saying so in the response.</li>
+<li><strong>Do not key a decline on the event that carried it</strong>
+if the same claim will be sent again.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a team building a customer-facing agent whose facts come from
+several backend systems that disagree, with an operator who can answer a
+correction queue, and an engineering budget for PostgreSQL, Redis,
+Qdrant, Celery and a model key. The machinery assumes the facts are
+about a customer and the writers are known in advance.</p>
+<p>Walk away if memory must recall what was said in a conversation
+rather than what is true about a person, if one process and a file are
+the deployment, or if the only writer is the agent itself: then
+authority ranking has nothing to rank.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether PATCH and the MCP correct route are meant to leave the claim
+ledger untouched for a writer-sourced record.</li>
+<li>Whether a declined correction is meant to return with the next
+event, or whether a value-keyed decline is planned.</li>
+<li>Whether <code>as_of</code> is meant to bypass the holds and the
+claim gate.</li>
+<li>How often a registered writer's correction falls through to pending
+in practice, since a higher-authority writer's correction resolves as
+<code>UPDATE</code> when the vector search finds the target.</li>
+<li>Whether the hosted service runs the tree as committed.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Schema: <code>api/db/models.py</code>,
+<code>api/db/migrations/versions/</code></li>
+<li>Write path: <code>api/routers/memories.py</code>,
+<code>api/services/memory_service.py</code>,
+<code>api/services/provenance_service.py</code>,
+<code>api/tasks/extraction_tasks.py</code>,
+<code>api/services/extraction_service.py</code>,
+<code>api/services/evidence_policy.py</code></li>
+<li>Resolution and ledger:
+<code>api/services/conflict_resolver.py</code>,
+<code>api/services/claim_ledger_service.py</code>,
+<code>api/services/version_service.py</code></li>
+<li>Retrieval and context: <code>api/services/retriever.py</code>,
+<code>api/db/vector_store.py</code>,
+<code>api/services/context_builder.py</code>,
+<code>api/services/temporal_validity.py</code></li>
+<li>Operator review: <code>api/routers/service_corrections.py</code>,
+<code>api/services/service_correction_service.py</code>,
+<code>api/middleware/rate_limiter.py</code></li>
+<li>Agent routes: <code>api/routers/mcp.py</code></li>
+<li>Background: <code>api/celery_app.py</code>,
+<code>api/tasks/vector_sync_tasks.py</code>,
+<code>api/tasks/decay_tasks.py</code>,
+<code>api/tasks/lifecycle_tasks.py</code></li>
+<li>Beta: <code>beta/bootstrap.py</code>, <code>beta/compose.yml</code>,
+<code>beta/OPERATOR.md</code></li>
+<li>Tests:
+<code>tests/integration/test_retrieval_cache_currentness_postgres.py</code>,
+<code>tests/integration/test_source_decision_postgres.py</code>,
+<code>tests/integration/test_service_correction_resolution.py</code>,
+<code>tests/unit/test_source_retrieval_projection.py</code>,
+<code>tests/unit/test_service_correction_contract.py</code>,
+<code>tests/unit/test_as_of_retrieval.py</code></li>
+<li>Benchmarks: <code>benchmarks/internal/</code>,
+<code>benchmarks/public/</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>Nothing updates or deletes an audit row.</strong>
+<code>git grep -n -E 'delete\(AuditLog|update\(AuditLog' -- api</code>
+returns nothing; the control
+<code>git grep -c 'AuditLog(' -- api/services/conflict_resolver.py</code>
+counts 1.</li>
+<li><strong>Edit and delete write no audit row.</strong>
+<code>git grep -n -E 'AuditLog' -- api/services/memory_service.py</code>
+returns nothing; the control
+<code>git grep -c 'record_version' -- api/services/memory_service.py</code>
+counts 4.</li>
+<li><strong>The edit path reads no claim.</strong>
+<code>git grep -n -E 'MemoryClaim|ClaimLedger' -- api/services/memory_service.py</code>
+returns the imports and lines 797-825, all inside
+<code>_hard_delete_memory_and_reconcile_claims</code>.</li>
+<li><strong>Nothing reads a rejected value back.</strong>
+<code>git grep -n -E 'AuditLog\.(action|old_value|new_value)' -- api</code>
+returns nothing; <code>git grep -n -w tombstone -- api</code> returns
+only <code>preference_claim_service.py:262</code>.</li>
+<li><strong>Writer registration does not check key permissions.</strong>
+<code>git grep -n -E '"admin"' -- api/routers/tenant.py api/services/provenance_service.py</code>
+returns nothing; the control
+<code>git grep -c '"admin"' -- api/services/service_correction_service.py</code>
+counts 2.</li>
+<li><strong>No MCP server in the tree.</strong>
+<code>git grep -n -E 'FastMCP|mcp\.tool|tools/list|@server\.' -- . ':!*.lock'</code>
+returns nothing; the control
+<code>git grep -c -E 'APIRouter' -- api/routers/mcp.py</code> counts
+2.</li>
+<li><strong>No paper.</strong>
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex|@article|@misc' -- . ':!*.lock' ':!*package-lock.json'</code>
+returns <code>benchmarks/public/selection-v2.md:43</code> only;
+<code>CITATION.cff</code> is absent.</li>
+<li><strong>No submodules.</strong> <code>.gitmodules</code> is
+absent.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/memengine/memory-api/commit/e3bcbd4292dd07143349a5a3577d9d7f715356d8"><code class="commit-id" title="e3bcbd4292dd07143349a5a3577d9d7f715356d8">e3bcbd42…</code></a>.
+First reading, read at the user's request from the 2026-12-02 triage
+shortlist, from a full clone at the head of <code>main</code>, read
+only. Screened: no auto-run surface; <code>pyproject.toml</code> inside
+the seven-day cooldown; three build-time execution surfaces
+(<code>Makefile</code>, the TypeScript SDK's
+<code>prepublishOnly</code>, <code>tests/conftest.py</code>); three
+unpinned surfaces (both Python manifests without lockfiles, two floating
+ranges in <code>sdk/typescript/package.json</code> beside its lockfile);
+<code>AGENTS.md</code> read as data. The EdTech, support and passport
+planes and the billing code were not read beyond where the main path
+reaches them. Nothing was installed, built or run, and no test was run.
+Six marks (<a href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -837,6 +837,24 @@ copy the record time into it
 (<code>src/kairn/importers/git.py:175</code>, <code>:198</code>), and no
 tool accepts either field, so wherever both clocks are set they hold one
 value.</p>
+<p><a href="../../systems/memengine-memory-api/">MemoryOS
+(memengine)</a> takes validity only from the writer and does not close
+it on supersession. A registered service sends
+<code>effective_from</code> and <code>effective_until</code> in its
+source scope, the resolver copies them onto the memory and its claim
+revision, current reads drop rows outside the interval, and
+<code>as_of</code> selects by it
+(<code>api/services/temporal_validity.py:7-20</code>,
+<code>api/services/retriever.py:1166-1254</code>).
+<code>_archive_memory</code> sets <code>is_archived</code> and leaves
+<code>effective_until</code> empty, and the as-of query admits an
+archived row only when it has a bound, so a value replaced before anyone
+sent an interval is missing from every historical read, including those
+dated while it held
+(<code>api/services/conflict_resolver.py:3107-3140</code>,
+<code>api/services/retriever.py:1185</code>). The as-of path also
+returns before the current read's holds and claim gate run
+(<code>api/services/retriever.py:222</code>).</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

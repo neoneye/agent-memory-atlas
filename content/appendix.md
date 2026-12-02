@@ -617,6 +617,7 @@ page_kind: comparison
 - [`openjarvis`](../systems/openjarvis/)
 - [`witness`](../systems/witness/)
 - [`memforge`](../systems/memforge/)
+- [`memengine-memory-api`](../systems/memengine-memory-api/)
 
 ## Repos Inspected
 
@@ -1540,6 +1541,7 @@ page_kind: comparison
 - [salishforge/memforge](https://github.com/salishforge/memforge) at [`f07e137053931ef3b0840d2f55b0cded2daf0643`](https://github.com/salishforge/memforge/commit/f07e137053931ef3b0840d2f55b0cded2daf0643) — read only, from a full clone at the head of `main` on 2 December 2026, read at the user's request from the 2026-12-02 triage shortlist. Screened: one auto-run surface (`.claude/settings.local.json`, a local permissions file), nothing inside the cooldown, no build-time execution, two unpinned surfaces (`package.json` with 17 floating ranges beside a `package-lock.json` unchanged for 127 days, and `python/pyproject.toml` with no lockfile), and `CLAUDE.md` read as data. The dashboard, most of the dream-runs worker and the Python SDK's internals were not read. Nothing was installed, built or run, and none of the 507 test cases was run. MIT in `LICENSE`. Five marks.
 
 Also add `- [`memforge`](../systems/memforge/)` to the systems list above "## Repos Inspected", after `openjarvis`.
+- [memengine/memory-api](https://github.com/memengine/memory-api) at [`e3bcbd4292dd07143349a5a3577d9d7f715356d8`](https://github.com/memengine/memory-api/commit/e3bcbd4292dd07143349a5a3577d9d7f715356d8) — read only, from a full clone at the head of `main` on 2 December 2026, read at the user's request from the 2026-12-02 triage shortlist. Screened before reading: no auto-run surface, `pyproject.toml` inside the cooldown, three build-time execution surfaces (`Makefile`, the TypeScript SDK's `prepublishOnly`, `tests/conftest.py`), three unpinned surfaces. The write, resolution, claim ledger, retrieval, operator-correction, MCP routes and their tests were read; the EdTech, support and passport planes and the billing code were not. Nothing was installed, built or run, and none of the 1,957 Python test functions was run. MIT. Six marks.
 
 ## What the licences actually say
 
