@@ -891,6 +891,20 @@ retired (<code>core/memory/stale-cleaner.ts:193</code>,
 association expansion fetches neighbours by id after the supersession
 filter, so the <code>supersedes</code> edge the resolver writes can pull
 the retired row back.</p>
+<p><a href="../../systems/xopc/">xopc</a> has the resolver and half the
+detector. Its write-time reconciler detects an overlapping value in the
+same slot and resolves it by authority — explicit supersedes, a newer
+dynamic value supersedes, the rest are stored <code>conflicted</code> or
+<code>needs_review</code>
+(<code>src/user-model/repository.ts:361-441</code>). The daily
+maintenance adds a second detector that moves an active assertion to
+review when an owner evidence link with relation
+<code>contradicts</code> is newer than it
+(<code>src/memory-maintenance/service.ts:194-224</code>), and every
+product insert into <code>user_assertion_evidence</code> passes
+<code>supports</code>; the only <code>contradicts</code> row in the tree
+is raw SQL in that pass's test. The user documentation describes the
+pass as checking contradictions.</p>
 <p><a href="../../systems/curion/">Curion</a> detects on the write path
 and resolves nothing. When a new summary matches one of its supersession
 phrases, older active rows that share its words get a

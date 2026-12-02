@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 926 reports.**
+**This page covers all 927 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8583,3 +8583,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 18,202 lines of TypeScript in `src` outside the benchmark, 90 commits from 12 June to 25 November 2026, ten tags to v0.3.7; 1,718 `node:test` cases run in CI only on manual dispatch, none run here; the benchmark numbers are prose over a gitignored result directory. No marks.
 - Study when: you want a write path that keeps raw input out of storage and refuses secrets before the first model call, or a retrieval benchmark that reports abstention and current truth.
 - Do not copy when: a project will hold more than a couple of hundred memories, users correct facts by saying so, or separate clients' projects share one machine account.
+
+### [`xopc`](../systems/xopc/)
+- Best idea: **a refusal keyed on the value, written by every way a person removes one.** Reject, archive, delete, correction and scope move all write SHA-256 fingerprints of slot and value and of the scoped statement into `memory_suppressions`; the reconciler and the knowledge writer refuse a match inside the write transaction, and only an explicit restore removes one.
+- Second idea: a working-assumption tier. An unconfirmed inference at 0.7 confidence or above, normal sensitivity and low or medium consequence may enter the prompt, under a heading that says it may be wrong and never authorises an action, and it never displaces confirmed context.
+- Biggest risk: **the agent can confirm its own inference.** `user_context_update` sets an assertion active with authority `user_explicit` and confidence 1 when its quote is a substring of the pending user message, so a one-word reply clears the inference; only collaboration rules wait for the console.
+- Second risk: a contradiction pass with no producer, and an audit that leaves with its subject. The daily maintenance reads `relation = 'contradicts'`, which only a test inserts; status events cascade on delete and `clearMemoryAudit` removes maintenance decisions and context rows; a single-valued slot's key omits the value, so one refusal blocks the predicate's future inferred values.
+- Most reusable component: `reconcileAssertion`, `assertionFingerprints` and `deleteUserAssertion` in `src/user-model/repository.ts:361-441`, `:744-794`, with `src/user-context/memory-suppression.ts`.
+- Maturity impression: MIT; 395,225 lines of TypeScript in src across 4,710 commits from 3 February to 2 December 2026, almost all from one author account; 13,133 test-call lines in 2,249 test files run in four CI shards, none run here. Six marks: `tombstone`, `trust_state`, `bitemporal`, `scope_enforced`, `human_review`, `negative_eval`.
+- Study when: a single-owner assistant must learn preferences from conversation, keep corrections sticky and show what it injected each turn.
+- Do not copy when: approval of inferred memory must be a person's act, or the deletion record must survive the deletion.
