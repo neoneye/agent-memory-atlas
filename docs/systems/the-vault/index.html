@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first TypeScript memory
+for coding agents: typed project records in SQLite and Markdown, served
+over MCP, a CLI and an Electron console.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="The Vault — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first TypeScript
+memory for coding agents: typed project records in SQLite and Markdown,
+served over MCP, a CLI and an Electron console.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Vault — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first TypeScript
+memory for coding agents: typed project records in SQLite and Markdown,
+served over MCP, a CLI and an Electron console.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>The Vault — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "The Vault",
+      "description": "A local-first TypeScript memory for coding agents: typed project records in SQLite and Markdown, served over MCP, a CLI and an Electron console.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Project memory for coding agents whose
+lifecycle sweep and review verbs both run ahead of the person</p>
+          <h1>The Vault</h1>
+          <p class="document-deck">A local-first TypeScript memory for
+coding agents: typed project records in SQLite and Markdown, served over
+MCP, a CLI and an Electron console.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/aliihsaad/the-vault">
+              <span>Source</span>
+              <strong>aliihsaad/the-vault</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/aliihsaad/the-vault/commit/6ec2485b83bb2062bc052b780b01701a4c711b8c" title="6ec2485b83bb2062bc052b780b01701a4c711b8c">
+              <span>Analyzed revision</span>
+              <code>6ec2485b…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/aliihsaad--the-vault" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>aliihsaad--the-vault</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and in the root and all four package manifests</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>28,088
+lines of non-test TypeScript in packages/core, 26,504 in the Electron
+desktop, 2,762 in the MCP server and 255 in the CLI; the memory is
+retrieve.service.ts (1,258), agent-duties.service.ts (1,697),
+ranking.service.ts (333), save.service.ts (238), proposal.service.ts
+(495) and database/connection.ts (958)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>130
+commits from 30 April to 10 October 2026, all under one name; 32 tags
+from v0.1.0 to v0.6.7</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>417
+vitest cases in 58 files; the only workflow runs on a tag push or by
+hand and typechecks and builds without running them; none run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>The Vault is a single-user project memory for coding agents: typed
+records in SQLite with a Markdown mirror, written and recalled over an
+MCP server that Claude Code, Claude Desktop and Codex share, and curated
+in an Electron console. Notable: the recall predicate is built so a
+promoted memory cannot leak out of its project, with the regression case
+committed, and database triggers keep "brain" projects free of
+executable work. Weak: the lifecycle around the records. The hourly
+sweep times every stage from the last read, so a memory read once two
+months ago reaches <code>pending_delete</code> in three passes. That
+state returns the memory to the session-start briefing. And the review
+verbs that should gate deletion sit on the agent's own tool surface.</p>
+<p>A memory is what an agent decided to save: a handoff, a decision, a
+plan, a session summary, each with subject, summary, tags, keywords,
+next steps and related files. Nothing is extracted from transcripts.
+Recall is deterministic substring scoring over every recallable row of
+one project, with an optional model re-rank when an OpenRouter or
+LLM-Hub key is configured. No embeddings and no full-text index are
+involved.</p>
+<p>Three marks: <code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>. Four are withheld, each for a stated reason
+(<a href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is believed from the moment it is saved. The caller may
+choose its status on the write
+(<code>packages/mcp-server/src/index.ts:150</code>), it defaults to
+<code>active</code>, and no state means "on record but not believed".
+The statuses are a retention ladder and a ranking signal, not an
+epistemic one:</p>
+<ul>
+<li><strong><code>active</code></strong>,
+<strong><code>resolved</code></strong>,
+<strong><code>draft</code></strong>,
+<strong><code>stale</code></strong>: all recalled. <code>stale</code>
+carries no ranking penalty, and nothing on a read path branches on
+<code>draft</code>.</li>
+<li><strong><code>archived</code></strong> and
+<strong><code>pending_delete</code></strong>: excluded from the recall
+candidate set unless the row is promoted
+(<code>packages/core/src/services/retrieve.service.ts:285-292</code>).</li>
+<li><strong><code>promoted</code></strong>: a status and a separate
+boolean. The boolean adds 42 to 74 points in ranking, keeps an archived
+row in recall, exempts the row from the sweep, and makes
+<code>confirm_delete</code> refuse it (<code>:819-828</code>).</li>
+</ul>
+<p>Four writers move a memory along that ladder.</p>
+<ul>
+<li><strong>The agent</strong>, through
+<code>vault_update_memory</code>, <code>vault_archive_memory</code> and
+<code>vault_promote_memory</code>, can set any status but cannot clear
+<code>promoted</code>.</li>
+<li><strong>A model</strong>, after every save when enrichment is
+configured, answers yes or no to "should this be promoted"; yes sets
+both fields
+(<code>packages/core/src/services/enrichment.service.ts:269-291</code>).</li>
+<li><strong>The hourly sweep</strong> in the task executor moves an idle
+row with under three counted reads down one stage per pass, and promotes
+any row with ten counted reads or three inbound links
+(<code>packages/core/src/services/agent-duties.service.ts:368-521</code>).</li>
+<li><strong>The person</strong>, in the desktop, can demote, restore and
+delete.</li>
+</ul>
+<p>A memory dies one way: <code>confirm_delete</code>, from
+<code>pending_delete</code> or <code>archived</code>, which removes the
+row and the file. The desktop's review pane calls it, and so can the
+agent over MCP.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a saved memory is believed at once; a model's yes or a read count promotes it beyond the sweep and beyond deletion; the sweep's clock is the last read, so the waits between stages collapse for a row read long ago; pending_delete is out of recall and back in the briefing; the deletion verb is on both doors</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a saved memory is believed at once; a model&#39;s yes or a read count promotes it beyond the sweep and beyond deletion; the sweep&#39;s clock is the last read, so the waits between stages collapse for a row read long ago; pending_delete is out of recall and back in the briefing; the deletion verb is on both doors
+flowchart TD
+    subgraph W[&quot;Writers&quot;]
+      direction TB
+      A[&quot;Agent:&lt;br/&gt;vault_save_memory&quot;]
+      T[&quot;Delegated task&lt;br/&gt;result, saved active&quot;]
+      A ~~~ T
+    end
+    W --&gt; ACT[&quot;active&lt;br/&gt;recalled at once&quot;]
+    ACT -- &quot;model yes, 10 reads&lt;br/&gt;or 3 inbound links&quot; --&gt; PRO[&quot;promoted&lt;br/&gt;never swept,&lt;br/&gt;never deleted&quot;]
+    ACT -- &quot;sweep: last read&lt;br/&gt;30 days ago&quot; --&gt; ST[&quot;stale&lt;br/&gt;a label only&quot;]
+    ACT -- &quot;agent: archive&quot; --&gt; AR
+    ST -- &quot;next hourly pass,&lt;br/&gt;same last read&quot; --&gt; AR[&quot;archived&lt;br/&gt;out of recall and&lt;br/&gt;out of the briefing&quot;]
+    AR -- &quot;next hourly pass,&lt;br/&gt;last read 60 days ago&quot; --&gt; PD[&quot;pending_delete&lt;br/&gt;out of recall, back&lt;br/&gt;in the briefing and&lt;br/&gt;related expansion&quot;]
+    PD --&gt; DEL[&quot;confirm_delete:&lt;br/&gt;desktop pane or&lt;br/&gt;the same agent&lt;br/&gt;over MCP&quot;]
+    AR --&gt; DEL
+    DEL --&gt; GONE[&quot;row and file gone;&lt;br/&gt;activity_logs keeps&lt;br/&gt;the uid and title&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A pnpm workspace of four packages. <code>packages/core</code> holds
+every rule: the <code>Vault</code> facade, the services, the Drizzle
+schema and the raw DDL that creates tables and triggers at startup
+(<code>packages/core/src/vault.ts:330-1520</code>,
+<code>packages/core/src/database/connection.ts:67-790</code>). The MCP
+server, the CLI and the Electron main process each construct a
+<code>Vault</code> over the same root and call it in process.</p>
+<p>Storage is one SQLite file under <code>~/Vault/registry</code>,
+opened in WAL mode with a five-second busy timeout
+(<code>connection.ts:37-40</code>), so the desktop and one MCP process
+per connected client can share it. Each memory is also written as a
+Markdown file with YAML frontmatter under
+<code>~/Vault/projects/&lt;slug&gt;/</code>, rewritten on every update
+and moved to an archive folder on archive
+(<code>packages/core/src/services/file.service.ts:58-160</code>). The
+row is the source of truth; the file is a mirror.</p>
+<p>Model calls go to OpenRouter or an LLM-Hub endpoint, with a primary
+and a fallback, keyed from the environment or the desktop's settings.
+They serve save-time tags and promotion, recall re-rank and summary,
+delegated tasks and the project review. Without a key every one of those
+paths is skipped and the rest works.</p>
+<p>Two optional extensions sit beside the memory. Graphify, an external
+code-graph tool the Vault installs and drives, adds eight structural
+query tools. Vault Collab, a multi-agent session and handoff layer,
+keeps its own SQLite store, which the core reads for the desktop
+cockpit. Neither changes what a memory is.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Windows is the release target: an NSIS installer bundles Node and the
+MCP sidecar, and the desktop writes the client MCP entries and skill
+files. From source it is <code>pnpm install</code> and a build that
+compiles <code>better-sqlite3</code>. Nothing runs besides the processes
+themselves. It is fully local and offline without a model key. The store
+is inspectable twice over, as SQLite and as Markdown, though editing a
+file changes nothing the recall reads.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Save.</strong> <code>vault_save_memory</code> →
+<code>requireTypedProjectForAgentWrite</code> →
+<code>Vault.saveMemory</code> → <code>saveMemory</code>: validate,
+resolve the canonical project, refuse next steps in a brain project,
+write the file, insert the row, register tags, log, then fire enrichment
+and post-save duties without awaiting them
+(<code>packages/mcp-server/src/index.ts:137-205</code>,
+<code>packages/mcp-server/src/project-admission.ts:7-26</code>,
+<code>packages/core/src/services/save.service.ts:49-238</code>).</li>
+<li><strong>Post-save duties.</strong>
+<code>schedulePostSaveDuties</code> →
+<code>executeDuplicateDetection</code> (word overlap of 0.35 links both
+rows; 0.72 suggests a merge in the queued task's prompt), then organize
+and enrich tasks, then <code>executeProjectReview</code>
+(<code>packages/core/src/services/agent-duties.service.ts:71-283</code>).</li>
+<li><strong>Recall.</strong> <code>vault_recall_context</code> →
+<code>recallContext</code>: candidate SQL, rank, optional re-rank,
+related expansion, proactive context, cross-project matches, open loops,
+optional summary, access bump, log
+(<code>packages/core/src/services/retrieve.service.ts:253-468</code>).</li>
+<li><strong>Briefing.</strong> <code>vault_get_project_briefing</code> →
+<code>buildProjectBriefing</code>
+(<code>agent-duties.service.ts:649-686</code>).</li>
+<li><strong>Lifecycle.</strong>
+<code>TaskExecutor.runMaintenanceIfDue</code> →
+<code>executeStaleArchival</code>, <code>executeAutoPromotion</code>
+(<code>packages/core/src/services/task-executor.ts:311-322</code>).</li>
+<li><strong>Delete.</strong> <code>vault_confirm_delete</code> or the
+desktop's <code>vault:confirmMemoryDelete</code> →
+<code>confirmMemoryDelete</code>
+(<code>retrieve.service.ts:819-855</code>).</li>
+<li><strong>Proposals.</strong> <code>executeProjectReview</code> →
+<code>createProjectProposal</code>; decided by
+<code>vault_decide_project_proposal</code> or the desktop pane →
+<code>decideProjectProposal</code> →
+<code>updateProjectDescription</code>,
+<code>addProjectRelationship</code> or <code>mergeProject</code>
+(<code>packages/core/src/services/proposal.service.ts:52-420</code>).</li>
+<li><strong>Task results.</strong> <code>completeTask</code> →
+<code>persistTaskResultMemory</code>
+(<code>packages/core/src/services/task.service.ts:509</code>,
+<code>:745-786</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><code>memory_items</code>: uid, title, <code>project</code> (a name,
+not a key), source app and session, memory type, subject, summary,
+content, keywords, tags, routine type, status, priority,
+<code>promoted</code>, next steps, related item uids, related files,
+vault path, <code>created_at</code>, <code>updated_at</code>,
+<code>last_accessed_at</code>, <code>access_count</code>,
+<code>snoozed_until</code>, <code>outcome</code>
+(<code>packages/core/src/database/schema.ts:11-61</code>).</li>
+<li><code>projects</code>: name and description, plus a uid, a type
+(<code>work_project</code>, <code>brain_context</code>,
+<code>unclassified</code>), a lifecycle state, policy ids and an
+owner.</li>
+<li><code>memory_links</code>: typed links, written by duplicate
+detection (<code>related</code>) and memory merge
+(<code>supersedes</code>); recall expansion reads the row's own
+<code>related_item_ids</code> instead.</li>
+<li><code>project_proposals</code>: type, JSON payload, rationale,
+confidence, status, evidence uids, <code>created_by</code>,
+<code>decided_by</code>.</li>
+<li><code>activity_logs</code>: timestamp, source client, project,
+action, target, status, latency, a model flag, message, metadata.</li>
+<li><code>open_loops</code>, <code>loop_events</code>,
+<code>approval_requests</code>, <code>approval_records</code>,
+<code>project_events</code>, <code>gate_events</code>: the open-loops v2
+layer, a commitment record with a state machine, evidence and an
+insert-only event table per kind.</li>
+</ul>
+<p>Every time is a record time. <code>snoozed_until</code> and an open
+loop's trigger value are schedules. The memory types are labels for
+ranking and filing; a decision and a summary are stored and retrieved
+the same way. Provenance is the source app, detected from the MCP
+handshake when the caller omits it
+(<code>packages/mcp-server/src/source-app.ts</code>), and an optional
+session id.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Candidates.</strong> With a project, the SQL admits rows of
+that project that are not archived or pending deletion, or are promoted;
+a memory uid named anywhere in the query is admitted from any project.
+The comment beside the predicate records why it is composed with drizzle
+<code>or()</code>: a raw SQL fragment once leaked every promoted row of
+every project into every recall
+(<code>retrieve.service.ts:270-300</code>). Without a project, every
+recallable row is a candidate. There is no <code>LIMIT</code> on this
+read; the whole set is scored in TypeScript.</p>
+<p><strong>Scoring.</strong> <code>scoreCandidate</code> sums fixed
+weights: uid 120, project 50, subject 40 or 20, title 32 or 18, 10 per
+keyword, 8 per tag, promoted 42 plus 14 for a decision and 18 for
+canonical, type and priority boosts, recency 15 or 8, archived −20 and 5
+for more than five reads. Query-text substring hits on title, subject,
+summary, tags and keywords add more
+(<code>packages/core/src/services/ranking.service.ts:19-43</code>,
+<code>:140-332</code>). Content is not searched. When the query has any
+relevance input, a row with a relevance hit always ranks above one
+without (<code>:118-135</code>), so a canonical decision cannot bury an
+on-topic match.</p>
+<p><strong>Model steps.</strong> With 3 to 15 matches and a key, a model
+scores each 0 to 100 and the result is blended 60/40 with the
+deterministic score, under a three second timeout
+(<code>enrichment.service.ts:133-207</code>). The context summary is
+built only from matches whose pre-rerank relevance is at least 20, and
+is dropped when the model answers <code>NONE</code> or is cut off
+(<code>retrieve.service.ts:407-425</code>,
+<code>enrichment.service.ts:209-240</code>).</p>
+<p><strong>Expansion.</strong> Up to five rows are appended through the
+top matches' <code>related_item_ids</code>
+(<code>agent-duties.service.ts:523-575</code>), five proactive rows from
+the project's promoted decisions, active plans, handoffs and keyword
+hits (<code>:578-647</code>), up to three cross-project matches gated on
+phrase-level relevance of at least 15
+(<code>retrieve.service.ts:355-378</code>), and the five most pressing
+open loops.</p>
+<p><strong>What the expansions read.</strong> The candidate SQL excludes
+<code>archived</code> and <code>pending_delete</code>. The three
+expansion paths and the briefing exclude <code>archived</code> only, and
+related expansion does not check the project. A row the sweep has moved
+to <code>pending_delete</code> is therefore absent from
+<code>top_matches</code> and present in <code>proactive</code>, in
+<code>related</code>, and in every section of
+<code>vault_get_project_briefing</code>, which the skill files call at
+session start. The MCP description of
+<code>vault_list_pending_deletes</code> says these items "are excluded
+from recall".</p>
+<p>Nothing is injected. The skill files tell the agent to recall at
+session start and before debugging.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit tool calls into a project that must already exist
+and be typed; the MCP server refuses an unknown or
+<code>unclassified</code> project and tells the agent to create one
+first (<code>project-admission.ts:7-26</code>). The desktop and CLI do
+not apply that check. A brain project refuses non-empty next steps in
+the service and again in a trigger
+(<code>connection.ts:661-677</code>).</p>
+<p><strong>Every save leaves three follow-ups.</strong> Duplicate
+detection compares the new summary with every unarchived row of the
+project by word overlap and writes the link into both rows'
+<code>related_item_ids</code>, so related expansion in recall is partly
+a product of word overlap. Organize and enrich tasks are queued for
+sparse metadata or a summary under 100 characters; they run only when
+the executor runs. With a key, <code>enrichAfterSave</code> asks for
+tags and for a promotion verdict and writes both back.</p>
+<p><strong>The author's summary is protected on one path and not the
+other.</strong> <code>enrichAfterSave</code> never rewrites it; the
+file's own comment records the truncated model "polish" that once
+overwrote summaries (<code>enrichment.service.ts:29-34</code>). The
+enrich duty replaces a summary with a longer one, 40 to 600 characters
+long, and logs the previous text in the activity row
+(<code>packages/core/src/services/duty-apply.service.ts:107-140</code>,
+<code>:229-238</code>).</p>
+<p><strong>Delegated work becomes memory.</strong> A task the agent
+queues with <code>vault_create_task</code> runs against the configured
+model, and the answer is saved as an <code>active</code> memory tagged
+<code>task-result</code> in the task's project, unless the task opted
+out (<code>task.service.ts:745-786</code>). The save runs enrichment
+like any other, so the model's answer can be promoted by a second model
+call.</p>
+<p><strong>A merge of two memories is a rewrite and an archive.</strong>
+<code>mergeMemoryItems</code> unions the fields into the kept row,
+concatenates distinct summaries, rewrites references, writes a
+<code>supersedes</code> link and archives the other
+(<code>agent-duties.service.ts:285-353</code>). Its only callers are the
+<code>Vault</code> facade and a test.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>A save blocks on a file write and a handful of SQLite statements,
+none in a transaction, and on no model. The model work after it is not
+awaited, so a save returns at once and its tags and promotion land
+seconds later; the memory is recallable immediately. A recall loads
+every recallable row of the project, scores it in memory and, with a
+key, waits up to three seconds for the re-rank and more for the summary.
+The sweep reads the whole <code>memory_items</code> table once an hour
+while the executor runs and rewrites only the rows it moves. The
+response is a JSON pack of the limit plus up to five related, five
+proactive, three cross-project and five loops, with summaries in full;
+nothing bounds it by tokens.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers 54 tools: 30 in
+<code>packages/mcp-server/src/index.ts</code> for memory, tasks,
+proposals and deletion, 16 for projects and open loops
+(<code>open-loops-v2-tools.ts</code>) and 8 for Graphify. The agent
+holds every lifecycle verb the desktop holds except demotion: save,
+update, promote, archive, resolve, merge project, decide proposal,
+confirm delete, and start and stop the executor that runs the sweep.</p>
+<p>The skill files carry the policy. They ask the agent to call
+<code>vault_confirm_delete</code> "only with explicit user OK", to
+confirm with the user before approving a merge proposal, and never to
+close a loop without confirmation
+(<code>skills/claude-vault-skill.md:53-57</code>, <code>:192</code>,
+<code>:290-305</code>). The desktop's client setup installs them into
+<code>~/.claude/skills/vault-memory/</code> and
+<code>~/.codex/AGENTS.md</code>. Each client also keeps a "brain"
+project of operating lessons, named per client.</p>
+<p>There are no hooks. A session that does not call
+<code>vault_recall_context</code> or
+<code>vault_get_project_briefing</code> starts with nothing.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-sweep-runs-on-the-wrong-clock">The sweep runs on the wrong
+clock</h3>
+<p><code>executeStaleArchival</code> advances one stage per row per
+pass, and its comment says the next stage waits for "a fresh updatedAt
+window" so the user has wall-clock time to intervene
+(<code>agent-duties.service.ts:353-366</code>). The predicates read
+<code>lastAccessedAt || updatedAt || createdAt</code>
+(<code>:463-475</code>). A transition bumps <code>updated_at</code> and
+leaves <code>last_accessed_at</code> alone, so for any row that was ever
+read, the window never restarts. A row whose last counted read was more
+than 60 days ago, with fewer than three reads, goes from
+<code>active</code> to <code>stale</code>, <code>archived</code> and
+<code>pending_delete</code> on three consecutive hourly passes. A row
+never read waits 30 and 60 days between stages, as documented. The
+committed case rewinds both fields together and cannot see the
+difference
+(<code>packages/core/src/task-system.test.ts:588-686</code>).</p>
+<h3 id="deletion-is-a-two-call-sequence-the-agent-holds">Deletion is a
+two-call sequence the agent holds</h3>
+<p><code>confirm_delete</code> accepts <code>archived</code> as well as
+<code>pending_delete</code>, and <code>vault_archive_memory</code> is an
+agent tool, so any unpromoted memory can be removed by two MCP calls.
+The row and the file go; the activity row keeps the uid and title. The
+only gate is the tool description.</p>
+<h3 id="promotion-is-a-one-way-door-on-the-agents-surface">Promotion is
+a one-way door on the agent's surface</h3>
+<p><code>vault_update_memory</code> has no <code>promoted</code> field,
+so an agent can promote but not demote. A model's yes at save time, ten
+counted reads or three inbound links promote with no person involved. A
+promoted row is never swept, is refused by <code>confirm_delete</code>,
+and stays in recall when archived. Only the desktop's Demote button
+clears it
+(<code>packages/desktop/src/components/MemoryView.tsx:441-466</code>).</p>
+<h3 id="two-doors-one-name">Two doors, one name</h3>
+<p>Proposals and deletions are reviewed in the desktop's Reviews pane,
+which passes <code>decidedBy: 'user'</code>
+(<code>packages/desktop/src/components/AgentReviewPane.tsx:203-210</code>).
+The MCP tool <code>vault_decide_project_proposal</code> describes
+<code>decided_by</code> as defaulting to the current source app; it
+passes the argument through, and <code>decideProjectProposal</code>
+defaults an absent value to <code>'user'</code>
+(<code>packages/mcp-server/src/index.ts:1232-1240</code>,
+<code>packages/core/src/services/proposal.service.ts:306</code>). An
+agent's acceptance and a person's are the same row.</p>
+<p>A rejected merge proposal is not remembered. The duplicate check
+considers <code>pending</code> and <code>accepted</code> proposals only
+(<code>proposal.service.ts:36</code>, <code>:196-222</code>), so the
+next project review after the seven-day cooldown files the same merge
+again.</p>
+<h3 id="open-loops-governed-and-governed-by-the-same-actor">Open loops:
+governed, and governed by the same actor</h3>
+<p>The open-loops v2 layer is the most carefully built part of the tree:
+optimistic versions, idempotency keys, outcome-specific evidence
+policies, owner, role, quorum and external approval modes, and
+insert-only event tables. Every MCP call into it stamps the installation
+actor (<code>open-loops-v2-tools.ts:19</code>), and the seeded default
+policy makes that actor the owner of every action
+(<code>packages/core/src/services/open-loop-policy.service.ts:46-100</code>).
+Under the default policy the agent requests a snooze and approves it.
+The security regression suite covers forged external decisions and
+quorum binding under policies it creates
+(<code>packages/core/src/open-loops-v2-security-regression.test.ts:32-120</code>).
+The layer is in shadow mode: recall's <code>open_loops</code> field
+still comes from <code>memory_items</code> next steps.</p>
+<h3 id="what-holds">What holds</h3>
+<p>The project boundary on the recall SQL, with its regression case. The
+brain invariants, enforced in triggers a direct writer cannot skip
+(<code>connection.ts:624-721</code>). The refusal to delete a promoted,
+active or stale row. The activity log, which nothing in the tree
+rewrites. The context summary that refuses to speak without a relevant
+match.</p>
+<h3 id="concurrency">Concurrency</h3>
+<p>The post-save model pass works from the saved snapshot and writes the
+union of its tags with the snapshot's back through
+<code>updateMemory</code>. An agent's tag edit inside that window is
+overwritten, and a promotion verdict lands on whatever status the row
+then has. <code>mergeProject</code> moves files before it updates rows
+and runs without a transaction
+(<code>project.service.ts:465-673</code>).</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>scope_enforced</code></strong> — present.
+<code>project</code> is stored on every row and is an equality predicate
+in the recall, find and latest SQL when given. The scope is the caller's
+choice, and the related expansion and an explicit uid reach past
+it.</li>
+<li><strong><code>audit_log</code></strong> — present.
+<code>activity_logs</code> receives a row from every writer of
+<code>memory_items</code>, and no path updates or deletes it. It is
+append-only by convention, its update rows name fields and not values,
+and it carries recall telemetry in the same table. The open-loop event
+tables are append-only by trigger.</li>
+<li><strong><code>negative_eval</code></strong> — present, on the recall
+candidate set, in a suite no workflow runs.</li>
+<li><strong><code>trust_state</code></strong> — withheld. The statuses
+retain and rank. <code>draft</code> is never read, <code>stale</code>
+changes nothing, and <code>promoted</code> is a boost.</li>
+<li><strong><code>human_review</code></strong> — withheld.
+<code>vault_decide_project_proposal</code> and
+<code>vault_confirm_delete</code> are on the agent's tool surface, so
+the producer can clear its own queue; the desktop pane is a second door.
+Memories themselves are never queued.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A deleted memory
+leaves an activity row; a rejected merge proposal is filed again;
+nothing is keyed on a value.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. Every time on a
+memory is a record time.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The vitest suite covers the services: recall scoping and project
+resolution, ranking order, cross-project gating, summary grounding, the
+open-loop listing and resolution paths, the task queue, duty
+application, the lifecycle sweep and auto-promotion, the project
+review's description validation and merge detection, the open-loops v2
+state machine and its security regressions, Graphify integration, and
+the desktop view models. The release workflow runs on a tag push or by
+hand and runs <code>pnpm lint</code> (a typecheck) and the build; it
+does not run <code>pnpm test</code>
+(<code>.github/workflows/release-windows.yml:46-59</code>).</p>
+<p>Two of the scoping cases are populated negatives and earn the mark:
+another project's promoted canonical decision must stay out while two
+local rows remain, and an archived row must stay out while an archived
+promoted row is present
+(<code>packages/core/src/services/retrieve.service.test.ts:83-115</code>).
+The case that weak and archived foreign matches stay out of the
+cross-project section seeds no local row and asserts an empty list, so
+it passes against a retriever that returns nothing
+(<code>:209-228</code>); its sibling at <code>:195-207</code> is the
+positive control.</p>
+<p>Cases to want first:</p>
+<ul>
+<li>a row read 61 days ago, swept three times, asserted still
+<code>stale</code>;</li>
+<li>a <code>pending_delete</code> row asserted absent from the briefing,
+proactive context and related expansion;</li>
+<li>a related link into another project asserted absent from a scoped
+recall;</li>
+<li>a decision made through MCP asserted distinguishable from one made
+in the desktop;</li>
+<li>a rejected merge asserted not refiled;</li>
+<li>one write against each append-only trigger.</li>
+</ul>
+<p>No benchmark is committed and no paper was found.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Compose the scope predicate so no later clause can widen
+it.</strong> The promoted-row exception sits inside the project filter,
+and the fix for the leak left a populated case behind.</li>
+<li><strong>Put invariants about a project's kind in triggers.</strong>
+A brain project cannot gain next steps or an executable task from any
+writer, including one that bypasses the service.</li>
+<li><strong>Let enrichment add, never replace, what the author
+wrote.</strong> Union tags and keywords under a cap; replace a summary
+only when it is too thin to carry the author's intent, and log the one
+replaced.</li>
+<li><strong>Gate a model summary on pre-rerank relevance</strong>, and
+drop it when the model says the material does not support an
+answer.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not time a lifecycle stage from a field the transition
+does not touch.</strong> The wait between stages must restart at the
+transition.</li>
+<li><strong>Do not filter the deletion path's states in one reader and
+not its neighbours.</strong> Every reader that excludes
+<code>archived</code> must exclude what comes after it.</li>
+<li><strong>Do not put the approve and delete verbs on the agent's tool
+surface</strong> and rely on the skill file. Default an absent decider
+to the caller, never to <code>user</code>.</li>
+<li><strong>Do not let telemetry promote a memory past
+deletion.</strong> Read counts measure reachability.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one developer on Windows who switches between Claude and Codex
+across several projects, wants handoffs and decisions to survive the
+switch, and will open a desktop console to tidy them. The deterministic
+recall needs no key and no service, and the project typing pays off once
+there are a dozen projects. Before relying on the lifecycle, either
+leave the task executor off or fix the sweep's clock. Walk away if more
+than one person shares the store, if a deletion must be a person's
+decision, or if recall must work by meaning rather than by shared
+words.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the sweep is meant to measure idleness from the last read or
+from the last transition; the comment and the code disagree.</li>
+<li>Whether <code>pending_delete</code> is meant to reach the briefing
+and proactive context.</li>
+<li>Whether <code>vault_decide_project_proposal</code> is meant to
+record the client name, as its description says.</li>
+<li>How often the executor runs on an installed desktop; it starts only
+on request.</li>
+<li>Whether the open-loops v2 layer is meant to replace the
+<code>next_steps</code> loops in recall, and when.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Schema and DDL: <code>packages/core/src/database/schema.ts</code>,
+<code>packages/core/src/database/connection.ts</code></li>
+<li>Facade: <code>packages/core/src/vault.ts</code></li>
+<li>Save: <code>packages/core/src/services/save.service.ts</code>,
+<code>packages/core/src/services/file.service.ts</code></li>
+<li>Recall and lifecycle verbs:
+<code>packages/core/src/services/retrieve.service.ts</code>,
+<code>packages/core/src/services/ranking.service.ts</code></li>
+<li>Duties, sweep, expansion, briefing, project review:
+<code>packages/core/src/services/agent-duties.service.ts</code>,
+<code>packages/core/src/services/duty-apply.service.ts</code></li>
+<li>Model calls:
+<code>packages/core/src/services/enrichment.service.ts</code>,
+<code>packages/core/src/services/openrouter-client.ts</code></li>
+<li>Proposals and projects:
+<code>packages/core/src/services/proposal.service.ts</code>,
+<code>packages/core/src/services/project.service.ts</code></li>
+<li>Tasks and executor:
+<code>packages/core/src/services/task.service.ts</code>,
+<code>packages/core/src/services/task-executor.ts</code></li>
+<li>Open loops v2:
+<code>packages/core/src/services/open-loop.service.ts</code>,
+<code>packages/core/src/services/open-loop-policy.service.ts</code>,
+<code>packages/core/src/services/loop-snooze.service.ts</code></li>
+<li>Activity log:
+<code>packages/core/src/services/log.service.ts</code></li>
+<li>MCP: <code>packages/mcp-server/src/index.ts</code>,
+<code>packages/mcp-server/src/open-loops-v2-tools.ts</code>,
+<code>packages/mcp-server/src/project-admission.ts</code></li>
+<li>Desktop review and memory views:
+<code>packages/desktop/src/components/AgentReviewPane.tsx</code>,
+<code>packages/desktop/src/components/MemoryView.tsx</code>,
+<code>packages/desktop/electron/main.ts</code></li>
+<li>Skill files: <code>skills/claude-vault-skill.md</code>,
+<code>skills/codex-vault-skill.md</code></li>
+<li>Tests:
+<code>packages/core/src/services/retrieve.service.test.ts</code>,
+<code>packages/core/src/task-system.test.ts</code>,
+<code>packages/core/src/open-loops-tools.test.ts</code>,
+<code>packages/core/src/open-loops-v2-security-regression.test.ts</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>Nothing rewrites the activity log.</strong>
+<code>git grep -n -E 'update\(activityLogs\)|delete\(activityLogs\)|DELETE FROM activity_logs|UPDATE activity_logs' -- packages</code>
+returns nothing; the control
+<code>git grep -n -F 'insert(activityLogs)' -- packages</code> returns
+<code>log.service.ts:28</code>.</li>
+<li><strong>Every writer of <code>memory_items</code>.</strong>
+<code>git grep -n -E 'update\(memoryItems\)|insert\(memoryItems\)|delete\(memoryItems\)' -- packages</code>,
+excluding test files, returns <code>project.service.ts:545</code>,
+<code>save.service.ts:141</code> and ten lines in
+<code>retrieve.service.ts</code>. Each sits in a function that calls
+<code>logActivity</code>, except the two access bumps: the one in recall
+(<code>:433</code>) is logged as a recall, and the one in
+<code>getMemoryDetail</code> (<code>:530</code>) only when the caller
+asks, which the MCP tool does and the desktop does not
+(<code>packages/core/src/vault.ts:447-468</code>).</li>
+<li><strong>The expansions do not test
+<code>pending_delete</code>.</strong>
+<code>git grep -n -F "'pending_delete'" -- packages/core/src/services</code>
+returns lines in <code>duty-apply.service.ts</code>,
+<code>graphify-corpus.service.ts</code> and
+<code>retrieve.service.ts</code> and none in
+<code>agent-duties.service.ts</code>, where
+<code>git grep -n -E "status (!==|===) 'archived'" -- packages/core/src/services/agent-duties.service.ts</code>
+returns nine lines.</li>
+<li><strong><code>stale</code> does not affect ranking.</strong>
+<code>git grep -n -F stale -- packages/core/src/services/ranking.service.ts</code>
+returns nothing; the control
+<code>git grep -c -F archived -- packages/core/src/services/ranking.service.ts</code>
+counts 2.</li>
+<li><strong>No reader of <code>draft</code>.</strong>
+<code>git grep -n -F "'draft'" -- packages/core/src packages/mcp-server/src</code>
+returns only <code>controlled-values.ts:48</code>.</li>
+<li><strong>The agent cannot demote.</strong>
+<code>git grep -n -w promoted -- packages/mcp-server/src/index.ts</code>
+returns the find filter, the promote handler and output fields, and no
+line inside <code>vault_update_memory</code>
+(<code>:415-463</code>).</li>
+<li><strong>The sweep runs only in the executor.</strong>
+<code>git grep -n -E 'executeStaleArchival\(|executeAutoPromotion\(' -- packages</code>,
+excluding tests, returns the definitions, the facade and
+<code>task-executor.ts:319-320</code>.</li>
+<li><strong>No tombstone.</strong>
+<code>git grep -n -i tombstone -- packages</code> returns nothing; the
+control
+<code>git grep -c -i archive -- packages/core/src/services/retrieve.service.ts</code>
+counts 15.</li>
+<li><strong>No validity time.</strong>
+<code>git grep -n -w -E 'valid_from|validFrom|valid_to|validTo|valid_at|validAt|valid_until' -- packages</code>
+returns nothing; the control
+<code>git grep -c -w -E 'created_at|createdAt' -- packages/core/src/database/schema.ts</code>
+counts 23.</li>
+<li><strong>No embeddings.</strong>
+<code>git grep -n -i -E 'embedding|vector' -- packages/core/src packages/mcp-server/src</code>
+returns nothing; the control
+<code>git grep -n -F cosineSimilarity -- packages/core/src/services/project-similarity.ts</code>
+returns the term-vector similarity used for project merges.</li>
+<li><strong>No workflow runs the tests.</strong>
+<code>git grep -n -E 'pnpm (run )?test|vitest' -- .github</code> returns
+nothing; the control <code>git grep -n -F 'pnpm lint' -- .github</code>
+returns <code>release-windows.yml:49</code>.</li>
+<li><strong>The append-only triggers are untested.</strong>
+<code>git grep -n -F APPEND_ONLY -- '*.test.ts'</code> returns nothing;
+the control
+<code>git grep -c -F APPEND_ONLY -- packages/core/src/database/connection.ts</code>
+counts 10.</li>
+<li><strong>No submodules, no paper.</strong> <code>.gitmodules</code>,
+<code>CITATION.cff</code> and <code>SECURITY.md</code> are absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex|@article|@misc' -- . ':!pnpm-lock.yaml'</code>
+returns nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/aliihsaad/the-vault/commit/6ec2485b83bb2062bc052b780b01701a4c711b8c"><code class="commit-id" title="6ec2485b83bb2062bc052b780b01701a4c711b8c">6ec2485b…</code></a>.
+First reading at the head of <code>main</code> (v0.6.7, dated 10 October
+2026), read at the user's request from the 2026-12-02 triage shortlist,
+from a full clone. Screened: no auto-run surface, no build-time
+execution, nothing inside the cooldown, five unpinned dependency
+surfaces; <code>AGENTS.md</code> and <code>CLAUDE.md</code> read as
+data. Nothing was installed, built or run, and none of the 417 test
+cases was run. Three marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

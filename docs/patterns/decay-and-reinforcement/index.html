@@ -1024,6 +1024,26 @@ Stepping from the stored value instead let an agreeing model snap a
 decayed 0.4 back toward its stored 0.9, which the comment there records.
 A confirmation restarts the clock, and absence never closes a
 version.</p>
+<p><strong><a href="../../systems/the-vault/">The Vault</a> sweeps on
+the last read, and lets reads make a memory immortal.</strong> An hourly
+pass in the task executor moves an unpromoted row with under three
+counted reads from <code>active</code> to <code>stale</code> after 30
+idle days, to <code>archived</code>, and to <code>pending_delete</code>
+after 60, one stage per pass. Its comment promises a fresh wait between
+stages; the predicates read
+<code>last_accessed_at || updated_at || created_at</code> and a
+transition bumps only <code>updated_at</code>, so a row once read and
+then left for 60 days crosses all three stages on three consecutive
+passes, while a row never read waits the documented time
+(<code>packages/core/src/services/agent-duties.service.ts:353-475</code>).
+The committed case rewinds both fields together and cannot see it
+(<code>packages/core/src/task-system.test.ts:588-686</code>).
+Reinforcement runs the other way with no ceiling: ten counted reads or
+three inbound links promote a row, and a promoted row is never swept and
+is refused by deletion (<code>agent-duties.service.ts:481-521</code>,
+<code>packages/core/src/services/retrieve.service.ts:819-828</code>).
+Reads measure reachability, so the rows recall already favours become
+the ones nothing can retire.</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Store retrieval strength separately from confidence and trust.</li>

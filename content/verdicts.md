@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 927 reports.**
+**This page covers all 928 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8593,3 +8593,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 395,225 lines of TypeScript in src across 4,710 commits from 3 February to 2 December 2026, almost all from one author account; 13,133 test-call lines in 2,249 test files run in four CI shards, none run here. Six marks: `tombstone`, `trust_state`, `bitemporal`, `scope_enforced`, `human_review`, `negative_eval`.
 - Study when: a single-owner assistant must learn preferences from conversation, keep corrections sticky and show what it injected each turn.
 - Do not copy when: approval of inferred memory must be a person's act, or the deletion record must survive the deletion.
+
+### [`the-vault`](../systems/the-vault/)
+- Best idea: **a scope predicate no exception can widen.** The recall SQL puts the promoted-or-live clause inside the project filter with drizzle `or()`, after a raw fragment once leaked every promoted row of every project into every recall, and a populated case requires another project's promoted canonical decision absent while two local rows remain (`packages/core/src/services/retrieve.service.ts:270-300`, `retrieve.service.test.ts:83-92`).
+- Second idea: invariants about a project's kind in triggers. A brain project, the client's own operating lessons, cannot gain next steps or an executable task from any writer, including one that bypasses the service (`packages/core/src/database/connection.ts:624-721`).
+- Biggest risk: **a lifecycle sweep on the wrong clock.** `executeStaleArchival` documents a fresh wait between stages and measures each from `last_accessed_at`, which a transition does not touch, so a memory last read over 60 days ago with under three reads goes from `active` to `pending_delete` in three hourly passes; `pending_delete` rows then return in the briefing, proactive context and related expansion while recall excludes them.
+- Second risk: review verbs on the producer's surface. `vault_decide_project_proposal` and `vault_confirm_delete` are MCP tools, an absent decider is recorded as `user`, archive-then-confirm deletes any unpromoted memory in two calls, a rejected merge proposal is filed again, and a model's yes promotes a memory past the sweep and past deletion with only the desktop able to undo it.
+- Most reusable component: the candidate predicate in `recallContext` with its two populated cases, and `pickImprovedSummary` in `packages/core/src/services/duty-apply.service.ts:229-238`, which replaces only a thin summary with a longer one and logs the text it replaced.
+- Maturity impression: MIT; 28,088 lines of non-test TypeScript in `packages/core` in 130 commits from 30 April to 10 October 2026, all under one name; 417 vitest cases that the only workflow does not run, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: you want a project-scoped recall predicate with its leak regression, or deterministic substring ranking that keeps on-topic matches above boosted canonical rows.
+- Do not copy when: a deletion must be a person's decision, a lifecycle stage must wait after the previous one, or recall must work by meaning rather than by shared words.
