@@ -20996,6 +20996,84 @@ run, and the source is not archived. The paper would come into scope
 only through a system that saves <code>B</code> between sessions and
 lets a user or agent read, correct or delete what it holds; none of its
 tasks does.</li>
+<li><strong><code>Chang-Tong/dsh-unified-context</code> was examined and
+has no report: it moves five harnesses' sessions and memory into
+DeepSeek Harness, and everything it writes is either another program's
+record or an index the next run rebuilds from disk.</strong> MIT
+(<code>LICENSE</code>, which both READMEs cite;
+<code>package.json</code> ships the file and has no <code>license</code>
+field), 5,558 lines of JavaScript and TypeScript in 24 files outside
+tests, scripts and the built client bundle, 74 Vitest cases in 13 files,
+47 commits by one author between 14 August and 9 November 2026, read
+from a full clone at <a
+href="https://github.com/Chang-Tong/dsh-unified-context/commit/108a5f09a151754220f66e5e9a0214f98551d802"><code class="commit-id" title="108a5f09a151754220f66e5e9a0214f98551d802">108a5f09…</code></a>,
+the head of <code>main</code>. Readers parse pi, opencode, Codex, Claude
+Code and WorkBuddy transcripts and write them into dsh's own session
+store, through <code>ctx.sessionPersistence</code>
+(<code>plugin/import-service.mjs:102-107</code>, <code>:214</code>) or
+as zstd JSONL artifacts in the JSONL backend's layout
+(<code>lib/dsh-writer.mjs:72-94</code>); its only read of them is an id
+check that skips sessions already imported
+(<code>plugin/import-service.mjs:115</code>,
+<code>lib/dsh-writer.mjs:97-111</code>), and listing and resuming them
+is the <a href="../systems/deepseek-harness/">DeepSeek Harness</a>
+session store. <code>lib/memory.mjs</code> writes no note. In the
+default <code>authority</code> mode it picks one harness's directory per
+scope — project memory from Claude Code, then WorkBuddy; agent memory
+from Codex, then Claude Code (<code>:52-53</code>) — and makes the
+others relative symlinks to it, replacing a directory only when it is
+empty or byte-identical and reporting a divergent one as a conflict
+(<code>:306-403</code>); <code>applyMemoryPlan</code> re-checks the hash
+or content observed at planning time before each write or removal
+(<code>:649-706</code>). <code>merge</code> mode writes
+<code>.agents/memory/MEMORY.md</code> as a list of every harness's notes
+by absolute path under a header saying manual edits are overwritten
+(<code>:510-559</code>), and both modes upsert a marked block into the
+project <code>AGENTS.md</code> naming up to 20 notes with a title and a
+description lifted from frontmatter or the first body line
+(<code>:48</code>, <code>:137-159</code>, <code>:405-433</code>). The
+one file it later reads back for itself,
+<code>$DSH_HOME/unified-context-state.json</code>, holds per-project
+<code>imported</code> or <code>declined</code> answers so the
+session-start prompt is not repeated
+(<code>plugin/migrate-on-start.mjs:40-65</code>, <code>:141-143</code>,
+<code>:198-212</code>); no agent reads it. Nothing it stores could turn
+out to be false: the transcripts are records of runs, as in the
+<code>fabro-sh/fabro</code> entry above, the index and the block are
+derived from a directory and go stale between runs without being wrong,
+as in the <code>Blooshoo/BlooRecall</code> entry above, and each note
+belongs to the harness that wrote it. The DeepSeek Harness plugins that
+do have reports — <a href="../systems/dsh-engram/">dsh-engram</a>, <a
+href="../systems/dsh-auto-memory/">dsh-auto-memory</a> and the dsh
+adapter of <a href="../systems/engramory/">Engramory</a> — each keep a
+store and recall from it. Two things transfer. The convergence rule is a
+clean one for any system that inherits memory from several tools: one
+authority per scope, a link only over an empty or identical directory,
+divergence reported and never merged, and every write gated on the state
+seen when it was planned. And its cost is visible in the same mode: with
+Claude Code as the authority,
+<code>&lt;project&gt;/.agents/memory</code> becomes a link into
+<code>~/.claude/projects/&lt;encoded&gt;/memory</code>, and the
+<code>AGENTS.md</code> block copies note titles and descriptions from
+that per-user store into the instruction file every harness reads and a
+project may commit. Searches run at this pin with <code>git grep</code>:
+<code>-n -E 'writeFileSync\(|symlinkSync\(|persistence\.(create|append)|\.create\(|\.append\(' -- lib plugin import.mjs export.mjs ':!lib/client.js'</code>
+(12 lines: session artifacts and appends, skill bundles, Markdown
+exports, context and memory links, the memory index and block, the
+decision file, workspaces and scheduled tasks);
+<code>-n -E 'loadState\(|findExistingSession\(|persistence\.list\(|\.list\(\)'</code>
+over the same paths (id checks before import, workspace and automation
+lookups of existing sessions, the end-to-end script, and the one
+<code>loadState</code> call);
+<code>-n -i -E 'recall|remember|forget|supersed|tombstone|retract'</code>
+over the same paths (nothing; the pattern finds two lines in
+<code>README.md</code>);
+<code>-n -i -E 'arxiv|bibtex|@article|@misc|doi\.org|CITATION'</code>
+over the whole tree (nothing). Screened before reading: no auto-run
+surface, no build-time execution, nothing inside the cooldown, one FLOAT
+finding on the caret ranges of seven <code>devDependencies</code> in
+<code>package.json</code> with <code>pnpm-lock.yaml</code> present;
+nothing was installed, built or run, and no test was run.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
