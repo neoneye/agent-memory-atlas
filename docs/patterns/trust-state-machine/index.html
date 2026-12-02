@@ -1033,6 +1033,24 @@ a <code>trusted</code> row as a new hostile derivation and sets
 person's ruling lasts until the subject comes up. <strong>A downgrade
 rule needs a case that starts from the reviewed state.</strong> The tier
 is also read on documents, where nothing in the tree writes it.</p>
+<p><a href="../../systems/infinity-context/">Infinity Context</a>
+filters on its lifecycle in two places and lets a queued candidate past
+both. A fact is <code>active</code>, <code>disputed</code>,
+<code>superseded</code> or <code>deleted</code>;
+<code>memory_fact_selection_conditions</code> puts the allowed set in
+SQL and <code>FactEligibilityPolicy</code> checks it again over every
+candidate Qdrant or Graphiti returns, so current context sees only
+<code>active</code>
+(<code>packages/infinity_context_adapters/infinity_context_adapters/postgres/fact_selection_conditions.py:34-75</code>,
+<code>packages/infinity_context_core/infinity_context_core/features/memory_facts/domain/selection.py:84-140</code>).
+<code>disputed</code> is produced by a dispute decision on both sides of
+a conflict and has no transition back to <code>active</code>. Beside the
+filter, up to five pending suggestions whose target is a fact already in
+context are added to the default context as labelled "Pending review"
+items
+(<code>packages/infinity_context_core/infinity_context_core/application/use_cases/build_context_source_selection.py:903-942</code>).
+<strong>A state that withholds a fact should withhold the unreviewed
+replacement too, or say in the test that it does not.</strong></p>
 <p><a href="../../systems/memforge/">MemForge</a> earns the state on
 usage and keeps it through a rewrite. A warm memory is
 <code>provisional</code> until the sleep cycle sees at least three

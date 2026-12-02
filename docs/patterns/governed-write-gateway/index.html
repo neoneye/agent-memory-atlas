@@ -509,6 +509,23 @@ manager connection, so a manager agent can approve another agent's
 prompt with no person in the loop. A gateway on the instructions an
 agent may follow needs to cover every store that reaches the same
 context.</p>
+<p><a href="../../systems/infinity-context/">Infinity Context</a> builds
+the gateway's permission split and hands the agent the key above it. The
+server requires <code>memory:capture</code> to create a suggestion and
+<code>memory:govern</code> to approve one, confines a govern token to
+its memory scope, and refuses <code>/v1/suggestions</code> to repository
+tokens
+(<code>packages/infinity_context_server/infinity_context_server/api/auth.py:248-289</code>,
+<code>:411-416</code>). The installer writes the agent's MCP config with
+the root service token, which matches before any permission check
+(<code>auth.py:67</code>,
+<code>packages/infinity_context_cli/infinity_context_cli/mcp_config.py:32-39</code>),
+and the MCP server registers <code>memory_approve_suggestion</code>
+beside <code>memory_suggest_fact</code>, allowed in the default
+<code>suggest</code> mode. With no scoped token, the reviewer recorded
+is the request body's <code>actor_id</code>. <strong>Provision the
+narrow credential in the installer, not in a follow-up step the user is
+asked to take.</strong></p>
 <p><a href="../../systems/memengine-memory-api/">MemoryOS
 (memengine)</a> governs the write path and leaves the edit path beside
 it. Every extraction goes through the resolver, which writes the memory,

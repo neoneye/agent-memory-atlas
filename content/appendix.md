@@ -618,6 +618,7 @@ page_kind: comparison
 - [`witness`](../systems/witness/)
 - [`memforge`](../systems/memforge/)
 - [`memengine-memory-api`](../systems/memengine-memory-api/)
+- [`infinity-context`](../systems/infinity-context/)
 
 ## Repos Inspected
 
@@ -1542,6 +1543,7 @@ page_kind: comparison
 
 Also add `- [`memforge`](../systems/memforge/)` to the systems list above "## Repos Inspected", after `openjarvis`.
 - [memengine/memory-api](https://github.com/memengine/memory-api) at [`e3bcbd4292dd07143349a5a3577d9d7f715356d8`](https://github.com/memengine/memory-api/commit/e3bcbd4292dd07143349a5a3577d9d7f715356d8) — read only, from a full clone at the head of `main` on 2 December 2026, read at the user's request from the 2026-12-02 triage shortlist. Screened before reading: no auto-run surface, `pyproject.toml` inside the cooldown, three build-time execution surfaces (`Makefile`, the TypeScript SDK's `prepublishOnly`, `tests/conftest.py`), three unpinned surfaces. The write, resolution, claim ledger, retrieval, operator-correction, MCP routes and their tests were read; the EdTech, support and passport planes and the billing code were not. Nothing was installed, built or run, and none of the 1,957 Python test functions was run. MIT. Six marks.
+- [777genius/infinity-context](https://github.com/777genius/infinity-context) at [`9e753dcdf9416cb4ba0976150b0b172a3e839c3c`](https://github.com/777genius/infinity-context/commit/9e753dcdf9416cb4ba0976150b0b172a3e839c3c) — read only, from a full clone at the head of `main`, one commit after tag v0.2.0, on 2 December 2026, read at the user's request from the 2026-12-02 triage shortlist. Screened: four auto-run surfaces in `plugins/infinity-context-agent-plugin/` (`.claude-plugin/plugin.json`, `.mcp.json`, and `hooks/` registering `SessionStart`, `UserPromptSubmit`, `PostToolUse` and `Stop`), four build-time execution surfaces (`Makefile`, two benchmark `conftest.py` files, an Obsidian `setup.py`), nothing inside the cooldown, eleven unpinned dependency surfaces, and `AGENTS.md` read as data. The Flutter app, the Obsidian plugin and the projection workers were not read. Nothing was installed, built or run, and none of the 11,204 test functions was run. Apache-2.0 in `LICENSE` with the copyright line unfilled; the eight package manifests declare none. Five marks.
 
 ## What the licences actually say
 

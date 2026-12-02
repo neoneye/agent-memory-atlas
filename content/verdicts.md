@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 917 reports.**
+**This page covers all 918 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8493,3 +8493,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 66,051 lines of Python under `api/` in 541 commits from 20 March to 25 November 2026, 538 under two author names, no tags; 1,957 Python test functions with the unit suite and 16 integration files run in CI and the service-correction suite opt-in, none run here. Six marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `human_review`, `negative_eval`.
 - Study when: several backend systems write facts about the same customer and disagree, and an operator can answer a correction queue.
 - Do not copy when: memory must recall what was said rather than what is true, the deployment is one process and a file, or the agent is the only writer.
+
+### [`infinity-context`](../systems/infinity-context/)
+- Best idea: **one eligibility policy behind every retriever.** Qdrant and Graphiti propose identities; `FactEligibilityPolicy` decides disclosure against the canonical PostgreSQL row, in SQL predicates and again in Python, admitting only `active` facts to current context and `active` or `superseded` to an as-of read.
+- Second idea: history that cannot be rewritten. Every fact save appends a full version row and raises if a stored version differs; dispute, supersession, end-of-validity and reinstatement write decision rows with actor, policy and reason, and a wrong supersession is reversed by a decision that names the one it compensates.
+- Biggest risk: **the agent approves its own suggestions.** `memory_approve_suggestion` and two batch review verbs are registered beside `memory_suggest_fact`, the MCP policy allows review in the default `suggest` mode, and the installer configures the agent with the root token, which matches before the server's capture/govern permission check. The non-assistant-source requirement reads a `source_type` the same tool accepts.
+- Second risk: forget is not erasure. `deleted` hides a fact and its version rows keep the text with no deleting path; `purge_after` is stored and validated and nothing reads it; up to five pending suggestions that touch a visible fact enter the default context, labelled; a disputed fact has no way back to `active`; `MemoryChangeSet` is declared and unwired.
+- Most reusable component: `FactEligibilityPolicy` in `packages/infinity_context_core/infinity_context_core/features/memory_facts/domain/selection.py:78-140` with `memory_fact_selection_conditions` in `packages/infinity_context_adapters/infinity_context_adapters/postgres/fact_selection_conditions.py:12-75`, and `_write_version` in `features/memory_facts/postgres_fact_store.py:294-320`.
+- Maturity impression: Apache-2.0 with no named copyright holder and no licence in the package manifests; 1,106,640 lines of Python in 2,817 commits from 25 May to 28 October 2026, 655 under agent identities, called alpha in its README; 11,204 test functions run in CI against PostgreSQL 18, none run here. Five marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: several agents share a project memory that must keep its history, answer as-of questions and keep scopes apart, and vector or graph stores sit beside a canonical database.
+- Do not copy when: approval must come from a person and you will run the installer's defaults, a forgotten value must leave the database, or a small team cannot carry a monorepo with two fact models and three stores.
