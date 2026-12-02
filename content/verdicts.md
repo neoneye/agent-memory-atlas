@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 922 reports.**
+**This page covers all 923 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8543,3 +8543,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 35,106 lines of JavaScript in `src` outside tests and the GUI, in 230 commits from 13 March to 19 November 2026 by one author; 95 Vitest files with about 667 cases, run in CI with an Ollama-backed reliability job that skips itself when the model is missing, none run here. Four marks: `trust_state`, `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: several coding agents on one machine share memory and an instruction to one must not reach another, or contradictions should retire facts rather than accumulate.
 - Do not copy when: agent separation is a security boundary, deletion must be recorded or provable, or corrections are short numeric facts the 0.88 duplicate skip can swallow.
+
+### [`memex-stifler7`](../systems/memex-stifler7/)
+- Best idea: **a stale claim becomes a refused edit with the correction attached.** A claim revision names support sets of file hashes and symbols, its status is recomputed per worktree view, and when the evidence behind a claim a session was shown differs from the file a tool call targets, the `PreToolUse` hook returns a deny carrying the correction; delivery counts only when the client's transcript shows the context arrived.
+- Second idea: an evaluation whose gates were written down before the run and whose failures are reported, precision at 0.875 and p95 latency at 275 ms against 200 ms, with every wrong correction traced to comment-only changes.
+- Biggest risk: **the hold has nothing to hold on a user's repository.** Only the evaluation fixtures write claims; agent and watcher writes go to the legacy Graphiti graph, and the design note that would bind them to evidence is unimplemented at the pin, so packets are empty and no edit is denied outside guarded mode.
+- Second risk: verdicts the reads ignore. `memex review`'s rejection sets `excluded`, archive adds `Tombstoned` and `invalidate_edge` sets `valid_until`, and no agent read filters any of them; the Decision property SETs match `Entity` on an episode uuid and may land on no node; a scoped search drops every Graphiti edge.
+- Most reusable component: `evaluate` in `memex/runtime/verification.py:5-137`, `ClaimStore._put` in `memex/runtime/supports.py:8-100`, `check_action` in `memex/runtime/actions.py:112-215`, and `WriteGuard` in `memex/runtime/guard.py` for fenced file writes.
+- Maturity impression: MIT; 27,682 lines of Python in 278 commits from 9 May to 28 October 2026 under two names; 928 test functions, with every v1 hook and claim test integration-marked and outside CI, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: an agent edits code that its memory makes claims about, and the question is how to stop it acting on a claim whose evidence moved.
+- Do not copy when: claims must come from the agent's own work today, a person's rejection must remove a fact from reads, or one graph serves several repositories.

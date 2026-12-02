@@ -2211,6 +2211,21 @@ index, whose lines carry no scope, so there is nothing for a filter to
 act on. On dsh the default store is one global directory injected into
 every conversation, and a repo-only note filed there reaches every
 project, the leak the protocol gives as the reason for the key.</p>
+<p><a href="../../systems/memex-stifler7/">Memex (STiFLeR7)</a> writes
+the key on nodes and leaves it off the edges its search returns. The
+watcher MERGEs each Symbol and Module with a canonical
+<code>repo_path</code> inline, and every Cypher read applies it when the
+caller passes one (<code>memex/graph/writer.py:25-34</code>,
+<code>memex/mcp_server/queries.py:24-40</code>). The read tools take the
+scope from the model's arguments, so an omitted one reads every
+repository. Search goes through Graphiti, which returns edges; memex
+passes no <code>group_id</code>, defines no edge types and writes no
+scope key on an edge, so the filter in <code>composite_search</code>
+drops every result whenever a scope is supplied
+(<code>memex/mcp_server/queries.py:412-415</code>). The one test of that
+filter builds the edge with the key already in its attributes. <strong>A
+scope test needs a real write on the in-scope side, or a filter that
+returns nothing passes.</strong></p>
 <p><a href="../../systems/sigil/">Sigil</a> enforces a per-agent key in
 the SQL and lifts it with one argument on a shipped path. Each fact
 carries <code>visibility</code> of <code>shared</code>,

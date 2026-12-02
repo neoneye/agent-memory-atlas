@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 921 of 922 screened at the report's current pin.**
+**Progress: 922 of 923 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 450 |
+| Repositories with an auto-run surface (`RUNS`) | 451 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 411 |
-| Repositories with build-time execution (`EXEC`) | 660 |
+| Repositories with build-time execution (`EXEC`) | 661 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
 
@@ -268,6 +268,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`memcontinuum`](../../content/systems/memcontinuum.md) | `hooks/` |
 | [`memcp`](../../content/systems/memcp.md) | `hooks/` |
 | [`memesh`](../../content/systems/memesh.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
+| [`memex-stifler7`](../../content/systems/memex-stifler7.md) | `server.json` |
 | [`memex-zero-rag`](../../content/systems/memex-zero-rag.md) | `.mcp.json` |
 | [`memex-zettel`](../../content/systems/memex-zettel.md) | `.claude-plugin/`, `.cursorrules`, `hooks/`, `hooks/hooks.json`, `server.json`, `smithery.yaml` |
 | [`memforge`](../../content/systems/memforge.md) | `.claude/settings.local.json` |

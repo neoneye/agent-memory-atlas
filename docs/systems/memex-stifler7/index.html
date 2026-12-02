@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An MIT MCP server, commit watcher
+and Claude Code/Codex hook service over a Neo4j Graphiti graph, built to
+deny edits whose claimed evidence changed.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Memex
+(STiFLeR7) — Agent Memory Atlas">
+    <meta property="og:description" content="An MIT MCP server, commit
+watcher and Claude Code/Codex hook service over a Neo4j Graphiti graph,
+built to deny edits whose claimed evidence changed.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Memex
+(STiFLeR7) — Agent Memory Atlas">
+    <meta name="twitter:description" content="An MIT MCP server, commit
+watcher and Claude Code/Codex hook service over a Neo4j Graphiti graph,
+built to deny edits whose claimed evidence changed.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Memex (STiFLeR7) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Memex (STiFLeR7)",
+      "description": "An MIT MCP server, commit watcher and Claude Code/Codex hook service over a Neo4j Graphiti graph, built to deny edits whose claimed evidence changed.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An edit hold on hash-bound claims that
+nothing in a user's repository writes</p>
+          <h1>Memex (STiFLeR7)</h1>
+          <p class="document-deck">An MIT MCP server, commit watcher and
+Claude Code/Codex hook service over a Neo4j Graphiti graph, built to
+deny edits whose claimed evidence changed.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/STiFLeR7/memex">
+              <span>Source</span>
+              <strong>STiFLeR7/memex</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/STiFLeR7/memex/commit/d162624947d9d812ecf9a5292aee86468b5bd371" title="d162624947d9d812ecf9a5292aee86468b5bd371">
+              <span>Analyzed revision</span>
+              <code>d1626249…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-02</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/STiFLeR7--memex" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>STiFLeR7--memex</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and npm/LICENSE</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>27,682
+lines of Python in memex/; the memory is graph/ (4,944), mcp_server/
+(5,142), runtime/ (2,892), integrations/ (2,778), memory_tool/ (1,959),
+watcher/ (1,379) and context/ (1,076)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>278
+commits from 9 May to 28 October 2026, 19 of them by dependabot; two
+named contributors; tags from v0.9.0 on 26 August to v1.0.3 on 26
+October 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>928
+test functions in 24,393 lines; CI runs pytest -m "not integration" with
+seven files ignored, which leaves out every v1 hook and claim test
+because they need Neo4j; none run for this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Memex is a Python package, <code>memex-mcp</code> on PyPI and
+<code>stifler-memex-mcp</code> on npm, that gives Claude Code and Codex
+a memory of a repository. It has three parts:</p>
+<ul>
+<li>an MCP server with 14 tools over a Neo4j graph built with
+graphiti-core;</li>
+<li>a watcher daemon that indexes symbols with tree-sitter and turns
+each commit into a Decision with Gemini Flash;</li>
+<li>a v1 "Live Context" hook service, which delivers claims about the
+code at session start and denies an edit when the evidence behind a
+delivered claim has changed.</li>
+</ul>
+<p>Notable: the v1 layer is carefully built. A claim is an immutable
+revision bound to file hashes and symbols. Verification is deterministic
+per worktree view. Delivery counts only when the client's own transcript
+shows the context arrived. A stale claim becomes a
+<code>PreToolUse</code> deny that carries the correction.</p>
+<p>Weak: on a user's repository the v1 layer has nothing to hold. Only
+the evaluation fixtures write claims, and the design note that would
+connect the agent's write tools to them is dated 19 October 2026 and not
+implemented at the pin
+(<code>docs/v1/30_W25_CLAIM_PRODUCTION.md</code>). What agents and the
+watcher do write goes to the older Graphiti graph, where a person's
+rejection, a tombstone and an edge invalidation are each recorded on a
+field that the agent's reads do not consult.</p>
+<p><strong>Licence.</strong> <code>LICENSE</code> and
+<code>npm/LICENSE</code> are both MIT, and <code>pyproject.toml</code>
+declares MIT.</p>
+<p>Three marks: <code>scope_enforced</code>, <code>audit_log</code> and
+<code>negative_eval</code>. <a
+href="#9-reliability-safety-and-trust">Section 9</a> gives the reason
+for each of the four withheld, <code>trust_state</code> and
+<code>human_review</code> among them.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>There are two kinds of memory, and they do not meet.</p>
+<p><strong>A legacy fact</strong> is a Graphiti episode. An agent's
+<code>record_decision</code>, or the watcher after a commit, writes a
+sentence; Graphiti's model extracts entities and edges from it; memex
+then tries to stamp typed properties on the result. It is believed from
+the moment it is written. Its standing changes only its decay rate and
+its rank:</p>
+<ul>
+<li><strong>unvalidated</strong>: decays to the 0.3 staleness threshold
+in 30 days from a base of 0.6
+(<code>memex/graph/confidence.py:37-43</code>);</li>
+<li><strong>validated</strong>: a person said <code>y</code> in
+<code>memex review</code>, and it takes about 139 days;</li>
+<li><strong>corroborated</strong>: a later commit touched the same file
+with similar text;</li>
+<li><strong>excluded</strong>: a person said <code>n</code> in
+<code>memex review</code>. No agent read checks it.</li>
+</ul>
+<p>A fact stops being current when a supersede verb expires its outgoing
+edges, when <code>resolve_problem</code> closes a Problem, or when decay
+and archive label it. A contradiction is caught at write time only by a
+similarity check that offers the agent the choice to corroborate,
+supersede or force.</p>
+<p><strong>A v1 claim</strong> is a <code>ClaimRevision</code>: an
+assertion with an <code>authority</code> of <code>observed</code>,
+<code>inferred</code> or <code>human_approved</code>, a
+<code>lifecycle</code> of <code>active</code> or <code>revoked</code>,
+optional <code>valid_from</code> and <code>valid_until</code>, and one
+or more support sets of <code>EvidenceRef</code>s
+(<code>memex/context/live.py:9-203</code>). An evidence ref names a file
+and its content hash, or a symbol that must exist. Revisions are
+immutable; a new one supersedes or revokes. Status is computed per
+repository view, never stored as belief
+(<code>memex/runtime/verification.py:5-137</code>):</p>
+<ul>
+<li><code>supported</code> when every hash in some support set
+matches;</li>
+<li><code>needs_revalidation</code> when a source hash changed;</li>
+<li><code>unsupported</code> when revoked;</li>
+<li><code>unknown</code> with no support;</li>
+<li><code>conflicted</code> when two unsuperseded revisions of one claim
+apply.</li>
+</ul>
+<p>The session sees every applicable claim with its status as a label.
+The hold is on the edit, not the claim: before a write, the files'
+current hashes are compared with the hashes behind the claims that
+session was shown. A difference, or a correction not yet delivered,
+denies the tool call with the correction as the reason. The same agent
+releases the hold by retrying after reading it.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — the edit hold acts on claims only the evaluation writes; agent and watcher writes go to the legacy graph, which the hold never reads</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: the edit hold acts on claims only the evaluation writes; agent and watcher writes go to the legacy graph, which the hold never reads
+flowchart TD
+  AG[&quot;agent record_decision&lt;br/&gt;or watcher commit&quot;] --&gt; LG[&quot;legacy Graphiti graph&lt;br/&gt;Decision, Problem&quot;]
+  LG --&gt; RD[&quot;MCP read tools&lt;br/&gt;ranked by decay&quot;]
+  EV[&quot;evaluation fixtures&lt;br/&gt;allow_approval=True&quot;] --&gt; CS[&quot;ClaimStore&lt;br/&gt;revisions + evidence&quot;]
+  NOP[&quot;no product writer&lt;br/&gt;W25 is a design note&quot;] -.-&gt; CS
+  CS --&gt; VF{&quot;hash of each&lt;br/&gt;evidence file now&quot;}
+  VF --&gt;|&quot;matches&quot;| SUP[&quot;supported&quot;]
+  VF --&gt;|&quot;changed&quot;| NR[&quot;needs_revalidation&quot;]
+  SUP --&gt; PK[&quot;SessionStart packet&lt;br/&gt;every claim, labelled&quot;]
+  NR --&gt; PK
+  PK --&gt; TR[&quot;delivery confirmed&lt;br/&gt;from the transcript&quot;]
+  TR --&gt; PT{&quot;PreToolUse: file hash&lt;br/&gt;vs delivered hash&quot;}
+  PT --&gt;|&quot;same&quot;| GO[&quot;proceed&quot;]
+  PT --&gt;|&quot;differs or&lt;br/&gt;correction pending&quot;| DENY[&quot;deny with&lt;br/&gt;correction text&quot;]
+  DENY --&gt;|&quot;agent reads it&lt;br/&gt;and retries&quot;| PT</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Neo4j is required for everything but the scratch zone. Graphiti
+writes episodes, entities and edges there; memex adds typed properties
+with Cypher and keeps the v1 claims as <code>MemexClaim</code>,
+<code>MemexEvidence</code> and <code>MemexVerification</code> nodes
+(<code>memex/runtime/supports.py:8-100</code>). SQLite holds the
+run-time state of the hook path: live tasks, delivery attempts and
+traces (<code>memex/runtime/tasks.py:36-215</code>), guard leases and
+generations (<code>memex/runtime/guard.py:145-180</code>), and the
+memory tool's scratch files and audit table.</p>
+<p>Processes:</p>
+<ul>
+<li><strong>MCP server</strong>, stdio or HTTP,
+<code>memex/mcp_server/server.py</code>. With no principal every call
+runs as <code>("local", "admin")</code> (<code>:446-452</code>). HTTP
+mode adds bearer tokens and roles.</li>
+<li><strong>Watcher daemon</strong>,
+<code>memex/watcher/daemon.py</code>, which also runs the nightly decay
+and archive jobs (<code>:95</code>).</li>
+<li><strong>Hook service</strong>, <code>memex/hookd.py</code>, a
+long-lived process bound to 127.0.0.1 whose port and token sit in an
+address file; it exits when idle. The hook command in the client's
+settings talks to it.</li>
+<li><strong>Guard MCP server</strong>,
+<code>memex/integrations/guard_mcp.py</code>, only in guarded mode.</li>
+</ul>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Installation is <code>pip</code>, <code>uvx</code> or the npm
+wrapper; <code>server.json</code> registers the MCP server with a
+<code>uvx</code> launch. The user needs a Neo4j instance, a model key
+for Graphiti's extraction and embeddings, and a Gemini key for the
+watcher. <code>install_hooks</code> merges memex's hooks into Claude
+Code's settings and keeps the user's own
+(<code>memex/integrations/claude_code.py:259-334</code>); Codex gets the
+matching entries (<code>memex/integrations/codex.py:256-257</code>). The
+v1 path has modes <code>off</code>, <code>shadow</code> and
+<code>live</code>, and <code>memex v1 rollback</code> returns to the
+earlier state. In shadow mode the check runs and is traced, and no call
+is denied
+(<code>memex/integrations/host_adapter.py:1358-1367</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Agent write.</strong> <code>record_decision</code>,
+<code>record_problem</code>, <code>resolve_problem</code> and
+<code>invalidate_edge</code>
+(<code>memex/mcp_server/tools_write.py:325-817</code>).</li>
+<li><strong>Watcher write.</strong> <code>handle_commit</code> →
+<code>synthesize_commit</code> → <code>write_decision</code> →
+<code>corroborate_decisions</code>
+(<code>memex/watcher/handlers.py:88-180</code>, <code>:281-326</code>,
+<code>memex/synthesizer/commit.py:20-111</code>,
+<code>memex/graph/writer.py:252-354</code>).</li>
+<li><strong>Legacy reads.</strong> One Cypher function per tool in
+<code>memex/mcp_server/queries.py</code>, and
+<code>composite_search</code> with the reranker (<code>:349-437</code>,
+<code>memex/mcp_server/reranker.py</code>).</li>
+<li><strong>Context selection.</strong> <code>select_context</code> and
+<code>_item</code> (<code>memex/context/selection.py:215-344</code>),
+behind <code>get_engineering_context</code> and the Hermes
+provider.</li>
+<li><strong>Claim store.</strong> <code>ClaimStore._put</code>,
+<code>load</code>, <code>save_verification</code>
+(<code>memex/runtime/supports.py:8-100</code>).</li>
+<li><strong>Projection and check.</strong>
+<code>LiveContextEngine._project</code> and <code>check_action</code>
+(<code>memex/runtime/actions.py:38-80</code>,
+<code>:112-215</code>).</li>
+<li><strong>Delta.</strong> <code>TaskStore.offer_in</code> and
+<code>ack_delivery</code>
+(<code>memex/runtime/tasks.py:143-209</code>).</li>
+<li><strong>Hooks.</strong> <code>on_session_start</code>,
+<code>on_pre_tool_use</code>, <code>delivered_hashes</code>,
+<code>render_packet</code>, <code>render_correction</code>
+(<code>memex/integrations/host_adapter.py:908-1271</code>).</li>
+<li><strong>Review.</strong> <code>memex review</code>
+(<code>memex/cli_review.py:40-137</code>).</li>
+<li><strong>Decay and archive.</strong>
+<code>memex/graph/decay.py:43</code>, <code>:117-129</code>,
+<code>:192-214</code>, <code>memex/graph/archive.py:87-100</code>,
+<code>:239-255</code>.</li>
+<li><strong>Legacy import.</strong> <code>memex v1 migrate</code>
+(<code>memex/runtime/migration.py</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Decision</strong> carries <code>validated</code>,
+<code>excluded</code>, <code>supersedes</code>,
+<code>corroborated</code>, <code>base_confidence</code>,
+<code>harness</code>, <code>source</code> and <code>source_commit</code>
+(<code>memex/graph/schema.py:73-119</code>). Write policy is per type:
+Decision and Problem are <code>open</code>, Module and Symbol are
+<code>locked</code>, AgentSession is <code>self</code>
+(<code>:309-320</code>).</p>
+<p><strong>Where the Decision properties land is unverified.</strong>
+Both writers call <code>add_episode</code> and then run
+<code>MATCH (n:Entity) WHERE n.uuid = $uuid ... SET ...</code> with the
+uuid of the returned episode
+(<code>memex/graph/writer.py:317-334</code>,
+<code>memex/mcp_server/tools_write.py:442</code>,
+<code>:486-490</code>). In graphiti-core an episode is an
+<code>Episodic</code> node, and the extracted entities carry their own
+uuids. The repository's own end-to-end test looks for a written decision
+as an <code>Episodic</code> node
+(<code>tests/test_phase2_e2e.py:114-122</code>), and the unit tests mock
+the driver. If the match finds nothing, a recorded decision has no
+<code>validated</code>, <code>base_confidence</code>,
+<code>repo_path</code> or <code>harness</code>, the readers fall back to
+their defaults, and a repository-scoped read of decisions returns none.
+Symbol and Module nodes do not depend on this: the watcher MERGEs them
+with every field inline, and a comment records that this fixed the same
+failure for symbols (<code>memex/graph/writer.py:25-34</code>).</p>
+<p><strong>Problem</strong> has <code>status</code> and
+<code>valid_until</code>, both set by <code>resolve_problem</code>
+(<code>memex/mcp_server/tools_write.py:647-748</code>).</p>
+<p><strong>Edges</strong> are Graphiti's, with <code>valid_at</code>,
+<code>invalid_at</code> and <code>expired_at</code>. memex adds
+<code>valid_until</code> and <code>invalidation_reason</code> through
+<code>invalidate_edge</code>, and
+<code>invalidated_by='agent_supersede'</code> with
+<code>expired_at</code> when a decision is superseded
+(<code>:258-322</code>, <code>:750-817</code>). No memex writer puts a
+scope key on an edge.</p>
+<p><strong>ClaimRevision and EvidenceRef</strong> are described in <a
+href="#2-mental-model">section 2</a>. An approval evidence needs an
+approver (<code>memex/context/live.py:56-68</code>).
+<code>ClaimStore._put</code> refuses approval evidence and
+<code>human_approved</code> authority unless the caller passes
+<code>allow_approval=True</code>, refuses to rewrite a stored identity,
+refuses a proposal that supersedes approved authority, and requires an
+approval in every support set of an approved claim
+(<code>memex/runtime/supports.py:26-65</code>).</p>
+<p><strong>Legacy import.</strong> <code>memex v1 migrate</code> copies
+Decisions and Problems into <code>MemexLegacyClaim</code> nodes with
+<code>status: "legacy_unverified"</code> and
+<code>current_context_eligible: False</code>, keeping
+<code>human_approved</code> for validated ones
+(<code>memex/runtime/migration.py:235-249</code>). Nothing reads
+<code>current_context_eligible</code>; the nodes stay out of packets
+because the projection never queries that label, and
+<code>memex v1 legacy</code> lists them.</p>
+<p><strong>Time.</strong> Legacy nodes have <code>created_at</code> and,
+for Problems and edges, a <code>valid_until</code> that is always the
+moment of closing. Claims have <code>observed_at</code> apart from
+<code>valid_from</code> and <code>valid_until</code>, and
+<code>applicable()</code> checks the bounds
+(<code>memex/runtime/verification.py:5-9</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Search.</strong> <code>composite_search</code> calls
+Graphiti's <code>search()</code>, which returns edges from hybrid BM25,
+cosine and graph search, then filters by scope and reranks with
+<code>confidence × exp(-age/90 days) × (1 + w·log(1 + access_count))</code>,
+the confidence floored at 0.5
+(<code>memex/mcp_server/queries.py:349-437</code>,
+<code>memex/mcp_server/reranker.py:42-43</code>). The reranker
+hard-filters <code>expired_at</code> only (<code>:147-152</code>).
+Validated and unvalidated facts are ranked, not separated.</p>
+<p><strong>A scoped search drops every edge.</strong> The scope filter
+reads <code>repo_path</code> or <code>project_id</code> from the result
+or its <code>attributes</code> (<code>queries.py:8-15</code>,
+<code>:412-415</code>). memex defines no custom edge types and passes no
+<code>group_id</code>, and no writer puts those keys on an edge. The
+only test that supplies them builds the edge by hand
+(<code>tests/test_context_selection.py:87-104</code>). A search with a
+scope therefore returns nothing from Graphiti, and one without returns
+every repository's edges.</p>
+<p><strong>Tool reads</strong> are Cypher. Each applies the repo or
+project the model passed, or none (<code>queries.py:24-312</code>).
+<code>get_recent_decisions_raw</code> has a
+<code>corroborated_only</code> switch that the MCP handler never passes
+(<code>:72</code>), and flags same-module decisions with overlapping
+validity windows as conflicts
+(<code>memex/mcp_server/conflict.py:68-77</code>).
+<code>get_open_problems_raw</code> filters <code>status = 'open'</code>.
+No read filters <code>excluded</code> or the <code>Tombstoned</code>
+label.</p>
+<p><strong>The context selector</strong> is stricter
+(<code>memex/context/selection.py:215-344</code>). It requires a scope
+and drops an item that is out of scope, expired, past
+<code>valid_until</code>, superseded (unless history is asked for), or
+without provenance. It is behind <code>get_engineering_context</code>
+and the Hermes provider; the other tools do not use it.</p>
+<p><strong>v1 packets.</strong> <code>_project</code> loads every claim
+for the repository and delivers each applicable, unsuperseded one with
+its status (<code>memex/runtime/actions.py:38-80</code>). Status is a
+label in the rendered packet, not a filter. The comment there reads
+"Never project legacy facts implicitly". With no claims the packet says
+that no explicitly supported claims apply
+(<code>memex/integrations/host_adapter.py:963-990</code>). Over budget,
+<code>offer_in</code> sets <code>resync_required</code> and sends an
+empty frame (<code>memex/runtime/tasks.py:143-185</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Agent writes block on the model.</strong>
+<code>record_decision</code> runs Graphiti <code>add_episode</code>,
+which makes the extraction and embedding calls, then the property SET,
+then a second episode to link a module
+(<code>memex/mcp_server/tools_write.py:325-520</code>). The decision is
+searchable when the call returns. Before writing, intent confirmation
+compares the text with existing decisions; at a similarity of 0.85
+(<code>memex/config.py:147</code>) it returns the candidates and asks
+the agent to corroborate, supersede or pass <code>force=True</code>.</p>
+<p><strong>Corroboration crosses repositories.</strong> The watcher's
+<code>corroborate_decisions</code> matches earlier decisions on file
+name and an embedding similarity of 0.6, with no repository condition,
+and sets <code>corroborated</code> on what it finds
+(<code>memex/watcher/handlers.py:88-180</code>), so a commit in one
+repository can mark a decision recorded for another as corroborated.</p>
+<p><strong>Watcher writes</strong> follow each commit after a 0.8 s
+debounce (<code>memex/config.py:197</code>): a trivial-prefix skip, a
+Gemini Flash extraction, then <code>write_decision</code> with
+<code>validated=False</code> and <code>source="watcher"</code>
+(<code>memex/synthesizer/commit.py:20-111</code>). That writer's SET
+sets no <code>repo_path</code> or <code>project_id</code>
+(<code>memex/graph/writer.py:325-334</code>).</p>
+<p><strong>Invalidation writes a field the main reads skip.</strong>
+<code>invalidate_edge</code> sets <code>r.valid_until</code> and a
+reason (<code>memex/mcp_server/tools_write.py:800</code>). The reranker
+and the Cypher reads filter on <code>expired_at</code>;
+<code>valid_until</code> on an edge is read by
+<code>memex/mcp_server/graph_query.py:80</code> and the context
+selector. An edge an agent invalidated stays in
+<code>search_context</code>.</p>
+<p><strong>v1 writes</strong> go through <code>ClaimStore._put</code>
+only. <code>allow_approval=True</code> appears in
+<code>memex/evaluation/fixtures.py</code> and tests; no tool, hook or
+CLI verb creates a claim.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Every agent write is one or more model calls inside the tool call.
+Every commit is a Gemini call. The nightly decay job rewrites
+<code>stale</code> on every Entity node
+(<code>memex/graph/decay.py:43</code>), and the archive job labels cold
+nodes. The hook check measured 275 ms at p95 in the project's own S05
+run, against a target of 200 ms.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP tools are <code>get_project_context</code>,
+<code>get_symbol_context</code>, <code>get_recent_decisions</code>,
+<code>get_open_problems</code>, <code>search_context</code>,
+<code>get_engineering_context</code>, <code>get_stale_context</code>,
+<code>record_decision</code>, <code>record_problem</code>,
+<code>resolve_problem</code>, <code>invalidate_edge</code>,
+<code>explain_change</code>, <code>predict_impact</code> and
+<code>get_context_briefing</code>. Every read tool takes
+<code>repo</code> and <code>project</code> from the model
+(<code>memex/mcp_server/server.py:438</code>).</p>
+<p>The hooks are <code>SessionStart</code>, <code>PreToolUse</code> on
+<code>Edit|Write|MultiEdit|NotebookEdit|Bash</code> and the guard write,
+<code>PostToolUse</code> and <code>SessionEnd</code>
+(<code>memex/integrations/claude_code.py:259-269</code>). At session
+start the packet goes into <code>additionalContext</code>. Delivery is
+marked confirmed only when the transcript at the path the client reports
+holds the <code>hook_additional_context</code> attachment, or the
+developer message for Codex (<code>:126-149</code>). A capability file
+in the git common directory authenticates the hook to the service.</p>
+<p><code>PreToolUse</code> takes the target paths, looks up the hashes
+behind the claims delivered to that session
+(<code>host_adapter.py:908-926</code>), and calls
+<code>check_action</code>. <code>replan</code> or
+<code>resync_required</code> returns
+<code>permissionDecision: "deny"</code> with the rendered correction
+(<code>:1231-1238</code>). <code>unavailable</code> proceeds with a
+system message that freshness could not be verified
+(<code>:1419-1422</code>). After two retries of one action the outcome
+is <code>resync_required</code> with reason
+<code>reconsideration_limit</code>
+(<code>memex/runtime/actions.py:188-191</code>).</p>
+<p><strong>Guarded mode</strong> is a separate, opt-in path:
+<code>guard_read</code> returns content and hash, and
+<code>guard_write</code> applies a set of writes, deletes and renames
+under a lease with a fencing generation, rechecking each expected hash
+inside one SQLite <code>BEGIN IMMEDIATE</code> transaction
+(<code>memex/runtime/guard.py:1-30</code>, <code>:257-385</code>). It
+protects files from concurrent writers and does not involve claims.</p>
+<p>The memory tool serves the graph read-only under
+<code>/memories/</code> and a read-write scratch zone under
+<code>/memories/scratch/&lt;session-id&gt;/</code>, over HTTP with a
+bearer token or from the CLI (<code>memex/memory_tool/server.py</code>,
+<code>http.py:157</code>). The session id is a path segment the caller
+writes.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-hold-tested-strictly">The hold, tested strictly</h3>
+<p>The question is who releases a held edit, through which surface, and
+whether any read filters on the state.</p>
+<ul>
+<li><strong>Who releases it.</strong> The agent that was denied, by
+retrying after the correction was delivered; <code>ack_delivery</code>
+records it (<code>memex/runtime/tasks.py:187-209</code>). A person can
+turn the mode off. No reviewer stands between the deny and the
+release.</li>
+<li><strong>What is held.</strong> An edit, not a memory. A
+<code>needs_revalidation</code> claim is still delivered, labelled.</li>
+<li><strong>Which reads filter.</strong> None on status.
+<code>check_action</code> turns an item that is not
+<code>supported</code> into an <code>unavailable</code> outcome, which
+proceeds (<code>memex/runtime/actions.py:208-209</code>).</li>
+<li><strong>On a user's repository.</strong> No claims, so no delivered
+hashes, so no mismatch. The hold that does fire is guarded mode's
+file-hash compare-and-swap.</li>
+</ul>
+<h3 id="marks-withheld">Marks withheld</h3>
+<ul>
+<li><strong><code>trust_state</code>.</strong> The legacy
+<code>validated</code> flag changes a decay rate, and the one read that
+could filter on it, <code>corroborated_only</code>, is never switched
+on. <code>excluded</code> is read only by the review queue, clustering
+and stats (<code>memex/cli_review.py:48</code>,
+<code>memex/graph/cluster.py:784</code>,
+<code>memex/graph/stats.py:309</code>). The v1 status withholds nothing
+from the packet, and v1 claims have no producer outside the evaluation.
+<code>legacy_unverified</code> is kept apart by label, and its
+<code>current_context_eligible</code> field has no reader.</li>
+<li><strong><code>human_review</code>.</strong>
+<code>memex review</code> sees decisions that agents are already being
+served, and its "n" verdict sets a flag no agent read consults. Its
+queue has no repository filter despite its <code>repo_root</code>
+parameter (<code>memex/cli_review.py:40-78</code>). v1
+<code>human_approved</code> needs <code>allow_approval=True</code>,
+which only the evaluation and tests pass. The edit hold is released by
+the agent.</li>
+<li><strong><code>bitemporal</code>.</strong> v1 <code>valid_from</code>
+and <code>valid_until</code> are separate from <code>observed_at</code>,
+and no producer writes a claim. On the legacy side every validity writer
+stamps the present; Graphiti's own <code>valid_at</code> is used as a
+recency anchor (<code>memex/mcp_server/reranker.py:120-127</code>).</li>
+<li><strong><code>tombstone</code>.</strong> The <code>Tombstoned</code>
+label is cold archival keyed on a node, kept alongside
+<code>Entity</code>, and read only by restore
+(<code>memex/graph/archive.py:239-255</code>). <code>excluded</code> is
+keyed on a record. Intent confirmation is deduplication.</li>
+</ul>
+<h3 id="defects">Defects</h3>
+<ul>
+<li>The v1 layer has no claim producer on a user's repository, as its
+own design note says.</li>
+<li>The legacy property SETs may land on no node (<a
+href="#5-memory-data-model">section 5</a>).</li>
+<li>A rejection in <code>memex review</code>, a <code>Tombstoned</code>
+label and an <code>invalidate_edge</code> each leave the fact in the
+agent's reads.</li>
+<li>Watcher decisions carry no scope key, and a scoped search drops
+every edge.</li>
+<li>The watcher's corroboration crosses repositories.</li>
+<li><code>SECURITY.md</code> lists 0.3.x as the supported version; the
+package is 1.0.3.</li>
+</ul>
+<h3 id="failure-stance">Failure stance</h3>
+<p>Every outage on the hook path proceeds and says so: the service
+missing, Neo4j down, a capture timing out. On failure the log line names
+the exception type and keeps source text out
+(<code>memex/runtime/actions.py:128-147</code>), and the trace counts
+these as advisory outcomes.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>There are 928 test functions. CI runs
+<code>pytest -m "not integration"</code> and ignores seven files, among
+them the corroboration, MCP query, HTTP and three end-to-end suites
+(<code>.github/workflows/ci.yml:41-57</code>). Every
+<code>test_live_*</code> file and the phase 3 and 4 suites are marked
+integration, because they need Neo4j, so none of the v1 hook path runs
+in CI. Unit tests of the write tools mock the driver and do not check
+which node a SET matched.</p>
+<p>The negative cases are in
+<code>tests/test_context_selection.py</code>: the superseded case has a
+historical control, the expired case does not, and both run in CI. The
+cross-repository cases in <code>tests/test_tools_write.py:116-150</code>
+and <code>tests/test_write_governance.py:135</code> concern
+deduplication on the write path.</p>
+<p><strong>S05</strong> is a pre-registered evaluation
+(<code>docs/v1/27</code>, <code>docs/v1/28</code>). Without memex the
+agent failed 44/56 stale-context cases; with it, arms B to E failed
+none. It missed three of its gates: efficacy, precision at 56/64
+(0.875), and latency at 275 ms p95 against 200 ms. All eight wrong
+corrections came from comment-only changes to a file a hash-bound claim
+named. The claims came from the evaluation fixtures, and the analysis
+output under <code>output/phase6/</code> is not committed.
+<code>BENCHMARK.md</code> reports eight of eight paired runs for the
+v0.9 goal, with the baseline also completing every case.</p>
+<p>There is no paper of the project's own. The design notes cite
+Graphiti (<a
+href="https://arxiv.org/abs/2501.13956">arXiv:2501.13956</a>) among
+others.</p>
+<p>Missing before relying on it: a claim written from an agent's tool
+call and held at the next edit; a <code>record_decision</code> against a
+real Neo4j that reads back <code>validated</code> and
+<code>repo_path</code>; a rejected decision absent from
+<code>get_recent_decisions</code>; a write in one repository and a read
+from another.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Bind a claim to the bytes it rests on.</strong> Hash
+evidence per file and symbol, compute status per worktree view, and
+never store the verdict as belief.</li>
+<li><strong>Confirm delivery from the client's record.</strong> A hook
+that emitted context has not delivered it; the transcript says whether
+it arrived.</li>
+<li><strong>Turn a stale fact into a refused action with the correction
+attached.</strong> The agent gets the reason in the place it is
+acting.</li>
+<li><strong>Write the evaluation's pass criteria down before the
+run,</strong> and report the gates that failed.</li>
+<li><strong>Fence leases with a generation checked at commit</strong>,
+not at acquire.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A trust layer with no writer.</strong> Every mechanism in
+Steal operates on claims that only the fixtures create.</li>
+<li><strong>Properties stamped after the fact on a node found by the
+wrong id.</strong> Write scope and status in the statement that creates
+the node, as the Symbol fix did.</li>
+<li><strong>Verdicts on fields the read path does not consult.</strong>
+<code>excluded</code>, <code>Tombstoned</code> and
+<code>valid_until</code> each record a decision that the agent never
+sees.</li>
+<li><strong>Scope as an optional tool argument.</strong> The model omits
+it and reads everything, or passes it and finds no edges.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Memex suits a team using Claude Code or Codex on one repository that
+already runs Neo4j and wants commit history summarised into the graph.
+The symbol index and impact tools are usable as code intelligence; the
+decision memory is not dependable until the property writes are checked
+against a real graph.</p>
+<p>Anyone who chose it for the edit hold should wait. At this pin the
+hold has no claims to act on outside the evaluation, and the work that
+would supply them is a design note. Guarded mode is the part that
+protects a user's files today, and it is a lease protocol, not
+memory.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does the post-hoc SET on the episode uuid ever match a node on
+graphiti-core 0.29?</li>
+<li>Will W25 write <code>inferred</code> claims from
+<code>record_decision</code>, and what will raise them to
+<code>human_approved</code>?</li>
+<li>Is a scoped <code>search_context</code> meant to return Graphiti
+edges, and from which key?</li>
+<li>Should <code>memex review</code>'s "n" remove a decision from agent
+reads?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Claim layer: <code>memex/context/live.py</code>,
+<code>memex/runtime/supports.py</code>, <code>verification.py</code>,
+<code>actions.py</code>, <code>tasks.py</code>,
+<code>migration.py</code></li>
+<li>Hooks: <code>memex/integrations/host_adapter.py</code>,
+<code>claude_code.py</code>, <code>codex.py</code>,
+<code>guard_mcp.py</code>, <code>memex/hookd.py</code></li>
+<li>Guarded writes: <code>memex/runtime/guard.py</code></li>
+<li>Legacy graph: <code>memex/graph/schema.py</code>,
+<code>writer.py</code>, <code>confidence.py</code>,
+<code>decay.py</code>, <code>archive.py</code></li>
+<li>MCP: <code>memex/mcp_server/server.py</code>,
+<code>tools_read.py</code>, <code>tools_write.py</code>,
+<code>queries.py</code>, <code>reranker.py</code>,
+<code>conflict.py</code>, <code>graph_query.py</code>,
+<code>context_tools.py</code>, <code>team.py</code></li>
+<li>Selection: <code>memex/context/selection.py</code>,
+<code>memex/integrations/hermes_provider.py</code></li>
+<li>Watcher: <code>memex/watcher/daemon.py</code>,
+<code>handlers.py</code>, <code>memex/synthesizer/commit.py</code></li>
+<li>Review: <code>memex/cli_review.py</code></li>
+<li>Memory tool: <code>memex/memory_tool/scratch.py</code>,
+<code>server.py</code>, <code>http.py</code></li>
+<li>Design and evaluation: <code>docs/v1/27</code>, <code>28</code>,
+<code>30_W25_CLAIM_PRODUCTION.md</code>, <code>BENCHMARK.md</code>,
+<code>SECURITY.md</code></li>
+<li>Tests: <code>tests/test_context_selection.py</code>,
+<code>test_memory_tool.py</code>, <code>test_tools_write.py</code>,
+<code>test_write_governance.py</code>, <code>test_phase2_e2e.py</code>,
+<code>.github/workflows/ci.yml</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>git grep</code>.</p>
+<ul>
+<li><strong>No claim writer outside the evaluation.</strong>
+<code>git grep -n 'allow_approval=True' -- .</code> returns
+<code>memex/evaluation/fixtures.py</code> and three test files;
+<code>git grep -n put_claim -- memex</code> returns the store,
+<code>evaluation/fixtures.py</code> and
+<code>evaluation/core_demo.py</code>, and no tool, hook or CLI
+verb.</li>
+<li><strong><code>excluded</code> has three readers.</strong>
+<code>git grep -n -w excluded -- memex</code> returns the schema, the
+review writer, the v1 migration that copies it, and the readers
+<code>cli_review.py:48</code>, <code>graph/cluster.py:784</code> and
+<code>graph/stats.py:309</code>.</li>
+<li><strong><code>corroborated_only</code> is never switched
+on.</strong> <code>git grep -n corroborated_only -- memex</code> returns
+the query and the <code>tools_read.py</code> function;
+<code>server.py</code> does not pass it.</li>
+<li><strong><code>Tombstoned</code> is read only by restore.</strong>
+<code>git grep -n Tombstoned -- memex</code> returns
+<code>graph/archive.py</code> and a log line in
+<code>graph/decay.py</code>.</li>
+<li><strong><code>current_context_eligible</code> has no
+reader.</strong>
+<code>git grep -n -E 'current_context_eligible|MemexLegacyClaim' -- memex</code>
+returns <code>runtime/migration.py</code> alone.</li>
+<li><strong><code>valid_until</code> in the MCP layer.</strong>
+<code>git grep -n valid_until -- memex/mcp_server</code> returns the
+writes in <code>tools_write.py</code>, a returned column in
+<code>queries.py</code>, conflict windows in <code>conflict.py</code>
+and the edge filter at <code>graph_query.py:80</code>.</li>
+<li><strong>No scope key on an edge.</strong>
+<code>git grep -n -E 'r\.repo_path|r\.project_id|e\.repo_path' -- memex</code>
+returns nothing; <code>git grep -n -E 'n\.repo_path' -- memex</code>
+matches three files.</li>
+<li><strong>No custom types or groups.</strong>
+<code>git grep -n -E 'edge_types|entity_types|group_id' -- memex</code>
+returns nothing; <code>git grep -n -E 'add_episode\(' -- memex</code>
+returns 11 lines.</li>
+<li><strong>Episodes are not matched by label.</strong>
+<code>git grep -n Episodic -- memex</code> returns nothing; on
+<code>tests</code> it matches the end-to-end and migration tests.</li>
+<li><strong>Only the scratch zone audits.</strong>
+<code>git grep -n audit_log -- memex</code> returns
+<code>memory_tool/scratch.py</code> alone; the other uses of the word
+are comments naming review findings and a soft-delete timestamp.</li>
+<li><strong><code>superseded_by</code> has no writer.</strong>
+<code>git grep -n superseded_by -- memex</code> returns readers in
+<code>context/</code> only.</li>
+<li><strong>No citation file.</strong> <code>CITATION.cff</code> is
+absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- docs README.md</code>
+returns citations of other work in two files under
+<code>docs/v1</code>.</li>
+<li><strong>No submodules.</strong> <code>.gitmodules</code> is
+absent.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-02</strong> — <a
+href="https://github.com/STiFLeR7/memex/commit/d162624947d9d812ecf9a5292aee86468b5bd371"><code class="commit-id" title="d162624947d9d812ecf9a5292aee86468b5bd371">d1626249…</code></a>.
+First reading, read at the user's request from the 2026-12-02 triage
+shortlist, from a full clone at the head of <code>master</code>, read
+only. Screened before reading: one auto-run surface,
+<code>server.json</code>, an MCP manifest whose start command launches a
+package fetched at run time with <code>uvx</code>; one build-time
+surface, <code>tests/conftest.py</code>; nothing inside the cooldown;
+three unpinned surfaces, <code>pyproject.toml</code> with no lockfile
+and floating ranges in <code>memex-site/package.json</code> and
+<code>memex-vscode/package.json</code> beside their lockfiles;
+<code>GEMINI.md</code> read as data. The claim layer, hooks, legacy
+graph writers and readers, review, decay, archive, memory tool and their
+tests were read; the VS Code extension, the site and most of the
+evaluation harness were not. Nothing was installed, built or run, and
+none of the 928 test functions was run. Three marks:
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
