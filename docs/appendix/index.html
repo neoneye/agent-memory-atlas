@@ -20758,6 +20758,61 @@ and whether it ages with the observation, which is the gap <a
 href="../patterns/bi-temporal-fact-validity/">bi-temporal fact
 validity</a> and <a href="../patterns/evidence-before-belief/">evidence
 before belief</a> address.</li>
+<li><strong><a
+href="https://arxiv.org/abs/2610.07907"><code>arXiv:2610.07907</code></a>
+was examined and has no report: its long-term memory is a recurrent
+state inside one forward pass, created from learned weights for every
+batch and discarded when the sequence ends, so nothing outlives a
+session and nothing in it could be named by a correction.</strong>
+<em>Continuous Memory Machines</em> (Ciaran Regan, University of Tsukuba
+and Sakana AI; Kai Arulkumaran, Luke Darlow, Stefania Druga, Sebastian
+Risi and Llion Jones, Sakana AI; v1 6 October 2026, cs.AI, NeurIPS 2026
+Workshop on Personalized, Aligned, Long-Term Memory for AI Systems)
+extends the Continuous Thought Machine with a matrix-valued long-term
+memory <code>B</code> of <code>M_L</code> tokens beside its sliding
+short-term window. At each internal tick a sink token, <code>B</code>
+and the window pass through <code>J</code> Transformer blocks, and the
+updated <code>B</code> is <em>"carried forward as the persistent
+state"</em> (§3) to the next tick. "Persistent" means across ticks of
+one sequence. The code says the same:
+<code>models/cells/cmm.py:122</code> declares <code>start_ltm</code> as
+an <code>nn.Parameter</code>, <code>initialize_state</code> returns it
+unsqueezed (<code>:137</code>), every task builds state with
+<code>get_initial_state(batch_size)</code>
+(<code>tasks/recall/base.py:41</code>,
+<code>tasks/maze/maze.py:186</code>), and
+<code>tasks/few_shot_regression/base.py:32</code> discards the returned
+state as <code>hidden, _ =</code>. <code>utils/checkpoint.py</code>
+saves weights, optimiser, scheduler, metrics and RNG state, and no
+memory state. This is the boundary <a
+href="../families/#not-in-scope-conversation-window-management">the
+families page</a> draws for Titans: an architecture is not a memory
+system. Here what is learned is not even updated at test time; it is the
+starting value of a scratchpad. The paper's numbers are about that
+scratchpad. Copy, 100 vectors: CMM, DNC and NAM-TM below 5×10⁻² MSE, the
+CTM 3.1×10⁻¹. Priority sort: CMM 4.1×10⁻³ BCE, DNC 1.4×10⁻², and 72.1%
+at <code>N = 50</code> after training to 16, against RMT 68.2% and DNC
+55.8%. Maze, Table 1: full-maze accuracy 61.6±35.0% against the CTM's
+37.4±38.7% over three seeds, a spread the text acknowledges. Few-shot
+regression, Table 2, <code>K = 20</code>: 30.63±0.24% against RMT
+30.46±0.41% and the CTM 8.78%. The ablations (CMM-LSTM, CTM-Ext.,
+CMM-STM) are in the same tables. Search, 2 December 2026. The
+repository, <a
+href="https://github.com/SakanaAI/continuous-memory-machines"><code>SakanaAI/continuous-memory-machines</code></a>
+at <a
+href="https://github.com/SakanaAI/continuous-memory-machines/commit/2bdb6a4d9720aa5014cdb13fc9edcea701952fc7"><code class="commit-id" title="2bdb6a4d9720aa5014cdb13fc9edcea701952fc7">2bdb6a4d…</code></a>
+(14 October 2026), is 251 files with 10,245 lines of Python and 70 test
+functions in 14 files; <code>scripts/screen_repo.py</code> flagged
+<code>tests/conftest.py</code> as executing on collection and nothing
+auto-run. It carries no licence:
+<code>git ls-files | grep -i -E '(^|/)(licen[sc]e|copying|notice)'</code>
+returns nothing, and <code>models/rmt.py:4</code> cites
+<code>licenses/LM-RMT-LICENSE</code> for its Apache-2.0 derivation, a
+directory the tree does not contain. Nothing was installed, trained or
+run, and the source is not archived. The paper would come into scope
+only through a system that saves <code>B</code> between sessions and
+lets a user or agent read, correct or delete what it holds; none of its
+tasks does.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
