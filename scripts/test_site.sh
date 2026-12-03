@@ -26,6 +26,7 @@ required=(
   "$site_dir/assets/main.css"
   "$site_dir/assets/main.js"
   "$site_dir/discord.html"
+  "$site_dir/sitemap.xml"
 )
 
 for path in "${required[@]}"; do

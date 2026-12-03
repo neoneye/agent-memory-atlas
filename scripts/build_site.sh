@@ -203,4 +203,8 @@ done < <(find "$output_dir" -name "index.html" -print0)
 # is as current as the generated tables beside it. An unknown token fails the build.
 python3 "$project_dir/scripts/placeholders.py" --fill "$output_dir"
 
+# Last, so it lists exactly the pages this build wrote. See the script for what
+# it leaves out and where its <lastmod> dates come from.
+python3 "$project_dir/scripts/generate_sitemap.py"
+
 echo "Built Agent Memory Atlas into $output_dir"
