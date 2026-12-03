@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 938 reports.**
+**This page covers all 939 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8703,3 +8703,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, releases before 2.0.0 source-available; 7,478 lines of Python in 37 files and a 2,828-line TypeScript mod, in 43 commits dated 9 April to 10 November 2026 under six author names; 391 pytest functions run in CI against PostgreSQL and 129 mod tests, none run here. One mark: `negative_eval`.
 - Study when: long coding sessions must survive compaction with the detail recoverable, and a self-written summary may stand in for context only when it provably covers it.
 - Do not copy when: memory is shared between people, must be corrected fact by fact, must be reviewed before it reaches context, or one message must be erasable on request.
+
+### [`witself`](../systems/witself/)
+- Best idea: **curation as a fenced job.** A capture marks a request due; the active agent claims it under a lease and a fencing generation, reads frozen inputs, and submits a plan whose hash, heads and source cursors `ApplyCuration` checks before applying every action or none; rollback appends compensating versions (`internal/store/memory_curation_apply.go:98-360`, `:966-1015`).
+- Second idea: a fact observation that disagrees with the canonical value is stored as a `conflict` candidate bound to the assertion it saw, and confirmation refuses once that assertion is replaced (`internal/store/fact_candidate.go:143-165`, `internal/store/fact_integration_test.go:258-315`).
+- Biggest risk: **the gate and the producer share a token.** `witself.fact.confirm` is registered beside `witself.fact.propose`, and the fact handlers admit only agent principals, so the agent that proposed a candidate confirms it (`cmd/witself/mcp.go:1528-1534`, `internal/server/fact.go:585-586`).
+- Second risk: permanent deletion trusts `direct_user_authorized=true` set by the caller; a rejected candidate does not block the same value being proposed again; fact get ignores `valid_until`.
+- Most reusable component: `internal/store/migrations/0029_add_narrative_memories.sql` with `internal/store/memory_recall.go` for immutable versions and snapshot-consistent recall paging, and `internal/store/memory_curation_apply.go` for the fenced apply.
+- Maturity impression: FSL-1.1-ALv2; 344,928 lines of non-test Go, the fact and memory store 17,728 of them, in 1,553 commits dated 26 June to 3 December 2026, 1,536 under the maintainer's account; 7,434 Go test functions, PostgreSQL required in CI, none run here. Five marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: you want one durable identity per coding agent with full version history, no server-side model, and a curation pass that cannot half-apply.
+- Do not copy when: a person must approve what becomes a fact, memory must be shared across agents, or a rejected value must stay rejected.

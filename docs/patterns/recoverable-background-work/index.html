@@ -531,6 +531,22 @@ one and nothing in <code>vault-search/</code> deletes from the graph, so
 a complete run is also a stale one. <strong>A retry that makes the index
 whole needs a delete beside it, or whole means every
 version.</strong></p>
+<p><a href="../../systems/witself/">Witself</a> runs curation as a
+fenced job whose worker is the foreground agent. A capture marks a
+request due in the same transaction; the agent claims it, receives a
+frozen bounded view under a lease and a fencing generation, and submits
+a plan the server hashes. <code>ApplyCuration</code> refuses an expired
+lease, a moved fence, a changed plan hash or a stale head, applies every
+action or none, advances each frozen source cursor by compare-and-swap,
+and queues input an input cap cut off as a follow-up request
+(<code>internal/store/memory_curation_apply.go:98-360</code>,
+<code>:966-1015</code>). Rollback appends compensating versions for
+exactly the heads one apply receipt produced, never rewinds the cursors,
+and queues a replay
+(<code>internal/store/memory_curation_rollback.go:88-100</code>).
+Nothing on the server wakes a curator, so due work waits for the agent's
+next turn. <strong>A lease, a fence and a cursor compare-and-swap make a
+model-written plan as safe to retry as any other job.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>

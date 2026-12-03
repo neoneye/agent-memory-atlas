@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **938 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **939 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -1046,6 +1046,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/windieos/"><span class="az-id">WindieOS</span><span class="az-what">When the embedding model changes, rebuild</span><code class="az-repo">buiilding/WindieOS</code><span class="az-caps"><span class="az-cap">Scope enforced</span></span></a></li>
 <li><a class="az-row" href="../systems/windvane/"><span class="az-id">windvane</span><span class="az-what">Hook-driven project memory inside a Claude Code session plugin</span><code class="az-repo">20alexl/windvane</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/witness/"><span class="az-id">witness</span><span class="az-what">A dated history of how a person changed, dated by when the reviewer noticed</span><code class="az-repo">IngTian/witness</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
+<li><a class="az-row" href="../systems/witself/"><span class="az-id">Witself</span><span class="az-what">Agent identity service whose facts pass through candidates and whose narrative memories are curated by plans the agent writes</span><code class="az-repo">witwave-ai/witself</code><span class="az-caps"><span class="az-cap">Trust state</span><span class="az-cap">Bi-temporal</span><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/wordcell/"><span class="az-id">Wordcell</span><span class="az-what">A Markdown vault as coding-agent memory, routed by code path</span><code class="az-repo">hraness/wordcell</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 </ul>
 

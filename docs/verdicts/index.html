@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 938 reports.</strong></p>
+<p><strong>This page covers all 939 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39061,6 +39061,51 @@ only when it provably covers it.</li>
 <li>Do not copy when: memory is shared between people, must be corrected
 fact by fact, must be reviewed before it reaches context, or one message
 must be erasable on request.</li>
+</ul>
+<h3 id="witself"><a
+href="../systems/witself/"><code>witself</code></a></h3>
+<ul>
+<li>Best idea: <strong>curation as a fenced job.</strong> A capture
+marks a request due; the active agent claims it under a lease and a
+fencing generation, reads frozen inputs, and submits a plan whose hash,
+heads and source cursors <code>ApplyCuration</code> checks before
+applying every action or none; rollback appends compensating versions
+(<code>internal/store/memory_curation_apply.go:98-360</code>,
+<code>:966-1015</code>).</li>
+<li>Second idea: a fact observation that disagrees with the canonical
+value is stored as a <code>conflict</code> candidate bound to the
+assertion it saw, and confirmation refuses once that assertion is
+replaced (<code>internal/store/fact_candidate.go:143-165</code>,
+<code>internal/store/fact_integration_test.go:258-315</code>).</li>
+<li>Biggest risk: <strong>the gate and the producer share a
+token.</strong> <code>witself.fact.confirm</code> is registered beside
+<code>witself.fact.propose</code>, and the fact handlers admit only
+agent principals, so the agent that proposed a candidate confirms it
+(<code>cmd/witself/mcp.go:1528-1534</code>,
+<code>internal/server/fact.go:585-586</code>).</li>
+<li>Second risk: permanent deletion trusts
+<code>direct_user_authorized=true</code> set by the caller; a rejected
+candidate does not block the same value being proposed again; fact get
+ignores <code>valid_until</code>.</li>
+<li>Most reusable component:
+<code>internal/store/migrations/0029_add_narrative_memories.sql</code>
+with <code>internal/store/memory_recall.go</code> for immutable versions
+and snapshot-consistent recall paging, and
+<code>internal/store/memory_curation_apply.go</code> for the fenced
+apply.</li>
+<li>Maturity impression: FSL-1.1-ALv2; 344,928 lines of non-test Go, the
+fact and memory store 17,728 of them, in 1,553 commits dated 26 June to
+3 December 2026, 1,536 under the maintainer's account; 7,434 Go test
+functions, PostgreSQL required in CI, none run here. Five marks:
+<code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: you want one durable identity per coding agent with full
+version history, no server-side model, and a curation pass that cannot
+half-apply.</li>
+<li>Do not copy when: a person must approve what becomes a fact, memory
+must be shared across agents, or a rejected value must stay
+rejected.</li>
 </ul>
         </article>
       </div>
