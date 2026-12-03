@@ -886,6 +886,17 @@ supersession rewrites the predecessor's <code>recorded_at</code>, so the
 record-time axis is overwritten too. <strong>An as-of read must not
 share a predicate with the lifecycle flag that correction
 sets.</strong></p>
+<p><a href="../../systems/post-cortex/">Post-Cortex</a> stores only the
+start and derives the end on every read. A record carries the writer's
+<code>valid_from</code> beside its timestamp and a list of the records
+it supersedes; one function walks a session's records and ends each
+interval where a superseding, contradicting or restating record begins,
+or where <code>forget</code> retired it, naming the reason
+(<code>crates/post-cortex-core/src/graph/temporal.rs:138-248</code>).
+Assembly and the graph views read only open intervals.
+<code>holds_at</code> exists and only a test calls it, so the past is
+not queryable, and restatement on title-word overlap ends a fact the
+writer did not mean to end.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

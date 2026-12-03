@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 932 of 933 screened at the report's current pin.**
+**Progress: 933 of 934 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 457 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 416 |
-| Repositories with build-time execution (`EXEC`) | 667 |
+| Repositories with an auto-run surface (`RUNS`) | 458 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 417 |
+| Repositories with build-time execution (`EXEC`) | 668 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
 
@@ -378,6 +378,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`plur`](../../content/systems/plur.md) | `.claude-plugin/`, `.githooks/`, `server.json` |
 | [`pmb`](../../content/systems/pmb.md) | `server.json` |
 | [`pond`](../../content/systems/pond.md) | `.envrc`, `server.json` |
+| [`post-cortex`](../../content/systems/post-cortex.md) | `.claude-plugin/`, `integrations/claude-code/.claude-plugin/plugin.json`, `integrations/claude-code/.mcp.json`, `integrations/claude-code/hooks/`, `integrations/claude-code/hooks/hooks.json` |
 | [`prism-coder`](../../content/systems/prism-coder.md) | `.claude-plugin/`, `.claude/settings.json`, `.gitmodules`, `plugins/prism/.claude-plugin/plugin.json`, `plugins/prism/.mcp.json`, `server.json`, `smithery.yaml` |
 | [`prismer-cloud`](../../content/systems/prismer-cloud.md) | `.claude-plugin/` |
 | [`pro-workflow`](../../content/systems/pro-workflow.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |

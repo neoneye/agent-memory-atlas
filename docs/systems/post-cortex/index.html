@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="The MIT Rust memory module of the
+PCX agent harness: typed records in RocksDB or SurrealDB, with validity
+derived from supersession, contradiction and restatement.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Post-Cortex — Agent Memory Atlas">
+    <meta property="og:description" content="The MIT Rust memory module
+of the PCX agent harness: typed records in RocksDB or SurrealDB, with
+validity derived from supersession, contradiction and restatement.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Post-Cortex — Agent Memory Atlas">
+    <meta name="twitter:description" content="The MIT Rust memory module
+of the PCX agent harness: typed records in RocksDB or SurrealDB, with
+validity derived from supersession, contradiction and restatement.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Post-Cortex — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Post-Cortex",
+      "description": "The MIT Rust memory module of the PCX agent harness: typed records in RocksDB or SurrealDB, with validity derived from supersession, contradiction and restatement.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Agent memory whose validity intervals are
+derived from the records on every read, never written back</p>
+          <h1>Post-Cortex</h1>
+          <p class="document-deck">The MIT Rust memory module of the PCX
+agent harness: typed records in RocksDB or SurrealDB, with validity
+derived from supersession, contradiction and restatement.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/julymetodiev/post-cortex">
+              <span>Source</span>
+              <strong>julymetodiev/post-cortex</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/julymetodiev/post-cortex/commit/dc8d59cd697b92349fd31956284aba164ad5e010" title="dc8d59cd697b92349fd31956284aba164ad5e010">
+              <span>Analyzed revision</span>
+              <code>dc8d59cd…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-03</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/julymetodiev--post-cortex" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>julymetodiev--post-cortex</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and the workspace Cargo.toml</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>248,840
+lines of Rust in 50 crates; the memory module is post-cortex-memory
+(51,320 lines), post-cortex-storage (17,342) and post-cortex-core
+(12,070), and the rest is the PCX harness, its transports, CLI and
+modules</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>386
+commits dated 17 November 2025 to 28 November 2026, 354 under the
+maintainer's account and 32 under one other; the memory crates are at
+0.7.5 and the CHANGELOG's top entry is 0.7.12</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,787
+Rust test attributes under crates; CI runs
+<code>cargo test --workspace --lib</code> with default, no-default and
+all features, plus doc tests, clippy, audit and coverage; none run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Post-Cortex is the memory module of PCX, an agent harness written in
+Rust: one daemon serving MCP, gRPC and REST over RocksDB or SurrealDB,
+with a Claude Code plugin, Cursor and Gemini hooks, and Python and
+TypeScript SDKs. An agent writes typed records — decisions, problems
+solved, code changed, concepts, requirements, questions answered — with
+the entities and relations it names. Nothing on the write path calls a
+model.</p>
+<p>Notable: validity is derived from the records, in one function. A
+record's interval starts at the writer's <code>valid_from</code> or its
+timestamp, and ends where a later record that supersedes, contradicts or
+restates it begins, or where <code>forget</code> retired it
+(<code>crates/post-cortex-core/src/graph/temporal.rs:138-248</code>).
+Assembled context and every graph view keep only records whose interval
+is open. Reach is checked by one rule on every way in.</p>
+<p>Weak: <code>semantic_search</code> returns ended records, labelled
+with why they ended, and halves the score only of those superseded,
+contradicted or forgotten. Restatement ends a prior decision,
+requirement or concept on title-word overlap alone. A call with no reach
+header reaches every workspace. <code>forget</code> rewrites the stored
+record in place.</p>
+<p>Three marks are present and four are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code> (copyright 2025
+Julius ML) and in the workspace <code>Cargo.toml</code>.
+<code>SECURITY.md</code> asks for vulnerabilities to go through GitHub's
+private advisories, not a public issue, with a disclosure window of up
+to 90 days.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A record is something the agent decided to remember, in a kind it
+chose. It carries three clocks, in the words of its own doc comment: the
+timestamp is when Post-Cortex learnt it, and the validity interval is
+when it held in the world
+(<code>crates/post-cortex-core/src/core/context_update.rs:105-111</code>).
+Only the start of that interval is written. The end is a consequence of
+what came after.</p>
+<p>Four things end a record. An explicit <code>supersedes</code> list
+names the records a new one replaces. A <code>ConflictsWith</code>
+relation between two entities ends every record that asserted a relation
+between that pair. A decision, requirement or concept about the same
+entities whose title shares at least half its words with an open one
+restates it, and at 80% overlap of title and description it is a
+duplicate. A <code>forget</code> call sets <code>retired_at</code>
+(<code>crates/post-cortex-core/src/graph/temporal.rs:35-56</code>,
+<code>:184-246</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — only the start of validity is written; the end is derived from the records on each read, and assembly keeps only open intervals while search halves the score</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: only the start of validity is written; the end is derived from the records on each read, and assembly keeps only open intervals while search halves the score
+flowchart TD
+    AG[&quot;Agent MCP call&quot;] --&gt; W[&quot;update_conversation&lt;br/&gt;_context&quot;]
+    W --&gt; VAL{&quot;validate meta:&lt;br/&gt;no retired_at&quot;}
+    VAL --&gt; REC[&quot;Record appended&lt;br/&gt;valid_from, supersedes&quot;]
+    REC --&gt; DB[&quot;RocksDB or&lt;br/&gt;SurrealDB rows&quot;]
+    FG[&quot;forget&quot;] --&gt; RET[&quot;retired_at set&lt;br/&gt;on the stored record&quot;]
+    RET --&gt; DB
+    DB --&gt; DER[&quot;validity derived&lt;br/&gt;per read&quot;]
+    RCH[&quot;x-pcx-reach from&lt;br/&gt;gateway or tunnel&quot;] --&gt; GATE{&quot;within_reach?&quot;}
+    GATE -- &quot;no&quot; --&gt; REF[&quot;refused&quot;]
+    GATE -- &quot;yes&quot; --&gt; SR[&quot;Search&lt;br/&gt;vectors + BM25&quot;]
+    DER --&gt; SR
+    SR -- &quot;ended&quot; --&gt; HALF[&quot;score x 0.5,&lt;br/&gt;labelled ended&quot;]
+    SR --&gt; ASM{&quot;Assembly:&lt;br/&gt;interval open?&quot;}
+    ASM -- &quot;yes&quot; --&gt; CTX[&quot;Agent context&quot;]
+    ASM -- &quot;no&quot; --&gt; OUT[&quot;left out&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The memory sits in three crates. <code>post-cortex-core</code> holds
+the record type, the session and the temporal derivation.
+<code>post-cortex-memory</code> holds the capabilities — records,
+search, assembly, scope, workspaces, cards, documents, graph views,
+transfer — and the reach rule. <code>post-cortex-storage</code> adapts
+the storage ports to RocksDB and SurrealDB.
+<code>post-cortex-transport</code> serves the capabilities over gRPC,
+REST and a browser path, and <code>post-cortex-compose</code> wires the
+daemon, its tunnel to a hosted gateway, and the MCP handlers.</p>
+<p>The other forty-odd crates are the PCX harness: a module host with
+manifests, grants and a per-turn reach (<code>crates/pcx-host</code>), a
+board with tasks and decisions (<code>crates/pcx-board</code>), an
+agent, workflows, a Discord adapter and a code-approval module. The
+README presents PCX as the harness and Post-Cortex as its memory module,
+usable on its own.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>One <code>pcx</code> binary runs the daemon; a Homebrew formula,
+release binaries and a Docker image ship it. The Claude Code plugin
+injects cards on session start, a file's memory on its first read or
+edit, the context again after compaction, and checks at stop for changes
+the agent did not log
+(<code>integrations/claude-code/hooks/hooks.json</code>). Embeddings
+default to Model2Vec static vectors; BERT models and a local reranker
+are build features.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Write.</strong> <code>update_conversation_context</code>
+builds requests from the agent's arguments, including
+<code>valid_from</code> and <code>supersedes</code>
+(<code>crates/post-cortex-memory/src/tools/handlers/update_context.rs:94-95</code>).
+Validation refuses a <code>retired_at</code> on write, with the message
+that forget sets it
+(<code>crates/post-cortex-memory/src/capabilities/records/validate.rs:96-97</code>).</li>
+<li><strong>Derive validity.</strong> <code>validity()</code> sorts a
+session's records by time and walks them once, ending prior intervals by
+supersession, contradiction and restatement, then applying retirements
+(<code>crates/post-cortex-core/src/graph/temporal.rs:138-248</code>).</li>
+<li><strong>Search.</strong> The scope resolves to sessions, records
+without vectors are embedded, vector and BM25 rankings are fused, and
+each hit's score is scaled by <code>0.5 + 0.5 × confidence</code> and by
+0.5 if it ended by supersession, contradiction or forgetting
+(<code>crates/post-cortex-memory/src/memory_system/neighbours.rs:176-196</code>).</li>
+<li><strong>Assemble.</strong> Cards first, then the graph around the
+query, then search hits filtered to open intervals, then conversation
+excerpts, within a token budget
+(<code>crates/post-cortex-memory/src/capabilities/assembly.rs:198-206</code>).</li>
+<li><strong>Forget and purge.</strong> <code>forget</code> calls
+<code>retire_update</code>, which replaces the record in the session
+with a copy whose <code>retired_at</code> is set
+(<code>crates/post-cortex-core/src/session/active_session/mutate.rs:101-111</code>);
+<code>purge</code> removes it
+(<code>crates/post-cortex-memory/src/capabilities/records/changes.rs:46</code>,
+<code>:75</code>).</li>
+<li><strong>Reach.</strong> <code>Memory::within_reach</code> decides
+every call that carries a reach
+(<code>crates/post-cortex-memory/src/reach.rs:78-160</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>ContextUpdate</code> holds an id, a timestamp, one of six
+<code>UpdateType</code> values, a title and description, code
+references, a parent, an importance flag, the entities and relations it
+creates or references, an author, the ids of conversation turns it was
+derived from, and <code>meta</code>
+(<code>crates/post-cortex-core/src/core/context_update.rs:33</code>,
+<code>:105-127</code>). <code>meta</code> holds <code>valid_from</code>,
+<code>supersedes</code>, a confidence in [0, 1] that defaults to full
+trust, and <code>retired_at</code>.</p>
+<p><code>Validity</code> is not stored. It holds
+<code>valid_from</code>, <code>valid_to</code>, the id of the record
+that ended it and an <code>EndReason</code> of <code>Superseded</code>,
+<code>Contradicted</code>, <code>Restated</code>, <code>Duplicate</code>
+or <code>Forgotten</code>
+(<code>crates/post-cortex-core/src/graph/temporal.rs:43-75</code>). A
+cache keeps it per version of a session
+(<code>crates/post-cortex-memory/src/memory_system/neighbours.rs:102-150</code>).</p>
+<p>Around the records sit workspaces of sessions with roles, cards
+scoped to a user, workspace or session, and documents. Cards and
+documents keep a version history with an expected version on write
+(<code>crates/post-cortex-ports/src/storage/cards.rs:42</code>,
+<code>crates/post-cortex-ports/src/storage/documents.rs:79</code>);
+records do not.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Search has four scopes: one session, a list of sessions, a workspace,
+or every session
+(<code>crates/post-cortex-memory/src/capabilities/search.rs:56-60</code>).
+A workspace resolves to its member sessions, and the search reads only
+those
+(<code>crates/post-cortex-memory/src/capabilities/scope.rs:84-126</code>).
+Vector and BM25 rankings are fused by reciprocal rank
+(<code>crates/post-cortex-memory/src/content_vectorizer/fusion.rs</code>),
+and a term graph reaches records two hops away.</p>
+<p>What happens to an ended record depends on the path. Search keeps it,
+halves its score and labels it with its end in the response
+(<code>crates/post-cortex-memory/src/tools/responses/records.rs:170</code>).
+Assembly drops it
+(<code>crates/post-cortex-memory/src/capabilities/assembly.rs:204</code>).
+The radar and the entity views keep only open records, and the file view
+does when asked
+(<code>crates/post-cortex-memory/src/graph_views/radar.rs:137</code>,
+<code>entity_views.rs:95</code>, <code>file_view.rs:148</code>). An
+agent that calls <code>semantic_search</code> sees superseded decisions
+beside their replacements; an agent that calls
+<code>assemble_context</code> does not.</p>
+<p>With embeddings off, every search scope is refused alike, and
+assembly returns cards and the graph without records.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The agent writes what it decides to write, in the kind it picks,
+naming entities and relations itself; the hooks remind it at stop when a
+change went unlogged. There is no extraction model, so a record's
+quality is the agent's.</p>
+<p>Supersession is explicit when the agent names the record it replaces,
+and implicit otherwise. Two decisions about the same entities whose
+titles share half their words end the prior one as restated
+(<code>crates/post-cortex-core/src/graph/temporal.rs:200-235</code>).
+The test that pins this behaviour also pins its boundary: unrelated
+titles both stay open (<code>:375</code>). A decision that refines a
+prior one under a similar title ends it, whatever the agent meant.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No model call on write. Each new record is embedded locally in the
+background pipeline; validity is recomputed once per session version and
+cached.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP tools write records, search, assemble context, manage
+sessions and workspaces, and act on entities and records, including
+<code>forget</code> and <code>purge</code>
+(<code>crates/post-cortex-memory/src/tools/handlers/entity.rs:90-106</code>).
+gRPC and REST expose the same capabilities. Inside PCX, modules reach
+memory through the host, and an agent's call in a turn carries no more
+reach than the turn was asked with
+(<code>crates/pcx-host/src/route.rs:235-242</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="derived-not-written">Derived, not written</h3>
+<p>Because the end of validity is derived, a correction takes effect on
+the next read without rewriting the prior record, and every view that
+asks for current records asks the same function. The cost is that the
+derivation's rules are the policy: title overlap, entity pairs and
+record kinds decide what holds, and nothing records the decision as a
+fact anyone can inspect apart from the response that carries it.</p>
+<h3 id="search-and-assembly-disagree">Search and assembly disagree</h3>
+<p>Search treats ended as a ranking signal; assembly treats it as a
+filter. A superseded record with a strong lexical match can outrank its
+replacement in <code>semantic_search</code>. The response labels it. A
+record ended by restatement or duplication is labelled and not demoted
+at all, as the doc comment on <code>weigh_by_validity</code> states
+(<code>crates/post-cortex-memory/src/memory_system/neighbours.rs:160-164</code>).</p>
+<h3 id="reach">Reach</h3>
+<p>The reach rule is one function on every transport, and its refusals
+name what fell outside. It holds only when a reach is present.
+<code>docs/connect.md</code> states that the header is set by a trusted
+forwarder — a gateway for a limited grant, or the daemon's tunnel — and
+that its absence means every workspace
+(<code>docs/connect.md:158-166</code>). A local client talking to the
+daemon directly carries none.</p>
+<h3 id="decisions-on-the-board">Decisions on the board</h3>
+<p>A board decision an agent makes waits for a person unless team rules
+approve it at once, and only a person's app can approve it
+(<code>crates/pcx-board/src/specs.rs:36-42</code>). The decision's text
+is written into memory when it is made, pending or not, and an approval
+writes a second record that begins "Approved:"
+(<code>crates/pcx-board/src/service/decisions.rs:40-100</code>,
+<code>:204-245</code>). The gate governs the task, not what memory
+holds.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>bitemporal</code></strong> — present. Stated
+<code>valid_from</code> apart from the timestamp, an end derived from
+the records, and current-only reads; no as-of query.</li>
+<li><strong><code>scope_enforced</code></strong> — present. Member
+sessions on every search and assembly, and one reach rule on every
+transport; absent reach reaches all.</li>
+<li><strong><code>negative_eval</code></strong> — present. A superseded
+record and a deleted session's record asserted absent from assembled
+context beside populated results.</li>
+<li><strong><code>trust_state</code></strong> — withheld.
+<code>confidence</code> is a float that scales scores, and the end
+reason is derived per read; <code>retired_at</code> is a retirement
+time, not an epistemic status.</li>
+<li><strong><code>audit_log</code></strong> — withheld. The change feed
+is an in-process broadcast of at most 1,024 pending changes
+(<code>crates/post-cortex-memory/src/memory_system/change_log.rs:24</code>),
+<code>forget</code> rewrites the record, and <code>purge</code> deletes
+it.</li>
+<li><strong><code>human_review</code></strong> — withheld. Records have
+no waiting state; a board decision enters memory before anyone approves
+it.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A forgotten
+record's text written again is a new open record; the tombstones in
+<code>crates/post-cortex-memory/src/memory_system/persister/lineage.rs</code>
+stop a deleted session's stale handles writing, not a value
+returning.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree carries 1,787 Rust test attributes. CI runs
+<code>cargo test --workspace --lib</code> under default, no-default and
+all features, doc tests, clippy with warnings as errors,
+<code>cargo audit</code>, <code>cargo deny</code>, an architecture check
+and coverage (<code>.github/workflows/ci.yml</code>). I ran none of
+them.</p>
+<p>The temporal rules are tested one by one: explicit supersession ends
+at the new record's <code>valid_from</code>, restatement replaces,
+identical text is a duplicate and unrelated titles stay,
+<code>ConflictsWith</code> ends the pair's assertions, retirement ends a
+record, and aliases resolve to one subject
+(<code>crates/post-cortex-core/src/graph/temporal.rs:306-443</code>).
+Search ranking of ended and uncertain records is pinned
+(<code>crates/post-cortex-memory/src/memory_system/neighbours/tests.rs:149</code>).</p>
+<p>The negative cases are on assembly. One writes a rollout date, its
+correction and an unrelated record, and asserts the old date absent
+beside the other two
+(<code>crates/post-cortex-memory/src/capabilities/assembly/tests.rs:301-362</code>).
+Another deletes one of two sessions in a workspace and asserts its
+record absent beside the kept one's (<code>:107-161</code>). The reach
+tests assert a refusal beside a permitted call, and a workspace list cut
+to exactly the reach
+(<code>crates/post-cortex-compose/src/daemon/connect_tests.rs:252-294</code>).</p>
+<p>Cases to want first: a restatement the writer did not intend,
+asserted against assembly; and a call without a reach header on the
+transport a hosted deployment exposes.</p>
+<p>No paper describes Post-Cortex.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Write the start, derive the end.</strong> A record that
+names what it supersedes needs no update to the old row, and one
+derivation function keeps every view consistent.</li>
+<li><strong>Name the reason an interval ended.</strong> Superseded,
+contradicted, restated, duplicate and forgotten each tell a reader
+something different.</li>
+<li><strong>One reach rule, called from every transport.</strong> A
+refusal that names the workspace it fell outside is easy to test and to
+explain.</li>
+<li><strong>Narrow an agent's reach to its turn.</strong> The call a
+person started bounds the calls the agent makes in it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not let two read paths disagree on what ended
+means.</strong> Pick filter or rank per path on purpose, and say which
+in the tool description.</li>
+<li><strong>Do not end facts on word overlap without the
+writer.</strong> A restatement rule needs an opt-out, or a test that
+shows what it ends by mistake.</li>
+<li><strong>Do not make an absent header mean everything</strong> where
+the daemon can be reached by anything other than its own client.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a coding agent or a small team that wants typed, entity-linked
+project memory with correction by supersession, served locally to
+several clients. The temporal derivation is worth reading whatever the
+product.</p>
+<p>Walk away if a person must approve what memory holds, if every change
+to memory must leave a durable trail, or if past states must be queried
+as of a date.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether <code>semantic_search</code> is meant to return ended
+records by default, given that assembly drops them.</li>
+<li>Whether restatement on title overlap has a writer-side way to say
+"this does not replace that".</li>
+<li>Whether a record mutation log is planned, given that cards and
+documents keep version history.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Record and validity:
+<code>crates/post-cortex-core/src/core/context_update.rs</code>,
+<code>crates/post-cortex-core/src/graph/temporal.rs</code>,
+<code>crates/post-cortex-core/src/session/active_session/mutate.rs</code></li>
+<li>Capabilities:
+<code>crates/post-cortex-memory/src/capabilities/records/</code>,
+<code>crates/post-cortex-memory/src/capabilities/search.rs</code>,
+<code>crates/post-cortex-memory/src/capabilities/assembly.rs</code>,
+<code>crates/post-cortex-memory/src/capabilities/scope.rs</code></li>
+<li>Ranking:
+<code>crates/post-cortex-memory/src/memory_system/neighbours.rs</code>,
+<code>crates/post-cortex-memory/src/content_vectorizer/fusion.rs</code></li>
+<li>Reach: <code>crates/post-cortex-memory/src/reach.rs</code>,
+<code>crates/post-cortex-transport/src/reach.rs</code>,
+<code>crates/pcx-host/src/route.rs</code>,
+<code>docs/connect.md</code></li>
+<li>Change feed and persistence:
+<code>crates/post-cortex-memory/src/memory_system/change_log.rs</code>,
+<code>crates/post-cortex-memory/src/memory_system/persister/</code></li>
+<li>Board decisions:
+<code>crates/pcx-board/src/service/decisions.rs</code>,
+<code>crates/pcx-board/src/specs.rs</code></li>
+<li>Agent surface: <code>crates/post-cortex-memory/src/tools/</code>,
+<code>integrations/claude-code/</code></li>
+<li>Tests:
+<code>crates/post-cortex-memory/src/capabilities/assembly/tests.rs</code>,
+<code>crates/post-cortex-compose/src/compose_reach_tests.rs</code>,
+<code>crates/post-cortex-compose/src/daemon/connect_tests.rs</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No as-of query.</strong>
+<code>git grep -n -E 'holds_at|as_of' -- crates</code> returns the
+definition at
+<code>crates/post-cortex-core/src/graph/temporal.rs:79</code> and two
+assertions in its tests at <code>:322-323</code>.</li>
+<li><strong>Search ranks ended records; other paths filter.</strong>
+<code>git grep -n -F 'ENDED_FACTOR' -- crates</code> returns
+<code>crates/post-cortex-memory/src/memory_system/neighbours.rs:100</code>,
+<code>:163</code> and <code>:194</code>.
+<code>git grep -n -F 'is_current()' -- crates</code>, outside tests and
+<code>temporal.rs</code>, returns the assembly filter at
+<code>assembly.rs:204</code>, the graph views, the end label in
+<code>tools/responses/records.rs:170</code>, and the ranking cache in
+<code>neighbours.rs:145</code>.</li>
+<li><strong>Nothing blocks a forgotten value on write.</strong>
+<code>git grep -n -i -E 'retired|forgot|tombstone' -- crates/post-cortex-memory/src/capabilities/records crates/post-cortex-memory/src/memory_system/persister/lineage.rs</code>,
+outside tests, returns the refusal of a stated <code>retired_at</code>
+at <code>validate.rs:96-97</code>, a doc line at
+<code>changes.rs:42</code>, and the session-handle tombstones in
+<code>lineage.rs</code>.</li>
+<li><strong>Approval is not an agent verb.</strong>
+<code>git grep -n -E '"approve' -- crates/pcx-board/src</code> returns
+<code>crates/pcx-board/src/specs.rs:39</code>, declared with
+<code>Visibility::App</code>.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- . ':!third_party' ':!Cargo.lock'</code>
+returns nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-03</strong> — <a
+href="https://github.com/julymetodiev/post-cortex/commit/dc8d59cd697b92349fd31956284aba164ad5e010"><code class="commit-id" title="dc8d59cd697b92349fd31956284aba164ad5e010">dc8d59cd…</code></a>.
+First reading, from the 2026-12-03 triage shortlist, at the head of
+<code>main</code>. Screened: five auto-run surfaces (the Claude Code
+plugin manifest, its MCP file and its hooks); eight build-time execution
+surfaces (seven <code>build.rs</code> files and a Python SDK
+<code>conftest.py</code>); seven floating dependency surfaces; the
+cooldown count inflated by a shallow clone. Nothing was installed, built
+or run, and none of the 1,787 tests was run. Three marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

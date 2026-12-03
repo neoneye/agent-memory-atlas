@@ -313,6 +313,8 @@ date *"never decides which of two contradicting edges the graph retires"*
 
 [Squish](../../systems/squish-memory/) closes the interval correctly and then cannot read it. `valid_from` comes from the caller's `occurredAt` or `observedAt`, `recorded_at` from the clock, and a supersession ends the predecessor's `valid_to` at the replacement's start and refuses an empty interval (`core/memory/memory-write.ts:581`, `core/memory/contradiction-resolver.ts:698-724`). Both SQL legs filter `valid_from <= T < valid_to` at the request's `referenceDate`, and also require `is_active = 1`, which supersession clears (`core/memory/keyword-search.ts:164-175`). A recall at a date inside the predecessor's interval therefore never sees it, and supersession rewrites the predecessor's `recorded_at`, so the record-time axis is overwritten too. **An as-of read must not share a predicate with the lifecycle flag that correction sets.**
 
+[Post-Cortex](../../systems/post-cortex/) stores only the start and derives the end on every read. A record carries the writer's `valid_from` beside its timestamp and a list of the records it supersedes; one function walks a session's records and ends each interval where a superseding, contradicting or restating record begins, or where `forget` retired it, naming the reason (`crates/post-cortex-core/src/graph/temporal.rs:138-248`). Assembly and the graph views read only open intervals. `holds_at` exists and only a test calls it, so the past is not queryable, and restatement on title-word overlap ends a fact the writer did not mean to end.
+
 ## A third clock
 
 Two clocks answer *what was true* and *what did we believe*. The temporal

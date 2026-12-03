@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 933 reports.**
+**This page covers all 934 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8653,3 +8653,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 4,357 lines of Python and 617 lines of migrations, 114 commits dated 23 August to 3 December 2026, mostly the maintainer's; 111 pytest functions and a 23-case poisoning harness run in CI against three PostgreSQL versions, none run here. Six marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `human_review`, `negative_eval`.
 - Study when: memory must be traceable to words, a source grade and a named reviewer, and the review rule must hold against code paths written later.
 - Do not copy when: the agent must not see unreviewed memory, several users share an organisation and must not read each other's projects, or captured conversations must be erasable.
+
+### [`post-cortex`](../systems/post-cortex/)
+- Best idea: **only the start of validity is written; the end is derived.** A record names what it supersedes, and one function walks a session's records to end each interval by supersession, contradiction, restatement or retirement, naming the reason (`crates/post-cortex-core/src/graph/temporal.rs:138-248`); assembly and every graph view ask that function what holds.
+- Second idea: one reach rule on every way in. `Memory::within_reach` refuses a call that names a workspace outside its reach, a session of no workspace in it, or the whole instance, and gRPC, REST, the browser path and module calls all call it (`crates/post-cortex-memory/src/reach.rs:78-160`, `crates/post-cortex-transport/src/reach.rs:140`, `:353`, `:435`).
+- Biggest risk: **search and assembly disagree on what ended means.** `semantic_search` returns ended records labelled, halving only the superseded, contradicted and forgotten ones, while assembly drops all of them (`crates/post-cortex-memory/src/memory_system/neighbours.rs:160-196`, `crates/post-cortex-memory/src/capabilities/assembly.rs:204`).
+- Second risk: restatement ends a prior decision, requirement or concept on title-word overlap with no writer intent; a call with no reach header reaches every workspace; `forget` rewrites the stored record in place and no record mutation log exists.
+- Most reusable component: `crates/post-cortex-core/src/graph/temporal.rs` with its tests at `:306-443`.
+- Maturity impression: MIT; 248,840 lines of Rust in 50 crates, the memory in three of them (51,320, 17,342 and 12,070 lines); 386 commits dated 17 November 2025 to 28 November 2026, mostly the maintainer's; 1,787 test attributes run in CI under three feature sets, none run here. Three marks: `bitemporal`, `scope_enforced`, `negative_eval`.
+- Study when: corrections must take effect without rewriting the record they correct, or several transports must hold one workspace boundary.
+- Do not copy when: past states must be queried as of a date, every change to memory must leave a durable trail, or a person must approve what memory holds.
