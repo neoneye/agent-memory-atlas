@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 931 reports.**
+**This page covers all 932 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8633,3 +8633,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 145,475 lines of Python in `src/neural_memory` across 1,082 commits from February to November 2026, nearly all by the maintainer; 8,045 pytest functions run in CI with a 67% coverage floor, none run here. Four marks: `trust_state`, `bitemporal`, `scope_enforced`, `negative_eval`.
 - Study when: you want a status model that recall honours at the fiber level, a caller-set validity window with as-of recall, or a model-free graph recall for a single developer.
 - Do not copy when: corrections must take effect without a person resolving them, or one store must serve several users or projects that may not see each other.
+
+### [`taku-os`](../systems/taku-os/)
+- Best idea: **deletion follows derivation.** Forgetting a record drops every graph-node version that cites it and sends its other records back to the organizer, drops every board and card version since the record was first seen, rewinds the organizer's cursors, and bumps a generation number so a run that read the old state throws instead of saving (`system/memory/src/org/agentos/memory/MemoryStore.java:389-407`, `:482-517`).
+- Second idea: a deleted board or card entry kept as its value and matched by normalised wording, containment or bigram overlap on every later version, so the nightly model's rewording of it stays out (`MemoryStore.java:361-382`, `Privacy.java:86-123`).
+- Biggest risk: **the value block stops at the layers the user sees.** Graph nodes have no suppression list, and a forgotten page is refused only by an exact digest for 30 days, so a new capture of the same fact can rebuild the node the card is drawn from.
+- Second risk: node `status` is the organizer model's word and filters the agenda only; `memory_search` returns superseded and cancelled nodes. The agent's shell skill holds `forget` and `update` through the open-access provider, which passes the ADB shell UID.
+- Most reusable component: `purgeNodes`, `invalidateDerived` and `commitDerived` in `MemoryStore.java`, with the deletion cases in `system/memory/tests/fixture/StoreTests.java:29-66`.
+- Maturity impression: Apache-2.0; 3,332 lines of Java in the memory module inside a 4,072-file Android system, 228 public commits from 18 November to 2 December 2026, with acceptance records from October; about 320 instrumented memory assertions with committed outputs, run in no CI workflow and none here. Two marks: `tombstone`, `negative_eval`.
+- Study when: memory is built by a background model from captured evidence and a deletion must reach what that model wrote, or the user edits a card the model rewrites every night.
+- Do not copy when: memory is shared across people or devices, capturing other apps' screens is unacceptable, or who changed a memory must be shown afterwards.

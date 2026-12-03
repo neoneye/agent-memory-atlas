@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 931 reports.</strong></p>
+<p><strong>This page covers all 932 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38749,6 +38749,48 @@ graph recall for a single developer.</li>
 <li>Do not copy when: corrections must take effect without a person
 resolving them, or one store must serve several users or projects that
 may not see each other.</li>
+</ul>
+<h3 id="taku-os"><a
+href="../systems/taku-os/"><code>taku-os</code></a></h3>
+<ul>
+<li>Best idea: <strong>deletion follows derivation.</strong> Forgetting
+a record drops every graph-node version that cites it and sends its
+other records back to the organizer, drops every board and card version
+since the record was first seen, rewinds the organizer's cursors, and
+bumps a generation number so a run that read the old state throws
+instead of saving
+(<code>system/memory/src/org/agentos/memory/MemoryStore.java:389-407</code>,
+<code>:482-517</code>).</li>
+<li>Second idea: a deleted board or card entry kept as its value and
+matched by normalised wording, containment or bigram overlap on every
+later version, so the nightly model's rewording of it stays out
+(<code>MemoryStore.java:361-382</code>,
+<code>Privacy.java:86-123</code>).</li>
+<li>Biggest risk: <strong>the value block stops at the layers the user
+sees.</strong> Graph nodes have no suppression list, and a forgotten
+page is refused only by an exact digest for 30 days, so a new capture of
+the same fact can rebuild the node the card is drawn from.</li>
+<li>Second risk: node <code>status</code> is the organizer model's word
+and filters the agenda only; <code>memory_search</code> returns
+superseded and cancelled nodes. The agent's shell skill holds
+<code>forget</code> and <code>update</code> through the open-access
+provider, which passes the ADB shell UID.</li>
+<li>Most reusable component: <code>purgeNodes</code>,
+<code>invalidateDerived</code> and <code>commitDerived</code> in
+<code>MemoryStore.java</code>, with the deletion cases in
+<code>system/memory/tests/fixture/StoreTests.java:29-66</code>.</li>
+<li>Maturity impression: Apache-2.0; 3,332 lines of Java in the memory
+module inside a 4,072-file Android system, 228 public commits from 18
+November to 2 December 2026, with acceptance records from October; about
+320 instrumented memory assertions with committed outputs, run in no CI
+workflow and none here. Two marks: <code>tombstone</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: memory is built by a background model from captured
+evidence and a deletion must reach what that model wrote, or the user
+edits a card the model rewrites every night.</li>
+<li>Do not copy when: memory is shared across people or devices,
+capturing other apps' screens is unacceptable, or who changed a memory
+must be shown afterwards.</li>
 </ul>
         </article>
       </div>
