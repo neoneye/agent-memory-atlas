@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 936 reports.**
+**This page covers all 937 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8683,3 +8683,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0-or-later with a SurrealDB linking exception; 157,482 lines of Rust in five crates, 215 commits dated 14 August to 25 November 2026, two main accounts; 1,453 Rust test attributes in CI, none run here. Four marks: `scope_enforced`, `audit_log`, `human_review`, `negative_eval`.
 - Study when: several agents share one self-hosted memory per person, the partition boundary must hold inside a vector search, and every change must be explainable from a history.
 - Do not copy when: agents must not write unreviewed memory, tokens must be confined to one project, deletion must erase, or lexical recall matters.
+
+### [`evolving-profile`](../systems/evolving-profile/)
+- Best idea: **a preference is published only on quotes code can find.** A model classifies observations and a second model reviews each candidate against the original messages, but admission needs two verified spans in user-role messages and a re-hash of every source before commit (`guidance/publish_observation_guidance.py:292-345`, `guidance/schemas.py:51-54`).
+- Second idea: scope for a preference read is bound from the hook's prompt-ingress record by check id, with the caller's session, project, task and role ids stripped, so a stale binding scopes every scoped unit out instead of in (`guidance/context_binding.py:107-115`, `guidance/recall_first.py:140-150`).
+- Biggest risk: **nothing scheduled opens the gate.** The worker publishes units with no audit row, which read as `not_reviewed`, and the selector admits only `approved` and `restricted`; `approved` is written only by `audit_active_preferences.py --apply`, a keyword pass, and `codex_publish_60d.py`, and neither has a caller in the tree (`guidance/repository.py:181`, `guidance/recall_first.py:167`).
+- Second risk: the claim tombstone that drops a reworded fact within 0.62 similarity needs a table only `scripts/migrate_6_2_3_supersession.sql` creates, the error is swallowed on both sides, and dedup merges write tombstones for claims the store keeps; the audit log is off by default and the console names `HINDSIGHT_API_AUDIT_LOG_ENABLED`, which the API never reads.
+- Most reusable component: `guidance/publish_observation_guidance.py` with `guidance/observation_publish.py` for quote-checked publication and task-independence counting, and `guidance/context_binding.py` for binding scope from the hook's record.
+- Maturity impression: MIT, with `console/package.json` declaring ISC; 398,017 lines of Python, 137,655 of them the Hindsight-derived API, in 104 commits dated 21 September to 3 December 2026, 101 of them under one author name; 7,416 Python test functions and a manual-dispatch workflow, none run here. Four marks: `trust_state`, `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: you want one person's working preferences carried between several coding agents with the user's own words attached, and a read's scope taken from your own record of the turn.
+- Do not copy when: several people share an installation, a person must approve what the agent is told, or a correction must be guaranteed to stop a value returning.

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 936 reports.</strong></p>
+<p><strong>This page covers all 937 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38967,6 +38967,56 @@ change must be explainable from a history.</li>
 <li>Do not copy when: agents must not write unreviewed memory, tokens
 must be confined to one project, deletion must erase, or lexical recall
 matters.</li>
+</ul>
+<h3 id="evolving-profile"><a
+href="../systems/evolving-profile/"><code>evolving-profile</code></a></h3>
+<ul>
+<li>Best idea: <strong>a preference is published only on quotes code can
+find.</strong> A model classifies observations and a second model
+reviews each candidate against the original messages, but admission
+needs two verified spans in user-role messages and a re-hash of every
+source before commit
+(<code>guidance/publish_observation_guidance.py:292-345</code>,
+<code>guidance/schemas.py:51-54</code>).</li>
+<li>Second idea: scope for a preference read is bound from the hook's
+prompt-ingress record by check id, with the caller's session, project,
+task and role ids stripped, so a stale binding scopes every scoped unit
+out instead of in (<code>guidance/context_binding.py:107-115</code>,
+<code>guidance/recall_first.py:140-150</code>).</li>
+<li>Biggest risk: <strong>nothing scheduled opens the gate.</strong> The
+worker publishes units with no audit row, which read as
+<code>not_reviewed</code>, and the selector admits only
+<code>approved</code> and <code>restricted</code>; <code>approved</code>
+is written only by <code>audit_active_preferences.py --apply</code>, a
+keyword pass, and <code>codex_publish_60d.py</code>, and neither has a
+caller in the tree (<code>guidance/repository.py:181</code>,
+<code>guidance/recall_first.py:167</code>).</li>
+<li>Second risk: the claim tombstone that drops a reworded fact within
+0.62 similarity needs a table only
+<code>scripts/migrate_6_2_3_supersession.sql</code> creates, the error
+is swallowed on both sides, and dedup merges write tombstones for claims
+the store keeps; the audit log is off by default and the console names
+<code>HINDSIGHT_API_AUDIT_LOG_ENABLED</code>, which the API never
+reads.</li>
+<li>Most reusable component:
+<code>guidance/publish_observation_guidance.py</code> with
+<code>guidance/observation_publish.py</code> for quote-checked
+publication and task-independence counting, and
+<code>guidance/context_binding.py</code> for binding scope from the
+hook's record.</li>
+<li>Maturity impression: MIT, with <code>console/package.json</code>
+declaring ISC; 398,017 lines of Python, 137,655 of them the
+Hindsight-derived API, in 104 commits dated 21 September to 3 December
+2026, 101 of them under one author name; 7,416 Python test functions and
+a manual-dispatch workflow, none run here. Four marks:
+<code>trust_state</code>, <code>scope_enforced</code>,
+<code>audit_log</code>, <code>negative_eval</code>.</li>
+<li>Study when: you want one person's working preferences carried
+between several coding agents with the user's own words attached, and a
+read's scope taken from your own record of the turn.</li>
+<li>Do not copy when: several people share an installation, a person
+must approve what the agent is told, or a correction must be guaranteed
+to stop a value returning.</li>
 </ul>
         </article>
       </div>

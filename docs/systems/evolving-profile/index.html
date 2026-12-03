@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first MIT memory control
+plane on a Hindsight fork that extracts conditional user preferences by
+model, checks their quotes, and injects them per prompt.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Evolving
+Profile — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first MIT memory
+control plane on a Hindsight fork that extracts conditional user
+preferences by model, checks their quotes, and injects them per
+prompt.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Evolving
+Profile — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first MIT memory
+control plane on a Hindsight fork that extracts conditional user
+preferences by model, checks their quotes, and injects them per
+prompt.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Evolving Profile — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Evolving Profile",
+      "description": "A local-first MIT memory control plane on a Hindsight fork that extracts conditional user preferences by model, checks their quotes, and injects them per prompt.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Hindsight fork whose quote-checked
+preference profile reaches the prompt only through an audit state
+nothing scheduled sets</p>
+          <h1>Evolving Profile</h1>
+          <p class="document-deck">A local-first MIT memory control
+plane on a Hindsight fork that extracts conditional user preferences by
+model, checks their quotes, and injects them per prompt.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/ccygod/evolving-profile">
+              <span>Source</span>
+              <strong>ccygod/evolving-profile</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/ccygod/evolving-profile/commit/8e4441d616319413133f9b479b3f36f3bd46cb6e" title="8e4441d616319413133f9b479b3f36f3bd46cb6e">
+              <span>Analyzed revision</span>
+              <code>8e4441d6…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-03</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/ccygod--evolving-profile" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>ccygod--evolving-profile</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, with CCY and the Hindsight contributors as copyright
+holders; console/package.json declares ISC</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>1,986
+tracked files and 398,017 lines of Python; the memory API, a Hindsight
+fork, is 137,655 lines with 152,877 lines of tests; the EP control plane
+is host-adapter (67,944), controller (13,565), guidance (10,826), v6
+(4,818) and status (3,452), tests included; the console is 51,191 lines
+under console/src</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>104
+commits dated 21 September to 3 December 2026; the contributors endpoint
+lists 101 under one author name not linked to an account, two under the
+owner's account and one from another account; the GitHub repository was
+created on 23 September; version 6.2.4</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>7,416
+Python test functions (5,324 of them in api/tests) and 543 console and
+client test cases; the one workflow runs host-integration preparation on
+manual dispatch only; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Evolving Profile (EP) is a local memory control plane built on a fork
+of <a href="../hindsight/">Hindsight</a>. The fork keeps Hindsight's
+retain, recall and reflect service over PostgreSQL with pgvector. EP
+adds hooks and one MCP server for Claude Code, Codex and other hosts, a
+query controller, a scheduler, a web console, and a preference registry
+in SQLite. The registry holds conditional rules about how the user wants
+work done, in five categories, each tied to quoted user messages
+(<code>guidance/schemas.py:9-17</code>).</p>
+<p>Notable: a preference is published only on evidence. A model
+classifies consolidated observations, a second model checks each
+candidate against the original messages, and code admits it only with
+two quotes found inside user-role spans, re-hashing the sources before
+commit (<code>guidance/publish_observation_guidance.py:292-345</code>).
+The scope of a preference read comes from the hook's own prompt-ingress
+record, and the caller's ids are stripped
+(<code>guidance/context_binding.py:107-115</code>).</p>
+<p>Weak: the selector admits only units audited <code>approved</code> or
+<code>restricted</code>, and nothing scheduled writes
+<code>approved</code>, so what the worker publishes stays withheld until
+an operator runs a keyword script. A claim tombstone guards extraction
+against overturned observations, but its table exists only after a SQL
+script no installer runs. The audit log is off by default, and the
+console names a variable the API never reads.</p>
+<p>Four marks are present and three are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> The licence files disagree for one package:
+<code>LICENSE</code> grants MIT for the whole repository, while
+<code>console/package.json:32</code> declares ISC. <code>LICENSE</code>
+carries two copyright lines, CCY for the control plane, preference
+engine, host adapters and extensions, and the Vectorize / Hindsight
+contributors for the upstream foundation, and <code>NOTICE.md</code>
+asks that both be kept. <code>AGENTS.md:6</code> describes the checkout
+as a sanitized distribution, not the private runtime it is cut from.
+<code>SECURITY.md</code> is a privacy note with no reporting
+channel.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Two things are remembered, and they become beliefs by different
+routes.</p>
+<p>A <strong>fact</strong> starts as a turn the Stop hook queues on
+disk. When 12,000 tokens have gathered, the batch goes to the retain
+API, where a model extracts facts and code binds each to a quote and the
+role that said it. A user's quote becomes a <code>world</code> fact; an
+assistant's becomes an <code>experience</code> prefixed <em>"Assistant
+statement (not user-confirmed)"</em>
+(<code>api/evolving_profile_api/engine/retain/source_attribution.py:506-520</code>).
+A consolidation model folds facts into observations, and may delete
+one.</p>
+<p>A <strong>preference</strong> starts as an observation. The guidance
+worker sends changed observations to a model for a disposition, sends
+each <code>guidance_candidate</code> to a second model with the original
+messages, and publishes those with two verified user quotes as an active
+revision. A published unit carries no audit row and reads as
+<code>not_reviewed</code> (<code>guidance/repository.py:181</code>). The
+selector serves only <code>approved</code> and <code>restricted</code>
+units (<code>guidance/recall_first.py:167</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a preference reaches the prompt only through an audit state the scheduled worker never writes as approved; the tombstone guard on extraction reads a table no installer creates</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a preference reaches the prompt only through an audit state the scheduled worker never writes as approved; the tombstone guard on extraction reads a table no installer creates
+flowchart TD
+    HK[&quot;Stop hook:&lt;br/&gt;turns to local queue&quot;] --&gt; RT[&quot;Retain API at 12k tokens:&lt;br/&gt;model extracts facts&quot;]
+    RT --&gt; AT{&quot;Quote bound to&lt;br/&gt;which role?&quot;}
+    AT -- &quot;assistant&quot; --&gt; AX[&quot;experience labelled&lt;br/&gt;not user-confirmed&quot;]
+    AT -- &quot;user&quot; --&gt; TB{&quot;Tombstone match?&lt;br/&gt;table from manual SQL&quot;}
+    TB -- &quot;yes&quot; --&gt; DROP[&quot;fact dropped&quot;]
+    TB -- &quot;no or no table&quot; --&gt; MU[&quot;memory_units&lt;br/&gt;PostgreSQL&quot;]
+    MU --&gt; CON[&quot;Consolidation model:&lt;br/&gt;observations&quot;]
+    CON -- &quot;delete or merge&quot; --&gt; TS[&quot;tombstone row&lt;br/&gt;if table exists&quot;]
+    CON --&gt; GW[&quot;Guidance worker&lt;br/&gt;every 5 minutes&quot;]
+    GW --&gt; RV[&quot;Model disposition,&lt;br/&gt;model source review,&lt;br/&gt;two user quotes&quot;]
+    RV --&gt; PUB[&quot;Active revision,&lt;br/&gt;no audit row:&lt;br/&gt;not_reviewed&quot;]
+    OP[&quot;Operator script:&lt;br/&gt;keyword rules&quot;] --&gt; AUD{&quot;Audit state&quot;}
+    PUB --&gt; AUD
+    AUD -- &quot;approved or&lt;br/&gt;restricted&quot; --&gt; SEL[&quot;Selector:&lt;br/&gt;scope, topic, lexical&quot;]
+    AUD -- &quot;not_reviewed or&lt;br/&gt;needs_review or&lt;br/&gt;superseded&quot; --&gt; HOLD[&quot;never selected&quot;]
+    SEL --&gt; UP[&quot;UserPromptSubmit&lt;br/&gt;additionalContext&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Five processes and two stores. The memory API is the Hindsight fork
+(<code>api/evolving_profile_api</code>), FastAPI over PostgreSQL with
+pgvector, with its own consolidation and an opt-in audit table. The
+query controller (<code>controller/controller.py</code>, 9,848 lines)
+sits in front of recall on port 12079 and applies conflict arbitration
+and trust sorting. A model router and a pure-Python scheduler
+(<code>v6/daemon.py</code>) run beside them. The console is a Next.js
+application, and <code>status/evolving_profile_status_server.py</code>
+serves guidance status and the admin routes.</p>
+<p>The guidance registry is one SQLite file per bank, opened through
+<code>guidance/mcp_runtime.py:113-115</code>, with tables for
+publications, unit revisions, audits, model revisions, jobs and
+idempotency keys (<code>guidance/repository.py:31-71</code>). It is a
+control registry over the bank, and its module's first line says
+Hindsight remains the source of knowledge and source text.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>scripts/install.py</code> builds a local installation, and the
+README asks for Python 3.11, Node 20.9, PostgreSQL with pgvector and the
+user's own chat and embedding provider. Every service binds to
+<code>127.0.0.1</code>. Host integration is per host: a Claude Code
+Desktop plugin whose <code>hooks.json</code> registers session, prompt,
+tool, compaction and stop hooks, CLI hooks, Codex hooks and bridges for
+other MCP hosts. A host without a native retain hook reaches the bank
+through a ledger bridge job (<code>v6/daemon.py:317-318</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> The Stop hook runs
+<code>host-adapter/retain.py</code>, which queues turns and submits a
+batch once it reaches <code>retainTokenThreshold</code>, 12,000 by
+default (<code>host-adapter/retain.py:352</code>, <code>:419</code>,
+<code>:482</code>), as an async retain
+(<code>host-adapter/lib/client.py:192</code>, <code>:208</code>).</li>
+<li><strong>Extraction guard.</strong> After embedding, retain drops
+extracted facts that match a tombstone in the same tag scope
+(<code>api/evolving_profile_api/engine/retain/orchestrator.py:1266-1275</code>).</li>
+<li><strong>Preference rebuild.</strong>
+<code>guidance/guidance_worker.py:71-116</code> runs every 300 seconds
+(<code>v6/daemon.py:312</code>): <code>observation_rebuild.py</code> for
+dispositions, <code>publish_observation_guidance.py</code> for source
+review and publication, then model rebuild and duplicate
+consolidation.</li>
+<li><strong>Publication.</strong> <code>prepare_publication</code>
+validates scope, the proposal contract and the review contract;
+<code>commit_publication</code> activates under an owner token and an
+expected-revision check (<code>guidance/publisher.py:14-40</code>,
+<code>guidance/repository.py:141-164</code>).</li>
+<li><strong>Read.</strong> The UserPromptSubmit hook runs
+<code>host-adapter/recall.py</code>, which calls the controller for
+facts and <code>guidance_entry.py</code> for preferences, both into
+<code>additionalContext</code> (<code>host-adapter/recall.py:374</code>,
+<code>host-adapter/guidance_entry.py:232-245</code>). The MCP tool
+<code>user_preference</code> reaches the same selector
+(<code>guidance/selector.py:223-225</code>).</li>
+<li><strong>Correction.</strong> The console's manual correction writes
+a new revision and copies the prior audit
+(<code>host-adapter/lib/preference_correction.py:9-47</code>); the
+status server's withdraw route deactivates a revision
+(<code>status/evolving_profile_status_server.py:2457-2460</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The fact model is Hindsight's: <code>memory_units</code> with a
+<code>fact_type</code>, text, <code>occurred_start</code>,
+<code>occurred_end</code>, <code>mentioned_at</code>, tags, metadata,
+source ids and an embedding, plus an
+<code>invalidated_memory_units</code> archive that curation moves an
+invalidated fact into
+(<code>api/evolving_profile_api/engine/memories/pg/curation.py:1-15</code>).
+EP adds <code>superseded_by_id</code> and
+<code>supersession_scope</code> columns and a
+<code>superseded_claim_tombstones</code> table, all in
+<code>scripts/migrate_6_2_3_supersession.sql:4-25</code>.</p>
+<p>A preference proposal carries an id, a nature (declared preference,
+explicit requirement, inferred pattern or task-local), a primary
+category, text, <code>applies_when</code>, <code>exceptions</code>,
+<code>effect_on_action</code>, a scope object, evidence references and
+source family ids (<code>guidance/schemas.py:58-104</code>). Each
+evidence reference names the bank, memory, document, source revision and
+hash, the quote and its span, the stored role and the origin; a role
+other than <code>user</code> or an origin of
+<code>agent_generated</code> holds the proposal.</p>
+<p><code>unit_revisions</code> keeps every revision of a unit, one
+active. A trigger refuses an edit to an active revision's payload and a
+scope that is not an object (<code>guidance/repository.py:58-71</code>).
+<code>unit_audits</code> is keyed on unit and revision, with a state,
+scope level, validity kind, reason and <code>superseded_by</code>; its
+states are <code>approved</code>, <code>restricted</code>,
+<code>needs_review</code>, <code>superseded</code> and
+<code>stale</code> (<code>:184-190</code>).</p>
+<p><code>ep_events.entity_state</code> holds a status per project,
+service, client or config key, with <code>valid_from</code>,
+<code>valid_to</code> and <code>superseded_by</code>
+(<code>v6/entity_state.py:16-28</code>). Both timestamps come from the
+database clock when the hourly job sees a status change
+(<code>:60-126</code>), so the interval is record time.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Fact recall is Hindsight's four arms, each with an unconditional bank
+predicate
+(<code>api/evolving_profile_api/engine/sql/postgresql.py:272</code>,
+<code>:351</code>). The controller's post-pass sorts results flagged as
+unconfirmed assistant statements, fragments or demoted rows to the end
+and attaches entity-state hints by substring match
+(<code>controller/controller.py:8160-8205</code>). It ranks them down;
+it does not remove them. <code>ep_exhaustive_search</code> pages the
+whole bank by date and keyword for inventories, and widens to every
+non-test bank on an agent's boolean
+(<code>host-adapter/lib/exhaustive_query.py:345-353</code>).</p>
+<p>Preference selection is lexical first. <code>select</code> drops
+units with <code>inject_default</code> false or out of scope, then
+<code>rank</code> keeps <code>approved</code> and
+<code>restricted</code> units, applies platform, named-product, domain
+and declined-topic gates written as Chinese and English keyword lists,
+and scores intent overlap plus IDF-weighted term similarity
+(<code>guidance/recall_first.py:152-235</code>, <code>:325-350</code>).
+Hard guardrails sort first. A local embedding service may add at most
+two semantic candidates above a centered-cosine floor, and drops a weak
+lexical match it contradicts (<code>:279-312</code>).</p>
+<p>Scope comes from the binding. <code>bind_preference_request</code>
+discards any session, project, task or role id in the caller's task and
+refills session, project and task from the prompt-ingress record
+matching the call's <code>check_id</code>
+(<code>guidance/context_binding.py:107-115</code>). A binding that is
+unknown, ambiguous or stale adds nothing, and every scoped unit then
+falls to <code>scoped_out</code>
+(<code>guidance/recall_first.py:140-150</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Capture never blocks the agent: hooks exit 0 on every error
+(<code>claude-code/hook_bridge.py:13-15</code>), and turns sit in a
+local queue until a batch is due. The lag before a fact is recallable is
+the queue threshold plus async extraction. A preference lags further:
+the five-minute worker, two model passes, and then an audit that nothing
+schedules.</p>
+<p>Extraction is a model call; attribution is code. The source review is
+a model call; the quote check is code, and so is the rule that an
+inferred pattern needs two independent task contexts
+(<code>guidance/observation_publish.py:513-555</code>). A pattern seen
+twice in one task is published as task-local, scoped to that session or
+task.</p>
+<h3 id="background-rewrites">Background rewrites</h3>
+<p><code>v6/ontology_hygiene.py</code> runs daily with
+<code>--apply</code>. It deactivates every active unit whose audit is
+<code>superseded</code> and rewrites every other unit whose scope or
+enforcement classification changed as a new revision, carrying the audit
+over (<code>v6/ontology_hygiene.py:131-204</code>). The classification
+is keyword lists, so a change to those lists re-revisions the
+registry.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Every retain batch and every changed observation costs a model call;
+the worker calls the reviewer models in batches of eight and four
+(<code>guidance/observation_rebuild.py:222</code>,
+<code>guidance/publish_observation_guidance.py:243</code>). The 6.2.4
+release adds a daily token budget with a downgrade to a local 4B model
+(<code>CHANGELOG-6.2.md:5-14</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The stdio MCP server lists up to 36 tools: user recall and research,
+source reads, exhaustive search, preference reads, task state, scenario
+summaries, external RAG and a family of agent process-memory tools
+(<code>host-adapter/evolving_profile_controller_mcp.py:2709</code>).
+Among them is <code>promote_agent_process_memory</code>, which promotes
+the agent's own traces into episodes, patterns and skills
+(<code>:313-331</code>, <code>:2822-2823</code>). No tool writes or
+audits a preference unit.</p>
+<p>Delivered guidance carries its own precedence: the current prompt,
+then current authoritative sources, then tool results and permissions,
+then the preference, which may not authorize an action
+(<code>guidance/selector.py:324-334</code>). The recall hook records a
+receipt per injection under <code>~/.evolving-profile/audit</code>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-gate-nothing-scheduled-opens">The gate nothing scheduled
+opens</h3>
+<p>The worker publishes active revisions and writes no audit row, so its
+units read as <code>not_reviewed</code> and every selection path skips
+them. Two things write <code>approved</code>:
+<code>guidance/audit_active_preferences.py</code>, a keyword pass that
+sets <code>needs_review</code> on method, temporal or product-state
+wording, <code>restricted</code> on paths and project names, and
+<code>approved</code> otherwise (<code>:33-75</code>); and
+<code>guidance/codex_publish_60d.py:108</code>, which publishes a
+hard-coded batch. The scheduler, the installer, the console and the
+status server call neither (<a href="#recorded-searches">recorded
+searches</a>). The withholding is real; the release is an operator
+running a script, and the script that releases most is keyword
+rules.</p>
+<h3 id="a-tombstone-without-a-table">A tombstone without a table</h3>
+<p><code>record_supersession</code> stores the deleted observation's
+text with its tag scope and effective time, and retain drops a new fact
+within 0.62 similarity of it in the same scope unless the fact is dated
+after it
+(<code>api/evolving_profile_api/engine/memories/supersession.py:69-144</code>).
+The shape is a value tombstone. The table and the columns it updates are
+created only by <code>scripts/migrate_6_2_3_supersession.sql</code>,
+which no Alembic revision, installer or startup path runs, and both the
+write and the read swallow the error
+(<code>api/evolving_profile_api/engine/consolidation/consolidator.py:3064-3065</code>,
+<code>supersession.py:162-164</code>). The curation queries name the
+same columns (<code>curation.py:251</code>, <code>:353</code>).</p>
+<p>The only writer is consolidation's own delete, and both callers pass
+no replacement id or reason (<code>consolidator.py:589</code>,
+<code>:2460</code>). One of them is the dedup merge, so a duplicate
+folded into a surviving observation leaves a tombstone of a claim the
+store keeps. A user's delete or correction writes none.</p>
+<h3 id="assistant-statements">Assistant statements</h3>
+<p>Assistant-sourced facts are kept, prefixed and sorted last, and the
+preference rebuild drops observations built only from them before any
+model call (<code>guidance/observation_rebuild.py:164-175</code>).
+Preference evidence must be a user-role quote
+(<code>guidance/schemas.py:51-54</code>). Facts are not filtered by
+origin at recall.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>trust_state</code></strong> — present. Audit states
+withhold a unit from every selection path; no scheduled writer grants
+<code>approved</code>.</li>
+<li><strong><code>scope_enforced</code></strong> — present. Unit scope
+lists against ids bound from the hook's record, and the inherited bank
+predicate.</li>
+<li><strong><code>audit_log</code></strong> — present. The inherited
+opt-in <code>audit_log</code> table of API operations, off by default;
+the profile registry is outside it.</li>
+<li><strong><code>negative_eval</code></strong> — present. A declined
+topic absent beside a returned rule, and a session-scoped unit absent
+outside its session with a positive control.</li>
+<li><strong><code>tombstone</code></strong> — withheld. Keyed on the
+claim text and consulted at extraction, but its table exists only after
+an unrun SQL script, the error is swallowed, and only consolidation
+writes one.</li>
+<li><strong><code>human_review</code></strong> — withheld.
+<code>not_reviewed</code> waits, but the actors that clear it are a
+keyword script and a fixed batch, and no console or status route sets an
+audit state. Agent process memory is promoted by the agent's own
+tool.</li>
+<li><strong><code>bitemporal</code></strong> — withheld.
+<code>entity_state</code> stamps both ends from the database clock when
+a job sees a change; facts keep Hindsight's event and mention times with
+no validity interval.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree holds 7,416 Python test functions, 5,324 of them in
+<code>api/tests</code>, and 543 console and client test cases. The one
+workflow runs host-integration preparation on manual dispatch
+(<code>.github/workflows/host-integrations.yml</code>). I ran none of
+them.</p>
+<p>The preference selector is the best-tested part of EP.
+<code>guidance/test_recall_first.py</code> pins topic leakage case by
+case, and <code>:104-116</code> asserts that a prompt declining a PPT
+returns the web rule and not the PPT rule, though both sit near the
+query vector. <code>guidance/test_observation_task_scope.py:77-87</code>
+asserts a session-scoped unit absent with no session and with another
+session, then present with its own. The lifecycle case at
+<code>test_recall_first.py:285-289</code> asserts an empty result with
+no control. All run against an in-memory stub of the repository.</p>
+<p><code>controller/test_conflict_arbitration.py:38-115</code> pins the
+tombstone match: blocked when reworded in scope, kept in another scope
+or when dated after. It calls the pure functions, so it says nothing
+about the table. The files the triage flagged,
+<code>status/test_memory_map.py</code>,
+<code>status/test_prompt_origin.py</code> and
+<code>scripts/test_install_ep51.py</code>, test the console's memory
+map, prompt-origin classification and the installer, not retrieval.</p>
+<p>The committed benchmark results recompute: 35 of 37 on PersonaMem-32K
+at a mean of 31,820 context tokens per question, and 11 of 12 on
+LongMemEval-S at 23,851
+(<code>benchmarks/results/personamem_32k_ep_sota_gemini4_37q.json</code>,
+<code>benchmarks/results/longmemeval_s_ep_sota_12q.json</code>). Both
+are small samples. No paper describes EP;
+<code>docs/EP5.0-AGENT-PROCESS-MEMORY-PRD.md:40-49</code> cites related
+work.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Publish a belief only with quotes code can find.</strong> A
+model proposes and a second model reviews, but admission is two verified
+spans in user-role messages and a re-hash of each source before
+commit.</li>
+<li><strong>Bind scope from your own record of the turn.</strong> Strip
+the caller's ids and look up the hook's ingress record by a check id; a
+stale binding scopes out instead of scoping wide.</li>
+<li><strong>Count independence by task, not by message.</strong> Two
+turns of one session are one vote, so a request repeated inside a task
+becomes task-local.</li>
+<li><strong>Refuse in-place edits of the active revision in the
+store</strong>, with a trigger every writer passes through.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not gate selection on a state no scheduled path
+writes.</strong> Either the pipeline sets it or a person does through a
+surface; an operator script is neither.</li>
+<li><strong>Do not create a guard's table outside the migrations that
+build the database</strong>, and do not swallow the error when it is
+missing.</li>
+<li><strong>Do not write a tombstone on a merge.</strong> A duplicate
+folded into a survivor was not overturned.</li>
+<li><strong>Do not tell the user to set a variable the service does not
+read.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one person who works across several coding agents on one
+machine, wants their working preferences carried between them with the
+evidence on hand, and can operate PostgreSQL, a model provider, a
+scheduler and 16 jobs. The preference publication and scope binding are
+worth reading whatever the product.</p>
+<p>Walk away if several people share an installation, if a person must
+approve what the agent is told, or if a correction must be guaranteed to
+stop a value returning. The codebase is large, mostly one author's, and
+by its own account a sanitized cut of a private runtime.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the running installation schedules
+<code>audit_active_preferences.py --apply</code> outside this tree,
+given that the shipped scheduler does not.</li>
+<li>Whether <code>migrate_6_2_3_supersession.sql</code> is meant to
+become an Alembic revision, given that curation selects the columns it
+adds.</li>
+<li>Whether a dedup merge is meant to write a tombstone at all.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Preference registry and publication:
+<code>guidance/repository.py</code>, <code>guidance/schemas.py</code>,
+<code>guidance/publisher.py</code>,
+<code>guidance/observation_publish.py</code>,
+<code>guidance/observation_rebuild.py</code>,
+<code>guidance/publish_observation_guidance.py</code>,
+<code>guidance/guidance_worker.py</code>,
+<code>guidance/consolidate_units.py</code></li>
+<li>Audit writers: <code>guidance/audit_active_preferences.py</code>,
+<code>guidance/codex_publish_60d.py</code></li>
+<li>Selection: <code>guidance/recall_first.py</code>,
+<code>guidance/selector.py</code>,
+<code>guidance/context_binding.py</code>,
+<code>guidance/semantic_recall.py</code>,
+<code>guidance/profile_projection.py</code>,
+<code>host-adapter/guidance_entry.py</code></li>
+<li>Capture and recall hooks:
+<code>claude-code/hook_bridge_desktop.py</code>,
+<code>claude-code/desktop-plugin/ep-desktop-bridge/hooks/hooks.json</code>,
+<code>host-adapter/retain.py</code>,
+<code>host-adapter/recall.py</code>,
+<code>host-adapter/lib/client.py</code></li>
+<li>Correction: <code>host-adapter/lib/preference_correction.py</code>,
+<code>console/src/app/api/evolving-profile/guidance/manual-correction/route.ts</code>,
+<code>status/evolving_profile_status_server.py</code></li>
+<li>Tombstone:
+<code>api/evolving_profile_api/engine/memories/supersession.py</code>,
+<code>api/evolving_profile_api/engine/consolidation/consolidator.py</code>,
+<code>api/evolving_profile_api/engine/retain/orchestrator.py</code>,
+<code>scripts/migrate_6_2_3_supersession.sql</code></li>
+<li>Attribution:
+<code>api/evolving_profile_api/engine/retain/source_attribution.py</code></li>
+<li>Scheduler and jobs: <code>v6/daemon.py</code>,
+<code>v6/ontology_hygiene.py</code>,
+<code>v6/entity_state.py</code></li>
+<li>Controller: <code>controller/controller.py</code></li>
+<li>Audit log: <code>api/evolving_profile_api/engine/audit.py</code>,
+<code>api/evolving_profile_api/config.py</code></li>
+<li>MCP server:
+<code>host-adapter/evolving_profile_controller_mcp.py</code></li>
+<li>Tests: <code>guidance/test_recall_first.py</code>,
+<code>guidance/test_observation_task_scope.py</code>,
+<code>controller/test_conflict_arbitration.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No caller of the approving scripts.</strong>
+<code>git grep -n -E 'audit_active_preferences|codex_publish_60d'</code>
+returns only <code>guidance/test_recall_first.py:239</code>, an import
+of <code>audit_unit</code>.</li>
+<li><strong>Every audit-row writer.</strong>
+<code>git grep -n -E 'INSERT INTO unit_audits|set_unit_audit\(' -- ':!*test_*'</code>
+returns <code>guidance/audit_active_preferences.py:85</code>,
+<code>guidance/codex_publish_60d.py:108</code>,
+<code>guidance/publisher.py:94</code> (a <code>needs_review</code>
+hold), <code>guidance/repository.py:184</code>, <code>:189</code>,
+<code>:202</code> (supersession), and two carry-overs of a prior audit,
+<code>host-adapter/lib/preference_correction.py:41</code> and
+<code>v6/ontology_hygiene.py:202</code>.</li>
+<li><strong>The tombstone table is not in a migration.</strong>
+<code>git grep -n -F 'superseded_claim_tombstones'</code> returns
+<code>api/evolving_profile_api/engine/memories/supersession.py:101</code>,
+<code>:153</code> and the SQL script;
+<code>git grep -n -F 'superseded_claim_tombstones' -- api/evolving_profile_api/alembic</code>
+returns nothing.</li>
+<li><strong>Nothing runs the SQL script.</strong>
+<code>git grep -n -F 'migrate_6_2_3_supersession' -- '*.py' '*.sh' '*.ps1' '*.zsh' '*.ts' '*.json'</code>
+returns nothing; the name appears only in
+<code>CHANGELOG-6.2.md:27</code> and
+<code>docs/RELEASE-LEDGER.md:18</code>.</li>
+<li><strong>The console's audit variable is unread.</strong>
+<code>git grep -n -F 'HINDSIGHT_API' -- 'api/evolving_profile_api/*.py' 'api/evolving_profile_api/**/*.py'</code>
+returns nothing; the API reads
+<code>EVOLVING_PROFILE_API_AUDIT_LOG_ENABLED</code>
+(<code>api/evolving_profile_api/config.py:866</code>).</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- . ':!package-lock.json'</code>
+returns only the related-work list in
+<code>docs/EP5.0-AGENT-PROCESS-MEMORY-PRD.md:40-49</code>.</li>
+<li><strong>No submodules.</strong> <code>.gitmodules</code> is
+absent.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-03</strong> — <a
+href="https://github.com/ccygod/evolving-profile/commit/8e4441d616319413133f9b479b3f36f3bd46cb6e"><code class="commit-id" title="8e4441d616319413133f9b479b3f36f3bd46cb6e">8e4441d6…</code></a>.
+First reading, from the 2026-12-03 triage shortlist, at the head of
+<code>main</code>. Screened: three auto-run surfaces, all in the nested
+Claude Code plugin under
+<code>claude-code/desktop-plugin/ep-desktop-bridge/</code> (its
+manifest, <code>hooks/</code> and <code>hooks/hooks.json</code>,
+registering SessionStart, UserPromptSubmit, PreToolUse, PostToolUse and
+Stop hooks). The screen also found three build-time execution points
+(<code>api/tests/conftest.py</code> and <code>prepublishOnly</code>
+scripts in <code>console/package.json</code> and
+<code>evolving-client/package.json</code>); six dependency surfaces
+inside the cooldown, inflated by the depth-1 clone; three unpinned
+surfaces, including a <code>file:</code> dependency and 54 floating
+ranges in <code>console/package.json</code> with no lockfile beside it.
+Nothing was installed, built or run. Four marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

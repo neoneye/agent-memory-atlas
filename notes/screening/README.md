@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 935 of 936 screened at the report's current pin.**
+**Progress: 936 of 937 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 460 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 418 |
-| Repositories with build-time execution (`EXEC`) | 669 |
+| Repositories with an auto-run surface (`RUNS`) | 461 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 419 |
+| Repositories with build-time execution (`EXEC`) | 670 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
 
@@ -175,6 +175,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`entroly`](../../content/systems/entroly.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `.claude/settings.json`, `.devcontainer/devcontainer.json`, `.githooks/`, `.mcp.json`, `.vscode/mcp.json`, `.vscode/settings.json` |
 | [`everos`](../../content/systems/everos.md) | `.claude/settings.json` |
 | [`everything-claude-codex`](../../content/systems/everything-claude-codex.md) | `hooks/` |
+| [`evolving-profile`](../../content/systems/evolving-profile.md) | `claude-code/desktop-plugin/ep-desktop-bridge/.claude-plugin/plugin.json`, `claude-code/desktop-plugin/ep-desktop-bridge/hooks/`, `claude-code/desktop-plugin/ep-desktop-bridge/hooks/hooks.json` |
 | [`exomem`](../../content/systems/exomem.md) | `.claude-plugin/`, `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/hooks/`, `plugins/claude-code/hooks/hooks.json`, `plugins/hosted/generated/claude/.claude-plugin/plugin.json`, `plugins/hosted/generated/claude/.mcp.json`, `server.json` |
 | [`farm`](../../content/systems/farm.md) | `.gitmodules` |
 | [`fava-trails`](../../content/systems/fava-trails.md) | `.vscode/settings.json` |

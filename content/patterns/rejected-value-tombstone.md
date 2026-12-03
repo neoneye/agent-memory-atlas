@@ -1153,6 +1153,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 **[Miaomory](../../systems/miaomory/) writes the forgotten value down and gives the file to no reader.** `forget()` archives each removed claim's text in `workspace/memory/forget/FORGOTTEN.md`, whose header says it is neither shown to the assistant nor searched, and hides the source messages by id (`src/miaomory/engine.py:34`, `:398-492`). The booking gate compares a new claim with active claims only (`src/miaomory/core/newmem_opt.py:488`), so the same fact said again is booked again. The archive already holds the rejected value; a check of new claims against it is the missing half.
 
+**[Evolving Profile](../../systems/evolving-profile/) ships the value tombstone and not the table it lives in.** When consolidation deletes an observation it stores the text with its tag scope and effective time, and retain drops any new fact within 0.62 similarity of it in the same scope unless the fact is dated after it (`api/evolving_profile_api/engine/memories/supersession.py:69-144`, `api/evolving_profile_api/engine/retain/orchestrator.py:1266-1275`). The table is created only by `scripts/migrate_6_2_3_supersession.sql`, which no migration, installer or startup path runs, and both sides swallow the error (`consolidator.py:3064-3065`, `supersession.py:162-164`). The writers are the wrong ones too: the dedup merge writes a tombstone for a claim the store keeps, and a user's delete or correction writes none (`consolidator.py:589`, `:2460`). The key is right; the provisioning and the producer are what to fix.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

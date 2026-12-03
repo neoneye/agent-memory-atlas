@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 91 systems of
-936 carry the mark, and <a
+937 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -292,7 +292,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>91 systems of
-936 in the atlas carry the mark.</strong> The
+937 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2416,6 +2416,23 @@ active claims only (<code>src/miaomory/core/newmem_opt.py:488</code>),
 so the same fact said again is booked again. The archive already holds
 the rejected value; a check of new claims against it is the missing
 half.</p>
+<p><strong><a href="../../systems/evolving-profile/">Evolving
+Profile</a> ships the value tombstone and not the table it lives
+in.</strong> When consolidation deletes an observation it stores the
+text with its tag scope and effective time, and retain drops any new
+fact within 0.62 similarity of it in the same scope unless the fact is
+dated after it
+(<code>api/evolving_profile_api/engine/memories/supersession.py:69-144</code>,
+<code>api/evolving_profile_api/engine/retain/orchestrator.py:1266-1275</code>).
+The table is created only by
+<code>scripts/migrate_6_2_3_supersession.sql</code>, which no migration,
+installer or startup path runs, and both sides swallow the error
+(<code>consolidator.py:3064-3065</code>,
+<code>supersession.py:162-164</code>). The writers are the wrong ones
+too: the dedup merge writes a tombstone for a claim the store keeps, and
+a user's delete or correction writes none
+(<code>consolidator.py:589</code>, <code>:2460</code>). The key is
+right; the provisioning and the producer are what to fix.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li><strong>Run the laundering sequence</strong>: reject a value,
