@@ -129,6 +129,8 @@ across every visible domain when none is named. In a domain in review mode the
 destination gains a second key, the author, and the write lands in that author's
 private draft and nowhere else.
 
+[Alexandria](../../systems/alexandria/) refuses an untargeted write before it costs anything. `admit_write_target` checks a hosted `store_memory` or `import_document` for a `scope`, `project` or `context_project` before admission, and refuses with *"nothing has been embedded, written or queued"* when all three are absent (`crates/alexandria-mcp/src/server.rs:1809-1843`, `:1033-1034`). A trusted local stdio caller defaults to Personal, the one default on a path a person chose. Only `resolve_project` can create a project, so a write cannot guess a partition into existence, and the Unassigned partition is not a write target for the agent at all: it holds migrated legacy rows and reaches no recall (`crates/alexandria-mcp/src/scope_service.rs:305-340`, `crates/alexandria-storage/src/access.rs:729-757`).
+
 The counterexamples show what the rule replaces.
 [MateClaw](../../systems/mateclaw/) carries the destination on its provider
 contract as an `ownerKey`, beside unscoped overloads that remain callable, so the

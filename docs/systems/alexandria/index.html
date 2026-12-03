@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An AGPL Rust MCP memory server on
+embedded SurrealDB: agents store facts into owned partitions, every
+change is journaled, and model rewrites await owner approval.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Alexandria — Agent Memory Atlas">
+    <meta property="og:description" content="An AGPL Rust MCP memory
+server on embedded SurrealDB: agents store facts into owned partitions,
+every change is journaled, and model rewrites await owner approval.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Alexandria — Agent Memory Atlas">
+    <meta name="twitter:description" content="An AGPL Rust MCP memory
+server on embedded SurrealDB: agents store facts into owned partitions,
+every change is journaled, and model rewrites await owner approval.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Alexandria — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Alexandria",
+      "description": "An AGPL Rust MCP memory server on embedded SurrealDB: agents store facts into owned partitions, every change is journaled, and model rewrites await owner approval.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A coding-agent memory server where every
+change is journaled and every read carries one partition predicate</p>
+          <h1>Alexandria</h1>
+          <p class="document-deck">An AGPL Rust MCP memory server on
+embedded SurrealDB: agents store facts into owned partitions, every
+change is journaled, and model rewrites await owner approval.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/cebarks/alexandria">
+              <span>Source</span>
+              <strong>cebarks/alexandria</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/cebarks/alexandria/commit/074b8fa087961a3b5baa069027b8bf77f4c50a5f" title="074b8fa087961a3b5baa069027b8bf77f4c50a5f">
+              <span>Analyzed revision</span>
+              <code>074b8fa0…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-03</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/cebarks--alexandria" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>cebarks--alexandria</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0-or-later
+in LICENSE and Cargo.toml, with an appended exception for linking
+SurrealDB, which it describes as BSL 1.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>157,482
+lines of Rust: the storage crate 60,712, the MCP server and web UI
+62,540, the binary 16,908, the embedding pipeline 10,230, the engine
+6,745 and two tools 347; 903 lines of SurrealQL in 17 migrations; 8,502
+lines of TypeScript, Python and shell in the client
+companions</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>215
+commits dated 14 August to 25 November 2026, 138 under the maintainer's
+account, 71 under a second account and the rest from two others and
+Dependabot; the GitHub repository was created on 17 August; workspace
+version 0.2.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,453
+Rust test attributes (24 marked ignore), 141 TypeScript cases in the pi
+companion and 119 Python test functions; CI runs the workspace under two
+feature sets, the companions, two scorers and a container smoke test;
+none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Alexandria is an agent memory server written in Rust: one process
+over an embedded SurrealDB store, serving seventeen MCP tools over HTTP
+or stdio, with a signed-in web UI and client companions for Claude Code,
+pi and Hermes. An agent stores a fact into a named partition of its
+owner's workspace, and retrieval is cosine kNN over local embeddings. No
+model is called on the write or read path.</p>
+<p>Notable: the partition is enforced in one place. A single
+<code>WHERE</code> conjunct is built from the caller's resolved
+partitions and spliced into the kNN statement itself
+(<code>crates/alexandria-storage/src/repos/scope.rs:100-106</code>,
+<code>crates/alexandria-storage/src/repos/scoped_memory.rs:319-327</code>).
+Every semantic change commits a journal row with full before and after
+snapshots in its own transaction. Rewrites a configured model proposes
+wait for the owner's browser session.</p>
+<p>Weak: what the agent itself stores, edits or deletes is never
+reviewed. Any token of an account can read every project of that
+account. The journal keeps a deleted memory's text with no path to erase
+it. The heat model is recorded on every read and ranks nothing.</p>
+<p>Four marks are present and three are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> <code>LICENSE</code> is the AGPL-3.0 text
+followed by a <em>Linking Exception for SurrealDB</em>, which lets a
+combined work with SurrealDB, <em>licensed under the Business Source
+License 1.1</em>, be distributed <em>under terms of your choice</em>
+provided the BSL is honoured for SurrealDB
+(<code>LICENSE:663-680</code>). Every build embeds that engine
+(<code>Cargo.toml:46</code>), so the program that runs is not wholly
+under the copyleft the README presents as closing the network-service
+loophole (<code>README.md:672-675</code>). No copyright holder is named
+anywhere in the tree; the exception is granted by <em>the copyright
+holders of Alexandria</em>, unnamed. No rider against analysis was found
+in <code>LICENSE</code>, <code>README.md</code>, <code>AGENTS.md</code>,
+<code>CLAUDE.md</code> or <code>docs/</code>. There is no
+<code>SECURITY.md</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a fact: a string the agent chose to keep, with tags, an
+embedding and a confidence the writer sets. It belongs to one account's
+workspace and to exactly one partition — Personal, one project, or
+Unassigned
+(<code>crates/alexandria-storage/src/schema/v009_accounts_scopes.surql:403-412</code>).
+It is believed from the moment it is stored. There is no candidate
+state, no validity interval and no supersession status on the row.</p>
+<p>It stops being retrievable in two ways. <code>deleted</code> hides
+it, and is what <code>delete_memory</code> and a duplicate collapse set.
+<code>quarantined_at</code> hides it from every live read while the
+owner can inspect it, and its only production writer is an approved
+refinement that judged the fact noise
+(<code>crates/alexandria-storage/src/repos/refinement_repo/application.rs:550-556</code>).
+An edit keeps the fact's identity, rewrites its text, and stores the old
+text as a hidden copy linked by <code>derived_from</code>.</p>
+<p>Change that does not come from the agent waits. A configured model's
+proposal to rewrite, consolidate, split, supersede or quarantine is a
+pending row, and so is the agent's own proposal to move a fact between
+partitions. The owner decides both in the web UI.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — agent writes are admitted, targeted and journaled in one transaction and are live at once; reads splice one partition predicate into the kNN; model rewrites and scope moves wait for the owner</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: agent writes are admitted, targeted and journaled in one transaction and are live at once; reads splice one partition predicate into the kNN; model rewrites and scope moves wait for the owner
+flowchart TD
+    AG[&quot;Agent MCP call&lt;br/&gt;bearer or stdio&quot;] --&gt; TGT{&quot;write target&lt;br/&gt;named?&quot;}
+    TGT -- &quot;hosted, none&quot; --&gt; REF[&quot;refused before&lt;br/&gt;embedding&quot;]
+    TGT -- &quot;yes&quot; --&gt; TX[&quot;one transaction:&lt;br/&gt;fact, cluster, journal&quot;]
+    TX --&gt; PART[&quot;live fact in Personal&lt;br/&gt;or one project&quot;]
+    TX --&gt; JR[&quot;semantic_operation&lt;br/&gt;pre and postimages&quot;]
+    AG --&gt; SEL[&quot;read selection:&lt;br/&gt;auto, project, assigned&quot;]
+    SEL --&gt; KNN[&quot;kNN with partition&lt;br/&gt;conjunct and LIVE&quot;]
+    PART --&gt; KNN
+    KNN --&gt; RANK[&quot;exact cosine&lt;br/&gt;and floor&quot;]
+    RANK --&gt; CTX[&quot;agent context&quot;]
+    WK[&quot;refinement model&lt;br/&gt;if configured&quot;] --&gt; PEND[&quot;proposal pending&quot;]
+    AG --&gt; PROP[&quot;propose_memory_scope&quot;]
+    PROP --&gt; PEND
+    PEND --&gt; OWN{&quot;owner browser&lt;br/&gt;session decides&quot;}
+    OWN -- &quot;approve&quot; --&gt; TX
+    OWN -- &quot;dismiss&quot; --&gt; DIS[&quot;dismissed&quot;]
+    PEND --&gt; SEC[&quot;second model, if&lt;br/&gt;owner opted in&quot;]
+    SEC --&gt; TX</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Five crates. <code>alexandria-storage</code> owns the SurrealDB
+connection, the seventeen migrations, the repositories and the access
+layer that turns a credential into an owner and a read selection into
+partitions. <code>alexandria-engine</code> holds the clock-free
+algorithms: clustering, heat, recall, import chunking, dreaming rules
+and refinement validation. <code>alexandria-pipeline</code> wraps the
+embedding providers, MiniLM through Candle by default and Granite
+through Burn as an opt-in. <code>alexandria-mcp</code> joins engine to
+storage: the tool handlers, the journaled apply service, the refinement
+worker and the web UI. <code>alexandria</code> is the binary, its
+configuration, the dreaming scheduler and the maintenance commands.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>One binary. With <code>transport = "http"</code> it serves
+<code>/mcp</code> behind bearer tokens and <code>/debug</code> behind
+account sessions, runs the dreaming scheduler, and, if refinement is
+configured, the refinement worker
+(<code>crates/alexandria/src/main.rs:555-560</code>,
+<code>crates/alexandria/src/dreaming.rs:1-9</code>). Over stdio it
+serves one trusted local owner with no scheduler. SurrealKV is
+single-writer, so <code>dream</code>, <code>bench-retrieval</code> and
+the in-place re-embedding need the server stopped
+(<code>README.md:90-92</code>). A first account is created by the
+<code>bootstrap-owner</code> command, since enrollment is by invitation
+only (<code>crates/alexandria/src/main.rs:43-53</code>). The first run
+downloads the MiniLM weights from Hugging Face; a Containerfile ships an
+Alpine image.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Admit.</strong> <code>admit_write_target</code> refuses a
+hosted write that names no target before anything is authorized or
+embedded; a trusted local caller defaults to Personal
+(<code>crates/alexandria-mcp/src/server.rs:1809-1843</code>,
+<code>crates/alexandria-mcp/src/scope_service.rs:305-340</code>).</li>
+<li><strong>Store.</strong> <code>store_journaled</code> chooses a
+cluster, then commits the fact, heat, provenance, cluster membership,
+centroid, session link and journal row as one change set
+(<code>crates/alexandria-mcp/src/server.rs:2568-2696</code>,
+<code>crates/alexandria-mcp/src/mutation.rs:1-37</code>).</li>
+<li><strong>Retrieve.</strong> <code>retrieve_core</code> embeds the
+query, asks <code>ScopedMemoryRepo::nearest</code> for
+<code>limit</code> plus slack, re-ranks by exact cosine and drops rows
+under the floor
+(<code>crates/alexandria-mcp/src/server.rs:3448-3546</code>).</li>
+<li><strong>Predicate.</strong> <code>ScopeFilter::conjunct</code> and
+the <code>LIVE</code> constant are the one spelling of which rows a read
+may see
+(<code>crates/alexandria-storage/src/repos/scope.rs:93-118</code>,
+<code>crates/alexandria-storage/src/repos/scoped_memory.rs:33</code>).</li>
+<li><strong>Update and delete.</strong> Both build a plan with an
+expected revision and commit it through the apply service
+(<code>crates/alexandria-mcp/src/server.rs:2891-2983</code>,
+<code>:2207-2230</code>).</li>
+<li><strong>Journal.</strong> <code>CREATE_OPERATION_SQL</code> and
+<code>FINISH_OPERATION_SQL</code>, and the snapshot writer beside them
+(<code>crates/alexandria-storage/src/repos/mutation_repo.rs:3198-3206</code>,
+<code>:3359</code>).</li>
+<li><strong>Review.</strong> <code>approve</code>, <code>dismiss</code>,
+<code>defer</code> and <code>revert</code> on refinement proposals, and
+<code>decide</code> on scope proposals, all take a
+<code>BrowserSession</code>
+(<code>crates/alexandria-mcp/src/debug/refinement.rs:570-604</code>,
+<code>crates/alexandria-mcp/src/debug/collections.rs:700-705</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>fact</code> carries <code>content</code>,
+<code>confidence</code> (default 0.5), <code>embedding</code>,
+<code>tags</code>, <code>created_at</code>, <code>metadata</code> and
+<code>deleted</code>
+(<code>crates/alexandria-storage/src/schema/v001_initial.surql:11-18</code>),
+plus <code>quarantined_at</code> (<code>v008_dreaming.surql:22</code>)
+and the ownership columns <code>account</code>, <code>workspace</code>,
+<code>scope</code>, <code>project</code> and
+<code>semantic_revision</code>
+(<code>v009_accounts_scopes.surql:403-412</code>). The ownership columns
+are optional so that pre-v009 rows load; an unowned row matches no
+scoped reader, and the ownership migration assigns such rows to
+Unassigned
+(<code>crates/alexandria-storage/src/ownership_migration/snapshot.rs:150-157</code>).</p>
+<p>Around the fact: <code>raw</code> documents linked by
+<code>extracted_from</code>, <code>heat_state</code> with heat,
+stability and access counts, <code>cluster</code> with a centroid and
+three revision guards, <code>memory_edge</code> between facts, sessions,
+reminders, accounts, one workspace per account, projects and their
+aliases, and credentials of kind browser, agent, invite or recovery
+(<code>v009_accounts_scopes.surql:62-196</code>).</p>
+<p>The journal is two tables. <code>semantic_operation</code> holds the
+workspace, the acting account, the presenting credential, one of twelve
+kinds, an operation key unique per workspace, a request fingerprint,
+expected and actual effects, the affected partitions and ids, pre- and
+postimage references with digests, and revert links
+(<code>v009_accounts_scopes.surql:261-298</code>).
+<code>semantic_snapshot</code> holds a fact's full text, tags,
+confidence, partition, visibility, embedding and relations, or the
+equivalent for an edge, cluster or reminder (<code>:300-393</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>retrieve_memories</code> resolves a selection —
+<code>auto</code> is Personal plus a named project,
+<code>assigned</code> is Personal plus every owned project, never
+Unassigned
+(<code>crates/alexandria-mcp/src/scope_service.rs:362-406</code>,
+<code>crates/alexandria-storage/src/access.rs:729-757</code>). The kNN
+statement is
+<code>SELECT * FROM fact WHERE {LIVE} AND {conjunct} AND embedding &lt;|k,…|&gt; $q</code>,
+indexed through HNSW when boot defined the index and exact otherwise
+(<code>crates/alexandria-storage/src/repos/scoped_memory.rs:319-327</code>).
+The result is re-ranked by cosine alone
+(<code>crates/alexandria-engine/src/search.rs:21-36</code>) and cut at
+<code>retrieve_min_similarity</code>. A <code>session_id</code> narrows
+the candidates to that session's rows inside the same partitions.</p>
+<p><code>recall</code> ranks the caller's clusters by centroid, returns
+representatives and a handle, and a second call ranks the members of one
+cluster (<code>crates/alexandria-mcp/src/server.rs:1853-1950</code>).
+Both reads record an access on the returned rows and warm their graph
+neighbours' heat. Heat ranks nothing, which the README states
+(<code>README.md:8</code>), and neither does <code>confidence</code>:
+<code>retrieve_core</code> never reads it (recorded search below).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The agent decides what to store, through tool descriptions that ask
+it to store proactively
+(<code>crates/alexandria-mcp/src/server.rs:363-365</code>). None of the
+client integrations writes on its own; the Claude extraction hook is a
+no-op that warns
+(<code>contrib/claude/hooks/alexandria-extract.sh:2-12</code>), and the
+Hermes provider carries an extraction module that only its tests
+call.</p>
+<p>A store is synchronous. The text is embedded on the request path, a
+cluster is chosen against <code>cluster_join_threshold</code>, and the
+change set commits in one transaction with up to three preparations when
+a centroid moved underneath
+(<code>crates/alexandria-mcp/src/mutation.rs:30-37</code>). The fact is
+retrievable as soon as the call returns. An update re-embeds when the
+text changed and revectors the fact's cluster in the same commit
+(<code>crates/alexandria-mcp/src/server.rs:2966-2975</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>One local embedding per store and per query; no model call. In HTTP
+mode the dreaming scheduler runs five jobs on separate cadences, each
+capped in rows per pass and rotated fairly across partitions. Cluster
+split and merge refuse owned data and run only over legacy rows
+(<code>README.md:102</code>). Collapse soft-deletes byte-identical
+duplicates and appraisal lowers a cold, never-retrieved fact's
+confidence to 0.2; both journal their changes
+(<code>crates/alexandria/src/dreaming.rs:768</code>, <code>:857</code>,
+<code>crates/alexandria-engine/src/dreaming/appraise.rs:24</code>).
+Nothing rewrites the whole store.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Seventeen tools: store, retrieve, recall, update, import and delete;
+three session tools; four reminder tools; and
+<code>resolve_project</code>, <code>list_projects</code>,
+<code>list_unassigned_memories</code> and
+<code>propose_memory_scope</code>
+(<code>crates/alexandria-mcp/src/server.rs:352-876</code>). The server's
+<code>initialize</code> instructions tell the agent when to read and
+write (<code>:878-894</code>). Over HTTP each call carries an agent
+bearer token; the credential table separates agent tokens from browser
+sessions, so one cannot be presented as the other
+(<code>crates/alexandria-mcp/src/auth/service.rs:100-124</code>).</p>
+<p>Reminders are prospective memory: due-ness is evaluated when a client
+calls <code>check_reminders</code>, and read paths carry a due summary.
+The pi companion recalls before each prompt; the Claude Code hook
+recalls from Personal unless a project id is configured.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="one-predicate-inside-the-scan">One predicate, inside the
+scan</h3>
+<p><code>ScopeFilter</code> is built from the resolved partitions,
+selects nothing when none resolved, and names a project by id so
+<code>scope = 'project'</code> cannot read a sibling project
+(<code>crates/alexandria-storage/src/repos/scope.rs:53-118</code>). It
+sits inside the kNN statement, not after it, so a caller with few rows
+is not starved by another account's closer vectors. The schema states
+why the boundary is code: an embedded root session ignores SurrealDB
+<code>PERMISSIONS</code>
+(<code>v009_accounts_scopes.surql:36-40</code>).</p>
+<h3 id="what-waits-and-what-does-not">What waits and what does not</h3>
+<p>The gate covers changes the agent did not write. A refinement
+proposal binds the consent and approval mode it was made under; approval
+applies exactly the displayed revision, and the routes take a browser
+session
+(<code>crates/alexandria-mcp/src/debug/refinement.rs:640-679</code>).
+The agent's own <code>store_memory</code>, <code>update_memory</code>
+and <code>delete_memory</code> take effect at once, so memory content an
+agent writes is never reviewed. <code>delete_memory</code> refuses an
+Unassigned row, which only the owner's page may delete
+(<code>crates/alexandria-mcp/src/server.rs:2194-2201</code>).</p>
+<p>When the operator allows automatic approval and the owner selects
+<code>secondary_llm</code>, a second model call may approve the exact
+candidate, except contradictions
+(<code>crates/alexandria-mcp/src/refinement/worker.rs:801-830</code>,
+<code>crates/alexandria-engine/src/refinement/policy.rs:313-317</code>).
+The <code>alexandria refinement approval secondary-llm</code> command
+sets that preference from a shell on the host.</p>
+<h3 id="reach-inside-an-account">Reach inside an account</h3>
+<p>One workspace per account, and every agent token of the account may
+name any of its projects or ask for <code>assigned</code>.
+<code>list_unassigned_memories</code> hands Unassigned text to the
+agent, though no recall reaches it. An administrator can issue a
+recovery link for another account and sign in as that owner, and
+<code>admin_recovery_log</code> records the issuance
+(<code>README.md:250-252</code>).</p>
+<h3 id="nothing-is-erased">Nothing is erased</h3>
+<p>Deletion sets a flag, and each journal row keeps the deleted text in
+its preimage. No statement in the tree deletes a fact, a snapshot or a
+journal row.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>scope_enforced</code></strong> — present. Account from
+the credential, partitions from the request, one conjunct inside the
+kNN; the limit is that partitions divide one owner's data, and every
+token of the owner reaches all of them.</li>
+<li><strong><code>audit_log</code></strong> — present.
+<code>semantic_operation</code> with snapshots, written in the change's
+own transaction by every semantic writer and never deleted; append-only
+by code rather than by the database.</li>
+<li><strong><code>human_review</code></strong> — present. Model-proposed
+rewrites and agent-proposed scope moves wait for the owner's browser
+session, which the agent's token cannot open and no tool approves. It
+does not cover the agent's own writes.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated kNN
+cases require another account's, an unselected project's, and hidden
+rows to stay out, with closer vectors.</li>
+<li><strong><code>trust_state</code></strong> — withheld. Visibility is
+live, deleted or quarantined, and quarantine marks noise rather than
+doubt; no state says a stored fact is unverified, and
+<code>confidence</code> is a float no read consults.</li>
+<li><strong><code>bitemporal</code></strong> — withheld.
+<code>created_at</code> and the journal's <code>committed_at</code> are
+record times; nothing holds when a fact was true.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A deleted fact's
+text stored again is a new live row; collapse matches live duplicates
+only.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree carries 1,453 Rust test attributes, 24 of them
+<code>#[ignore]</code>; the suites cited below run against an in-memory
+embedded SurrealDB. CI runs formatting, clippy, the workspace under two
+feature sets, CPU-only tests, the companions' suites, two Python
+scorers, <code>cargo deny</code> and a container smoke test
+(<code>.github/workflows/ci.yml</code>). I ran none of them.</p>
+<p>The negative cases are in
+<code>crates/alexandria-storage/tests/scoped_retrieval_test.rs</code>.
+Each seeds excluded rows nearer the query than the eligible ones and
+asserts the exact id list under both scans: a Personal-only read omits
+the owner's project rows (<code>:390-427</code>), a
+Personal-plus-project read omits the other project
+(<code>:433-480</code>), deleted and quarantined rows stay out
+(<code>:572-607</code>), and another account's rows never appear
+(<code>:610-643</code>). Plan tests check that the index is used under
+the predicate. None of these can pass on an empty result.</p>
+<p>The journal is tested through the MCP surface: a store writes one
+operation, an update journals content, vector and lineage with a hidden
+snapshot, a delete journals one visibility effect with one pre- and one
+postimage, and one owner's journal is never another's
+(<code>crates/alexandria-mcp/tests/journaled_writers_test.rs:550-626</code>,
+<code>:875-949</code>, <code>:1145-1199</code>). Refinement authority
+tests pin that a pending proposal changes nothing until approved
+(<code>crates/alexandria-mcp/tests/refinement_authority_test.rs:207-216</code>).</p>
+<p><code>bench-retrieval</code> and the Granite pilot publish score
+distributions in <code>docs/minilm-test-data.md</code> and
+<code>docs/granite-test-data.md</code>; the refinement scorer runs nine
+owner-reviewed cases against three stand-in proposals. No paper
+describes Alexandria; <code>docs/security-findings.md</code> reviews
+someone else's paper as threat background.</p>
+<p>Cases to want first: the negative kNN cases through the
+<code>retrieve_memories</code> tool with two tokens of one account, and
+a deleted fact's text stored again.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Build the scope predicate once and put it inside the vector
+query.</strong> A filter applied after <code>k</code> returns fewer rows
+by an amount someone else controls.</li>
+<li><strong>Refuse an untargeted write before embedding it.</strong> The
+refusal costs nothing and leaves nothing to clean up.</li>
+<li><strong>Journal the change in its own transaction, with full
+snapshots.</strong> Expected and actual effects side by side make a
+partial write visible.</li>
+<li><strong>Bind approval to a revision.</strong> A stale proposal is
+refused, not applied over a fact that moved.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not let a field nobody reads look like a ranking
+input.</strong> Appraisal demotes <code>confidence</code>, and retrieval
+never reads it.</li>
+<li><strong>Do not keep deleted text in the audit trail with no erase
+path</strong> where users will ask for deletion.</li>
+<li><strong>Do not leave public unscoped methods beside the scoped
+ones.</strong> The interim arms have only test callers at this pin, and
+nothing stops the next caller.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a person or a small group running one self-hosted server for
+several coding agents, who wants a defensible partition boundary, a
+history of every change, and model-driven cleanup they approve. The Rust
+is careful and heavily tested, and the storage engine's licence and
+single-writer lock come with it.</p>
+<p>Walk away if agents must not write unreviewed memory, if tokens must
+be limited to one project, if deletion must erase, or if lexical recall
+matters.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether <code>confidence</code> is meant to reach ranking, given
+that appraisal lowers it.</li>
+<li>Whether a per-token project restriction is planned for hosted
+accounts.</li>
+<li>Whether the MCP instructions, which say nothing applies a scope
+proposal, are meant to describe the owner's classification page that
+does.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Schema:
+<code>crates/alexandria-storage/src/schema/v001_initial.surql</code>,
+<code>v008_dreaming.surql</code>,
+<code>v009_accounts_scopes.surql</code>,
+<code>v011_refinement.surql</code></li>
+<li>Scope and access:
+<code>crates/alexandria-storage/src/repos/scope.rs</code>,
+<code>crates/alexandria-storage/src/repos/scoped_memory.rs</code>,
+<code>crates/alexandria-storage/src/access.rs</code>,
+<code>crates/alexandria-mcp/src/scope_service.rs</code></li>
+<li>Tools and retrieval:
+<code>crates/alexandria-mcp/src/server.rs</code>,
+<code>crates/alexandria-engine/src/search.rs</code></li>
+<li>Journal:
+<code>crates/alexandria-storage/src/repos/mutation_repo.rs</code>,
+<code>crates/alexandria-storage/src/repos/mutation_repo/quality.rs</code>,
+<code>crates/alexandria-mcp/src/mutation.rs</code></li>
+<li>Review: <code>crates/alexandria-mcp/src/debug/refinement.rs</code>,
+<code>crates/alexandria-mcp/src/debug/collections.rs</code>,
+<code>crates/alexandria-mcp/src/refinement/worker.rs</code>,
+<code>crates/alexandria-engine/src/refinement/</code>,
+<code>crates/alexandria-storage/src/repos/refinement_repo/application.rs</code></li>
+<li>Auth: <code>crates/alexandria-mcp/src/auth/service.rs</code>,
+<code>crates/alexandria-mcp/src/debug/web.rs</code>,
+<code>crates/alexandria-mcp/src/debug/guard.rs</code></li>
+<li>Background: <code>crates/alexandria/src/dreaming.rs</code>,
+<code>crates/alexandria-engine/src/dreaming/</code></li>
+<li>Tests:
+<code>crates/alexandria-storage/tests/scoped_retrieval_test.rs</code>,
+<code>crates/alexandria-mcp/tests/journaled_writers_test.rs</code>,
+<code>crates/alexandria-mcp/tests/refinement_authority_test.rs</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>No validity time.</strong>
+<code>git grep -n -i -E 'valid_from|valid_to|valid_at|as_of|bitemporal' -- 'crates/*.rs' 'crates/*.surql'</code>
+returns one test name containing <code>valid_token</code>
+(<code>crates/alexandria-mcp/src/debug/guard.rs:717</code>).</li>
+<li><strong>No lexical arm.</strong>
+<code>git grep -n -i -E 'bm25|fulltext|full_text|search::score|SEARCH ANALYZER' -- 'crates/*.rs' 'crates/*.surql'</code>
+returns nothing.</li>
+<li><strong>No value-keyed tombstone.</strong>
+<code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected_value' -- 'crates/*.rs' 'crates/*.surql'</code>
+returns one doc comment,
+<code>crates/alexandria-storage/src/repos/scoped_memory.rs:368</code>.</li>
+<li><strong>No schema guard on the journal.</strong>
+<code>git grep -n -E 'PERMISSIONS|DEFINE EVENT' -- 'crates/*.surql'</code>
+returns only the comment at
+<code>v009_accounts_scopes.surql:36-37</code>; the same pattern over
+<code>crates/*.rs</code> hits test fixtures and doc comments only.</li>
+<li><strong>The journal is updated in two places and deleted in
+none.</strong>
+<code>git grep -n -E '(UPDATE|DELETE|UPSERT)[^;]{0,40}semantic_(operation|snapshot)' -- 'crates/*.rs'</code>
+returns <code>mutation_repo.rs:3203</code>;
+<code>git grep -n 'SET reverted_by' -- 'crates/*.rs'</code> returns
+<code>mutation_repo/quality.rs:652</code>.</li>
+<li><strong>Confidence ranks nothing.</strong>
+<code>sed -n 3448,3694p crates/alexandria-mcp/src/server.rs | grep -c -w confidence</code>
+returns 0, where the same range holds <code>similarity</code> twice;
+<code>git grep -n -w confidence -- crates/alexandria-engine/src/recall crates/alexandria-engine/src/search.rs</code>
+returns nothing, and the same over
+<code>crates/alexandria-engine/src/dreaming/appraise.rs</code> returns 7
+lines.</li>
+<li><strong>No approve verb for the agent.</strong>
+<code>git grep -n -c -E '#\[tool\(' -- crates/alexandria-mcp/src</code>
+returns 17, all in <code>server.rs</code>;
+<code>git grep -n -i -E 'async fn (approve|decide|apply|promote|resolve_proposal)' -- crates/alexandria-mcp/src/server.rs</code>
+returns nothing.</li>
+<li><strong>Hermes extraction has no product caller.</strong>
+<code>git grep -n -E 'run_extraction' -- contrib/hermes</code> returns
+the definition at
+<code>contrib/hermes/alexandria/extraction.py:135</code> and test files
+only.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- . ':!*.lock' ':!*package-lock.json' ':!crates/alexandria-mcp/assets'</code>
+returns nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-03</strong> — <a
+href="https://github.com/cebarks/alexandria/commit/074b8fa087961a3b5baa069027b8bf77f4c50a5f"><code class="commit-id" title="074b8fa087961a3b5baa069027b8bf77f4c50a5f">074b8fa0…</code></a>.
+First reading, from the 2026-12-03 triage shortlist, at the head of
+<code>main</code> reached on 2026-12-03; the shortlist had assessed
+<code>8af3bdf1ce82</code>, which the depth-1 clone does not hold.
+Screened: one auto-run surface (a committed
+<code>.githooks/pre-commit</code>, inert unless
+<code>core.hooksPath</code> points there); no build-time execution
+point; nothing inside the cooldown; one floating surface
+(<code>contrib/pi/extensions/alexandria/package.json</code>, four caret
+ranges with a lockfile beside it); <code>AGENTS.md</code> and
+<code>CLAUDE.md</code> read as data. Nothing was installed, built or
+run, and none of the 1,453 Rust tests was run. Four marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

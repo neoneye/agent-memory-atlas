@@ -229,6 +229,22 @@ engram never lands in the wrong place"</em>. Reads fan out across every
 visible domain when none is named. In a domain in review mode the
 destination gains a second key, the author, and the write lands in that
 author's private draft and nowhere else.</p>
+<p><a href="../../systems/alexandria/">Alexandria</a> refuses an
+untargeted write before it costs anything.
+<code>admit_write_target</code> checks a hosted
+<code>store_memory</code> or <code>import_document</code> for a
+<code>scope</code>, <code>project</code> or <code>context_project</code>
+before admission, and refuses with <em>"nothing has been embedded,
+written or queued"</em> when all three are absent
+(<code>crates/alexandria-mcp/src/server.rs:1809-1843</code>,
+<code>:1033-1034</code>). A trusted local stdio caller defaults to
+Personal, the one default on a path a person chose. Only
+<code>resolve_project</code> can create a project, so a write cannot
+guess a partition into existence, and the Unassigned partition is not a
+write target for the agent at all: it holds migrated legacy rows and
+reaches no recall
+(<code>crates/alexandria-mcp/src/scope_service.rs:305-340</code>,
+<code>crates/alexandria-storage/src/access.rs:729-757</code>).</p>
 <p>The counterexamples show what the rule replaces. <a
 href="../../systems/mateclaw/">MateClaw</a> carries the destination on
 its provider contract as an <code>ownerKey</code>, beside unscoped

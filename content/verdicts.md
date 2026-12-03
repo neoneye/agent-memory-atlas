@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 935 reports.**
+**This page covers all 936 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8673,3 +8673,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 11,368 lines of Python under `src`, the memory package 2,301 of them, in 66 commits dated 26 August to 3 December 2026; 307 pytest functions run in CI, none run here. Five marks: `tombstone`, `trust_state`, `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: you want a single-operator agent whose memory writes pass a quarantine and a rejected-idea check, with an erasure that coexists with a hash-chained ledger.
 - Do not copy when: several people share one gateway, poisoned content must be revocable by where it came from, or a person must approve what the agent writes before it is believed.
+
+### [`alexandria`](../systems/alexandria/)
+- Best idea: **one partition predicate, built once, inside the kNN statement.** `ScopeFilter::conjunct` and the `LIVE` constant are spliced into `SELECT * FROM fact WHERE … AND embedding <|k,…|> $q`, so the nearest rows are the nearest eligible rows, and a project is named by id so a sibling project cannot leak (`crates/alexandria-storage/src/repos/scope.rs:93-118`, `crates/alexandria-storage/src/repos/scoped_memory.rs:319-327`).
+- Second idea: every semantic change is journaled in its own transaction. `semantic_operation` records actor, presenting credential, expected and actual effects and pre- and postimage snapshots of the full text, for stores, edits, deletes, scope moves, maintenance and refinement alike (`crates/alexandria-storage/src/schema/v009_accounts_scopes.surql:261-393`, `crates/alexandria-storage/src/repos/mutation_repo.rs:3198-3206`).
+- Biggest risk: **the agent's own writes are never reviewed.** `store_memory`, `update_memory` and `delete_memory` take effect at once; only model-proposed rewrites and scope moves wait for the owner (`crates/alexandria-mcp/src/server.rs:2568-2696`, `crates/alexandria-mcp/src/debug/refinement.rs:640-679`).
+- Second risk: any agent token of an account reads every project of that account; deleted text survives in journal snapshots with no erase path; `confidence` is demoted by appraisal and read by no retrieval path; an administrator can reset an owner's credentials and sign in as them.
+- Most reusable component: `crates/alexandria-storage/src/repos/scope.rs` with the kNN statement in `crates/alexandria-storage/src/repos/scoped_memory.rs`, and the closer-foreign-vector cases in `crates/alexandria-storage/tests/scoped_retrieval_test.rs:390-643`.
+- Maturity impression: AGPL-3.0-or-later with a SurrealDB linking exception; 157,482 lines of Rust in five crates, 215 commits dated 14 August to 25 November 2026, two main accounts; 1,453 Rust test attributes in CI, none run here. Four marks: `scope_enforced`, `audit_log`, `human_review`, `negative_eval`.
+- Study when: several agents share one self-hosted memory per person, the partition boundary must hold inside a vector search, and every change must be explainable from a history.
+- Do not copy when: agents must not write unreviewed memory, tokens must be confined to one project, deletion must erase, or lexical recall matters.
