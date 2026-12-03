@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python MCP memory for coding
+agents forked from NeuralMemory onto SurrealDB; a correction closes the
+old fact's validity window and recall drops it.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Surreal-Memory — Agent Memory Atlas">
+    <meta property="og:description" content="A Python MCP memory for
+coding agents forked from NeuralMemory onto SurrealDB; a correction
+closes the old fact's validity window and recall drops it.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Surreal-Memory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python MCP memory for
+coding agents forked from NeuralMemory onto SurrealDB; a correction
+closes the old fact's validity window and recall drops it.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Surreal-Memory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Surreal-Memory",
+      "description": "A Python MCP memory for coding agents forked from NeuralMemory onto SurrealDB; a correction closes the old fact's validity window and recall drops it.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A SurrealDB fork of NeuralMemory where a
+correction closes a validity window that recall drops by default</p>
+          <h1>Surreal-Memory</h1>
+          <p class="document-deck">A Python MCP memory for coding agents
+forked from NeuralMemory onto SurrealDB; a correction closes the old
+fact's validity window and recall drops it.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/acidkill/surreal-memory">
+              <span>Source</span>
+              <strong>acidkill/surreal-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/acidkill/surreal-memory/commit/d0f8a93e2456bdfe5bfa7d3bdda7fd4e9c36a89b" title="d0f8a93e2456bdfe5bfa7d3bdda7fd4e9c36a89b">
+              <span>Analyzed revision</span>
+              <code>d0f8a93e…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-03</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/acidkill--surreal-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>acidkill--surreal-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, NOTICE and pyproject.toml; LICENSE carries only the
+upstream's copyright line, and SECURITY.md sends reports to the upstream
+author</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>142,254
+lines of Python in src/surreal_memory (engine 58,815, storage 22,805 of
+which the SurrealDB adapter is 14,973, MCP 16,400), plus a React
+dashboard, a VS Code extension, an OpenClaw plugin, a TypeScript client
+and a Cloudflare sync hub</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>596
+commits dated 27 May to 19 November 2026, 523 under the maintainer's
+account, 72 under one other and 1 under a third; the GitHub repository
+was created on 27 May 2026; version 3.13.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>7,866
+pytest functions in 531 Python files under tests; CI runs the suite on
+Python 3.11 and 3.12 with a 65% coverage floor, and again against live
+SurrealDB 3.2.0 and 3.2.4; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Surreal-Memory is a fork of <a
+href="../neural-memory/">NeuralMemory</a>, a local Python memory for
+coding agents served over MCP, with a Claude Code plugin, a CLI and an
+HTTP server. <code>NOTICE</code> names the fork and what it changed. A
+note becomes a fiber: an anchor neuron holding the text, neurons for its
+times, entities and concepts, and typed synapses between them. Recall
+seeds from full-text and, when configured, vector matches and spreads
+activation. The fork's changes are the store and the correction path:
+SurrealDB replaces SQLite, the paid tier is gone, and a supersession is
+written onto the memory.</p>
+<p>Notable: a correction the encode pipeline settles through
+<code>smem_remember</code> closes the old memory's validity window and
+links the two with a <code>SUPERSEDES</code> edge
+(<code>src/surreal_memory/engine/supersession.py:47-102</code>). The
+recall handler drops any matched fiber whose window is closed unless the
+caller asks for history, and a committed test asserts the superseded
+fact absent beside the current one.</p>
+<p>Weak: the Claude Code hooks that capture most memories run the same
+conflict step and never apply its verdicts. When every match is
+superseded, or the caller sets <code>recall_token_budget</code>, the old
+text comes back as the answer. Cross-brain recall and the session-start
+block skip the filter. The window is record time only: nothing on a
+product path sets <code>valid_from</code>.</p>
+<p>Two marks are present and five are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> MIT, and <code>LICENSE</code> names only
+the upstream's holders (<em>"Copyright (c) 2024 NeuralMemory
+Contributors"</em>); the fork's own copyright for its modifications is
+asserted in <code>NOTICE</code> and in
+<code>integrations/surreal-memory-client/LICENSE</code>, not in the root
+licence. <code>SECURITY.md</code> forbids public issues for
+vulnerabilities and directs reports to the upstream author's personal
+address, not this fork's maintainer, and lists 4.x as the supported line
+while this package is 3.13.0.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a fiber plus a <code>typed_memory</code> row. The row
+holds <code>valid_from</code>, <code>valid_until</code> and
+<code>superseded_by</code> beside <code>created_at</code>
+(<code>src/surreal_memory/core/memory_types.py:202-238</code>). A memory
+is current while <code>valid_until</code> is empty.
+<code>is_valid_at</code> treats an empty <code>valid_from</code> as
+<code>created_at</code> (<code>:396-406</code>).</p>
+<p>A memory stops being current one way:
+<code>supersede_typed_memory</code> sets <code>valid_until</code> to the
+time of the call and <code>superseded_by</code> to the successor, adds a
+<code>SUPERSEDES</code> edge, and stamps <code>_superseded</code> on the
+old anchor neuron. A closed window never reopens or moves
+(<code>src/surreal_memory/engine/supersession.py:64-102</code>). Three
+callers reach it: the conflict verdicts of an <code>smem_remember</code>
+call, a <code>keep_new</code> resolution through
+<code>smem_conflicts</code>, and a backfill action of
+<code>smem_lifecycle</code>
+(<code>src/surreal_memory/mcp/remember_handler.py:34-70</code>,
+<code>src/surreal_memory/mcp/conflict_handler.py:28-55</code>,
+<code>src/surreal_memory/mcp/lifecycle_handler.py:450-500</code>).</p>
+<p>Separately, a conflict marks the old anchor <code>_disputed</code>,
+and <code>_superseded</code> too when its activation falls below 0.2.
+Those flags scale activation; they do not close a window.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a correction closes the old memory's window only when it arrives through smem_remember; recall's handler drops closed windows and rebuilds the answer, except when nothing survives or a token budget was set; cross-brain recall and the session-start block read without the filter</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a correction closes the old memory&#39;s window only when it arrives through smem_remember; recall&#39;s handler drops closed windows and rebuilds the answer, except when nothing survives or a token budget was set; cross-brain recall and the session-start block read without the filter
+flowchart TD
+    subgraph WR[&quot;writers&quot;]
+        direction TB
+        RM[&quot;smem_remember&quot;] ~~~ HK[&quot;Stop, PreCompact&lt;br/&gt;and task hooks&quot;]
+    end
+    WR --&gt; CD[&quot;encode pipeline:&lt;br/&gt;conflict step&quot;]
+    CD --&gt; PS[&quot;pending_supersessions&lt;br/&gt;(keep_new, or activation&lt;br/&gt;below 0.2)&quot;]
+    PS --&gt; Q1{&quot;arrived through&lt;br/&gt;smem_remember?&quot;}
+    Q1 -- &quot;yes&quot; --&gt; SUP[&quot;valid_until set,&lt;br/&gt;superseded_by,&lt;br/&gt;SUPERSEDES edge&quot;]
+    Q1 -- &quot;hook&quot; --&gt; LOST[&quot;list unused;&lt;br/&gt;window stays open&quot;]
+    SUP --&gt; DB[&quot;SurrealDB rows&lt;br/&gt;keyed by brain_id&quot;]
+    LOST --&gt; DB
+    DB --&gt; RC[&quot;smem_recall:&lt;br/&gt;fast paths or&lt;br/&gt;spreading activation&quot;]
+    RC --&gt; PF{&quot;handler filter:&lt;br/&gt;window closed&lt;br/&gt;or expired?&quot;}
+    PF -- &quot;kept&quot; --&gt; ANS[&quot;answer from&lt;br/&gt;survivors&quot;]
+    PF -- &quot;dropped&quot; --&gt; LEFT{&quot;any fiber left,&lt;br/&gt;no token budget?&quot;}
+    LEFT -- &quot;yes&quot; --&gt; ANS
+    LEFT -- &quot;no&quot; --&gt; OLD[&quot;prior answer text&lt;br/&gt;returned unchanged&quot;]
+    DB --&gt; SS[&quot;SessionStart block:&lt;br/&gt;project_id = repo,&lt;br/&gt;no window check&quot;]
+    DB --&gt; XB[&quot;recall with brains:&lt;br/&gt;no handler filter&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Everything runs in one Python process per client against a SurrealDB
+server. The MCP server (<code>src/surreal_memory/mcp/server.py</code>)
+dispatches 57 tools in tiers. The CLI is <code>smem</code>;
+<code>smem serve</code> starts a FastAPI server with a React dashboard.
+The plugin manifest launches the MCP server through <code>uvx</code>,
+which fetches the package at run time
+(<code>.claude-plugin/plugin.json</code>).</p>
+<p><strong>Storage.</strong> SurrealDB 3.2 is the only production
+backend; the in-memory store survives as a test fixture. The compose
+file runs it on SurrealKV with root credentials
+(<code>docker-compose.surrealdb.yml:24</code>), and the client defaults
+to user <code>root</code> with a fixed password unless
+<code>SURREALDB_PASS</code> is set
+(<code>src/surreal_memory/storage/surrealdb/connection.py:16-18</code>).
+All brains share one namespace and database; a brain is the
+<code>brain_id</code> value on each row
+(<code>src/surreal_memory/storage/surrealdb/store.py:920-929</code>).
+Synapses are native <code>RELATE</code> edges, and the schema defines
+BM25 full-text and HNSW indexes
+(<code>src/surreal_memory/storage/surrealdb/schema.py</code>).</p>
+<p><strong>Model calls.</strong> None on the default write or read path.
+Embeddings default to off
+(<code>src/surreal_memory/unified_config.py:133</code>); the README's
+<code>smem init --full</code> detects and enables a provider
+(<code>src/surreal_memory/cli/full_setup.py:75</code>).</p>
+<p><strong>The paid tier.</strong> <code>UnifiedConfig.is_pro()</code>
+returns <code>True</code> unconditionally, with a docstring saying the
+Pro chain was removed
+(<code>src/surreal_memory/unified_config.py:1986-1994</code>). The
+community plugin supplies directional compression
+(<code>src/surreal_memory/plugins/community.py</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>pip install surreal-memory[surrealdb]</code>, a SurrealDB
+server, and <code>smem init --full</code>. The SurrealDB server is the
+cost NeuralMemory does not have: a second long-running process, its
+credentials, and its version, which CI pins to 3.2.0 and 3.2.4.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remember</td>
+<td><code>mcp/remember_handler.py:110</code>, <code>:417-427</code>,
+<code>:517-523</code></td>
+<td>Redacts, encodes, writes the typed memory with no project, applies
+pending supersessions, batch-saves</td>
+</tr>
+<tr>
+<td>Encode</td>
+<td><code>engine/encoder.py:136-162</code></td>
+<td>Extract, dedup, anchor, synapses, conflict detection, build
+fiber</td>
+</tr>
+<tr>
+<td>Conflict step</td>
+<td><code>engine/pipeline_steps.py:1341-1422</code></td>
+<td>Auto-resolve first; a <code>keep_new</code> verdict, or an unsettled
+conflict that falls below 0.2, joins
+<code>pending_supersessions</code></td>
+</tr>
+<tr>
+<td>Auto-resolve</td>
+<td><code>engine/conflict_auto_resolve.py:44-127</code></td>
+<td>Returns verdicts; called with <code>new_confidence=0.5</code></td>
+</tr>
+<tr>
+<td>Supersede</td>
+<td><code>engine/supersession.py:47-102</code></td>
+<td>Closes the window, adds <code>SUPERSEDES</code>, stamps the old
+anchor</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td><code>mcp/recall_handler.py:258-600</code></td>
+<td>Cross-brain branch, surface fast path, pipeline query, token-budget
+pass, post-filter, context rebuild</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td><code>engine/retrieval.py:410-425</code>,
+<code>:1121-1205</code></td>
+<td>Temporal and fiber-summary fast paths, then anchors, activation,
+scoring</td>
+</tr>
+<tr>
+<td>Session start</td>
+<td><code>hooks/session_start.py:31-69</code></td>
+<td>Ten most recent typed memories of the resolved project</td>
+</tr>
+<tr>
+<td>Forget</td>
+<td><code>mcp/lifecycle_handler.py:174-244</code></td>
+<td>Soft: <code>expires_at</code> set to the current time; hard: typed
+memory and fiber deleted</td>
+</tr>
+<tr>
+<td>Cross-brain</td>
+<td><code>engine/cross_brain.py:52-120</code></td>
+<td>Runs the pipeline per named brain and merges</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>neuron</code> holds content, a JSON <code>metadata</code> where
+<code>_disputed</code>, <code>_superseded</code> and their timestamps
+live, a SimHash, and an <code>embedding_vec</code> when embeddings are
+on. <code>fiber</code> groups neurons and synapses, with
+<code>time_start</code> and <code>time_end</code>, a summary, tags and a
+<code>fiber_vec</code>. <code>typed_memory</code> adds type, priority,
+tags, trust score, source, project, expiry, tier and the three validity
+fields, indexed on <code>(brain_id, valid_until)</code>
+(<code>src/surreal_memory/storage/surrealdb/schema.py:262-285</code>).</p>
+<p>Time lives in three places, and only one is validity.
+<code>created_at</code> is record time. <code>time_start</code> and
+<code>time_end</code> are both set to the write's timestamp, which
+<code>event_at</code> may backdate
+(<code>src/surreal_memory/engine/pipeline_steps.py:1720-1729</code>,
+<code>src/surreal_memory/mcp/remember_handler.py:330-343</code>).
+<code>valid_at</code> recall treats that zero-width window as unbounded
+(<code>src/surreal_memory/engine/retrieval.py:139-162</code>).
+<code>valid_from</code> is written only by consolidation merges, which
+carry the minimum of their sources' values, and no tool argument sets it
+(recorded searches).</p>
+<p><code>change_log</code> is a replication journal: inserts, deletes
+and neuron, fiber and synapse updates, with a <code>synced</code> flag
+and a sequence
+(<code>src/surreal_memory/storage/surrealdb/schema.py:210-240</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>smem_recall</code> with a <code>brains</code> list goes to
+cross-brain recall and returns from there
+(<code>src/surreal_memory/mcp/recall_handler.py:271-273</code>).
+Otherwise:</p>
+<ol type="1">
+<li><strong>Surface.</strong> If a Knowledge Surface is loaded and an
+entity in it is marked sufficient for the query, the handler answers
+from the surface text and returns (<code>:392-401</code>,
+<code>:190-256</code>).</li>
+<li><strong>Pipeline fast paths.</strong> Temporal reasoning, then a
+fiber-summary tier that answers from full-text matches over summaries
+when its confidence clears the sufficiency threshold
+(<code>src/surreal_memory/engine/retrieval.py:410-425</code>,
+<code>:1121-1205</code>).</li>
+<li><strong>Anchors.</strong> BM25 full-text per keyword, KNN over
+neuron and fiber vectors when a provider exists, and graph expansion
+(<code>:1704</code>, <code>:1906</code>, <code>:2053</code>).</li>
+<li><strong>Activation.</strong> Spreading activation, lateral
+inhibition, stabilization, then disputed neurons at 0.5x and
+superseded-and-disputed at 0.25x (<code>:575-590</code>,
+<code>:1502-1545</code>).</li>
+<li><strong>Handler filter.</strong> For each matched fiber the handler
+reads its typed memory and drops it if expired, or if its window is
+closed and the caller did not pass <code>include_superseded</code>; with
+<code>valid_at</code>, it keeps only memories valid at that moment
+(<code>src/surreal_memory/mcp/recall_handler.py:518-580</code>).</li>
+<li><strong>Rebuild.</strong> When the filter dropped something, the
+context is rebuilt from the surviving fibers
+(<code>:584-599</code>).</li>
+</ol>
+<p>Steps 5 and 6 cover both pipeline fast paths, because each returns
+its fibers in <code>fibers_matched</code>. They do not cover the surface
+answer, cross-brain recall or the session-start block.</p>
+<p><strong>When nothing survives.</strong>
+<code>_rebuild_context_for_fibers</code> returns the result unchanged
+when it has no fibers to format (<code>:50-51</code>). If every matched
+fiber was superseded or expired, <code>fibers_matched</code> is empty
+and the answer, taken from <code>result.context</code>
+(<code>:722</code>), is the text the filter meant to remove.</p>
+<p><strong>With a token budget.</strong> The
+<code>recall_token_budget</code> pass formats the context from every
+matched fiber before the filter runs (<code>:424-494</code>). The filter
+then treats the budget as a later rebuild and skips its own
+(<code>:586-589</code>), so the superseded fiber's text stays in the
+answer.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><code>smem_remember</code> blocks until the encode and batch save
+finish; the memory is retrievable when the call returns. It redacts
+sensitive content, runs the encode pipeline and writes the typed memory
+with no <code>project_id</code>
+(<code>src/surreal_memory/mcp/remember_handler.py:138-155</code>,
+<code>:417-427</code>).</p>
+<p><strong>Conflicts.</strong> The conflict step calls
+<code>try_auto_resolve</code> with a fixed
+<code>new_confidence=0.5</code>
+(<code>src/surreal_memory/engine/pipeline_steps.py:1384</code>). That
+value disables the resolver's stale-memory rule, which needs 0.8, and
+its both-fresh guard, which needs 0.7
+(<code>src/surreal_memory/engine/conflict_auto_resolve.py:72-98</code>).
+What can return <code>keep_new</code> is a missing old neuron, a longer
+restatement within the hour, or an old neuron that is both disputed and
+superseded (<code>:59-66</code>, <code>:100-117</code>). Unsettled
+conflicts go to <code>resolve_conflicts</code>, which marks the old
+anchor disputed, lowers its activation, adds a <code>CONTRADICTS</code>
+synapse, and marks it superseded below 0.2
+(<code>src/surreal_memory/engine/conflict_detection.py:396-500</code>).
+Both outcomes append the old anchor to
+<code>pending_supersessions</code>
+(<code>src/surreal_memory/engine/pipeline_steps.py:1386-1421</code>).</p>
+<p><strong>Applying them.</strong> Only <code>smem_remember</code> and
+the tools that call it, such as <code>smem_remember_batch</code> and
+<code>smem_auto</code>, apply the list, inside the save window
+(<code>src/surreal_memory/mcp/remember_handler.py:517-523</code>). The
+Stop, PreCompact and task-context hooks call <code>encoder.encode</code>
+and never read it (<code>src/surreal_memory/hooks/stop.py:508</code>,
+<code>src/surreal_memory/hooks/pre_compact.py:295</code>). A correction
+captured by a hook leaves the old window open; if it went through
+<code>resolve_conflicts</code>, the old anchor carries
+<code>_disputed</code> and the <code>smem_lifecycle</code> backfill can
+close the window later.</p>
+<p><strong>Hooks.</strong> Stop and PreCompact pick memorable lines from
+the transcript and stamp <code>project_id</code> with the repository
+name from <code>SMEM_PROJECT</code>, the git root or the working
+directory (<code>src/surreal_memory/hooks/stop.py:385-400</code>,
+<code>:515-530</code>,
+<code>src/surreal_memory/hooks/project_context.py:25-53</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Local CPU and one SurrealDB round trip per batch. Scheduled
+consolidation runs every 24 hours by default
+(<code>src/surreal_memory/unified_config.py:650-651</code>) over twenty
+strategies
+(<code>src/surreal_memory/engine/consolidation.py:256-277</code>), with
+leases, checkpoints and resumable progress; most of the CHANGELOG's
+recent entries are about that machinery.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The plugin registers five hooks
+(<code>.claude-plugin/hooks/hooks.json</code>). SessionStart reads the
+shared brain: it asks for the project's typed memories with
+<code>project_id</code> and expiry as SurrealQL predicates and injects
+the summaries of the ten most recent
+(<code>src/surreal_memory/hooks/session_start.py:31-69</code>,
+<code>src/surreal_memory/storage/surrealdb/typed_memory.py:181-223</code>).
+Neither query nor hook reads <code>valid_until</code>, so a superseded
+memory of the project is injected beside its replacement. Memories the
+agent saved through <code>smem_remember</code> carry no project and
+never appear there.</p>
+<p>UserPromptSubmit injects mined reasoning strategies, off by default.
+The tool surface includes <code>smem_conflicts</code> with
+<code>resolve</code>, <code>smem_provenance</code> with
+<code>approve</code>, <code>smem_forget</code> and
+<code>smem_lifecycle</code>
+(<code>src/surreal_memory/mcp/tool_schemas.py:477-490</code>,
+<code>:997-1034</code>, <code>:1840-1862</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-forks-correction-path">The fork's correction path</h3>
+<p>The design is sound where it runs. A supersession is written on the
+record that loses, the successor is named, the edge is in the graph, and
+the closed window is immutable. The handler filter covers both pipeline
+fast paths and rebuilds the answer when it drops something, using
+<code>dataclasses.replace</code> on the real result type
+(<code>src/surreal_memory/mcp/recall_handler.py:113-134</code>). An
+environment variable turns the filter off process-wide
+(<code>:137-146</code>).</p>
+<h3 id="where-it-does-not-reach">Where it does not reach</h3>
+<p>Four read paths miss it: the surface answer, cross-brain recall
+(<code>src/surreal_memory/engine/cross_brain.py:84-120</code>), the
+session-start block, and a recall whose survivors are none or whose
+context came from the budget pass. On the write side, hook captures
+never close a window. Under the escape hatch the fallback is weaker than
+its docstring says: the 0.25x demotion requires <code>_disputed</code>,
+which <code>supersede_typed_memory</code> does not set
+(<code>src/surreal_memory/engine/retrieval.py:1532-1536</code>,
+<code>src/surreal_memory/engine/supersession.py:94-100</code>).</p>
+<h3 id="brains-and-projects">Brains and projects</h3>
+<p>A brain is a predicate value, not a database boundary. Every recall
+read I opened in the adapter puts <code>brain_id</code> inside the
+statement, including both KNN queries
+(<code>src/surreal_memory/storage/surrealdb/store.py:1608</code>,
+<code>:3925</code>, <code>:3985-3987</code>); some maintenance
+statements scan the fiber table across brains by neuron id
+(<code>:1845</code>, <code>:1882</code>). The agent chooses brains:
+<code>smem_recall</code> takes up to five names
+(<code>src/surreal_memory/engine/cross_brain.py:26</code>), and the
+server connects as root.</p>
+<h3 id="forgetting">Forgetting</h3>
+<p><code>smem_forget</code> sets <code>expires_at</code> to the current
+time, which recall and the session-start query honour, or with
+<code>hard=true</code> deletes the typed memory and fiber
+(<code>src/surreal_memory/mcp/lifecycle_handler.py:211-244</code>).
+Nothing keeps the forgotten content; saving it again is a new
+memory.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>scope_enforced</code></strong> — present.
+<code>brain_id</code> inside every recall statement and
+<code>project_id</code> in the session-start query; recall has no
+project predicate and the caller picks brains.</li>
+<li><strong><code>negative_eval</code></strong> — present. The recall
+test asserts a superseded fact absent beside the current one, through
+the MCP handler.</li>
+<li><strong><code>trust_state</code></strong> — withheld. A closed
+window is a supersession timestamp with a successor, and
+<code>_disputed</code> and <code>_superseded</code> are booleans that
+scale activation. Hypothesis statuses in <code>cognitive_state</code>
+are never read by recall (recorded searches).</li>
+<li><strong><code>bitemporal</code></strong> — withheld, the near miss.
+<code>valid_at</code> recall exists, but <code>valid_until</code> is the
+time of the supersession call, <code>valid_from</code> has no product
+writer, and <code>event_at</code> produces a zero-width window
+<code>valid_at</code> ignores. Every bound is record time.</li>
+<li><strong><code>audit_log</code></strong> — withheld.
+<code>change_log</code> is a replication journal by its own docstring;
+typed-memory updates, including a supersession, leave no row, and
+consolidation deletes pending update rows
+(<code>src/surreal_memory/storage/surrealdb/store.py:4242-4275</code>,
+<code>src/surreal_memory/engine/consolidation.py:1970-1980</code>).</li>
+<li><strong><code>human_review</code></strong> — withheld.
+<code>smem_conflicts resolve</code> and
+<code>smem_provenance approve</code> are on the agent's tool surface,
+and no memory waits for a decision.</li>
+<li><strong><code>tombstone</code></strong> — withheld. The hits for
+"tombstone" are compression placeholders; nothing records forgotten or
+rejected content.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite has 7,866 pytest functions in 531 files. CI runs
+<code>pytest tests/ -m "not stress"</code> on Python 3.11 and 3.12 with
+a 65% coverage floor, then again in an integration job against live
+SurrealDB 3.2.0 and 3.2.4, where the <code>SURREALDB_URL</code>-gated
+cases run (<code>.github/workflows/ci.yml:97</code>,
+<code>:167-262</code>). I ran none of them.</p>
+<p>The supersession tests are the strongest memory tests. The recall
+file seeds a superseded and a current fact, asserts the default call
+returns only the current fiber, that <code>include_superseded</code> and
+the escape hatch return both, that <code>valid_at</code> returns the old
+one, and that the answer is rebuilt without the old words
+(<code>tests/unit/test_recall_supersession.py:139-207</code>). The
+pipeline is a mock there. A live case checks that a supersession
+round-trips through SurrealDB
+(<code>tests/unit/test_surrealdb_supersession_live.py:74-105</code>).
+The project case asserts an exact set for one project beside another and
+unscoped rows
+(<code>tests/unit/test_get_project_memories.py:160-171</code>).</p>
+<p>The gaps are where the findings are: no case drops every match, none
+sets a token budget with a superseded match, none drives a correction
+through a hook, and none recalls across brains with a superseded
+memory.</p>
+<p><code>docs/benchmarks.md</code> says its figures were measured on the
+removed SQLite backend; <code>scripts/benchmark_results.json</code>
+measures write and read time and API calls against Mem0. No paper
+describes Surreal-Memory; the one arXiv identifier in <code>docs/</code>
+cites another project's work.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Write the supersession on the loser.</strong>
+<code>valid_until</code>, <code>superseded_by</code> and an edge, set
+once and never moved, give history and a filter one column.</li>
+<li><strong>Filter in the handler after every retrieval path.</strong>
+One pass over the matched ids covers fast paths a pipeline-level filter
+would miss.</li>
+<li><strong>Make history an argument.</strong>
+<code>include_superseded</code> and <code>valid_at</code> keep the
+default current and the past reachable.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A verdict list only one writer reads.</strong> If the
+encoder computes supersessions, apply them in the encoder's own save,
+for every caller.</li>
+<li><strong>A rebuild that falls back to the unfiltered answer.</strong>
+When nothing survives the filter, return nothing.</li>
+<li><strong>Formatting before filtering.</strong> A budget pass that
+builds the answer from the unfiltered set defeats the filter that runs
+after it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>A single developer who runs SurrealDB, or wants one engine for
+document, graph and vector data, gets NeuralMemory's model-free graph
+recall with corrections that take effect for what the agent saves
+through MCP. The cost over upstream is a database server with root
+credentials.</p>
+<p>Walk away if hook capture is the main write path and corrections must
+take effect, or if several people or projects share a server and may not
+see each other: the brain is a value the caller names.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the hooks are meant to apply
+<code>pending_supersessions</code>, given that
+<code>smem_remember</code> does.</li>
+<li>Whether <code>new_confidence=0.5</code> in the conflict step is
+deliberate, given that it disables two of the resolver's rules.</li>
+<li>How often the surface answer fires in practice, since it skips the
+filter.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Fork notes: <code>NOTICE</code>,
+<code>docs/promo/vs-neural-memory.md</code>,
+<code>CHANGELOG.md</code></li>
+<li>MCP server and handlers:
+<code>src/surreal_memory/mcp/server.py</code>,
+<code>remember_handler.py</code>, <code>recall_handler.py</code>,
+<code>conflict_handler.py</code>, <code>lifecycle_handler.py</code>,
+<code>provenance_handler.py</code>, <code>tool_schemas.py</code></li>
+<li>Typed memory and supersession:
+<code>src/surreal_memory/core/memory_types.py</code>,
+<code>src/surreal_memory/engine/supersession.py</code></li>
+<li>Encode and conflicts:
+<code>src/surreal_memory/engine/encoder.py</code>,
+<code>engine/pipeline_steps.py</code>,
+<code>engine/conflict_detection.py</code>,
+<code>engine/conflict_auto_resolve.py</code></li>
+<li>Recall: <code>src/surreal_memory/engine/retrieval.py</code>,
+<code>engine/cross_brain.py</code></li>
+<li>Storage:
+<code>src/surreal_memory/storage/surrealdb/schema.py</code>,
+<code>store.py</code>, <code>typed_memory.py</code>,
+<code>connection.py</code></li>
+<li>Hooks: <code>src/surreal_memory/hooks/</code>,
+<code>.claude-plugin/hooks/hooks.json</code></li>
+<li>Tests: <code>tests/unit/test_recall_supersession.py</code>,
+<code>tests/unit/test_surrealdb_supersession_live.py</code>,
+<code>tests/unit/test_get_project_memories.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>Hooks never apply supersessions.</strong>
+<code>git grep -n -E 'pending_supersessions|_apply_supersessions|supersede_typed_memory' -- 'src/*.py'</code>,
+outside <code>engine/supersession.py</code>,
+<code>engine/pipeline.py</code>, <code>engine/pipeline_steps.py</code>
+and <code>engine/encoder.py</code>, returns only
+<code>mcp/conflict_handler.py</code>,
+<code>mcp/lifecycle_handler.py</code> and
+<code>mcp/remember_handler.py</code>; nothing under
+<code>src/surreal_memory/hooks</code>.</li>
+<li><strong>No product writer of <code>valid_from</code>.</strong>
+<code>git grep -n -E 'with_validity\(|valid_from=' -- 'src/*.py'</code>
+returns the dataclass itself, the SurrealDB row mapping at
+<code>typed_memory.py:96</code>, two consolidation merges at
+<code>consolidation.py:3005</code> and <code>:5073</code>, and
+<code>supersession.py:77</code>, which passes <code>valid_until</code>
+only.</li>
+<li><strong>No window check on the session-start read.</strong>
+<code>git grep -n valid_until -- src/surreal_memory/storage/surrealdb/typed_memory.py</code>
+returns <code>:97</code>, <code>:142</code> and <code>:323</code>, the
+row mapping and two writes;
+<code>git grep -n -E 'valid_until|superseded' -- src/surreal_memory/hooks/session_start.py</code>
+returns nothing. The control
+<code>git grep -n valid_until -- src/surreal_memory/mcp/recall_handler.py</code>
+returns the handler filter.</li>
+<li><strong>No filter in cross-brain recall.</strong>
+<code>git grep -n -E 'valid_until|superseded|is_expired|get_typed_memory' -- src/surreal_memory/engine/cross_brain.py</code>
+returns nothing.</li>
+<li><strong>Typed-memory updates are not journalled.</strong>
+<code>git grep -n _record_change -- src/surreal_memory/storage/surrealdb/typed_memory.py</code>
+returns nothing; the control on <code>store.py</code> returns neuron,
+fiber and synapse updates at <code>:1769</code>, <code>:1868</code>,
+<code>:2694</code> and others.</li>
+<li><strong>Recall never reads hypothesis status.</strong>
+<code>git grep -n -E 'cognitive_state|refuted|get_cognitive' -- src/surreal_memory/engine/retrieval.py src/surreal_memory/mcp/recall_handler.py src/surreal_memory/engine/retrieval_context.py</code>
+returns nothing; the control on <code>mcp/cognitive_handler.py</code>
+returns <code>:132</code> and <code>:141</code>.</li>
+<li><strong>No neuron status field.</strong>
+<code>git grep -n NeuronStatus -- src</code> returns nothing.</li>
+<li><strong>No record of forgotten content.</strong>
+<code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected_hash|forgotten_hash' -- 'src/*.py'</code>
+returns compression placeholders (<code>engine/compression.py</code>,
+<code>core/constants.py</code>), a dedup census marker, and noise
+denylists in <code>engine/quality_scorer.py</code> and
+<code>engine/reasoning_miner.py</code>.</li>
+<li><strong>No project argument on remember or recall.</strong>
+<code>git grep -n -i project -- src/surreal_memory/mcp/remember_handler.py src/surreal_memory/mcp/recall_handler.py</code>
+returns two comments in <code>recall_handler.py</code> about a datetime
+contract.</li>
+<li><strong>Change-log pruning has no product caller.</strong>
+<code>git grep -n prune_synced_changes -- src</code> returns the
+definitions and comments; the calls are in
+<code>tests/unit/test_change_log.py</code>.
+<code>collapse_pending_updates</code> is called at
+<code>engine/consolidation.py:1977</code> and <code>:2286</code>.</li>
+<li><strong>Fiber reads without a brain predicate.</strong>
+<code>git grep -n -E 'FROM (neuron|fiber|typed_memory)( |")' -- src/surreal_memory/storage/surrealdb</code>
+returns 53 lines; opening those without a predicate on the same line
+found continuation lines carrying it, and maintenance scans at
+<code>store.py:1845</code> and <code>:1882</code> that match by neuron
+id across brains.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- . ':!CHANGELOG.md' ':!*package-lock.json'</code>
+returns one line in
+<code>docs/architecture/architect-260302-0506-kb-retrieval-analysis.md</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-03</strong> — <a
+href="https://github.com/acidkill/surreal-memory/commit/d0f8a93e2456bdfe5bfa7d3bdda7fd4e9c36a89b"><code class="commit-id" title="d0f8a93e2456bdfe5bfa7d3bdda7fd4e9c36a89b">d0f8a93e…</code></a>.
+First reading, from the 2026-12-03 triage shortlist, at the head of
+<code>main</code> (3.13.0). A fork of <a
+href="../neural-memory/">NeuralMemory</a>, read for what differs.
+Screened: two auto-run surfaces (the <code>.claude-plugin/</code>
+directory and its <code>plugin.json</code>, which starts the MCP server
+through <code>uvx</code>); seven build-time execution points
+(<code>Makefile</code>, two npm <code>prepublishOnly</code> scripts
+under <code>integrations/</code>,
+<code>src/surreal_memory/cli/setup.py</code>,
+<code>src/surreal_memory/integrations/nanobot/setup.py</code>,
+<code>tests/conftest.py</code>, <code>tests/stress/conftest.py</code>);
+six floating surfaces (<code>pyproject.toml</code> and five
+<code>package.json</code> files, each npm one with a lockfile); nothing
+inside the cooldown; <code>AGENTS.md</code> read as data. Nothing was
+installed, built or run, and none of the 7,866 tests was run. Two marks
+(<a href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

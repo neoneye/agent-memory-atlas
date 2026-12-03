@@ -938,6 +938,23 @@ memory disputed. The status the recall pipeline filters on is real, and
 a person's <code>nmem_conflicts</code> resolution sets it; the automatic
 verdict never does, and no test drives a contradiction through the
 pipeline and then recalls.</p>
+<p><a href="../../systems/surreal-memory/">Surreal-Memory</a>, a fork of
+NeuralMemory, wires the resolver's output for one writer. Its conflict
+step appends the old anchor to <code>pending_supersessions</code> on a
+<code>keep_new</code> verdict or when an unsettled conflict drops the
+old memory's activation below 0.2, and <code>smem_remember</code>
+applies the list before its save: <code>valid_until</code>,
+<code>superseded_by</code> and a <code>SUPERSEDES</code> edge, which the
+recall handler filters
+(<code>src/surreal_memory/engine/pipeline_steps.py:1386-1421</code>,
+<code>src/surreal_memory/mcp/remember_handler.py:517-523</code>). The
+Stop, PreCompact and task-context hooks run the same pipeline and never
+read the list. The resolver is called with a fixed
+<code>new_confidence=0.5</code>, which switches off its stale-memory
+rule and its both-fresh guard
+(<code>src/surreal_memory/engine/conflict_auto_resolve.py:72-98</code>).
+<strong>Apply a verdict in the step that computed it, or every caller
+has to remember to.</strong></p>
 <p><a href="../../systems/provena/">Provena</a> detects on write and has
 a person resolve, and the resolution is an edge. A claim with the same
 subject and predicate, a different value and an overlapping validity

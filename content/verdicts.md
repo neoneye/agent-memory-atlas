@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 939 reports.**
+**This page covers all 940 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8713,3 +8713,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: FSL-1.1-ALv2; 344,928 lines of non-test Go, the fact and memory store 17,728 of them, in 1,553 commits dated 26 June to 3 December 2026, 1,536 under the maintainer's account; 7,434 Go test functions, PostgreSQL required in CI, none run here. Five marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: you want one durable identity per coding agent with full version history, no server-side model, and a curation pass that cannot half-apply.
 - Do not copy when: a person must approve what becomes a fact, memory must be shared across agents, or a rejected value must stay rejected.
+
+### [`surreal-memory`](../systems/surreal-memory/)
+- Best idea: **supersession written on the loser, filtered after every path.** `supersede_typed_memory` sets `valid_until` and `superseded_by` once and adds a `SUPERSEDES` edge, and the recall handler drops any matched fiber with a closed window unless the caller passes `include_superseded` or `valid_at` (`src/surreal_memory/engine/supersession.py:47-102`, `src/surreal_memory/mcp/recall_handler.py:518-580`).
+- Second idea: the brain predicate is spliced into the full-text and KNN statements themselves, so the nearest rows are the current brain's (`src/surreal_memory/storage/surrealdb/store.py:1608`, `:3925`, `:3985-3987`).
+- Biggest risk: **only one writer applies the verdicts.** The encode pipeline's conflict step fills `pending_supersessions` for every caller, `smem_remember` applies them, and the Stop, PreCompact and task-context hooks never read the list, so a correction captured by a hook leaves the old window open (`src/surreal_memory/mcp/remember_handler.py:517-523`, `src/surreal_memory/hooks/stop.py:508`).
+- Second risk: when every match is superseded the context rebuild returns the unfiltered answer, and with `recall_token_budget` the answer is formatted before the filter runs; cross-brain recall and the session-start block read no window; `new_confidence=0.5` disables two of the resolver's rules.
+- Most reusable component: `src/surreal_memory/engine/supersession.py` with the handler filter in `src/surreal_memory/mcp/recall_handler.py:518-599` and its tests in `tests/unit/test_recall_supersession.py`.
+- Maturity impression: MIT, a fork of NeuralMemory; 142,254 lines of Python in `src/surreal_memory`, 596 commits dated 27 May to 19 November 2026, mostly the maintainer's; 7,866 pytest functions run in CI with a 65% coverage floor and against live SurrealDB 3.2.0 and 3.2.4, none run here. Two marks: `scope_enforced`, `negative_eval`.
+- Study when: corrections must stop being recalled without deleting them, or a vector search must stay inside one partition of a shared SurrealDB.
+- Do not copy when: hooks are the main write path and corrections must take effect, validity must be stated apart from record time, or the brain boundary must hold against the agent that names it.

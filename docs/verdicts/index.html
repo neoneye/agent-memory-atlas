@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 939 reports.</strong></p>
+<p><strong>This page covers all 940 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39106,6 +39106,52 @@ half-apply.</li>
 <li>Do not copy when: a person must approve what becomes a fact, memory
 must be shared across agents, or a rejected value must stay
 rejected.</li>
+</ul>
+<h3 id="surreal-memory"><a
+href="../systems/surreal-memory/"><code>surreal-memory</code></a></h3>
+<ul>
+<li>Best idea: <strong>supersession written on the loser, filtered after
+every path.</strong> <code>supersede_typed_memory</code> sets
+<code>valid_until</code> and <code>superseded_by</code> once and adds a
+<code>SUPERSEDES</code> edge, and the recall handler drops any matched
+fiber with a closed window unless the caller passes
+<code>include_superseded</code> or <code>valid_at</code>
+(<code>src/surreal_memory/engine/supersession.py:47-102</code>,
+<code>src/surreal_memory/mcp/recall_handler.py:518-580</code>).</li>
+<li>Second idea: the brain predicate is spliced into the full-text and
+KNN statements themselves, so the nearest rows are the current brain's
+(<code>src/surreal_memory/storage/surrealdb/store.py:1608</code>,
+<code>:3925</code>, <code>:3985-3987</code>).</li>
+<li>Biggest risk: <strong>only one writer applies the verdicts.</strong>
+The encode pipeline's conflict step fills
+<code>pending_supersessions</code> for every caller,
+<code>smem_remember</code> applies them, and the Stop, PreCompact and
+task-context hooks never read the list, so a correction captured by a
+hook leaves the old window open
+(<code>src/surreal_memory/mcp/remember_handler.py:517-523</code>,
+<code>src/surreal_memory/hooks/stop.py:508</code>).</li>
+<li>Second risk: when every match is superseded the context rebuild
+returns the unfiltered answer, and with <code>recall_token_budget</code>
+the answer is formatted before the filter runs; cross-brain recall and
+the session-start block read no window; <code>new_confidence=0.5</code>
+disables two of the resolver's rules.</li>
+<li>Most reusable component:
+<code>src/surreal_memory/engine/supersession.py</code> with the handler
+filter in <code>src/surreal_memory/mcp/recall_handler.py:518-599</code>
+and its tests in
+<code>tests/unit/test_recall_supersession.py</code>.</li>
+<li>Maturity impression: MIT, a fork of NeuralMemory; 142,254 lines of
+Python in <code>src/surreal_memory</code>, 596 commits dated 27 May to
+19 November 2026, mostly the maintainer's; 7,866 pytest functions run in
+CI with a 65% coverage floor and against live SurrealDB 3.2.0 and 3.2.4,
+none run here. Two marks: <code>scope_enforced</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: corrections must stop being recalled without deleting
+them, or a vector search must stay inside one partition of a shared
+SurrealDB.</li>
+<li>Do not copy when: hooks are the main write path and corrections must
+take effect, validity must be stated apart from record time, or the
+brain boundary must hold against the agent that names it.</li>
 </ul>
         </article>
       </div>
