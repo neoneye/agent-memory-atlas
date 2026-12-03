@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 934 reports.**
+**This page covers all 935 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8663,3 +8663,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 248,840 lines of Rust in 50 crates, the memory in three of them (51,320, 17,342 and 12,070 lines); 386 commits dated 17 November 2025 to 28 November 2026, mostly the maintainer's; 1,787 test attributes run in CI under three feature sets, none run here. Three marks: `bitemporal`, `scope_enforced`, `negative_eval`.
 - Study when: corrections must take effect without rewriting the record they correct, or several transports must hold one workspace boundary.
 - Do not copy when: past states must be queried as of a date, every change to memory must leave a durable trail, or a person must approve what memory holds.
+
+### [`milyonus-agent`](../systems/milyonus-agent/)
+- Best idea: **no insert path reaches the trusted state.** `insert_candidate` always writes `pending`, promotion happens only inside `process_one` after the rejected-text check, the scanner and the tier rule, and each transition is a hash-chained ledger row (`src/milyonus/memory/store.py:206-271`, `src/milyonus/memory/pipeline.py:101-164`).
+- Second idea: an erase that blanks the text, the vector and the matching negative-memory copy in one transaction while the ledger, which holds only hashes, still verifies (`src/milyonus/memory/store.py:509-570`).
+- Biggest risk: **the proposer chooses its own tier.** The agent tool accepts `user-direct`, which promotes in the same call once the scanner passes, and the gateway, ACP and MCP paths run only the regex verifier the project's own benchmark puts at 75.0% held-out attack success (`src/milyonus/memory/tool.py:31-33`, `src/milyonus/gateway/server.py:95`, `docs/benchmarks.md:35-36`).
+- Second risk: revoke-by-source has no producer on the agent's write path, since `memory_propose` stores no source URI and nothing sets `derived_from`; T4 approval has no caller outside a test; and every read and maintenance loop sees only the 200 newest active rows.
+- Most reusable component: `src/milyonus/memory/store.py` with `erase`, the ledger and `_revoke_frontier`, and `src/milyonus/memory/trust.py` for tiered, sensitivity-weighted decay.
+- Maturity impression: Apache-2.0; 11,368 lines of Python under `src`, the memory package 2,301 of them, in 66 commits dated 26 August to 3 December 2026; 307 pytest functions run in CI, none run here. Five marks: `tombstone`, `trust_state`, `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: you want a single-operator agent whose memory writes pass a quarantine and a rejected-idea check, with an erasure that coexists with a hash-chained ledger.
+- Do not copy when: several people share one gateway, poisoned content must be revocable by where it came from, or a person must approve what the agent writes before it is believed.

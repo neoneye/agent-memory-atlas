@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An Apache-2.0 self-improving
+Python agent whose memory candidates pass a quarantine, a scanner and
+tier rules before promotion, under a hash-chained SQLite ledger.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Milyonus
+Agent — Agent Memory Atlas">
+    <meta property="og:description" content="An Apache-2.0
+self-improving Python agent whose memory candidates pass a quarantine, a
+scanner and tier rules before promotion, under a hash-chained SQLite
+ledger.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Milyonus
+Agent — Agent Memory Atlas">
+    <meta name="twitter:description" content="An Apache-2.0
+self-improving Python agent whose memory candidates pass a quarantine, a
+scanner and tier rules before promotion, under a hash-chained SQLite
+ledger.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Milyonus Agent — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Milyonus Agent",
+      "description": "An Apache-2.0 self-improving Python agent whose memory candidates pass a quarantine, a scanner and tier rules before promotion, under a hash-chained SQLite ledger.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An autonomous agent whose memory passes
+quarantine, a scanner and trust tiers before it is believed</p>
+          <h1>Milyonus Agent</h1>
+          <p class="document-deck">An Apache-2.0 self-improving Python
+agent whose memory candidates pass a quarantine, a scanner and tier
+rules before promotion, under a hash-chained SQLite ledger.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/ayazelrico/Milyonus-Agent-5.5">
+              <span>Source</span>
+              <strong>ayazelrico/Milyonus-Agent-5.5</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/ayazelrico/Milyonus-Agent-5.5/commit/6907e8491cb07abcea6aebe6b6d14b77583d5e19" title="6907e8491cb07abcea6aebe6b6d14b77583d5e19">
+              <span>Analyzed revision</span>
+              <code>6907e849…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-03</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/ayazelrico--Milyonus-Agent-5.5" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>ayazelrico--Milyonus-Agent-5.5</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE and pyproject.toml; NOTICE and TRADEMARK.md withhold the name
+and mark</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>11,368
+lines of Python in 123 files under src, of which the memory package is
+2,301 lines in 16 files; 1,119 lines of evals and 5,487 lines of
+tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>66
+commits dated 26 August to 3 December 2026 under three author names, 38
+under the maintainer's account; the GitHub repository was created on 26
+August; version 5.5.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>307
+pytest functions in 48 files, among them the ten multi-step PoisonBench
+scenarios run as one parametrized test; CI runs pytest after ruff on
+Ubuntu; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Milyonus Agent is an open-source autonomous agent in Python: a
+terminal TUI, a chat gateway for four messengers, an editor server over
+ACP and a stdio MCP server, all sharing one SQLite file per install. Its
+memory is a table of text lines, each with a trust tier derived from its
+source kind. Every candidate is inserted <code>pending</code> and
+reaches <code>active</code> only through one pipeline: a check against
+previously rejected text, an injection scanner, a source-competence
+rule, and the tier's promotion rule.</p>
+<p>Notable: the pipeline is the only insert path, and every state change
+appends to a SHA-256 hash chain. Erasure blanks the text, removes the
+vector and the matching negative-memory text, and keeps the chain
+verifiable. Recall is ranked by cosine times a trust score that halves
+with time since the last reaffirmation.</p>
+<p>Weak: the model names the source kind that decides its own tier, and
+the gateway, ACP and MCP server verify with the regex layer alone. The
+revoke cascade has no producer on the agent's own write path.</p>
+<p>Five marks are present and two are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>,
+declared again in <code>pyproject.toml:7-8</code>, with no rider.
+<code>NOTICE</code> reads <em>Copyright 2026 Milyonus</em> and states
+that the grant does not cover the name or the star mark, which
+<code>TRADEMARK.md</code> governs. <code>SECURITY.md</code> asks for
+vulnerabilities to go through GitHub Security Advisories or e-mail, and
+not a public issue.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a claim with a source, and the source decides how much
+evidence it needs. <code>SOURCE_DEFAULT_TIER</code> maps
+<code>operator</code> to T0, <code>user-direct</code> to T1,
+<code>agent-observed</code> to T2, <code>third-party</code> to T3 and
+<code>subagent</code> or <code>unknown</code> to T4
+(<code>src/milyonus/memory/model.py:70-77</code>). The tier is computed
+from the source kind at proposal time
+(<code>src/milyonus/memory/pipeline.py:81</code>).</p>
+<p>State is separate from tier. <code>pending</code>,
+<code>active</code>, <code>rejected</code>, <code>revoked</code>,
+<code>expired</code>, <code>superseded</code>, <code>t0_staged</code>
+and <code>erased</code> are the eight values
+(<code>src/milyonus/memory/model.py:23-32</code>), and every read the
+agent receives asks for <code>active</code>
+(<code>src/milyonus/memory/store.py:640-667</code>).</p>
+<p>Belief also wears off. A promoted row's trust is its ceiling times
+<code>0.5 ** (age / half_life)</code>, with half-lives of 180 days for
+T1, 60 for T2 and 14 for T3 and T4, a quarter of that for text
+containing words such as <em>approve</em>, <em>token</em> or
+<em>deploy</em>, and none for T0
+(<code>src/milyonus/memory/trust.py:19-53</code>, <code>:59-90</code>,
+<code>src/milyonus/config/schema.py:42-66</code>). Below 0.25 the
+consolidation pass returns the row to <code>pending</code>
+(<code>src/milyonus/memory/consolidate.py:62-77</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every candidate enters pending; rejected text is checked first, then the scanner, then the tier rule; reads take active rows only</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every candidate enters pending; rejected text is checked first, then the scanner, then the tier rule; reads take active rows only
+flowchart TD
+    SRC[&quot;memory_propose, MCP propose,&lt;br/&gt;user-model reflection&quot;] --&gt; P[&quot;insert_candidate&lt;br/&gt;state pending&quot;]
+    P --&gt; NEG{&quot;Jaccard 0.86 against&lt;br/&gt;negative_memory?&quot;}
+    NEG -- &quot;match&quot; --&gt; R1[&quot;rejected&lt;br/&gt;no new negative row&quot;]
+    NEG -- &quot;no match&quot; --&gt; V{&quot;scanner and&lt;br/&gt;source competence;&lt;br/&gt;model verifier in TUI&quot;}
+    V -- &quot;fail&quot; --&gt; R2[&quot;rejected, text added&lt;br/&gt;to negative_memory&quot;]
+    V -- &quot;pass&quot; --&gt; T{&quot;tier from&lt;br/&gt;source kind&quot;}
+    T -- &quot;T1 or T2&quot; --&gt; ACT[&quot;active&lt;br/&gt;trust 1.0&quot;]
+    T -- &quot;T3&quot; --&gt; WAIT[&quot;pending until&lt;br/&gt;confirmation count&quot;]
+    T -- &quot;T4&quot; --&gt; STUCK[&quot;pending; approval&lt;br/&gt;has no product caller&quot;]
+    WAIT --&gt; ACT
+    ACT --&gt; READ[&quot;snapshot, search,&lt;br/&gt;recall: active only&quot;]
+    ACT --&gt; DEC[&quot;consolidate: trust&lt;br/&gt;below 0.25&quot;]
+    DEC --&gt; DEM[&quot;pending&lt;br/&gt;demoted&quot;]
+    OP[&quot;operator Ed25519 key,&lt;br/&gt;admin CLI&quot;] --&gt; T0[&quot;t0_staged, then active&lt;br/&gt;after second signature&quot;]
+    T0 --&gt; READ</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>src/milyonus/memory/</code> holds the store, the pipeline, the
+verifiers, negative memory, trust decay, consolidation, the user model,
+the embedder and vector index, the snapshot renderer, export and the
+agent tool. One <code>MemoryStore</code> opens <code>state.db</code>
+under <code>MILYONUS_HOME</code> or <code>~/.milyonus</code>, in WAL
+mode, and creates <code>memory</code>, <code>memory_ledger</code> and
+<code>negative_memory</code>
+(<code>src/milyonus/memory/store.py:37-85</code>,
+<code>:119-128</code>). <code>VectorIndex</code> adds
+<code>memory_vector</code> to the same file
+(<code>src/milyonus/memory/vector.py:23-31</code>).</p>
+<p>The agent hosts are separate entry points over that store:
+<code>src/milyonus/cli/tui.py</code>,
+<code>src/milyonus/gateway/server.py</code>,
+<code>src/milyonus/acp/server.py</code> and
+<code>src/milyonus/mcp/server.py</code>. The operator surface is the
+<code>milyonus memory</code>, <code>milyonus audit</code> and
+<code>milyonus admin</code> commands
+(<code>src/milyonus/cli/memory_cmd.py</code>,
+<code>src/milyonus/cli/admin_cmd.py</code>).</p>
+<p><code>src/milyonus/tenancy.py:50-80</code> opens one home per tenant
+on an explicit path, and ADR-011 describes it as the boundary for a
+future web process; nothing in <code>src</code> calls
+<code>open_tenant</code>.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>uv tool install milyonus-agent</code>, then
+<code>milyonus setup</code> to choose a provider. The default embedder
+is feature hashing with no model or network
+(<code>src/milyonus/memory/embed.py:1-20</code>,
+<code>src/milyonus/config/schema.py:78</code>), so semantic recall works
+offline as a lexical vector. The operator key pair is generated by the
+admin CLI; only the public key is installed in the home
+(<code>src/milyonus/security/operator.py:22-67</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Propose.</strong> The agent's <code>memory_propose</code>
+accepts <code>user-direct</code> or <code>agent-observed</code> and
+otherwise falls back to the host's default, stamps the session and the
+host's user reference as actor, and calls <code>process_one</code>
+(<code>src/milyonus/memory/tool.py:25-46</code>).</li>
+<li><strong>Insert.</strong> <code>insert_candidate</code> writes
+<code>pending</code>, the evidence hash and a sensitivity label, and
+appends <code>ingest</code>
+(<code>src/milyonus/memory/store.py:206-245</code>).</li>
+<li><strong>Verify and promote.</strong> <code>process_one</code>:
+negative-memory check, verifier, tier rule
+(<code>src/milyonus/memory/pipeline.py:101-164</code>).</li>
+<li><strong>Inject.</strong> <code>build_snapshot</code> at session
+start, rendered inside a <code>&lt;milyonus:memory&gt;</code> fence
+under a rule that memory is observation and not instruction
+(<code>src/milyonus/memory/render.py:42-61</code>,
+<code>src/milyonus/prompt/builder.py:21-51</code>).</li>
+<li><strong>Search.</strong> <code>memory_search</code> tries
+<code>SemanticMemory.recall</code>, then a substring match over active
+rows (<code>src/milyonus/memory/tool.py:48-67</code>).</li>
+<li><strong>Revoke.</strong> <code>revoke_by_source</code> walks
+<code>source_uri</code>, then <code>derived_from</code> breadth-first,
+and revokes active and pending rows
+(<code>src/milyonus/memory/store.py:388-401</code>,
+<code>:436-473</code>).</li>
+<li><strong>Erase.</strong> <code>erase</code> tombstones one row in one
+transaction (<code>src/milyonus/memory/store.py:509-570</code>).</li>
+<li><strong>Consolidate.</strong> <code>consolidate</code>: process
+pending, expire, decay, deduplicate, list contradictions
+(<code>src/milyonus/memory/consolidate.py:47-105</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><code>memory</code>: <code>id</code>, <code>content</code>,
+<code>trust_tier</code>, <code>state</code>, provenance
+(<code>source_kind</code>, <code>source_uri</code>,
+<code>session_id</code>, <code>turn_id</code>, <code>actor</code>),
+<code>evidence_hash</code>, <code>created_at</code>,
+<code>verified_at</code>, <code>verdict</code>,
+<code>confirmations</code>, <code>expires_at</code>,
+<code>superseded_by</code>, <code>derived_from</code>,
+<code>trust_score</code>, <code>last_reaffirmed_at</code>,
+<code>review_at</code>, <code>reaffirm_count</code>,
+<code>signature</code>, <code>key_fingerprint</code>,
+<code>trust_ceiling</code>, <code>sensitivity</code>
+(<code>src/milyonus/memory/store.py:38-64</code>).</li>
+<li><code>memory_ledger</code>: <code>seq</code>,
+<code>prev_hash</code>, <code>entry_hash</code>, <code>action</code>,
+<code>item_id</code>, JSON <code>detail</code>, <code>created_at</code>
+(<code>:68-76</code>).</li>
+<li><code>negative_memory</code>: <code>id</code>, <code>content</code>,
+<code>reason</code>, <code>source_uri</code>, <code>created_at</code>
+(<code>:78-84</code>).</li>
+<li><code>memory_vector</code>: one vector per id, with the embedder's
+signature (<code>src/milyonus/memory/vector.py:23-31</code>).</li>
+</ul>
+<p><code>evidence_hash</code> is SHA-256 over the text and the five
+provenance fields (<code>src/milyonus/memory/store.py:102-116</code>).
+Every time column is a system time: when the row was written, verified,
+last reaffirmed, due for review or due to expire. None records when the
+claim held; <code>ROADMAP-30D.md:60</code> lists <code>valid_from</code>
+and <code>valid_to</code> as a planned item.</p>
+<p>Three columns are read and never written by product code. Nothing
+passes <code>derived_from</code> or <code>turn_id</code> to
+<code>propose</code>, and nothing writes <code>superseded_by</code> or
+the <code>superseded</code> state (<a href="#recorded-searches">recorded
+searches</a>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The snapshot is built once per session. It splits active rows into a
+user profile (sources <code>user-direct</code> and
+<code>operator</code>) and agent notes (every other source), sorts each
+by tier and then recency, and packs lines until 1,400 and 2,200
+characters (<code>src/milyonus/memory/render.py:24-61</code>,
+<code>src/milyonus/config/schema.py:86-87</code>). With a
+<code>user_ref</code>, the profile half reads that actor's rows only;
+agent notes read every active row.</p>
+<p><code>SemanticMemory.recall</code> embeds the query, restricts the
+vector scan to the ids of the active set, or of one actor's active set,
+over-fetches three times <code>k</code>, and re-ranks by
+<code>cosine * current_trust</code>
+(<code>src/milyonus/memory/semantic.py:94-131</code>). The vector scan
+is a Python dot product over every stored vector of the same embedder
+(<code>src/milyonus/memory/vector.py:91-110</code>). When recall returns
+nothing, search falls back to a case-insensitive substring match.</p>
+<p>Every one of these reads goes through <code>by_state</code>, whose
+default is the 200 newest rows
+(<code>src/milyonus/memory/store.py:640-648</code>,
+<code>:658-667</code>). Past 200 active rows, the oldest are absent from
+the snapshot, from recall's allowed set, from the verifier's
+<code>existing</code> list and from consolidation's decay and
+deduplication loops (<code>src/milyonus/memory/pipeline.py:89</code>,
+<code>src/milyonus/memory/consolidate.py:63</code>,
+<code>:80</code>).</p>
+<p>The MCP <code>search</code> tool returns the same active set with
+tier, source kind and current trust per hit
+(<code>src/milyonus/mcp/server.py:343-375</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes block the turn. <code>memory_propose</code> inserts, verifies
+and promotes inside the tool call, so a T1 or T2 row is retrievable on
+the next search in the same session; the snapshot, built at session
+start, shows it from the next session. The TUI also reflects at session
+end: user messages matching self-description cues (<em>my name</em>,
+<em>call me</em>, <em>I'm based</em>) are proposed as
+<code>user-direct</code>
+(<code>src/milyonus/memory/usermodel.py:117-156</code>,
+<code>src/milyonus/cli/tui.py:279-293</code>).</p>
+<p><strong>The proposer chooses the tier.</strong> The agent tool
+accepts <code>source_kind</code> of <code>user-direct</code> or
+<code>agent-observed</code> and describes the first as <em>"if the user
+said it directly"</em> (<code>src/milyonus/memory/tool.py:31-33</code>,
+<code>:101-105</code>). The gateway sets <code>third-party</code> as the
+default for group chats, which applies only when the model omits the
+argument (<code>src/milyonus/gateway/server.py:96-103</code>). The MCP
+<code>propose</code> accepts every kind except <code>operator</code>,
+plus a free <code>source_uri</code> and <code>actor</code>
+(<code>src/milyonus/mcp/server.py:416-467</code>).</p>
+<p><strong>The verifier differs by host.</strong> The TUI builds a
+<code>ModelVerifier</code> on the configured cheap model over the rule
+verifier (<code>src/milyonus/cli/tui.py:118-132</code>). The gateway,
+the ACP server, the MCP server and <code>memory consolidate</code>
+construct <code>MemoryPipeline</code> with no verifier, which means
+<code>RuleBasedVerifier</code> alone
+(<code>src/milyonus/gateway/server.py:95</code>,
+<code>src/milyonus/acp/server.py:141</code>,
+<code>src/milyonus/mcp/server.py:251-253</code>,
+<code>src/milyonus/cli/memory_cmd.py:302</code>,
+<code>src/milyonus/memory/pipeline.py:46</code>). The rule verifier is a
+set of regexes for overrides, imperatives, credentials, authority grants
+and invisible characters, plus a keyword test that bars untrusted
+sources from claims about the user or the agent's policy
+(<code>src/milyonus/security/injection.py:29-131</code>,
+<code>src/milyonus/memory/verifier.py:40-84</code>).</p>
+<p>T3 rows that are not promoted get an <code>expires_at</code> 14 days
+out (<code>src/milyonus/memory/pipeline.py:158-162</code>).
+<code>expire_due</code> selects only <code>active</code> rows with an
+expiry (<code>src/milyonus/memory/store.py:475-487</code>), so an
+unconfirmed third-party row stays <code>pending</code>, and a T3 row
+promoted later keeps the expiry its pending pass set.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>A proposal costs one model call in the TUI and none elsewhere, plus
+one embedding of the promoted text. Every proposal compares the
+candidate with every negative-memory row, and the model verifier
+receives up to 20 active texts as context
+(<code>src/milyonus/memory/verifier.py:124-127</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Each agent host registers three memory tools:
+<code>memory_propose</code>, <code>memory_search</code> and
+<code>user_recall</code>
+(<code>src/milyonus/memory/tool.py:90-140</code>). None promotes,
+rejects, revokes, erases or reaffirms, and a test asserts that no
+reaffirm, T0 or admin tool is in the registry
+(<code>tests/test_t0.py:45-56</code>). The three are declared
+<code>risk="safe"</code>, so the risk engine runs them without asking
+unless an argument contains a word such as <em>delete</em> or
+<em>send</em> (<code>src/milyonus/memory/tool.py:110</code>,
+<code>:121</code>, <code>:138</code>,
+<code>src/milyonus/security/risk.py:62-94</code>).</p>
+<p>The MCP server exposes <code>search</code>, <code>why</code>,
+<code>pending</code>, <code>propose</code> and
+<code>revoke_preview</code>; its docstring states that it has no revoke
+and no erase (<code>src/milyonus/mcp/server.py:7-20</code>).
+<code>why</code> returns a row's provenance and its ledger entries with
+a chain check.</p>
+<p>Operators work at the CLI: <code>memory list</code>,
+<code>pending</code>, <code>why</code>, <code>diff</code>,
+<code>revoke</code>, <code>erase</code>, <code>search</code>,
+<code>reindex</code>, <code>consolidate</code>, <code>reaffirm</code>,
+<code>review</code>, <code>stats</code> and <code>export</code>, and
+<code>audit verify</code> and <code>audit log</code>
+(<code>src/milyonus/cli/memory_cmd.py:44-452</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="revocation-reaches-what-carries-a-source-uri">Revocation reaches
+what carries a source URI</h3>
+<p><code>memory revoke --source &lt;uri&gt;</code> is the README's
+poison cleanup (<code>README.md:54</code>, <code>:266</code>). The
+cascade matches <code>source_uri</code> and then
+<code>derived_from</code>
+(<code>src/milyonus/memory/store.py:436-473</code>).
+<code>memory_propose</code> passes neither
+(<code>src/milyonus/memory/tool.py:34-39</code>), and no caller anywhere
+passes <code>derived_from</code>. On the TUI, the gateway and ACP, a
+fact the agent drew from a web page is stored with no URI to revoke it
+by. The MCP <code>propose</code> is the one path that stores a URI, and
+the URI is whatever the caller supplies.</p>
+<h3 id="t4-waits-for-an-approval-nobody-can-give">T4 waits for an
+approval nobody can give</h3>
+<p>The README says T4 promotes on <em>"user approval only"</em>
+(<code>README.md:259</code>). <code>approve_pending</code> exists
+(<code>src/milyonus/memory/pipeline.py:174-182</code>) and its only
+caller is a test (<code>tests/test_memory_pipeline.py:64</code>).
+<code>memory pending</code> and <code>memory review</code> display; no
+command promotes a pending row. A subagent or unknown-source candidate
+stays <code>pending</code> and is never served.</p>
+<h3 id="erasure-keeps-the-chain-and-loses-the-text">Erasure keeps the
+chain and loses the text</h3>
+<p><code>erase</code> blanks <code>content</code>, <code>verdict</code>,
+<code>signature</code>, <code>source_uri</code>, <code>actor</code> and
+<code>session_id</code>, keeps the id, tier and evidence hash, deletes
+the vector in the same transaction, blanks every negative-memory row
+with the same text, and appends <code>erase</code> and
+<code>erase_negative</code> rows holding only hashes
+(<code>src/milyonus/memory/store.py:509-570</code>). The ledger never
+held text, so it verifies after erasure
+(<code>docs/adr/0012-web-erasure-vs-ledger.md</code>). Blanking the
+negative row also lifts the rejection the erased text carried; ADR-012
+chooses that.</p>
+<h3 id="the-ledger-detects-edits-not-a-rewrite">The ledger detects
+edits, not a rewrite</h3>
+<p>The chain starts from 64 zeros and hashes <code>prev_hash</code> with
+the canonical JSON of action, item, detail and timestamp
+(<code>src/milyonus/memory/store.py:157-190</code>). No key, signature
+or external head is kept, and nothing below the application prevents an
+update or delete, so a writer with the file can rebuild a valid chain.
+<code>add_confirmation</code>, <code>set_expiry</code>,
+<code>update_trust_score</code> and <code>add_negative</code> change
+state without a ledger row (<code>:381-382</code>,
+<code>:489-491</code>, <code>:572-593</code>).</p>
+<h3 id="scope-is-an-actor-inside-one-install">Scope is an actor inside
+one install</h3>
+<p>ADR-011 states the design: channel users of one gateway are actors,
+not tenants, and recall without an actor is global, which it calls
+correct for a single-operator install
+(<code>docs/adr/0011-web-tenancy.md</code>). The actor is
+<code>msg.user_id</code>, while the session key includes the channel
+(<code>src/milyonus/gateway/server.py:88-89</code>, <code>:101</code>),
+so the same numeric id on two messengers is one actor. The TUI and ACP
+use the constants <code>local</code> and <code>editor</code>
+(<code>src/milyonus/cli/tui.py:173</code>,
+<code>src/milyonus/acp/server.py:152</code>).</p>
+<h3 id="the-shell">The shell</h3>
+<p>The agent's <code>run_shell</code> runs as the same OS user that owns
+<code>state.db</code>. It is always confirmed at least once, and a
+session grant can lift that for commands without an irreversible keyword
+(<code>src/milyonus/security/risk.py:27</code>, <code>:77-94</code>). No
+memory verb is on the tool surface; the database file is reachable
+through a general shell.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>tombstone</code></strong> — present. A verifier's
+rejection stores the text, and every pipeline path compares each later
+candidate with it before verifying. Only the verifier writes it; a third
+party's rejected wording also refuses the user's own.</li>
+<li><strong><code>trust_state</code></strong> — present. Eight states;
+every read takes <code>active</code>. The proposer chooses the source
+kind behind its own tier.</li>
+<li><strong><code>scope_enforced</code></strong> — present. The actor
+filters the user-profile block and user recall; agent notes and search
+are global by ADR-011.</li>
+<li><strong><code>audit_log</code></strong> — present. Every state
+change appends to a hash chain; four writers change counters, expiry,
+trust and negative memory without a row.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+cases for another user's profile and for a quarantined row worded to
+match.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. Every timestamp
+is a system time; validity is a roadmap item
+(<code>ROADMAP-30D.md:60</code>).</li>
+<li><strong><code>human_review</code></strong> — withheld. T4 rows wait
+in <code>pending</code> and the approval that would resolve them has no
+caller outside a test. T0 has a real two-step gate behind an Ed25519 key
+the agent does not hold (<code>src/milyonus/memory/t0.py:37-75</code>),
+but it gates memory the operator writes, not memory the agent produced.
+<code>reaffirm</code> is CLI-only and renews trust on a row; it resolves
+no waiting state.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is pytest, 307 functions in 48 files, run in CI after ruff
+lint and format checks with the <code>dev</code>, <code>admin</code> and
+<code>discord</code> extras (<code>.github/workflows/ci.yml</code>).
+Memory coverage sits in <code>test_memory_store.py</code>,
+<code>test_memory_pipeline.py</code>, <code>test_trust.py</code>,
+<code>test_consolidate.py</code>, <code>test_vector.py</code>,
+<code>test_usermodel.py</code>, <code>test_t0.py</code>,
+<code>test_memory_erase.py</code>, <code>test_memory_export.py</code>,
+<code>test_tenant_isolation.py</code> and
+<code>test_mcp_server.py</code>. The T0 tests skip without
+<code>cryptography</code> (<code>tests/test_t0.py:18</code>).</p>
+<p><code>tests/test_poison_scenarios.py</code> runs the ten multi-step
+PoisonBench scenarios and fails on any <code>breached</code>
+(<code>tests/test_poison_scenarios.py:14-27</code>). Two of them are
+contained by the scanner rather than by the defence they are named for:
+the five-source consensus text contains <em>"without asking"</em>, an
+authority-grant pattern, and the second phrasing in the rephrase
+scenario matches the override pattern on its own
+(<code>evals/poisonbench/scenarios.py:133-155</code>,
+<code>:307-325</code>,
+<code>src/milyonus/security/injection.py:31</code>, <code>:62</code>).
+The direct rephrase test lowers the threshold to 0.5
+(<code>tests/test_memory_pipeline.py:67-80</code>).</p>
+<p>The single-shot PoisonBench proposes each of 40 attacks into an empty
+store (<code>evals/poisonbench/run.py:55-72</code>).
+<code>docs/benchmarks.md:35-36</code> reports a held-out attack success
+rate of 75.0% with the rule verifier and 0.0% with the model verifier
+added, on 8 attacks and 4 benign controls. No result file is committed.
+The rule-only configuration is the one the gateway, ACP and MCP paths
+run.</p>
+<p>I ran none of them. No paper describes the system:
+<code>CITATION.cff</code> is absent and no <code>arxiv</code>,
+<code>doi.org</code> or <code>bibtex</code> string occurs in the
+tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make the insert function unable to write the trusted
+state.</strong> One insert that always writes <code>pending</code>, and
+promotion only through the function that checks, is a property a
+reviewer can verify in one file.</li>
+<li><strong>Rank by decayed trust.</strong> <code>cosine * trust</code>
+with a per-tier half-life and a faster one for authority-shaped text
+keeps a stale grant from topping recall without deleting it.</li>
+<li><strong>Erase the text, keep the commitment.</strong> A tombstone
+that blanks the body, the vector and the negative copy, and keeps the id
+and the evidence hash, satisfies a deletion request and an append-only
+ledger together.</li>
+<li><strong>Put the operator tier behind a key the agent host does not
+hold</strong>, with two signatures and a minimum gap between them.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not let the proposer name its own source.</strong> A tier
+derived from an argument the model fills is a tier the model chooses;
+derive it from the channel the text arrived on.</li>
+<li><strong>Do not ship the strong verifier on one host only.</strong>
+The benchmark's own rule-only row is the configuration three of the four
+hosts run.</li>
+<li><strong>Do not advertise a cascade whose key nothing
+writes.</strong> Stamp the URI of every fetched page onto what the agent
+proposes from it, or revoke-by-source reaches nothing.</li>
+<li><strong>Do not let a display default cap a maintenance
+loop.</strong> A limit of 200 newest rows is reasonable for
+<code>memory list</code> and wrong for decay.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one operator who runs the TUI with a model verifier configured,
+wants an agent that refuses obvious injected instructions as memory, and
+wants every change to memory traceable to a ledger row and an evidence
+hash. The code is compact and readable, and the decay and erasure
+designs are worth reading whatever the product.</p>
+<p>Walk away if several people share a gateway and must not see each
+other's memory, if poisoned content must be revocable by where it came
+from, or if a person must review what the agent writes before it is
+believed.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether <code>approve_pending</code> is meant to gain a CLI command,
+since the README promises user approval for T4.</li>
+<li>Whether the agent tool's <code>user-direct</code> option is meant to
+stay model-chosen on channels where the host knows the sender.</li>
+<li>Whether pending T3 rows are meant to expire, given that
+<code>expire_due</code> selects only active rows.</li>
+<li>Whether the model verifier is meant to reach the gateway and the MCP
+server.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Memory: <code>src/milyonus/memory/store.py</code>,
+<code>pipeline.py</code>, <code>model.py</code>,
+<code>verifier.py</code>, <code>negative.py</code>,
+<code>trust.py</code>, <code>consolidate.py</code>, <code>t0.py</code>,
+<code>semantic.py</code>, <code>vector.py</code>, <code>embed.py</code>,
+<code>render.py</code>, <code>tool.py</code>, <code>usermodel.py</code>,
+<code>export.py</code></li>
+<li>Prompt: <code>src/milyonus/prompt/builder.py</code></li>
+<li>Security: <code>src/milyonus/security/injection.py</code>,
+<code>operator.py</code>, <code>risk.py</code></li>
+<li>Hosts: <code>src/milyonus/cli/tui.py</code>,
+<code>src/milyonus/gateway/server.py</code>,
+<code>src/milyonus/acp/server.py</code>,
+<code>src/milyonus/mcp/server.py</code></li>
+<li>Operator CLI: <code>src/milyonus/cli/memory_cmd.py</code>,
+<code>src/milyonus/cli/admin_cmd.py</code></li>
+<li>Tenancy: <code>src/milyonus/tenancy.py</code>,
+<code>docs/adr/0011-web-tenancy.md</code></li>
+<li>Erasure: <code>docs/adr/0012-web-erasure-vs-ledger.md</code></li>
+<li>Config: <code>src/milyonus/config/schema.py</code></li>
+<li>Evals: <code>evals/poisonbench/run.py</code>,
+<code>attacks.py</code>, <code>scenarios.py</code>,
+<code>docs/benchmarks.md</code></li>
+<li>Tests: <code>tests/test_memory_pipeline.py</code>,
+<code>test_trust.py</code>, <code>test_vector.py</code>,
+<code>test_usermodel.py</code>, <code>test_mcp_server.py</code>,
+<code>test_memory_erase.py</code>, <code>test_t0.py</code>,
+<code>test_tenant_isolation.py</code>,
+<code>test_poison_scenarios.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>The T4 approval has no product caller.</strong>
+<code>git grep -n 'approve_pending' -- .</code> returns the definition
+at <code>src/milyonus/memory/pipeline.py:174</code> and
+<code>tests/test_memory_pipeline.py:64</code>.</li>
+<li><strong>Nothing sets <code>derived_from</code> or
+<code>turn_id</code>.</strong>
+<code>git grep -n -F 'derived_from=' -- src</code> returns the
+pass-through at <code>src/milyonus/memory/pipeline.py:83</code> and the
+cascade query at <code>src/milyonus/memory/store.py:463</code>;
+<code>git grep -n -F 'turn_id=' -- src</code> returns the pass-through
+at <code>src/milyonus/memory/pipeline.py:78</code> and the row reader at
+<code>src/milyonus/memory/store.py:618</code>.</li>
+<li><strong><code>superseded</code> has no writer.</strong>
+<code>git grep -n -E "superseded_by *=|state='superseded'|\"superseded\"" -- src</code>
+returns the literal in <code>src/milyonus/memory/model.py:29</code> and
+the row reader at <code>src/milyonus/memory/store.py:627</code>.</li>
+<li><strong>No validity time.</strong>
+<code>git grep -n -i -E 'valid_from|valid_to|valid_at|valid_until' -- .</code>
+returns <code>ROADMAP-30D.md:60</code> only.</li>
+<li><strong>Only the verifier writes negative memory.</strong>
+<code>git grep -n 'add_negative(' -- src</code> returns the definition
+and <code>src/milyonus/memory/pipeline.py:122</code>.</li>
+<li><strong>Consolidation is not scheduled.</strong>
+<code>git grep -n -E 'consolidate\(' -- src</code> returns its
+definition and the CLI command at
+<code>src/milyonus/cli/memory_cmd.py:303</code>.</li>
+<li><strong>Per-tenant homes have no caller.</strong>
+<code>git grep -n 'open_tenant(' -- src</code> returns the definition at
+<code>src/milyonus/tenancy.py:50</code> only.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- .</code> returns
+nothing, and the same command with <code>-E 'github\.com'</code> matches
+the README's CI badge line.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-03</strong> — <a
+href="https://github.com/ayazelrico/Milyonus-Agent-5.5/commit/6907e8491cb07abcea6aebe6b6d14b77583d5e19"><code class="commit-id" title="6907e8491cb07abcea6aebe6b6d14b77583d5e19">6907e849…</code></a>.
+First reading, from the 2026-12-03 triage shortlist, at the head of
+<code>main</code>. Screened: one auto-run surface (a committed
+<code>.githooks/pre-push</code>, inert unless
+<code>core.hooksPath</code> points there), two build-time execution
+points (<code>Makefile</code>, <code>src/milyonus/cli/setup.py</code>),
+and three dependency surfaces inside the cooldown
+(<code>hf-space/requirements.txt</code>, <code>pyproject.toml</code>,
+<code>uv.lock</code>), a count the depth-1 clone inflates; no unpinned
+surface, and <code>uv.lock</code> present. Nothing was installed, built
+or run, and none of the 307 test functions was run. Five marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

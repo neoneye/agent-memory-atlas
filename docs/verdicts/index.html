@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 934 reports.</strong></p>
+<p><strong>This page covers all 935 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38876,6 +38876,49 @@ boundary.</li>
 <li>Do not copy when: past states must be queried as of a date, every
 change to memory must leave a durable trail, or a person must approve
 what memory holds.</li>
+</ul>
+<h3 id="milyonus-agent"><a
+href="../systems/milyonus-agent/"><code>milyonus-agent</code></a></h3>
+<ul>
+<li>Best idea: <strong>no insert path reaches the trusted
+state.</strong> <code>insert_candidate</code> always writes
+<code>pending</code>, promotion happens only inside
+<code>process_one</code> after the rejected-text check, the scanner and
+the tier rule, and each transition is a hash-chained ledger row
+(<code>src/milyonus/memory/store.py:206-271</code>,
+<code>src/milyonus/memory/pipeline.py:101-164</code>).</li>
+<li>Second idea: an erase that blanks the text, the vector and the
+matching negative-memory copy in one transaction while the ledger, which
+holds only hashes, still verifies
+(<code>src/milyonus/memory/store.py:509-570</code>).</li>
+<li>Biggest risk: <strong>the proposer chooses its own tier.</strong>
+The agent tool accepts <code>user-direct</code>, which promotes in the
+same call once the scanner passes, and the gateway, ACP and MCP paths
+run only the regex verifier the project's own benchmark puts at 75.0%
+held-out attack success (<code>src/milyonus/memory/tool.py:31-33</code>,
+<code>src/milyonus/gateway/server.py:95</code>,
+<code>docs/benchmarks.md:35-36</code>).</li>
+<li>Second risk: revoke-by-source has no producer on the agent's write
+path, since <code>memory_propose</code> stores no source URI and nothing
+sets <code>derived_from</code>; T4 approval has no caller outside a
+test; and every read and maintenance loop sees only the 200 newest
+active rows.</li>
+<li>Most reusable component: <code>src/milyonus/memory/store.py</code>
+with <code>erase</code>, the ledger and <code>_revoke_frontier</code>,
+and <code>src/milyonus/memory/trust.py</code> for tiered,
+sensitivity-weighted decay.</li>
+<li>Maturity impression: Apache-2.0; 11,368 lines of Python under
+<code>src</code>, the memory package 2,301 of them, in 66 commits dated
+26 August to 3 December 2026; 307 pytest functions run in CI, none run
+here. Five marks: <code>tombstone</code>, <code>trust_state</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: you want a single-operator agent whose memory writes
+pass a quarantine and a rejected-idea check, with an erasure that
+coexists with a hash-chained ledger.</li>
+<li>Do not copy when: several people share one gateway, poisoned content
+must be revocable by where it came from, or a person must approve what
+the agent writes before it is believed.</li>
 </ul>
         </article>
       </div>
