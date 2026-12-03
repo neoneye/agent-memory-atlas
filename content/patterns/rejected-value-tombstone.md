@@ -1147,6 +1147,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 **[Gary](../../systems/gary/) has SGME's shape in a lesson store: the person's retirement is locked and attributed, and the dedup that would stop it returning reads active rows only.** A person who retires a lesson sets `status = 'retired'` and `locked = 1`, and the store refuses every later change to that row from the dream. `add` checks a new rule against `similar`, which loads `lessons(agent, retired=False)` (`gary/learning/store.py:261-268`), so the same sentence from the `learn` tool or the dream lands as a new active row and enters the next prompt. The dream is shown the retired texts under a heading telling it never to add them again (`gary/learning/dream.py:236-241`), and the live tool is shown nothing. Passing the retired-and-locked rows to `similar` and raising on a match would make it the consulted form with one query.
 
+**[Miaomory](../../systems/miaomory/) writes the forgotten value down and gives the file to no reader.** `forget()` archives each removed claim's text in `workspace/memory/forget/FORGOTTEN.md`, whose header says it is neither shown to the assistant nor searched, and hides the source messages by id (`src/miaomory/engine.py:34`, `:398-492`). The booking gate compares a new claim with active claims only (`src/miaomory/core/newmem_opt.py:488`), so the same fact said again is booked again. The archive already holds the rejected value; a check of new claims against it is the missing half.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

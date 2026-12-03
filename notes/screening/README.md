@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 928 of 929 screened at the report's current pin.**
+**Progress: 929 of 930 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 455 |
+| Repositories with an auto-run surface (`RUNS`) | 456 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 413 |
 | Repositories with build-time execution (`EXEC`) | 665 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
@@ -301,6 +301,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`meridian`](../../content/systems/meridian.md) | `.claude/settings.json`, `.githooks/` |
 | [`mex`](../../content/systems/mex.md) | `.claude-plugin/` |
 | [`mgi-mind`](../../content/systems/mgi-mind.md) | `server.json` |
+| [`miaomory`](../../content/systems/miaomory.md) | `.claude-plugin/`, `hosts/claude/plugin/.claude-plugin/plugin.json`, `hosts/claude/plugin/.mcp.json`, `hosts/claude/plugin/hooks/` |
 | [`midas`](../../content/systems/midas.md) | `server.json` |
 | [`mind-mem`](../../content/systems/mind-mem.md) | `.cursorrules`, `.githooks/`, `.github/copilot-instructions.md`, `hooks/`, `hooks/hooks.json` |
 | [`mindreader`](../../content/systems/mindreader.md) | `mcp.json` |

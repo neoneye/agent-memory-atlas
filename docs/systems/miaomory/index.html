@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local memory shared by Codex and
+Claude Code: hooks save every turn to SQLite, and a background model
+books quoted claims into Markdown.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Miaomory — Agent Memory Atlas">
+    <meta property="og:description" content="A local memory shared by
+Codex and Claude Code: hooks save every turn to SQLite, and a background
+model books quoted claims into Markdown.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Miaomory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local memory shared by
+Codex and Claude Code: hooks save every turn to SQLite, and a background
+model books quoted claims into Markdown.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Miaomory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Miaomory",
+      "description": "A local memory shared by Codex and Claude Code: hooks save every turn to SQLite, and a background model books quoted claims into Markdown.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">One memory for Codex and Claude Code,
+booked from hooks into quoted claims</p>
+          <h1>Miaomory</h1>
+          <p class="document-deck">A local memory shared by Codex and
+Claude Code: hooks save every turn to SQLite, and a background model
+books quoted claims into Markdown.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/eggypi/miaomory">
+              <span>Source</span>
+              <strong>eggypi/miaomory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/eggypi/miaomory/commit/8f6c9ed204f1c3190d4995babcbb0d1cd22acab8" title="8f6c9ed204f1c3190d4995babcbb0d1cd22acab8">
+              <span>Analyzed revision</span>
+              <code>8f6c9ed2…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-03</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/eggypi--miaomory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>eggypi--miaomory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>4,939
+lines of Python in src/ (the evaluation code carried over verbatim is
+3,092 of them, in core/newmem.py and core/newmem_opt.py) and 3,402 in
+the Codex and Claude Code adapters under hosts/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>One
+commit, 27 November 2026, the repository's first; 21 more on main by 3
+December</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>126
+unittest functions in 13 files, 7,904 lines with a fake model and fake
+host binaries; no CI workflow at the pin; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Miaomory is a local memory engine with two thin adapters, one for
+Codex and one for Claude Code, writing to the same
+<code>~/.miaomory</code> store. The hooks record every prompt and reply
+in SQLite without calling a model. A detached background process later
+sends batches of those messages to the host's own command-line model
+(<code>codex exec</code>, <code>claude -p</code>). The model proposes
+<em>claims</em>, and each claim is kept only if its quote is found in a
+message it cites. Reads are lexical and model-free.</p>
+<p>The engine is the evaluation code behind the README's LongMemEval-S
+figure, carried over byte for byte. A test fingerprints
+<code>core/newmem.py</code>, <code>core/newmem_opt.py</code>, the
+prompts and the configuration against a reference copy, and allows only
+import lines to differ. What runs in the plugins is what was evaluated.
+The 93.4% figure itself is the project's own and is not checked
+here.</p>
+<p>The part to read is the quote gate and the forget path. Forget
+follows the supersession chain backwards, hides the source messages and
+the reply after each, and has a test that looks at every read surface.
+The weak part is what happens after a correction. A superseded claim
+leaves the claim corpus, but the message it was booked from does not.
+Raw messages from both roles stay in recall and search, ranked by term
+score, and the rule that the newest record wins is a sentence at the
+bottom of the block for the answering model to apply.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Think of a bookkeeper working behind a tape recorder. The tape is the
+SQLite <code>messages</code> table: every word the person and the
+assistant said, in order, with session, turn and working directory. The
+bookkeeper reads unbooked tape in batches and writes ledger entries into
+a daily Markdown file. Each entry quotes the tape it came from. A new
+entry can point at an older one it replaces; nothing edits the older
+one.</p>
+<p>Status is never stored. <code>all_claims()</code> works it out on
+every read: a claim that some other claim's <code>supersedes</code>
+names is superseded, one whose <code>valid_until</code> has passed is
+expired, and the rest are active
+(<code>src/miaomory/core/newmem.py:294-306</code>). The standing index
+card, MEMORY.md, is rewritten in place when a preference changes, with
+the old value kept as "原……已作废" ("the old … is void") on the same
+line (<code>src/miaomory/core/newmem_opt.py:338</code>,
+<code>:561-564</code>).</p>
+<p>The tape is also searched. That is why a correction does not fully
+land: the ledger entry for the old preference stops being returned,
+while the old words on the tape still are.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — hooks write the tape without a model; a background model books claims that must quote the tape; status is derived on every read; recall and search read active claims and the raw tape, so a corrected message still surfaces beside its correction; forget hides tape rows and archives claim text into a file nothing reads back</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: hooks write the tape without a model; a background model books claims that must quote the tape; status is derived on every read; recall and search read active claims and the raw tape, so a corrected message still surfaces beside its correction; forget hides tape rows and archives claim text into a file nothing reads back
+flowchart TD
+    H[Codex or Claude Code hook] --&gt;|record, no model| M[(SQLite messages&lt;br/&gt;role, session_id, cwd, text, hidden)]
+    M --&gt;|unbooked batch| B[background: codex exec / claude -p]
+    B --&gt; Q{quote_ok against&lt;br/&gt;a cited message?}
+    Q --&gt;|no| X[claim rejected]
+    Q --&gt;|yes| C[claim block in memory/daily/*.md&lt;br/&gt;kind, quote, sources, supersedes, valid_until]
+    B --&gt;|revise| MEM[MEMORY.md line rewritten&lt;br/&gt;old value marked void]
+    C --&gt; D{all_claims on read}
+    D --&gt;|named by a supersedes| S[superseded: out of the claim corpus]
+    D --&gt;|valid_until passed| E[expired: kept, labelled]
+    D --&gt;|otherwise| A[active]
+    A --&gt; R[recall and memory_search&lt;br/&gt;term-weighted, lexical]
+    E --&gt; R
+    M --&gt;|hidden = 0, both roles| R
+    R --&gt; F[footer: the newest dated record wins]
+    FG[forget topic] --&gt;|model picks claims| C
+    FG --&gt;|hide source, similar and next reply| M
+    FG --&gt; AR[workspace/memory/forget/FORGOTTEN.md&lt;br/&gt;written, never read]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Three layers, each with its own module.</p>
+<ul>
+<li><strong>Engine.</strong> <code>src/miaomory/engine.py</code> exposes
+<code>MemoryEngine</code>, the one class a host uses. Its docstring
+sorts the methods into writes that call no model (<code>record</code>,
+<code>open_turn</code>, <code>enqueue_remember</code>,
+<code>enqueue_forget</code>), reads that call no model and change no
+state (<code>session_context</code>, <code>recall</code>,
+<code>search</code>, <code>get_file</code>, <code>explain</code>), and
+background work that calls the model (<code>advance</code>,
+<code>process_forgets</code>).</li>
+<li><strong>Memory logic.</strong> <code>core/newmem.py</code> and
+<code>core/newmem_opt.py</code> are the evaluation code.
+<code>host_memory.py</code> subclasses <code>OptMemory</code> to read
+messages from SQLite, keep neighbouring-message views inside one
+session, and block <code>workspace/</code> from
+<code>memory_get</code>.</li>
+<li><strong>Hosts.</strong> <code>hosts/codex/miaomory_codex</code> and
+<code>hosts/claude/miaomory_claude</code> each carry hooks, an MCP
+server, a model runner and a spawner for the detached worker. The two
+read one <code>~/.miaomory/config.json</code>
+(<code>hosts/claude/miaomory_claude/settings.py:3</code>,
+<code>:57</code>).</li>
+</ul>
+<p>The configuration is fixed. <code>R12A</code> in
+<code>src/miaomory/config.py:11-55</code> is the evaluated flag set,
+copied from <code>r12a.json</code> and checked equal by a test; the
+config's docstring says these switches are part of the design and not
+for users to change. <code>HostOptions</code> holds the host-side knobs:
+time zone, early booking, a 120-minute turn timeout, notebook refresh,
+and a cap of 300 background model calls a day
+(<code>config.py:58-69</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Installation is a plugin per host. Both plugins call the person's own
+CLI for background work, so the memory costs no separate API key.
+Nothing listens on a port. The worker is spawned detached by the hooks
+(<code>src/miaomory/oscompat.py:122-128</code>) and works through queued
+requests, retrying transient failures at 1, 5, 15 and 60 minutes.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Record a turn</td>
+<td><code>engine.py:117-122</code>, <code>store.py:102-109</code></td>
+<td>Inserts role, text, <code>source</code> (always the default
+<code>private</code>), <code>session_id</code>, <code>turn_id</code>,
+<code>cwd</code> and a dedupe key</td>
+</tr>
+<tr>
+<td>Book a batch</td>
+<td><code>newmem_opt.py:446-551</code></td>
+<td>Parses the model's JSON; keeps a claim if its quote matches a cited
+message; dedups against active claim text and quotes; maps
+<code>supersedes</code>; rewrites MEMORY.md</td>
+</tr>
+<tr>
+<td>Entity facts</td>
+<td><code>newmem_opt.py:528-536</code></td>
+<td>Keeps an entity fact only if a cited source is a user message</td>
+</tr>
+<tr>
+<td>Derive status</td>
+<td><code>newmem.py:294-306</code></td>
+<td>superseded, expired or active, on every read</td>
+</tr>
+<tr>
+<td>Build the corpus</td>
+<td><code>newmem.py:1043-1063</code>,
+<code>newmem_opt.py:1070-1099</code></td>
+<td>Active claims, note lines, raw message chunks of both roles; expired
+claims added with a label</td>
+</tr>
+<tr>
+<td>Per-turn recall</td>
+<td><code>newmem_opt.py:1299-1434</code></td>
+<td>IDF-weighted term match, claims then a user-quote channel, trimmed
+to 1,800 characters, footer on recency</td>
+</tr>
+<tr>
+<td>On-demand search</td>
+<td><code>newmem_opt.py:1470-1517</code>,
+<code>host_memory.py:458-478</code></td>
+<td>Same corpus; sorts by score bucket, then date</td>
+</tr>
+<tr>
+<td>Forget</td>
+<td><code>engine.py:398-492</code></td>
+<td>Model-chosen claims, supersedes chain, message hiding, archive, page
+deletion, dream reset</td>
+</tr>
+<tr>
+<td>Read one message</td>
+<td><code>host_memory.py:495-505</code></td>
+<td>Refuses hidden messages and limits the window to the same
+session</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Messages.</strong> <code>store.py:18-31</code> defines
+<code>messages</code> with <code>seq</code>, <code>id</code>,
+<code>ts</code>, <code>role</code>, <code>source</code> (default
+<code>private</code>), <code>session_id</code>, <code>turn_id</code>,
+<code>cwd</code>, <code>text</code>, <code>hidden</code>,
+<code>booked</code> and <code>dedupe_key</code>. <code>messages()</code>
+returns rows with <code>hidden=0</code> unless asked otherwise
+(<code>store.py:125-126</code>). <code>hide()</code> sets
+<code>hidden=1, booked=1</code> by message id (<code>:145-148</code>).
+No message is deleted.</p>
+<p><strong>Claims.</strong> <code>append_verified</code>
+(<code>newmem.py:223</code>) writes a block per claim into
+<code>memory/daily/YYYY-MM-DD.md</code>: a line
+<code>- [kind|salience] text</code> followed by the claim id, the quote,
+the source ids, keywords, the speaker, <code>first_seen</code>, and
+optionally <code>supersedes</code> and <code>valid_until</code>.
+<code>KINDS</code> are fact, preference, event and correction. The block
+is the record; nothing outside the file indexes it.</p>
+<p><strong>Standing files.</strong> MEMORY.md holds Facts, Preferences
+and Commitments; the booking prompt allows two new lines per booking,
+each dated. USER.md, SOUL.md, AGENTS.md (lessons, capped at 12 by
+<code>lessons_cap</code>) and PROACTIVE_PREFERENCES.md are injected at
+session start. Entity pages live under <code>people/</code>,
+<code>groups/</code>, <code>orgs/</code> and <code>projects/</code>.</p>
+<p><strong>Time.</strong> A claim has <code>first_seen</code>, which is
+booking time, and may have <code>valid_until</code>, which the model
+sets for one-off arrangements. There is no start of validity separate
+from <code>first_seen</code>; the recorded searches below show no
+<code>valid_from</code> anywhere in <code>src/</code>.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Both read paths take the same three tiers from
+<code>corpus()</code>:</p>
+<ol type="1">
+<li>active claims, and expired claims prefixed "（一次性安排，已于 …
+到期）" ("one-off arrangement, expired on …") because
+<code>keep_expired</code> is on;</li>
+<li>note lines without a claim;</li>
+<li>raw message chunks of every unhidden message, user and assistant
+alike (<code>newmem.py:1058-1062</code>).</li>
+</ol>
+<p>Superseded claims are left out of tier 1. <code>sup_events</code>,
+which would keep superseded events searchable with a label, is off in
+<code>R12A</code>.</p>
+<p><strong>Per-turn recall</strong>
+(<code>newmem_opt.py:1299-1434</code>) weights each query term by
+<code>log(1 + n/df)</code> over the whole corpus and marks rare terms
+strong. It picks claims, then a user-quote channel: the best-scoring
+user messages that are not already the source of a chosen claim. Each
+line carries a relative date. When the block passes 1,800 characters,
+whole lines with the lowest score are dropped. The block ends with
+"同一件事以日期最新的记录为准" ("for the same matter, the record with
+the latest date prevails").</p>
+<p><strong>memory_search</strong> (<code>newmem_opt.py:1470-1517</code>)
+scores each item by the share of query grams it contains and sorts on
+<code>(round(score / best, 1), date)</code>, descending
+(<code>:1491</code>). Recency breaks ties only inside one tenth of the
+best score. An older message that repeats more of the query's words
+ranks above the correction that replaced it. The block ends with the
+same instruction.</p>
+<p>This is the behaviour the nomination's notebook reports at a later
+commit: a weekly-update preference corrected in one host, recalled in
+the other, with the older message first. At the pin, the code does what
+the notebook shows. The superseded claim is gone; the user message it
+was booked from is still tier 3, and the ordering is lexical. Whether
+the answer comes out right depends on the model obeying the footer.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Capture.</strong> The Claude Code hooks call
+<code>eng.record</code> on UserPromptSubmit and on Stop
+(<code>hosts/claude/miaomory_claude/hooks.py:179</code>,
+<code>:211-215</code>), and the Codex hooks do the same
+(<code>hosts/codex/miaomory_codex/hooks.py:114</code>,
+<code>:142-146</code>). A prompt from a directory the person excluded,
+or from the engine's own working directory, is not recorded
+(<code>hooks.py:75-79</code>).</p>
+<p><strong>Booking.</strong> <code>apply_book</code>
+(<code>newmem_opt.py:446-551</code>) is the gate. A claim needs text, a
+known kind, at least one cited message id present in the batch, and a
+quote that <code>quote_ok</code> finds in one of those messages
+(<code>newmem.py:94</code>, a normalised subsequence match). A claim or
+quote matching the secret pattern is refused. A claim whose normalised
+text or quote equals an active claim's is skipped.
+<code>supersedes</code> is accepted only as one of the codes
+<code>c1</code>, <code>c2</code>, … that the prompt gave to existing
+claims related to the batch's user text (<code>:418-424</code>), mapped
+back to a claim id.</p>
+<p>The sources may be of either role. <code>by_id</code> holds every
+message in the batch, and the claim filter does not look at
+<code>role</code> (<code>:481-485</code>). The entity filter a few lines
+further down does, keeping only user-sourced entity facts
+(<code>:533</code>). So a claim about the person can be quoted from the
+assistant's paraphrase of what the person said; an entity fact
+cannot.</p>
+<p><strong>Index card.</strong> MEMORY.md edits arrive as
+<code>add</code> and <code>revise</code> operations.
+<code>reconcile_one</code> (<code>:564</code>) asks the model to rewrite
+any MEMORY.md line still stating a value a new claim just superseded,
+keeping the void marker.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Every booking, entity page, nightly review and forget is a model call
+through the person's CLI. <code>max_calls_per_day</code> stops the
+worker at 300 and treats the rest as a transient failure. The hooks
+themselves call no model; the engine's docstring calls the write methods
+millisecond work (<code>engine.py:3</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>At SessionStart the hook injects the standing files and the notebook
+as one block (<code>hooks.py:113-151</code>). At UserPromptSubmit it
+records the prompt and injects the recall block inside
+<code>&lt;运行时上下文&gt;</code> ("runtime context") tags
+(<code>:157-185</code>). At Stop it records the reply, backfilling the
+prompt from the transcript if the earlier hook missed it
+(<code>:199-215</code>).</p>
+<p>Five MCP tools are registered
+(<code>hosts/claude/miaomory_claude/mcp_server.py:39-45</code>,
+<code>:134-137</code>): <code>memory_search</code>,
+<code>memory_get</code>, <code>remember</code>, <code>forget</code> and
+<code>memory_explain</code>. <code>remember</code> and
+<code>forget</code> only enqueue; the worker does the model work.
+<code>memory_explain</code> returns the claim, quote and evidence behind
+a line, which is the provenance a person can ask for.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-quote-gate-holds-on-every-claim">The quote gate holds on
+every claim</h3>
+<p>No claim enters the daily files without a quote found in a message it
+cites. This is the strongest write-side check here, and it is code, not
+prompt. Its limit is the role filter it does not have: a quote from an
+assistant reply passes.</p>
+<h3 id="a-correction-does-not-displace-its-source">A correction does not
+displace its source</h3>
+<p>Supersession removes the old claim from tier 1 but leaves the old
+message in tier 3. Recall and search then rank by lexical score. Nothing
+in the read path down-weights a message whose claim was superseded, and
+the newest-wins rule is a sentence for the model. A product that cannot
+tolerate a stale preference reaching the answer would need the
+superseded claim's <code>sources</code> excluded from tier 3, the way
+recall already excludes the sources of chosen claims from its quote
+channel.</p>
+<h3
+id="forget-is-thorough-and-does-not-hold-against-a-restatement">Forget
+is thorough, and does not hold against a restatement</h3>
+<p><code>forget()</code> (<code>engine.py:398-492</code>) asks the model
+which claims, MEMORY.md lines and pages match the topic. It adds every
+claim those supersede (<code>:420-421</code>), hides each source
+message, any message at least 0.6 similar or containing a quote, and the
+assistant reply after each, deletes matched pages, clears the dream
+files and resets <code>ALIGNMENT_SYNTHESIS.md</code>. The claim text is
+archived in <code>workspace/memory/forget/FORGOTTEN.md</code> and
+<code>pending.json</code>.</p>
+<p>The archive header says the file is not given to the assistant and
+not searched (<code>engine.py:34</code>), and the recorded searches find
+no reader of it in <code>src/</code> or <code>hosts/</code>.
+<code>hidden</code> is keyed by message id. If the person says the same
+thing again, the next booking extracts it as a new claim. For a forget
+the person asked for, that is arguably correct, but it is not a
+tombstone.</p>
+<h3 id="what-holds">What holds</h3>
+<ul>
+<li><code>memory_get</code> refuses hidden messages, files under
+<code>workspace/</code>, paths outside the memory root and symlinks that
+escape it.</li>
+<li>Neighbouring messages shown beside a search hit are taken from the
+same session only (<code>host_memory.py:458-478</code>).</li>
+<li>Secrets matching the pattern are refused on write and masked on read
+when <code>mask_read</code> is on, which <code>R12A</code> sets.</li>
+</ul>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>negative_eval</code> — awarded.</strong>
+<code>test_forget</code> asserts the forgotten term is absent from
+MEMORY.md, the notebook and search, that the source message and the
+reply after it are not readable, and that the archive is not readable,
+with an unrelated item asserted present in the same case.</li>
+<li><strong><code>scope_enforced</code> — withheld.</strong>
+<code>session_id</code> and <code>cwd</code> are stored on every
+message. <code>session_id</code> limits the neighbouring-message view;
+neither filters recall or search, and <code>cwd</code> is read only on
+the capture side.</li>
+<li><strong><code>tombstone</code> — withheld.</strong> FORGOTTEN.md is
+written and never read; hiding is by message id; nothing compares a new
+claim with a forgotten one.</li>
+<li><strong><code>trust_state</code> — withheld.</strong> Status is
+derived on every read from <code>supersedes</code> and
+<code>valid_until</code>; no stored status exists to set or filter.</li>
+<li><strong><code>bitemporal</code> — withheld.</strong>
+<code>valid_until</code> bounds the end of validity; the start is
+<code>first_seen</code>, which is booking time.</li>
+<li><strong><code>audit_log</code> — withheld.</strong> MEMORY.md
+revisions overwrite the line; the daily files are rewritten by forget;
+FORGOTTEN.md records deletions only. The <code>runs</code> table records
+background runs, not memory mutations.</li>
+<li><strong><code>human_review</code> — withheld.</strong> Every claim
+is active on booking.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The 126 test functions run on <code>unittest</code> with a fake model
+(<code>tests/support/fake_brain.py</code>) and fake <code>claude</code>
+and <code>codex</code> binaries for the smoke tests.
+<code>tests/unit/test_reference.py</code> is the unusual part: it checks
+SHA-256 fingerprints of the reference copy, runs the original evaluation
+tests against both the reference and the vendored code, asserts that
+only import lines differ, that <code>R12A</code> equals
+<code>r12a.json</code>, that the prompts are identical, and that no
+network module is imported.</p>
+<p><code>tests/golden/test_golden.py:263</code>
+(<code>test_g5_supersede</code>) checks that a superseding claim
+produces the same files as the reference. No test asserts the ordering
+of a superseded message against its correction in recall or search.</p>
+<p>The <code>evals/</code> directory holds the LongMemEval-S runners for
+both hosts. The data is outside the repository
+(<code>MIAOMORY_LME_DIR</code>). The pin has no CI workflow. I did not
+run the tests or the evaluation.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>A quote gate in code.</strong> Refuse any extracted claim
+whose quote is not in a message it cites. Add a role check if claims are
+about the person.</li>
+<li><strong>A fingerprint test on carried-over code.</strong> If the
+production path is meant to be the evaluated path, hash it and allow
+only named diffs.</li>
+<li><strong>A forget that walks supersession backwards</strong> and
+hides the conversation the claim came from, with a test that checks each
+read surface and keeps a positive control.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Leaving the source of a superseded claim in the raw
+tier.</strong> Exclude it, or label it, before ranking.</li>
+<li><strong>Recency as a footer.</strong> If the newest record should
+win, sort on it or drop the older one; a sentence for the model is a
+request.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>A single person using two coding agents on one machine, who wants
+both to share what they learned. It is not a fit for anything shared
+between people or projects that must not see each other: there is one
+store and no read filter.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does the answering model follow the footer often enough in practice?
+The notebook at a later commit shows one case; the evaluation does not
+isolate it.</li>
+<li>Should a forgotten topic be refused on the next booking? The design
+treats forget as a one-time removal; a restated fact returns.</li>
+<li>What share of claims are quoted from assistant messages? The booking
+stats count considered, rejected and inserted claims, not their source
+roles.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Engine and forget: <code>src/miaomory/engine.py</code></li>
+<li>SQLite store: <code>src/miaomory/store.py</code></li>
+<li>Host subclass and read limits:
+<code>src/miaomory/host_memory.py</code></li>
+<li>Evaluated memory logic: <code>src/miaomory/core/newmem.py</code>,
+<code>src/miaomory/core/newmem_opt.py</code></li>
+<li>Fixed configuration: <code>src/miaomory/config.py</code></li>
+<li>Claude Code adapter:
+<code>hosts/claude/miaomory_claude/hooks.py</code>,
+<code>hosts/claude/miaomory_claude/mcp_server.py</code>,
+<code>hosts/claude/miaomory_claude/settings.py</code></li>
+<li>Codex adapter: <code>hosts/codex/miaomory_codex/hooks.py</code>,
+<code>hosts/codex/miaomory_codex/mcp_server.py</code></li>
+<li>Tests: <code>tests/unit/test_engine.py</code>,
+<code>tests/unit/test_reference.py</code>,
+<code>tests/golden/test_golden.py</code>,
+<code>tests/reference/</code></li>
+<li>Design: <code>docs/DESIGN.md</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong><code>cwd</code> is stored and not read back by the memory
+logic.</strong> <code>git grep -n cwd -- 'src/*.py'</code> returns
+<code>src/miaomory/engine.py:117</code>, <code>:121</code>,
+<code>src/miaomory/oscompat.py:122</code>, <code>:128</code> (the
+worker's process directory) and <code>src/miaomory/store.py:27</code>,
+<code>:103</code>, <code>:107</code>, <code>:109</code>,
+<code>:130</code> (the column, the insert and the row mapping). The
+hosts read it at <code>hosts/claude/miaomory_claude/hooks.py:75</code>,
+<code>:79</code> and
+<code>hosts/codex/miaomory_codex/hooks.py:70</code>, <code>:74</code>,
+all on the capture side.</li>
+<li><strong>Nothing reads the forget archive.</strong>
+<code>git grep -n -E 'FORGOTTEN|forget/' -- 'src/*.py' 'hosts/*.py'</code>
+returns <code>src/miaomory/engine.py:34</code> (the header),
+<code>:480</code> (the write) and the two opener notes in
+<code>hosts/*/opener.py:9</code>.</li>
+<li><strong>No start-of-validity field.</strong>
+<code>git grep -n -E 'valid_from|validFrom' -- 'src/*.py'</code> returns
+nothing.</li>
+<li><strong>No mutation log.</strong>
+<code>git grep -n -i -E 'audit|history|changelog' -- 'src/*.py'</code>
+returns nothing.</li>
+<li><strong>No CI workflow.</strong> <code>git ls-files .github</code>
+returns nothing.</li>
+<li><strong>Recency is a tie-break in search.</strong>
+<code>git grep -n 'kept.sort(key=lambda x: (round' -- src/miaomory/core/newmem_opt.py</code>
+returns <code>:1491</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-03</strong> — <a
+href="https://github.com/eggypi/miaomory/commit/8f6c9ed204f1c3190d4995babcbb0d1cd22acab8"><code class="commit-id" title="8f6c9ed204f1c3190d4995babcbb0d1cd22acab8">8f6c9ed2…</code></a>.
+First reading at the commit the nomination names (v0.1.8), the
+repository's first. One mark: <code>negative_eval</code>. Screened
+before reading: four auto-run surfaces, all the Claude Code plugin's own
+(<code>marketplace.json</code>, <code>plugin.json</code>,
+<code>.mcp.json</code> and four hooks); no build-time execution, no
+dependency surface inside the cooldown and no floating range;
+<code>AGENTS.md</code> and <code>CLAUDE.md</code> read as data. The
+notebook the nomination cites is at <code>7b08457</code>, 18 commits
+later; between the two, <code>engine.py</code> and
+<code>host_memory.py</code> gain an off-by-default <code>deepen</code>
+path and nothing in the recall or search ranking changes. Nothing was
+installed or run, and no test was run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

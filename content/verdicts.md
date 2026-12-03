@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 929 reports.**
+**This page covers all 930 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8613,3 +8613,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 39,003 lines of Python in `gary/` beside a 194,127-line Hindsight fork, in 40 commits on 1 and 2 December 2026 under one name; 824 pytest functions run in CI against a fake engine, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: you want corrections a person can pin against a background learner, with every learned change logged and reversible.
 - Do not copy when: a person's "no" must stop the same value coming back, or learned rules must be limited to where they were taught.
+
+### [`miaomory`](../systems/miaomory/)
+- Best idea: **a quote gate in code.** `apply_book` keeps a proposed claim only if `quote_ok` finds its quote, normalised, in one of the messages it cites, and the claim block carries the quote and the source ids into the daily file (`src/miaomory/core/newmem_opt.py:478-507`, `src/miaomory/core/newmem.py:94`).
+- Second idea: the shipped memory logic is the evaluated code, held there by a test that hashes the reference copy, diffs the vendored files and allows only import lines to change (`tests/unit/test_reference.py`).
+- Biggest risk: **a correction that leaves its source searchable.** A superseded claim drops out of the claim tier, but every unhidden message stays in the raw tier of recall and `memory_search`, which rank by term score; `memory_search` uses the date only inside one tenth of the best score, and the newest-wins rule is a sentence appended for the model.
+- Second risk: claim sources may be assistant messages, while entity facts must cite the user; and one store serves every project and both hosts, with `cwd` and `session_id` stored and never used to filter recall.
+- Most reusable component: `forget()` in `src/miaomory/engine.py:398-492` with `test_forget`: a removal that walks supersession backwards, hides the conversation it came from, and is checked against each read surface beside a positive control.
+- Maturity impression: Apache-2.0; 4,939 lines of Python in `src/` and 3,402 in the two host adapters, published as one commit on 27 November 2026 with 21 more on `main` by 3 December; 126 unittest functions with fake model and host binaries, no CI workflow at the pin, none run here. One mark: `negative_eval`.
+- Study when: you want extraction that must cite the conversation verbatim, or one memory shared by two coding agents through their hook APIs.
+- Do not copy when: a changed preference must stop reaching the answer, or memory from one project must stay out of another.
