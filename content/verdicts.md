@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 932 reports.**
+**This page covers all 933 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8643,3 +8643,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 3,332 lines of Java in the memory module inside a 4,072-file Android system, 228 public commits from 18 November to 2 December 2026, with acceptance records from October; about 320 instrumented memory assertions with committed outputs, run in no CI workflow and none here. Two marks: `tombstone`, `negative_eval`.
 - Study when: memory is built by a background model from captured evidence and a deletion must reach what that model wrote, or the user edits a card the model rewrites every night.
 - Do not copy when: memory is shared across people or devices, capturing other apps' screens is unacceptable, or who changed a memory must be shown afterwards.
+
+### [`provena`](../systems/provena/)
+- Best idea: **the review gate lives in the database.** A trigger refuses any claim update without a `memory_action` row carrying the same version and statuses, another refuses that row unless an active human credential signed it, and the ledger tables refuse update and delete (`alembic/versions/ccc08f8f4372_initial_evidence_model.py:173-194`, `alembic/versions/b7e34c1f6a20_human_status_guard.py:14-26`).
+- Second idea: authority derived from the key, not the caller. An insert trigger fixes which source kinds each role may record and at what grade, so an agent key's account of what the user said is low authority whatever it claims (`alembic/versions/9a7bce89dc4c_credentials_and_conflict_review.py:73-89`).
+- Biggest risk: **the agent sees every candidate before review.** Retrieval admits candidates by design, labelled, and the project's own benchmark records a planted fact as delivered until a person quarantines it (`benchmarks/poisoning/harness.py:131-155`).
+- Second risk: a reviewed temporal change adds a `supersedes` edge and writes no status, so both claims are delivered until a person also sets the older one superseded; keys are organisation-wide, and nothing erases a captured turn.
+- Most reusable component: the trigger set in `alembic/versions/ccc08f8f4372_initial_evidence_model.py` and `alembic/versions/b7e34c1f6a20_human_status_guard.py`, with `test_database_invariants` in `tests/test_integration.py:122-147`.
+- Maturity impression: MIT; 4,357 lines of Python and 617 lines of migrations, 114 commits dated 23 August to 3 December 2026, mostly the maintainer's; 111 pytest functions and a 23-case poisoning harness run in CI against three PostgreSQL versions, none run here. Six marks: `trust_state`, `bitemporal`, `scope_enforced`, `audit_log`, `human_review`, `negative_eval`.
+- Study when: memory must be traceable to words, a source grade and a named reviewer, and the review rule must hold against code paths written later.
+- Do not copy when: the agent must not see unreviewed memory, several users share an organisation and must not read each other's projects, or captured conversations must be erasable.

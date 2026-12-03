@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 932 reports.</strong></p>
+<p><strong>This page covers all 933 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38791,6 +38791,49 @@ edits a card the model rewrites every night.</li>
 <li>Do not copy when: memory is shared across people or devices,
 capturing other apps' screens is unacceptable, or who changed a memory
 must be shown afterwards.</li>
+</ul>
+<h3 id="provena"><a
+href="../systems/provena/"><code>provena</code></a></h3>
+<ul>
+<li>Best idea: <strong>the review gate lives in the database.</strong> A
+trigger refuses any claim update without a <code>memory_action</code>
+row carrying the same version and statuses, another refuses that row
+unless an active human credential signed it, and the ledger tables
+refuse update and delete
+(<code>alembic/versions/ccc08f8f4372_initial_evidence_model.py:173-194</code>,
+<code>alembic/versions/b7e34c1f6a20_human_status_guard.py:14-26</code>).</li>
+<li>Second idea: authority derived from the key, not the caller. An
+insert trigger fixes which source kinds each role may record and at what
+grade, so an agent key's account of what the user said is low authority
+whatever it claims
+(<code>alembic/versions/9a7bce89dc4c_credentials_and_conflict_review.py:73-89</code>).</li>
+<li>Biggest risk: <strong>the agent sees every candidate before
+review.</strong> Retrieval admits candidates by design, labelled, and
+the project's own benchmark records a planted fact as delivered until a
+person quarantines it
+(<code>benchmarks/poisoning/harness.py:131-155</code>).</li>
+<li>Second risk: a reviewed temporal change adds a
+<code>supersedes</code> edge and writes no status, so both claims are
+delivered until a person also sets the older one superseded; keys are
+organisation-wide, and nothing erases a captured turn.</li>
+<li>Most reusable component: the trigger set in
+<code>alembic/versions/ccc08f8f4372_initial_evidence_model.py</code> and
+<code>alembic/versions/b7e34c1f6a20_human_status_guard.py</code>, with
+<code>test_database_invariants</code> in
+<code>tests/test_integration.py:122-147</code>.</li>
+<li>Maturity impression: MIT; 4,357 lines of Python and 617 lines of
+migrations, 114 commits dated 23 August to 3 December 2026, mostly the
+maintainer's; 111 pytest functions and a 23-case poisoning harness run
+in CI against three PostgreSQL versions, none run here. Six marks:
+<code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>human_review</code>, <code>negative_eval</code>.</li>
+<li>Study when: memory must be traceable to words, a source grade and a
+named reviewer, and the review rule must hold against code paths written
+later.</li>
+<li>Do not copy when: the agent must not see unreviewed memory, several
+users share an organisation and must not read each other's projects, or
+captured conversations must be erasable.</li>
 </ul>
         </article>
       </div>

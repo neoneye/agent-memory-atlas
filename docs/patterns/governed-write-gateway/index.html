@@ -542,6 +542,18 @@ compares claim to revision and not to the text, so the edit is served as
 the claim's winner, and the operator path then refuses the record
 because the revision no longer matches its content
 (<code>api/services/service_correction_service.py:151</code>).</p>
+<p><a href="../../systems/provena/">Provena</a> puts the gateway's last
+check in PostgreSQL. The handler requires a <code>human</code>
+credential to change a claim's status, and underneath it a trigger
+refuses any claim update without a <code>memory_action</code> row
+carrying the same version and statuses, while another refuses that row
+unless an active human credential signed it; the event, evidence, action
+and relationship tables refuse update and delete outright
+(<code>alembic/versions/ccc08f8f4372_initial_evidence_model.py:173-194</code>,
+<code>alembic/versions/b7e34c1f6a20_human_status_guard.py:14-26</code>).
+A committed test tries the direct SQL route and requires it to fail.
+What the gateway does not govern is first delivery: every candidate is
+retrievable, labelled, before anyone reviews it.</p>
 <h3 id="gates-on-something-other-than-a-write">Gates on something other
 than a write</h3>
 <p>These are analogies rather than instances. Each puts one gate, or one

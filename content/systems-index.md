@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **932 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **933 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -819,6 +819,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/projectmem/"><span class="az-id">projectmem</span><span class="az-what">An event log that remembers what failed</span><code class="az-repo">riponcm/projectmem</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/promptx/"><span class="az-id">PromptX</span><span class="az-what">An engram network per role</span><code class="az-repo">deepractice/promptx</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/provem/"><span class="az-id">Provem</span><span class="az-what">Governance as the product</span><code class="az-repo">BernhardJackiewicz/provem</code><span class="az-caps"><span class="az-cap">Tombstone</span><span class="az-cap">Trust state</span><span class="az-cap">Bi-temporal</span><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Human review</span><span class="az-cap">Negative evals</span></span></a></li>
+<li><a class="az-row" href="../systems/provena/"><span class="az-id">Provena</span><span class="az-what">Coding-agent memory where the database itself refuses a status change no human credential signed</span><code class="az-repo">admiralpunk/Provena</code><span class="az-caps"><span class="az-cap">Trust state</span><span class="az-cap">Bi-temporal</span><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Human review</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/pydantic-ai-harness/"><span class="az-id">Pydantic AI Harness</span><span class="az-what">Markdown notebook with database discipline</span><code class="az-repo">pydantic/pydantic-ai</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
 </ul>
 
