@@ -1819,7 +1819,7 @@ papers cited by arXiv id — is read from the sources linked inline.
   The README's 88.2% Recall@20 on LoCoMo is the engine's figure, published on
   the vendor's site with no results in this tree, and this atlas has not
   checked it.
-- **Two more repositories were examined and are clients for the same closed
+- **Four more repositories were examined and are clients for the same closed
   engine.** `Dakera-AI/dakera-cli`, read at
   [`533524ac6414ecd5232a230e0b881bbe3dc56e51`](https://github.com/Dakera-AI/dakera-cli/commit/533524ac6414ecd5232a230e0b881bbe3dc56e51),
   is an MIT command-line client in Rust, 10,609 lines under `src/`, whose
@@ -1834,8 +1834,17 @@ papers cited by arXiv id — is read from the sources linked inline.
   is the MIT Go client, 11,954 lines outside tests and examples, with
   `testify` as its only direct dependency: every memory method is a request
   to a `/v1/memory` or `/v1/memories` route of the server, or to the
-  extraction sidecar's `/ode/extract`, and its tests answer from `httptest` servers. What either
-  tree computes itself is wire decoding and secret redaction in logs.
+  extraction sidecar's `/ode/extract`, and its tests answer from `httptest`
+  servers. `Dakera-AI/dakera-rs`, read at
+  [`33278b99ea19267248a2d2fbef4e6b0f63608cab`](https://github.com/Dakera-AI/dakera-rs/commit/33278b99ea19267248a2d2fbef4e6b0f63608cab),
+  is the `dakera-client` crate the CLI depends on, 20,401 lines of Rust under
+  `src/` over `reqwest` and `tonic`, with no storage crate; and
+  `Dakera-AI/dakera-py`, read at
+  [`485269e09d3f8d67568badbe306e6aa6da5e683f`](https://github.com/Dakera-AI/dakera-py/commit/485269e09d3f8d67568badbe306e6aa6da5e683f),
+  is the Python client, 17,179 lines under `src/` whose only runtime
+  dependencies are `requests` and `urllib3`, tested against the `responses`
+  mock. What any of the four trees computes itself is wire decoding, the
+  choice of which returned score to show, and secret redaction in logs.
 - **Two repositories were examined and their memory belongs to something the
   atlas already reports.** `letta-ai/trajectory` normalises agent transcripts
   from fourteen runtimes — Claude Code, Codex, OpenHands, Cursor, Gemini CLI,
