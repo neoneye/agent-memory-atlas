@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 937 reports.**
+**This page covers all 938 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8693,3 +8693,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, with `console/package.json` declaring ISC; 398,017 lines of Python, 137,655 of them the Hindsight-derived API, in 104 commits dated 21 September to 3 December 2026, 101 of them under one author name; 7,416 Python test functions and a manual-dispatch workflow, none run here. Four marks: `trust_state`, `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: you want one person's working preferences carried between several coding agents with the user's own words attached, and a read's scope taken from your own record of the turn.
 - Do not copy when: several people share an installation, a person must approve what the agent is told, or a correction must be guaranteed to stop a value returning.
+
+### [`resonant-archive`](../systems/resonant-archive/)
+- Best idea: **replace context with memories only on proof of coverage.** At a manual compaction the mod uses the model's own memories in place of the older messages only when they are signed by its key, chain from the session's first row with no hole or overlap, and end at a reply found once on a turn boundary; every other case falls back to a steered summary with the recent stretch kept raw (`claude-code/chronicle/hooks/register.ts:2272-2405`, `:2425-2513`).
+- Second idea: one search filter that keeps hidden tool rows and the live session's last six hours out of all three signals, with the footer counting what it excluded, tested against a populated result (`resonant_archive/search/sql.py:28-57`, `tests/search/test_integration.py:86-97`).
+- Biggest risk: **coverage is proved and content is not.** A forked model writes each memory, and once assembled it replaces the rows it covers with no comparison against them; the archive imports every memory line and ignores its signature, as `docs/MIRROR-FORMAT.md:46` states (`resonant_archive/importers/chronicle_mirror.py:123-140`).
+- Second risk: `around`, `drill` and the conversation extent select on `conv_id` alone while the Claude Code and mirror importers both use the session id, under different sources; `overview` lists every memory in range whatever source was asked for; no verb deletes one message, and the mirror has no deletion path.
+- Most reusable component: `memoryChain`, `planAssembly` and `memoryEvidence` in `claude-code/chronicle/hooks/register.ts`, with their cases in `claude-code/chronicle/tests/memories.test.ts:45-79`.
+- Maturity impression: Apache-2.0, releases before 2.0.0 source-available; 7,478 lines of Python in 37 files and a 2,828-line TypeScript mod, in 43 commits dated 9 April to 10 November 2026 under six author names; 391 pytest functions run in CI against PostgreSQL and 129 mod tests, none run here. One mark: `negative_eval`.
+- Study when: long coding sessions must survive compaction with the detail recoverable, and a self-written summary may stand in for context only when it provably covers it.
+- Do not copy when: memory is shared between people, must be corrected fact by fact, must be reviewed before it reaches context, or one message must be erasable on request.

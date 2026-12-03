@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An Apache-2.0 Claude Code
+compaction mod and local Postgres archive: every row mirrored redacted,
+signed self-written memories replace context, hybrid search over past
+conversations.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Resonant
+Archive — Agent Memory Atlas">
+    <meta property="og:description" content="An Apache-2.0 Claude Code
+compaction mod and local Postgres archive: every row mirrored redacted,
+signed self-written memories replace context, hybrid search over past
+conversations.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Resonant
+Archive — Agent Memory Atlas">
+    <meta name="twitter:description" content="An Apache-2.0 Claude Code
+compaction mod and local Postgres archive: every row mirrored redacted,
+signed self-written memories replace context, hybrid search over past
+conversations.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Resonant Archive — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Resonant Archive",
+      "description": "An Apache-2.0 Claude Code compaction mod and local Postgres archive: every row mirrored redacted, signed self-written memories replace context, hybrid search over past conversations.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Claude Code compaction mod that swaps
+context for its own signed memories only when it can prove they cover
+it</p>
+          <h1>Resonant Archive</h1>
+          <p class="document-deck">An Apache-2.0 Claude Code compaction
+mod and local Postgres archive: every row mirrored redacted, signed
+self-written memories replace context, hybrid search over past
+conversations.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/nekyialabs/resonant-archive">
+              <span>Source</span>
+              <strong>nekyialabs/resonant-archive</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/nekyialabs/resonant-archive/commit/5394bc5daf51a7fbc0c94e24b7bfb650fcc47dfc" title="5394bc5daf51a7fbc0c94e24b7bfb650fcc47dfc">
+              <span>Analyzed revision</span>
+              <code>5394bc5d…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-03</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/nekyialabs--resonant-archive" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>nekyialabs--resonant-archive</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, pyproject.toml and the plugin manifest; releases before
+2.0.0 were under the Codependent AI Source-Available
+License</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>7,478
+lines of Python in 37 files under resonant_archive and 118 lines of SQL
+in 3 migrations; the Claude Code mod is one 2,828-line TypeScript file,
+claude-code/chronicle/hooks/register.ts</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>43
+commits dated 9 April to 10 November 2026 under six author names;
+version 2.1.0, dated 10 November 2026 in the CHANGELOG</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>391
+pytest functions under tests, the search and import cases against a real
+PostgreSQL with pgvector, which CI provides; 129 mod tests in 9
+TypeScript files run with claude plugin test; none run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Resonant Archive is two programs for people who use Claude Code every
+day. The first is chronicle, a Claude Code mod that writes every row of
+a session to a redacted mirror on disk, steers compaction to keep
+identifiers and decisions, keeps the recent stretch word for word, and
+offers a <code>recall</code> tool. The second is a Python archive over
+PostgreSQL with pgvector that imports that mirror, Claude Code
+transcripts and exported chats, and serves hybrid search over MCP.</p>
+<p>Notable: with memories on, the model writes a first-person memory of
+every 15,000 to 25,000 tokens in a forked call, and the mod signs it
+with a key it keeps outside the mirror. At a manual compaction those
+memories replace the older context with no summariser call, but only
+when they form a gap-free signed chain from the session's first row and
+each end is found once in the context
+(<code>claude-code/chronicle/hooks/register.ts:2272-2405</code>).
+Anything short of that proof falls back to a steered summary.</p>
+<p>Weak: the proof is of coverage, not of fidelity; what a memory says
+is what the model wrote. The archive imports memories without checking
+the signature, and <code>around</code> and <code>drill</code> read a
+conversation by id without its source. No command deletes one
+message.</p>
+<p>One mark, <code>negative_eval</code> (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>How it relates to the other two Nekyia Labs reports.</strong>
+It shares no code with <a href="../resonant/">Resonant</a> or <a
+href="../resonant-mind/">Resonant Mind</a>, and no file in the tree
+names either; the package docstring calls it "Part of the Resonant
+ecosystem" (<code>resonant_archive/__init__.py:3</code>). Resonant keeps
+a companion's own messages in SQLite with MiniLM vectors inside a
+TypeScript Agent SDK app; Resonant Mind is a Cloudflare Worker over
+Neon. Resonant Archive is a separate product: a Python package and a
+Claude Code mod, whose 0.1.0 entry describes it as revived from an
+internal tool (<code>CHANGELOG.md:108</code>). The idea it shares with
+Resonant, a searchable archive of every message, is built here on
+different code and a different store.</p>
+<p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>,
+copyright 2025-2026 Nekyia Labs (<code>LICENSE:189</code>), and in
+<code>pyproject.toml</code> and the plugin manifest, with no rider;
+contributions are taken under the same licence
+(<code>CONTRIBUTING.md:110</code>). Releases before 2.0.0 were under the
+Codependent AI Source-Available License (<code>CHANGELOG.md:139</code>),
+so the history before that tag is not Apache-2.0.
+<code>SECURITY.md</code> asks for vulnerabilities to go through GitHub's
+private reporting, not a public issue.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>There are two stores and one rule between them. The mirror is the
+record: every user prompt, assistant reply, tool call and tool result of
+the main loop is redacted and appended to
+<code>&lt;root&gt;/&lt;day&gt;/&lt;session&gt;.jsonl</code> as Claude
+Code stores it. Nothing rewrites it. The archive is a searchable copy
+that the person fills by running an import.</p>
+<p>A memory is the model's own account of one stretch. It never becomes
+a belief with a status; it becomes eligible to stand in for the stretch
+it covers. The rule is that it may do so only when the mod can show,
+from the mirror, that the memories it holds are signed by its own key,
+start at row 0 of the session, follow each other with no hole or
+overlap, and end at a reply found exactly once in the context being
+compacted. Every refusal returns a reason as a string, and the split
+compaction runs instead.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — the mirror keeps every row; signed memories replace the older context only on a proved gap-free chain, and the archive copy is searched with hidden and live rows left out</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: the mirror keeps every row; signed memories replace the older context only on a proved gap-free chain, and the archive copy is searched with hidden and live rows left out
+flowchart TD
+    CC[&quot;Claude Code row&lt;br/&gt;appended&quot;] --&gt; RED[&quot;redact; withhold&lt;br/&gt;secret tool results&quot;]
+    RED --&gt; MIR[&quot;mirror day/sid.jsonl&lt;br/&gt;append only&quot;]
+    MIR --&gt; ACC{&quot;15-25k tokens&lt;br/&gt;at a turn end?&quot;}
+    ACC -- &quot;memories on&quot; --&gt; FORK[&quot;forked model call&lt;br/&gt;writes a memory&quot;]
+    FORK --&gt; SIGN[&quot;HMAC, key in&lt;br/&gt;the mod&#39;s store&quot;]
+    SIGN --&gt; MEMF[&quot;sid.memories.jsonl&quot;]
+    CMP[&quot;manual /compact&lt;br/&gt;or /squish&quot;] --&gt; PROOF{&quot;signed chain from&lt;br/&gt;row 0, no hole,&lt;br/&gt;end found once?&quot;}
+    MEMF --&gt; PROOF
+    PROOF -- &quot;yes&quot; --&gt; ASM[&quot;memories block&lt;br/&gt;plus raw tail,&lt;br/&gt;no summariser&quot;]
+    PROOF -- &quot;no&quot; --&gt; SPLIT[&quot;steered summary&lt;br/&gt;of the older part&lt;br/&gt;plus raw tail&quot;]
+    MIR --&gt; IMP[&quot;import: redact again,&lt;br/&gt;upsert by id&quot;]
+    IMP --&gt; PG[&quot;Postgres messages,&lt;br/&gt;anchors, memories&quot;]
+    PG --&gt; SRCH{&quot;search: FTS, vector,&lt;br/&gt;anchors, RRF&quot;}
+    SRCH -- &quot;hidden or live&lt;br/&gt;source rows&quot; --&gt; OUT[&quot;left out&quot;]
+    SRCH --&gt; AG[&quot;agent via MCP&lt;br/&gt;or recall&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The mod is one module registered through
+<code>hooks/hooks.json</code>
+(<code>claude-code/chronicle/hooks/hooks.json</code>), loaded with
+<code>--plugin-dir</code> or <code>CLAUDE_CODE_PLUGIN_DIRS</code>. It
+hooks <code>session.append</code> to mirror, <code>turn.complete</code>
+to seal memory chunks, <code>session.compact</code> to plan the
+compaction, <code>tool.call</code> to answer <code>recall</code>,
+<code>command.run</code> for <code>/squish</code> and
+<code>prompt.submit</code> to append the context meter
+(<code>claude-code/chronicle/hooks/register.ts:2601-2817</code>). On
+Linux and macOS it shells out to <code>sh</code>, <code>cat</code> and
+ripgrep; on Windows it appends through PowerShell and reads through the
+engine's file API (<code>:325-335</code>).</p>
+<p>The archive is a Python package with a CLI: <code>init</code> brings
+up PostgreSQL 17 with pgvector in Docker on loopback and creates a
+SELECT-only <code>archive_reader</code> role; <code>import</code>,
+<code>embed</code>, <code>serve</code>, <code>recall</code>,
+<code>mcp</code> and <code>doctor</code> do the rest. The two halves
+meet only through the mirror format and the recall contract
+(<code>docs/DESIGN.md:21-25</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The mod works alone, with no database. The archive needs PostgreSQL
+15 or higher with <code>vector</code> and <code>pg_trgm</code>, and a
+550 MB embedding model fetched once and checked against pinned SHA-256
+sums. Search works on words as soon as an import finishes;
+<code>embed</code> adds vectors and is resumable.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Mirror.</strong> <code>mirror()</code> builds a row from the
+stored message, <code>blockText</code> redacts text, tool inputs and
+results, replaces a secret-bearing call's result with a withheld marker
+and caps results at 2,000 characters, and <code>flush</code> appends per
+day and session under <code>umask 077</code>
+(<code>claude-code/chronicle/hooks/register.ts:833-861</code>,
+<code>:894-935</code>, <code>:264-303</code>).</li>
+<li><strong>Form a memory.</strong> <code>memoryTurnEnd</code> seals a
+chunk on an answered turn once it passes the minimum, and
+<code>formMemory</code> forks the model, redacts and caps the answer,
+signs the row and appends it (<code>:1810-1847</code>,
+<code>:1869-1950</code>).</li>
+<li><strong>Assemble.</strong> <code>memoryEvidence</code> reads the
+memories file, drops any row whose <code>mac</code> does not verify, and
+reads the mirror's row order; <code>planAssembly</code> builds the chain
+and locates its end (<code>:2425-2513</code>,
+<code>:2301-2405</code>).</li>
+<li><strong>Import.</strong> <code>store_unit</code> stages rows, skips
+an id owned by another source or importer, and upserts
+(<code>resonant_archive/pipeline.py:254-323</code>).</li>
+<li><strong>Search.</strong> <code>Searcher.search</code> runs the three
+signals under one filter and fuses them
+(<code>resonant_archive/search/engine.py:181-231</code>).</li>
+<li><strong>Rebuild.</strong> <code>_finish_rebuild</code> deletes rows
+that a re-read unit did not produce
+(<code>resonant_archive/pipeline.py:452-511</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>messages</code> holds a deterministic id, a free
+<code>source</code> label, a conversation id unique within the source, a
+timestamp, a speaker from six values, a context tag, the text, a
+<code>hidden</code> flag for tool rows and harness input, tags and a
+sequence number. Beside those sit a generated <code>tsvector</code>, a
+768-dimension embedding with its status and the hash of the text it was
+computed from, and, from migrations 0002 and 0003, the importer and unit
+that wrote it
+(<code>resonant_archive/migrations/0001_init.sql:19-41</code>,
+<code>resonant_archive/migrations/0002_importer.sql:7-8</code>,
+<code>resonant_archive/migrations/0003_unit_key.sql:7-8</code>).</p>
+<p><code>anchors</code> holds exact tokens — paths, URLs, hashes,
+versions, identifiers, quoted phrases — pulled from visible rows at
+import (<code>0001_init.sql:68-74</code>). <code>memories</code> holds
+the chronicle memory's text, session, level, ordinal, the time it was
+written and the time span and row ids it covers (<code>:79-96</code>).
+<code>sources</code> records the content hash of every imported unit so
+an unchanged one is skipped (<code>:6-17</code>).</p>
+<p>In the mod, a memory row also carries the first and last row
+snippets, a hash of the final reply and the signature over every field
+assembly relies on
+(<code>claude-code/chronicle/hooks/register.ts:1781-1786</code>,
+<code>:1896-1908</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Search runs full text with the language-neutral <code>simple</code>
+configuration, phrase matches first; HNSW cosine with a relaxed
+iterative scan, falling back to an exact scan when filters starve the
+index; and anchor matches, exact then by path or URL prefix
+(<code>resonant_archive/search/sql.py:91-143</code>). Reciprocal rank
+fusion with k=60 merges them, and full text weighs half on a question of
+more than four unquoted words
+(<code>resonant_archive/search/core.py:159-178</code>).</p>
+<p>One filter applies to all three: hidden rows stay out unless asked
+for, recall echoes stay out always, and rows of the
+<code>claude-code</code> source from the last six hours stay out because
+that conversation is in context
+(<code>resonant_archive/search/sql.py:28-57</code>,
+<code>resonant_archive/search/core.py:87-89</code>). The answer footer
+counts what that excluded. The rule names one source, so a mirror
+imported mid-session under <code>chronicle</code> is not covered by
+it.</p>
+<p><code>around</code> reads neighbours by sequence,
+<code>associate</code> finds nearest rows in other conversations with at
+most two per conversation, <code>overview</code> counts a date range and
+lists memories in it, and <code>drill</code> returns the rows a memory
+covers (<code>resonant_archive/search/engine.py:247-318</code>).
+<code>around</code>, <code>drill</code> and the conversation extent
+select on <code>conv_id</code> alone
+(<code>resonant_archive/search/sql.py:169-188</code>,
+<code>:222-231</code>). The Claude Code importer and the mirror importer
+both set <code>conv_id</code> to the session id
+(<code>resonant_archive/importers/claude_code.py:198</code>,
+<code>:208</code>,
+<code>resonant_archive/importers/chronicle_mirror.py:113</code>,
+<code>:174</code>), under different sources. If both sources carry a
+session under one id, a slice interleaves the two copies.
+<code>overview</code> lists memories in range whatever source filter was
+passed (<code>resonant_archive/search/engine.py:270-274</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Mirroring does not block the turn: rows are buffered and flushed at
+256 KB or on a timer, and a row that would pass a 5 MB buffer cap is
+dropped and counted in a <code>mirror_dropped</code> event
+(<code>claude-code/chronicle/hooks/register.ts:57-58</code>,
+<code>:236-240</code>, <code>:271-275</code>). A failed append is
+requeued.</p>
+<p>Memory formation runs after the turn has answered, in a forked call
+over the session's cached transcript, so it does not block the agent
+either. A chunk waits in a queue of at most three; a failed formation is
+retried after 1, 2 and 4 minutes, and a chunk that cannot be formed
+leaves a <code>memory_failed</code> or <code>memory_skipped</code> note
+so the chain shows where it stops (<code>:1613-1617</code>,
+<code>:1931-1943</code>). A memory is unsigned, and unusable for
+assembly, when the key cannot be read (<code>:1909-1913</code>).</p>
+<p>The archive is written only by an import someone runs. Redaction runs
+again on every stored string before any cut, rows are truncated at
+20,000 characters and tool rows at 2,000
+(<code>resonant_archive/pipeline.py:38-39</code>), duplicates in a
+conversation are dropped, and the upsert keeps the embedding only when
+the text is unchanged (<code>:194-223</code>). An id owned by another
+source or importer is skipped and counted, not overwritten
+(<code>:240-243</code>, <code>:274-279</code>). Until <code>embed</code>
+runs, a row is found by words and anchors only, and the footer says how
+many are pending. No background pass rewrites the archive.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>One extra model call per 15,000 to 25,000 tokens with memories on, on
+a cached prefix; none on the archive's write path. Embedding is local
+ONNX on the CPU.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent reaches the mirror and the archive through the mod's
+<code>recall</code> tool, whose <code>source</code> is
+<code>session</code> (ripgrep over the mirror) or <code>archive</code>
+(the recall command run with no shell, one argument per element)
+(<code>claude-code/chronicle/hooks/register.ts:2601-2614</code>,
+<code>:1470-1525</code>). The MCP server registers <code>search</code>,
+<code>around</code>, <code>overview</code>, <code>associate</code>,
+<code>stats</code>, two deprecated aliases, and <code>drill</code> when
+memories exist, all reads, over the read-only role with a 10-second
+statement timeout (<code>resonant_archive/mcp_server.py:119-178</code>,
+<code>resonant_archive/search/engine.py:27-40</code>).</p>
+<p>Nothing is injected on its own. Context reaches the model through the
+compaction the mod shapes, the memories block it assembles, and what the
+agent chooses to recall. The skill file covers importing as well as
+searching, and lists the <code>import</code> command an agent can run
+from a shell, which writes with the owner's connection
+(<code>skills/resonant-archive.md:3</code>, <code>:51</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="a-proof-of-coverage-not-of-content">A proof of coverage, not of
+content</h3>
+<p>The assembly checks are thorough about where a memory sits. It needs
+a <code>session_fresh</code> mark before the first row, so a mirror that
+began mid-session never passes as whole; no compaction before this one;
+a first memory whose opening snippet is found among the first six
+messages; and a final reply found once, on a turn boundary, with the
+next mirror row after it
+(<code>claude-code/chronicle/hooks/register.ts:2345-2392</code>). The
+signature keeps a memory line pulled in from elsewhere out of context
+(<code>:1730-1732</code>, <code>:2455</code>). None of it checks what
+the memory says. A forked model wrote it, and once assembled it replaces
+the rows it covers with no comparison against them.</p>
+<h3 id="the-archive-drops-the-signature">The archive drops the
+signature</h3>
+<p>The mirror importer loads every <code>memory</code> line into
+<code>memories</code>, and <code>docs/MIRROR-FORMAT.md:46</code> states
+that the signature is ignored because it protects the mod, not the
+archive
+(<code>resonant_archive/importers/chronicle_mirror.py:123-140</code>).
+<code>overview</code> and <code>drill</code> serve those memories to any
+agent with the MCP server.</p>
+<h3 id="redaction-and-the-read-only-role">Redaction and the read-only
+role</h3>
+<p>Both halves redact before storage, by pattern, and withhold the
+result of a tool call that reads a secret-bearing source; the docs call
+it a safety net. The MCP server and <code>recall</code> use a role that
+can only SELECT, and <code>doctor</code> warns when that role can
+write.</p>
+<h3 id="deletion">Deletion</h3>
+<p>There is no verb to delete one message. A rebuild removes only rows
+that a fully re-read unit did not produce, refuses on any skipped file,
+failed unit or id collision, and asks first
+(<code>resonant_archive/pipeline.py:452-511</code>).
+<code>docs/PRIVACY.md:108-112</code> describes deleting everything. The
+mirror, being the source the archive imports from, has no deletion path
+in the mod.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>negative_eval</code></strong> — present. A populated
+hybrid query asserts the live source's recent row absent beside two
+expected hits, and a tool row absent by default and present with
+<code>hidden</code>.</li>
+<li><strong><code>tombstone</code></strong> — withheld. Nothing records
+a rejected value; a message removed by rebuild returns if the source
+holds it again.</li>
+<li><strong><code>trust_state</code></strong> — withheld.
+<code>hidden</code> separates tool rows from conversation, not belief;
+the signature check is computed per read and stored as no state.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. A message has
+when it was said and when it was imported, and a memory the span it
+covers and when it was written; neither is a validity interval.</li>
+<li><strong><code>scope_enforced</code></strong> — withheld. One person,
+one archive; <code>source</code> is a filter the caller chooses.</li>
+<li><strong><code>audit_log</code></strong> — withheld, a near miss. The
+mirror is append-only and records memory formation, skips and failures
+as events, but the database the agent searches is overwritten by upsert
+and pruned by rebuild with no record.</li>
+<li><strong><code>human_review</code></strong> — withheld. Memories
+reach context when the chain checks, and no one approves them; the
+rebuild prompt confirms a deletion, not a memory.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The Python suite holds 391 pytest functions. CI runs them on Python
+3.11 and 3.12 against a pgvector PostgreSQL 17 service pinned by digest,
+and on Windows without a database
+(<code>.github/workflows/ci.yml:21-57</code>). The search integration
+module skips itself, with a message, when no PostgreSQL can be started
+(<code>tests/search/test_integration.py:32-41</code>). The mod's 129
+tests run under <code>claude plugin test</code> with a fake engine. I
+ran none of them.</p>
+<p>The negative case is populated. The fixture holds a live-source row
+from one hour before whose text and vector match
+<code>castle geese</code>, and the test asserts the note <code>n1</code>
+first, <code>n2</code> in the top three and the live row absent, with
+one row counted as excluded
+(<code>tests/search/test_integration.py:86-97</code>,
+<code>tests/search/pgfixture.py:110-123</code>). The hidden-row case
+pairs an empty default result with exactly the tool row when
+<code>hidden</code> is set (<code>:172-175</code>).</p>
+<p>The assembly rules are tested as pure functions: refusal without a
+fresh mark, after a compaction, on a mismatched forward edge and on a
+reply that appears twice, and the chain stopping at a hole or overlap
+(<code>claude-code/chronicle/tests/memories.test.ts:45-79</code>). A
+formed memory is asserted redacted and signed (<code>:151-169</code>).
+No case asserts that <code>memoryEvidence</code> drops a memory whose
+signature fails. Rebuild is tested against purged files, other
+importers' rows and units that lost lines
+(<code>tests/test_pipeline.py:115-367</code>).</p>
+<p>No paper describes Resonant Archive.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Prove coverage before replacing context.</strong> A memory
+chain from the first row, no holes, ends located exactly once, and a
+reason string for every refusal makes a lossy step safe to attempt.</li>
+<li><strong>Sign what you will inject.</strong> A key held outside the
+files the memory lives in stops a pulled or copied line from reaching
+context.</li>
+<li><strong>Keep the source the summary replaces.</strong> The mirror
+makes every compaction recoverable through <code>recall</code> and
+<code>drill</code>.</li>
+<li><strong>Refuse a destructive rebuild on any incomplete
+read.</strong></li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not let a second reader drop the first reader's
+check.</strong> An archive that serves unsigned memories undoes the
+reason for signing them.</li>
+<li><strong>Do not key a conversation slice on an id two importers
+share.</strong> Select on the source too.</li>
+<li><strong>Do not leave deletion to the source files.</strong> One
+message should be removable without editing a transcript and
+rebuilding.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one person who lives in Claude Code and wants long sessions to
+survive compaction with the detail recoverable, on one machine, with a
+local PostgreSQL. The mod alone needs no database and is the cheaper
+half to adopt.</p>
+<p>Walk away if memory must be shared between people, corrected fact by
+fact, or reviewed before it reaches context, or if a single message must
+be erasable on request.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the archive's <code>overview</code> and <code>drill</code>
+are meant to serve memories whose signature was never checked.</li>
+<li>Whether <code>around</code> and <code>drill</code> should select on
+source when a session is imported both from its transcript and from the
+mirror.</li>
+<li>Whether the mirror's <code>sid</code> and the transcript's
+<code>sessionId</code> are always the same string; the mod takes it from
+the engine's session id, which I did not trace.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Mod: <code>claude-code/chronicle/hooks/register.ts</code>,
+<code>claude-code/chronicle/hooks/hooks.json</code>,
+<code>claude-code/chronicle/README.md</code></li>
+<li>Schema: <code>resonant_archive/migrations/0001_init.sql</code>,
+<code>resonant_archive/migrations/0002_importer.sql</code>,
+<code>resonant_archive/migrations/0003_unit_key.sql</code>,
+<code>docs/SCHEMA.md</code></li>
+<li>Import: <code>resonant_archive/pipeline.py</code>,
+<code>resonant_archive/importers/chronicle_mirror.py</code>,
+<code>resonant_archive/importers/claude_code.py</code>,
+<code>resonant_archive/redact.py</code></li>
+<li>Search: <code>resonant_archive/search/sql.py</code>,
+<code>resonant_archive/search/engine.py</code>,
+<code>resonant_archive/search/core.py</code>,
+<code>resonant_archive/mcp_server.py</code></li>
+<li>Docs: <code>docs/DESIGN.md</code>, <code>docs/COMPACTION.md</code>,
+<code>docs/MIRROR-FORMAT.md</code>,
+<code>docs/RECALL-CONTRACT.md</code>, <code>docs/PRIVACY.md</code></li>
+<li>Tests: <code>tests/search/test_integration.py</code>,
+<code>tests/search/pgfixture.py</code>,
+<code>tests/test_pipeline.py</code>,
+<code>claude-code/chronicle/tests/memories.test.ts</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No reference to the other two projects.</strong>
+<code>git grep -n -i -E 'resonant-mind|resonant mind|mind_|mind cloud'</code>
+returns nothing; <code>git grep -n -i 'resonant ecosystem'</code>
+returns <code>resonant_archive/__init__.py:3</code>.</li>
+<li><strong>The archive does not check the signature.</strong>
+<code>git grep -n -w -E 'mac|hmac' -- resonant_archive</code> returns
+nothing; the same pattern over <code>docs</code> returns
+<code>docs/MIRROR-FORMAT.md:46</code>.</li>
+<li><strong>The only deletes of messages and memories are the
+rebuild's.</strong>
+<code>git grep -n -E 'DELETE FROM (messages|memories)|"DELETE "' -- resonant_archive</code>
+returns <code>resonant_archive/pipeline.py:504</code> and
+<code>:506</code>.</li>
+<li><strong>No scope key in the schema.</strong>
+<code>git grep -n -i -E 'user_id|tenant|project_id|agent_id|owner' -- resonant_archive/migrations</code>
+returns nothing;
+<code>git grep -n -i -E 'source +text' -- resonant_archive/migrations</code>
+returns <code>0001_init.sql:21</code>, <code>:54</code> and
+<code>:81</code>.</li>
+<li><strong>Slices select on conversation id alone.</strong>
+<code>git grep -n -F 'where conv_id = %' -- resonant_archive/search/sql.py</code>
+returns <code>:172</code>, <code>:174</code>, <code>:180</code>,
+<code>:184</code>, <code>:187</code> and <code>:229</code>.</li>
+<li><strong>No test of a failed signature.</strong>
+<code>git grep -n -E 'signature|failed their|\.mac' -- claude-code/chronicle/tests</code>
+returns only <code>memories.test.ts:167</code>, which asserts a
+signature is written.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex'</code> returns
+nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-03</strong> — <a
+href="https://github.com/nekyialabs/resonant-archive/commit/5394bc5daf51a7fbc0c94e24b7bfb650fcc47dfc"><code class="commit-id" title="5394bc5daf51a7fbc0c94e24b7bfb650fcc47dfc">5394bc5d…</code></a>.
+First reading, from the 2026-12-03 triage shortlist, at the head of
+<code>main</code>. Screened: three auto-run surfaces in a nested Claude
+Code plugin
+(<code>claude-code/chronicle/.claude-plugin/plugin.json</code>, its
+<code>hooks/</code> directory and <code>hooks/hooks.json</code>); two
+build-time execution points (<code>tests/conftest.py</code>,
+<code>tests/embed/conftest.py</code>); one floating surface
+(<code>pyproject.toml</code>); nothing inside the cooldown. Nothing was
+installed, built or run, and none of the 391 pytest functions or 129 mod
+tests was run. One mark (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 937 reports.</strong></p>
+<p><strong>This page covers all 938 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39017,6 +39017,50 @@ read's scope taken from your own record of the turn.</li>
 <li>Do not copy when: several people share an installation, a person
 must approve what the agent is told, or a correction must be guaranteed
 to stop a value returning.</li>
+</ul>
+<h3 id="resonant-archive"><a
+href="../systems/resonant-archive/"><code>resonant-archive</code></a></h3>
+<ul>
+<li>Best idea: <strong>replace context with memories only on proof of
+coverage.</strong> At a manual compaction the mod uses the model's own
+memories in place of the older messages only when they are signed by its
+key, chain from the session's first row with no hole or overlap, and end
+at a reply found once on a turn boundary; every other case falls back to
+a steered summary with the recent stretch kept raw
+(<code>claude-code/chronicle/hooks/register.ts:2272-2405</code>,
+<code>:2425-2513</code>).</li>
+<li>Second idea: one search filter that keeps hidden tool rows and the
+live session's last six hours out of all three signals, with the footer
+counting what it excluded, tested against a populated result
+(<code>resonant_archive/search/sql.py:28-57</code>,
+<code>tests/search/test_integration.py:86-97</code>).</li>
+<li>Biggest risk: <strong>coverage is proved and content is
+not.</strong> A forked model writes each memory, and once assembled it
+replaces the rows it covers with no comparison against them; the archive
+imports every memory line and ignores its signature, as
+<code>docs/MIRROR-FORMAT.md:46</code> states
+(<code>resonant_archive/importers/chronicle_mirror.py:123-140</code>).</li>
+<li>Second risk: <code>around</code>, <code>drill</code> and the
+conversation extent select on <code>conv_id</code> alone while the
+Claude Code and mirror importers both use the session id, under
+different sources; <code>overview</code> lists every memory in range
+whatever source was asked for; no verb deletes one message, and the
+mirror has no deletion path.</li>
+<li>Most reusable component: <code>memoryChain</code>,
+<code>planAssembly</code> and <code>memoryEvidence</code> in
+<code>claude-code/chronicle/hooks/register.ts</code>, with their cases
+in <code>claude-code/chronicle/tests/memories.test.ts:45-79</code>.</li>
+<li>Maturity impression: Apache-2.0, releases before 2.0.0
+source-available; 7,478 lines of Python in 37 files and a 2,828-line
+TypeScript mod, in 43 commits dated 9 April to 10 November 2026 under
+six author names; 391 pytest functions run in CI against PostgreSQL and
+129 mod tests, none run here. One mark: <code>negative_eval</code>.</li>
+<li>Study when: long coding sessions must survive compaction with the
+detail recoverable, and a self-written summary may stand in for context
+only when it provably covers it.</li>
+<li>Do not copy when: memory is shared between people, must be corrected
+fact by fact, must be reviewed before it reaches context, or one message
+must be erasable on request.</li>
 </ul>
         </article>
       </div>
