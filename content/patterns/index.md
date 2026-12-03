@@ -177,7 +177,7 @@ Where the atlas has an exact count — the seven mechanisms on
 | Append-only mutation audit | 321 of 931 |
 | Explicit trust state | 242 of 931 |
 | Bi-temporal validity | 163 of 931 |
-| Human review surface | 115 of 931 |
+| Human review surface | 116 of 931 |
 | Rejected-value tombstone | 89 of 931 |
 <!-- END GENERATED SPREAD -->
 

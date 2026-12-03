@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 457 |
+| Repositories with an auto-run surface (`RUNS`) | 456 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 414 |
 | Repositories with build-time execution (`EXEC`) | 666 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
@@ -236,7 +236,6 @@ These execute without a command being typed. Read before opening the tree.
 | [`lcm-x`](../../content/systems/lcm-x.md) | `adapters/claude-code/.claude-plugin/plugin.json`, `adapters/claude-code/.mcp.json`, `adapters/claude-code/hooks/`, `adapters/claude-code/hooks/hooks.json` |
 | [`leankg`](../../content/systems/leankg.md) | `.claude-plugin/` |
 | [`leteo`](../../content/systems/leteo.md) | `.claude-plugin/`, `plugin/claude-code/.claude-plugin/plugin.json`, `plugin/claude-code/.mcp.json`, `plugin/claude-code/hooks/`, `plugin/claude-code/hooks/hooks.json`, `plugin/zcode/.mcp.json`, `plugin/zcode/hooks/`, `plugin/zcode/hooks/hooks.json` |
-| [`librocat`](../../content/systems/librocat.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json` |
 | [`light-mem`](../../content/systems/light-mem.md) | `.claude-plugin/`, `.claude/settings.json`, `.github/copilot-instructions.md` |
 | [`lindahaviv-second-brain`](../../content/systems/lindahaviv-second-brain.md) | `.claude/settings.json` |
 | [`linggen-memory`](../../content/systems/linggen-memory.md) | `.claude-plugin/`, `plugins/linggen/.claude-plugin/plugin.json`, `plugins/linggen/.mcp.json`, `plugins/linggen/hooks/`, `plugins/linggen/hooks/hooks.json` |
