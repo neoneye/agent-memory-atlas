@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 930 reports.</strong></p>
+<p><strong>This page covers all 931 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -38703,6 +38703,51 @@ verbatim, or one memory shared by two coding agents through their hook
 APIs.</li>
 <li>Do not copy when: a changed preference must stop reaching the
 answer, or memory from one project must stay out of another.</li>
+</ul>
+<h3 id="neural-memory"><a
+href="../systems/neural-memory/"><code>neural-memory</code></a></h3>
+<ul>
+<li>Best idea: <strong>filter the fiber with its anchor.</strong> Recall
+drops neurons whose stored <code>_status</code> is not
+<code>active</code>, then drops every fiber whose anchor was dropped or
+is outside its validity window, so a superseded note cannot return
+through its concept neurons
+(<code>src/neural_memory/engine/retrieval.py:780-785</code>,
+<code>:2409-2525</code>).</li>
+<li>Second idea: project scoping tested through the MCP JSON-RPC
+surface, asserting the other project's words absent only after the
+unscoped query shows them present
+(<code>tests/integration/test_project_scope_mcp.py:91-140</code>).</li>
+<li>Biggest risk: <strong>a resolver whose verdicts are
+discarded.</strong> <code>try_auto_resolve</code> settles the common
+corrections (newer by a day, a longer restatement within the hour) and
+writes nothing; the conflict step logs the count, so the older memory
+stays <code>active</code> and recallable
+(<code>src/neural_memory/engine/conflict_auto_resolve.py:46-130</code>,
+<code>src/neural_memory/engine/pipeline_steps.py:1850-1880</code>).</li>
+<li>Second risk: the fiber-summary fast path, on by default, returns
+FTS5 summaries with no status or validity check, under a comment saying
+it filters; and <code>min_trust</code>, <code>tier</code> and
+<code>prefer_recent</code> change nothing, because they update the
+result through <code>_replace</code> on a dataclass.</li>
+<li>Most reusable component:
+<code>_filter_fibers_by_anchor_status</code> and
+<code>_filter_by_status</code> in
+<code>src/neural_memory/engine/retrieval.py</code>, a status and
+validity gate that covers both the neuron and the fiber that would
+otherwise carry its text back.</li>
+<li>Maturity impression: MIT; 145,475 lines of Python in
+<code>src/neural_memory</code> across 1,082 commits from February to
+November 2026, nearly all by the maintainer; 8,045 pytest functions run
+in CI with a 67% coverage floor, none run here. Four marks:
+<code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>negative_eval</code>.</li>
+<li>Study when: you want a status model that recall honours at the fiber
+level, a caller-set validity window with as-of recall, or a model-free
+graph recall for a single developer.</li>
+<li>Do not copy when: corrections must take effect without a person
+resolving them, or one store must serve several users or projects that
+may not see each other.</li>
 </ul>
         </article>
       </div>

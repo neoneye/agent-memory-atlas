@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Python memory for coding
+agents: notes become neuron graphs in SQLite, recalled by keyword-seeded
+spreading activation; resolving a conflict hides the loser.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="NeuralMemory — Agent Memory Atlas">
+    <meta property="og:description" content="A local Python memory for
+coding agents: notes become neuron graphs in SQLite, recalled by
+keyword-seeded spreading activation; resolving a conflict hides the
+loser.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NeuralMemory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Python memory for
+coding agents: notes become neuron graphs in SQLite, recalled by
+keyword-seeded spreading activation; resolving a conflict hides the
+loser.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>NeuralMemory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "NeuralMemory",
+      "description": "A local Python memory for coding agents: notes become neuron graphs in SQLite, recalled by keyword-seeded spreading activation; resolving a conflict hides the loser.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Spreading-activation graph memory over
+SQLite, with supersession that filters recall</p>
+          <h1>NeuralMemory</h1>
+          <p class="document-deck">A local Python memory for coding
+agents: notes become neuron graphs in SQLite, recalled by keyword-seeded
+spreading activation; resolving a conflict hides the loser.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/nhadaututtheky/neural-memory">
+              <span>Source</span>
+              <strong>nhadaututtheky/neural-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/nhadaututtheky/neural-memory/commit/64757710a0b579e99650515a142fc2717dbd8219" title="64757710a0b579e99650515a142fc2717dbd8219">
+              <span>Analyzed revision</span>
+              <code>64757710…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-03</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/nhadaututtheky--neural-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>nhadaututtheky--neural-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and pyproject.toml, and again for the VS Code extension; Pro
+features in the same tree run only under a licence tier the code
+checks</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>145,475
+lines of Python in src/neural_memory (engine 44,116, storage 28,998, MCP
+19,671), plus a React dashboard, a VS Code extension, an OpenClaw plugin
+and a Cloudflare sync hub</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>1,082
+commits from 5 February to 30 November 2026 on 103 distinct days,
+release v4.63.0; 1,034 under the maintainer's two names, the rest from
+13 others</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>8,045
+pytest functions in 433 files; CI runs the suite on every push and pull
+request to main with a 67% coverage floor; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (42%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>NeuralMemory is a local memory for coding agents, served over MCP
+with a Claude Code plugin, a CLI and an HTTP server. A note becomes a
+small graph: an anchor neuron holding the text, neurons for the times,
+entities and concepts in it, and typed synapses between them. Recall
+finds seed neurons by FTS5 keyword match and spreads activation through
+the graph. No model is called on either path, and embeddings are an
+option that new installs leave off.</p>
+<p>The notable part is that the status filter is real. Every neuron can
+carry a status, and the full recall pipeline drops anything not
+<code>active</code>, with a second pass that drops a fiber whose anchor
+was dropped so the text cannot return through its concept neurons. A
+person resolving a conflict through <code>nmem_conflicts</code> marks
+the losing memory superseded, and from then on it is out of recall. A
+caller can also give a memory a validity window and recall as of a past
+moment, and project scoping is tested end to end through the MCP server
+with a positive control.</p>
+<p>The weak part is the path a correction usually takes. Conflict
+detection hands each conflict to <code>try_auto_resolve</code> first.
+Its rules settle the common cases (a newer memory more than a day later,
+a longer restatement within the hour), and the step only logs what they
+decided: the older memory is never marked superseded or disputed.
+Separately, the fiber-summary fast path, on by default, answers from an
+FTS5 search that skips the status and validity filters. Recall's
+<code>min_trust</code>, <code>tier</code> and <code>prefer_recent</code>
+options do nothing, because the code calls <code>_replace</code> on a
+dataclass that does not have it.</p>
+<p><strong>Licence.</strong> The MIT grant in <code>LICENSE</code>
+covers the whole tree, and the same tree checks a licence tier before
+running some of what it grants. Merkle delta sync, tier configuration
+and storage migration run only when <code>UnifiedConfig.is_pro()</code>
+finds a <code>pro</code> or <code>team</code> tier that a remote
+<code>/verify</code> call wrote to local config
+(<code>src/neural_memory/unified_config.py:1454-1466</code>,
+<code>src/neural_memory/mcp/sync_handler.py:139</code>,
+<code>:519-560</code>). Remember, recall and consolidation are not
+gated.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory enters as text and becomes a fiber. The anchor neuron holds
+the text; the extractors add time, entity, concept, action and intent
+neurons and link them. Belief is a status on the neuron, stored in its
+metadata as <code>_status</code>: <code>active</code>,
+<code>superseded</code> or <code>expired</code>
+(<code>src/neural_memory/core/neuron.py:33-47</code>). The property
+falls back to a legacy <code>_superseded</code> flag, so either spelling
+counts (<code>:239-255</code>).</p>
+<p>There are two ways to stop being believed. A person runs
+<code>nmem_conflicts</code> with <code>keep_existing</code> or
+<code>keep_new</code>, and the loser is marked superseded with a pointer
+to the winner
+(<code>src/neural_memory/mcp/conflict_handler.py:200-250</code>). Or the
+encode pipeline's conflict step marks the older memory disputed, and
+superseded too if its activation has fallen below 0.2
+(<code>src/neural_memory/engine/conflict_detection.py:554</code>,
+<code>:623-640</code>). That second path only runs for conflicts the
+auto-resolver could not settle.</p>
+<p>Separately from status, a neuron may carry <code>_valid_from</code>
+and <code>_valid_until</code>, which the caller sets. Recall as of a
+moment drops fibers whose anchor is outside the window there. A memory
+with no window is valid at every moment.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a remembered note becomes a fiber with an active anchor; a conflict the auto-resolver settles is only logged, so the older memory stays active; only unsettled conflicts and a person's resolution write superseded; the full pipeline filters on status and validity, while the default fiber-summary fast path answers before either filter runs</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a remembered note becomes a fiber with an active anchor; a conflict the auto-resolver settles is only logged, so the older memory stays active; only unsettled conflicts and a person&#39;s resolution write superseded; the full pipeline filters on status and validity, while the default fiber-summary fast path answers before either filter runs
+flowchart TD
+    R[nmem_remember] --&gt; E[encode pipeline&lt;br/&gt;SimHash dedup, anchor,&lt;br/&gt;synapses]
+    E --&gt; C{similar memory&lt;br/&gt;contradicts?}
+    C --&gt;|no| F[fiber, anchor active]
+    C --&gt;|yes| AR{try_auto_resolve&lt;br/&gt;settles it?}
+    AR --&gt;|&quot;yes: &gt;24h newer,&lt;br/&gt;same-hour restatement&quot;| LOG[verdict logged only&lt;br/&gt;old memory stays active]
+    AR --&gt;|no| CD[conflict step:&lt;br/&gt;old marked disputed,&lt;br/&gt;superseded if activation&lt;br/&gt;below 0.2]
+    CD --&gt; P[nmem_conflicts&lt;br/&gt;a person picks a side]
+    P --&gt; S[loser: _status superseded]
+    LOG --&gt; F
+    F --&gt; Q[nmem_recall]
+    S --&gt; Q
+    Q --&gt; FS{fiber-summary tier&lt;br/&gt;confidence at least 0.7?}
+    FS --&gt;|yes| OUT1[summaries returned&lt;br/&gt;no status or&lt;br/&gt;validity filter]
+    FS --&gt;|no| SA[spreading activation]
+    SA --&gt; ST[drop non-active neurons,&lt;br/&gt;drop fibers with dropped&lt;br/&gt;or out-of-window anchors]
+    ST --&gt; PS[project post-filter]
+    PS --&gt; OUT2[context to the agent]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Everything runs in one Python process per client. The MCP server
+(<code>src/neural_memory/mcp/server.py</code>) dispatches 63 tools, of
+which a fresh install lists ten. The CLI is <code>nmem</code>.
+<code>nmem serve</code> starts a FastAPI server
+(<code>src/neural_memory/server/</code>), which also runs scheduled
+consolidation when the HTTP transport is used
+(<code>src/neural_memory/mcp/http_transport.py:68</code>).</p>
+<p><strong>Storage.</strong> Each brain is its own SQLite file,
+<code>brains_dir / f"{name}.db"</code>
+(<code>src/neural_memory/unified_config.py:1823-1844</code>), and the
+brain name is also the <code>brain_id</code> every table is keyed on.
+Two adapters exist: the legacy <code>SQLiteStorage</code> and a unified
+<code>SQLStorage</code> over a SQLite or PostgreSQL dialect. New configs
+get the unified adapter; existing configs without the key stay on legacy
+(<code>unified_config.py:1414</code>, <code>:1511-1516</code>,
+<code>storage/factory.py:160-176</code>). The adapters differ in what
+they log, as section 9 shows.</p>
+<p><strong>Model calls.</strong> None on the default write or read path.
+The dedup pipeline has embedding and model tiers that run only when
+configured
+(<code>src/neural_memory/engine/dedup/pipeline.py:86-115</code>).
+Embeddings need the <code>sentence-transformers</code> extra and
+<code>EmbeddingSettings.enabled</code>, which defaults to
+<code>False</code> (<code>unified_config.py:167</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>pip install neural-memory</code> and an MCP entry are the whole
+install; the server creates the brain on first use. The plugin manifest
+launches the server through <code>uvx</code>, which fetches the package
+at run time. A sync hub for Cloudflare Workers lives in
+<code>sync-hub/</code> for people who want several machines on one
+brain.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remember</td>
+<td><code>mcp/remember_handler.py:180</code>, <code>:383-700</code></td>
+<td>Validates the window, encodes, writes the typed memory, sets
+<code>_source</code> and the window on created neurons, batch-saves</td>
+</tr>
+<tr>
+<td>Encode</td>
+<td><code>engine/encoder.py:109-135</code></td>
+<td>Extract, dedup, anchor, synapses, conflict detection, build
+fiber</td>
+</tr>
+<tr>
+<td>Near-duplicate</td>
+<td><code>engine/pipeline_steps.py:1275</code>,
+<code>:1337-1371</code></td>
+<td>Content of 20+ characters within SimHash distance 7 gets an alias
+concept neuron and an <code>ALIAS</code> synapse; the new fiber is still
+written</td>
+</tr>
+<tr>
+<td>Conflict step</td>
+<td><code>engine/pipeline_steps.py:1850-1880</code></td>
+<td>Auto-resolve first, log the settled ones, send the rest to
+<code>resolve_conflicts</code></td>
+</tr>
+<tr>
+<td>Auto-resolve</td>
+<td><code>engine/conflict_auto_resolve.py:46-163</code></td>
+<td>Returns verdicts; writes nothing</td>
+</tr>
+<tr>
+<td>Person's resolution</td>
+<td><code>mcp/conflict_handler.py:110</code>, <code>:200-250</code></td>
+<td>Marks the loser superseded, the winner active</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td><code>mcp/recall_handler.py:174-470</code>,
+<code>engine/retrieval.py:280</code></td>
+<td>Fast paths, seed, spread, filter, score, format, project scope,
+global layer</td>
+</tr>
+<tr>
+<td>Status filter</td>
+<td><code>engine/retrieval.py:780-785</code>,
+<code>:2453-2525</code></td>
+<td>Keeps <code>active</code> unless <code>include_status</code> widens
+it</td>
+</tr>
+<tr>
+<td>Fiber-anchor filter</td>
+<td><code>engine/retrieval.py:1036</code>, <code>:2409-2451</code></td>
+<td>Drops fibers whose anchor is not active or out of window</td>
+</tr>
+<tr>
+<td>Forget</td>
+<td><code>mcp/lifecycle_handler.py:153-270</code></td>
+<td>Soft: <code>expires_at = now</code>; hard with
+<code>confirm=true</code>: typed memory and fiber</td>
+</tr>
+<tr>
+<td>Project scope</td>
+<td><code>engine/project_scope.py:54-74</code>,
+<code>:150-170</code></td>
+<td>Resolves the reader's project; hides other projects' fibers</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>neurons</code> holds <code>id</code>, <code>brain_id</code>,
+<code>type</code>, <code>content</code>, a JSON <code>metadata</code>
+(where <code>_status</code>, <code>_valid_from</code>,
+<code>_valid_until</code>, <code>_source</code> and the conflict flags
+live), a SimHash <code>content_hash</code>, device columns,
+<code>created_at</code>, <code>last_accessed_at</code>,
+<code>lifecycle_state</code>, <code>frozen</code> and
+<code>ephemeral</code>
+(<code>src/neural_memory/storage/sqlite_schema.py:861-883</code>). The
+schema comment on <code>lifecycle_state</code> says it is derived by
+consolidation and "NOT a recall gate", and points to
+<code>_status</code> instead.</p>
+<p><code>fibers</code> group neurons and synapses, with
+<code>time_start</code> and <code>time_end</code> (both set to the event
+time the caller passes, or now), <code>salience</code>,
+<code>conductivity</code>, <code>summary</code>, <code>essence</code>,
+tags split into automatic and agent-supplied,
+<code>compression_tier</code> and <code>pinned</code>
+(<code>:936-968</code>). <code>typed_memories</code> adds
+<code>memory_type</code>, <code>priority</code>,
+<code>provenance</code>, <code>expires_at</code>,
+<code>project_id</code>, <code>tags</code>, <code>trust_score</code>,
+<code>source</code> and <code>tier</code> (<code>:985-1003</code>).</p>
+<p>Time therefore lives in three places: <code>created_at</code> is
+record time, <code>fibers.time_start</code> is the event time a caller
+may backdate, and the neuron window is validity. <code>expires_at</code>
+is a retention deadline, not validity:
+<code>utcnow() + expires_in_days</code>, and also what a soft forget
+writes
+(<code>src/neural_memory/core/memory_types.py:256-257</code>).</p>
+<p><code>cognitive_state</code> holds hypotheses and predictions with a
+confidence, evidence counts and a status (<code>active</code>,
+<code>confirmed</code>, <code>refuted</code>, <code>superseded</code>,
+<code>pending</code>, <code>expired</code>). That status lives beside
+the neuron, not in its metadata, and recall reads neither it nor the
+confidence.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>nmem_recall</code> builds a <code>ReflexPipeline</code> and
+calls <code>query</code>
+(<code>src/neural_memory/mcp/recall_handler.py:386-420</code>). In
+order:</p>
+<ol type="1">
+<li><strong>Fast paths.</strong> Temporal reasoning, then the
+fiber-summary tier, which runs FTS5 over fiber summaries in the current
+brain and returns them as the context when its confidence reaches 0.7
+(<code>engine/retrieval.py:364-385</code>, <code>:1600-1683</code>).
+Both are skipped only when the caller widens
+<code>include_status</code>.</li>
+<li><strong>Seeds.</strong> Time neurons, then FTS5 over neuron content
+with a LIKE fallback, fuzzy matches, embeddings if a provider exists,
+and graph expansion, merged by reciprocal rank fusion
+(<code>:2942</code>, <code>:3185</code>, <code>:426</code>).</li>
+<li><strong>Spreading activation.</strong> The default
+<code>classic</code> strategy is a priority-queue walk multiplying level
+by decay and synapse weight, cut at 0.3, with hop limits by depth
+(<code>engine/activation.py:410-413</code>,
+<code>retrieval.py:1745-1753</code>).</li>
+<li><strong>Filters.</strong> Step 4.65 drops non-active neurons; step
+4.66 scores neurons outside their window at 0.1x
+(<code>:780-792</code>); fibers whose anchor is non-active or out of
+window are dropped (<code>:1036</code>).</li>
+<li><strong>Scoring.</strong> The top 20 neurons bring up to three
+fibers each, scored by salience, recency, conductivity and activation,
+then MMR with SimHash dedup to ten (<code>:3272-3418</code>,
+<code>:3623</code>).</li>
+<li><strong>Context.</strong> <code>## Relevant Memories</code> with up
+to five fibers and <code>## Related Information</code> with up to 40
+neurons, after a <code>[Reflexes]</code> block, in about 500 tokens by
+default (<code>engine/retrieval_context.py:520</code>).</li>
+</ol>
+<p>Then the handler applies the project filter and rebuilds the context
+(<code>recall_handler.py:422-431</code>). Under the default
+<code>layer="auto"</code>, it queries the <code>_global</code> brain and
+appends that result as <code>[global] …</code> without a project filter
+(<code>:433-462</code>).</p>
+<p><strong>The fast path and the filters.</strong> The comment above the
+fast paths says the bypass methods "now filter their own results"
+(<code>retrieval.py:356-361</code>).
+<code>_try_fiber_summary_tier</code> does not: it searches, sums tokens
+and returns (<code>:1600-1683</code>). Every <code>nmem_remember</code>
+writes a summary-bearing "column" fiber
+(<code>engine/pipeline_steps.py:2213</code>), so the tier has material
+from the first write, and a superseded or out-of-window memory whose
+summary matches the query can come back on it.</p>
+<p><strong>Options that do nothing.</strong> <code>min_trust</code> and
+<code>tier</code> compute a filtered fiber list and assign it with
+<code>result._replace(...) if hasattr(result, "_replace") else result</code>
+(<code>recall_handler.py:586-610</code>). <code>RetrievalResult</code>
+is a plain <code>@dataclass</code>
+(<code>engine/retrieval_types.py:67-68</code>), so the branch keeps the
+unfiltered result, and the context was never rebuilt anyway. The emotion
+filter (<code>:644</code>) and <code>prefer_recent</code>
+(<code>:652-706</code>) use the same guard. The tests of
+<code>prefer_recent</code> check the ranking helper and the schema, not
+the handler
+(<code>tests/unit/test_recall_prefer_recent.py:33-88</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><code>nmem_remember</code> blocks the call until the encode and batch
+save finish; the memory is retrievable when the call returns. No model
+is involved.</p>
+<p><strong>Dedup.</strong> SimHash always runs, with a threshold of 7
+(<code>engine/dedup/config.py:29</code>). A near-duplicate is not
+refused: the new anchor gets an alias concept neuron pointing at the old
+one, an <code>ALIAS</code> synapse, and its own fiber and typed memory;
+the response carries a <code>dedup_hint</code>
+(<code>engine/pipeline_steps.py:1337-1371</code>,
+<code>mcp/remember_handler.py:837-864</code>).</p>
+<p><strong>Conflicts.</strong> <code>ConflictDetectionStep</code> finds
+contradicting memories, then calls <code>try_auto_resolve</code> for
+each (<code>engine/pipeline_steps.py:1850-1880</code>). The resolver
+returns <code>keep_new</code> for an older memory that no longer exists,
+for a conflict the classifier marks as temporal supersession ("newer
+memory replaces older (&gt;24h gap)"), for a high-confidence new memory
+against a stale one, and for a longer restatement within an hour; it
+returns <code>keep_existing</code> when the old neuron is grounded
+(<code>engine/conflict_auto_resolve.py:46-130</code>). It reads storage
+and writes nothing, and the step appends its verdicts to a list and logs
+a count. Only the conflicts it could not settle reach
+<code>resolve_conflicts</code>, which writes <code>_disputed</code>, a
+<code>CONTRADICTS</code> synapse, and <code>_superseded</code> when the
+old memory's activation is under 0.2
+(<code>engine/conflict_detection.py:554</code>,
+<code>:623-660</code>).</p>
+<p>So the correction most worth recording, a newer statement replacing
+an older one, leaves both memories active, with no synapse between them.
+The unit tests check the verdicts
+(<code>tests/unit/test_conflict_auto_resolve.py</code>); no test file
+names <code>ConflictDetectionStep</code>.</p>
+<p><strong>Hooks.</strong> The Stop hook reads the last 150 transcript
+entries, picks lines by pattern at a 0.7 threshold and encodes them;
+PreCompact does the same with looser settings; PostToolUse records tool
+events (<code>src/neural_memory/hooks/stop.py:27-40</code>,
+<code>:313-356</code>). An optional write gate can refuse a memory
+before encoding; it is off unless configured
+(<code>mcp/remember_handler.py:295-316</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Nothing per call beyond local CPU and SQLite. Consolidation offers
+twenty strategies (<code>engine/consolidation.py:59-80</code>) and
+rewrites fibers in place when it merges, summarises or compresses; it
+runs on request, on a health hint when <code>auto_consolidate</code> is
+set, or on a schedule under HTTP.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The Claude Code plugin registers four hooks. SessionStart does not
+read the database: it injects <code>.neuralmemory/surface.nm</code>,
+found by walking up from the working directory, or a default surface,
+capped at 6,000 characters after redaction
+(<code>src/neural_memory/hooks/session_start.py:90-134</code>,
+<code>:175-176</code>). A surface file committed to a repository the
+agent opens is injected as written. The surface generator that writes
+these files reads neurons and fibers with no status or expiry filter
+(<code>src/neural_memory/surface/generator.py:192</code>,
+<code>:400</code>).</p>
+<p><code>nmem_context</code> loads recent fibers with only a brain
+predicate, so it applies neither the status nor the expiry filter,
+though it does apply project scope
+(<code>mcp/recall_handler.py:1199-1240</code>,
+<code>storage/sqlite_fibers.py:574</code>). <code>nmem_recap</code> uses
+typed memories, which drop expired rows, and applies no project
+scope.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-status-filter-holds-on-the-full-pipeline">The status filter
+holds on the full pipeline</h3>
+<p>The design is sound where it runs. Status is stored, defaults to
+active, and the filter drops both the neuron and any fiber anchored on
+it, which closes the leak through concept neurons that a neuron-only
+filter would leave. A caller who wants history passes
+<code>include_status</code>, and the fast paths step aside for that
+call.</p>
+<h3 id="corrections-the-resolver-settles-are-never-written">Corrections
+the resolver settles are never written</h3>
+<p>Section 7 is the finding to carry away. The resolver's rules encode a
+reasonable policy (newer wins after a day; a longer restatement wins
+within the hour) and the pipeline discards the outcome. A product
+depending on "the old preference stops being recalled" gets that only
+when a person runs <code>nmem_conflicts</code>, or when the unsettled
+path happens to find the old memory's activation below 0.2.</p>
+<h3 id="forgetting-does-not-hold">Forgetting does not hold</h3>
+<p><code>nmem_forget</code> sets <code>expires_at</code> to now; with
+<code>confirm=true</code> it deletes the typed memory and the fiber, and
+<code>delete_fiber</code> deletes only the fiber and its junction rows,
+leaving the anchor neurons
+(<code>mcp/lifecycle_handler.py:193-267</code>,
+<code>storage/sqlite_fibers.py:373-378</code>). Nothing records the
+forgotten content. Saving it again is a new memory, or an alias of the
+surviving anchor.</p>
+<h3 id="what-holds">What holds</h3>
+<ul>
+<li>Every core read I checked carries <code>brain_id = ?</code>. One
+lookup, <code>has_neuron_by_content_hash</code>, does not
+(<code>storage/sqlite_neurons.py:171</code>), which matters only if one
+file ever holds several brains.</li>
+<li>Brain ACL columns exist and enforcement is off by default
+(<code>src/neural_memory/utils/config.py:46</code>, <code>:100</code>);
+the REST server allows every request when
+<code>NEURAL_MEMORY_API_KEY</code> is unset
+(<code>src/neural_memory/server/auth.py:72-73</code>). This is a
+single-user tool.</li>
+</ul>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>trust_state</code> — awarded.</strong> A stored status
+with a state that withholds a memory, filtered on the main read path and
+set by a person's resolution. The fiber-summary fast path is a live
+route around it.</li>
+<li><strong><code>bitemporal</code> — awarded.</strong> A caller-set
+validity window separate from <code>created_at</code>, read by
+<code>as_of</code> recall. Nothing closes a window when a correction
+arrives, and <code>expired</code> is never set (recorded searches).</li>
+<li><strong><code>scope_enforced</code> — awarded.</strong>
+<code>project_id</code> stored per memory and filtered on recall and
+<code>nmem_context</code>. Unscoped memories pass every project, and the
+global layer is appended after the filter.</li>
+<li><strong><code>negative_eval</code> — awarded.</strong> The
+project-scope integration test asserts absence beside a positive control
+and an unscoped control.</li>
+<li><strong><code>tombstone</code> — withheld.</strong> No record of
+forgotten or rejected content exists; the hits for "tombstone" are a
+session-end memory, a vector-index removal and sync's delete-wins
+rule.</li>
+<li><strong><code>audit_log</code> — withheld.</strong>
+<code>change_log</code> is append-only and named, and on the unified
+adapter records inserts and deletes of neurons, fibers and synapses
+(<code>storage/sql/mixins/change_log.py:44-95</code>). It does not
+record updates, so a supersession, a conflict resolution or a soft
+forget leaves no row, and the legacy adapter, still the default for
+existing configs, records nothing. It is a sync outbox.</li>
+<li><strong><code>human_review</code> — withheld.</strong>
+<code>approve</code> adds an <code>APPROVED_BY</code> synapse that
+nothing in the engine or storage reads; no memory waits for a
+decision.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite has 8,045 test functions across unit, integration, stress
+and Pro directories. CI runs <code>pytest tests/ -m "not stress"</code>
+with a 67% coverage floor on every push and pull request to main
+(<code>.github/workflows/ci.yml:72</code>). A nightly workflow runs a
+LongMemEval job (<code>.github/workflows/benchmark.yml</code>).</p>
+<p>The strongest memory test is the project-scope file: it goes through
+the MCP JSON-RPC surface and asserts absence only after showing the same
+query returns the material unscoped. The status-filter unit cases are
+filter-level, with a fake storage. The gaps are where the findings are:
+no test drives a contradiction through the encode pipeline and then
+recalls, and the <code>prefer_recent</code> tests stop short of the
+handler.</p>
+<p>Committed evidence lives in <code>scripts/benchmark/results/</code>.
+<code>release-evidence.json</code> was generated on 9 August 2026 at
+<code class="commit-id" title="e82a2f4ed5f21f7e51d83695d8aa8e02e451b807">e82a2f4e…</code> and records a
+curated recall@5 of 0.84 and nDCG@5 of 0.63 beside gate booleans. The
+README's comparison table against Mem0 and Cognee measures write and
+read time and API calls, not retrieval quality. I did not re-run either.
+No paper describes the system; the one arXiv identifier in
+<code>docs/</code> cites another project's work.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Drop the fiber with its anchor.</strong> A status filter on
+neurons alone lets a superseded note return through its concepts;
+filtering fibers by anchor status closes that.</li>
+<li><strong><code>include_status</code> as an explicit
+widening</strong>, with the shortcuts disabled for that call, so history
+is a request and not a default.</li>
+<li><strong>The project-scope test shape</strong>: seed two scopes and
+an unscoped item, assert the unscoped query sees everything, then assert
+each scoped query sees its own and not the other's.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Computing a verdict and not applying it.</strong> If the
+resolver decides <code>keep_new</code>, write the supersession in the
+same step, and test the recall after it.</li>
+<li><strong>A fast path that a comment says is filtered.</strong> Put
+the status and validity predicates in the query every path shares.</li>
+<li><strong><code>hasattr</code> guards around an update.</strong> A
+filter that falls back to the unfiltered result on a type mismatch fails
+silently.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>A single developer who wants a local, model-free memory across Claude
+Code, Cursor and similar clients, and who will resolve conflicts by
+hand, gets a fast graph recall with a real status model. A team or
+service should look elsewhere: authorisation is off, scoping is a Python
+post-filter with unscoped memories visible everywhere, and corrections
+only take effect when a person resolves them.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the auto-resolver meant to write? Its verdicts carry a
+<code>resolution</code> field the step never applies, which reads as
+unfinished wiring rather than a choice.</li>
+<li>How much recall is answered by the fiber-summary tier in practice?
+The 0.7 sufficiency threshold decides how often the filters are
+bypassed.</li>
+<li>Does the Pro storage path keep the same status filter? It was not
+read.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>MCP server and handlers:
+<code>src/neural_memory/mcp/server.py</code>,
+<code>remember_handler.py</code>, <code>recall_handler.py</code>,
+<code>conflict_handler.py</code>, <code>lifecycle_handler.py</code>,
+<code>eternal_handler.py</code>, <code>tool_schemas.py</code></li>
+<li>Neuron model and status:
+<code>src/neural_memory/core/neuron.py</code>,
+<code>core/memory_types.py</code></li>
+<li>Encode and conflicts:
+<code>src/neural_memory/engine/encoder.py</code>,
+<code>engine/pipeline_steps.py</code>,
+<code>engine/conflict_detection.py</code>,
+<code>engine/conflict_auto_resolve.py</code>,
+<code>engine/dedup/</code></li>
+<li>Recall: <code>src/neural_memory/engine/retrieval.py</code>,
+<code>engine/activation.py</code>,
+<code>engine/retrieval_context.py</code>,
+<code>engine/project_scope.py</code></li>
+<li>Storage: <code>src/neural_memory/storage/sqlite_schema.py</code>,
+<code>storage/factory.py</code>, <code>storage/sql/mixins/</code></li>
+<li>Hooks: <code>src/neural_memory/hooks/</code>,
+<code>.claude-plugin/hooks/hooks.json</code></li>
+<li>Tests: <code>tests/integration/test_project_scope_mcp.py</code>,
+<code>tests/unit/test_retrieval_status_filter.py</code>,
+<code>tests/unit/test_conflict_auto_resolve.py</code>,
+<code>tests/unit/test_recall_prefer_recent.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong><code>expired</code> is never set.</strong>
+<code>git grep -n -F 'NeuronStatus.EXPIRED' -- src</code> returns
+nothing; the control <code>git grep -n -F '.with_status(' -- src</code>
+returns <code>engine/reflex_conflict.py:141</code>, <code>:176</code>
+and <code>mcp/conflict_handler.py:207</code>, <code>:214</code>,
+<code>:245</code>.</li>
+<li><strong>The auto-resolver writes nothing.</strong>
+<code>grep -n -E 'update_neuron|add_synapse|with_status|with_metadata' src/neural_memory/engine/conflict_auto_resolve.py</code>
+returns nothing; the control <code>grep -n 'storage\.' …</code> returns
+<code>:61</code> and <code>:96</code>, both reads.</li>
+<li><strong>No pipeline-level conflict test.</strong>
+<code>git grep -n ConflictDetectionStep -- tests</code> returns nothing;
+the control
+<code>git grep -l -E 'try_auto_resolve|conflict_auto_resolve' -- tests</code>
+returns <code>tests/unit/test_conflict_auto_resolve.py</code> and
+<code>tests/unit/test_grounded_neurons.py</code>.</li>
+<li><strong>No record of forgotten content.</strong>
+<code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected_hash' -- 'src/*.py'</code>
+returns <code>mcp/session_handler.py:210-223</code>, <code>:410</code>
+(a session-end memory), <code>storage/sql/mixins/neurons.py:513</code>
+and <code>vector_search.py:177</code> (the vector index) and
+<code>sync/incremental_merge.py:44</code>, <code>:54</code> (sync).</li>
+<li><strong>Updates are not journalled.</strong>
+<code>git grep -n -E 'safe_log\(' -- src/neural_memory/storage/sql</code>
+returns inserts and deletes only (<code>fibers.py:149</code>,
+<code>:514</code>, <code>neurons.py:173</code>, <code>:527</code>,
+<code>:572</code>, <code>synapses.py:100</code>, <code>:239</code>); the
+update methods are at <code>fibers.py:410</code>,
+<code>neurons.py:456</code>, <code>synapses.py:174</code> and
+<code>typed_memory.py:249</code>.</li>
+<li><strong>Approval is not read.</strong>
+<code>git grep -n -E 'APPROVED_BY|is_approved' -- src/neural_memory/engine src/neural_memory/storage</code>
+returns nothing; the control on <code>src/neural_memory/mcp</code>
+returns three hits each in <code>provenance_handler.py</code> and
+<code>tool_handler_utils.py</code>.</li>
+<li><strong><code>lifecycle_state</code> is not a recall gate.</strong>
+<code>git grep -n lifecycle_state -- src/neural_memory/engine/retrieval.py src/neural_memory/mcp/recall_handler.py</code>
+returns nothing.</li>
+<li><strong>The post-filters depend on <code>_replace</code>.</strong>
+<code>git grep -n -F '_replace(' -- src/neural_memory/mcp/recall_handler.py</code>
+returns <code>:606</code>, <code>:644</code>, <code>:666</code>,
+<code>:704</code> beside the <code>dataclasses.replace</code> calls at
+<code>:559</code>, <code>:1080</code>, <code>:1120</code>;
+<code>git grep -n 'def _replace' -- src</code> returns only
+<code>cache/manager.py:257</code>, an unrelated
+<code>_replace_cache</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-03</strong> — <a
+href="https://github.com/nhadaututtheky/neural-memory/commit/64757710a0b579e99650515a142fc2717dbd8219"><code class="commit-id" title="64757710a0b579e99650515a142fc2717dbd8219">64757710…</code></a>.
+First reading at the head of <code>main</code> (v4.63.0), from the
+2026-12-03 triage shortlist. Four marks: <code>trust_state</code>,
+<code>bitemporal</code>, <code>scope_enforced</code>,
+<code>negative_eval</code>. Screened before reading: two auto-run
+surfaces, the Claude Code plugin directory with its four hooks and
+<code>.claude-plugin/plugin.json</code>, which starts the MCP server
+through <code>uvx</code>; <code>npm-package/package.json</code> and
+<code>pyproject.toml</code> inside the seven-day cooldown; eight
+build-time execution points (a <code>Makefile</code>, two
+<code>setup.py</code>, four <code>conftest.py</code>, one
+<code>prepublishOnly</code>); five floating surfaces,
+<code>pyproject.toml</code> with no lockfile;
+<code>docs/agent-instructions/CLAUDE.md</code> read as data. Nothing was
+installed, built or run, and no test was run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

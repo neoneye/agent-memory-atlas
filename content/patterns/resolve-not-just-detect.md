@@ -378,6 +378,8 @@ wired: the row changes status and the losing edge is still served
 
 [Curion](../../systems/curion/) detects on the write path and resolves nothing. When a new summary matches one of its supersession phrases, older active rows that share its words get a `supersededBy` pointer and stay `active` (`src/retrieval/supersession.ts:314-408`, `src/storage/storage.ts:575-648`); recall multiplies a superseded row's score by 0.01 only when its replacement is in the same candidate set, and otherwise the old value ranks as before (`src/retrieval/superseded-demotion.ts:37`, `:68-130`). The common correction phrasings, `X, not Y` and `use Y instead of X`, are refused at the pre-check with a question about replacing older memories, and neither tool takes an answer (`src/controller/remember-controller.ts:274-291`).
 
+[NeuralMemory](../../systems/neural-memory/) has the resolver and drops its output. The encode pipeline's conflict step calls `try_auto_resolve` on each contradiction, whose rules return `keep_new` for a newer memory more than a day later or a longer restatement within the hour, and `keep_existing` for a grounded one (`src/neural_memory/engine/conflict_auto_resolve.py:46-130`). The function reads storage and writes nothing, and the step appends its verdicts to a list and logs a count (`src/neural_memory/engine/pipeline_steps.py:1850-1880`). Only conflicts it cannot settle reach the writer that marks the old memory disputed. The status the recall pipeline filters on is real, and a person's `nmem_conflicts` resolution sets it; the automatic verdict never does, and no test drives a contradiction through the pipeline and then recalls.
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

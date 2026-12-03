@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 930 reports.**
+**This page covers all 931 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8623,3 +8623,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 4,939 lines of Python in `src/` and 3,402 in the two host adapters, published as one commit on 27 November 2026 with 21 more on `main` by 3 December; 126 unittest functions with fake model and host binaries, no CI workflow at the pin, none run here. One mark: `negative_eval`.
 - Study when: you want extraction that must cite the conversation verbatim, or one memory shared by two coding agents through their hook APIs.
 - Do not copy when: a changed preference must stop reaching the answer, or memory from one project must stay out of another.
+
+### [`neural-memory`](../systems/neural-memory/)
+- Best idea: **filter the fiber with its anchor.** Recall drops neurons whose stored `_status` is not `active`, then drops every fiber whose anchor was dropped or is outside its validity window, so a superseded note cannot return through its concept neurons (`src/neural_memory/engine/retrieval.py:780-785`, `:2409-2525`).
+- Second idea: project scoping tested through the MCP JSON-RPC surface, asserting the other project's words absent only after the unscoped query shows them present (`tests/integration/test_project_scope_mcp.py:91-140`).
+- Biggest risk: **a resolver whose verdicts are discarded.** `try_auto_resolve` settles the common corrections (newer by a day, a longer restatement within the hour) and writes nothing; the conflict step logs the count, so the older memory stays `active` and recallable (`src/neural_memory/engine/conflict_auto_resolve.py:46-130`, `src/neural_memory/engine/pipeline_steps.py:1850-1880`).
+- Second risk: the fiber-summary fast path, on by default, returns FTS5 summaries with no status or validity check, under a comment saying it filters; and `min_trust`, `tier` and `prefer_recent` change nothing, because they update the result through `_replace` on a dataclass.
+- Most reusable component: `_filter_fibers_by_anchor_status` and `_filter_by_status` in `src/neural_memory/engine/retrieval.py`, a status and validity gate that covers both the neuron and the fiber that would otherwise carry its text back.
+- Maturity impression: MIT; 145,475 lines of Python in `src/neural_memory` across 1,082 commits from February to November 2026, nearly all by the maintainer; 8,045 pytest functions run in CI with a 67% coverage floor, none run here. Four marks: `trust_state`, `bitemporal`, `scope_enforced`, `negative_eval`.
+- Study when: you want a status model that recall honours at the fiber level, a caller-set validity window with as-of recall, or a model-free graph recall for a single developer.
+- Do not copy when: corrections must take effect without a person resolving them, or one store must serve several users or projects that may not see each other.

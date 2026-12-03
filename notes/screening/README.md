@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 929 of 930 screened at the report's current pin.**
+**Progress: 930 of 931 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 456 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 413 |
-| Repositories with build-time execution (`EXEC`) | 665 |
+| Repositories with an auto-run surface (`RUNS`) | 457 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 414 |
+| Repositories with build-time execution (`EXEC`) | 666 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
 
@@ -324,6 +324,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`nanoclaw`](../../content/systems/nanoclaw.md) | `.claude/settings.json`, `.mcp.json` |
 | [`nemoclaw`](../../content/systems/nemoclaw.md) | `.gitmodules` |
 | [`neurakeep`](../../content/systems/neurakeep.md) | `server.json` |
+| [`neural-memory`](../../content/systems/neural-memory.md) | `.claude-plugin/`, `.claude-plugin/plugin.json` |
 | [`neuron`](../../content/systems/neuron.md) | `.claude/settings.json` |
 | [`neurostack`](../../content/systems/neurostack.md) | `server.json` |
 | [`nexusmem`](../../content/systems/nexusmem.md) | `server.json` |
