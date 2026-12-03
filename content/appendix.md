@@ -1813,6 +1813,23 @@ papers cited by arXiv id — is read from the sources linked inline.
   The README's 88.2% Recall@20 on LoCoMo is the engine's figure, published on
   the vendor's site with no results in this tree, and this atlas has not
   checked it.
+- **Two more repositories were examined and are clients for the same closed
+  engine.** `Dakera-AI/dakera-cli`, read at
+  [`533524ac6414ecd5232a230e0b881bbe3dc56e51`](https://github.com/Dakera-AI/dakera-cli/commit/533524ac6414ecd5232a230e0b881bbe3dc56e51),
+  is an MIT command-line client in Rust, 10,609 lines under `src/`, whose
+  memory commands call the published `dakera-client` crate against
+  `DAKERA_URL` (default `http://localhost:3000`, `src/cli.rs:20-21`):
+  `store_memory`, `search_memories`, `forget`, `consolidate` and
+  `batch_recall` in `src/commands/memory.rs`. `Cargo.toml` names no storage
+  or embedding crate, its tests answer from `httpmock` servers, and
+  `tests/route_audit.rs` checks its paths against a route list copied from
+  the server's router. `Dakera-AI/dakera-go`, read at
+  [`5260a33bf878c7b01aeb153aae3c7e7d9c669bd8`](https://github.com/Dakera-AI/dakera-go/commit/5260a33bf878c7b01aeb153aae3c7e7d9c669bd8),
+  is the MIT Go client, 11,954 lines outside tests and examples, with
+  `testify` as its only direct dependency: every memory method is a request
+  to a `/v1/memory` or `/v1/memories` route of the server, or to the
+  extraction sidecar's `/ode/extract`, and its tests answer from `httptest` servers. What either
+  tree computes itself is wire decoding and secret redaction in logs.
 - **Two repositories were examined and their memory belongs to something the
   atlas already reports.** `letta-ai/trajectory` normalises agent transcripts
   from fourteen runtimes — Claude Code, Codex, OpenHands, Cursor, Gemini CLI,
