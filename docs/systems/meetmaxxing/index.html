@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A multi-agent Google Meet copilot
+whose FastAPI backend embeds each ended meeting's transcript and
+decisions into Qdrant and answers cross-meeting questions over them.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="MeetMaxxing — Agent Memory Atlas">
+    <meta property="og:description" content="A multi-agent Google Meet
+copilot whose FastAPI backend embeds each ended meeting's transcript and
+decisions into Qdrant and answers cross-meeting questions over them.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MeetMaxxing — Agent Memory Atlas">
+    <meta name="twitter:description" content="A multi-agent Google Meet
+copilot whose FastAPI backend embeds each ended meeting's transcript and
+decisions into Qdrant and answers cross-meeting questions over them.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>MeetMaxxing — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "MeetMaxxing",
+      "description": "A multi-agent Google Meet copilot whose FastAPI backend embeds each ended meeting's transcript and decisions into Qdrant and answers cross-meeting questions over them.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A meeting copilot whose memory is Qdrant
+points written once at meeting end and read behind an org filter</p>
+          <h1>MeetMaxxing</h1>
+          <p class="document-deck">A multi-agent Google Meet copilot
+whose FastAPI backend embeds each ended meeting's transcript and
+decisions into Qdrant and answers cross-meeting questions over them.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/darshan-gowdaa/MeetMaxxing">
+              <span>Source</span>
+              <strong>darshan-gowdaa/MeetMaxxing</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/darshan-gowdaa/MeetMaxxing/commit/583212dc730cb77e0d9fdea7e89ce98563ebb27b" title="583212dc730cb77e0d9fdea7e89ce98563ebb27b">
+              <span>Analyzed revision</span>
+              <code>583212dc…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/darshan-gowdaa--MeetMaxxing" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>darshan-gowdaa--MeetMaxxing</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>No
+licence file, manifest field or README section at this commit, so all
+rights reserved by default</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>10,130
+lines of Python in 42 backend files, 749 of them the Qdrant memory
+layer; 19,207 lines of Next.js dashboard source; 4,474 lines of browser
+extension; 2,483 lines of tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>337
+commits dated 18 July to 30 November 2026, 314 under the maintainer's
+account and 23 from one other contributor; the GitHub repository was
+created on 9 July; version 1.1.0 in the root package.json</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>61
+pytest functions in 10 files; CI runs the 5 in tests/test_api_keys.py,
+and the end-to-end test_suite.py needs live Supabase, Qdrant and Gemini;
+none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>MeetMaxxing is a meeting copilot for Google Meet. A Chrome and
+Firefox extension captures captions or audio, a FastAPI backend runs a
+set of Python "agents" over Gemini and other providers, and a Next.js
+dashboard shows meetings, summaries and a memory search. Memory across
+meetings is one Qdrant collection. When a meeting ends, a background
+pipeline embeds the transcript in chunks and the summary's decisions;
+uploaded documents land in the same collection. A memory agent answers
+questions from the nearest points and the eight newest meeting
+summaries.</p>
+<p>Notable: every vector read carries the caller's org as a must-match
+condition, taken from the verified token, added inside the one function
+that queries Qdrant, and applied to both arms of a dense-plus-sparse
+hybrid query. Deleting a meeting deletes its points by meeting and
+org.</p>
+<p>Weak: the store is write-once and unaudited. If the remote Qdrant
+fails on the process's first call, the client falls back to an
+in-process store for the life of the process. Reprocessing a meeting
+adds a second copy of its points, write failures are swallowed, and a
+point's date is the day it was processed. Neither Google ADK, Lyzr nor
+an A2A protocol is a Python dependency, though the README is built
+around them.</p>
+<p>One mark is present and six are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> No licence is granted. The tree has no
+<code>LICENSE</code>, <code>COPYING</code> or <code>NOTICE</code> file.
+The root, <code>frontend/</code> and <code>extension/sidebar-app/</code>
+<code>package.json</code> files declare no <code>license</code> field
+and mark themselves <code>private</code>,
+<code>backend/pyproject.toml</code> declares none, the README has no
+licence section, and GitHub reports no licence for the repository. The
+code is therefore all rights reserved by default: it may be read, and
+nothing in the tree permits copying, modifying or redistributing it.
+There is no <code>SECURITY.md</code>. The dashboard's Terms of Service
+concern users' meeting data, not the source
+(<code>frontend/src/app/terms/page.tsx:41-43</code>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a point in Qdrant: text, a 768-dimension Gemini
+embedding, a sparse vector of hashed word counts, and a payload naming
+the org, user, meeting, memory type and date
+(<code>backend/memory/schemas.py:14-49</code>,
+<code>backend/memory/qdrant_client.py:139-188</code>). Nothing on a
+point says whether it is believed. There is no status, no confidence the
+read path consults, and no provenance beyond a meeting id and a speaker
+name.</p>
+<p>Two paths produce points. The meeting-end pipeline writes
+<code>transcript_chunk</code> and <code>decision</code> points
+(<code>backend/services/meeting_pipeline.py:357-405</code>). The upload
+route writes each document chunk as <code>key_topic</code> with the
+topic <code>uploaded_context</code>
+(<code>backend/api/routes_context.py:84-101</code>). The enum's
+<code>transcript</code>, <code>relationship</code> and
+<code>action_item</code> values have no producer
+(<code>backend/memory/schemas.py:5-11</code>), and the summary's key
+topics are never stored as points.</p>
+<p>A point stops being memory only when it is deleted: with its meeting,
+with its file, or with the account. There is no update of content and no
+supersession. A summary edited in the dashboard changes the Supabase
+row, and the decision points written from the original summary stay as
+they were.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a meeting becomes memory once, at its end, as points keyed by org; every read filters on that key, and a remote store that fails on first use sends every later write to process memory</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a meeting becomes memory once, at its end, as points keyed by org; every read filters on that key, and a remote store that fails on first use sends every later write to process memory
+flowchart TD
+    E[&quot;Meeting end or&lt;br/&gt;reprocess route&quot;] --&gt; P[&quot;Background pipeline&lt;br/&gt;errors swallowed&quot;]
+    P --&gt; G{&quot;groundedness&lt;br/&gt;score below 0.5?&quot;}
+    G -- &quot;yes&quot; --&gt; HD[&quot;keep high-confidence&lt;br/&gt;decisions only&quot;]
+    G -- &quot;no&quot; --&gt; AD[&quot;keep all decisions&quot;]
+    HD --&gt; EM[&quot;Gemini embeddings&lt;br/&gt;chunks + decisions&quot;]
+    AD --&gt; EM
+    U[&quot;Document upload&quot;] --&gt; EM
+    EM --&gt; Q{&quot;remote Qdrant up&lt;br/&gt;at first call?&quot;}
+    Q -- &quot;yes&quot; --&gt; R[&quot;Qdrant collection&lt;br/&gt;random point ids&quot;]
+    Q -- &quot;no&quot; --&gt; M[&quot;in-process store&lt;br/&gt;lost on restart&quot;]
+    R --&gt; S[&quot;search: org from JWT&lt;br/&gt;dense + sparse, RRF&quot;]
+    M --&gt; S
+    S --&gt; W[&quot;type weights&lt;br/&gt;top 6 of 15&quot;]
+    W --&gt; A[&quot;Memory agent prompt&lt;br/&gt;Gemini answer&quot;]
+    DB[&quot;8 newest summaries&lt;br/&gt;from Supabase&quot;] --&gt; A
+    D[&quot;Delete meeting&quot;] --&gt; X[&quot;delete points&lt;br/&gt;by meeting + org&quot;]
+    X --&gt; R</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>backend/main.py</code> mounts routers for auth, transcripts,
+meetings, memory, calendar, dashboard, context documents, API keys and
+settings, most of them twice, with and without an <code>/api</code>
+prefix (<code>backend/main.py:121-137</code>).
+<code>backend/agents/</code> holds eight async functions and a
+dispatcher that selects one by enum
+(<code>backend/agents/orchestrator.py:17-100</code>); the memory and
+document routes call their agents directly. <code>backend/memory/</code>
+is the vector layer. Supabase PostgreSQL holds users, meetings with
+their transcript, summary and decisions, and action items
+(<code>backend/supabase_migrations.sql:8-66</code>). Redis holds the
+live transcript for eight hours under an org prefix
+(<code>backend/core/redis_client.py:14</code>, <code>:96-98</code>).</p>
+<p>The README describes Google ADK, Lyzr and Agent-to-Agent
+communication. The backend calls <code>google.genai</code> through a
+provider fallback chain; Lyzr is a config key, a try-import in the
+diagnostics route and docstrings; and no Python file names A2A (<a
+href="#recorded-searches">Recorded searches</a>). The product
+requirements document calls for "Qdrant collection partitioning for
+multi-tenant isolation"
+(<code>docs/Product Requirement Document/Product Requirement Document.md:39</code>);
+the code has one collection and a payload filter.</p>
+<p>The backend's Supabase client uses the service-role key, which
+bypasses the row-level security policies in the schema
+(<code>backend/core/database.py:27-32</code>,
+<code>backend/supabase_migrations.sql:81-98</code>). Tenant isolation in
+PostgreSQL rests on the <code>org_id</code> equality each route
+adds.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>An operator stands up Supabase, Qdrant, Redis and a Gemini key, with
+optional keys for other model providers; <code>render.yaml</code>
+targets a free Render web service and <code>frontend/vercel.json</code>
+targets Vercel. <code>QDRANT_URL</code> accepts <code>:memory:</code>
+and <code>local</code> as well as a URL
+(<code>backend/memory/qdrant_client.py:41-55</code>), and
+<code>REDIS_URL</code> accepts <code>memory</code>
+(<code>backend/core/redis_client.py:77-78</code>). Without a Gemini key
+every embedding call raises
+(<code>backend/memory/embeddings.py:20-21</code>, <code>:50-56</code>),
+so the memory layer has no offline mode.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Authenticate.</strong> <code>get_user_from_token</code>
+verifies an HS256 or JWKS-signed Supabase token and takes the org from
+<code>app_metadata.org_id</code>, defaulting to the user id
+(<code>backend/core/auth.py:50-112</code>). <code>/auth/provision</code>
+writes the user id as the org
+(<code>backend/api/routes_auth.py:102-120</code>).</li>
+<li><strong>End a meeting.</strong> <code>POST /meeting/{id}/end</code>
+checks the meeting's scope and queues <code>run_end_pipeline</code>;
+<code>/reprocess</code> queues the same pipeline for an existing meeting
+(<code>backend/api/routes_meeting.py:40-79</code>,
+<code>:82-109</code>).</li>
+<li><strong>Process.</strong> Transcript from Redis or the meeting row,
+merged and persisted
+(<code>backend/services/meeting_pipeline.py:63-101</code>); the summary
+agent (<code>:167-180</code>); the summary guardrail
+(<code>:186-189</code>); then memory storage beside scheduling, email
+and Slack in one <code>gather</code> (<code>:357-405</code>,
+<code>:575-581</code>).</li>
+<li><strong>Upload a document.</strong>
+<code>POST /context/upload</code>
+(<code>backend/api/routes_context.py:61-113</code>).</li>
+<li><strong>Ask.</strong> <code>POST /memory/query</code> →
+<code>run_memory_agent</code>
+(<code>backend/api/routes_memory.py:27-79</code>,
+<code>backend/agents/memory_agent.py:86-266</code>);
+<code>POST /context/chat</code> → the document agent when files are
+selected, the memory agent otherwise
+(<code>backend/api/routes_context.py:122-163</code>).</li>
+<li><strong>Suggest live.</strong> The realtime agent adds three
+uploaded chunks to each tick's prompt
+(<code>backend/agents/realtime_agent.py:145-174</code>).</li>
+<li><strong>Delete.</strong> A meeting
+(<code>backend/api/routes_dashboard.py:170-209</code>), a file
+(<code>backend/api/routes_context.py:312-341</code>), an account
+(<code>backend/api/routes_auth.py:55-99</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><strong>Payload:</strong> <code>text</code>, <code>org_id</code>,
+<code>user_id</code>, <code>meeting_id</code>, <code>memory_type</code>,
+<code>meeting_date</code>, <code>speaker_id</code>,
+<code>speaker_name</code>, <code>topic</code>, <code>priority</code>,
+<code>timestamp_ms</code>
+(<code>backend/memory/schemas.py:36-49</code>), with payload indexes on
+nine of them
+(<code>backend/memory/qdrant_client.py:106-119</code>).</li>
+<li><strong>Vectors:</strong> a named <code>dense</code> vector of 768
+dimensions under cosine distance, and a named <code>sparse</code> vector
+(<code>backend/memory/qdrant_client.py:90-102</code>,
+<code>backend/core/config.py:34-35</code>).</li>
+<li><strong>Ids:</strong> a fresh <code>uuid4</code> per point on every
+write (<code>backend/services/meeting_pipeline.py:372</code>,
+<code>:391</code>, <code>backend/api/routes_context.py:86</code>).</li>
+<li><strong>Dates:</strong> <code>meeting_date</code> is the UTC day the
+pipeline ran (<code>backend/services/meeting_pipeline.py:193</code>,
+<code>:379</code>, <code>:398</code>), or the upload day for a document
+(<code>backend/api/routes_context.py:77</code>), not the meeting's
+<code>start_at</code>.</li>
+<li><strong>Reused fields:</strong> an uploaded chunk keeps the filename
+in <code>speaker_name</code> and its index in <code>priority</code> and
+<code>timestamp_ms</code>
+(<code>backend/api/routes_context.py:94-97</code>); the file routes
+group and order by them (<code>:250-256</code>, <code>:440-447</code>).
+A decision's <code>priority</code> is 2 when the model called it high
+confidence (<code>backend/services/meeting_pipeline.py:400</code>), and
+no read path reads it.</li>
+<li><strong>Supabase:</strong> <code>meetings</code> holds
+<code>transcript_data</code>, <code>summary</code>,
+<code>decisions</code> and <code>action_items</code> as JSONB beside the
+title, attendees and status
+(<code>backend/supabase_migrations.sql:19-43</code>).</li>
+</ul>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>search_memories</code> builds its conditions in a fixed order:
+the org always, then an optional user, meeting or list of meetings,
+speaker, memory type, topic and a date range on
+<code>meeting_date</code>
+(<code>backend/memory/qdrant_client.py:203-287</code>). The sparse query
+is the lowercased, whitespace-split question, each word hashed with MD5
+modulo 1,000,000 and weighted by its count, with no IDF
+(<code>:289-301</code>); the collection's sparse parameters set no
+modifier (<code>:98</code>). Two prefetches of <code>limit</code> hits
+each run under the filter, Qdrant fuses them by reciprocal rank, and the
+filter is applied again to the fused query (<code>:303-327</code>).</p>
+<p>The memory agent embeds the question as a retrieval query, asks for
+15 points, drops non-positive scores, multiplies by a type weight —
+decision 1.5, action item 1.3, key topic 1.2, transcript 1.0 — and keeps
+six (<code>backend/agents/memory_agent.py:62-83</code>,
+<code>:115-120</code>). Uploaded documents are stored as
+<code>key_topic</code>, so a document chunk outranks a transcript chunk
+at equal fused score. Fused scores come from ranks, so the weight
+reorders rank positions rather than similarities.</p>
+<p>Beside the vector arm, the agent reads the org's eight newest
+completed meetings from Supabase — title, summary, decisions, attendees
+— whatever the question and filters
+(<code>backend/agents/memory_agent.py:122-141</code>). With
+<code>current_meeting_id</code> it adds each listed meeting's live
+transcript from Redis (<code>:176-199</code>). The model returns the
+indexes of the points it used, and only points are citable; the
+summaries reach the prompt uncited (<code>:38-59</code>,
+<code>:239-246</code>).</p>
+<p>The document agent filters on <code>uploaded_context</code>, the
+meeting id and the chosen filenames, asks for six and does not rerank
+(<code>backend/agents/docs_qa_agent.py:59-70</code>). The realtime agent
+takes the three chunks nearest the fixed phrase "meeting context
+overview", embedded as a document rather than a query, for the current
+meeting (<code>backend/agents/realtime_agent.py:152-165</code>). The
+live transcript never shapes which document chunks a suggestion sees. A
+document uploaded from the dashboard is stored under the meeting id
+<code>global</code>
+(<code>frontend/src/app/context/_hooks/useContextManager.ts:205</code>),
+so both document reads, which filter on a live meeting's id, never see
+it.</p>
+<p>No retrieval-quality evaluation was found.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The end route returns at once and the pipeline runs as a FastAPI
+background task (<code>backend/api/routes_meeting.py:69-79</code>).
+After the summary call, the guardrail checks each decision's owner
+against the transcript's speakers and asks a model for a groundedness
+score; below 0.5 only decisions the summariser marked high confidence
+are kept (<code>backend/services/guardrails.py:79-138</code>). A failed
+evaluation returns 1.0 (<code>:75-76</code>), so an unavailable
+evaluator admits every decision.</p>
+<p><code>chunk_transcript</code> merges consecutive turns by one
+speaker, cuts chunks at about 500 words with the last turn carried over,
+and splits a longer turn into sub-chunks
+(<code>backend/memory/embeddings.py:200-297</code>). Embedding runs in
+batches of 20; a failed batch leaves its slots empty, and
+<code>upsert_memories</code> drops every point without a vector
+(<code>backend/memory/embeddings.py:162-196</code>,
+<code>backend/memory/qdrant_client.py:141-145</code>). Points are
+written 64 at a time with <code>wait=True</code>
+(<code>:180-188</code>).</p>
+<p><strong>Failures leave no trace.</strong> The storage task runs in a
+<code>gather</code> with <code>return_exceptions=True</code> whose
+results are discarded
+(<code>backend/services/meeting_pipeline.py:575-581</code>), and nothing
+in the pipeline logs a failed embedding batch or upsert. A meeting can
+show a summary and have no memory.</p>
+<p><strong>Decisions can take a neighbour's vector.</strong> Decision
+texts are filtered for a non-empty <code>text</code> before embedding,
+and the unfiltered list is then zipped with the vectors
+(<code>backend/services/meeting_pipeline.py:361</code>,
+<code>:386</code>). One decision without text shifts every later
+decision onto the next one's vector, and the last is dropped.</p>
+<p><strong>Reprocessing duplicates.</strong> Every write uses fresh ids,
+and no path deletes a meeting's points before writing them;
+<code>delete_meeting_memories</code> has one caller, the dashboard
+delete (<code>backend/api/routes_dashboard.py:205</code>). Each run of
+<code>/reprocess</code>, or a second end call, adds a full copy of the
+transcript chunks and decisions, dated the day of that run.</p>
+<p>A memory is retrievable once the summary call, the groundedness call
+and the embedding calls finish. No background pass rewrites the store.
+The upload route is synchronous: 1,000-character chunks with no overlap,
+under a meeting id the route does not check against any meeting
+(<code>backend/api/routes_context.py:61-101</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Each meeting end costs one summary call, one groundedness call and
+one embedding call per 20 chunks and decisions. Each question costs one
+query embedding, one Qdrant query, one Supabase read and one answer
+call. The realtime agent's fixed phrase is held in a 1,000-entry
+in-process LRU cache after its first embedding
+(<code>backend/memory/embeddings.py:24-41</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>No model writes memory. Points come from the pipeline and the upload
+route, and code reads them before a model is called; there is no memory
+tool and no MCP server (<a href="#recorded-searches">Recorded
+searches</a>). People reach memory through the dashboard's memory page
+(<code>frontend/src/lib/api.ts:116-130</code>) and the extension's
+context tab, which uploads files and chats against the live meeting
+(<code>extension/sidebar-app/src/components/organisms/ContextAgent.tsx:160-205</code>).</p>
+<p>An answer carries its cited sources with meeting id, date, speaker, a
+200-character excerpt and the score
+(<code>backend/agents/memory_agent.py:47-57</code>). The answer
+guardrail compares the answer's longer words with those excerpts and
+returns <code>valid=True</code> with a score in every case; its
+model-evaluation branch runs only with <code>eval_with_llm=True</code>,
+which no caller passes
+(<code>backend/services/guardrails.py:141-195</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-in-process-fallback-latches">The in-process fallback
+latches</h3>
+<p><code>get_qdrant</code> creates the remote client with a three-second
+timeout and ensures the collection on first use. If that fails, it logs
+a warning, creates an in-process Qdrant, marks the collection ensured
+and returns that client for as long as the event loop lives
+(<code>backend/memory/qdrant_client.py:28-79</code>). Every meeting
+processed afterwards is remembered until the next restart, and every
+delete reaches only the in-process copy. The Redis client in the same
+backend retries a real connection 30 seconds after a failure
+(<code>backend/core/redis_client.py:15-17</code>, <code>:79-94</code>);
+the Qdrant client has no such retry. The diagnostics route reports the
+configured URL beside the in-process point count
+(<code>backend/main.py:191-196</code>).</p>
+<h3 id="scope">Scope</h3>
+<p>The org comes from the verified token on every route
+(<code>backend/core/auth.py:96-103</code>), and
+<code>search_memories</code> puts it first in every query. Provisioning
+sets the org to the user id
+(<code>backend/api/routes_auth.py:110-118</code>), and no other write of
+the org claim is in the tree (<a href="#recorded-searches">Recorded
+searches</a>), so in practice the key is per user.</p>
+<p>Two reads would cross users if an org were shared. The user filter
+takes <code>filters["user_id"]</code> from the request body before the
+authenticated user (<code>backend/agents/memory_agent.py:97</code>,
+<code>backend/agents/docs_qa_agent.py:61</code>,
+<code>backend/api/routes_memory.py:41</code>). The summary arm reads the
+whole org (<code>backend/agents/memory_agent.py:127-136</code>). A
+request naming another org's meeting as <code>current_meeting_id</code>
+is refused before retrieval
+(<code>backend/api/routes_memory.py:42-55</code>).</p>
+<h3 id="deletion-and-correction">Deletion and correction</h3>
+<p>Deleting a meeting deletes its action items, its row and its points;
+a failed vector delete is logged and the route answers
+<code>deleted</code>
+(<code>backend/api/routes_dashboard.py:182-209</code>). Deleting an
+account deletes the user's points by user id
+(<code>backend/api/routes_auth.py:74-94</code>). The data export reads
+Supabase only, so uploaded documents, which exist only as Qdrant points,
+are not in it
+(<code>backend/services/settings_service.py:590-685</code>). The meeting
+PATCH accepts <code>title</code> and <code>summary</code>
+(<code>backend/api/routes_dashboard.py:154</code>); nothing edits a
+decision in either store.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>scope_enforced</code></strong> — present. The verified
+org is a must-match condition on every vector query; it equals the user
+id after provisioning, and the user filter takes a caller-supplied
+value.</li>
+<li><strong><code>negative_eval</code></strong> — withheld. The
+cross-org test asserts a 403 before any retrieval runs
+(<code>backend/tests/test_security_fixes.py:67-81</code>). The Redis
+test is populated and real — the victim's view holds the chunk, the
+attacker's is empty (<code>:102-113</code>) — but it guards the
+eight-hour live transcript buffer, not the memory store. No test queries
+Qdrant.</li>
+<li><strong><code>trust_state</code></strong> — withheld. No status on a
+point; decision confidence becomes an unread <code>priority</code>.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. One date per
+point, the processing day.</li>
+<li><strong><code>audit_log</code></strong> — withheld. No record of a
+write or a delete.</li>
+<li><strong><code>human_review</code></strong> — withheld. Memory is
+written without a gate; a person can edit a summary or delete a meeting
+after the fact.</li>
+<li><strong><code>tombstone</code></strong> — withheld. Deletion removes
+points and leaves nothing that stops the same text from being stored
+again.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The backend has 61 pytest functions in 10 files, most of them on API
+keys, calendar, settings and dashboard routes with a mock Supabase
+client (<code>backend/tests/mock_db.py</code>). CI runs only
+<code>tests/test_api_keys.py</code>
+(<code>.github/workflows/ci.yml:57</code>), and the root
+<code>test:backend</code> script adds the calendar routes
+(<code>package.json:15</code>). The frontend job lints and builds.</p>
+<p>Two files touch memory. <code>test_suite.py</code>'s
+<code>test_03_multi_meeting_memory_query</code> upserts one decision and
+asserts only that the answer has <code>answer</code> and
+<code>confidence</code> keys; it needs live Supabase, Qdrant and Gemini
+(<code>backend/tests/test_suite.py:159-193</code>).
+<code>test_security_fixes.py</code> holds the two scope tests named
+under <a href="#marks">Marks</a>. No test calls
+<code>search_memories</code> or
+<code>delete_meeting_memories</code>.</p>
+<p>Cases to want first: points for two orgs and a query from one,
+asserting the other's are absent while its own are present; a meeting
+processed twice, asserting one copy; a deleted meeting followed by a
+query; a first-call Qdrant failure, asserting the write fails rather
+than landing in process memory.</p>
+<p>No paper describes MeetMaxxing: <code>CITATION.cff</code> is absent
+and the search for arXiv, DOI and BibTeX references returns nothing. I
+ran none of the tests.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the tenant key in the query function.</strong>
+<code>search_memories</code> adds the org before any optional condition
+and applies the filter to both prefetch arms and the fused query, so no
+caller can forget it.</li>
+<li><strong>Delete by the key you scope by.</strong> A meeting's points
+go by meeting and org in one filter delete.</li>
+<li><strong>Return citations by index.</strong> Asking the model for the
+indexes it used, then mapping them to stored excerpts, gives a source
+list the model cannot invent.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not fall back from a durable store to process memory
+silently.</strong> Fail the write, or retry the remote store as the
+Redis client here does.</li>
+<li><strong>Do not give derived points random ids.</strong> An id from
+meeting and chunk index makes reprocessing replace rather than add.</li>
+<li><strong>Do not date a memory by when it was processed.</strong> Date
+filters then answer a different question from the one asked.</li>
+<li><strong>Do not let a request field replace the authenticated
+user</strong> in a filter, even where provisioning makes it
+harmless.</li>
+<li><strong>Do not zip two lists filtered differently.</strong> Pair
+each text with its vector before the filter.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits someone building a meeting product who wants the smallest
+cross-meeting recall over transcripts and decisions, one user per
+account, and reads it for the query function and the citation
+mapping.</p>
+<p>Walk away if memory must survive a store outage without loss, if a
+decision must be corrected or retracted, if a team must share an org, or
+if you need to know why the system believes something. Each of those
+needs code this tree does not have.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the in-process Qdrant fallback is meant for production or
+only for tests and local runs, given the three-second timeout and a free
+Render plan.</li>
+<li>Whether shared orgs are planned; the org predicate is per user only
+because provisioning makes it so.</li>
+<li>Whether <code>/reprocess</code> is meant to replace a meeting's
+points.</li>
+<li>Whether <code>meeting_date</code> is meant to hold the meeting's
+start date.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Vector layer: <code>backend/memory/qdrant_client.py</code>,
+<code>backend/memory/schemas.py</code>,
+<code>backend/memory/embeddings.py</code></li>
+<li>Agents: <code>backend/agents/memory_agent.py</code>,
+<code>backend/agents/docs_qa_agent.py</code>,
+<code>backend/agents/realtime_agent.py</code>,
+<code>backend/agents/orchestrator.py</code>,
+<code>backend/agents/summary_agent.py</code></li>
+<li>Pipeline and guardrails:
+<code>backend/services/meeting_pipeline.py</code>,
+<code>backend/services/guardrails.py</code></li>
+<li>Routes: <code>backend/api/routes_memory.py</code>,
+<code>backend/api/routes_context.py</code>,
+<code>backend/api/routes_meeting.py</code>,
+<code>backend/api/routes_dashboard.py</code>,
+<code>backend/api/routes_auth.py</code>,
+<code>backend/api/routes_transcript.py</code></li>
+<li>Auth, storage clients, config: <code>backend/core/auth.py</code>,
+<code>backend/core/database.py</code>,
+<code>backend/core/redis_client.py</code>,
+<code>backend/core/config.py</code>, <code>backend/main.py</code></li>
+<li>Schema: <code>backend/supabase_migrations.sql</code>,
+<code>supabase/migrations/</code></li>
+<li>Clients: <code>frontend/src/lib/api.ts</code>,
+<code>frontend/src/app/context/_hooks/useContextManager.ts</code>,
+<code>extension/sidebar-app/src/components/organisms/ContextAgent.tsx</code></li>
+<li>Tests: <code>backend/tests/test_security_fixes.py</code>,
+<code>backend/tests/test_suite.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>Three memory types have no producer.</strong>
+<code>git grep -n -E 'MemoryType\.[A-Z_]+' -- backend</code> returns the
+rerank weights at <code>backend/agents/memory_agent.py:65-69</code>, a
+filter on <code>KEY_TOPIC</code> at
+<code>backend/agents/realtime_agent.py:159</code>, and writers of
+<code>KEY_TOPIC</code> (<code>backend/api/routes_context.py:92</code>),
+<code>TRANSCRIPT_CHUNK</code>
+(<code>backend/services/meeting_pipeline.py:378</code>) and
+<code>DECISION</code> (<code>:397</code>, and the test at
+<code>backend/tests/test_suite.py:178</code>).</li>
+<li><strong>Only the dashboard delete removes a meeting's
+points.</strong>
+<code>git grep -n -E 'delete_meeting_memories' -- .</code> returns the
+definition at <code>backend/memory/qdrant_client.py:344</code> and
+<code>backend/api/routes_dashboard.py:12</code>, <code>:205</code>.</li>
+<li><strong>No point's text is edited.</strong>
+<code>git grep -n -E 'set_payload|overwrite_payload|update_vectors|delete_payload' -- backend</code>
+returns only the filename rename at
+<code>backend/api/routes_context.py:387</code>.</li>
+<li><strong>The org claim has one writer.</strong>
+<code>git grep -n -i 'app_metadata' -- backend</code> returns the two
+reads in <code>backend/core/auth.py:98</code>, <code>:137</code>, the
+provisioning write at <code>backend/api/routes_auth.py:118</code> with
+its docstring and comment, and a test fixture.</li>
+<li><strong>No lifecycle or audit field.</strong>
+<code>git grep -n -i -E 'audit|tombstone|supersed|valid_from|valid_until|quarantin|pending_review|approved' -- backend supabase</code>
+returns nothing.</li>
+<li><strong>The answer guardrail's model branch has no caller.</strong>
+<code>git grep -n 'eval_with_llm' -- backend</code> returns the
+parameter and the branch in
+<code>backend/services/guardrails.py:144</code>, <code>:167</code>.</li>
+<li><strong>No test reaches the vector query or delete.</strong>
+<code>git grep -n -E 'search_memories|delete_meeting_memories|upsert_memories|qdrant' -- backend/tests</code>
+returns <code>ensure_collection</code> and <code>upsert_memories</code>
+in <code>backend/tests/test_suite.py:26</code>, <code>:166</code>,
+<code>:182</code>.</li>
+<li><strong>The export does not read Qdrant.</strong>
+<code>git grep -n -i -E 'qdrant' -- backend/services/settings_service.py</code>
+returns nothing.</li>
+<li><strong>No Lyzr or ADK dependency, no A2A.</strong>
+<code>git grep -n -i -E 'lyzr|google-adk|a2a' -- backend/pyproject.toml backend/requirements.txt</code>
+returns nothing; <code>git grep -n -i -E 'a2a' -- '*.py'</code> returns
+nothing;
+<code>git grep -n -i -E 'google-adk|google\.adk' -- . ':!*.lock' ':!*package-lock.json'</code>
+returns nothing. As a control,
+<code>git grep -n -i lyzr -- backend/core/config.py</code> returns
+<code>:64-65</code>.</li>
+<li><strong>No MCP surface.</strong>
+<code>git grep -n -i -E 'mcp' -- backend extension frontend/src ':!*package-lock.json' ':!*.lock'</code>
+returns nothing; <code>frontend/package.json:14</code> names
+<code>@m3e/mcp</code>, a Material 3 component package.</li>
+<li><strong>No licence.</strong>
+<code>git ls-files | grep -i -E '(^|/)(licen[sc]e|copying|notice)'</code>
+returns nothing;
+<code>git grep -n -i -E 'licen[sc]e|copyright|all rights reserved' -- . ':!*package-lock.json' ':!*uv.lock'</code>
+returns nothing.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- .</code> returns
+nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/darshan-gowdaa/MeetMaxxing/commit/583212dc730cb77e0d9fdea7e89ce98563ebb27b"><code class="commit-id" title="583212dc730cb77e0d9fdea7e89ce98563ebb27b">583212dc…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>main</code> reached on 2026-12-04; the shortlist assessed
+<code>260f9c7f104d</code>, which the depth-1 clone does not hold.
+Screened: no auto-run surface; two build-time execution points
+(<code>backend/tests/conftest.py</code> and the root
+<code>package.json</code> <code>postinstall</code> script); nine
+dependency surfaces inside the cooldown, a count the depth-1 clone
+inflates; four floating surfaces (<code>backend/requirements.txt</code>,
+and <code>package.json</code> in the root, <code>frontend/</code> and
+<code>extension/sidebar-app/</code>). Nothing was installed, built or
+run, and none of the 61 test functions was run. One mark (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 944 reports.**
+**This page covers all 945 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8763,3 +8763,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 245,926 lines of Python under `eimemory`, 82,690 of them governance, in 2,023 commits dated 21 April to 3 December 2026, 1,684 under the maintainer's account; 9,948 pytest functions run in CI, none run here. Four marks: `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: facts change on dates people state, "as of" questions must get the value that held then, and a model must not be the one to supply the date.
 - Do not copy when: you want an embeddable memory library, several users share one deployment and must not read each other's memory, or a removed memory must stay removed.
+
+### [`meetmaxxing`](../systems/meetmaxxing/)
+- Best idea: **the tenant key lives in the query function.** `search_memories` begins every filter with the org from the verified token and applies it to the dense prefetch, the sparse prefetch and the fused query, so no caller can omit it (`backend/memory/qdrant_client.py:203-208`, `:303-327`).
+- Second idea: answers cite by index; the model returns the indexes of the points it used, and the response maps them to stored excerpts with meeting, date, speaker and score (`backend/agents/memory_agent.py:38-59`, `:239-246`).
+- Biggest risk: **a failed first call makes memory volatile.** If the remote Qdrant fails on first use, under a three-second timeout, `get_qdrant` returns an in-process store for the life of the event loop, and the diagnostics route reports the configured URL beside that store's point count (`backend/memory/qdrant_client.py:28-79`, `backend/main.py:191-196`).
+- Second risk: storage runs in a `gather` with `return_exceptions=True` and nothing logs a failed write; `/reprocess` adds a full copy of a meeting under fresh ids; `meeting_date` is the processing day; a decision without text shifts later decisions onto their neighbours' vectors.
+- Most reusable component: `search_memories` in `backend/memory/qdrant_client.py:191-341`, a hybrid Qdrant query with a mandatory tenant condition.
+- Maturity impression: no licence, so all rights reserved; 10,130 lines of Python in 42 backend files, 749 of them the memory layer, in 337 commits dated 18 July to 30 November 2026, 314 under the maintainer's account; 61 pytest functions, 5 run in CI, none touching the vector query, none run here. One mark: `scope_enforced`.
+- Study when: you want the smallest cross-meeting recall for one user per account, behind a tenant filter that cannot be skipped.
+- Do not copy when: memory must survive a store outage, a stored decision must be corrected, a team must share an org, or you need to know why the system believes something.

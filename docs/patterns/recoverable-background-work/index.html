@@ -547,6 +547,23 @@ and queues a replay
 Nothing on the server wakes a curator, so due work waits for the agent's
 next turn. <strong>A lease, a fence and a cursor compare-and-swap make a
 model-written plan as safe to retry as any other job.</strong></p>
+<p><strong><a href="../../systems/meetmaxxing/">MeetMaxxing</a> fails
+open at three points on one write path and records none of
+them.</strong> The meeting-end pipeline is a FastAPI background task
+whose storage step runs in a <code>gather</code> with
+<code>return_exceptions=True</code> and discarded results, and a failed
+embedding batch leaves empty slots that the upsert silently drops
+(<code>backend/services/meeting_pipeline.py:575-581</code>,
+<code>backend/memory/embeddings.py:187-194</code>,
+<code>backend/memory/qdrant_client.py:141-145</code>). Underneath, a
+remote Qdrant that fails on first use is replaced by an in-process store
+for the life of the process
+(<code>backend/memory/qdrant_client.py:57-77</code>). Every point gets a
+fresh id and nothing deletes a meeting's points before writing, so
+<code>/reprocess</code>, the only retry, adds a copy rather than
+repairing (<code>backend/api/routes_meeting.py:82-109</code>). <strong>A
+retry path needs deterministic ids, or every retry is a
+duplicate.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>
