@@ -958,6 +958,22 @@ Hub's recall never passes the <code>as_of</code> that would filter it.
 The accompanying paper replays three values of one field in all six
 arrival orders and reports the latest value kept in all six with the
 guard and in two without.</p>
+<p><a href="../../systems/brain4agent/">Brain4Agent</a> closes the two
+axes at two instants and reopens both with a NULL. Each turn carries
+<code>valid_from</code> and <code>known_from</code>, opened at the write
+instant or at a past instant the agent passes to
+<code>b4a_remember</code>; <code>supersede</code> closes the old row's
+validity at the replacement's <code>valid_from</code> and its belief at
+the replacement's <code>known_from</code>, refusing an inversion on
+either axis (<code>src/brain4agent/store.py:617-626</code>,
+<code>:1614-1645</code>). Recall takes <code>as_of</code>,
+<code>known_as_of</code> or both, half-open, and a committed timeline
+answers the same July date differently on each axis
+(<code>tests/test_bitemporal.py:604-611</code>). A recall without a date
+checks neither window, and <code>unsupersede</code> sets both closures
+to NULL, so the span in which the store believed the correction instead
+is lost (<code>src/brain4agent/store.py:1461-1476</code>,
+<code>:1747-1752</code>).</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

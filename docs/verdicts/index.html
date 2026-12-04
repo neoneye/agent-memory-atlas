@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 949 reports.</strong></p>
+<p><strong>This page covers all 950 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39554,6 +39554,51 @@ store, a graph and PostgreSQL.</li>
 <li><strong>Do not copy when:</strong> a distrusted fact must stop
 reaching the agent, forgetting must hold on every retrieval channel, or
 you cannot run six services behind a vendor licence activation.</li>
+</ul>
+<h3 id="brain4agent"><a
+href="../systems/brain4agent/"><code>brain4agent</code></a></h3>
+<ul>
+<li>Best idea: <strong>two windows closed at two instants.</strong>
+<code>supersede</code> ends the old validity at the replacement's
+<code>valid_from</code> and the old belief at its
+<code>known_from</code>, refuses an inversion on either axis, and recall
+composes <code>as_of</code> with <code>known_as_of</code>
+(<code>src/brain4agent/store.py:1584-1723</code>,
+<code>:1451-1526</code>).</li>
+<li>Second idea: a hit on a superseded memory is redirected to its
+replacement, which inherits the old row's index terms and tags, so the
+correction answers the old wording from the old scope; every search also
+returns the question words the corpus never held
+(<code>src/brain4agent/store.py:1160-1192</code>,
+<code>:1647-1686</code>,
+<code>src/brain4agent/evidence.py:262-383</code>).</li>
+<li>Biggest risk: <strong>scope fails open.</strong> Tags filter only
+when the caller passes them, untagged memories pass every filter, and
+the project tag the MCP server writes is never applied on read
+(<code>src/brain4agent/store.py:1478-1485</code>,
+<code>src/brain4agent/mcp_server.py:279</code>, <code>:361</code>,
+<code>:484-500</code>).</li>
+<li>Second risk: an undated recall ignores both windows;
+<code>unsupersede</code> sets both closures to NULL and erases the span
+in which the correction was believed; recall returns whole-session text,
+superseded and out-of-filter turns included; the agent holds both
+correction verbs and nothing records a change.</li>
+<li>Most reusable component: <code>supersede</code>,
+<code>_visible</code>, <code>_in_window</code> and
+<code>_believed</code> in <code>src/brain4agent/store.py</code>, with
+<code>tests/test_bitemporal.py</code>.</li>
+<li>Maturity impression: Apache-2.0; 5,748 lines of Python in 13 files
+under <code>src/brain4agent</code>, version 0.2.0, in 154 commits dated
+6 to 22 November 2026, all under one author name; 533 pytest functions
+run in CI on Ubuntu and Windows with three retrieval benchmarks as
+gates, none run here. Two marks: <code>bitemporal</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: one agent on one machine needs keyword memory for
+Chinese or mixed text, honest absence signals, and "what did we believe
+then" beside "what was true then".</li>
+<li>Do not copy when: projects or people share a store and must not read
+each other's memory, a correction must hold against the agent that made
+it, or the corpus will outgrow memory.</li>
 </ul>
         </article>
       </div>

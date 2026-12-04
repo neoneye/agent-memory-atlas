@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Python memory for agents
+over one SQLite file: BM25 over stored turns, no model in the core path,
+and validity and belief windows.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Brain4Agent — Agent Memory Atlas">
+    <meta property="og:description" content="A local Python memory for
+agents over one SQLite file: BM25 over stored turns, no model in the
+core path, and validity and belief windows.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Brain4Agent — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Python memory for
+agents over one SQLite file: BM25 over stored turns, no model in the
+core path, and validity and belief windows.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Brain4Agent — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Brain4Agent",
+      "description": "A local Python memory for agents over one SQLite file: BM25 over stored turns, no model in the core path, and validity and belief windows.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">CJK-first BM25 memory whose corrections
+close two time windows and leave scope to the caller</p>
+          <h1>Brain4Agent</h1>
+          <p class="document-deck">A local Python memory for agents over
+one SQLite file: BM25 over stored turns, no model in the core path, and
+validity and belief windows.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/SparkofSpike/Brain4Agent">
+              <span>Source</span>
+              <strong>SparkofSpike/Brain4Agent</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/SparkofSpike/Brain4Agent/commit/3d4b177d5aad0deda12c4155ef0993d331a000d1" title="3d4b177d5aad0deda12c4155ef0993d331a000d1">
+              <span>Analyzed revision</span>
+              <code>3d4b177d…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/SparkofSpike--Brain4Agent" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>SparkofSpike--Brain4Agent</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE and pyproject.toml</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>5,748
+lines of Python in 13 files under src/brain4agent (store.py is 1,859 and
+the tokenizer 1,205), 6,939 lines of tests and 7,720 lines of benchmark
+harnesses and probes</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>154
+commits dated 6 to 22 November 2026, all under one author name; the
+GitHub repository was created on 8 November; version
+0.2.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>533
+pytest functions in 30 files; CI runs them on Ubuntu and Windows under
+Python 3.11 and 3.12, then three retrieval benchmarks as threshold
+gates; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Brain4Agent is a local long-term memory for agents: a Python library,
+CLI and MCP server over one SQLite file. Turns are stored verbatim and
+retrieved by session through an in-memory BM25 index tuned for Chinese,
+with no model call on the default path. A search returns evidence beside
+the ranking: which question words the whole corpus lacks, which each
+session lacks, and how many sessions hold each word.</p>
+<p>Notable: every memory carries two half-open windows, one for when the
+fact held and one for when the store believed it. A correction closes
+both, at two different instants, and recall can ask either question or
+both at once. A hit on a replaced memory is redirected to its
+replacement, which inherits the old row's terms and tags.</p>
+<p>Weak: scope is a tag list the caller may omit, and untagged memories
+pass every filter. A recall without a date ignores the validity window.
+Undoing a correction erases the record of when the store stopped
+believing the old value. Any agent tool call may supersede any
+memory.</p>
+<p>Two marks are present and five are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>,
+unmodified, with the template's copyright placeholder unfilled, so the
+tree names no copyright holder; <code>pyproject.toml</code> declares
+<code>Apache-2.0</code> and credits "Brain4Agent contributors". There is
+no <code>SECURITY.md</code> and no <code>NOTICE</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a turn of conversation, and the unit of retrieval is the
+session that holds it. Nothing about a memory's truth is modelled as a
+state: there is no status column, only a pointer to the memory that
+replaced it and two time windows
+(<code>src/brain4agent/store.py:141-162</code>).</p>
+<p>The two windows answer different questions. <code>valid_from</code>
+and <code>valid_to</code> say when the fact held in the world;
+<code>known_from</code> and <code>known_to</code> say when this store
+held the belief (<code>src/brain4agent/store.py:211-228</code>). Both
+open at the write instant unless the caller names another, and both are
+half-open, so at the moment of a switch exactly one memory answers.</p>
+<p>A correction is a separate memory plus a link.
+<code>supersede(old, new)</code> sets the old row's
+<code>superseded_by</code>, closes its validity where the replacement's
+validity opens, and closes its belief where the replacement's belief
+opens (<code>src/brain4agent/store.py:1614-1625</code>,
+<code>:1688-1692</code>). A later write closes nothing on its own:
+without a supersede call, two values coexist and both are returned.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a supersede closes both windows and redirects undated recall; dates and tags filter only when the caller passes them</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a supersede closes both windows and redirects undated recall; dates and tags filter only when the caller passes them
+flowchart TD
+    REM[&quot;b4a_remember&quot;] --&gt; ROW[&quot;memories row&lt;br/&gt;valid_from, known_from&quot;]
+    ENV[&quot;BRAIN4AGENT_PROJECT&quot;] --&gt; TAG[&quot;tags: project,&lt;br/&gt;kind, date&quot;]
+    TAG --&gt; ROW
+    ROW --&gt; IDX[&quot;in-memory BM25&lt;br/&gt;over turns&quot;]
+    SUP[&quot;b4a_supersede&quot;] --&gt; CLOSE[&quot;old row gets&lt;br/&gt;superseded_by,&lt;br/&gt;valid_to, known_to&quot;]
+    CLOSE --&gt; ROW
+    UNS[&quot;b4a_unsupersede&quot;] --&gt; NUL[&quot;all three&lt;br/&gt;set to NULL&quot;]
+    NUL --&gt; ROW
+    Q[&quot;b4a_recall&quot;] --&gt; IDX
+    IDX --&gt; D{&quot;as_of or&lt;br/&gt;known_as_of?&quot;}
+    D -- &quot;yes&quot; --&gt; WIN[&quot;keep rows inside&lt;br/&gt;the named windows&quot;]
+    D -- &quot;no&quot; --&gt; RED[&quot;superseded hit&lt;br/&gt;goes to successor&quot;]
+    WIN --&gt; T{&quot;tags passed?&quot;}
+    RED --&gt; T
+    T -- &quot;yes&quot; --&gt; F[&quot;drop rows tagged&lt;br/&gt;outside the list;&lt;br/&gt;untagged pass&quot;]
+    F --&gt; OUT[&quot;whole session&lt;br/&gt;text returned&quot;]
+    T -- &quot;no&quot; --&gt; OUT</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>src/brain4agent/store.py</code> is the system: the schema, the
+migrations that add columns to older files, writes, supersession, the
+windows and search. <code>tokenize.py</code> holds the tokenisers and
+the BM25 index with its incremental add and single-row patch.
+<code>evidence.py</code> builds the per-search evidence.
+<code>mcp_server.py</code> is a JSON-RPC loop over stdio written against
+the standard library, and <code>cli.py</code> exposes the same store.
+<code>extract.py</code>, <code>llm.py</code>, <code>judge.py</code> and
+<code>read.py</code> are the optional model paths, all off unless a key
+is set. <code>graph.py</code>, an entity co-occurrence graph, is
+imported only by its test.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>pip install Brain4Agent</code> has no dependencies; the
+<code>precise</code> extra adds jieba (<code>pyproject.toml:11</code>,
+<code>:36-46</code>). The MCP server opens the file named by
+<code>BRAIN4AGENT_DB</code>, or <code>brain.db</code> in the working
+directory (<code>src/brain4agent/mcp_server.py:269-279</code>). WAL mode
+lets the MCP server and the CLI hold the same file, and each process
+reloads its index when SQLite's <code>data_version</code> moves
+(<code>src/brain4agent/store.py:483-501</code>). The whole corpus sits
+in memory; the README puts resident cost at about 1.2 GB per 100,000
+memories.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Remember.</strong> <code>b4a_remember</code> →
+<code>_structured_tags</code> adds <code>date:</code>,
+<code>kind:</code> and <code>project:</code> tags →
+<code>MemoryStore.add</code>, or <code>remember</code> when
+<code>distil</code> is true
+(<code>src/brain4agent/mcp_server.py:346-419</code>).</li>
+<li><strong>Store a turn.</strong> <code>add</code>: reject empty or
+over 100,000 characters, normalise the timestamp and both window
+openings, tokenise, insert, commit, extend the index in place
+(<code>src/brain4agent/store.py:558-744</code>).</li>
+<li><strong>Recall.</strong> <code>b4a_recall</code> →
+<code>search</code> with the caller's tags, <code>as_of</code> and
+<code>known_as_of</code> → <code>_visible</code> per hit →
+<code>_fold_sessions</code> → <code>build_evidence</code> →
+<code>_annotate</code> increments access counts
+(<code>src/brain4agent/mcp_server.py:484-532</code>,
+<code>src/brain4agent/store.py:1073-1254</code>,
+<code>:1338-1365</code>).</li>
+<li><strong>Correct.</strong> <code>b4a_supersede</code> →
+<code>supersede</code>: cycle check, window closures, inversion checks,
+token and tag inheritance, one update on the old row
+(<code>src/brain4agent/store.py:1584-1723</code>).</li>
+<li><strong>Undo.</strong> <code>b4a_unsupersede</code> →
+<code>unsupersede</code> clears the pointer and both closures
+(<code>src/brain4agent/store.py:1725-1764</code>).</li>
+<li><strong>Inject.</strong> <code>brain4agent recall-context</code>
+reads a prompt on stdin and prints matching sessions under a header that
+calls them possibly unrelated
+(<code>src/brain4agent/cli.py:143-195</code>).</li>
+<li><strong>Forget.</strong> <code>forget &lt;session&gt;</code> and
+<code>prune --keep N</code> delete rows
+(<code>src/brain4agent/store.py:993-1056</code>,
+<code>src/brain4agent/cli.py:349-368</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>One table, <code>memories</code>
+(<code>src/brain4agent/store.py:141-162</code>):</p>
+<ul>
+<li>identity and text: <code>id</code>, <code>session_id</code>,
+<code>role</code>, <code>content</code>, <code>created_at</code>, and
+<code>tokens</code>, the cached index-side tokenisation;</li>
+<li>structure: <code>kind</code> (free-form), <code>importance</code>,
+<code>entities</code>, <code>source_text</code> for a distilled memory's
+original turn;</li>
+<li>metadata: <code>tags</code> (space-separated, no spaces inside a
+tag), <code>superseded_by</code>, <code>refs</code>;</li>
+<li>maintenance: <code>fingerprint</code> (SimHash),
+<code>accesses</code>, <code>weight</code>;</li>
+<li>time: <code>valid_from</code>, <code>valid_to</code>,
+<code>known_from</code>, <code>known_to</code>.</li>
+</ul>
+<p>Migrations add each column to an older file and backfill both window
+openings from <code>created_at</code>
+(<code>src/brain4agent/store.py:325-376</code>). Every instant a caller
+supplies is normalised to a UTC ISO string, a bare date to midnight
+(<code>:253-264</code>), and a stored value that does not parse counts
+as inside its window rather than hiding the row
+(<code>:1488-1526</code>).</p>
+<p>Nothing is append-only. Supersession, unsupersession, reinforcement,
+decay and linking update the row in place, and forget and prune delete
+it.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The index side tokenises into Chinese character bigrams plus jieba
+words; the query side uses words with interrogatives removed. Without
+jieba both sides use bigrams
+(<code>src/brain4agent/store.py:48-67</code>). English terms are stemmed
+and stopwords dropped on the query side, an unknown English word may
+match a corpus word one edit away, and two multiplicative bonuses reward
+adjacent query pairs and query terms clustered in a 40-token window
+(<code>src/brain4agent/store.py:79-139</code>, <code>:461-478</code>). A
+session scores its best turn plus half of its next two
+(<code>:1283-1313</code>).</p>
+<p>Because the default excludes superseded memories, the filtered path
+runs on every recall: it ranks the whole index, redirects each
+superseded hit to the end of its chain, and applies
+<code>_visible</code> (<code>src/brain4agent/store.py:1144-1192</code>).
+With a date, the window replaces the redirect, so a March question gets
+the row that held in March.</p>
+<p><strong>A recall without a date checks neither window.</strong>
+<code>_visible</code> tests the windows only when <code>as_of</code> or
+<code>known_as_of</code> is given, and otherwise tests only
+<code>superseded_by</code>
+(<code>src/brain4agent/store.py:1461-1476</code>). The
+<code>valid_from</code> description on <code>b4a_remember</code> says a
+memory whose window has not opened is invisible to recall
+(<code>src/brain4agent/mcp_server.py:103-112</code>); that holds only
+for a dated recall.</p>
+<p>Every result carries <code>corpus_missing</code>, per-session
+<code>missing_terms</code>, <code>term_frequencies</code> and up to five
+<code>related_terms</code>
+(<code>src/brain4agent/evidence.py:262-383</code>). A dated search
+computes coverage against that era and <code>corpus_missing</code>
+against the whole corpus, so a word first written later is reported as
+absent then, not as never written.</p>
+<p><strong>What a hit returns is the session.</strong> The MCP row's
+<code>text</code> and the CLI's output are <code>session_text</code>,
+every turn of the session in write order
+(<code>src/brain4agent/mcp_server.py:481</code>,
+<code>src/brain4agent/store.py:1817-1825</code>). A superseded turn, a
+turn outside the tag filter and a turn outside the asked era are all
+printed if they share a session with the hit.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A write is one synchronous insert and commit, then an in-place
+extension of the BM25 index, so the memory is searchable on the next
+call; the corpus-wide idf tables are recomputed lazily on the next query
+(<code>src/brain4agent/store.py:676-744</code>). <code>batch()</code>
+defers the commit for imports and rolls back on an exception
+(<code>:891-916</code>). Writes block the caller for a few milliseconds;
+the README reports 16.3 ms for the first search after a write at 2,930
+memories.</p>
+<p>Distillation is opt-in on <code>b4a_remember</code> and costs one
+call to an OpenAI-compatible chat endpoint, DeepSeek by default
+(<code>src/brain4agent/llm.py:27-28</code>, <code>:82-97</code>). The
+extractor keeps the question's vocabulary, returns up to five memories,
+and stores the original turn as <code>source_text</code>; an empty
+extraction stores nothing, and a failed one stores the raw turn
+(<code>src/brain4agent/store.py:816-890</code>). Its own tool
+description says distilling hurts retrieval.</p>
+<p><strong>Nothing deduplicates or reconciles on write.</strong> The
+SimHash fingerprint is computed on every insert and compared only in
+<code>duplicates_of</code>, which no shipped surface calls. A restated
+value, including one superseded before, becomes a new current
+memory.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No model on the default path, no background pass, and no pass
+rewrites the store. Every search writes one access-count update per
+returned session (<code>src/brain4agent/store.py:1361-1364</code>).
+Opening a store rebuilds the index; the README reports 393 ms at 2,925
+turns.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers seven tools: <code>b4a_remember</code>,
+<code>b4a_supersede</code>, <code>b4a_unsupersede</code>,
+<code>b4a_recall</code>, <code>b4a_ask</code>, <code>b4a_session</code>
+and <code>b4a_stats</code>
+(<code>src/brain4agent/mcp_server.py:44-266</code>).
+<code>b4a_ask</code> retrieves without tags and sends the sessions to
+the configured model under a prompt that asks it to prefer the later
+date and to say when the evidence lacks the answer
+(<code>src/brain4agent/read.py:37-45</code>, <code>:97-135</code>).
+<code>b4a_session</code> returns any session by id.</p>
+<p><code>b4a_supersede</code> tells the model to use it only when the
+caller identifies a correction; nothing else limits it, and
+<code>b4a_unsupersede</code> reverses any link
+(<code>src/brain4agent/mcp_server.py:128-183</code>). Neither records
+who called it.</p>
+<p>Proactive recall is the client's job. <code>recall-context</code>
+prints up to 1,500 characters of matching sessions or nothing, and
+<code>integrations/hooks/recall-before-prompt.ps1</code> pipes a prompt
+into it with no tag filter. The skill under
+<code>integrations/skills/brain4agent/</code> is written in Chinese and
+lists the CLI's <code>forget</code> and <code>prune</code> among its
+commands.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="two-clocks-closed-separately">Two clocks, closed separately</h3>
+<p><code>supersede</code> closes the old validity at the replacement's
+<code>valid_from</code> and the old belief at the replacement's
+<code>known_from</code>, and accepts either explicitly
+(<code>src/brain4agent/store.py:1614-1625</code>). It refuses a closure
+before the opening on either axis, a self-link and a cycle
+(<code>:1606-1645</code>). A committed timeline separates them: a June
+change recorded in August answers July's <code>known_as_of</code> with
+the old value and July's <code>as_of</code> with the new one
+(<code>tests/test_bitemporal.py:604-611</code>).</p>
+<h3 id="undo-rewrites-the-belief-axis">Undo rewrites the belief
+axis</h3>
+<p><code>unsupersede</code> sets <code>superseded_by</code>,
+<code>valid_to</code> and <code>known_to</code> to NULL
+(<code>src/brain4agent/store.py:1747-1752</code>). The old row is then
+believed from its original <code>known_from</code> with no gap, so a
+<code>known_as_of</code> inside the span between the supersede and the
+undo returns both values, though the store held only the replacement
+then. The test's comment says the old row is believed from the moment
+the link was withdrawn (<code>tests/test_bitemporal.py:634-644</code>);
+the code keeps no such moment. Terms and tags the replacement inherited
+stay, by design.</p>
+<h3 id="scope-fails-open">Scope fails open</h3>
+<p>Tags filter only when the caller passes a list, match on any overlap,
+and never exclude an untagged memory
+(<code>src/brain4agent/store.py:1478-1485</code>). The server writes
+<code>project:</code> from <code>BRAIN4AGENT_PROJECT</code> on every
+remember and never reads it on recall
+(<code>src/brain4agent/mcp_server.py:279</code>, <code>:361</code>,
+<code>:484-500</code>). <code>b4a_ask</code>, <code>b4a_session</code>
+and the shipped hook take no tags.</p>
+<h3 id="no-record-of-change">No record of change</h3>
+<p>There is one table and no event log. A supersede, an undo, a decay or
+a forget leaves only the row's current values, or no row.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>bitemporal</code></strong> — present. Validity and
+belief windows apart from <code>created_at</code>, set through MCP,
+closed by supersede, filtered by <code>as_of</code> and
+<code>known_as_of</code>; an undated recall ignores them, and undo
+erases a closure.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+cases assert a superseded memory, another era and another tag absent
+from results.</li>
+<li><strong><code>scope_enforced</code></strong> — withheld. The tag
+filter is a real predicate on the read path, and it is optional:
+omitted, it filters nothing, and an untagged memory passes it. The
+project tag the server writes never reaches a read.</li>
+<li><strong><code>trust_state</code></strong> — withheld.
+<code>superseded_by</code> is a pointer, <code>kind</code> is free-form,
+and <code>importance</code> and <code>weight</code> are floats; the
+judge's <code>uncertain</code> is a search result and is never stored
+(<code>src/brain4agent/store.py:1766-1815</code>).</li>
+<li><strong><code>audit_log</code></strong> — withheld. One table,
+updated in place; no mutation record.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A superseded row
+keeps its content, and <code>add</code> consults neither it nor the
+fingerprint, so the same value written again is a new current
+memory.</li>
+<li><strong><code>human_review</code></strong> — withheld. No memory
+waits in any state, and the agent holds both correction verbs.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 533 pytest functions in 30 files under
+<code>tests/</code>, none skipped by a guard. CI installs with
+<code>pip install -e ".[precise,dev]"</code>, runs ruff and the suite on
+Ubuntu and Windows under Python 3.11 and 3.12, then three gates: the
+Chinese end-to-end benchmark at hit@1 0.92, PrecisionMemBench at pass
+0.82 and active 0.78, and LoCoMo session retrieval at hit@1 0.62
+(<code>.github/workflows/test.yml:16-59</code>). A test pins that the
+PrecisionMemBench runner fails above its actual rate
+(<code>tests/test_bench.py:275-293</code>).</p>
+<p>The bitemporal file has 43 cases, written before the implementation
+by its own account. The negative cases that earn the mark sit on
+populated stores: the superseded value beside its replacement
+(<code>tests/test_metadata.py:80-85</code>), January and June values
+asked about March (<code>tests/test_bitemporal.py:162-179</code>), and
+two scopes holding rows the third must not see
+(<code>tests/test_supersede_scope.py:49-66</code>).</p>
+<p>The README reports PrecisionMemBench passing 74 cases out of 77, with
+42 passes among the 43 active ones, LongMemEval <code>s</code> hit@10
+0.9660, and LoCoMo session hit@1 0.7054. LoCoMo and PrecisionMemBench
+data are committed; LongMemEval data is fetched. The README also shows a
+dense same-topic corpus taking Chinese hit@1 from 0.950 to 0.000. I ran
+none of them.</p>
+<p>Cases to want first: a forward-dated memory under an undated recall;
+a <code>known_as_of</code> inside a superseded-then-restored span; a
+correction appended to the old memory's session, asserting the returned
+text.</p>
+<p>No paper describes Brain4Agent. <code>CITATION.cff</code> is absent,
+and the arXiv identifiers in the tree cite other work as the basis for
+design decisions.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Close the two axes at two instants.</strong> The fact
+stopped at the replacement's valid start; the belief stopped when the
+replacement was recorded. Default each from the replacement, refuse an
+inverted window.</li>
+<li><strong>Redirect, do not drop.</strong> A hit on the old wording
+resolves to the replacement, and the replacement inherits the old row's
+terms and scope, so a correction is findable by the question that found
+the mistake.</li>
+<li><strong>Return absence as evidence.</strong> Words the corpus never
+held, and words each session lacks, cost nothing to compute and let the
+caller abstain.</li>
+<li><strong>Gate CI on retrieval numbers.</strong> A threshold per
+benchmark makes a ranking regression a red build.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not make the undo a NULL.</strong> Reopening a closed
+belief by clearing <code>known_to</code> rewrites what the store
+believed; append a new interval instead.</li>
+<li><strong>Do not let scope be absent by default.</strong> A filter the
+caller may omit, and that untagged rows pass, is a hint. Apply the
+server's own project on read.</li>
+<li><strong>Do not return the container when the filter judged the
+row.</strong> Whole sessions carry turns the filter excluded.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one developer, one machine and a corpus in the low thousands of
+turns, mostly Chinese or mixed, where keyword recall with honest absence
+signals beats an embedding service. The code is small, carefully
+reasoned and measured, and the decision log explains nearly every
+constant.</p>
+<p>Walk away if several projects or people share a file and must not
+read each other's memory, if a correction must be durable against the
+agent that made it, or if the corpus will reach hundreds of thousands of
+turns.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether a recall without a date is meant to exclude a memory whose
+validity has not opened, as the remember tool's description says.</li>
+<li>Whether <code>unsupersede</code> should record its own instant on
+the belief axis.</li>
+<li>Whether the server's <code>BRAIN4AGENT_PROJECT</code> is meant to
+scope recall as well as tag writes.</li>
+<li>Whether recall should return the matched turns rather than the whole
+session.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Store, schema, windows, supersession:
+<code>src/brain4agent/store.py</code></li>
+<li>Tokenisers and BM25: <code>src/brain4agent/tokenize.py</code></li>
+<li>Evidence: <code>src/brain4agent/evidence.py</code></li>
+<li>Agent surface: <code>src/brain4agent/mcp_server.py</code>,
+<code>src/brain4agent/cli.py</code>,
+<code>integrations/hooks/recall-before-prompt.ps1</code>,
+<code>integrations/skills/brain4agent/SKILL.md</code></li>
+<li>Model paths: <code>src/brain4agent/extract.py</code>,
+<code>src/brain4agent/llm.py</code>,
+<code>src/brain4agent/judge.py</code>,
+<code>src/brain4agent/read.py</code></li>
+<li>Unwired: <code>src/brain4agent/graph.py</code></li>
+<li>Decisions: <code>docs/decisions.md</code></li>
+<li>Tests: <code>tests/test_bitemporal.py</code>,
+<code>tests/test_metadata.py</code>,
+<code>tests/test_supersede_scope.py</code>,
+<code>tests/test_unsupersede.py</code>,
+<code>tests/test_mcp_server.py</code>, <code>tests/test_bench.py</code>;
+harness <code>bench/pmb/harness.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>One table, no mutation log.</strong>
+<code>git grep -n 'CREATE TABLE' -- .</code> returns
+<code>src/brain4agent/store.py:142</code> and three fixtures in tests;
+<code>git grep -n -i -E 'audit|journal|history_table|event_log' -- src</code>
+returns a comment at <code>store.py:224</code> and the WAL comment and
+pragma at <code>:296</code> and <code>:300</code>.</li>
+<li><strong>No review or status state.</strong>
+<code>git grep -n -i -E 'pending|approve|review|status' -- src/brain4agent/store.py src/brain4agent/mcp_server.py</code>
+returns nothing.</li>
+<li><strong>Maintenance functions have no shipped caller.</strong>
+<code>git grep -n -E 'prune_by_weight\(|\.decay\(|\.reinforce\(|\.link\(|duplicates_of\(' -- src integrations</code>
+returns the two definitions at <code>store.py:1022</code> and
+<code>:1256</code> and two comments.</li>
+<li><strong>No duplicate check on write.</strong>
+<code>git grep -n 'near_duplicate' -- src</code> returns the definition
+in <code>simhash.py:81</code>, the import, and
+<code>store.py:1279</code> inside <code>duplicates_of</code>.</li>
+<li><strong>No value-keyed rejection.</strong>
+<code>git grep -n -i -E 'reject|tombstone|blocklist|denylist' -- src</code>
+returns comments and docstrings only.</li>
+<li><strong>The project tag is write-only.</strong>
+<code>git grep -n -E 'self\.project' -- src</code> returns
+<code>mcp_server.py:279</code> and <code>:361</code>, the latter in
+<code>_structured_tags</code>.</li>
+<li><strong>The graph is unwired.</strong>
+<code>git grep -n -F 'brain4agent.graph' -- .</code> returns
+<code>tests/test_graph.py:13</code> only.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -l -i -E 'arxiv|doi\.org|bibtex' -- .</code> returns two
+benchmark scripts, three documents in <code>docs/</code>,
+<code>mcp_server.py</code> and <code>read.py</code>, all citing other
+work.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/SparkofSpike/Brain4Agent/commit/3d4b177d5aad0deda12c4155ef0993d331a000d1"><code class="commit-id" title="3d4b177d5aad0deda12c4155ef0993d331a000d1">3d4b177d…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>main</code>. Screened: three files scanned; no auto-run surface,
+none inside the cooldown, no build-time execution point, and one
+floating surface (<code>pyproject.toml</code> with no lockfile);
+<code>FOR_AGENTS.md</code> read as data. Nothing was installed, built or
+run, and none of the 533 test functions was run. Two marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

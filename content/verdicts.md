@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 949 reports.**
+**This page covers all 950 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8813,3 +8813,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - **Maturity impression:** large and actively built (665 commits from 23 April to 3 December 2026, 623 Rust tests and 392 KEX pytest functions), but CI runs `cargo check` for the API and no pytest step, and no test exercises the correction skip.
 - **Study when:** you want corrections that survive re-extraction from a model, or job-lineage scoping across a vector store, a graph and PostgreSQL.
 - **Do not copy when:** a distrusted fact must stop reaching the agent, forgetting must hold on every retrieval channel, or you cannot run six services behind a vendor licence activation.
+
+### [`brain4agent`](../systems/brain4agent/)
+- Best idea: **two windows closed at two instants.** `supersede` ends the old validity at the replacement's `valid_from` and the old belief at its `known_from`, refuses an inversion on either axis, and recall composes `as_of` with `known_as_of` (`src/brain4agent/store.py:1584-1723`, `:1451-1526`).
+- Second idea: a hit on a superseded memory is redirected to its replacement, which inherits the old row's index terms and tags, so the correction answers the old wording from the old scope; every search also returns the question words the corpus never held (`src/brain4agent/store.py:1160-1192`, `:1647-1686`, `src/brain4agent/evidence.py:262-383`).
+- Biggest risk: **scope fails open.** Tags filter only when the caller passes them, untagged memories pass every filter, and the project tag the MCP server writes is never applied on read (`src/brain4agent/store.py:1478-1485`, `src/brain4agent/mcp_server.py:279`, `:361`, `:484-500`).
+- Second risk: an undated recall ignores both windows; `unsupersede` sets both closures to NULL and erases the span in which the correction was believed; recall returns whole-session text, superseded and out-of-filter turns included; the agent holds both correction verbs and nothing records a change.
+- Most reusable component: `supersede`, `_visible`, `_in_window` and `_believed` in `src/brain4agent/store.py`, with `tests/test_bitemporal.py`.
+- Maturity impression: Apache-2.0; 5,748 lines of Python in 13 files under `src/brain4agent`, version 0.2.0, in 154 commits dated 6 to 22 November 2026, all under one author name; 533 pytest functions run in CI on Ubuntu and Windows with three retrieval benchmarks as gates, none run here. Two marks: `bitemporal`, `negative_eval`.
+- Study when: one agent on one machine needs keyword memory for Chinese or mixed text, honest absence signals, and "what did we believe then" beside "what was true then".
+- Do not copy when: projects or people share a store and must not read each other's memory, a correction must hold against the agent that made it, or the corpus will outgrow memory.
