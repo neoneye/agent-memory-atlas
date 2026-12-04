@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-950, generated from each report's frontmatter —
+951, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-950, generated from each report's frontmatter —
+951, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-950, generated from each report's frontmatter —
+951, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 950, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 951, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-950, generated from each report's frontmatter —
+951, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 950 systems by the seven mechanisms
+filters all 951 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -38066,6 +38066,50 @@ corrections into the same file as what they correct; extraction is
 at-least-once and the default store has no idempotency</td>
 </tr>
 <tr>
+<td><a
+href="../systems/strands-stash/"><code>strands-stash</code></a></td>
+<td>Two kinds: a note, one Markdown file per topic and session with a
+title line and up to four fixed sections; and a record of the bound
+AgentCore Memory, written as one Markdown file with its metadata</td>
+<td>Notes as read-only files under local/memories/ in the mount point;
+records live in AgentCore Memory and appear in the mount as a cache
+bounded by a byte budget and per-source expiry; an on-disk queue per
+mount holds unsent turns and notes</td>
+<td>The agent reads and greps the mount; stash search sends a semantic
+query to AgentCore RetrieveMemoryRecords inside the configured
+namespaces, writes the hits as files and returns previews; the local
+store has no search of its own</td>
+<td>The agent saves a note through a CLI command or the save_note MCP
+tool; the daemon checks it and replaces the file atomically. Hooks queue
+each turn from the harness transcript, and the daemon sends turns as
+CreateEvent and notes as one record each</td>
+<td>A note save replaces the whole file and updates its record in place;
+no product path deletes a record, and a note file deleted by hand leaves
+its copy in the source; stash delete --remove-data removes only the
+local copy</td>
+<td>Up to five configured namespaces per AgentCore source, templatable
+with values such as ${actorId}, enforced on search and sent on every
+list and retrieve; notes are partitioned into session folders for
+writing and shared for reading</td>
+<td>A local daemon and CLI; hooks, steering blocks and a stash MCP
+server for Claude Code, Codex and Kiro; a Strands MemoryStore and
+MemoryManager in Python and TypeScript; AgentCore Runtime examples</td>
+<td>Hydration at mount start (recent records, four fixed profile queries
+per namespace, configured prefetch); record refresh, expiry and
+least-recently-used eviction; a note request to the agent after 45,000
+tokens of new session text; queue writers with retry</td>
+<td>None stored; note files are mode 0444; the note template asks for
+'true when' and hypothesis status in prose, which no code reads</td>
+<td>A note format checked in code with a refusal that names the fix;
+idempotent writes keyed by client tokens; a mount that excludes a
+session's own notes from its search and never places a second copy of
+its own notes; a byte budget that bounds what reaches disk</td>
+<td>Nothing in the tree deletes a record; namespaces are a view, not a
+boundary; full tool results go to the memory on write-back; four fixed
+profile queries, health among them, run at every mount start and cannot
+be turned off; correction is a whole-note overwrite with no history</td>
+</tr>
+<tr>
 <td><a href="../systems/stratagate/"><code>stratagate</code></a></td>
 <td>A block of conversation turns held as six layers, L0 title and tags
 through L5 verbatim messages and tool records; an event card with title,
@@ -43326,7 +43370,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>93 of 950:</em> <a
+<p><em>93 of 951:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -43423,7 +43467,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>249 of 950:</em> <a
+<p><em>249 of 951:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -43682,7 +43726,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>172 of 950:</em> <a
+<p><em>172 of 951:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -43865,7 +43909,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>427 of 950:</em> <a
+<p><em>428 of 951:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
 href="../systems/active-memory-index/"><code>active-memory-index</code></a>,
@@ -44259,6 +44303,7 @@ href="../systems/sqlite-memory-mcp/"><code>sqlite-memory-mcp</code></a>,
 href="../systems/stash/"><code>stash</code></a>, <a
 href="../systems/statewave/"><code>statewave</code></a>, <a
 href="../systems/strands-agents/"><code>strands-agents</code></a>, <a
+href="../systems/strands-stash/"><code>strands-stash</code></a>, <a
 href="../systems/stratagate/"><code>stratagate</code></a>, <a
 href="../systems/superlocalmemory/"><code>superlocalmemory</code></a>,
 <a href="../systems/supermemory/"><code>supermemory</code></a>, <a
@@ -44312,7 +44357,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>329 of 950:</em> <a
+<p><em>329 of 951:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-context-os/"><code>agent-context-os</code></a>,
@@ -44654,7 +44699,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>118 of 950:</em> <a
+<p><em>118 of 951:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -44776,7 +44821,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>632 of 950:</em> <a
+<p><em>633 of 951:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/active-memory-index/"><code>active-memory-index</code></a>,
@@ -45349,6 +45394,7 @@ href="../systems/sqlite-memory-mcp/"><code>sqlite-memory-mcp</code></a>,
 href="../systems/statewave/"><code>statewave</code></a>, <a
 href="../systems/stella/"><code>stella</code></a>, <a
 href="../systems/strands-agents/"><code>strands-agents</code></a>, <a
+href="../systems/strands-stash/"><code>strands-stash</code></a>, <a
 href="../systems/stratagate/"><code>stratagate</code></a>, <a
 href="../systems/sugar/"><code>sugar</code></a>, <a
 href="../systems/surreal-memory/"><code>surreal-memory</code></a>, <a
@@ -45447,8 +45493,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-632 repositories of
-950 assert that particular material must
+633 repositories of
+951 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -45521,7 +45567,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 950 is the real figure for the second kind, and
+of 951 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

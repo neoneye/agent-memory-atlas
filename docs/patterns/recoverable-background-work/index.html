@@ -564,6 +564,25 @@ fresh id and nothing deletes a meeting's points before writing, so
 repairing (<code>backend/api/routes_meeting.py:82-109</code>). <strong>A
 retry path needs deterministic ids, or every retry is a
 duplicate.</strong></p>
+<p><strong><a href="../../systems/strands-stash/">Strands Stash</a>
+records the range in flight before it sends, and leaves one gap in front
+of the log.</strong> Each mount keeps an ordered log per session of
+turns and notes on disk, read by each writable source and a read tracker
+through their own cursors
+(<code>crates/stash-sync/src/queue.rs:1-14</code>). A cursor saves the
+range of the group in flight before its first send, so a retry after a
+crash covers the same records (<code>:99-108</code>). Every create
+carries a client token over the memory and the actor or namespace, so
+that retry does not write twice
+(<code>crates/backends/agentcore-memory/src/source.rs:197-243</code>). A
+record goes only when every consumer has passed it, and a removal
+refuses while an unsent write remains
+(<code>docs/design/decisions.md:105-115</code>). The note path writes
+the file before the log append, and the code calls the crash between
+them a shortcut
+(<code>crates/stash-daemon/src/control/server.rs:461-463</code>).
+<strong>Mark the range before the send, and the retry is the same
+request.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>

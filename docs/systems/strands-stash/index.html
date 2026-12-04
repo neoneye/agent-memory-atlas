@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="AWS's Apache-2.0 Rust daemon that
+mounts AgentCore Memory, MCP servers and plugins as files for coding
+agents, with a local store of agent-written notes.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Strands
+Stash — Agent Memory Atlas">
+    <meta property="og:description" content="AWS's Apache-2.0 Rust
+daemon that mounts AgentCore Memory, MCP servers and plugins as files
+for coding agents, with a local store of agent-written notes.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Strands
+Stash — Agent Memory Atlas">
+    <meta name="twitter:description" content="AWS's Apache-2.0 Rust
+daemon that mounts AgentCore Memory, MCP servers and plugins as files
+for coding agents, with a local store of agent-written notes.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Strands Stash — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Strands Stash",
+      "description": "AWS's Apache-2.0 Rust daemon that mounts AgentCore Memory, MCP servers and plugins as files for coding agents, with a local store of agent-written notes.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Agent memory mounted as files, with the
+agent's own notes kept beside the records</p>
+          <h1>Strands Stash</h1>
+          <p class="document-deck">AWS's Apache-2.0 Rust daemon that
+mounts AgentCore Memory, MCP servers and plugins as files for coding
+agents, with a local store of agent-written notes.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/strands-agents/stash">
+              <span>Source</span>
+              <strong>strands-agents/stash</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/strands-agents/stash/commit/d2de98fba4345284281092560f797ddce5f58e86" title="d2de98fba4345284281092560f797ddce5f58e86">
+              <span>Analyzed revision</span>
+              <code>d2de98fb…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/strands-agents--stash" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>strands-agents--stash</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, Cargo.toml, package.json and pyproject.toml, with a
+NOTICE</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>124,998
+lines of Rust in 280 files across 16 crates, 18,631 of them in the
+end-to-end test crate; 3,464 lines of Python and TypeScript in the
+Strands and plugin integrations outside their tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>8
+commits dated 29 November to 1 December 2026: a one-line initial commit,
+a release commit that adds the codebase, then six merged pull requests
+from five accounts and one Dependabot bump; the GitHub repository was
+created on 30 October 2026; workspace version 0.0.0, stamped at
+release</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>2,346
+Rust test functions in 191 files, 202 of them in an end-to-end crate
+that needs AWS resources and Claude Code; 128 Python and 66 TypeScript
+cases in the integrations and examples; CI runs the unit suite on three
+platforms and the end-to-end suite in an AWS account; none run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Strands Stash is a Rust daemon from the Strands Agents project that
+mounts an agent's context sources as one directory of files: AgentCore
+Memory records, Bedrock knowledge bases, web search, MCP servers and
+plugins. A coding agent — Claude Code, Codex, Kiro, or a Strands app —
+reads the mount with <code>ls</code>, <code>cat</code> and
+<code>grep</code>, and asks the daemon to search or call a tool. Two
+things in it are memory: a local store of notes the agent writes for
+later sessions, and a write-back path that sends each turn to AgentCore
+Memory, whose server-side strategies turn turns into records. It is
+unrelated to <a href="../stash/">Stash</a>, a different project of the
+same name.</p>
+<p>Notable: the note is a checked artifact. The daemon refuses a note
+with an unknown section, a repeated one, none at all, or a body over
+16,000 characters, and the refusal names the fix. A copy of each note
+goes to the memory under a key naming the store and the session, so a
+search from the same session leaves its own notes out and a search from
+the same mount names the local file, not a duplicate. Every send carries
+a client token, so a retry does not write twice.</p>
+<p>Weak: nothing in the tree deletes a record from the memory. A note
+deleted by hand keeps its copy in the source. Correction is a whole-note
+overwrite with no history. The namespace filter is per-mount
+configuration that the project's own security guide calls a view, not a
+boundary.</p>
+<p>Two marks are present and five withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>,
+<code>Cargo.toml</code>, <code>package.json</code> and
+<code>pyproject.toml</code>, with a <code>NOTICE</code> reading
+<em>"Copyright Amazon.com, Inc. or its affiliates"</em> and no rider.
+The daemon sends anonymous usage pings by default, which
+<code>TELEMETRY.md</code> describes and
+<code>stash usage-analytics disable</code> turns off.
+<code>SECURITY.md</code> asks that suspected vulnerabilities go to the
+AWS Vulnerability Disclosure Program or
+<code>aws-security@amazon.com</code>, not a public issue.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Two kinds of memory sit in one mount, and they are owned
+differently.</p>
+<p>A <strong>note</strong> is owned by Stash. The agent writes one per
+topic, in four fixed sections — key facts, workflows, decisions,
+diagnosis — and the daemon checks it and writes it as a read-only file
+under <code>local/memories/&lt;session&gt;/</code>
+(<code>crates/backends/local/src/note.rs:135-182</code>). Saving the
+same topic in the same session replaces the whole file. Nothing in Stash
+records the previous text.</p>
+<p>A <strong>record</strong> is owned by AgentCore Memory. Stash sends
+turns as events, and the memory's strategies, which run in the service
+and not in this tree, extract summaries, facts and preferences into
+namespaces. Stash reads them back into the mount at hydration and on
+search. The mount is a cache of the source, and the docs say so:
+retention and deletion stay with the source
+(<code>docs/user/guides/security.md:106-109</code>).</p>
+<p>The two meet when a source takes notes: each note becomes one record,
+keyed by <code>stash_key</code>
+(<code>crates/stash-backend/src/events.rs:168-181</code>), and that key
+decides who sees it again.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a note is a checked local file first and a source record second; reads are narrowed to the configured namespaces and drop the searching session's own notes</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a note is a checked local file first and a source record second; reads are narrowed to the configured namespaces and drop the searching session&#39;s own notes
+flowchart TD
+    A[&quot;save_note tool or&lt;br/&gt;stash note save&quot;] --&gt; B{&quot;note check:&lt;br/&gt;sections, topic,&lt;br/&gt;16,000 chars&quot;}
+    B -- &quot;refused&quot; --&gt; R[&quot;error names&lt;br/&gt;the fix&quot;]
+    B --&gt; C[&quot;local/memories/&lt;br/&gt;session/slug.md&lt;br/&gt;0444, whole replace&quot;]
+    C --&gt; Q[&quot;queue log&lt;br/&gt;Record::Note&quot;]
+    H[&quot;turn-end hook&lt;br/&gt;reads transcript&quot;] --&gt; Q
+    Q --&gt; W[&quot;writer per&lt;br/&gt;writable source&quot;]
+    W --&gt; N[&quot;record in notes&lt;br/&gt;namespace, stash_key,&lt;br/&gt;updated in place&quot;]
+    W --&gt; E[&quot;CreateEvent as actor;&lt;br/&gt;strategies extract&lt;br/&gt;outside this tree&quot;]
+    E --&gt; M[&quot;records in&lt;br/&gt;namespaces&quot;]
+    N --&gt; M
+    S[&quot;stash search&lt;br/&gt;path + session&quot;] --&gt; F{&quot;inside a configured&lt;br/&gt;namespace?&quot;}
+    F -- &quot;no&quot; --&gt; X[&quot;refused,&lt;br/&gt;nothing sent&quot;]
+    F -- &quot;yes&quot; --&gt; RT[&quot;RetrieveMemoryRecords&lt;br/&gt;with namespace&quot;]
+    M --&gt; RT
+    RT --&gt; O{&quot;note of the&lt;br/&gt;searching session?&quot;}
+    O -- &quot;yes&quot; --&gt; D[&quot;dropped&quot;]
+    O -- &quot;no&quot; --&gt; P[&quot;file in the mount,&lt;br/&gt;byte budget, expiry&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Cargo workspace of 16 crates. <code>stash-daemon</code> owns the
+mounts and serves a control socket; <code>stash-cli</code> is the
+<code>stash</code> binary, the hooks, the steering writer and the
+<code>stash mcp</code> server; <code>stash-core</code> holds the
+<code>Index</code> of what each mount has on disk, hydration and search.
+The <code>stash-sync</code> crate is the write-back queue and its
+writers; <code>stash-backend</code> defines the <code>Source</code>
+trait and the shared record types; <code>crates/backends/</code> holds
+one crate per source kind — <code>agentcore-memory</code>,
+<code>gateway</code>, <code>local</code>, <code>mcp</code> and
+<code>plugin</code>. The Strands integration in
+<code>integrations/strands-memory-store/</code> is a Python and
+TypeScript <code>MemoryStore</code> that drives the CLI.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>One daemon per user runs beside the agent, started by
+<code>stash create</code>, on Linux or macOS on Apple silicon. It takes
+AWS credentials from the shell that starts it and signs each source only
+with what that source's <code>auth</code> names. A mount with no sources
+serves the local store, so notes need no AWS account. The end-to-end
+suite and the examples assume an AWS account with AgentCore Memory,
+Gateway and Runtime.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Save a note.</strong> <code>save_note</code> or
+<code>stash note save</code> → control <code>NoteSave</code> →
+<code>notes::save</code> checks the mount takes notes, runs
+<code>note::entry</code>, writes the file under the <code>files</code>
+lock, and builds a <code>NoteCopy</code> for writable sources
+(<code>crates/stash-daemon/src/notes.rs:12-51</code>); the server then
+hands the copy to the registry, which appends a
+<code>Record::Note</code> to the session's log
+(<code>crates/stash-daemon/src/control/server.rs:457-469</code>,
+<code>crates/stash-sync/src/notes.rs:215-222</code>).</li>
+<li><strong>Send a note.</strong> <code>SourceWriter::send_note</code>
+looks up the record id it made before, skips a text older than the one
+sent, updates the record or creates one, and stores the id in
+<code>records.json</code>
+(<code>crates/stash-sync/src/writer.rs:81-119</code>);
+<code>put_note</code> maps that to <code>BatchCreateMemoryRecords</code>
+or <code>BatchUpdateMemoryRecords</code> in the notes namespace
+(<code>crates/backends/agentcore-memory/src/source.rs:223-243</code>,
+<code>crates/backends/agentcore-memory/src/ops/sdk.rs:265-319</code>).</li>
+<li><strong>Send turns.</strong> The turn-end hook records the
+transcript; the queue actor reads it from its last offset and appends
+turns; <code>append_turns</code> sends one <code>CreateEvent</code> per
+batch as the configured actor, under a token naming the memory and the
+actor (<code>crates/stash-sync/src/capture/mod.rs:1-6</code>,
+<code>crates/backends/agentcore-memory/src/source.rs:197-221</code>).</li>
+<li><strong>Search.</strong> <code>run_search</code> per path →
+<code>stash_core::search</code>: route the path to a source, widen the
+limit by the session's own notes, ask the source, drop own notes, place
+each hit as a file, and return paths with previews
+(<code>crates/stash-daemon/src/search.rs:36-65</code>,
+<code>crates/stash-core/src/search.rs:53-155</code>).</li>
+<li><strong>Hydrate.</strong> At mount start a memory source lists the
+last seven days, up to 25 records per namespace, and runs four fixed
+profile queries per namespace plus any configured prefetch
+(<code>crates/backends/agentcore-memory/src/hydration.rs:15-125</code>).</li>
+<li><strong>Start a session.</strong> The <code>SessionStart</code> hook
+prints a pointer, a digest of what the mount holds, and — when no source
+keeps the notes — one line per note of other sessions
+(<code>crates/stash-cli/src/commands/hook.rs:226-240</code>,
+<code>:294-343</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><strong>Note</strong>
+(<code>crates/backends/local/src/note.rs:92-133</code>): a slug from the
+topic, a body, and an optional session. The file is
+<code>memories/&lt;session&gt;/&lt;slug&gt;.md</code> or
+<code>memories/&lt;slug&gt;.md</code>. A topic holds at most 200
+characters, a body 1 to 16,000, and the only <code>##</code> headings
+allowed are <code>Key facts</code>, <code>Workflows</code>,
+<code>Decisions</code> and <code>Diagnosis</code>, each at most once
+(<code>:26-37</code>, <code>:260-302</code>). A slug that would lose
+part of the topic ends with eight hex characters of its SHA-256, so two
+topics that fold to one slug keep two notes
+(<code>:304-346</code>).</li>
+<li><strong>Store id</strong>: 32 random hex characters in the data
+root, made once, which every copy's key carries so two hosts with one
+mount name do not collide (<code>:220-250</code>).</li>
+<li><strong>NoteCopy</strong>
+(<code>crates/stash-backend/src/events.rs:183-198</code>): store, name,
+text and <code>saved_at</code>; its key is
+<code>&lt;store&gt;:&lt;session&gt;/&lt;slug&gt;</code>.</li>
+<li><strong>MemoryEntry</strong>
+(<code>crates/stash-backend/src/memory.rs:20-47</code>): id, folder,
+title, text, <code>created_at</code>, <code>updated_at</code>, a
+metadata map, and a search tier. <code>stash_key</code> in the metadata
+marks a note copy (<code>:16-18</code>).</li>
+<li><strong>Queue</strong>
+(<code>crates/stash-sync/src/queue.rs:1-42</code>): per stream, an
+ordered log of <code>Turns</code>, <code>Ingest</code> and
+<code>Note</code> records with a cursor per consumer. A record goes when
+every consumer has passed it, so the log is a buffer, not a
+history.</li>
+</ul>
+<p>No field carries a status, a confidence or a validity interval. The
+note template asks the agent to write
+<code>(true when: …; evidence: …)</code> and
+<code>hypothesis [open|confirmed|refuted]</code> as text
+(<code>crates/stash-prompts/templates/notes/note_body.md:1-15</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The agent's first retrieval is the file system: it reads
+<code>_sources/</code> pages, lists folders and greps. The local store
+declares no search capability, and the code says why — the agent greps
+the notes (<code>crates/backends/local/src/lib.rs:49-53</code>).</p>
+<p><code>stash search</code> (or the <code>search</code> MCP tool) takes
+a query and one or more paths. For an AgentCore source,
+<code>scopes_of</code> sends the requested namespace when a configured
+one encloses it, sends each configured namespace the request encloses,
+and refuses otherwise without a call
+(<code>crates/backends/agentcore-memory/src/source.rs:40-63</code>).
+Each scope is one <code>RetrieveMemoryRecords</code> call with
+<code>namespace</code> or <code>namespacePath</code>
+(<code>crates/backends/agentcore-memory/src/ops/sdk.rs:182-202</code>);
+the hits are merged by the service's score, deduplicated by id and cut
+to the limit, then each gets a tier and query-term weights for its
+preview (<code>source.rs:139-169</code>). Ranking is the service's
+semantic search; Stash adds no lexical arm.</p>
+<p><code>stash_core::search</code> then drops each hit that is a note of
+the searching session, places the rest as files, and records the query
+words against each file for the next session-start digest
+(<code>crates/stash-core/src/search.rs:104-141</code>). A hit that is a
+copy of this mount's own note names the local file instead of writing a
+second one
+(<code>crates/stash-core/src/index/mod.rs:206-221</code>).</p>
+<p>Hydration loads records before the first turn. Beside the configured
+prefetch, it runs four profile queries in every namespace at every mount
+start — preferences, goals, job, and <em>"health conditions, diagnoses,
+allergies, or medications"</em> — and the code states that a config
+cannot turn them off
+(<code>crates/backends/agentcore-memory/src/hydration.rs:15-29</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Notes.</strong> A save blocks the agent for the check and one
+atomic rename of a mode-0444 file
+(<code>crates/backends/local/src/note.rs:158-182</code>), so the note is
+on disk when the call returns. The copy to a source goes through the
+queue asynchronously; a crash between the save and the append keeps the
+note only in the mount, which the code marks as a known shortcut
+(<code>crates/stash-daemon/src/control/server.rs:461-463</code>). A note
+request reaches the agent through a hook after 45,000 tokens of new
+session text at four characters per token, and the count restarts on any
+save (<code>crates/stash-sync/src/notes.rs:22-26</code>,
+<code>:83-133</code>). The steering tells the agent to read a note
+before changing it and write it in full
+(<code>crates/stash-prompts/templates/steering/note_taking.md.j2:41-45</code>).</p>
+<p><strong>Turns.</strong> The hook queues each turn on disk and
+returns; it never exits 2 (<code>docs/design/decisions.md:204</code>).
+The daemon sends batches as events of one actor, splitting a turn over
+100,000 bytes (<code>crates/stash-sync/src/writer.rs:182</code>,
+<code>:235-262</code>). Each tool request and each full tool result is
+an event. The lag before a record exists is the strategy's, in the
+service.</p>
+<p>No background pass rewrites notes. Records in the mount are refreshed
+from the source on a per-source interval and evicted least recently used
+past the byte budget
+(<code>crates/stash-core/src/index/eviction.rs:33-50</code>,
+<code>crates/stash-core/src/index/expiry.rs:14-29</code>). Notes count
+against neither.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Each mount start costs one list per namespace and four searches per
+namespace plus configured prefetch. Each search costs one retrieve call
+per namespace it spans, up to five. Write-back costs one
+<code>CreateEvent</code> per batch and one record call per note
+save.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>stash attach</code> writes a generated steering block into
+<code>CLAUDE.md</code>, <code>AGENTS.md</code> or a Kiro steering file,
+installs hooks, and by default registers the <code>stash</code> MCP
+server, whose own tools are <code>search</code>, <code>status</code> and
+<code>save_note</code>, beside each source tool as
+<code>SOURCE__TOOL</code>
+(<code>crates/stash-cli/src/commands/mcp.rs:30-36</code>,
+<code>:212-227</code>). Without MCP, the agent runs the same verbs as
+shell commands. The Strands <code>StashMemoryStore</code> implements
+search through the CLI and <code>add_messages</code> through its ingest
+command, with a session id that names the note folder
+(<code>integrations/strands-memory-store/python/src/stash_strands/memory_store.py:99-140</code>).</p>
+<p>The agent has no delete verb for a note or a record. It can save a
+note and search; a person can edit or remove a note file by hand, and
+the daemon leaves the edit in place until the next save
+(<code>crates/stash-daemon/src/notes.rs:304-330</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="deletion-stops-at-the-mount">Deletion stops at the mount</h3>
+<p>No product path deletes an AgentCore record: the only
+<code>delete_memory_record</code> call is in the end-to-end crate's
+provisioning helper
+(<code>crates/stash-tests/src/provision.rs:840-842</code>). The security
+guide states the boundary: <code>stash delete --remove-data</code>
+removes only the local copy
+(<code>docs/user/guides/security.md:106-109</code>). A note file deleted
+by hand stays deleted in the mount
+(<code>crates/stash-daemon/src/notes.rs:304-316</code>), and its copy in
+the notes namespace remains a record that another session's search
+returns.</p>
+<h3 id="namespaces-narrow-they-do-not-guard">Namespaces narrow, they do
+not guard</h3>
+<p>The namespace check is real code on the read path, and the project
+says what it is not: <em>"These keys aren't a security boundary"</em>
+(<code>docs/user/guides/security.md:23-26</code>). The daemon runs as
+the agent's user, and the agent has a shell that can run
+<code>stash update</code>. The boundary is the IAM policy of the
+credentials the daemon was started with. Notes have no access control:
+each agent that reads the mount point reads each note
+(<code>docs/user/guides/security.md:96-98</code>).</p>
+<h3 id="what-write-back-sends">What write-back sends</h3>
+<p>A tool result's full text is an event, so a file the agent read
+reaches the memory; the docs say to write back only to a memory that may
+hold it. The four profile queries pull health and job records into files
+at every mount start for any memory that holds them.</p>
+<h3 id="idempotency">Idempotency</h3>
+<p>Every create carries a client token over the memory and the actor or
+namespace, a retry sends the same one, and the writer refuses to send a
+note text older than the one the source has
+(<code>crates/stash-sync/src/writer.rs:94-97</code>). A removal refuses
+to discard an unsent write unless forced
+(<code>docs/design/decisions.md:105-115</code>).</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>scope_enforced</code></strong> — present. A search
+outside every configured namespace is refused before any call, and each
+list and retrieve sends the namespace; per-mount, applied by the
+service, and not on get by id.</li>
+<li><strong><code>negative_eval</code></strong> — present. An in-process
+search over three note copies must return a different session's note and
+not the searching session's, with a control search returning the
+excluded one.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A replaced
+note's text is gone, and nothing records a value the agent or a person
+rejected; a deleted note's copy is not even removed.</li>
+<li><strong><code>trust_state</code></strong> — withheld.
+<code>hypothesis [open|confirmed|refuted]</code> is a line in a prompt
+template; no code parses or filters it.</li>
+<li><strong><code>bitemporal</code></strong> — withheld.
+<code>(true when: …)</code> is prose in the same template; records carry
+<code>created_at</code> and <code>updated_at</code> only.</li>
+<li><strong><code>audit_log</code></strong> — withheld. The queue is
+trimmed once every consumer passes a record, and a note save overwrites
+with no history.</li>
+<li><strong><code>human_review</code></strong> — withheld. Notes and
+turns land with no pending state; a person can edit a note file after
+the fact, which is authoring.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The Rust suite has 2,346 test functions. <code>make test-unit</code>
+runs every crate but the end-to-end one, plus the Python tests of two
+examples, and CI runs it on Linux x86-64, Linux arm64 and macOS with no
+AWS credentials (<code>Makefile:37-42</code>,
+<code>.github/workflows/ci.yml:40-91</code>). The end-to-end crate's 202
+cases run in CI against a provisioned memory and gateway, behind an
+approval gate for pull requests; a missing test resource skips locally
+and fails in CI (<code>crates/stash-tests/src/lib.rs:32-48</code>).</p>
+<p>The negative case worth reading is
+<code>a_search_of_a_session_leaves_out_its_own_notes_and_they_take_no_place_in_the_limit</code>
+(<code>crates/stash-core/src/tests/mod.rs:1693-1746</code>): a fake
+source holds three note copies, a session search with limit 1 must
+return the second, and a search with no session must return the first.
+The live twin saves a note, waits for its record, and asserts another
+session finds it and the saving session does not
+(<code>crates/stash-tests/tests/harness/notes.rs:449-492</code>).</p>
+<p>The AgentCore namespace tests assert request shape against a fake
+that answers per scope
+(<code>crates/backends/agentcore-memory/src/source.rs:472-562</code>),
+which is weaker: no case puts a record of another namespace in reach and
+asserts it absent.</p>
+<p>Cases to want first: a search from a namespace-limited mount over a
+memory holding another actor's record; a note deleted by hand, then a
+search from another session.</p>
+<p>I ran none of them. No paper describes Stash; there is no
+<code>CITATION.cff</code>.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Check the note in code, and make the refusal the
+instruction.</strong> Fixed sections, length bounds and a message naming
+the allowed headings keep a model's notes greppable across
+sessions.</li>
+<li><strong>Key a copy by store and session.</strong> One key lets a
+search drop the searcher's own notes and lets the saving mount show its
+file, not a duplicate.</li>
+<li><strong>Client tokens over the destination.</strong> A token per
+memory and actor or namespace makes retries and two writers safe without
+a lock.</li>
+<li><strong>Fail the skip in CI.</strong> A live test that skips locally
+and asserts in CI closes the suite-that-skips-itself gap.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not ship write-back without a delete.</strong> A copy
+written by the tool should be removable by the tool, or a note deleted
+by hand returns through search.</li>
+<li><strong>Do not hard-wire sensitive prefetch.</strong> A profile
+query for health records that no config can turn off moves that data
+into files on every start.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a team on AWS that has an AgentCore Memory and wants several
+coding harnesses to read it, search it and feed it, with the agent's
+notes surviving compaction. The design pays off when the source does the
+extraction and the access control.</p>
+<p>Walk away if you need the memory layer itself to correct, retract or
+forget values, to separate users on one host, or to run without AWS
+beyond the local notes.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether a note delete verb, or a delete of the copy when the file is
+gone, is planned.</li>
+<li>Whether <code>get</code> by record id is meant to stay outside the
+namespace check.</li>
+<li>Whether the health profile query is meant to run for memories that
+hold no such records, at the cost of one call per namespace per
+start.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Notes: <code>crates/backends/local/src/note.rs</code>,
+<code>crates/backends/local/src/lib.rs</code>,
+<code>crates/stash-daemon/src/notes.rs</code>,
+<code>crates/stash-daemon/src/control/server.rs</code></li>
+<li>AgentCore source:
+<code>crates/backends/agentcore-memory/src/source.rs</code>,
+<code>crates/backends/agentcore-memory/src/ops.rs</code>,
+<code>crates/backends/agentcore-memory/src/ops/sdk.rs</code>,
+<code>crates/backends/agentcore-memory/src/config.rs</code>,
+<code>crates/backends/agentcore-memory/src/hydration.rs</code></li>
+<li>Search and cache: <code>crates/stash-core/src/search.rs</code>,
+<code>crates/stash-core/src/index/</code>,
+<code>crates/stash-core/src/write.rs</code>,
+<code>crates/stash-daemon/src/search.rs</code></li>
+<li>Write-back: <code>crates/stash-sync/src/queue.rs</code>,
+<code>crates/stash-sync/src/writer.rs</code>,
+<code>crates/stash-sync/src/notes.rs</code>,
+<code>crates/stash-sync/src/capture/</code></li>
+<li>Records: <code>crates/stash-backend/src/memory.rs</code>,
+<code>crates/stash-backend/src/events.rs</code></li>
+<li>Agent surface: <code>crates/stash-cli/src/commands/mcp.rs</code>,
+<code>crates/stash-cli/src/commands/hook.rs</code>,
+<code>crates/stash-prompts/templates/</code>,
+<code>integrations/strands-memory-store/</code></li>
+<li>Design: <code>docs/design/decisions.md</code>,
+<code>docs/user/guides/security.md</code></li>
+<li>Tests: <code>crates/stash-core/src/tests/mod.rs</code>,
+<code>crates/stash-tests/tests/harness/notes.rs</code>,
+<code>crates/stash-tests/src/lib.rs</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. There is no
+<code>.gitmodules</code>.</p>
+<ul>
+<li><strong>No product path deletes a record.</strong>
+<code>git grep -n -i -E 'delete_?memory_?record|DeleteMemoryRecord|delete_record|BatchDelete' -- .</code>
+returns <code>crates/stash-tests/src/provision.rs:840-842</code> and
+three cleanup calls in
+<code>crates/stash-tests/tests/harness/notes.rs</code>, all test
+code.</li>
+<li><strong>No rejected-value record.</strong>
+<code>git grep -n -i -E 'tombstone|blocklist|denylist|reject(ed)?_value|suppress' -- 'crates/*.rs'</code>
+returns one logging-test string,
+<code>crates/stash-cli/src/logging/tests.rs:448</code>.</li>
+<li><strong>No audit record.</strong>
+<code>git grep -n -i audit -- crates</code> returns nothing; the same
+pattern over the tree matches two skill files outside
+<code>crates/</code>.</li>
+<li><strong>Hypothesis status is prose.</strong>
+<code>git grep -n -i -E 'confirmed|refuted' -- 'crates/*.rs' 'crates/*.j2' 'crates/*.md'</code>
+returns the note template, two steering lines, and three unrelated test
+strings.</li>
+<li><strong>No validity field.</strong>
+<code>git grep -n -i -E 'valid_from|valid_until|valid_to|validity|true when' -- 'crates/*'</code>
+returns the note template, one note-format test fixture, and two doc
+comments that use "True when" as English.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- .</code> returns a
+tool name in an MCP naming test,
+<code>crates/stash-cli/src/commands/mcp.rs:698-699</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/strands-agents/stash/commit/d2de98fba4345284281092560f797ddce5f58e86"><code class="commit-id" title="d2de98fba4345284281092560f797ddce5f58e86">d2de98fb…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>main</code>. Screened: 44 files scanned; no auto-run surface; 31
+dependency surfaces inside the cooldown, a count the depth-1 clone
+inflates; two build-time execution points; eight unpinned surfaces;
+<code>AGENTS.md</code>, <code>CLAUDE.md</code> and the
+<code>.agents/</code> tree read as data. Nothing was installed, built or
+run, and none of the 2,346 Rust test functions was run. Two marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

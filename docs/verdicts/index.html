@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 950 reports.</strong></p>
+<p><strong>This page covers all 951 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39599,6 +39599,53 @@ then" beside "what was true then".</li>
 <li>Do not copy when: projects or people share a store and must not read
 each other's memory, a correction must hold against the agent that made
 it, or the corpus will outgrow memory.</li>
+</ul>
+<h3 id="strands-stash"><a
+href="../systems/strands-stash/"><code>strands-stash</code></a></h3>
+<ul>
+<li>Best idea: <strong>check the note in code and make the refusal the
+instruction.</strong> <code>note::entry</code> refuses an unknown,
+repeated or missing section, a topic over 200 characters and a body over
+16,000, naming the allowed headings, and the save replaces a read-only
+file atomically (<code>crates/backends/local/src/note.rs:135-182</code>,
+<code>:260-302</code>).</li>
+<li>Second idea: a note's copy in the memory is keyed
+<code>&lt;store&gt;:&lt;session&gt;/&lt;slug&gt;</code>, so a search
+drops the searching session's own notes and asks the source for as many
+extra hits, and a hit on this mount's own copy names the local file
+instead of writing a second one
+(<code>crates/stash-core/src/search.rs:77-117</code>,
+<code>crates/stash-core/src/index/mod.rs:206-221</code>).</li>
+<li>Biggest risk: <strong>nothing deletes a record.</strong> The only
+<code>delete_memory_record</code> call is in the end-to-end crate's
+provisioning helper, <code>stash delete --remove-data</code> removes
+only the local copy, and a note deleted by hand leaves its copy for
+other sessions' searches
+(<code>crates/stash-tests/src/provision.rs:840-842</code>,
+<code>docs/user/guides/security.md:106-109</code>).</li>
+<li>Second risk: correction is a whole-note overwrite with no history;
+namespaces are a per-mount view the security guide says is not a
+boundary; write-back sends full tool results; four profile queries,
+health among them, run in every namespace at every mount start and no
+config turns them off.</li>
+<li>Most reusable component: <code>entry</code>,
+<code>check_sections</code> and <code>slug</code> in
+<code>crates/backends/local/src/note.rs</code>, with
+<code>is_session_note</code> in
+<code>crates/stash-backend/src/events.rs</code> and the consumer cursors
+of <code>crates/stash-sync/src/queue.rs</code>.</li>
+<li>Maturity impression: Apache-2.0, copyright Amazon; 124,998 lines of
+Rust in 280 files across 16 crates, in 8 commits dated 29 November to 1
+December 2026, the codebase arriving in one release commit; 2,346 Rust
+test functions, with CI running the unit suite on three platforms and
+the 202 end-to-end cases in an AWS account, none run here. Two marks:
+<code>scope_enforced</code>, <code>negative_eval</code>.</li>
+<li>Study when: several coding harnesses should read, search and feed
+one managed memory, and an agent's working notes must survive compaction
+in a format a later session can grep.</li>
+<li>Do not copy when: the memory layer itself must correct, retract or
+forget values, users share one host, or the deployment cannot use
+AWS.</li>
 </ul>
         </article>
       </div>

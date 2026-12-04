@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 950 reports.**
+**This page covers all 951 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8823,3 +8823,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 5,748 lines of Python in 13 files under `src/brain4agent`, version 0.2.0, in 154 commits dated 6 to 22 November 2026, all under one author name; 533 pytest functions run in CI on Ubuntu and Windows with three retrieval benchmarks as gates, none run here. Two marks: `bitemporal`, `negative_eval`.
 - Study when: one agent on one machine needs keyword memory for Chinese or mixed text, honest absence signals, and "what did we believe then" beside "what was true then".
 - Do not copy when: projects or people share a store and must not read each other's memory, a correction must hold against the agent that made it, or the corpus will outgrow memory.
+
+### [`strands-stash`](../systems/strands-stash/)
+- Best idea: **check the note in code and make the refusal the instruction.** `note::entry` refuses an unknown, repeated or missing section, a topic over 200 characters and a body over 16,000, naming the allowed headings, and the save replaces a read-only file atomically (`crates/backends/local/src/note.rs:135-182`, `:260-302`).
+- Second idea: a note's copy in the memory is keyed `<store>:<session>/<slug>`, so a search drops the searching session's own notes and asks the source for as many extra hits, and a hit on this mount's own copy names the local file instead of writing a second one (`crates/stash-core/src/search.rs:77-117`, `crates/stash-core/src/index/mod.rs:206-221`).
+- Biggest risk: **nothing deletes a record.** The only `delete_memory_record` call is in the end-to-end crate's provisioning helper, `stash delete --remove-data` removes only the local copy, and a note deleted by hand leaves its copy for other sessions' searches (`crates/stash-tests/src/provision.rs:840-842`, `docs/user/guides/security.md:106-109`).
+- Second risk: correction is a whole-note overwrite with no history; namespaces are a per-mount view the security guide says is not a boundary; write-back sends full tool results; four profile queries, health among them, run in every namespace at every mount start and no config turns them off.
+- Most reusable component: `entry`, `check_sections` and `slug` in `crates/backends/local/src/note.rs`, with `is_session_note` in `crates/stash-backend/src/events.rs` and the consumer cursors of `crates/stash-sync/src/queue.rs`.
+- Maturity impression: Apache-2.0, copyright Amazon; 124,998 lines of Rust in 280 files across 16 crates, in 8 commits dated 29 November to 1 December 2026, the codebase arriving in one release commit; 2,346 Rust test functions, with CI running the unit suite on three platforms and the 202 end-to-end cases in an AWS account, none run here. Two marks: `scope_enforced`, `negative_eval`.
+- Study when: several coding harnesses should read, search and feed one managed memory, and an agent's working notes must survive compaction in a format a later session can grep.
+- Do not copy when: the memory layer itself must correct, retract or forget values, users share one host, or the deployment cannot use AWS.
