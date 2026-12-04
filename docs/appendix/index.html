@@ -21513,6 +21513,58 @@ surface, no build-time execution, nothing inside the cooldown, one FLOAT
 finding on the caret ranges of seven <code>devDependencies</code> in
 <code>package.json</code> with <code>pnpm-lock.yaml</code> present;
 nothing was installed, built or run, and no test was run.</li>
+<li><strong><code>Luo-root/pulse</code> was examined and has no report:
+at the pin it is a data-driven DAG workflow library for Go, and the only
+state it carries past a node is a checkpoint of node outputs for
+resuming the same execution.</strong> MIT (<code>LICENSE</code>,
+"Copyright (c) 2026 Luo-root"), about 16,800 lines of non-test Go
+outside <code>benchmarks/</code>, 990 commits on <code>main</code> by
+the GitHub API, read from a depth-one clone at <a
+href="https://github.com/Luo-root/pulse/commit/e94bdad9e3af0cde0d1c399ed96d5ebbfee5544f"><code class="commit-id" title="e94bdad9e3af0cde0d1c399ed96d5ebbfee5544f">e94bdad9…</code></a>,
+the head of <code>main</code> on 2026-12-04. A <code>Graph</code> of
+nodes declaring the keys they require and provide runs as an
+<code>Execution</code> with its own inputs and state
+(<code>README_en.md:20-22</code>). <code>WithExecCheckpoint</code> hands
+committed node outputs to host-supplied hooks, and its comment leaves
+storage, codec and run identity to an integration layer: Core provides
+no storage (<code>checkpoint.go:167-171</code>);
+<code>RestoreNodes</code> replays those records into a not-yet-started
+execution of the same graph (<code>checkpoint.go:294-319</code>). The
+store is the separate <code>pulse-durable</code> repository
+(<code>README_en.md:32</code>), which <code>go.mod</code> does not
+require; its one dependency is <code>gopkg.in/yaml.v3</code> v3.0.1,
+imported only by <code>yaml/load.go</code>. A checkpoint records what a
+run produced and cannot turn out to be false, so it is workflow control
+state, as in the <code>fabro-sh/fabro</code> and
+<code>shepherd-agents/shepherd</code> entries above. The design notes
+place an agent loop inside one business node, each tool call a fresh
+<code>Execution</code>
+(<code>docs/design/workflow-foundation.md:184</code>). The 2026-12-04
+triage shortlist assessed <a
+href="https://github.com/Luo-root/pulse/commit/8d9aa32bf3aea4af2575e96cb433f0c3cc4ae862"><code class="commit-id" title="8d9aa32bf3aea4af2575e96cb433f0c3cc4ae862">8d9aa32b…</code></a>,
+the v0.2.4 release merge of 15 September 2026, whose tree held
+<code>llm/</code>, <code>host/</code>, <code>loop/</code> and a
+<code>memory/</code> package with an <code>assemble</code> stage and an
+<code>eval/memory_governance_test.go</code>. <a
+href="https://github.com/Luo-root/pulse/commit/2b24b6d1bc731b2748bfa757bad86c3dc4e85b6c"><code class="commit-id" title="2b24b6d1bc731b2748bfa757bad86c3dc4e85b6c">2b24b6d1…</code></a>
+of 8 October 2026 removed them, and <code>Luo-root/pulse-ai</code>,
+created that day for "model calls, tools, and retrieval as workflow
+nodes", had no commits on 4 December 2026 by the GitHub API. The removed
+memory package was not read. Searched at the pin with
+<code>/usr/bin/git grep -n -i -E 'memory|memories|recall|embedding|vector|llm|agent' -- '*.go'</code>
+outside tests: a benchmark note on allocation, a SQLite
+<code>:memory:</code> path in
+<code>benchmarks/production/sqlite.go:21</code>,
+<code>MemorySink</code>, an in-memory log collector for tests
+(<code>observe/sink.go:67-68</code>), and two comments naming LLM fields
+in <code>observe/linelog.go</code>. No <code>.gitmodules</code>.
+<code>SECURITY.md</code> asks for private reporting by email; nothing
+was found to report. Screened before reading: 11 files scanned, no
+auto-run surface, no build-time execution point, 8 dependency surfaces
+inside the seven-day cooldown (Go modules and the site's npm files),
+inflated by the shallow clone, one unpinned surface
+(<code>site/package.json</code>); <code>AGENTS.md</code> read as data.
+Nothing was installed, built or run.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
