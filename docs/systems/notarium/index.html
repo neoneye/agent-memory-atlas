@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted AGPL Markdown
+knowledge base with an MCP endpoint: agents append observations to
+per-category memory notes, versioned in one revision journal with
+people's edits.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Notarium — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted AGPL Markdown
+knowledge base with an MCP endpoint: agents append observations to
+per-category memory notes, versioned in one revision journal with
+people's edits.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Notarium — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted AGPL
+Markdown knowledge base with an MCP endpoint: agents append observations
+to per-category memory notes, versioned in one revision journal with
+people's edits.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Notarium — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Notarium",
+      "description": "A self-hosted AGPL Markdown knowledge base with an MCP endpoint: agents append observations to per-category memory notes, versioned in one revision journal with people's edits.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Markdown knowledge base whose agent
+memory is a category file a person can mute</p>
+          <h1>Notarium</h1>
+          <p class="document-deck">A self-hosted AGPL Markdown knowledge
+base with an MCP endpoint: agents append observations to per-category
+memory notes, versioned in one revision journal with people's edits.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/docouno/notarium">
+              <span>Source</span>
+              <strong>docouno/notarium</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/docouno/notarium/commit/07f52af97b348a63ebee4c83b8674f1365cd27e6" title="07f52af97b348a63ebee4c83b8674f1365cd27e6">
+              <span>Analyzed revision</span>
+              <code>07f52af9…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/docouno--notarium" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>docouno--notarium</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0-only
+in LICENSE, with a separately negotiated commercial licence offered in
+COMMERCIAL-LICENSE.md</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>156,615
+lines of non-test TypeScript in the contract, core, engine, server and
+CLI packages and 74,247 in the React web client; the memory operations
+are packages/core/src/semanticOps/memory/memory.ts (331 lines) and
+recall/recall.ts (327)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>72
+commits on main dated 2 August to 4 September 2026, all under the
+maintainer's account; the GitHub repository was created on 31 July 2026;
+version 0.2.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>540
+Vitest files, 312 beside the packages and 228 under test/; a GitLab CI
+file runs the suite with coverage and a job with a PostgreSQL service;
+none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Notarium is a self-hosted knowledge base over plain Markdown, run as
+one container with a web editor and a built-in MCP endpoint. Agent
+memory is one note class among several. <code>remember_about_user</code>
+and <code>remember_about_project</code> append an observation to a note
+named after its category, in a reserved <code>.notarium/memory/</code>
+mount that the agent cannot choose or leave. <code>recall</code>
+assembles a token-budgeted bundle from full-text, optional vector and
+wikilink neighbours across the spaces the caller can read.</p>
+<p>Notable: memory shares the store, the permissions and the revision
+journal with the person's own notes, so every append is a versioned,
+attributed file a person can read, edit, mute or trash. Concurrent
+appends to one category are serialised on its name key, and a project
+handle narrows recall to that project's documents and its own
+memory.</p>
+<p>Weak: nothing records whether a remembered fact is believed. The one
+control a person has, <code>muted</code>, is a category-level opt-out
+from automatic context, not a correction: search returns the category
+unlabelled, and new observations appended to it are muted with it.</p>
+<p>Three marks are present and four are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> The primary issue is the network clause:
+AGPL-3.0-only (<code>LICENSE</code>, <code>NOTICE</code>, copyright 2026
+Sergey Padurets), and <code>COMMERCIAL-LICENSE.md</code> reads section
+13 as requiring a modified instance offered to others over a network to
+publish its source, with a paid licence for SaaS, resale and embedding.
+Those commercial terms are <em>separately negotiated</em> and are not in
+the tree. <code>THIRD_PARTY_NOTICES.md</code> lists the bundled runtime
+licences, LGPL libvips in the optional vector stack among them. No rider
+restricts analysis. <code>SECURITY.md</code> asks for vulnerabilities
+through GitHub private vulnerability reporting, never a public
+issue.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a file, and a category is its name. The agent passes a
+label such as <code>preferences</code> or <code>decisions</code>; the
+server finds the agent-memory note whose title has the same name key in
+the right subdirectory, and appends the observation as a paragraph
+(<code>packages/core/src/semanticOps/memory/memory.ts:107-128</code>,
+<code>:151-262</code>). The first observation of a category creates the
+file at a path derived from the category, so two racing writers collide
+on one path rather than minting two notes (<code>:85-102</code>).</p>
+<p>There are two axes and no third. About-user memory lives at the root
+of the mount in the person's personal space; about-project memory lives
+in <code>.notarium/memory/&lt;project-id&gt;/</code> in the project's
+space (<code>:273-285</code>, <code>docs/projects.md:72</code>). The
+class is derived from the mount, so the agent chooses neither folder nor
+kind
+(<code>packages/server/src/services/mcp/descriptions.ts:184-204</code>).</p>
+<p>Nothing about a memory's truth is stored. A category carries a
+<code>summary</code>, which feeds the profile, and a <code>muted</code>
+flag a person sets, which keeps the category out of automatic context
+(<code>packages/core/src/knowledgeStore/knowledgeStore.ts:900-905</code>).
+Correction is editing: the tool descriptions tell the agent to remove a
+fact by <code>edit_note</code> with an empty
+<code>findReplace</code>.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — an observation appends to the note its category names; a person's mute keeps that note, and every later append to it, out of the profile and recall, while search returns it</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: an observation appends to the note its category names; a person&#39;s mute keeps that note, and every later append to it, out of the profile and recall, while search returns it
+flowchart TD
+    REM[&quot;remember_about_user&lt;br/&gt;or _project&quot;] --&gt; FENCE[&quot;category fence:&lt;br/&gt;find by name key&lt;br/&gt;and memory subdir&quot;]
+    FENCE --&gt; NOTE[&quot;category note&lt;br/&gt;under .notarium/memory&quot;]
+    NOTE --&gt; JNL[&quot;note_revisions row&lt;br/&gt;principal and kind&quot;]
+    HUM[&quot;person in web UI&quot;] --&gt; MUTE[&quot;muted: true&quot;]
+    MUTE --&gt; NOTE
+    NOTE --&gt; IDX[&quot;memory index&lt;br/&gt;summary per category&quot;]
+    IDX --&gt; M1{&quot;muted?&quot;}
+    M1 -- &quot;no&quot; --&gt; SS[&quot;start_session profile&quot;]
+    NOTE --&gt; RC[&quot;recall: FTS or hybrid,&lt;br/&gt;graph hops, project lens&quot;]
+    RC --&gt; M2{&quot;agent-memory&lt;br/&gt;and muted?&quot;}
+    M2 -- &quot;no&quot; --&gt; CTX[&quot;context bundle&quot;]
+    M2 -- &quot;yes&quot; --&gt; DROP[&quot;dropped&quot;]
+    NOTE --&gt; SRCH[&quot;search and get_note&lt;br/&gt;no muted check&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The repository is an npm workspace. <code>packages/contract</code>
+holds the Zod schemas for REST and the MCP tools.
+<code>packages/core</code> holds the read-model
+(<code>CachedStore</code>), the revision journal, the semantic
+operations including memory and recall, the importers and the visibility
+policy. <code>packages/engine</code> is the file-backed store over
+SQLite with FTS5, chunking and a local ONNX embedder;
+<code>packages/engine-memory</code> is an in-memory twin used in tests.
+<code>packages/server</code> is the Fastify service: REST routes, the
+MCP gateway, authentication and authorisation, the meta-DB drivers and
+jobs. <code>packages/web</code> is the React client.</p>
+<p>Each space is a notes directory and its own index database, keyed by
+the space's stable directory name
+(<code>packages/server/src/apps/server/server.ts:571</code>), wrapped in
+a <code>CachedStore</code> that holds the journal
+(<code>:581-584</code>). The meta-DB is SQLite at
+<code>DATA_DIR/meta.db</code> unless <code>META_DB_URL</code> names
+PostgreSQL
+(<code>packages/server/src/apps/server/dataPaths.ts:64-66</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>docker run</code> with one volume starts the whole thing; the
+first visit creates the owner account. An agent connects with a personal
+access token or an OAuth 2.1 connector. Vector search needs two
+switches, the embedder package and <code>VECTOR_SEARCH</code>, and the
+published image defaults it off (<code>.env.example:50-64</code>);
+without it, search is FTS5 alone.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Remember about the user.</strong>
+<code>handleRememberUser</code> refuses a blank observation or a
+category with brackets or newlines, mints the personal space on first
+touch, and refuses when the token is narrowed away from it or the host
+cannot provide a private domain
+(<code>packages/server/src/services/mcp/tools/memory/memory.ts:16-83</code>).</li>
+<li><strong>Remember about a project.</strong>
+<code>handleRememberProject</code> resolves the handle and requires
+<code>space:write</code> on its space (<code>:85-143</code>).</li>
+<li><strong>Append.</strong> <code>remember</code> holds the category
+fence; <code>appendObservation</code> finds or creates the note, appends
+with <code>applyEdit</code>, carries summary, tags and type forward, and
+retries a lost compare-and-swap within two budgets
+(<code>packages/core/src/semanticOps/memory/memory.ts:151-271</code>).</li>
+<li><strong>Journal.</strong> The write engine builds a revision with
+<code>kind</code>, <code>principal</code> and the agent attribution and
+appends it without awaiting
+(<code>packages/core/src/cachedStore/helpers/writeEngine/writeEngine.ts:1509-1528</code>).</li>
+<li><strong>Profile.</strong> <code>curateAgentContext</code> builds the
+about-user memory index into the <code>start_session</code> bundle
+(<code>packages/server/src/services/mcp/tools/session/agentContext.ts:65-72</code>).</li>
+<li><strong>Recall.</strong> <code>handleRecall</code> picks one
+narrowed target or every readable space, then <code>recall</code>
+searches, plans graph neighbours, ranks and assembles
+(<code>packages/server/src/services/mcp/tools/read/read.ts:463-512</code>,
+<code>packages/core/src/semanticOps/recall/recall.ts:178-327</code>).</li>
+<li><strong>Mute.</strong> <code>PUT /api/note/mute</code> refuses a
+note that is not agent-memory, then <code>setNoteMuted</code> rewrites
+the note under the same category fence
+(<code>packages/server/src/apps/server/routes/note/note.ts:426-448</code>,
+<code>packages/server/src/services/spaces/agentContext.ts:936-978</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><strong>Category note.</strong> A Markdown file in the agent mount:
+title is the category, the body is the observations as paragraphs,
+frontmatter carries <code>summary</code>, <code>muted</code>, tags and
+type. The class <code>agent-memory</code> is indexed, versioned and
+recallable, and hidden from the graph, feed, tree and the person's
+search (<code>packages/core/src/visibility/policy.ts:48-61</code>).</li>
+<li><strong>Index row.</strong> One row per note in the space's SQLite
+index with a <code>class</code> column; memory is selected by class and
+by the subdirectory recovered from <code>filePath</code>
+(<code>packages/core/src/semanticOps/memory/memory.ts:36-44</code>).</li>
+<li><strong>Revision.</strong> A <code>note_revisions</code> row per
+note state: content-addressed state blob, <code>kind</code>,
+<code>principal</code> (<code>pat:&lt;user&gt;:&lt;id&gt;</code>,
+<code>oauth:…</code>, <code>user:…</code>, or null for an external
+edit), the agent session, <code>entry_role</code> and
+<code>integrity</code> (<code>docs/note-history.md:3-30</code>,
+<code>:56-60</code>, <code>:70-72</code>,
+<code>docs/auth.md:22</code>).</li>
+<li><strong>Retrieval log.</strong> For <code>search</code>,
+<code>recall</code> and <code>get_note</code>: owner, principal, agent,
+session, query, project, result count and the top five hits
+(<code>packages/server/src/services/mcp/helpers/retrievalAudit/retrievalAudit.ts:17-107</code>).</li>
+</ul>
+<p>A note's identity is an internal id that survives rename and move.
+There is no event time, validity interval, confidence or status on a
+memory: the remember schemas take only the observation, category,
+summary and the compare-and-swap fields
+(<code>packages/contract/src/schemas/tools/write.ts:36-44</code>,
+<code>:166-175</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Eager.</strong> <code>start_session</code> loads the summary,
+or a 160-character snippet, of each about-user category into the profile
+under a 22,000-token personal budget shared with pins and context sets,
+skipping muted categories
+(<code>packages/core/src/semanticOps/memory/memory.ts:290-331</code>,
+<code>packages/server/src/services/spaces/agentContext.ts:27</code>).
+With a project hint it lists the project's unmuted category names as
+vocabulary, not their content
+(<code>packages/server/src/services/mcp/tools/session/session.ts:316-320</code>).</p>
+<p><strong>Recall.</strong> Per space, <code>search</code> under the
+<code>agentRecall</code> scope gives seeds. With the vector stack on,
+the engine fuses FTS5, vector and a one-hop graph channel by reciprocal
+rank (k 60, weights 1.0, 1.0 and 0.5)
+(<code>packages/engine/src/services/notariumStore/notariumStore.ts:445-474</code>).
+Recall then walks wikilinks <code>depth</code> hops; memory is never a
+graph node, so it enters only as a seed
+(<code>packages/core/src/semanticOps/recall/recall.ts:80-82</code>).
+Seeds outrank every neighbour by a 1,000-point hop penalty
+(<code>:26-34</code>).</p>
+<p>Each candidate is read, its class rechecked, and a muted agent-memory
+note dropped (<code>:270-284</code>). Blocks are added whole until the
+character budget, four per token, would overflow, each capped at half
+the budget with a 500-token floor (<code>:169-176</code>,
+<code>:245-324</code>). The gateway refuses an identical
+<code>search</code> or <code>recall</code> repeated in one session
+(<code>packages/server/src/services/mcp/gateway.ts:236-260</code>).</p>
+<p><code>search</code> and <code>get_note</code> do not consult
+<code>muted</code>. The recall code says why: a muted category stays
+findable so the person can un-mute it and the agent will not re-create
+it (<code>recall.ts:276-281</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A remember call blocks until the file write lands and returns the
+note id, the outcome (<code>created</code> or <code>appended</code>),
+the body's byte count and hash, and whether the summary changed
+(<code>packages/core/src/semanticOps/memory/types.ts:31-36</code>). The
+journal append is not awaited. The vector arm sees the change only after
+the embed loop processes the queued row
+(<code>packages/engine/src/services/notariumStore/notariumStore.ts:1368-1374</code>,
+<code>:2459-2461</code>).</p>
+<p>The append is not idempotent without a key: a retry without
+<code>idempotencyKey</code> duplicates the observation, and the handler
+says so
+(<code>packages/server/src/services/mcp/tools/memory/memory.ts:30-31</code>).
+A summary passed in overwrites; an omitted one is carried forward.</p>
+<p><strong>A muted category keeps absorbing observations.</strong>
+<code>findMemoryNote</code> matches on class, id, name key and
+subdirectory and ignores <code>muted</code>
+(<code>packages/core/src/semanticOps/memory/memory.ts:107-128</code>),
+and the append passes no <code>muted</code>, which the store reads as
+carry the flag forward (<code>:219-236</code>,
+<code>packages/core/src/knowledgeStore/knowledgeStore.ts:903-905</code>).
+A new observation in a muted category is stored, reported
+<code>appended</code>, and never reaches the profile or recall.</p>
+<p>No model runs on the write path, and nothing rewrites the store in
+the background. A <code>consolidate</code> reflection skill is named in
+the project docs and is not in the tree.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>One file write, one index update and a deferred journal append per
+observation; one embedding per changed note when the vector stack is on.
+Recall costs one search per readable space, plus a graph fetch when
+<code>depth</code> is above 0.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The gateway registers 28 tools; the README counts 23
+(<code>packages/contract/src/schemas/tools/registry.ts:74-113</code>).
+Memory has two writers, <code>remember_about_user</code> and
+<code>remember_about_project</code>, and the general note tools reach
+memory notes too: <code>edit_note</code> to correct,
+<code>delete_note</code> to trash. The <code>delete_note</code>
+description tells the agent that restore and permanent erasure are human
+actions; no MCP tool restores, purges or mutes
+(<code>packages/server/src/services/mcp/descriptions.ts:228-238</code>).</p>
+<p>Tool output passes through <code>sanitizeText</code> on the way out,
+and the project's security policy puts untrusted note content reaching a
+tool description in scope. Each authenticated call is recorded in an
+agent call trace, and the retrieval reads in the retrieval log.</p>
+<p>A person sees memory in a Memory explorer in the web client, through
+<code>GET /api/me/memory</code> and
+<code>GET /api/s/&lt;slug&gt;/projects/&lt;id&gt;/memory</code>, each
+category with its author resolved from the journal
+(<code>packages/server/src/apps/server/routes/auth/me.ts:505-512</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-space-is-the-boundary">The space is the boundary</h3>
+<p><code>SECURITY.md:35-37</code> names the space as the isolation
+boundary and <code>SECURITY.md:62-63</code> states that a member sees
+everything in a space. Project memory is a lens inside that boundary,
+not a second one (<code>docs/projects.md:72</code>). The personal space
+refuses a second member on the backend, which is what keeps about-user
+memory private
+(<code>packages/server/src/apps/server/routes/auth/members.ts:25-29</code>);
+the remember handler refuses to write when the personal domain cannot be
+provisioned as private
+(<code>packages/server/src/services/mcp/tools/memory/memory.ts:48-55</code>).</p>
+<h3 id="mute-is-not-a-verdict">Mute is not a verdict</h3>
+<p><code>muted</code> answers "should this be pushed", not "is this
+true". It hides a category from the profile, the vocabulary hint and
+recall, and leaves it in <code>search</code> and <code>get_note</code>
+with no label. A fact a person distrusts but keeps is one the agent can
+retrieve by asking for it.</p>
+<h3 id="history-and-erasure">History and erasure</h3>
+<p>Every state of a memory note is a journal row attributed to the token
+that wrote it, and the history view shows agent and human revisions in
+one chain (<code>README.md</code>, <em>One history for you and your
+agent</em>). Purging a trashed note is irreversible: it deletes all its
+revisions and unreferenced blobs and leaves an identity row and a
+per-space fence that refuses a re-appearing file under the purged id
+(<code>docs/trash.md:154</code>,
+<code>packages/server/src/services/metaDb/drivers/pg/revisions.ts:1138-1171</code>).</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>scope_enforced</code></strong> — present. A project
+handle filters recall to that project's subtree and memory subdirectory,
+and the profile reads only the about-user root; the space, a separate
+store chosen by membership, carries the boundary that matters.</li>
+<li><strong><code>audit_log</code></strong> — present.
+<code>note_revisions</code> records every memory write, edit, mute and
+deletion with kind and principal; best-effort, and purge removes a
+note's rows.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+recall cases for a muted category and for sibling and about-user memory
+under a project lens.</li>
+<li><strong><code>trust_state</code></strong> — withheld.
+<code>muted</code> is the one discrete field and it filters only
+automatic context; <code>search</code> and <code>get_note</code> return
+a muted category unlabelled, so it does not withhold a memory from being
+treated as true.</li>
+<li><strong><code>tombstone</code></strong> — withheld. Mute and trash
+are keyed on the category note. A fact removed by <code>edit_note</code>
+leaves nothing behind, and the next <code>remember_*</code> with the
+same words appends it again.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. Memory has no
+event or validity time; the journal's timestamps are record time.</li>
+<li><strong><code>human_review</code></strong> — withheld. An
+observation is in context on the next read; nothing waits for a
+person.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree holds 540 Vitest files: unit suites beside each package, a
+fake-server suite that drives the real gateway over HTTP, store and
+meta-DB contract suites, and backup and release checks. The GitLab CI
+file runs <code>npm run test:coverage</code> and a job with a PostgreSQL
+16 service (<code>.gitlab-ci.yml:175</code>, <code>:305-315</code>); its
+own comment counts 8,000 tests (<code>:225</code>). I ran none of
+them.</p>
+<p>The memory cases are thorough on concurrency: sixteen racing
+observations land once, a lost create retries into an append, and a
+foreign writer that keeps committing exhausts a named budget
+(<code>packages/core/src/semanticOps/memory/rememberAboutUser.test.ts:480-708</code>).
+The recall cases pin muting and project narrowing against populated
+controls
+(<code>packages/core/src/semanticOps/recall/recall.test.ts:319-341</code>,
+<code>:518-550</code>), and
+<code>test/fake-server/projectMemory.test.ts:136-240</code> checks
+attribution and partition isolation through the REST audit feed.</p>
+<p>Cases to want first: a muted category returned by <code>search</code>
+beside an unmuted one, asserting the label the agent sees; an
+observation appended to a muted category, asserting what the person is
+shown; and the same fact remembered after a person removed it.</p>
+<p>No paper describes Notarium, and no retrieval-quality benchmark is
+committed.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make memory a file the person knows how to read.</strong>
+Category notes in a reserved mount, beside the person's own Markdown,
+with the same history view, is the cheapest audit surface in this
+design.</li>
+<li><strong>Fence the whole find-or-create-append window, not the
+write.</strong> Keying the fence on the name key the lookup matches on,
+plus the partition, closes the two-notes-for-one-category race.</li>
+<li><strong>Derive the class from the mount.</strong> An agent that
+cannot choose folder or kind cannot write memory into a person's visible
+notes, or the reverse.</li>
+<li><strong>Recheck class after a read by id.</strong> A direct read is
+not visibility-scoped, so recall checks again before emitting.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not let a context opt-out stand in for a
+correction.</strong> A mute that search ignores and new appends inherit
+hides a problem from the person rather than from the agent.</li>
+<li><strong>Do not make the audit append best-effort for agent
+writes.</strong> A history that can lose the row explaining an agent's
+change is weakest where it is needed.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a person or a small team who want one Markdown knowledge base
+that both they and their agents write, and who will read what the agent
+recorded. The memory model is deliberately thin and the platform under
+it is large.</p>
+<p>Walk away if a fact must be marked disbelieved and kept, if a
+rejected value must stay rejected, or if memory about one project must
+be hidden from other members of the same space.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether a muted category should refuse or flag new appends, given
+that the remember response reports <code>appended</code> either
+way.</li>
+<li>Whether <code>search</code> and <code>get_note</code> are meant to
+label muted memory for the agent.</li>
+<li>Where the <code>consolidate</code> reflection skill named in
+<code>docs/projects.md:92</code> is meant to live.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Memory operations:
+<code>packages/core/src/semanticOps/memory/memory.ts</code>,
+<code>packages/core/src/semanticOps/memory/consts.ts</code>,
+<code>packages/core/src/semanticOps/memory/types.ts</code></li>
+<li>Recall: <code>packages/core/src/semanticOps/recall/recall.ts</code>,
+<code>packages/server/src/services/mcp/tools/read/read.ts</code></li>
+<li>MCP surface:
+<code>packages/contract/src/schemas/tools/registry.ts</code>,
+<code>packages/contract/src/schemas/tools/write.ts</code>,
+<code>packages/server/src/services/mcp/gateway.ts</code>,
+<code>packages/server/src/services/mcp/descriptions.ts</code>,
+<code>packages/server/src/services/mcp/tools/memory/memory.ts</code>,
+<code>packages/server/src/services/mcp/tools/session/</code></li>
+<li>Mute and profile:
+<code>packages/server/src/apps/server/routes/note/note.ts</code>,
+<code>packages/server/src/services/spaces/agentContext.ts</code></li>
+<li>History:
+<code>packages/core/src/revisionJournal/revisionJournal.ts</code>,
+<code>packages/core/src/cachedStore/helpers/writeEngine/writeEngine.ts</code>,
+<code>packages/server/src/services/metaDb/drivers/pg/revisions.ts</code>,
+<code>packages/server/src/services/metaDb/drivers/sqlite/revisions.ts</code>,
+<code>docs/note-history.md</code>, <code>docs/trash.md</code></li>
+<li>Search engine:
+<code>packages/engine/src/services/notariumStore/notariumStore.ts</code></li>
+<li>Policy and docs:
+<code>packages/core/src/visibility/policy.ts</code>,
+<code>docs/note-model.md</code>, <code>docs/projects.md</code>,
+<code>docs/auth.md</code>, <code>SECURITY.md</code></li>
+<li>Tests:
+<code>packages/core/src/semanticOps/memory/rememberAboutUser.test.ts</code>,
+<code>packages/core/src/semanticOps/memory/rememberAboutProject.test.ts</code>,
+<code>packages/core/src/semanticOps/recall/recall.test.ts</code>,
+<code>test/fake-server/projectMemory.test.ts</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>No value-keyed rejection in the memory path.</strong>
+<code>git grep -n -i -E 'tombstone|rejected|forbid' -- packages/core/src/semanticOps packages/server/src/services/mcp/tools/memory</code>
+returns a link-payload comment in <code>link.ts:86</code>, a test's
+promise status and a doc comment in <code>memory/types.ts:6</code>;
+nothing in the remember path.</li>
+<li><strong>The MCP read tools do not consult
+<code>muted</code>.</strong>
+<code>git grep -n -i 'muted' -- packages/server/src/services/mcp</code>
+returns only <code>tools/session/agentContext.ts:135</code>,
+<code>:186</code> and
+<code>tools/session/session.ts:317-320</code>.</li>
+<li><strong>No validity time on memory.</strong>
+<code>git grep -n -i -E 'valid_from|validFrom|valid_to|validUntil|valid_at' -- packages ':!packages/web'</code>
+returns nothing.</li>
+<li><strong>No pending or approval state for memory.</strong>
+<code>git grep -n -E "'(pending|approve|approved|candidate)'" -- packages/server/src/services/mcp packages/core/src/semanticOps</code>
+returns nothing.</li>
+<li><strong>No restore, purge or mute tool.</strong> The 28 entries in
+<code>packages/contract/src/schemas/tools/registry.ts:74-113</code>
+include none;
+<code>git grep -n -i -E 'purge|restore' -- packages/contract/src/schemas/tools/registry.ts</code>
+returns nothing.</li>
+<li><strong>No consolidation code.</strong>
+<code>git grep -l -i 'consolidat'</code> returns
+<code>docs/architecture.md</code>, <code>docs/projects.md</code> and
+<code>packages/core/src/libs/markdown/frontmatter/frontmatter.test.ts</code>.</li>
+<li><strong>No paper.</strong> No <code>CITATION.cff</code>;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex'</code> returns
+nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/docouno/notarium/commit/07f52af97b348a63ebee4c83b8674f1365cd27e6"><code class="commit-id" title="07f52af97b348a63ebee4c83b8674f1365cd27e6">07f52af9…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>main</code>. Screened: 22 files, no auto-run surface, none inside
+the cooldown, two build-time execution points (the <code>Makefile</code>
+and a <code>prepublishOnly</code> script in
+<code>packages/cli/package.json</code>), nine unpinned surfaces, eight
+of them with no lockfile beside them. Nothing was installed, built or
+run, and none of the 540 test files was run. Three marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

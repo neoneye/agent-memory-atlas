@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 951 reports.</strong></p>
+<p><strong>This page covers all 952 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39646,6 +39646,54 @@ in a format a later session can grep.</li>
 <li>Do not copy when: the memory layer itself must correct, retract or
 forget values, users share one host, or the deployment cannot use
 AWS.</li>
+</ul>
+<h3 id="notarium"><a
+href="../systems/notarium/"><code>notarium</code></a></h3>
+<ul>
+<li>Best idea: <strong>memory is a Markdown note written through the
+person's own store.</strong> Category notes in a reserved mount share
+the permissions and the revision journal of every other note, so each
+append is an attributed revision and the person's Memory explorer shows
+who wrote each category
+(<code>packages/core/src/semanticOps/memory/memory.ts:151-271</code>,
+<code>packages/core/src/cachedStore/helpers/writeEngine/writeEngine.ts:1509-1528</code>,
+<code>test/fake-server/projectMemory.test.ts:136-163</code>).</li>
+<li>Second idea: the category fence covers the whole
+find-or-create-append window, keyed on the name key the lookup matches
+and on the partition, so sixteen racing observations of one category
+land in one note once
+(<code>packages/core/src/semanticOps/memory/memory.ts:61-66</code>,
+<code>:265-271</code>,
+<code>packages/core/src/semanticOps/memory/rememberAboutUser.test.ts:480-708</code>).</li>
+<li>Biggest risk: <strong><code>muted</code> is the only control, and it
+is not a verdict.</strong> It drops a category from the profile and
+recall, leaves it in <code>search</code> and <code>get_note</code>
+unlabelled, and silently absorbs every later append, which the agent is
+told was <code>appended</code>
+(<code>packages/core/src/semanticOps/recall/recall.ts:276-284</code>,
+<code>packages/core/src/semanticOps/memory/memory.ts:107-128</code>,
+<code>packages/core/src/knowledgeStore/knowledgeStore.ts:903-905</code>).</li>
+<li>Second risk: no status, tombstone or validity time, so a fact
+removed with <code>edit_note</code> returns on the next remember of the
+same words; a retry without an <code>idempotencyKey</code> duplicates;
+the journal append is fire-and-forget; and project memory is readable by
+every member of its space.</li>
+<li>Most reusable component: <code>appendObservation</code> under
+<code>withMemoryCategoryFence</code> in
+<code>packages/core/src/semanticOps/memory/memory.ts</code>, with its
+concurrency cases in <code>rememberAboutUser.test.ts</code>.</li>
+<li>Maturity impression: AGPL-3.0-only, copyright Sergey Padurets;
+156,615 lines of non-test TypeScript beside a 74,247-line web client,
+version 0.2.0, in 72 commits on <code>main</code> dated 2 August to 4
+September 2026, all under the maintainer's account; 540 Vitest files run
+in GitLab CI, none run here. Three marks: <code>scope_enforced</code>,
+<code>audit_log</code>, <code>negative_eval</code>.</li>
+<li>Study when: memory must be something a person reads, edits and
+trashes in the same tool as their notes, with one history and one
+attribution for human and agent edits.</li>
+<li>Do not copy when: a distrusted fact must stop reaching the agent on
+every path, a removed fact must stay removed, or one project's memory
+must be hidden from other members of its space.</li>
 </ul>
         </article>
       </div>

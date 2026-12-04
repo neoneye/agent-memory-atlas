@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 951 reports.**
+**This page covers all 952 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8833,3 +8833,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, copyright Amazon; 124,998 lines of Rust in 280 files across 16 crates, in 8 commits dated 29 November to 1 December 2026, the codebase arriving in one release commit; 2,346 Rust test functions, with CI running the unit suite on three platforms and the 202 end-to-end cases in an AWS account, none run here. Two marks: `scope_enforced`, `negative_eval`.
 - Study when: several coding harnesses should read, search and feed one managed memory, and an agent's working notes must survive compaction in a format a later session can grep.
 - Do not copy when: the memory layer itself must correct, retract or forget values, users share one host, or the deployment cannot use AWS.
+
+### [`notarium`](../systems/notarium/)
+- Best idea: **memory is a Markdown note written through the person's own store.** Category notes in a reserved mount share the permissions and the revision journal of every other note, so each append is an attributed revision and the person's Memory explorer shows who wrote each category (`packages/core/src/semanticOps/memory/memory.ts:151-271`, `packages/core/src/cachedStore/helpers/writeEngine/writeEngine.ts:1509-1528`, `test/fake-server/projectMemory.test.ts:136-163`).
+- Second idea: the category fence covers the whole find-or-create-append window, keyed on the name key the lookup matches and on the partition, so sixteen racing observations of one category land in one note once (`packages/core/src/semanticOps/memory/memory.ts:61-66`, `:265-271`, `packages/core/src/semanticOps/memory/rememberAboutUser.test.ts:480-708`).
+- Biggest risk: **`muted` is the only control, and it is not a verdict.** It drops a category from the profile and recall, leaves it in `search` and `get_note` unlabelled, and silently absorbs every later append, which the agent is told was `appended` (`packages/core/src/semanticOps/recall/recall.ts:276-284`, `packages/core/src/semanticOps/memory/memory.ts:107-128`, `packages/core/src/knowledgeStore/knowledgeStore.ts:903-905`).
+- Second risk: no status, tombstone or validity time, so a fact removed with `edit_note` returns on the next remember of the same words; a retry without an `idempotencyKey` duplicates; the journal append is fire-and-forget; and project memory is readable by every member of its space.
+- Most reusable component: `appendObservation` under `withMemoryCategoryFence` in `packages/core/src/semanticOps/memory/memory.ts`, with its concurrency cases in `rememberAboutUser.test.ts`.
+- Maturity impression: AGPL-3.0-only, copyright Sergey Padurets; 156,615 lines of non-test TypeScript beside a 74,247-line web client, version 0.2.0, in 72 commits on `main` dated 2 August to 4 September 2026, all under the maintainer's account; 540 Vitest files run in GitLab CI, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: memory must be something a person reads, edits and trashes in the same tool as their notes, with one history and one attribution for human and agent edits.
+- Do not copy when: a distrusted fact must stop reaching the agent on every path, a removed fact must stay removed, or one project's memory must be hidden from other members of its space.

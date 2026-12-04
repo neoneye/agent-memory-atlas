@@ -483,6 +483,26 @@ salience, and only ticked items reach the file
 will not. The cost is in the default: the conversation is ticked and the
 proposals are not, so a person who only confirms stores a transcript
 nothing searches under a gist that counts its messages.</p>
+<p><strong><a href="../../systems/notarium/">Notarium</a> puts the
+agent's memory in the person's own editor and gives the person one
+switch over it that is not a correction.</strong> Each memory category
+is a Markdown note in a reserved mount of the same space as the person's
+notes, written through the same store and the same revision journal, so
+the Memory explorer lists each category with the token that wrote it and
+a person edits or trashes it
+(<code>packages/core/src/semanticOps/memory/memory.ts:151-271</code>,
+<code>test/fake-server/projectMemory.test.ts:136-163</code>). The
+memory-specific verb is <code>muted</code>, set over REST: it drops the
+category from the session profile and from recall and leaves it in
+<code>search</code> and <code>get_note</code> with no label
+(<code>packages/core/src/semanticOps/recall/recall.ts:276-284</code>).
+Because the append finds the category note without reading the flag and
+carries it forward, every later observation in a muted category is
+stored, reported <code>appended</code> and never recalled
+(<code>packages/core/src/semanticOps/memory/memory.ts:107-128</code>,
+<code>packages/core/src/knowledgeStore/knowledgeStore.ts:903-905</code>).
+A fact removed with <code>edit_note</code> lands again on the next
+remember.</p>
 <h2 id="tests-to-write-first">Tests to write first</h2>
 <ul>
 <li>Edit a unit, then run the automatic pass, and assert the edit
