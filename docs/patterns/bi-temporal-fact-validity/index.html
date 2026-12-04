@@ -557,6 +557,22 @@ absent at 2024, inside the overlap a record-time end would leave. An
 undated successor and the <code>migrate-v14 redo-duels</code> retire
 pass close on record time, and both dates are stored as given and
 compared as strings.</p>
+<p><a href="../../systems/ai-knot/">ai-knot</a> closes a superseded slot
+value at its successor's event time. <code>valid_from</code> takes the
+event time a caller passes to MCP or HTTP <code>add</code>,
+<code>add_resolved</code> or <code>learn</code>, and
+<code>_supersede_close</code> writes the successor's event time into the
+old fact's <code>valid_until</code>, falling back to ingest time when
+the successor is undated or the interval would invert;
+<code>created_at</code> keeps record time
+(<code>src/ai_knot/learning.py:39-54</code>, <code>:314-317</code>,
+<code>src/ai_knot/knowledge.py:69-89</code>). Point-in-time recall
+filters on the interval, and a committed pair asserts Paris without
+Berlin at 2021 and Berlin without Paris at 2024
+(<code>tests/test_temporal_validity.py:100-127</code>). One
+<code>valid_until</code> column holds either clock, <code>add</code>
+never supersedes, and a pool publish restamps both ends with the publish
+time (<code>src/ai_knot/pool.py:525</code>, <code>:562</code>).</p>
 <p><a href="../../systems/kyb/">KYB</a> has one clock and reads it
 correctly. <code>as_of</code> resolves each key's newest version
 committed at or before T, drops a key whose dated retraction marker is

@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted MIT Python memory
+library with MCP, HTTP, CLI and TypeScript surfaces: facts in SQLite,
+PostgreSQL or YAML, recalled by lexical fusion, no model.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="ai-knot — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted MIT Python
+memory library with MCP, HTTP, CLI and TypeScript surfaces: facts in
+SQLite, PostgreSQL or YAML, recalled by lexical fusion, no model.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ai-knot — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted MIT Python
+memory library with MCP, HTTP, CLI and TypeScript surfaces: facts in
+SQLite, PostgreSQL or YAML, recalled by lexical fusion, no model.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>ai-knot — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "ai-knot",
+      "description": "A self-hosted MIT Python memory library with MCP, HTTP, CLI and TypeScript surfaces: facts in SQLite, PostgreSQL or YAML, recalled by lexical fusion, no model.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A model-free fact store whose supersession
+closes the old value at the new value's event time</p>
+          <h1>ai-knot</h1>
+          <p class="document-deck">A self-hosted MIT Python memory
+library with MCP, HTTP, CLI and TypeScript surfaces: facts in SQLite,
+PostgreSQL or YAML, recalled by lexical fusion, no model.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/alsoleg89/ai-knot">
+              <span>Source</span>
+              <strong>alsoleg89/ai-knot</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/alsoleg89/ai-knot/commit/544856ed271f345de1af002fda32203c0a482e0d" title="544856ed271f345de1af002fda32203c0a482e0d">
+              <span>Analyzed revision</span>
+              <code>544856ed…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/alsoleg89--ai-knot" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>alsoleg89--ai-knot</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, pyproject.toml and npm/package.json</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>26,384
+lines of Python in 80 files under src/ai_knot (6,204 of them the opt-in
+always-on package, 2,524 the multi-agent recall pipeline, 2,247 the
+three storage backends), a 3,257-line TypeScript client under npm/src,
+and 58,630 lines of tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>37
+commits dated 24 June to 11 November 2026, all under the maintainer's
+account; the GitHub repository was created on 28 March 2026; version
+0.13.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,783
+pytest functions in 158 files and 64 vitest cases; CI runs pytest on
+Python 3.11, 3.12 and 3.13, again against PostgreSQL 16, an MCP
+end-to-end job, an eval smoke gate and the TypeScript suite; none run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>ai-knot is a self-hosted memory library for agents in Python, with an
+MCP server, an HTTP sidecar, a CLI, framework adapters and a TypeScript
+client. A fact is a line of text, optionally addressed as an
+entity-attribute slot, kept in SQLite, PostgreSQL or YAML under one
+agent's namespace. Recall is lexical fusion with an optional embedding
+channel, and no model runs on the default read or write path;
+<code>learn</code> is the opt-in exception that calls a provider.</p>
+<p>Notable: validity is anchored on the time a fact held. Given an event
+time, a fact is valid from it, and a supersession closes the old value
+at the successor's event time, so recall at a past point returns the
+value of that point. Derived facts carry their sources' revision digests
+and leave every read when one changes. An opt-in always-on package adds
+a freshness verdict that withholds a fact from task context and blocks
+an action until it is confirmed.</p>
+<p>Weak: <code>forget</code> deletes the row and leaves its copies in
+every snapshot, which <code>restore</code> reinstates. <code>add</code>
+never supersedes, so two values for one slot stay active unless the
+caller uses <code>add_resolved</code>. The freshness gate covers the
+always-on reads only, and each recall rewrites the agent's
+namespace.</p>
+<p>Four marks are present and three are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code> (copyright 2026
+ai-knot contributors), in agreement with <code>pyproject.toml</code> and
+<code>npm/package.json</code>; no rider.
+<code>.github/SECURITY.md</code> asks for vulnerabilities to go by email
+or a private GitHub advisory, not a public issue.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A fact is one stored row in one agent's namespace. Whether it is
+believed at a given moment is decided on read by its interval: active
+when <code>valid_from</code> is at or before the query time and
+<code>valid_until</code> is empty or after it
+(<code>src/ai_knot/types.py:180-189</code>). Recall takes an optional
+point in time, so the same store answers what held last year.</p>
+<p>The interval is anchored on the world, not on the store, when the
+caller says when something happened. <code>_apply_temporal</code> sets
+<code>valid_from</code> to the supplied event time and resolves relative
+phrases against it (<code>src/ai_knot/knowledge.py:69-89</code>). When a
+slot gets a different value through <code>add_resolved</code> or
+<code>learn</code>, <code>_supersede_close</code> ends the old fact at
+the new fact's event time, falling back to the ingest time when there is
+none or when it would invert the interval
+(<code>src/ai_knot/learning.py:39-54</code>, <code>:367-379</code>).
+<code>created_at</code> stays the record time throughout.</p>
+<p>A fact can also stop being usable without changing. A derived fact
+stores the revision digests of the facts it came from, and every read
+recomputes them (<code>src/ai_knot/always_on/lineage.py:135-191</code>).
+In the always-on package a freshness policy adds a host's verdict on the
+fact against its outside source.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — validity follows the caller's event time, supersession closes the old slot value at the successor's event time, and reads filter on the interval, the supported flag, derivation sources and, for always-on work, a freshness verdict</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: validity follows the caller&#39;s event time, supersession closes the old slot value at the successor&#39;s event time, and reads filter on the interval, the supported flag, derivation sources and, for always-on work, a freshness verdict
+flowchart TD
+    W[&quot;add, add_resolved,&lt;br/&gt;learn&quot;] --&gt; ET{&quot;event_time&lt;br/&gt;supplied?&quot;}
+    ET -- &quot;yes&quot; --&gt; VF[&quot;valid_from =&lt;br/&gt;event time&quot;]
+    ET -- &quot;no&quot; --&gt; VN[&quot;valid_from =&lt;br/&gt;ingest time&quot;]
+    VF --&gt; SL{&quot;same slot,&lt;br/&gt;other value?&quot;}
+    VN --&gt; SL
+    SL -- &quot;yes, via add_resolved&lt;br/&gt;or learn&quot; --&gt; CL[&quot;old valid_until =&lt;br/&gt;successor event time&quot;]
+    SL -- &quot;no&quot; --&gt; ROW[&quot;fact row&lt;br/&gt;in agent namespace&quot;]
+    CL --&gt; ROW
+    ROW --&gt; RC[&quot;recall at a&lt;br/&gt;point in time&quot;]
+    RC --&gt; F1{&quot;active then,&lt;br/&gt;not episodic,&lt;br/&gt;supported?&quot;}
+    F1 -- &quot;no&quot; --&gt; OUT[&quot;not returned&quot;]
+    F1 -- &quot;yes&quot; --&gt; F2{&quot;derived: source&lt;br/&gt;revisions current?&quot;}
+    F2 -- &quot;no&quot; --&gt; OUT
+    F2 -- &quot;yes&quot; --&gt; RANK[&quot;BM25F + dense,&lt;br/&gt;RRF, MMR&quot;]
+    ROW --&gt; AO[&quot;always-on context&lt;br/&gt;or action begin&quot;]
+    AO --&gt; F3{&quot;freshness verdict&lt;br/&gt;confirmed, in date?&quot;}
+    F3 -- &quot;no&quot; --&gt; BLK[&quot;withheld,&lt;br/&gt;action blocked&quot;]
+    F3 -- &quot;yes&quot; --&gt; USE[&quot;admitted&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>src/ai_knot/knowledge.py</code> holds
+<code>KnowledgeBase</code>: add, recall, list, get, lineage, forget,
+decay, snapshots. <code>learning.py</code> holds <code>learn</code>,
+<code>add_resolved</code> and the slot resolver;
+<code>_resolve.py</code> the similarity and slot matching;
+<code>retriever.py</code>, <code>_bm25.py</code> and
+<code>_inverted_index.py</code> the rankers. <code>pool.py</code> and
+<code>_pool_recall.py</code> hold <code>SharedMemoryPool</code>, a
+reserved <code>__shared__</code> namespace that agents publish into and
+recall from, with the <code>multi_agent/</code> package doing
+facet-aware recall over it.</p>
+<p>Storage is a protocol with three backends. SQLite and PostgreSQL keep
+every agent in one facts table keyed on <code>(agent_id, id)</code>
+(<code>src/ai_knot/storage/sqlite_storage.py:29-67</code>); YAML keeps a
+file per agent directory. <code>save</code> is a full replace by design:
+the SQL backends load the namespace, run the change under a write
+transaction, delete the agent's rows and insert the result
+(<code>src/ai_knot/storage/sqlite_storage.py:284-305</code>,
+<code>src/ai_knot/storage/base.py:229-245</code>).</p>
+<p><code>always_on/</code> is opt-in and SQL-only: intents with fenced
+leases, actions with permits and reconciliation, lessons bound to action
+outcomes, freshness policies, a change stream with subscriptions,
+workspaces and budgeted maintenance
+(<code>src/ai_knot/always_on/storage.py:142-182</code>,
+<code>src/ai_knot/always_on/state_storage.py:30-74</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>pip install ai-knot</code> gives the library and the CLI;
+extras add MCP, PostgreSQL, the HTTP server and each framework adapter.
+<code>ai-knot setup claude</code> and
+<code>ai-knot setup openclaw</code> write the MCP client configuration
+(<code>src/ai_knot/cli.py:1023-1146</code>). The MCP server reads its
+agent id, backend and provider from <code>AI_KNOT_*</code> variables,
+defaulting to SQLite and agent <code>default</code>
+(<code>src/ai_knot/config.py:98-154</code>);
+<code>AI_KNOT_ALWAYS_ON</code> adds the durable tools and refuses YAML.
+<code>ai-knot serve</code> binds loopback and takes an optional bearer
+token from <code>AI_KNOT_SERVER_TOKEN</code>
+(<code>src/ai_knot/cli.py:1148-1184</code>). The dense channel calls an
+Ollama-compatible endpoint at <code>localhost:11434</code> by default
+and falls back to lexical recall, warning once, when it is unreachable
+(<code>src/ai_knot/knowledge.py:509-524</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Add.</strong> <code>add</code> builds the fact, applies the
+event time, splits enumerations into child facts, and appends unless a
+Jaccard score of 0.7 or more matches one of the agent's last five facts
+(<code>src/ai_knot/knowledge.py:240-318</code>).</li>
+<li><strong>Add resolved.</strong> <code>add_resolved</code> derives a
+slot key from entity and attribute and runs the resolver: same value
+reinforces, a different value supersedes, <code>op=delete</code> closes
+the slot, <code>op=noop</code> skips
+(<code>src/ai_knot/learning.py:172-213</code>,
+<code>:292-416</code>).</li>
+<li><strong>Learn.</strong> <code>learn</code> extracts candidates with
+a configured provider, keeps those its token-overlap check marks
+supported, stamps the conversation's event time, and commits through the
+same resolver (<code>src/ai_knot/learning.py:78-171</code>,
+<code>src/ai_knot/extractor.py:231-261</code>).</li>
+<li><strong>Recall.</strong> <code>_execute_recall</code> classifies the
+query's intent, loads the agent's rows, filters, decays, collects four
+candidate channels, fuses six or seven ranked signals and selects by
+MMR, then records access
+(<code>src/ai_knot/knowledge.py:643-979</code>).</li>
+<li><strong>Forget.</strong> <code>forget</code> removes the row and
+re-runs aggregate consolidation inside one transaction
+(<code>src/ai_knot/knowledge.py:1434-1458</code>).</li>
+<li><strong>Lineage.</strong> <code>lineage</code> walks
+<code>supersedes_id</code> from a fact back through its predecessors
+(<code>src/ai_knot/knowledge.py:1269-1293</code>).</li>
+<li><strong>Publish and pool recall.</strong> <code>publish</code>
+copies facts into <code>__shared__</code> under slot compare-and-swap;
+pool recall filters by visibility, lineage and trust
+(<code>src/ai_knot/pool.py:381-444</code>,
+<code>src/ai_knot/_pool_recall.py:158-216</code>).</li>
+<li><strong>Guard an action.</strong> <code>begin_action</code>
+validates the intent's and the action's basis, freshness included, and
+blocks the intent on any issue
+(<code>src/ai_knot/always_on/memory.py:975-1025</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><code>facts</code> (SQLite) or <code>"ai-knot_facts"</code>
+(PostgreSQL): content, type, importance, retention, access count and
+intervals, tags, <code>created_at</code>, <code>last_accessed</code>,
+source snippets and spans, <code>supported</code>,
+<code>support_confidence</code>, <code>verification_source</code>,
+origin agent, visibility, verbatim source, <code>valid_from</code>,
+<code>valid_until</code>, entity, attribute, version, MESI state, three
+text surfaces, slot key, value, JSON qualifiers, state confidence, topic
+channel, <code>visibility_scope</code>, claim key, memory tier and
+<code>event_time</code>
+(<code>src/ai_knot/storage/sqlite_storage.py:29-67</code>).</li>
+<li><code>snapshots</code>: a named JSON copy of an agent's facts.</li>
+<li><code>pool_stats</code>, <code>acl_grants</code>,
+<code>trust_events</code>, <code>usage_events</code>: pool counters,
+read grants per agent and scope, and two append-only ledgers of trust
+changes and of which recall surfaced which fact
+(<code>src/ai_knot/storage/sqlite_storage.py:88-122</code>).</li>
+<li>Always-on: <code>ao_streams</code> and <code>ao_changes</code> (a
+per-namespace change sequence holding before and after revision digests,
+not content), <code>ao_subscriptions</code>, <code>ao_intents</code>,
+<code>ao_actions</code>, <code>ao_experiences</code>,
+<code>ao_freshness</code>, maintenance runs and workspace tables
+(<code>src/ai_knot/always_on/storage.py:142-182</code>,
+<code>src/ai_knot/always_on/state_storage.py:30-74</code>).</li>
+</ul>
+<p>Provenance lives in qualifiers: <code>supersedes_id</code>,
+<code>published_by</code>, and for derived facts the encoded roots and
+dependencies, each a namespace, a fact id and a SHA-256 over 26 evidence
+fields (<code>src/ai_knot/always_on/changes.py:14-67</code>,
+<code>src/ai_knot/always_on/lineage.py:118-132</code>). The
+<code>Fact</code> docstring calls the validity model mono-temporal
+(<code>src/ai_knot/types.py:114</code>); the code beside it keeps an
+event-anchored interval apart from <code>created_at</code>.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Recall loads the agent's rows and keeps those active at the query
+time, not episodic, and not <code>supported=False</code>, then drops
+derived facts whose sources changed
+(<code>src/ai_knot/knowledge.py:686-701</code>). Retention is recomputed
+by a power-law curve per type, with procedural facts immune
+(<code>src/ai_knot/forgetting.py:128-155</code>); it is a ranking signal
+and removes nothing.</p>
+<p>Candidates come from four channels: every fact with a positive BM25F
+score, every fact holding a rarer-than-median query token, facts whose
+entity matches a candidate's value, and dense cosine matches when
+embeddings are available
+(<code>src/ai_knot/knowledge.py:721-772</code>). The rankers — BM25F,
+slot match, trigram Jaccard, importance, retention, recency and the
+dense score — are fused by reciprocal rank with weights chosen by the
+query's intent class, then diversified by MMR
+(<code>src/ai_knot/knowledge.py:792-874</code>). Embeddings are held in
+process memory keyed on fact id, so a fresh process re-embeds the
+namespace on its first recall
+(<code>src/ai_knot/retriever.py:47-72</code>).</p>
+<p><code>recall</code> renders each fact with its slot and any resolved
+event date. The pool path adds a trust discount per publishing agent and
+an abstention signal when coverage is low or no returned fact carries
+evidence (<code>src/ai_knot/_pool_recall.py:71-89</code>).</p>
+<p>The repository publishes LoCoMo and LongMemEval QA accuracy in
+<code>docs/benchmarks.md</code>, naming reader and judge, and a
+deterministic retrieval suite runnable without a model.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes block the caller and are retrievable on return: each one loads
+the namespace and replaces it in one transaction
+(<code>src/ai_knot/storage/base.py:229-245</code>). Recall is a write
+too: <code>_record_access</code> updates access counts and intervals for
+the returned facts by the same full replace
+(<code>src/ai_knot/knowledge.py:978-991</code>). No background pass
+rewrites the store.</p>
+<p><strong><code>add</code> deduplicates; it does not
+supersede.</strong> It compares the new text only against the last five
+facts and sets no slot key, so "lives in Paris" and a later "lives in
+Berlin" are both active (<code>src/ai_knot/knowledge.py:294-318</code>).
+The slot resolver runs for <code>add_resolved</code>, <code>learn</code>
+and pool publish. For a fact with no slot, the resolver closes an active
+fact whose text is similar above the conflict threshold by combined
+Jaccard and containment (<code>src/ai_knot/_resolve.py:90-147</code>,
+<code>src/ai_knot/learning.py:410-416</code>).</p>
+<p><code>learn</code> is the one model call: a provider extracts facts
+with an operation label, <code>_verify_facts_atc</code> sets
+<code>supported</code> from token overlap with the source text at
+threshold 0.6, and unsupported candidates are dropped before commit
+(<code>src/ai_knot/extractor.py:231-261</code>,
+<code>src/ai_knot/learning.py:158-160</code>). With no provider, the MCP
+and HTTP <code>learn</code> store the last user message verbatim
+(<code>src/ai_knot/_mcp_tools.py:490-512</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Every add, recall and forget reads and rewrites the agent's whole
+namespace, so the cost grows linearly with it. Recall also builds an
+inverted index over the candidate facts per call. The dense channel
+costs one embedding call per unseen fact per process and one per
+query.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers 19 tools: add, add_resolved, recall, search,
+get, forget, delete, list, list_facts, memory_lineage, stats, snapshot,
+restore, recall_json, learn, recall_with_trace, list_snapshots, health
+and capabilities (<code>src/ai_knot/mcp_server.py:154-365</code>). With
+<code>AI_KNOT_ALWAYS_ON</code>, 26 durable tools are added through one
+typed decoder: intent, action, subscription, context, freshness and
+maintenance verbs (<code>src/ai_knot/_always_on_tools.py:12-39</code>).
+Each process serves one agent id from its environment.</p>
+<p>The HTTP sidecar exposes the same verbs under <code>/v1/</code> and a
+read-only <code>/inspect</code> page
+(<code>src/ai_knot/server/app.py:582-746</code>). Framework adapters
+wrap <code>KnowledgeBase</code> for CrewAI, LangChain and LangGraph,
+LlamaIndex, AutoGen, the OpenAI Agents SDK and PydanticAI, and OpenClaw
+gets a setup command (<code>src/ai_knot/integrations/</code>,
+<code>src/ai_knot/cli.py:1088-1146</code>). The npm package runs the
+Python engine underneath, as its README says, and carries an HTTP
+client.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="validity-is-on-the-worlds-clock">Validity is on the world's
+clock</h3>
+<p><code>test_supersession_closes_at_successor_event_time</code> stores
+Paris at 2020 and Berlin at 2023 and requires Paris to close at 2023;
+the next test asks at 2021 and 2024 and requires each answer to exclude
+the other (<code>tests/test_temporal_validity.py:100-127</code>). An
+out-of-order successor falls back to ingest time instead of inverting
+the interval (<code>:133-166</code>). A pool copy is stamped valid from
+its publish time and closed at the time of the next publish
+(<code>src/ai_knot/pool.py:525</code>, <code>:562</code>), so the shared
+pool answers by record time only.</p>
+<h3 id="derivations-follow-their-sources">Derivations follow their
+sources</h3>
+<p><code>lineage_status</code> re-reads every root and dependency of a
+derived fact and reports it not current if a source is missing, changed,
+or a generated fact without roots of its own, and unreadable if a source
+is out of the reader's sight; <code>filter_current_lineage</code>
+applies this to private recall, pool recall and tag recall alike
+(<code>src/ai_knot/always_on/lineage.py:135-191</code>,
+<code>src/ai_knot/knowledge.py:1413-1423</code>). A test derives a fact,
+revokes the source's scope or deletes the source, and requires the
+derived fact gone from the reader's recall
+(<code>tests/always_on/test_grounded_context_integration.py:16-90</code>).</p>
+<h3 id="the-freshness-verdict">The freshness verdict</h3>
+<p><code>set_freshness</code> binds a fact or slot to an outside source
+and a recheck interval. <code>freshness_blocks</code> is true until a
+<code>confirmed</code> verdict with evidence arrives, after
+<code>verified_until</code> passes, and once a verdict is
+<code>changed</code>
+(<code>src/ai_knot/always_on/_state.py:88-95</code>,
+<code>:482-530</code>). <code>validate_basis</code> turns that into
+<code>verification_due</code>, and task snapshots, context review,
+semantic context and <code>begin_action</code> exclude or refuse on it
+(<code>src/ai_knot/always_on/context.py:50-67</code>,
+<code>:225-230</code>). Ordinary recall, search, MCP <code>recall</code>
+and pool recall do not read <code>ao_freshness</code>.</p>
+<h3 id="deletion">Deletion</h3>
+<p><code>forget</code> removes the row
+(<code>src/ai_knot/knowledge.py:1434-1458</code>). Snapshots are
+separate copies; no code path deletes a snapshot, and
+<code>restore</code>, an MCP tool, replaces the namespace with one
+(<code>src/ai_knot/knowledge.py:1510-1524</code>). The pool's
+compare-and-swap refuses a replayed fact id that a peer superseded, so
+an agent cannot re-claim a slot by re-sending its old fact; a fresh fact
+with the same value passes
+(<code>src/ai_knot/pool.py:551-560</code>).</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>trust_state</code></strong> — present. A stored
+freshness verdict gates always-on context and actions, and
+<code>supported=False</code>, written when a lesson's action is revised,
+leaves every recall path
+(<code>src/ai_knot/always_on/experience.py:72-86</code>). The ordinary
+read paths ignore freshness, and the agent can record its own
+verdicts.</li>
+<li><strong><code>bitemporal</code></strong> — present. Event-anchored
+validity apart from <code>created_at</code>, set by the MCP and HTTP add
+paths and the CLI's <code>add-resolved</code>, closed at the successor's
+event time and queried by point-in-time recall.</li>
+<li><strong><code>scope_enforced</code></strong> — present. An
+<code>agent_id</code> predicate on every SQL read and a
+visibility-and-grant filter in the pool; the agent id is configuration,
+not an authenticated identity.</li>
+<li><strong><code>audit_log</code></strong> — withheld.
+<code>ao_changes</code> records every insert, update and delete with
+before and after digests, but it is a delivery stream: maintenance and
+<code>prune_changes</code> delete rows up to the slowest subscriber's
+cursor (<code>src/ai_knot/always_on/maintenance.py:526-602</code>,
+<code>src/ai_knot/always_on/subscriptions.py:426-459</code>).
+<code>trust_events</code> and <code>usage_events</code> are append-only
+and record trust deltas and retrievals, not memory mutations.</li>
+<li><strong><code>human_review</code></strong> — withheld. No fact waits
+on a person; verification verdicts arrive through
+<code>memory_freshness_record</code>, a tool the agent holds.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+exclusions for another agent, a closed value, an ungranted scope and a
+revoked derivation.</li>
+<li><strong><code>tombstone</code></strong> — withheld.
+<code>forget</code> leaves no record of the value, and the pool's replay
+refusal is keyed on a fact id, not a value.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 1,783 pytest functions in 158 files. An autouse fixture
+replaces the embedding call with an MD5-derived vector, so dense ranking
+runs offline (<code>tests/conftest.py:17-60</code>). CI runs the suite
+without slow tests on Python 3.11, 3.12 and 3.13, again against
+PostgreSQL 16 with <code>AI_KNOT_REQUIRE_POSTGRES</code> so the backend
+tests cannot skip, an MCP end-to-end job, an always-on process-recovery
+acceptance on both SQL backends, an MRR smoke gate, and the 64 vitest
+cases of the TypeScript client (<code>.github/workflows/ci.yml</code>).
+I ran none of them.</p>
+<p>The negative cases worth reading are the temporal pair above, the
+visibility scope tests
+(<code>tests/test_shared_pool.py:1122-1169</code>), and the
+grounded-context case, which checks a positive recall before the
+revocation and an exact remaining set after it.</p>
+<p><code>docs/benchmarks.md</code> reports LoCoMo at 78.0% (1,201 of
+1,540, categories 1 to 4, reader gpt-4.1, judge gpt-4o) and LongMemEval
+Oracle at 59.6%. The per-run outputs behind those figures are not in the
+tree; the deterministic suite that backs the retrieval numbers is
+(<code>tests/eval/benchmark/</code>). <code>docs/performance/</code>
+holds JSON results from the always-on and multi-agent studies.</p>
+<p>Cases to want first: an <code>add</code> of a changed value followed
+by a recall that expects one answer; a <code>forget</code> followed by
+<code>restore</code> of a prior snapshot; and ordinary recall of a fact
+whose freshness verdict is <code>changed</code>.</p>
+<p>No paper describes ai-knot; the research notes under
+<code>docs/research/</code> and
+<code>docs/multi-agent-governance.md</code> cite related work.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Close at the successor's event time.</strong>
+<code>_supersede_close</code> is sixteen lines, and it is the difference
+between a knowledge update and an as-of query that answers
+correctly.</li>
+<li><strong>Store the sources' revision digests on a derived
+fact.</strong> One SHA-256 over the evidence fields of each source,
+checked on read, removes a stale summary from every path without a
+background job.</li>
+<li><strong>Bind a lesson to an action revision.</strong> Revising the
+action withdraws the lesson in the same transaction.</li>
+<li><strong>Refuse replayed ids in a shared slot.</strong> A cheap guard
+against an agent undoing a peer's correction by re-sending its old
+fact.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not let snapshots outlive deletion.</strong> A forget
+that leaves copies in every named snapshot, behind an agent-reachable
+<code>restore</code>, is not a forget.</li>
+<li><strong>Do not ship two add verbs with different correction
+semantics</strong> unless the difference is in their names;
+<code>add</code> appends a contradiction that <code>add_resolved</code>
+would have superseded.</li>
+<li><strong>Do not make recall a full-namespace write.</strong> Access
+statistics written by replacing every row couple read latency to store
+size.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a single developer or a small team that wants an embeddable,
+inspectable memory with as-of queries over SQLite or PostgreSQL and no
+model in the loop. The always-on package suits a host that schedules
+agent work itself and wants evidence checks before external actions.</p>
+<p>Walk away if deletion must be complete, if callers must be
+authenticated per agent on one server, or if the store will grow large
+enough that a linear rewrite per recall matters.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether <code>add</code> is meant to supersede by slot when the
+caller passes an entity and attribute, as <code>add_resolved</code>
+does.</li>
+<li>Whether <code>forget</code> is meant to reach snapshots and export
+files.</li>
+<li>Whether ordinary recall is meant to consult freshness verdicts where
+a policy exists.</li>
+<li>Why a pool publish resets <code>valid_from</code> to the publish
+time instead of carrying the fact's event time.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Core: <code>src/ai_knot/knowledge.py</code>,
+<code>src/ai_knot/learning.py</code>,
+<code>src/ai_knot/_resolve.py</code>, <code>src/ai_knot/types.py</code>,
+<code>src/ai_knot/forgetting.py</code></li>
+<li>Retrieval: <code>src/ai_knot/retriever.py</code>,
+<code>src/ai_knot/_bm25.py</code>,
+<code>src/ai_knot/_inverted_index.py</code>,
+<code>src/ai_knot/_query_intent.py</code></li>
+<li>Extraction: <code>src/ai_knot/extractor.py</code>,
+<code>src/ai_knot/providers/</code></li>
+<li>Storage: <code>src/ai_knot/storage/sqlite_storage.py</code>,
+<code>src/ai_knot/storage/postgres_storage.py</code>,
+<code>src/ai_knot/storage/yaml_storage.py</code>,
+<code>src/ai_knot/storage/base.py</code></li>
+<li>Shared pool: <code>src/ai_knot/pool.py</code>,
+<code>src/ai_knot/_pool_recall.py</code>,
+<code>src/ai_knot/multi_agent/</code></li>
+<li>Always-on: <code>src/ai_knot/always_on/memory.py</code>,
+<code>_state.py</code>, <code>context.py</code>,
+<code>lineage.py</code>, <code>changes.py</code>,
+<code>experience.py</code>, <code>maintenance.py</code>,
+<code>subscriptions.py</code>, <code>storage.py</code>,
+<code>state_storage.py</code></li>
+<li>Surfaces: <code>src/ai_knot/mcp_server.py</code>,
+<code>src/ai_knot/_mcp_tools.py</code>,
+<code>src/ai_knot/_always_on_tools.py</code>,
+<code>src/ai_knot/server/app.py</code>, <code>src/ai_knot/cli.py</code>,
+<code>src/ai_knot/integrations/</code>, <code>npm/src/</code></li>
+<li>Tests: <code>tests/test_temporal_validity.py</code>,
+<code>tests/test_integration.py</code>,
+<code>tests/test_shared_pool.py</code>, <code>tests/always_on/</code>,
+<code>tests/eval/</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No review verb.</strong>
+<code>git grep -n -i -E 'approv|quarantin|pending_review' -- src</code>
+returns nothing;
+<code>git grep -n -i -E 'approv|quarantin|supersed' -- src/ai_knot/_resolve.py</code>
+returns hits at <code>:202</code> and <code>:217</code>, so the pattern
+can match.</li>
+<li><strong>Nothing deletes a snapshot.</strong>
+<code>git grep -n -E 'delete_snapshot\(' -- src</code> returns the four
+definitions in <code>storage/base.py</code>,
+<code>postgres_storage.py</code>, <code>sqlite_storage.py</code> and
+<code>yaml_storage.py</code>, and no caller.</li>
+<li><strong>No value-keyed tombstone.</strong>
+<code>git grep -n -i -E 'tombstone|blocklist|denylist' -- src</code>
+returns one docstring, <code>src/ai_knot/pool.py:771</code>, describing
+invalidations sent to peers on sync.</li>
+<li><strong>The change stream is pruned.</strong>
+<code>git grep -n -F 'DELETE FROM ao_changes' -- src</code> returns
+<code>src/ai_knot/always_on/maintenance.py:595</code> and
+<code>src/ai_knot/always_on/subscriptions.py:450</code>.</li>
+<li><strong>Ordinary recall ignores freshness.</strong>
+<code>git grep -n -E 'validate_basis|ao_freshness|_policy\(' -- src/ai_knot/knowledge.py src/ai_knot/_pool_recall.py src/ai_knot/_mcp_tools.py</code>
+returns nothing; the same pattern returns hits in
+<code>src/ai_knot/always_on/memory.py</code>.</li>
+<li><strong>Episodic consolidation has no caller.</strong>
+<code>git grep -n -F 'consolidate_episodic(' -- src</code> returns its
+definition at <code>src/ai_knot/learning.py:793</code>, a log message at
+<code>:823</code> and a docstring at
+<code>src/ai_knot/knowledge.py:399</code>.</li>
+<li><strong>No QA run outputs.</strong>
+<code>git ls-files | grep -i -E 'locomo|longmem'</code> returns
+<code>tests/eval/benchmark/scenarios/s_locomo.py</code> and
+<code>tests/eval/test_locomo_helpers.py</code>.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- .</code> returns
+related-work citations in <code>docs/research/</code>,
+<code>docs/multi-agent-governance.md</code>,
+<code>docs/superpowers/specs/</code>,
+<code>tests/eval/benchmark/BENCHMARK.md</code> and one docstring in
+<code>src/ai_knot/_pool_recall.py</code>.</li>
+<li><strong>No project rename.</strong>
+<code>git grep -n -i 'renam' -- CHANGELOG.md</code> returns one line,
+<code>:398</code>, on a variable renamed to
+<code>access_time</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/alsoleg89/ai-knot/commit/544856ed271f345de1af002fda32203c0a482e0d"><code class="commit-id" title="544856ed271f345de1af002fda32203c0a482e0d">544856ed…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>main</code>. Screened: two auto-run surfaces
+(<code>.devcontainer/devcontainer.json</code> and
+<code>server.json</code>), none inside the cooldown, three build-time
+execution points (the npm <code>postinstall</code> and two pytest
+<code>conftest.py</code> files) and two unpinned surfaces; repository
+text read as data. Nothing was installed, built or run, and none of the
+1,783 test functions was run. Four marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 946 reports.</strong></p>
+<p><strong>This page covers all 947 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39422,6 +39422,48 @@ write time by a classifier rather than by the reader.</li>
 <li>Do not copy when: several users share a deployment, memory must not
 leave the machine, or a removed memory must be erased and stay
 removed.</li>
+</ul>
+<h3 id="ai-knot"><a
+href="../systems/ai-knot/"><code>ai-knot</code></a></h3>
+<ul>
+<li>Best idea: <strong>close the old value at the new value's event
+time.</strong> <code>_supersede_close</code> ends a superseded slot fact
+at its successor's event time, falling back to ingest time only when the
+successor is undated or the interval would invert, and point-in-time
+recall filters on the result
+(<code>src/ai_knot/learning.py:39-54</code>,
+<code>src/ai_knot/types.py:180-189</code>).</li>
+<li>Second idea: a derived fact carries each source's namespace, id and
+a SHA-256 over 26 evidence fields; private, pool and tag recall re-read
+them and drop the derivation when a source changes, disappears or leaves
+the reader's sight
+(<code>src/ai_knot/always_on/lineage.py:135-191</code>).</li>
+<li>Biggest risk: <strong>deletion does not reach snapshots.</strong>
+<code>forget</code> removes the row, nothing in the tree deletes a
+snapshot, and <code>restore</code>, an MCP tool, replaces the namespace
+with an older copy (<code>src/ai_knot/knowledge.py:1434-1458</code>,
+<code>:1510-1524</code>).</li>
+<li>Second risk: <code>add</code> appends a changed value beside the old
+one where <code>add_resolved</code> would supersede; the freshness
+verdict gates only always-on reads; a pool publish resets validity to
+the publish time; every recall rewrites the agent's whole
+namespace.</li>
+<li>Most reusable component: <code>_supersede_close</code> and
+<code>_resolve_phase</code> in <code>src/ai_knot/learning.py</code> with
+<code>tests/test_temporal_validity.py</code>, and
+<code>lineage_status</code> in
+<code>src/ai_knot/always_on/lineage.py</code>.</li>
+<li>Maturity impression: MIT; 26,384 lines of Python in 80 files,
+version 0.13.0, in 37 commits dated 24 June to 11 November 2026, all
+under the maintainer's account; 1,783 pytest functions and 64 vitest
+cases run in CI, PostgreSQL included, none run here. Four marks:
+<code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>negative_eval</code>.</li>
+<li>Study when: facts change on known dates, "what held then" must
+answer correctly, and no model may sit on the write path.</li>
+<li>Do not copy when: deletion must be complete, one server must
+authenticate many agents, or the store grows large enough that a full
+rewrite per recall matters.</li>
 </ul>
         </article>
       </div>

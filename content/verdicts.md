@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 946 reports.**
+**This page covers all 947 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8783,3 +8783,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 25,318 lines of Python in 82 files under `memhub/`, in 196 commits dated 18 June to 3 December 2026, 189 under the maintainer's account; 579 pytest functions in 63 files, which no CI workflow runs, none run here. Three marks: `bitemporal`, `audit_log`, `negative_eval`.
 - Study when: facts change often, conversations arrive out of order or are imported in bulk, and each correction should be decided once at write time by a classifier rather than by the reader.
 - Do not copy when: several users share a deployment, memory must not leave the machine, or a removed memory must be erased and stay removed.
+
+### [`ai-knot`](../systems/ai-knot/)
+- Best idea: **close the old value at the new value's event time.** `_supersede_close` ends a superseded slot fact at its successor's event time, falling back to ingest time only when the successor is undated or the interval would invert, and point-in-time recall filters on the result (`src/ai_knot/learning.py:39-54`, `src/ai_knot/types.py:180-189`).
+- Second idea: a derived fact carries each source's namespace, id and a SHA-256 over 26 evidence fields; private, pool and tag recall re-read them and drop the derivation when a source changes, disappears or leaves the reader's sight (`src/ai_knot/always_on/lineage.py:135-191`).
+- Biggest risk: **deletion does not reach snapshots.** `forget` removes the row, nothing in the tree deletes a snapshot, and `restore`, an MCP tool, replaces the namespace with an older copy (`src/ai_knot/knowledge.py:1434-1458`, `:1510-1524`).
+- Second risk: `add` appends a changed value beside the old one where `add_resolved` would supersede; the freshness verdict gates only always-on reads; a pool publish resets validity to the publish time; every recall rewrites the agent's whole namespace.
+- Most reusable component: `_supersede_close` and `_resolve_phase` in `src/ai_knot/learning.py` with `tests/test_temporal_validity.py`, and `lineage_status` in `src/ai_knot/always_on/lineage.py`.
+- Maturity impression: MIT; 26,384 lines of Python in 80 files, version 0.13.0, in 37 commits dated 24 June to 11 November 2026, all under the maintainer's account; 1,783 pytest functions and 64 vitest cases run in CI, PostgreSQL included, none run here. Four marks: `trust_state`, `bitemporal`, `scope_enforced`, `negative_eval`.
+- Study when: facts change on known dates, "what held then" must answer correctly, and no model may sit on the write path.
+- Do not copy when: deletion must be complete, one server must authenticate many agents, or the store grows large enough that a full rewrite per recall matters.
