@@ -190,6 +190,8 @@ dedup flag. Separately, its retrieval caps the character's own words at two of
 six query terms and weights them `0.97`, which is the feedback loop closed by
 weighting rather than by state.
 
+**[memtomem-stm](../../systems/memtomem-stm/)** persists the hold-back. Each delivered memory id gets a `seen_memories` row written in the same worker hop as its surfacing event, and the engine loads every row younger than seven days when it starts, so a restart does not reset it (`src/memtomem_stm/surfacing/engine.py:219-244`, `:513-527`); a committed case seeds a row from a prior session and asserts that memory absent beside a new one (`tests/test_cross_session_dedup.py:192-222`). It adds suppression from the correction side on the same key: negative ratings from three distinct surfacing events filter the memory from STM's surfacing until the 90-day sweep deletes them, while the store it reads keeps its ranking (`src/memtomem_stm/surfacing/feedback_store.py:2019-2082`). Neither row carries a project key, so a hold-back earned in one repository applies in all of them.
+
 ### Sticky, cooldown and delay with a stated precedence — argued
 
 **[SillyTavern](../../systems/sillytavern/)** is the complete version and the

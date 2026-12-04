@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 941 reports.</strong></p>
+<p><strong>This page covers all 942 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39196,6 +39196,55 @@ model on the write path.</li>
 <li>Do not copy when: a replaced value must stop reaching the agent,
 several people must not read each other's projects, or one record must
 be erasable.</li>
+</ul>
+<h3 id="memtomem-stm"><a
+href="../systems/memtomem-stm/"><code>memtomem-stm</code></a></h3>
+<ul>
+<li>Best idea: <strong>a surfacing ledger that outlives the
+session.</strong> Every delivered memory id gets a seen row written in
+the same worker hop as its event, and the engine loads every row younger
+than seven days when it starts, so a memory core keeps ranking first is
+not injected again each session
+(<code>src/memtomem_stm/surfacing/engine.py:219-244</code>,
+<code>:513-527</code>).</li>
+<li>Second idea: demotion outside the store — a memory id with negative
+ratings from three distinct surfacing events is filtered from STM's
+surfacing, on cache hits too, while core's ranking is untouched and the
+evidence ages out with the 90-day sweep
+(<code>src/memtomem_stm/surfacing/feedback_store.py:2019-2082</code>,
+<code>src/memtomem_stm/surfacing/engine.py:2335-2350</code>,
+<code>:2963</code>).</li>
+<li>Biggest risk: <strong>scope and demotion live on different
+paths.</strong> Project namespaces are resolved only for hook calls,
+which carry a working directory, and the hook path runs with the
+feedback loop off by default, so a proxied call is demoted and unscoped
+and a hook call is scoped and never demoted
+(<code>src/memtomem_stm/surfacing/config.py:161-172</code>,
+<code>src/memtomem_stm/config.py:421-432</code>).</li>
+<li>Second risk: the agent that received a memory rates it, and
+<code>already_known</code> counts as negative; the ledgers carry no
+project key; scope enforcement is core's, and a repository STM cannot
+identify is searched unscoped.</li>
+<li>Most reusable component: <code>mark_surfaced</code>,
+<code>get_seen_ids</code> and <code>get_negative_feedback_counts</code>
+in <code>src/memtomem_stm/surfacing/feedback_store.py</code> with the
+filter loop at
+<code>src/memtomem_stm/surfacing/engine.py:2996-3009</code>, and the
+holdout resolver in
+<code>src/memtomem_stm/surfacing/trial.py</code>.</li>
+<li>Maturity impression: Apache-2.0, with a CLA letting DAPADA Inc.
+relicense contributions on any terms; 89,441 lines of Python in 131
+files, version 0.8.0, labelled beta, in 1,263 commits dated 10 April to
+4 December 2026, 1,018 under the memtomem account; 9,520 pytest
+functions run in CI on Ubuntu and Windows with a 90% branch-coverage
+floor on one lane, none run here. One mark:
+<code>negative_eval</code>.</li>
+<li>Study when: long-term memory should arrive in tool results unasked
+without repeating itself every session, and you want to measure whether
+the agent uses it.</li>
+<li>Do not copy when: the injection layer must enforce project isolation
+itself, suppression must follow a person rather than the agent, or the
+memory behind it is not memtomem.</li>
 </ul>
         </article>
       </div>

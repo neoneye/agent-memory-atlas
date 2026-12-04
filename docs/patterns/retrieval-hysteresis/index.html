@@ -307,6 +307,23 @@ every counter at the start of each call, leaving the field as a
 within-pass dedup flag. Separately, its retrieval caps the character's
 own words at two of six query terms and weights them <code>0.97</code>,
 which is the feedback loop closed by weighting rather than by state.</p>
+<p><strong><a
+href="../../systems/memtomem-stm/">memtomem-stm</a></strong> persists
+the hold-back. Each delivered memory id gets a
+<code>seen_memories</code> row written in the same worker hop as its
+surfacing event, and the engine loads every row younger than seven days
+when it starts, so a restart does not reset it
+(<code>src/memtomem_stm/surfacing/engine.py:219-244</code>,
+<code>:513-527</code>); a committed case seeds a row from a prior
+session and asserts that memory absent beside a new one
+(<code>tests/test_cross_session_dedup.py:192-222</code>). It adds
+suppression from the correction side on the same key: negative ratings
+from three distinct surfacing events filter the memory from STM's
+surfacing until the 90-day sweep deletes them, while the store it reads
+keeps its ranking
+(<code>src/memtomem_stm/surfacing/feedback_store.py:2019-2082</code>).
+Neither row carries a project key, so a hold-back earned in one
+repository applies in all of them.</p>
 <h3
 id="sticky-cooldown-and-delay-with-a-stated-precedence--argued">Sticky,
 cooldown and delay with a stated precedence — argued</h3>

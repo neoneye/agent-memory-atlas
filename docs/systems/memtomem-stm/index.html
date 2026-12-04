@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An MCP proxy that compresses tool
+responses and injects memtomem memories into them, with its own ledger
+of what it showed and the agent rejected.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="memtomem-stm — Agent Memory Atlas">
+    <meta property="og:description" content="An MCP proxy that
+compresses tool responses and injects memtomem memories into them, with
+its own ledger of what it showed and the agent rejected.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="memtomem-stm — Agent Memory Atlas">
+    <meta name="twitter:description" content="An MCP proxy that
+compresses tool responses and injects memtomem memories into them, with
+its own ledger of what it showed and the agent rejected.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>memtomem-stm — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "memtomem-stm",
+      "description": "An MCP proxy that compresses tool responses and injects memtomem memories into them, with its own ledger of what it showed and the agent rejected.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">The surfacing gate in front of memtomem</p>
+          <h1>memtomem-stm</h1>
+          <p class="document-deck">An MCP proxy that compresses tool
+responses and injects memtomem memories into them, with its own ledger
+of what it showed and the agent rejected.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/memtomem/memtomem-stm">
+              <span>Source</span>
+              <strong>memtomem/memtomem-stm</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/memtomem/memtomem-stm/commit/1d5c6fa98def7b990abfed902bcbe781e29d1be8" title="1d5c6fa98def7b990abfed902bcbe781e29d1be8">
+              <span>Analyzed revision</span>
+              <code>1d5c6fa9…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/memtomem--memtomem-stm" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>memtomem--memtomem-stm</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE and pyproject.toml; contributions require a CLA letting
+DAPADA Inc. relicense them on any terms</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>89,441
+lines of Python in 131 files under src/memtomem_stm, 12,981 of them in
+the 18 files of the surfacing package; 222,366 lines in 313 Python test
+files</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>1,263
+commits dated 10 April to 4 December 2026, 1,018 under the memtomem
+account and the rest from thirteen other contributors and bots; the
+GitHub repository was created on 9 April; version 0.8.0, labelled
+beta</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>9,520
+pytest functions in 313 files; CI runs them on Ubuntu and Windows across
+Python 3.12 to 3.14 with a 90% branch-coverage floor on one lane; none
+run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>memtomem-stm is an MCP proxy that sits between a coding agent and its
+upstream MCP servers. It compresses and caches their responses and, when
+a <a href="../memtomem/">memtomem</a> core is configured, searches it
+over MCP and appends relevant memories to the tool result. It has no
+Python dependency on memtomem, stores no memory content, and the bundled
+server writes nothing durable into core except an access-count boost
+and, if enabled, a pending candidate.</p>
+<p>Notable: STM keeps its own durable ledger about core's memories. A
+memory it surfaced is held back from later surfacings for seven days,
+across restarts. A memory the agent rated <code>not_relevant</code> or
+<code>already_known</code> in three distinct surfacing events is
+filtered out of STM's surfacing while core's ranking is left untouched.
+An opt-in holdout withholds a random share of injections so an offline
+resolver can measure whether surfaced memories are used.</p>
+<p>Weak: by default the demotion runs only on proxied calls and the
+project scope only on hook calls, so no surfacing path has both. The
+ratings come from the agent that received the memories. Scope
+enforcement belongs to core, and a repository STM cannot identify is
+searched unscoped.</p>
+<p>One mark: <code>negative_eval</code> (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> The contributor agreement lets the
+maintainer relicense every contribution on any terms:
+<code>CLA.md</code> §4 grants DAPADA the right to distribute the Work
+under source-available or proprietary licences or <em>"any other license
+terms that DAPADA may elect"</em>, and
+<code>.github/workflows/cla.yml</code> gates pull requests on a
+signature. The code itself is Apache-2.0 in <code>LICENSE</code>
+(<em>"Copyright 2025-2026 DAPADA Inc. and memtomem contributors"</em>,
+<code>LICENSE:179</code>) and in <code>pyproject.toml</code>.
+<code>SECURITY.md</code> asks for vulnerabilities to go through a
+private GitHub advisory and forbids public issues for them.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>STM owns no belief. A <strong>memory</strong> is whatever memtomem
+core returns for a query: a chunk id, its content, a score and a
+namespace. STM decides whether to search, what to search for, which of
+the returned chunks to show, and how to frame them. Its own
+documentation draws the line: core owns storage, indexing, namespaces,
+retrieval and review; STM owns proxying, compression, caching, surfacing
+gates and injection (<code>docs/surfacing.md:11-16</code>).</p>
+<p>What STM remembers is a <strong>surfacing ledger</strong> in
+<code>stm_feedback.db</code>. A <strong>surfacing event</strong> records
+which memory ids a call delivered and with what scores. A <strong>seen
+row</strong> records the last time a memory id was delivered. A
+<strong>rating</strong> is the agent's verdict on one event or one
+memory in it: <code>helpful</code>, <code>partially_helpful</code>,
+<code>not_relevant</code> or <code>already_known</code>
+(<code>src/memtomem_stm/surfacing/feedback_store.py:157-280</code>,
+<code>:50-57</code>).</p>
+<p>Two derived states follow from the ledger. A memory is <strong>held
+back</strong> while its seen row is younger than
+<code>dedup_ttl_seconds</code>, seven days by default
+(<code>src/memtomem_stm/surfacing/config.py:219</code>). It is
+<strong>demoted</strong> while negative ratings reach it from at least
+three distinct surfacing events (<code>config.py:184-190</code>).
+Neither state is written anywhere; both are recomputed from rows, and
+both lapse when the rows age out.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — STM searches core, then filters what core returned through its own ledger; the agent's ratings feed the ledger back</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: STM searches core, then filters what core returned through its own ledger; the agent&#39;s ratings feed the ledger back
+flowchart TD
+    subgraph CALLS [&quot;Two entry paths&quot;]
+        direction TB
+        PX[&quot;Proxied MCP call&lt;br/&gt;no cwd, unscoped&quot;] ~~~ HK[&quot;Hook call&lt;br/&gt;cwd, no rating prompt&quot;]
+    end
+    CALLS --&gt; GATE{&quot;size, rate, cooldown,&lt;br/&gt;write-tool gate&quot;}
+    GATE -- &quot;pass&quot; --&gt; SC[&quot;hook only:&lt;br/&gt;repo namespaces&lt;br/&gt;from git worktrees&quot;]
+    SC --&gt; CORE[&quot;memtomem core&lt;br/&gt;mem_search or&lt;br/&gt;context_compose&quot;]
+    CORE --&gt; FLOOR{&quot;score &gt;= floor&lt;br/&gt;tuned per tool&quot;}
+    FLOOR --&gt; EXCL{&quot;namespace in&lt;br/&gt;deny-list?&quot;}
+    EXCL -- &quot;no&quot; --&gt; DEM{&quot;proxy only:&lt;br/&gt;3 negative events&lt;br/&gt;for this id?&quot;}
+    DEM -- &quot;no&quot; --&gt; SEEN{&quot;surfaced in the&lt;br/&gt;last 7 days?&quot;}
+    SEEN -- &quot;no&quot; --&gt; ENV[&quot;untrusted envelope&lt;br/&gt;plus rating prompt&quot;]
+    ENV --&gt; ARM{&quot;holdout draw&quot;}
+    ARM -- &quot;shown&quot; --&gt; AGENT[&quot;agent context&quot;]
+    ARM -- &quot;withheld&quot; --&gt; LEDGER
+    ENV --&gt; LEDGER[(&quot;stm_feedback.db&lt;br/&gt;events, seen ids&quot;)]
+    AGENT --&gt; RATE[&quot;stm_surfacing_feedback&quot;]
+    RATE --&gt; LEDGER
+    RATE -- &quot;helpful&quot; --&gt; BOOST[&quot;core increment_access&quot;]
+    LEDGER -.-&gt; DEM
+    LEDGER -.-&gt; SEEN
+    LEDGER -.-&gt; FLOOR</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/memtomem_stm/server.py</code></td>
+<td>The MCP server: proxy tool registration, the STM tools, and lifespan
+wiring of every store</td>
+</tr>
+<tr>
+<td><code>src/memtomem_stm/proxy/</code></td>
+<td>Upstream management, the clean, compress and cache pipeline, the
+response cache, metrics, progressive reads, and the library-only
+indexing path</td>
+</tr>
+<tr>
+<td><code>src/memtomem_stm/surfacing/engine.py</code></td>
+<td><code>SurfacingEngine</code>: gating, the core call, filtering,
+rendering, recording, feedback handling</td>
+</tr>
+<tr>
+<td><code>src/memtomem_stm/surfacing/feedback_store.py</code></td>
+<td>The SQLite ledger and its retention sweeps</td>
+</tr>
+<tr>
+<td><code>src/memtomem_stm/surfacing/feedback.py</code></td>
+<td><code>FeedbackTracker</code> and <code>AutoTuner</code></td>
+</tr>
+<tr>
+<td><code>src/memtomem_stm/surfacing/mcp_client.py</code></td>
+<td>The MCP client to core: <code>mem_search</code>, <code>mem_do</code>
+actions, capability negotiation</td>
+</tr>
+<tr>
+<td><code>src/memtomem_stm/surfacing/project_scope.py</code></td>
+<td>Working directory to namespace include-list</td>
+</tr>
+<tr>
+<td><code>src/memtomem_stm/surfacing/formatter.py</code></td>
+<td>The <code>&lt;surfaced-memories&gt;</code> envelope and the rating
+prompt</td>
+</tr>
+<tr>
+<td><code>src/memtomem_stm/surfacing/trial.py</code></td>
+<td>Pure outcome resolution for the holdout trial</td>
+</tr>
+<tr>
+<td><code>src/memtomem_stm/cli/hook_cmd.py</code>,
+<code>src/memtomem_stm/daemon/</code></td>
+<td>The PostToolUse hook bridge and the shared loopback daemon</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>mms</code> is a Python 3.12+ package run as the MCP server a
+client registers; each upstream MCP server is added with
+<code>mms add</code> and advertised as
+<code>&lt;prefix&gt;__&lt;tool&gt;</code> (<code>README.md</code>).
+Surfacing needs a memtomem core reachable over stdio, SSE or HTTP, by
+default the <code>memtomem-server</code> command
+(<code>src/memtomem_stm/surfacing/config.py:86</code>). Without one,
+proxying, compression and caching keep working and surfacing is off. The
+hook path auto-spawns a daemon bound to loopback and authenticated by a
+per-start token, so one warm LTM connection serves every hook call
+(<code>SECURITY.md</code>,
+<code>src/memtomem_stm/daemon/server.py:1-35</code>).</p>
+<p>The capability table in the README maps core's advertised schema
+versions to STM behaviour, from legacy <code>mem_search</code> to
+<code>context_compose</code> with pinned context, adjacent chunks and
+score-scale metadata. Behaviour follows what the connected core
+advertises, not its package version.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Wire.</strong> The lifespan builds a
+<code>FeedbackTracker</code> when <code>feedback_enabled</code> and
+passes it to <code>SurfacingEngine</code>; <code>ProxyManager</code> is
+constructed without an index engine
+(<code>src/memtomem_stm/server.py:536-553</code>,
+<code>:653-662</code>).</li>
+<li><strong>Seed the hold-back.</strong> At construction the engine
+loads every seen id younger than the dedup TTL into
+<code>_surfaced_ids</code>
+(<code>src/memtomem_stm/surfacing/engine.py:513-527</code>).</li>
+<li><strong>Gate.</strong> <code>RelevanceGate.should_surface</code>
+refuses excluded tools, tools matching write patterns such as
+<code>*write*</code> and <code>*delete*</code>, disabled tools, the
+per-minute rate limit and the cooldown
+(<code>src/memtomem_stm/surfacing/relevance.py:78-154</code>).</li>
+<li><strong>Scope.</strong> On a hook call with a <code>cwd</code> and
+no pinned namespace, the engine resolves the repository's namespaces
+(<code>engine.py:1933-1945</code>) and sends them as the
+<code>namespace</code> include-list (<code>engine.py:2697-2699</code>),
+which the client joins into one comma-separated argument
+(<code>src/memtomem_stm/surfacing/mcp_client.py:1673-1676</code>).</li>
+<li><strong>Search.</strong> <code>context_compose</code> when core
+advertises schema 2 or later, else <code>mem_search</code>, asking for
+twice the result cap (<code>engine.py:2712-2798</code>).</li>
+<li><strong>Filter.</strong> Score floor (<code>engine.py:2890</code>,
+<code>:2955</code>), namespace deny-list (<code>:2960</code>), demotion
+(<code>:2963</code>), then hold-back and within-batch dedup
+(<code>:2996-3009</code>).</li>
+<li><strong>Record.</strong> The event row and the seen rows are written
+in one worker hop, the seen rows even if the event row fails
+(<code>engine.py:219-244</code>).</li>
+<li><strong>Rate.</strong> <code>stm_surfacing_feedback</code> validates
+and records; a <code>helpful</code> rating calls core's
+<code>mem_do(action="increment_access")</code>, and a negative one
+filters warm cache entries (<code>server.py:2005-2083</code>,
+<code>engine.py:1970-2067</code>,
+<code>mcp_client.py:2006-2030</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>STM stores no memory content. Its ledger in
+<code>stm_feedback.db</code>
+(<code>src/memtomem_stm/surfacing/feedback_store.py:157-280</code>):</p>
+<ul>
+<li><code>surfacing_events</code>: id, server, tool, query (raw or an
+HMAC digest), the delivered <code>memory_ids</code> and
+<code>scores</code> as JSON, <code>created_at</code>, and core's
+<code>score_scale</code>. Holdout columns <code>arm</code> and
+<code>holdout_rate</code> are added for hook calls.</li>
+<li><code>surfacing_feedback</code>: surfacing id, an optional memory
+id, rating, <code>created_at</code>. The store refuses a rating for an
+unknown event, or for a memory id the event did not deliver
+(<code>feedback_store.py:1944-1986</code>).</li>
+<li><code>seen_memories</code>: memory id, first and last seen, a
+count.</li>
+<li><code>auto_tune_adjustments</code>: one <code>min_score</code> per
+tool.</li>
+<li><code>surfacing_memory_paths</code>: keyed hashes of each delivered
+memory's path and snippet 4-grams, for the holdout resolver; no path or
+text.</li>
+<li><code>surfacing_opportunities</code>: one row per call that entered
+surfacing, with the gate decision and a query digest.</li>
+<li><code>surfacing_faults</code> and <code>stm_meta</code>:
+day-aggregated fault counters and the per-install HMAC key.</li>
+</ul>
+<p>The memory id is core's chunk id under the default
+<code>structured</code> format. Under <code>compact</code> it is a
+digest of namespace, source and content
+(<code>src/memtomem_stm/surfacing/mcp_client.py:159</code>), so two
+chunks with identical text in one namespace and source share one id and
+one rating history.</p>
+<p>Three clocks age the ledger. Seen rows go after seven days; query
+text is nulled after 30; events go after 90 days, taking their ratings
+and path rows with them (<code>feedback_store.py:2431-2443</code>,
+<code>:2466-2506</code>,
+<code>src/memtomem_stm/surfacing/config.py:219-252</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Ranking is core's. STM asks for twice <code>max_results</code>
+candidates, three by default and two for a consumer model of 32K tokens
+or less, and keeps at most <code>max_results</code> after filtering
+(<code>src/memtomem_stm/surfacing/config.py:130</code>,
+<code>:458-468</code>). Pinned results from <code>context_compose</code>
+bypass the score floor, the deny-list, demotion and hold-back
+(<code>src/memtomem_stm/surfacing/engine.py:2996-3009</code>).</p>
+<p>The <strong>score floor</strong> defaults to 0.017 and moves per
+tool. <code>AutoTuner</code> raises it when more than 60% of a tool's
+ratings are negative and lowers it when more than 80% are strictly
+<code>helpful</code>, after 20 samples, falling back to global ratios
+(<code>src/memtomem_stm/surfacing/feedback.py:327-413</code>). When core
+reports a score scale the default floor was not drawn on, the floor is
+suspended rather than applied (<code>engine.py:1606-1623</code>,
+<code>:2925-2953</code>).</p>
+<p>The <strong>deny-list</strong> drops results from
+<code>claude-plans</code> and <code>codex</code> by default, and the
+context-window neighbours of a kept hit from those namespaces too
+(<code>config.py:151-160</code>, <code>engine.py:1947-1968</code>).</p>
+<p><strong>Demotion</strong> reads negative-rating counts per id,
+counting distinct surfacing events so repeated ratings of one event
+cannot demote by themselves
+(<code>src/memtomem_stm/surfacing/feedback_store.py:2019-2082</code>).
+It is applied on the miss path and again on cache hits, so a threshold
+crossed by another process sharing the file takes effect on a warm cache
+entry too (<code>engine.py:2335-2350</code>).</p>
+<p><strong>Project scope</strong> on hook calls maps a working directory
+to <code>claude:&lt;slug&gt;</code> for each git worktree of the
+repository, <code>shared:&lt;repo&gt;</code> and <code>default</code>,
+using <code>git worktree list</code> rather than slug prefixes so
+<code>memtomem</code> does not include <code>memtomem-stm</code>. Any
+failure, or a repository with no Claude Code project directory, yields
+an unscoped search
+(<code>src/memtomem_stm/surfacing/project_scope.py:1-19</code>,
+<code>config.py:161-172</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The bundled server does not write tool responses into core.
+<code>auto_index</code> and <code>extraction</code> write markdown under
+<code>~/.memtomem</code> and index it through a <code>FileIndexer</code>
+(<code>src/memtomem_stm/proxy/memory_ops.py:142-268</code>,
+<code>:272-392</code>), and the only <code>ProxyManager</code>
+construction in the tree passes no indexer
+(<code>src/memtomem_stm/server.py:653-662</code>).
+<code>docs/configuration.md:528-530</code> calls the keys reserved for
+custom embedders.</p>
+<p>Two writes reach core. A <code>helpful</code> rating boosts the
+chunk's access count, once per surfacing event
+(<code>src/memtomem_stm/surfacing/engine.py:2032-2067</code>). With
+<code>MEMTOMEM_STM_FORMATION__ENABLED=true</code>,
+<code>stm_memory_propose</code> submits a pending candidate through
+core's <code>candidate_propose</code>, with a default idempotency key
+hashed from the reference and text, and never falls back to a direct
+write (<code>server.py:1938-1997</code>,
+<code>mcp_client.py:1981</code>). Core's review decides the rest.</p>
+<p>STM's own writes are off the request path. Event, seen and rating
+rows go through a bounded store-write queue; a rating that times out is
+reported busy, and its cache filter is applied anyway because the write
+is shielded and will land (<code>engine.py:1990-2030</code>). Within one
+process the in-memory seen set is claimed before the write, so a memory
+cannot be delivered twice while its seen row is queued
+(<code>engine.py:2255-2280</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Each surfacing is one core call, plus a session-scratch listing when
+session context is on, bounded by <code>timeout_seconds</code> and a
+circuit breaker, and a few SQLite writes. No model runs in STM on the
+surfacing path. The retention sweeps run on the store worker at most
+once per cleanup interval (<code>engine.py:3290-3351</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The server advertises five STM tools by default:
+<code>stm_proxy_describe_tool</code>,
+<code>stm_proxy_select_chunks</code>, <code>stm_proxy_read_more</code>,
+<code>stm_surfacing_feedback</code> and
+<code>stm_compression_feedback</code>
+(<code>src/memtomem_stm/server.py:1428</code>, <code>:1482</code>,
+<code>:1517</code>, <code>:2005</code>, <code>:2851</code>). Eight
+observability actions sit behind <code>stm_admin</code> when an
+environment flag is set, and <code>stm_memory_propose</code> appears
+only with formation enabled (<code>README.md</code>).</p>
+<p>The proxied path injects into the tool result and asks the agent to
+rate it: the block opens with the untrusted-data notice, then the
+surfacing id and a copyable <code>stm_surfacing_feedback</code> call
+(<code>src/memtomem_stm/surfacing/formatter.py:195-230</code>).</p>
+<p>The hook path reaches built-in tools the proxy never sees.
+<code>mms hook</code> reads the PostToolUse payload, surfaces only for
+read-like tools, and returns memories as <code>additionalContext</code>;
+it always exits 0 and passes the result through untouched on any error
+(<code>src/memtomem_stm/cli/hook_cmd.py:1-45</code>). It emits no rating
+prompt: <code>hook.record_feedback_events</code> defaults to false,
+which also skips the demotion read and turns auto-tuning off in the
+daemon (<code>src/memtomem_stm/config.py:421-432</code>,
+<code>src/memtomem_stm/daemon/server.py:332-358</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-reader-rates-what-it-read">The reader rates what it
+read</h3>
+<p><code>stm_surfacing_feedback</code> is a registered tool on the
+agent's surface, and the rating prompt is in the injected block. The
+agent that received a memory decides whether it was relevant, and three
+negative events demote it. The two negative ratings are
+<code>not_relevant</code> and <code>already_known</code>
+(<code>src/memtomem_stm/surfacing/feedback_store.py:57</code>), so a
+correct memory the agent reports knowing three times is filtered the
+same way as a wrong one. Demotion is a relevance mechanism; it records
+no judgement about truth.</p>
+<h3 id="two-paths-two-halves">Two paths, two halves</h3>
+<p>Project scoping needs the call's working directory, and only hook
+calls carry one
+(<code>src/memtomem_stm/surfacing/engine.py:260-272</code>,
+<code>config.py:161-172</code>). Demotion needs the feedback loop, and
+the hook path runs with it off by default
+(<code>src/memtomem_stm/config.py:421-432</code>). With defaults, a
+proxied call is demoted and unscoped, and a hook call is scoped and
+never demoted. Both paths write <code>seen_memories</code> when they
+share <code>stm_feedback.db</code>, and an engine reads it at
+construction, so the hold-back crosses paths at the next engine start
+(<code>src/memtomem_stm/daemon/server.py:350-379</code>).</p>
+<h3 id="scope-is-cores">Scope is core's</h3>
+<p>STM's scope is an include-list it hands to core; it does not check
+the namespaces of what comes back against that list. A repository it
+cannot identify, a cancelled resolution or a missing <code>git</code>
+all fall back to an unscoped search by design
+(<code>project_scope.py:15-19</code>). The seen and feedback ledgers are
+keyed on memory id alone, so a demotion earned in one repository applies
+in every other for any memory core returns to both.</p>
+<h3 id="what-the-ledger-keeps">What the ledger keeps</h3>
+<p>Every surfacing writes the query by default;
+<code>persist_query_text=False</code> replaces it with an HMAC digest,
+the hook path forces that, and query text is nulled after 30 days
+(<code>config.py:221-252</code>, <code>daemon/server.py:333-339</code>).
+The injected block escapes every untrusted field and declares retrieved
+memories data, not instructions (<code>formatter.py:18-20</code>,
+<code>:381</code>). <code>SECURITY.md</code> states the residual risk
+that natural-language text may persuade a model anyway.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>negative_eval</code></strong> — present. Three
+committed cases put a populated candidate list through STM's filter and
+assert one memory absent beside a control that is present: demotion
+(<code>tests/test_surfacing_engine.py:2589-2621</code>), cross-session
+hold-back (<code>tests/test_cross_session_dedup.py:192-222</code>) and
+the namespace deny-list
+(<code>tests/test_surfacing_engine.py:6088-6101</code>). The LTM is a
+stub in each.</li>
+<li><strong><code>scope_enforced</code></strong> — withheld. STM
+computes an include-list for hook calls and core applies it; proxied
+calls are unscoped, resolution failures widen, and STM's own ledgers
+carry no project key.</li>
+<li><strong><code>tombstone</code></strong> — withheld. Demotion is
+keyed on a memory id, a record and not a value, filters surfacing only,
+and lapses with the 90-day sweep. Under the <code>compact</code> format
+the id is a content digest, which is the nearest thing to value keying
+in the tree.</li>
+<li><strong><code>trust_state</code></strong> — withheld. Ratings are
+relevance votes, and demotion is a count derived on read.</li>
+<li><strong><code>audit_log</code></strong> — withheld.
+<code>surfacing_events</code> and <code>surfacing_feedback</code> record
+retrieval and feedback, and STM mutates no memory.</li>
+<li><strong><code>human_review</code></strong> — withheld.
+<code>stm_memory_propose</code> queues a candidate in core and holds no
+review state; approval is core's.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. No validity
+time exists in STM.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite has 9,520 pytest functions in 313 files. CI runs it on
+Ubuntu with Python 3.12, 3.13 and 3.14 and on Windows with 3.12 and
+3.13, the Ubuntu 3.14 and Windows 3.13 lanes advisory, with a 90%
+branch-coverage floor on Ubuntu 3.12; five <code>bench_qa</code> marker
+groups are excluded (<code>.github/workflows/ci.yml:55-88</code>). I ran
+none of them.</p>
+<p>The surfacing tests run the real engine and a real SQLite ledger
+against a stub core. The demotion case seeds three negative events for
+one id, returns it beside a second memory, and asserts the first absent
+and the second present
+(<code>tests/test_surfacing_engine.py:2589-2621</code>). A sibling
+crosses the threshold out of band while a cache entry is warm and
+asserts the hit filters it (<code>:2691-2737</code>). Project-scope
+tests resolve real git repositories and assert a prefix-named sibling is
+not included (<code>tests/test_project_scope.py:126-135</code>), and
+that two repositories do not share a cached answer
+(<code>tests/test_surfacing_engine.py:6020</code>).</p>
+<p>The <code>bench_qa</code> suite under <code>tests/bench/</code>
+measures compression on eleven fixtures, not memory. The holdout trial
+is the instrument for surfacing: it assigns arms at random on hook
+calls, and <code>scripts/stm_trial.py</code> with
+<code>src/memtomem_stm/surfacing/trial.py</code> resolves whether the
+agent opened the memory's file or reused its text. No trial result is
+committed.</p>
+<p>Cases to want first: a project-scoped hook call against a core
+holding two repositories, asserting the other repository's memory
+absent; and a demotion case on the hook path with the feedback loop
+on.</p>
+<p>No paper describes memtomem-stm; <code>CITATION.cff</code> is absent
+and no arXiv, DOI or BibTeX reference is in the tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Persist the hold-back.</strong> A seen table with a TTL,
+loaded at startup and written in the same hop as the event, keeps a
+memory from reappearing every session (<code>engine.py:219-244</code>,
+<code>:513-527</code>).</li>
+<li><strong>Demote outside the store.</strong> Filtering on a counted,
+distinct-event signal leaves the store's ranking clean and lets the
+demotion lapse when the evidence ages out.</li>
+<li><strong>Refuse a rating the event did not deliver.</strong> Checking
+the memory id against the event's delivered list stops a stray id from
+suppressing an unrelated memory
+(<code>feedback_store.py:1972-1978</code>).</li>
+<li><strong>Measure surfacing with a holdout.</strong> Withholding a
+random share and resolving later use from hashed transcripts answers
+whether injection helps, which a rating cannot.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not let the reader's rating be the only signal.</strong>
+The agent that saw a memory is the cheapest rater and the least
+independent.</li>
+<li><strong>Do not fold "known" into "irrelevant".</strong> A demotion
+that counts both hides the memories the agent relies on most.</li>
+<li><strong>Do not split scope and demotion across entry paths.</strong>
+Each defends a different failure, and a reader of either path gets
+one.</li>
+<li><strong>Do not key cross-project state on an id alone</strong> when
+the same id can be returned to several projects.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits someone who runs memtomem as long-term memory and wants it to
+arrive in tool results unasked, with a cap on repetition and a way to
+measure whether it helps. The proxy half — compression, caching,
+progressive reads — earns its place without memory at all.</p>
+<p>Walk away if the memory layer must enforce project isolation itself,
+if suppression must follow a person's decision rather than the agent's,
+or if the core is something other than memtomem.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Which project memtomem core resolves for its always-on scope
+fragment when one daemon's LTM child serves hook calls from several
+repositories.</li>
+<li>Whether the hook path is meant to gain demotion once it has a
+feedback channel, as the hook command's docstring anticipates.</li>
+<li>Whether <code>already_known</code> is meant to count toward demotion
+as well as toward raising a tool's score floor.</li>
+<li>Whether a trial result will be committed beside the resolver.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Server and wiring: <code>src/memtomem_stm/server.py</code>,
+<code>src/memtomem_stm/config.py</code></li>
+<li>Surfacing: <code>src/memtomem_stm/surfacing/engine.py</code>,
+<code>src/memtomem_stm/surfacing/relevance.py</code>,
+<code>src/memtomem_stm/surfacing/config.py</code>,
+<code>src/memtomem_stm/surfacing/project_scope.py</code>,
+<code>src/memtomem_stm/surfacing/formatter.py</code>,
+<code>src/memtomem_stm/surfacing/mcp_client.py</code></li>
+<li>Ledger: <code>src/memtomem_stm/surfacing/feedback_store.py</code>,
+<code>src/memtomem_stm/surfacing/feedback.py</code></li>
+<li>Trial: <code>src/memtomem_stm/surfacing/trial.py</code>,
+<code>scripts/stm_trial.py</code></li>
+<li>Hook and daemon: <code>src/memtomem_stm/cli/hook_cmd.py</code>,
+<code>src/memtomem_stm/daemon/server.py</code></li>
+<li>Library-only indexing:
+<code>src/memtomem_stm/proxy/memory_ops.py</code>,
+<code>src/memtomem_stm/proxy/extraction.py</code></li>
+<li>Docs: <code>docs/surfacing.md</code>,
+<code>docs/configuration.md</code>, <code>SECURITY.md</code>,
+<code>CLA.md</code></li>
+<li>Tests: <code>tests/test_surfacing_engine.py</code>,
+<code>tests/test_cross_session_dedup.py</code>,
+<code>tests/test_project_scope.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No import of memtomem core.</strong>
+<code>git grep -n -E '^[[:space:]]*(from|import) memtomem([.[:space:]]|$)' -- .</code>
+returns one prose line in <code>CHANGELOG.md:10044</code>; the control
+<code>git grep -n -E '^[[:space:]]*(from|import) memtomem' -- src</code>
+matches the package's own <code>memtomem_stm</code> imports.</li>
+<li><strong>The bundled server wires no index engine.</strong>
+<code>git grep -n 'ProxyManager(' -- src</code> returns
+<code>src/memtomem_stm/server.py:653</code> only;
+<code>git grep -n 'index_engine' -- src/memtomem_stm/server.py src/memtomem_stm/cli src/memtomem_stm/daemon</code>
+returns nothing.</li>
+<li><strong>No approve verb in STM.</strong>
+<code>git grep -n -w 'approve' -- src</code> returns a Codex hook hint,
+a CLI comment and the review hint string at
+<code>src/memtomem_stm/server.py:1996</code>.</li>
+<li><strong>No value-keyed suppression.</strong>
+<code>git grep -n -i 'tombstone' -- src</code> returns nothing.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- .</code> returns
+nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/memtomem/memtomem-stm/commit/1d5c6fa98def7b990abfed902bcbe781e29d1be8"><code class="commit-id" title="1d5c6fa98def7b990abfed902bcbe781e29d1be8">1d5c6fa9…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>main</code> reached on 2026-12-04; the shortlist assessed
+<code>6cff9ec1705f</code>, which the depth-1 clone does not hold.
+Screened: no auto-run surface; three build-time execution points
+(<code>tests/bench/conftest.py</code>, <code>tests/conftest.py</code>,
+<code>tests/daemon/conftest.py</code>); two dependency surfaces inside
+the cooldown (<code>pyproject.toml</code>, <code>uv.lock</code>), a
+count the depth-1 clone inflates; no unpinned surface;
+<code>CLAUDE.md</code> read as data. Nothing was installed, built or
+run. One mark (<a href="#9-reliability-safety-and-trust">section
+9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
