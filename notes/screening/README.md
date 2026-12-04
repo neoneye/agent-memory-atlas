@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 947 of 948 screened at the report's current pin.**
+**Progress: 948 of 949 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 466 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 427 |
-| Repositories with build-time execution (`EXEC`) | 681 |
+| Repositories with an auto-run surface (`RUNS`) | 467 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 428 |
+| Repositories with build-time execution (`EXEC`) | 682 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
 
@@ -191,6 +191,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`gambletan-cortex`](../../content/systems/gambletan-cortex.md) | `.claude/hooks/`, `.claude/settings.json`, `server.json` |
 | [`gastown`](../../content/systems/gastown.md) | `.githooks/` |
 | [`gbrain`](../../content/systems/gbrain.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `plugin-variants/gbrain-coding/.claude-plugin/plugin.json`, `plugin-variants/gbrain-daily/.claude-plugin/plugin.json` |
+| [`gctrl-platform`](../../content/systems/gctrl-platform.md) | `.gitattributes`, `smithery.yaml` |
 | [`genome`](../../content/systems/genome.md) | `mcp.json`, `server.json` |
 | [`gh-aw`](../../content/systems/gh-aw.md) | `.devcontainer/devcontainer.json`, `.gitattributes`, `.vscode/settings.json` |
 | [`gitmem`](../../content/systems/gitmem.md) | `hooks/`, `server.json` |

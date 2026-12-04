@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted AGPL knowledge-graph
+platform that agents read and write over MCP: relations in Neo4j, chunks
+in Qdrant and PostgreSQL, heat-decayed dossiers, value-keyed
+corrections.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="GCTRL (Ground
+Control) — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted AGPL
+knowledge-graph platform that agents read and write over MCP: relations
+in Neo4j, chunks in Qdrant and PostgreSQL, heat-decayed dossiers,
+value-keyed corrections.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="GCTRL (Ground
+Control) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted AGPL
+knowledge-graph platform that agents read and write over MCP: relations
+in Neo4j, chunks in Qdrant and PostgreSQL, heat-decayed dossiers,
+value-keyed corrections.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>GCTRL (Ground Control) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "GCTRL (Ground Control)",
+      "description": "A self-hosted AGPL knowledge-graph platform that agents read and write over MCP: relations in Neo4j, chunks in Qdrant and PostgreSQL, heat-decayed dossiers, value-keyed corrections.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A self-hosted knowledge graph whose
+relation writer skips every triple a correction rejected</p>
+          <h1>GCTRL (Ground Control)</h1>
+          <p class="document-deck">A self-hosted AGPL knowledge-graph
+platform that agents read and write over MCP: relations in Neo4j, chunks
+in Qdrant and PostgreSQL, heat-decayed dossiers, value-keyed
+corrections.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/GCTRL-TECH/platform">
+              <span>Source</span>
+              <strong>GCTRL-TECH/platform</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/GCTRL-TECH/platform/commit/58266c05d1dfa06d86a60834581a57dded8355f3" title="58266c05d1dfa06d86a60834581a57dded8355f3">
+              <span>Analyzed revision</span>
+              <code>58266c05…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/GCTRL-TECH--platform" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>GCTRL-TECH--platform</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0
+in LICENSE and every package manifest except the MIT n8n connector;
+LICENSING.md offers a paid commercial licence as the
+alternative</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>53,962
+lines of Rust in 63 files under services/api-rs/src, 13,613 lines of
+Python in 46 files under services/kex/src and 9,534 in 23 under
+services/fuse/src, 99 SQL migrations (2,793 lines), and a 1,430-line MCP
+server</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>665
+commits dated 23 April to 3 December 2026, 650 attributed to one
+account; the GitHub repository was created on 23 April 2026; the head
+commit's message names release v0.9.36</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>623
+Rust #[test] functions under services/api-rs/src, 392 pytest functions
+in 33 KEX test files and 136 in 12 FUSE test files; CI runs cargo check,
+not cargo test, for the API and no pytest step; none run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>GCTRL, branded Ground Control, is a self-hosted platform that turns
+documents, connector data, code and agent notes into a knowledge graph
+that agents read and write over MCP. A Rust API fronts three stores:
+PostgreSQL for chunks, dossiers and corrections, Qdrant for chunk
+vectors, and Neo4j for entities and relations. A Python worker, KEX,
+extracts entities with GLiNER and relations with a local model; a
+second, FUSE, merges graphs and compiles per-entity dossiers. This
+report covers the memory those services keep for agents.</p>
+<p>Notable: a correction is stored as the value it rejects. Deleting a
+wrong relation inserts owner, head, relation type and tail into
+<code>knowledge_corrections</code>, and the relation writer loads those
+triples before every extraction and skips a match. Chunk retrieval
+applies the owner, the granted jobs and a clearance rank as hard filters
+in both channels and again on the final list. Use drives a Hebbian heat
+with per-item half-lives.</p>
+<p>Weak: trust is a float that ranks and labels. A dossier voted down to
+trust 0 is injected labelled authoritative, and the injection reheats
+it. Eviction archives a chunk for the lexical channel only. Node
+deletions are recorded and never read. Merge review happens after the
+merge. Neither the API's Rust tests nor the Python suites run in CI.</p>
+<p>Three marks are present and four withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> The AGPL grant covers the tree, but the
+shipped stack holds every extraction until the vendor's licence is
+activated. The installer starts a licence agent whose
+<code>/check</code> refuses with <em>"License not activated"</em>, and
+KEX holds each job on that answer; an unreachable agent fails open
+(<code>deploy/compose-template.yml:97-101</code>,
+<code>services/agent-rs/src/server.rs:198-208</code>,
+<code>services/kex/src/middleware/license_check.py:46-50</code>,
+<code>:59-61</code>). The tuned entity-resolution recipe <em>"is NOT in
+this public repo"</em> and arrives over the licence channel, leaving
+generic defaults in the tree
+(<code>services/fuse/src/tuning.py:1-17</code>). Contributors grant the
+maintainer a <em>"perpetual, worldwide, royalty-free, irrevocable
+right"</em> to relicense their work commercially
+(<code>CONTRIBUTING.md:44-49</code>). <code>LICENSE</code> is the
+unmodified AGPL text with no project copyright line, and nothing
+restricts analysis. <code>SECURITY.md</code> asks for private email
+reports, not public issues.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Everything enters as a job. An agent <code>store</code>, a file
+upload, a connector sync and a code index each insert a
+<code>jobs</code> row and push a payload onto a Redis queue
+(<code>services/api-rs/src/routes/agent.rs:1624-1719</code>). The KEX
+worker turns the job's text into entities, typed relations, chunks and a
+distilled fact log, and every product carries the job id:
+<code>_source_jobs</code> on nodes and edges, <code>job_id</code> on
+chunks and on their Qdrant points
+(<code>docs/knowledge-removal.md:7-8</code>). Scope and removal both
+follow that lineage.</p>
+<p>Three tiers hold what was extracted. Chunks are the cold tier,
+searchable by vector and full text. Relations in Neo4j are structured
+facts, and the edge between two named entities is merged by head, type
+and tail, so re-extraction strengthens one edge rather than multiplying
+it (<code>services/kex/src/kg_builder.py:543-544</code>). Dossiers are
+the hot tier: a model-written summary per entity, its key facts and
+origin files, injected above everything else when a query names the
+entity
+(<code>services/api-rs/migrations/049_entity_dossiers.sql:1-17</code>).</p>
+<p>A fact stops being believed in one of two ways. A person or agent
+deletes it, and the deletion leaves a correction row the writer reads on
+the next extraction. Or it cools: each use adds heat and lengthens a
+half-life, and a cycle decays idle items and archives the cold ones
+(<code>services/api-rs/src/services/hebb.rs:1-17</code>). The diagram
+follows a triple through both.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — How a stored text becomes chunks and edges, and where a correction stops a triple from coming back</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: How a stored text becomes chunks and edges, and where a correction stops a triple from coming back
+flowchart TD
+    A[&quot;store, upload,&lt;br/&gt;connector, code index&quot;] --&gt; J[&quot;jobs row +&lt;br/&gt;Redis queue&quot;]
+    J --&gt; W[&quot;KEX worker:&lt;br/&gt;GLiNER, relation model,&lt;br/&gt;chunking, fact log&quot;]
+    W --&gt; C[&quot;text_chunks + Qdrant&lt;br/&gt;owner, job_id, min_rank&quot;]
+    W --&gt; K{&quot;triple in owner&#39;s&lt;br/&gt;corrections?&quot;}
+    K --&gt;|yes| S[&quot;relation skipped&quot;]
+    K --&gt;|no| G[&quot;Neo4j edge MERGE&lt;br/&gt;_owner, _source_jobs&quot;]
+    X[&quot;correct_relationship,&lt;br/&gt;downvote with a triple,&lt;br/&gt;conflict resolution&quot;] --&gt; D[&quot;edge deleted&lt;br/&gt;in Neo4j&quot;]
+    X --&gt; KC[&quot;knowledge_corrections&lt;br/&gt;owner, head, rel, tail&quot;]
+    KC -.-&gt;|&quot;read before&lt;br/&gt;every write&quot;| K
+    C --&gt; R[&quot;search: owner + jobs&lt;br/&gt;+ clearance filters&quot;]
+    R --&gt; H[&quot;Hebbian prior,&lt;br/&gt;agent notes last&quot;]
+    H --&gt; P[&quot;prompt: dossiers,&lt;br/&gt;graph facts, chunks&quot;]
+    P -.-&gt;|&quot;heat + half-life&quot;| C
+    M[&quot;cycle every 600 s:&lt;br/&gt;decay, dedup,&lt;br/&gt;promote, evict&quot;] -.-&gt; C</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>docker-compose.yml</code> builds the API from
+<code>services/api-rs</code>, KEX from <code>services/kex</code>, FUSE
+from <code>services/fuse</code> and a LIMES resolver from a path outside
+the repository (<code>docker-compose.yml:186-188</code>), beside
+PostgreSQL 16 and Redis. The installer's template adds Neo4j, Qdrant,
+Ollama, optional llama.cpp and vLLM servers, and the
+<code>gctrl-agent</code> licence container
+(<code>deploy/compose-template.yml:12-20</code>).
+<code>services/api</code> is an older TypeScript API that no compose
+file builds.</p>
+<p>The API is one axum binary. Routes under <code>/api/kg</code>,
+<code>/api/kex</code>, <code>/api/agent</code> and
+<code>/api/memory</code> require authentication; <code>/api/rag</code>
+takes optional authentication
+(<code>services/api-rs/src/main.rs:159-193</code>). Background tasks in
+<code>services/api-rs/src/background/mod.rs</code> run the memory cycle,
+retention cleanup, conflict sweeps and the licence heartbeat. KEX is a
+FastAPI service with a worker pool draining the queue and a
+<code>/search</code> endpoint that only the API calls, guarded by a
+shared secret when one is set
+(<code>services/kex/src/main.py:1948-1957</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>An operator stands up six services and four stores, plus a model
+server, and the GLiNER model is about 1.5 GB on a fresh install
+(<code>services/kex/src/main.py:1187-1189</code>). Extraction waits on
+licence activation as described in section 1. Every model call is local
+by default, and a per-knowledge-base <code>local_only</code> mode
+refuses a cloud provider before any call
+(<code>services/api-rs/src/routes/rag.rs:597-610</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Agent write.</strong> <code>store</code> in
+<code>services/api-rs/src/routes/agent.rs:1624-1719</code> authorises
+the target knowledge base, reuses a job for identical text, inserts the
+job with <code>source: "agent_store"</code>, and enqueues it. The stdio
+server's <code>gctrl_store</code> posts to <code>/kex/extract</code>
+instead (<code>services/mcp/src/index.ts:999-1052</code>,
+<code>services/api-rs/src/routes/kex.rs:253-313</code>).</li>
+<li><strong>Extraction.</strong> <code>_run_pipeline_impl</code> in
+<code>services/kex/src/main.py:180-500</code> runs redaction, NER,
+relation extraction, the graph write, chunking, embedding, storage and
+the fact log.</li>
+<li><strong>Graph write and the correction check.</strong>
+<code>build_graph</code> and <code>_write_relations</code> in
+<code>services/kex/src/kg_builder.py:170-310</code>,
+<code>:518-700</code>.</li>
+<li><strong>Correction.</strong> <code>delete_relationship_core</code>
+and <code>delete_node_core</code> in
+<code>services/api-rs/src/routes/kg.rs:3829-3885</code>,
+<code>:3982-4026</code>; <code>supersede_chunk_core</code> in
+<code>services/api-rs/src/routes/kex.rs:2105-2131</code>;
+<code>apply_fact_resolution</code> in
+<code>services/api-rs/src/routes/kg.rs:4745-4800</code>.</li>
+<li><strong>Retrieval.</strong> <code>query</code> in
+<code>services/api-rs/src/routes/rag.rs:466-1590</code>;
+<code>search_endpoint</code>, <code>_dense_search</code> and
+<code>_lexical_search</code> in
+<code>services/kex/src/main.py:1583-2050</code>.</li>
+<li><strong>Hot tier.</strong> <code>collect_hot_blocks</code> and
+<code>render_dossier_block</code> in
+<code>services/api-rs/src/routes/kg.rs:3739-3772</code>,
+<code>:3646-3690</code>.</li>
+<li><strong>Dynamics.</strong>
+<code>services/api-rs/src/services/hebb.rs</code>,
+<code>run_memory_cycle</code> in
+<code>services/api-rs/src/background/mod.rs:1789-1840</code>,
+<code>services/kex/src/dedup.py</code>,
+<code>services/kex/src/hebb.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Chunks</strong> are <code>text_chunks</code> rows with owner,
+job, compilation, clearance <code>min_rank</code>,
+<code>entity_mentions</code>, and the dynamics columns
+<code>heat</code>, <code>access_count</code>,
+<code>last_accessed</code>, <code>archived</code>,
+<code>half_life_secs</code> and <code>archived_reason</code>
+(<code>services/api-rs/migrations/050_memory_dynamics.sql:18-23</code>,
+<code>services/api-rs/migrations/083_hebbian_memory.sql:16-18</code>,
+<code>services/api-rs/migrations/081_memory_eviction_windows.sql:17</code>).
+A lesson is a chunk with <code>kind = 'lesson'</code> and its fields in
+<code>meta</code>
+(<code>services/api-rs/migrations/099_lessons.sql:5-10</code>). The fact
+log stores model sentences as further chunks under the same job, from
+sequence 5000 up (<code>services/kex/src/fact_log.py:1-14</code>,
+<code>:30-31</code>).</p>
+<p><strong>Graph elements</strong> are <code>Entity</code> nodes whose
+uri folds the name to a lower-case slug and prefixes twelve characters
+of the owner's id, so each owner has its own node per name
+(<code>services/kex/src/kg_builder.py:20-33</code>). Nodes and edges
+carry <code>_owner</code>, <code>_source_jobs</code>, a classification
+label list and <code>_min_rank</code>; edges add
+<code>confidence</code>, <code>asserted_at</code>,
+<code>_source_doc</code> and that document's modified time
+(<code>services/kex/src/kg_builder.py:625-640</code>).</p>
+<p><strong>Dossiers</strong> are <code>entity_dossiers</code> rows,
+unique per owner and entity uri, with <code>summary</code>,
+<code>key_facts</code>, <code>origin_files</code>,
+<code>timeline</code>, <code>trust</code> (a real defaulting to 0.8),
+<code>pinned</code>, heat columns, <code>archived</code> and
+<code>stale</code>
+(<code>services/api-rs/migrations/049_entity_dossiers.sql:20-35</code>,
+<code>services/api-rs/migrations/096_entity_dossiers_stale.sql:9-10</code>).</p>
+<p><strong>Corrections</strong> are <code>knowledge_corrections</code>
+rows: owner, optional compilation, <code>element_kind</code>,
+<code>head</code>, <code>rel_type</code>, <code>tail</code>,
+<code>action</code> and a reason
+(<code>services/api-rs/migrations/044_knowledge_corrections.sql:15-26</code>).
+The schema comment names edge and node kinds and the delete, rename and
+flag actions; the code also writes chunk rows and a
+<code>job_removed</code> action
+(<code>services/api-rs/src/routes/kex.rs:1597</code>). No statement in
+the tree updates or deletes a correction; an account deletion
+cascades.</p>
+<p><strong>Conflicts and reviews.</strong> <code>fact_conflicts</code>
+holds the competing values of a functional relation, an authority winner
+and a status, unique per owner, relation and key entity
+(<code>services/api-rs/migrations/062_fact_conflicts.sql:34-52</code>);
+migration 086 adds <code>auto_resolved</code> to <code>open</code>,
+<code>resolved</code> and <code>dismissed</code>
+(<code>services/api-rs/migrations/086_conflict_resolutions.sql:41-51</code>).
+Doubtful entity merges are <code>review_queue</code> rows
+(<code>services/api-rs/migrations/092_merge_reviews.sql:1-27</code>),
+and every human decision on a conflict is a
+<code>conflict_resolutions</code> row
+(<code>services/api-rs/migrations/086_conflict_resolutions.sql:26-35</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>POST /api/rag/query</code> serves the agent's
+<code>query</code> tool, the stdio <code>gctrl_query</code> and the chat
+(<code>services/api-rs/src/routes/agent.rs:1587-1606</code>). It
+resolves a clearance rank and, through <code>chunk_job_scope</code>, the
+jobs the caller may read: a named compilation's jobs for every caller,
+the granted jobs for a KB-scoped token, and no restriction otherwise
+(<code>services/api-rs/src/routes/kg.rs:362-387</code>). It sends query,
+owner, rank and jobs to KEX <code>/search</code>
+(<code>services/api-rs/src/routes/rag.rs:653-676</code>).</p>
+<p>KEX embeds the query and runs both channels. The dense channel
+filters the Qdrant payload on owner, clearance and jobs, with the
+compilation as a soft preference and an owner-wide fallback
+(<code>services/kex/src/main.py:1589-1640</code>). The lexical channel
+runs <code>websearch_to_tsquery</code> with an <code>ILIKE</code>
+substring rescue, under the same filters plus
+<code>archived = false</code>
+(<code>services/kex/src/main.py:1698-1714</code>,
+<code>:1729-1735</code>). Reciprocal-rank fusion, a cross-encoder
+rerank, the Hebbian prior, a final job filter, a PostgreSQL clearance
+check and the trust order follow
+(<code>services/kex/src/main.py:2001-2042</code>).</p>
+<p>The Hebbian prior gives a bounded bonus to chunks that keep being
+used and pulls in a strongly co-activated neighbour of the hits
+(<code>services/kex/src/hebb.py</code>,
+<code>services/kex/tests/test_search_scope.py:93-99</code>). The trust
+order moves every chunk of an <code>agent_store</code> job behind every
+chunk of any other job and tags it <code>origin: "agent_note"</code>
+(<code>services/kex/src/trust.py:35-50</code>).</p>
+<p>Back in the API, a term-overlap rerank keeps ten chunks, and the ones
+returned are reheated and recorded as co-activated pairs
+(<code>services/api-rs/src/routes/rag.rs:740-786</code>,
+<code>services/api-rs/src/services/hebb.rs:145-152</code>). Up to three
+dossiers named in the query or the chunks are injected first, pinned
+first and then by trust
+(<code>services/api-rs/src/routes/rag.rs:1178</code>,
+<code>services/api-rs/src/routes/kg.rs:3759-3762</code>). Relations of
+the mentioned entities follow as a second tier; where a fact has several
+values, each is tagged current or superseded from the conflict scan's
+<code>_authority</code>
+(<code>services/api-rs/src/routes/rag.rs:1226-1248</code>,
+<code>:2066-2091</code>). The source sessions of the top chunks, at most
+six of about 4,000 characters, can be added last
+(<code>services/api-rs/src/routes/rag.rs:951-962</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>An agent's <code>store</code> returns at once with
+<code>status: "pending"</code>; the memory exists once the KEX worker
+finishes the job
+(<code>services/api-rs/src/routes/agent.rs:1712-1718</code>). The stdio
+server waits up to 90 seconds, polling every three, before linking the
+job to a compilation (<code>services/mcp/src/index.ts:1018-1037</code>).
+Text stored twice with the same settings links the existing job rather
+than extracting again
+(<code>services/api-rs/src/routes/agent.rs:1656-1671</code>).</p>
+<p>The worker asks the licence agent for credits, then runs the pipeline
+(<code>services/kex/src/main.py:730</code>). The relation writer loads
+the owner's corrections first and skips matching triples
+(<code>services/kex/src/kg_builder.py:229-232</code>,
+<code>:591-597</code>). It merges nodes by uri and edges by head uri,
+type and tail uri, keeping the highest confidence and overwriting
+<code>asserted_at</code>
+(<code>services/kex/src/kg_builder.py:654-667</code>). After the write,
+conflict detection compares sibling edges of every relation registered
+as functional and stamps <code>current</code> on a winner ranked by
+source-document date, assertion time, dossier trust and confidence
+(<code>services/kex/src/conflicts.py:229-272</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>A ten-minute cycle runs for every account on the deployment
+(<code>services/api-rs/src/background/mod.rs:210-225</code>). It decays
+the heat of idle chunks and dossiers with an <code>UPDATE</code> across
+each table and merges near-duplicate chunks above cosine 0.92 once a
+night. It builds up to three dossiers per tick through FUSE with a
+model, promotes lessons proven in several projects to a team knowledge
+base, and archives dossiers idle seven days and chunks idle thirty
+(<code>services/api-rs/src/background/mod.rs:1754-1766</code>,
+<code>:1789-1840</code>, <code>:1959-1973</code>,
+<code>services/api-rs/src/routes/lessons.rs:322</code>,
+<code>:378</code>). The owner-level <code>run_maintenance</code> tool
+runs the same deployment-wide cycle on demand, dedup included
+(<code>services/api-rs/src/routes/agent.rs:2327-2338</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The stdio server registers 34 <code>gctrl_*</code> tools, each with a
+deprecated <code>borghive_*</code> alias. It calls the REST API with a
+scoped token or, as a fallback, a password login defaulting to
+<code>admin@gctrl.tech</code>
+(<code>services/mcp/src/index.ts:76-86</code>). With
+<code>GCTRL_GATEWAY_URL</code> set it proxies the HTTP gateway's tool
+list instead. The gateway at <code>/api/agent/mcp</code> exposes the
+agent's 56 tools and is on unless
+<code>GCTRL_AGENT_GATEWAY_ENABLED</code> is false, though its module
+comment says off by default
+(<code>services/api-rs/src/config.rs:66-70</code>,
+<code>services/api-rs/src/routes/agent_gateway.rs:12-13</code>).</p>
+<p>The agent holds its own correction verbs:
+<code>correct_relationship</code>, <code>delete_node</code>,
+<code>delete_chunk</code>, <code>supersede_chunk</code> and
+<code>memory_feedback</code>
+(<code>services/api-rs/src/routes/agent.rs:394</code>,
+<code>:412-415</code>). The owner-level memory tools refuse a KB-scoped
+token, and a read-only token may call only the listed read tools
+(<code>services/api-rs/src/routes/agent.rs:2276-2278</code>,
+<code>:446-455</code>, <code>:822</code>). The <code>store</code>
+description tells the model to store only what the user asks for or
+confirms, because <em>"unverified agent notes are read back later as
+facts"</em> (<code>services/api-rs/src/routes/agent.rs:379</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="a-correction-is-a-value-the-writer-checks">A correction is a
+value the writer checks</h3>
+<p><code>delete_relationship_core</code> deletes the matching edge
+inside the compilation's jobs and inserts the triple whether or not an
+edge was found
+(<code>services/api-rs/src/routes/kg.rs:3851-3878</code>). Four paths
+reach it: the graph editor's <code>DELETE /api/kg/relationship</code>,
+the agent's <code>correct_relationship</code>, a downvote naming a
+triple from the chat or the agent, and a fact-conflict resolution, which
+blocks each losing value
+(<code>services/api-rs/src/routes/kg.rs:4785-4800</code>). The writer's
+check runs before every relation write.</p>
+<p>The match is narrower than the node identity. The writer compares
+head and tail as stripped strings, case-sensitively, while the node uri
+folds case, so "ACME" re-asserts a relation rejected for "Acme"
+(<code>services/kex/src/kg_builder.py:28</code>, <code>:591-592</code>).
+The loader returns an empty set when PostgreSQL is unreachable
+(<code>services/kex/src/kg_builder.py:405-408</code>). Node deletions
+are written as <code>element_kind</code> node and the loader reads edges
+only, so a deleted entity is recreated by the next extraction that
+mentions it (<code>services/api-rs/src/routes/kg.rs:4015-4020</code>,
+<code>services/kex/src/kg_builder.py:396-399</code>). A superseded chunk
+is flagged by its id, and the same passage ingested again is a new chunk
+(<code>services/api-rs/src/routes/kex.rs:2122-2127</code>).</p>
+<h3 id="trust-is-a-number-and-the-hot-block-shows-it">Trust is a number,
+and the hot block shows it</h3>
+<p>A downvote sets the dossier's trust to 0 and its heat to 0
+(<code>services/api-rs/src/routes/rag.rs:145-163</code>,
+<code>services/api-rs/src/services/hebb.rs:233-236</code>). The
+handler's comment says the block then renders flagged low-trust
+(<code>services/api-rs/src/routes/rag.rs:66-68</code>). Nothing filters
+on trust. The hot block keeps the three best dossiers by pin and trust,
+renders each under <em>"TRUST TIER 1 · DOSSIER (authoritative) ·
+trust=0.00"</em>, and reheats each one it injects
+(<code>services/api-rs/src/routes/kg.rs:3646-3651</code>,
+<code>:3759-3769</code>,
+<code>services/api-rs/src/services/hebb.rs:191-200</code>). A distrusted
+dossier that a query names is printed as authoritative and kept warm by
+being injected.</p>
+<p>The agent-note demotion keys on
+<code>jobs.input-&gt;&gt;'source' = 'agent_store'</code>
+(<code>services/kex/src/trust.py:53-66</code>). Only the gateway's
+<code>store</code> writes that tag; the stdio server's
+<code>gctrl_store</code> goes through <code>/kex/extract</code>, whose
+job input has none, so its notes rank with documents
+(<code>services/api-rs/src/routes/kex.rs:303-313</code>).</p>
+<h3 id="eviction-hides-a-chunk-from-one-channel">Eviction hides a chunk
+from one channel</h3>
+<p>Eviction, dedup and supersession all set <code>archived</code>. The
+lexical channel filters it; the dense channel's Qdrant filter has no
+such condition (<code>services/kex/src/main.py:1589-1604</code>,
+<code>:1700-1702</code>). Dedup and supersession delete the vector, so
+their chunks are gone from both
+(<code>services/kex/src/dedup.py:247-256</code>,
+<code>services/api-rs/src/routes/kex.rs:2120</code>). An evicted chunk
+keeps its vector, can be returned by the dense channel, and is
+unarchived by the heat bump that follows
+(<code>services/api-rs/src/background/mod.rs:2091-2101</code>,
+<code>services/api-rs/src/services/hebb.rs:176-177</code>). Eviction is
+a lexical demotion.</p>
+<h3 id="review-comes-after-the-merge">Review comes after the merge</h3>
+<p>FUSE merges both its acceptance and review bands and then queues the
+few doubtful merges that hold a cluster together
+(<code>services/fuse/src/merger.py:767-790</code>,
+<code>:820-825</code>). The resolve route's comment says the merge has
+happened when the question is asked, and <code>not_same</code> queues a
+re-merge that splits the node
+(<code>services/api-rs/src/routes/kg.rs:4297-4300</code>). Fact
+conflicts are delivered with both values tagged while the row is open.
+After five human decisions with one signature and an 80% majority, the
+decision memory applies the next one itself
+(<code>services/api-rs/migrations/086_conflict_resolutions.sql:3-13</code>).</p>
+<h3 id="the-audit-trail-is-an-access-log">The audit trail is an access
+log</h3>
+<p><code>log_access</code> records action, resource, clearance and
+outcome for reads and writes alike
+(<code>services/api-rs/src/services/audit.rs:18-51</code>). A relation
+deletion logs the compilation as its resource, and the triple lives only
+in the correction row
+(<code>services/api-rs/src/routes/kg.rs:3884-3886</code>). Trust, pins,
+heat and archival overwrite in place. The cycle's run log is pruned to
+200 rows (<code>services/api-rs/src/background/mod.rs:1863-1866</code>).
+The retention job's audit insert names <code>entity_type</code> and
+<code>entity_id</code>, columns <code>audit_log</code> does not have,
+and discards the error before deleting the compilation
+(<code>services/api-rs/src/background/mod.rs:1378-1389</code>,
+<code>services/api-rs/migrations/005_audit_log.sql:1-10</code>).</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>tombstone</code></strong> — present. A rejected triple
+keyed on its value, consulted by the extraction writer; case-sensitive,
+edges only, and untested.</li>
+<li><strong><code>scope_enforced</code></strong> — present. Owner,
+granted jobs and clearance filter both chunk channels and the final
+list; dossiers filter on owner and clearance.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+cases in Rust and Python assert a foreign job's chunk is dropped; they
+are unit cases and CI runs neither.</li>
+<li><strong><code>trust_state</code></strong> — withheld. Dossier trust
+is a float that ranks and is printed; current and superseded are labels
+on delivered facts; the <code>archived</code> flag that does withhold is
+a lifecycle column shared by disuse, dedup and supersession, and the
+dense channel ignores it.</li>
+<li><strong><code>bitemporal</code></strong> — withheld.
+<code>fact_conflicts.valid_from</code> and <code>valid_to</code> are
+declared reserved and have no writer
+(<code>services/api-rs/migrations/062_fact_conflicts.sql:31</code>);
+edges hold a source-document date used for ranking and an
+<code>asserted_at</code> overwritten on every re-extraction.</li>
+<li><strong><code>audit_log</code></strong> — withheld. The access log
+does not say what changed, and the correction table records removals
+only.</li>
+<li><strong><code>human_review</code></strong> — withheld. Merges are
+applied before review, conflicting values are delivered while open, and
+the agent holds the correction verbs.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The API carries 623 Rust <code>#[test]</code> functions inline, KEX
+392 pytest functions in 33 files and FUSE 136 in 12. CI runs
+<code>cargo test</code> for the licence agent, <code>npm test</code> for
+the TypeScript agent and the code indexer, and <code>cargo check</code>
+for the API; no workflow runs pytest
+(<code>.github/workflows/build-push.yml:204</code>, <code>:285</code>,
+<code>.github/workflows/ci.yml:74</code>, <code>:87</code>). I ran none
+of them.</p>
+<p>The negative cases are real and narrow.
+<code>foreign_job_chunks_are_dropped</code> feeds three chunks from two
+jobs and asserts the two in scope
+(<code>services/api-rs/src/routes/kg.rs:5514-5523</code>). Its Python
+twin drops foreign, jobless and missing-job chunks, and a second case
+removes a co-activated neighbour from another job
+(<code>services/kex/tests/test_search_scope.py:86-99</code>). Source
+guards over <code>main.py</code> assert that each channel passes the
+scope (<code>services/kex/tests/test_search_scope.py:164-187</code>).
+Nothing tests the correction skip: every builder test patches the loader
+to return nothing.</p>
+<p>Cases to want first: a re-extraction of a corrected triple with
+different casing; a downvoted dossier named in a query; an evicted chunk
+that the dense channel returns.</p>
+<p>No paper describes GCTRL; the only arXiv link in the tree is in a
+blog post. The README's entity-resolution F1 figures have no committed
+result file. A code-navigation benchmark ships its questions and results
+under <code>packages/code-indexer/bench/</code>, and measures the code
+tools, not memory.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Store the correction as the value.</strong> A row of head,
+relation and tail that the writer reads before writing survives every
+re-ingest of the source.</li>
+<li><strong>Carry the job on everything.</strong> One lineage key on
+chunks, points, nodes and edges gives scope, removal and provenance the
+same answer.</li>
+<li><strong>Scope twice.</strong> Filter in the store, then filter the
+final list again after any step that can add rows, as the Hebbian
+pull-in can.</li>
+<li><strong>Lengthen the half-life on use.</strong> Used knowledge
+decays over months and a one-off passage over weeks, with no tuning per
+item.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not let a downvote stop at a number.</strong> If trust
+only ranks, label it honestly, and do not let injection reheat what a
+person distrusted.</li>
+<li><strong>Do not archive in one index.</strong> A flag the vector
+store cannot see makes eviction channel-dependent.</li>
+<li><strong>Fold the comparison the way identity folds.</strong> A
+correction that compares raw strings while nodes fold case rejects one
+spelling.</li>
+<li><strong>Do not record what no reader consults.</strong> A node
+correction nothing reads tells the user "remembered" and does
+nothing.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a team that wants a governed, self-hosted graph over its
+documents with local models, clearance levels per element and colleague
+tokens scoped to knowledge bases, and that will run six services and
+accept the vendor's licence activation.</p>
+<p>Walk away if a distrusted fact must stop reaching the agent, if
+forgetting must hold on every retrieval channel, or if you need the
+memory without the document-ingestion platform around it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether a downvoted dossier is meant to keep the authoritative
+label, given that the feedback handler's comment says it renders flagged
+low-trust.</li>
+<li>Whether eviction is meant to apply to the dense channel.</li>
+<li>Whether node corrections are meant to block re-extraction, as the
+<code>delete_node</code> description's <em>"remembered"</em> implies
+(<code>services/api-rs/src/routes/agent.rs:413</code>).</li>
+<li>Whether the stdio <code>gctrl_store</code> path is meant to bypass
+agent-note demotion.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>API: <code>services/api-rs/src/routes/agent.rs</code>,
+<code>services/api-rs/src/routes/kg.rs</code>,
+<code>services/api-rs/src/routes/rag.rs</code>,
+<code>services/api-rs/src/routes/kex.rs</code>,
+<code>services/api-rs/src/routes/lessons.rs</code>,
+<code>services/api-rs/src/routes/memory.rs</code>,
+<code>services/api-rs/src/routes/agent_gateway.rs</code></li>
+<li>Dynamics: <code>services/api-rs/src/services/hebb.rs</code>,
+<code>services/api-rs/src/background/mod.rs</code>,
+<code>services/kex/src/hebb.py</code>,
+<code>services/kex/src/dedup.py</code></li>
+<li>Extraction and graph: <code>services/kex/src/main.py</code>,
+<code>services/kex/src/kg_builder.py</code>,
+<code>services/kex/src/conflicts.py</code>,
+<code>services/kex/src/fact_log.py</code>,
+<code>services/kex/src/trust.py</code>,
+<code>services/kex/src/search_scope.py</code></li>
+<li>Fusion and dossiers: <code>services/fuse/src/merger.py</code>,
+<code>services/fuse/src/tuning.py</code></li>
+<li>Licence: <code>services/agent-rs/src/server.rs</code>,
+<code>services/kex/src/middleware/license_check.py</code>,
+<code>LICENSING.md</code>, <code>CONTRIBUTING.md</code>,
+<code>SECURITY.md</code></li>
+<li>Schema:
+<code>services/api-rs/migrations/044_knowledge_corrections.sql</code>,
+<code>049</code>, <code>050</code>, <code>062</code>, <code>081</code>,
+<code>083</code>, <code>086</code>, <code>092</code>, <code>096</code>,
+<code>099</code></li>
+<li>Agent surface: <code>services/mcp/src/index.ts</code></li>
+<li>Docs: <code>docs/knowledge-removal.md</code>,
+<code>docs/security/2026-09-17-chunk-scope.md</code></li>
+<li>Tests: <code>services/kex/tests/test_search_scope.py</code>,
+<code>services/kex/tests/test_code_job.py</code>, inline
+<code>#[cfg(test)]</code> modules in
+<code>services/api-rs/src</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No writer reads node corrections.</strong>
+<code>git grep -n -E "element_kind *= *'node'" -- services/kex services/fuse</code>
+returns nothing; the same pattern with <code>'edge'</code> returns
+<code>services/kex/src/kg_builder.py:383</code> and
+<code>:398</code>.</li>
+<li><strong>No statement updates or deletes a correction.</strong>
+<code>git grep -n -i -E '(update|delete from) +knowledge_corrections' -- services</code>
+returns nothing.</li>
+<li><strong>The validity columns have no writer.</strong>
+<code>git grep -n -E 'valid_from|valid_to' -- services</code> returns
+the declarations in
+<code>services/api-rs/migrations/059_source_documents.sql:26-27</code>
+and <code>services/api-rs/migrations/062_fact_conflicts.sql:31</code>,
+<code>:50-51</code>, and unrelated <code>ensure_valid_token</code> lines
+in <code>connectors.rs</code>.</li>
+<li><strong>No test exercises the correction skip.</strong>
+<code>git grep -n -E '_load_corrected_triples|corrected' -- services/kex/tests</code>
+returns patches to an empty set and <code>corrected=set()</code>
+arguments, beside <code>corrected_type</code> fields in an
+entity-verification test.</li>
+<li><strong>Only the gateway tags agent notes.</strong>
+<code>git grep -n -F 'agent_store' -- services/api-rs/src services/mcp/src services/kex/src</code>
+returns <code>services/api-rs/src/routes/agent.rs:1681</code>,
+<code>:1684</code>, comments and a test in <code>kex.rs</code>, and
+<code>services/kex/src/trust.py:5</code>, <code>:28</code>.</li>
+<li><strong>The dense channel reads no archive flag.</strong>
+<code>git grep -n -w archived -- services/kex/src/main.py</code> returns
+the lexical clauses at <code>:1700-1702</code>, <code>:1729-1730</code>
+and the lessons query at <code>:2102</code>.</li>
+<li><strong>CI runs no pytest and no API tests.</strong>
+<code>git grep -n -E 'pytest|cargo test' -- .github</code> returns
+<code>.github/workflows/build-push.yml:204</code>, the licence agent's
+<code>cargo test</code>.</li>
+<li><strong><code>audit_log</code> has no <code>entity_type</code>
+column.</strong>
+<code>git grep -n -E 'entity_type|entity_id' -- services/api-rs/migrations</code>
+returns ontology columns in <code>007_ontologies.sql</code> and
+<code>entity_types</code> in <code>027_pii_log.sql</code> only.</li>
+<li><strong>No agent tool resolves a review.</strong> In the tool schema
+at <code>services/api-rs/src/routes/agent.rs:376-435</code>, a
+case-insensitive search for <code>resolve</code>, <code>approve</code>,
+<code>dismiss</code> or <code>merge_review</code> counts 0.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex'</code> returns one link
+in a blog post under
+<code>services/portal/src/pages/blog/content/</code>.</li>
+<li><strong>No prior atlas name.</strong> <code>RENAME-PLAN.md</code>
+records the rename from BorgHive, and node uris carry a
+<code>databorg:</code> prefix;
+<code>grep -rl -i -E 'borghive|databorg|gctrl' content/</code> in the
+atlas returns nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/GCTRL-TECH/platform/commit/58266c05d1dfa06d86a60834581a57dded8355f3"><code class="commit-id" title="58266c05d1dfa06d86a60834581a57dded8355f3">58266c05…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>main</code>; triage assessed <code>0a076661e085</code>, which the
+depth-1 clone does not hold. Screened: 44 files; two auto-run surfaces
+(an LFS filter in <code>.gitattributes</code> for the fusion-engine
+jars, skipped on clone, and an <code>npx</code> start command in
+<code>smithery.yaml</code>); one build-time execution point
+(<code>n8n-nodes-gctrl/package.json</code>'s
+<code>prepublishOnly</code>); 28 dependency surfaces inside the
+cooldown, a count the depth-1 clone inflates; 13 unpinned surfaces.
+Nothing was installed, built or run. Three marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

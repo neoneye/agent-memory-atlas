@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 948 reports.**
+**This page covers all 949 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8803,3 +8803,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, copyright Cruxible LLC; 278,885 lines of Python in 449 files under `src/cruxible_core` and 114,240 in the SDK package, version 0.6.5, in 664 commits dated 4 March to 1 December 2026, 660 of them under the maintainer's account; 9,232 pytest function definitions run in CI on Python 3.11, 3.12 and 3.13, none run here. Five marks: `tombstone`, `trust_state`, `bitemporal`, `audit_log`, `negative_eval`.
 - Study when: knowledge about a codebase, a fleet or a vulnerability inventory must cite what it rests on, come back when that changes, and be accepted through a deterministic, replayable law.
 - Do not copy when: you want conversational or semantic recall, a small library to embed, or a review gate that holds against the agent without configuring authenticated credentials yourself.
+
+### [`gctrl-platform`](../systems/gctrl-platform/) 
+- **Best idea:** the correction is stored as the rejected value (owner, head, relation, tail), and the extraction writer reads those triples before every relation write, so a re-ingest of the source cannot restore the edge.
+- **Second idea:** one lineage key, the job id, on every chunk, Qdrant point, node and edge, so scope and removal follow the same key, and the scope is applied again to the final list after the Hebbian pull-in.
+- **Biggest risk:** trust is a float that only ranks; a dossier downvoted to trust 0 is rendered as "TRUST TIER 1 · DOSSIER (authoritative)" and reheated by its own injection.
+- **Second risk:** eviction sets an `archived` flag the dense channel never reads, and node corrections are written but no writer reads them, so a deleted entity returns on the next extraction.
+- **Most reusable component:** `_load_corrected_triples` with the skip in `_write_relations` (`services/kex/src/kg_builder.py:381-409`, `:591-597`), with the case folding fixed.
+- **Maturity impression:** large and actively built (665 commits from 23 April to 3 December 2026, 623 Rust tests and 392 KEX pytest functions), but CI runs `cargo check` for the API and no pytest step, and no test exercises the correction skip.
+- **Study when:** you want corrections that survive re-extraction from a model, or job-lineage scoping across a vector store, a graph and PostgreSQL.
+- **Do not copy when:** a distrusted fact must stop reaching the agent, forgetting must hold on every retrieval channel, or you cannot run six services behind a vendor licence activation.
