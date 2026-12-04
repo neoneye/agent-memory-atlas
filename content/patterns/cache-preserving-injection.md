@@ -212,6 +212,7 @@ on how to write one.
   Anthropic path. Most of the Hermes store came across; the one
   property this pattern names did not, because the function that renders the
   block is called `systemPromptSnapshot` and holds no state.
+- **[loom (Aaen Studios)](../../systems/aaen-loom/)** — the cache window used to schedule the write side. A chat counts as paused four minutes after its last reply, a minute inside the five-minute cache, so the quiet turn that looks back for notes reads the chat from the cache, and a session of 100,000 tokens moves to a fresh one only once the cache is cold (`server/instance.calx:2205-2222`). On the read side the profile goes in as one text block when a session has not had its revision, and notes arrive only as tool results. The cost: a profile rewrite reaches an open session as an added block on its next turn.
 - **[Helm](../../systems/helm/)**, **[CSM](../../systems/csm/)**,
   **[RisuAI](../../systems/risuai/)**, **[SillyTavern](../../systems/sillytavern/)**
   — the counter-examples, each invalidating on every turn.

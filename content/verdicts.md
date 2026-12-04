@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 953 reports.**
+**This page covers all 954 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8853,3 +8853,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, copyright 2026 Fist; 5,339 lines of Python in 20 files under src, version 0.4.2, in 9 commits dated 23 October to 2 December 2026, 6 under the maintainer's account and 3 authored as Claude; the engine is a port of a Seed KB v08 package not in the tree; 98 unittest functions and no CI configuration, none run here. Two marks: `audit_log`, `negative_eval`.
 - Study when: an agent should keep decisions and findings in plain files a person can diff and back up, and no correction may lose the value it replaced.
 - Do not copy when: a corrected answer must stop reaching the agent, several writers must be told apart, or remembered content may need to be erased.
+
+### [`aaen-loom`](../systems/aaen-loom/)
+- Best idea: **schedule the look-back by the prompt cache.** A chat pauses four minutes after its last reply, a minute inside the five-minute cache, and a quiet turn in the same session reads it back for lasting facts only when 300 characters were said since the last look (`server/instance.calx:2205-2213`, `:8394-8403`, `:8453-8475`, `server/learn.calx:37-44`).
+- Second idea: a secluded mode takes away shared notes, the profile, skills and other agents together, walls every command an agent runs, and is tested with a matching note on each side (`server/walls.calx:30-60`, `tests/protocol/private.calx:66-75`).
+- Biggest risk: **every note is believed the moment it is written.** `kept_at_once` returns true for a note in every permission mode, shared notes included, and recall shows another agent's note with no author (`server/learn.calx:28-31`, `server/instance.calx:11177-11187`).
+- Second risk: forgetting deletes the row, nothing consults the forgotten value, and its text stays in proposals and the activity log; `run_command memory.list` gives an ordinary agent every note of the person's; `forget` deletes a shared note without asking while `memory.delete` asks; a deleted agent's notes stay.
+- Most reusable component: `pause_after`, `look_back` and `said_since` in `server/instance.calx`, with `worth_looking_back` and `pause_turn` in `server/learn.calx`.
+- Maturity impression: MIT, copyright 2026 Aaen Studios, with the name and logo reserved; 91,974 lines of Calx in 98 files under server, in 627 commits dated 15 September to 4 December 2026 under one contributor account, release notes to 0.7.1; 1,000 `@test` functions and 163 protocol scripts run in CI, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: a chat app should let its agents keep notes cheaply and learn from each conversation without a second pipeline, and a person should see and undo what was kept under the reply that kept it.
+- Do not copy when: notes must be reviewed before an agent uses them, a forgotten fact must stay forgotten, or one person's agents must not read each other's notes.

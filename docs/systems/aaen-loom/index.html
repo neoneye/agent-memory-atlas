@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted MIT app for chatting
+with ACP agents like Claude Code; its server keeps their notes in SQLite
+FTS5 and a per-person profile.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="loom (Aaen
+Studios) — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted MIT app for
+chatting with ACP agents like Claude Code; its server keeps their notes
+in SQLite FTS5 and a per-person profile.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="loom (Aaen
+Studios) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted MIT app for
+chatting with ACP agents like Claude Code; its server keeps their notes
+in SQLite FTS5 and a per-person profile.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>loom (Aaen Studios) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "loom (Aaen Studios)",
+      "description": "A self-hosted MIT app for chatting with ACP agents like Claude Code; its server keeps their notes in SQLite FTS5 and a per-person profile.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A chat app's agent notes, kept the moment
+they are written and forgotten by deleting the row</p>
+          <h1>loom (Aaen Studios)</h1>
+          <p class="document-deck">A self-hosted MIT app for chatting
+with ACP agents like Claude Code; its server keeps their notes in SQLite
+FTS5 and a per-person profile.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/aaen-studios/loom">
+              <span>Source</span>
+              <strong>aaen-studios/loom</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/aaen-studios/loom/commit/2996dd0823feb132d440bb717ba65f743f1c64de" title="2996dd0823feb132d440bb717ba65f743f1c64de">
+              <span>Analyzed revision</span>
+              <code>2996dd08…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/aaen-studios--loom" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>aaen-studios--loom</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE; NOTICE and TRADEMARKS.md reserve the name, logo and
+marketing material, not the code</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>91,974
+lines of Calx in 98 files under server (instance.calx alone is 36,273),
+29,210 under shared and 13,027 under core, beside Rust desktop and Swift
+iPhone apps; the memory subsystem is about 250 lines of
+server/store.calx, the 272-line server/learn.calx, and the tool and
+command handlers in server/instance.calx</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>627
+commits dated 15 September to 4 December 2026, all under one contributor
+account; the GitHub repository was created on 15 September; release
+notes run to 0.7.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,000
+Calx <code>@test</code> functions (636 under server) and 163 protocol
+scripts that drive a real instance with a fake ACP agent; CI runs both
+through scripts/check.calx; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>loom is a self-hosted app for chatting with your own AI agents from a
+computer and a phone. The agents are Claude Code, Codex and other
+programs spoken to over ACP; loom's server, written in Calx, holds
+accounts, agents, chats, routines and memory, and gives every agent
+session its own MCP server of loom tools. This report covers the memory:
+notes in SQLite with full-text search, a short profile of each person,
+and an agent that looks back over a paused chat for facts worth keeping.
+It is unrelated to <a href="../clickhouse-loom/">ClickHouse's
+Loom</a>.</p>
+<p>Notable: the look-back turn is scheduled by the prompt cache. A chat
+counts as paused four minutes after its last reply, a minute inside the
+five-minute cache, so reading the chat back costs a cache hit rather
+than a full context. A secluded agent is walled off from shared notes,
+the profile and every other agent, and the wall is tested from both
+sides.</p>
+<p>Weak: a note is kept the moment the agent writes it, in every
+permission mode, and nothing marks who wrote a note when another agent
+recalls it. Forgetting deletes the row, so the next look-back can
+propose the same fact again. The per-agent filter binds the recall tool
+only: <code>run_command memory.list</code> hands an ordinary agent every
+note of the person's.</p>
+<p>Three marks are present and four withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, copyright 2026
+Aaen Studios. <code>NOTICE</code> and <code>TRADEMARKS.md</code> reserve
+the name, logo, app icons and marketing material, not the code. The
+vendored gpui crates under <code>desktop/vendor</code> carry their own
+Apache-2.0 files. <code>SECURITY.md</code> asks for security problems to
+be reported privately, through GitHub's advisory form or by email, and
+not in an issue, discussion or pull request; it also says an agent doing
+what its permission mode and the person's rules allow is not a
+vulnerability.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A note is a fact the agent has decided to keep, and loom takes it at
+its word. There is no candidate state: <code>propose_note</code> and
+<code>remember</code> both end in an <code>INSERT INTO memories</code>,
+and the only difference is that a proposal also leaves a row in
+<code>proposals</code> and a line under the reply with
+<strong>Forget</strong> (<code>server/instance.calx:8270-8292</code>,
+<code>:11069-11079</code>). The function deciding this reads:</p>
+<pre class="text"><code>pub fn kept_at_once(kind: String, mode: String) -&gt; bool {
+    if kind == &quot;note&quot; { return true }
+    return kind == &quot;fix&quot; and acp.allows(mode, String(&quot;edit&quot;))
+}</code></pre>
+<p>(<code>server/learn.calx:28-31</code>). A note stops being believed
+only when it is deleted, by the agent's <code>forget</code>, the
+person's Memory page, or the Undo the reply line carries.</p>
+<p>The profile is different in kind. It is one block of text per person,
+rewritten whole, and it is pushed into every session; notes are pulled,
+by <code>recall</code> or by the browser landing on a site a note is
+tied to.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every note is kept the moment it is written; the profile is pushed into sessions, notes are pulled by recall or a site visit, and forgetting deletes the row</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every note is kept the moment it is written; the profile is pushed into sessions, notes are pulled by recall or a site visit, and forgetting deletes the row
+flowchart TD
+    subgraph W[&quot;Writers&quot;]
+      direction TB
+      RM[&quot;Agent: remember&quot;] ~~~ LB[&quot;Look-back turn&lt;br/&gt;4 min after a reply,&lt;br/&gt;300+ chars said&quot;] ~~~ PP[&quot;Person: Memory page&quot;]
+    end
+    LB --&gt; PN[&quot;propose_note&quot;]
+    PN --&gt; K{&quot;kind = note?&quot;}
+    K -- &quot;always kept&quot; --&gt; MEM
+    W --&gt; MEM[&quot;memories + FTS5&lt;br/&gt;user, agent or shared,&lt;br/&gt;text, by, at, site&quot;]
+    UP[&quot;update_profile or&lt;br/&gt;About you page&quot;] --&gt; PR[&quot;profiles&lt;br/&gt;new revision, by, at&quot;]
+    PR --&gt; SS[&quot;Session prompt,&lt;br/&gt;once per revision&quot;]
+    MEM --&gt; RC[&quot;recall: same user,&lt;br/&gt;own or shared,&lt;br/&gt;bm25, 20 at most&quot;]
+    MEM --&gt; SN[&quot;Site notes on the&lt;br/&gt;first browser call there&quot;]
+    MEM --&gt; DEL[&quot;forget, delete or Undo:&lt;br/&gt;DELETE the row&quot;]
+    DEL -.-&gt;|&quot;nothing remembers&lt;br/&gt;the value&quot;| PN</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The server is one Calx program. <code>server/instance.calx</code>
+holds the instance: every command, every loom tool handler, the
+once-a-second loop, sessions and prompts. <code>server/store.calx</code>
+is the SQLite store, schema and queries together.
+<code>server/learn.calx</code> is what the look-back turn is told and
+what a reply shows of it, and <code>server/walls.calx</code> is the
+secluded-agent wall. <code>shared/tools.calx</code> defines loom's tools
+once for the server and <code>loom mcp</code>. The desktop app (Rust, on
+a vendored gpui) and the iPhone app reach memory through the same
+commands, <code>memory.list</code>, <code>memory.put</code>,
+<code>memory.delete</code> and <code>profile.put</code>
+(<code>desktop/src/model.rs:14430-14457</code>).</p>
+<p>Each ACP session gets <code>loom mcp</code> with a random 24-byte
+token bound to one person, one agent and one conversation, held in the
+instance's memory (<code>server/instance.calx:9013-9021</code>). Every
+loom tool call presents it, and the handler resolves the person and the
+agent from it, never from the call (<code>:10063-10071</code>).</p>
+<p>Loom writes each agent's instructions to <code>AGENTS.md</code> and
+<code>CLAUDE.md</code> in its folder and the person's skills to
+<code>.claude/skills/</code> (<code>:28543-28600</code>). It writes no
+note into the agent's folder.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The server runs on a Linux host, in Docker, or inside the desktop
+app; one SQLite database holds everything (<code>PLAN.md</code>,
+"Storage"). There is no embedding model, vector index or extraction
+service to stand up. The look-back turn is a turn of the agent's own
+program, so its cost lands on the person's Claude or Codex plan, as
+every other turn does.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Authenticate a tool call.</strong> <code>mcp_route</code>
+reads the bearer token and finds the <code>Grant</code>; an unknown
+token gets a 401 (<code>server/instance.calx:10063-10071</code>).</li>
+<li><strong>Record before acting.</strong> Unless the tool only reads,
+the call is inserted into <code>activity</code> with status
+<code>started</code> and its arguments, then settled
+(<code>:10131-10137</code>, <code>:2736-2746</code>).</li>
+<li><strong>Remember.</strong> <code>remember</code> trims the text,
+forces <code>shared</code> off for a secluded agent, normalises the site
+to its host and calls <code>remember_on</code>, which inserts the row
+and its FTS row in one transaction (<code>:11069-11079</code>,
+<code>server/store.calx:2744-2766</code>).</li>
+<li><strong>Propose a note.</strong> <code>propose_note</code> calls
+<code>propose</code>, which keeps any note at once through
+<code>keep_note</code>, logs it and puts it under the reply
+(<code>server/instance.calx:10780-10790</code>, <code>:8270-8292</code>,
+<code>:8337-8346</code>).</li>
+<li><strong>Look back.</strong> <code>pause_after</code> marks a chat
+paused four minutes on; <code>paused_now</code>, from the once-a-second
+<code>due</code> loop, starts <code>look_back</code>, which runs a quiet
+turn when enough was said (<code>:8394-8403</code>,
+<code>:8427-8445</code>, <code>:8453-8475</code>,
+<code>:13941</code>).</li>
+<li><strong>Recall.</strong> <code>recall</code> calls
+<code>memories_of</code> with the agent and, unless secluded, the shared
+notes (<code>:11177-11187</code>,
+<code>server/store.calx:2786-2808</code>).</li>
+<li><strong>Site notes.</strong> <code>with_site_notes</code> appends
+the notes tied to the page's site on the agent's first call there
+(<code>server/instance.calx:8144-8178</code>).</li>
+<li><strong>Profile.</strong> <code>update_profile</code> and
+<code>profile.put</code> insert a revision; <code>prompt</code> pushes
+the text when the session has not had that revision
+(<code>:11081-11087</code>, <code>:35353-35357</code>,
+<code>:28784-28797</code>).</li>
+<li><strong>Forget.</strong> <code>forget_of</code> deletes the row and
+its FTS row (<code>server/store.calx:2944-2967</code>);
+<code>memory.delete</code> and <code>undo</code> call it for the person
+(<code>server/instance.calx:35412-35416</code>,
+<code>:34146-34164</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><code>memories</code>: <code>id</code>, <code>user</code>,
+<code>agent</code> (empty for shared), <code>text</code>,
+<code>by</code> (the agent or device that wrote it), <code>at</code>,
+<code>site</code> (<code>server/store.calx:303-305</code>).
+<code>memories_fts</code> indexes <code>text</code> with
+<code>unicode61 remove_diacritics 2</code> and carries <code>user</code>
+and <code>agent</code> unindexed (<code>:318-320</code>).</li>
+<li><code>profiles</code>: <code>user</code>, <code>revision</code>,
+<code>text</code>, <code>by</code>, <code>at</code>, keyed on person and
+revision (<code>:231-233</code>).</li>
+<li><code>proposals</code>: <code>kind</code> (skill, note or fix),
+<code>data</code>, <code>why</code>, <code>status</code> (waiting, kept,
+dropped, undone), <code>decided</code>, <code>by</code>, the reply it
+sits under, and <code>later</code> (<code>:309-313</code>). A kept
+note's data records the memory id
+(<code>server/instance.calx:8343</code>).</li>
+<li><code>skills</code>: <code>name</code>, <code>description</code>,
+<code>body</code>, <code>at</code>, keyed on person and name, with no
+history; a kept fix carries the old body in its proposal for Undo
+(<code>server/store.calx:110-112</code>,
+<code>server/instance.calx:8351-8365</code>).</li>
+<li><code>skill_failures</code>: the newest failure an agent reported of
+each skill, until a fix is proposed
+(<code>server/store.calx:314-317</code>).</li>
+<li><code>activity</code>: <code>kind</code>, <code>text</code>,
+<code>by</code>, <code>at</code>, <code>status</code>,
+<code>input</code>, <code>why</code>, <code>ended</code> and
+<code>proposal</code> (<code>:89-93</code>).</li>
+</ul>
+<p>Time: one <code>at</code> per note. An imported OpenBot memory keeps
+its original time in that column
+(<code>server/instance.calx:12971-12983</code>). Nothing says when a
+fact was true.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Notes are never placed in a prompt by loom. They reach the agent two
+ways.</p>
+<p><code>recall</code> with words turns each into a quoted prefix term
+and ORs them, so any word matches, ranked by FTS5's <code>rank</code>,
+20 at most; without words it returns the newest notes
+(<code>server/store.calx:4306-4313</code>, <code>:2786-2808</code>). The
+scope is in the SQL:</p>
+<pre class="text"><code>WHERE memories_fts MATCH ? AND m.user = ?
+  ... &quot; AND (m.agent = ? OR m.agent = &#39;&#39;)&quot;   -- shared, the default
+  ... &quot; AND m.agent = ?&quot;                     -- a secluded agent</code></pre>
+<p>The agent sees each note as <code>id (shared): text</code>. The
+<code>by</code> column is returned by the store and not printed
+(<code>server/instance.calx:11177-11187</code>).</p>
+<p>Site notes: on the agent's first browser call at a site, the result
+gets a last text block of up to 20 notes tied to that host or a parent
+of it, newest first; a secluded agent's shared ones are skipped
+(<code>:8144-8178</code>, <code>server/store.calx:2813-2824</code>,
+<code>:4241</code>).</p>
+<p>The profile is pushed. Each prompt checks what the session has been
+told and adds the profile text, labelled as kept by the person and their
+agents, when the stored revision differs; a secluded agent is never told
+it (<code>server/instance.calx:28679</code>,
+<code>:28784-28797</code>).</p>
+<p>No embeddings: <code>PLAN.md</code> says they come in if full-text
+search is not enough. No retrieval benchmark is committed.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A write blocks the tool call for one SQLite transaction and is
+recallable on return. <code>remember</code> refuses only empty text;
+there is no length cap, no duplicate check and no merge
+(<code>server/instance.calx:11069-11071</code>,
+<code>server/store.calx:2761-2766</code>).</p>
+<p><strong>The look-back turn.</strong> When the person's turn ends with
+the agent's reply, <code>pause_after</code> sets the chat to pause four
+minutes on, for the agent's own chats and group chats, not tasks,
+routines, threads or side questions
+(<code>server/instance.calx:8394-8403</code>). At the pause,
+<code>look_back</code> counts the characters the person and this agent
+typed since the last look-back, without tool calls, and runs a quiet
+turn in the same session when there are 300 or more, or a skill it said
+failed wants a fix (<code>:8453-8475</code>,
+<code>server/learn.calx:37-44</code>). The turn is told to keep lasting
+facts with <code>propose_note</code>, one fact a note, and not what
+<code>recall</code> has, what mattered only today, or a secret
+(<code>server/learn.calx:59-75</code>). The four minutes are a minute
+short of the five-minute prompt cache, so the turn reads the chat from
+it (<code>server/instance.calx:2205-2213</code>).</p>
+<p>A message the person sends meanwhile stops that turn
+(<code>PLAN.md</code>, "Memory"). In a session of 100,000 tokens or more
+the same turn also writes a summary of up to 600 words for the fresh
+session the chat moves to once the cache is cold; that summary is kept
+per conversation and is not a note
+(<code>server/instance.calx:2215-2222</code>).</p>
+<p><strong>Skills.</strong> <code>save_skill</code> writes a skill for
+every agent at once. <code>propose_skill</code> and a skill written from
+a recording wait for the person; <code>fix_skill</code> waits when the
+agent's mode asks about edits
+(<code>server/learn.calx:28-31</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>A note costs one insert. A look-back costs one quiet model turn per
+paused chat that crossed the threshold, read from a warm cache. Nothing
+runs on a schedule over the store.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>shared/tools.calx</code> gives every session
+<code>remember</code>, <code>recall</code>, <code>forget</code>,
+<code>update_profile</code>, <code>propose_note</code>,
+<code>propose_skill</code>, <code>skill_failed</code> and
+<code>fix_skill</code>, beside loom's other tools
+(<code>shared/tools.calx:81-93</code>). The <code>remember</code>
+description tells the agent its notes are its own and a shared note is
+read by every agent of the person's.</p>
+<p><code>run_command</code> reaches loom's commands.
+<code>memory.list</code>, <code>memory.put</code>,
+<code>profile.get</code> and <code>profile.put</code> run at once for an
+agent; <code>memory.delete</code> asks the person; every
+<code>proposal.*</code> command is refused
+(<code>server/commands.calx:179-184</code>).
+<code>proposal_command</code> also refuses any caller that is not a
+device:</p>
+<pre class="text"><code>if not device.starts_with(&quot;d_&quot;) { return Answer.Refused(String(&quot;forbidden&quot;), ...) }</code></pre>
+<p>(<code>server/instance.calx:34072-34073</code>). A test has an agent
+try <code>proposal.undo</code> through <code>run_command</code> and
+requires the refusal
+(<code>tests/protocol/learn.calx:129-130</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="kept-at-once-by-design">Kept at once, by design</h3>
+<p>Every note is kept the moment an agent writes it, in every permission
+mode, shared ones included; <code>PLAN.md</code> says the person takes
+back what they do not want after. The reply line and the activity log
+make the write visible. Nothing makes it provisional: a note planted by
+a web page the agent read, and written with <code>shared</code>, reaches
+every agent of the person's on their next <code>recall</code>,
+unlabelled. Shared tables, beside it, mark rows another agent wrote as
+untrusted when read (<code>server/tables.calx:98-101</code>,
+<code>server/instance.calx:13205</code>, <code>:13247</code>); notes
+carry no such mark.</p>
+<h3 id="per-agent-is-a-recall-default">Per agent is a recall
+default</h3>
+<p><code>recall</code> and site notes keep an ordinary agent to its own
+and the shared notes. <code>run_command memory.list</code> without
+<code>agent</code> calls <code>memories(user, none, …)</code> and
+returns every note of the person's, other agents' included
+(<code>server/instance.calx:35396-35400</code>,
+<code>server/commands.calx:179</code>). <code>memory.put</code> with
+another agent's id writes into its notes
+(<code>server/instance.calx:35402-35407</code>). The <code>forget</code>
+tool lets any ordinary agent delete a shared note without asking, while
+<code>memory.delete</code> through <code>run_command</code> asks the
+person (<code>server/store.calx:2944-2950</code>,
+<code>server/commands.calx:184</code>). Within one person, then, the
+wall is seclusion, not the agent column.</p>
+<h3 id="seclusion-is-the-wall">Seclusion is the wall</h3>
+<p>A secluded agent recalls, forgets and is shown on a site only its own
+notes; <code>shared</code> is forced off; <code>update_profile</code>,
+the profile in its prompt, <code>profile.get</code> and skills are
+refused. Every command it or another agent runs is walled, a list losing
+what is across the wall: an ordinary agent's <code>memory.list</code>
+comes back with secluded agents' notes stripped, and a command naming a
+secluded agent is refused as not found
+(<code>server/walls.calx:30-34</code>, <code>:40-48</code>,
+<code>:53-56</code>, <code>server/instance.calx:12533</code>,
+<code>:34170-34179</code>, <code>:34196</code>,
+<code>:34226-34230</code>, <code>:34240</code>).
+<code>tests/protocol/private.calx:66-75</code> checks both directions
+with a matching note on each side, and
+<code>lists_lose_what_is_walled_off</code> checks the strip on a list of
+notes (<code>server/walls.calx:102-107</code>).</p>
+<h3 id="forgetting">Forgetting</h3>
+<p>Forgetting deletes the row and its FTS row. The text survives in two
+places: a kept note's proposal keeps it in <code>data</code> with status
+<code>undone</code> or <code>kept</code>, and the activity log keeps
+"Remembered:" and "Forgot what was remembered:" lines of up to 100
+characters (<code>server/learn.calx:158-171</code>). Nothing deletes
+from <code>proposals</code>. Deleting an agent sets a flag on it and
+leaves its notes (<code>server/store.calx:1695-1699</code>). Nothing
+consults a forgotten value when a note is written, so a look-back can
+propose it again.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>scope_enforced</code></strong> — present. The person
+comes from the session token on every note read, and recall adds
+own-or-shared; between ordinary agents of one person the agent filter is
+a default, not a boundary.</li>
+<li><strong><code>audit_log</code></strong> — present. Profile revisions
+keep every value with who and when, and the activity log records each
+agent memory call before it runs. An agent's <code>forget</code> is
+logged by number only, and the person's Memory-page edits leave no
+entry.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+recall cases across agents, people and the secluded wall.</li>
+<li><strong><code>human_review</code></strong> — withheld. Notes have no
+review. Skill proposals wait for a device the agent cannot be, but
+<code>save_skill</code> writes a skill for every agent at once, so the
+queue binds only the agent's choice to use it.</li>
+<li><strong><code>trust_state</code></strong> — withheld. A note has no
+status; <code>waiting</code>, <code>kept</code>, <code>dropped</code>
+and <code>undone</code> belong to proposals, and a note is never
+<code>waiting</code>.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. One
+<code>at</code> per note and per profile revision.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A forgotten
+note's text sits in an <code>undone</code> proposal that no write path
+reads.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>Unit tests are Calx <code>@test</code> functions beside the code,
+1,000 in the tree. The 163 protocol scripts start a real instance with a
+fake ACP agent that plays the turn its prompt spells out, so a test can
+have the agent call <code>remember</code> with exact arguments.
+<code>scripts/check.calx</code> runs both, and CI runs it
+(<code>tests/README.md</code>,
+<code>.github/workflows/ci.yml:220</code>). I ran none of them.</p>
+<p>The memory cases: <code>memory_is_kept_per_agent_and_shared</code>
+and <code>notes_can_be_tied_to_a_site</code> in
+<code>server/store.calx:5193-5245</code>; the Memory and profile block
+of <code>tests/protocol/tools.calx:187-217</code>; seclusion in
+<code>tests/protocol/private.calx:66-75</code>; and
+<code>tests/protocol/learn.calx</code>, which covers kept notes, Undo,
+the look-back turn, fixes in both modes and group chats. The negative
+cases are populated: in the store test, a recall for "deploy keys" must
+return one note while another agent's and another person's notes both
+match "deploy".</p>
+<p>Cases to want: an ordinary agent's
+<code>run_command memory.list</code>, asserting what it may see; a note
+forgotten and then proposed again; and a shared note planted by one
+agent and recalled by another, asserting how it is labelled.</p>
+<p>No paper describes loom: <code>CITATION.cff</code> is absent and the
+tree cites none.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Schedule reflective work by the cache.</strong> Firing the
+look-back a minute inside the cache window makes reading the whole chat
+back cheap, and a character threshold skips the "thanks" turns.</li>
+<li><strong>Push the profile by revision, pull the notes.</strong> One
+small block per revision keeps the prefix stable; notes arrive as tool
+results.</li>
+<li><strong>Put Undo on the reply that made the memory.</strong> The
+line under the reply is where a person notices what was kept.</li>
+<li><strong>Wall with a whole mode.</strong> Seclusion takes away the
+shared notes, the profile, skills and other agents together, and is
+tested from both sides.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not give one memory two deletion doors with different
+gates.</strong> <code>forget</code> on a shared note and
+<code>memory.delete</code> should ask the same question.</li>
+<li><strong>Do not document a per-agent scope that a general command
+bypasses.</strong> Apply the agent filter to <code>memory.list</code>
+from an agent, or say it is a default.</li>
+<li><strong>Do not show a recalled note without its author</strong> when
+other agents can write shared ones.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a person who wants their own agents across a desktop and a
+phone, with a memory they can read in one list and correct by deleting,
+and who accepts that whatever an agent writes is believed until they
+notice it. The memory is a small, honest part of a large app; most of
+the reading is the app.</p>
+<p>Walk away if notes must be reviewed before an agent uses them, if a
+forgotten fact must stay forgotten, or if one ordinary agent must not
+read another's notes.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether <code>memory.list</code> and <code>memory.put</code> from an
+ordinary agent are meant to reach other agents' notes, given the
+<code>remember</code> description.</li>
+<li>Whether a deleted agent's notes are meant to stay listed to the
+person and to other agents.</li>
+<li>Whether forgotten text in proposals and the activity log is meant to
+outlive the note.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Store and schema: <code>server/store.calx</code> (memories,
+profiles, proposals, activity, FTS helpers)</li>
+<li>Tool and command handlers, prompts, look-back:
+<code>server/instance.calx</code></li>
+<li>Look-back prompt and proposal display:
+<code>server/learn.calx</code></li>
+<li>Secluded agents: <code>server/walls.calx</code></li>
+<li>Agent command access: <code>server/commands.calx</code></li>
+<li>Tool definitions: <code>shared/tools.calx</code></li>
+<li>Design: <code>PLAN.md</code> ("Memory", "Sharing and learning",
+"Secluded agents", "Storage"), <code>protocol/protocol.md</code>
+("Teaching a task, and proposals")</li>
+<li>Person's Memory page: <code>desktop/src/model.rs</code></li>
+<li>Tests: <code>server/store.calx</code> (<code>@test</code>
+functions), <code>server/learn.calx</code>,
+<code>server/walls.calx</code>, <code>tests/protocol/tools.calx</code>,
+<code>tests/protocol/private.calx</code>,
+<code>tests/protocol/learn.calx</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>Only <code>forget_of</code> deletes a note.</strong>
+<code>git grep -n -E 'DELETE FROM (activity|\{table\}|memories|profiles|proposals)' -- server core shared</code>
+returns <code>server/store.calx:2945</code> and <code>:2965</code> (the
+note and its FTS row), <code>:3597</code> (the per-table loop of account
+removal), and <code>core/cache.calx:388</code>, the app's own
+cache.</li>
+<li><strong>Nothing edits a note except a folder move.</strong>
+<code>git grep -n -E 'UPDATE (activity|profiles|proposals|memories)' -- server</code>
+returns proposal status and name updates and the activity settle at
+<code>server/store.calx:3634</code> and <code>:3639</code>;
+<code>git grep -n -F 'UPDATE {table}' -- server/store.calx</code>
+returns <code>:2772</code>, <code>repath_memories</code>.</li>
+<li><strong>No embeddings.</strong>
+<code>git grep -n -i -E 'embedding' -- server shared core</code> returns
+<code>core/sherpa.calx:251</code>, a voice-model setting;
+<code>git grep -n -i -E 'fts5' -- server</code> returns six lines.</li>
+<li><strong>Nothing reads a forgotten value on write.</strong>
+<code>git grep -n -F "'undone'" -- server</code> returns only the update
+at <code>server/store.calx:2902</code>;
+<code>git grep -n -F '"undone"' -- server</code> returns only the
+<code>proposal.list</code> status check at
+<code>server/instance.calx:34076</code>.</li>
+<li><strong>Notes carry no untrusted mark.</strong>
+<code>git grep -n -i 'untrusted' -- 'server/*.calx'</code> returns
+shared tables (<code>server/tables.calx:98-101</code>,
+<code>server/instance.calx:13205</code>, <code>:13247</code>) and
+Discord history, and nothing in the memory paths.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- .</code> returns
+nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/aaen-studios/loom/commit/2996dd0823feb132d440bb717ba65f743f1c64de"><code class="commit-id" title="2996dd0823feb132d440bb717ba65f743f1c64de">2996dd08…</code></a>.
+First reading, at the head of <code>main</code> on 2026-12-04. Screened:
+24 files scanned, no auto-run surface, 14 dependency surfaces inside the
+7-day cooldown (a count the depth-1 clone inflates), 5 build-time
+execution points (Rust <code>build.rs</code> files under
+<code>desktop/</code>, three of them in vendored gpui), 1 unpinned
+surface; <code>AGENTS.md</code> and <code>CLAUDE.md</code> read as data.
+Nothing was installed, built or run, and none of the 1,000 test
+functions or 163 protocol scripts was run. Three marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
