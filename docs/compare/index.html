@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-945, generated from each report's frontmatter —
+946, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-945, generated from each report's frontmatter —
+946, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-945, generated from each report's frontmatter —
+946, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 945, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 946, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-945, generated from each report's frontmatter —
+946, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 945 systems by the seven mechanisms
+filters all 946 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -22715,6 +22715,60 @@ Write-time dedup and conflict checks read active rows only, so a
 corrected claim can be written again unchallenged</td>
 </tr>
 <tr>
+<td><a href="../systems/memhub/"><code>memhub</code></a></td>
+<td>A MemoryNode in one of four layers (raw dialogue, fact, profile,
+derived schema) with app, user, agent and session keys, an owner of user
+or agent, a version chain, an optional validity window, and for coding a
+procedure of task, solution, files and boundary</td>
+<td>Chroma with cosine HNSW for every node; a SQLite journal
+(versions.db) of version plans, a replication log, scope epochs and node
+tombstones; SQLite caches and an opt-in history.db; Kuzu for derived
+schemas in dual mode; the Hub adds a SQLite write queue and transcript
+cursors</td>
+<td>Filter on app, user, agent and optionally session, ACTIVE and
+latest; semantic search fused with an inverted-index BM25 at 0.6 and
+0.4; superseded versions near the query bridge to their current
+replacements; optional validity filter at a caller-supplied time; dated
+raw excerpts as a separate group; the Hub adds a query-independent
+project view</td>
+<td>The raw dialogue is stored first; one LLM call extracts claims; each
+claim is compared with up to five current heads at cosine 0.60 or more,
+and a closed-set decision model picks the target from those ids and then
+an action, under an event-time guard; the plan commits under a revision
+and scope check</td>
+<td>Documents are immutable. An update or a model OVERRIDE appends a
+version and sets the old one not latest; delete and model DELETE archive
+the head and keep it; only a scope-wide delete removes rows, leaving
+node tombstones</td>
+<td>SDK filters on app, user, agent and session from the caller; the SDK
+MCP server takes the user from the model and lists every scope. The Hub
+is one user, and a project is the set of sessions recorded in that
+workspace, widened by a second pass that admits another project's
+better-scoring fact</td>
+<td>Python SDK, a FastAPI REST service, an SDK MCP server of ten tools,
+and the Hub: a local Core on loopback with a bearer token, host
+installers and hooks for 19 host entries, a Hub MCP server, a CLI, a
+browser UI, transcript import and change-log sync over git, a folder or
+SSH</td>
+<td>The Hub's single worker drains the write queue in event-time order
+with retries; in dual mode a System 2 digest clusters current facts into
+schemas once the queue is idle, at most once a day by default</td>
+<td>No epistemic state: MemoryStatus has one value. Lifecycle is latest
+or not, archived or not; CONFLICT keeps both claims current; owner
+separates the user's statements from the assistant's in the project
+view</td>
+<td>An event-time guard that stops an older report retiring a later
+value; decision targets restricted to the ids offered; an
+immutable-document store whose version plans commit under
+compare-and-swap and replay idempotently; superseded wording that leads
+recall to its replacement</td>
+<td>The SDK MCP server lets the model name any user, list every scope
+and delete a whole app; the REST service accepts any bearer string; the
+Hub's project scope is a preference; archive is the only per-item
+delete; the default decision endpoint is a third-party host; the audit
+table is off by default</td>
+</tr>
+<tr>
 <td><a href="../systems/memini/"><code>memini</code></a></td>
 <td>A <code>Memory</code> — content, an optional summary, a namespace, a
 tier of <code>working</code>, <code>episodic</code>,
@@ -43091,7 +43145,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>91 of 945:</em> <a
+<p><em>91 of 946:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -43186,7 +43240,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>247 of 945:</em> <a
+<p><em>247 of 946:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -43443,7 +43497,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>168 of 945:</em> <a
+<p><em>169 of 946:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -43527,6 +43581,7 @@ href="../systems/mem-plus-plus/"><code>mem-plus-plus</code></a>, <a
 href="../systems/memengine-memory-api/"><code>memengine-memory-api</code></a>,
 <a href="../systems/memforge/"><code>memforge</code></a>, <a
 href="../systems/memhtml/"><code>memhtml</code></a>, <a
+href="../systems/memhub/"><code>memhub</code></a>, <a
 href="../systems/memini/"><code>memini</code></a>, <a
 href="../systems/memo-local/"><code>memo-local</code></a>, <a
 href="../systems/memoose/"><code>memoose</code></a>, <a
@@ -43622,7 +43677,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>425 of 945:</em> <a
+<p><em>425 of 946:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
 href="../systems/active-memory-index/"><code>active-memory-index</code></a>,
@@ -44067,7 +44122,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>327 of 945:</em> <a
+<p><em>328 of 946:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-context-os/"><code>agent-context-os</code></a>,
@@ -44246,6 +44301,7 @@ href="../systems/memcontinuum/"><code>memcontinuum</code></a>, <a
 href="../systems/memengine-memory-api/"><code>memengine-memory-api</code></a>,
 <a href="../systems/memex-stifler7/"><code>memex-stifler7</code></a>, <a
 href="../systems/memforge/"><code>memforge</code></a>, <a
+href="../systems/memhub/"><code>memhub</code></a>, <a
 href="../systems/memledger/"><code>memledger</code></a>, <a
 href="../systems/memmy-agent/"><code>memmy-agent</code></a>, <a
 href="../systems/memo-local/"><code>memo-local</code></a>, <a
@@ -44407,7 +44463,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>118 of 945:</em> <a
+<p><em>118 of 946:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -44529,7 +44585,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>627 of 945:</em> <a
+<p><em>628 of 946:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/active-memory-index/"><code>active-memory-index</code></a>,
@@ -44864,6 +44920,7 @@ href="../systems/memforge/"><code>memforge</code></a>, <a
 href="../systems/memgraph-ai-toolkit/"><code>memgraph-ai-toolkit</code></a>,
 <a href="../systems/memhop/"><code>memhop</code></a>, <a
 href="../systems/memhtml/"><code>memhtml</code></a>, <a
+href="../systems/memhub/"><code>memhub</code></a>, <a
 href="../systems/memini/"><code>memini</code></a>, <a
 href="../systems/memledger/"><code>memledger</code></a>, <a
 href="../systems/memmachine/"><code>memmachine</code></a>, <a
@@ -45195,8 +45252,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-627 repositories of
-945 assert that particular material must
+628 repositories of
+946 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -45269,7 +45326,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 945 is the real figure for the second kind, and
+of 946 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

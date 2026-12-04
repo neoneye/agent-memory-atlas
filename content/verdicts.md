@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 945 reports.**
+**This page covers all 946 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8773,3 +8773,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: no licence, so all rights reserved; 10,130 lines of Python in 42 backend files, 749 of them the memory layer, in 337 commits dated 18 July to 30 November 2026, 314 under the maintainer's account; 61 pytest functions, 5 run in CI, none touching the vector query, none run here. One mark: `scope_enforced`.
 - Study when: you want the smallest cross-meeting recall for one user per account, behind a tenant filter that cannot be skipped.
 - Do not copy when: memory must survive a store outage, a stored decision must be corrected, a team must share an org, or you need to know why the system believes something.
+
+### [`memhub`](../systems/memhub/)
+- Best idea: **event time limits what a claim may retire.** When the incoming source is older than the chosen target, the decision model is offered only historical, conflict, skip, invalid and need-context, so a late or imported report becomes a past version behind the current one (`memhub/agent/reconciler.py:53-61`, `:141`, `:524-543`, `memhub/storage/vector_store.py:1445-1459`).
+- Second idea: the decision is a closed question over the candidate ids plus `NONE`, and an answer outside them is refused; the resulting plan commits under expected revisions and replays idempotently (`memhub/agent/reconciler.py:505-521`, `memhub/storage/vector_store.py:1347-1387`).
+- Biggest risk: **the model chooses whose memory it reads.** The SDK MCP server takes `user_id` and `app_ids` as tool arguments, lists every scope, and `memory_delete_scope` with `confirm=true` and no user deletes every memory in the app (`memhub/mcp/server.py:72-212`, `memhub/client.py:787-798`).
+- Second risk: the REST service accepts any non-empty bearer string; the Hub's project scope admits another project's better-scoring fact; delete archives, and a deleted value extracted again returns as new; the default decision endpoint is a third-party host; the audit table is off by default.
+- Most reusable component: `Reconciler.reconcile` and `_action_question` in `memhub/agent/reconciler.py`, with `apply_version_plan` in `memhub/storage/vector_store.py:1324-1603`.
+- Maturity impression: Apache-2.0; 25,318 lines of Python in 82 files under `memhub/`, in 196 commits dated 18 June to 3 December 2026, 189 under the maintainer's account; 579 pytest functions in 63 files, which no CI workflow runs, none run here. Three marks: `bitemporal`, `audit_log`, `negative_eval`.
+- Study when: facts change often, conversations arrive out of order or are imported in bulk, and each correction should be decided once at write time by a classifier rather than by the reader.
+- Do not copy when: several users share a deployment, memory must not leave the machine, or a removed memory must be erased and stay removed.

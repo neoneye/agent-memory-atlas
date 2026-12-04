@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first Python memory hub
+and SDK for coding agents, where a closed-set decision model versions
+each extracted claim under an event-time guard.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="memhub — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first Python memory
+hub and SDK for coding agents, where a closed-set decision model
+versions each extracted claim under an event-time guard.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="memhub — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first Python
+memory hub and SDK for coding agents, where a closed-set decision model
+versions each extracted claim under an event-time guard.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>memhub — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "memhub",
+      "description": "A local-first Python memory hub and SDK for coding agents, where a closed-set decision model versions each extracted claim under an event-time guard.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Versioned memory decided by a closed-set
+classifier, shared by coding tools through one local Core</p>
+          <h1>memhub</h1>
+          <p class="document-deck">A local-first Python memory hub and
+SDK for coding agents, where a closed-set decision model versions each
+extracted claim under an event-time guard.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/shibing624/memhub">
+              <span>Source</span>
+              <strong>shibing624/memhub</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/shibing624/memhub/commit/74ddc2d47fff474538b246bf2b4a15337983c33f" title="74ddc2d47fff474538b246bf2b4a15337983c33f">
+              <span>Analyzed revision</span>
+              <code>74ddc2d4…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/shibing624--memhub" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>shibing624--memhub</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE; the default write-decision model is a hosted third-party
+service whose terms are not in the tree</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>25,318
+lines of Python in 82 files under memhub/, 7,141 of them the Hub (Core
+server, capture, sync, host installers), plus a 915-line HTML memory
+browser and 17,635 lines of tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>196
+commits dated 18 June to 3 December 2026, 189 under the maintainer's
+account and the rest under two other author names; the GitHub repository
+was created on 18 June; version 0.2.5; renamed from dual-mem in
+0.2.2</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>579
+pytest functions in 63 files, one recall benchmark opt-in behind a
+marker; the only workflow builds the documentation, so CI runs none of
+them; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>memhub is a Python memory SDK and a local "Memory Hub" that gives
+Claude Code, Codex, Cursor and the other hosts in its installer one
+shared store. Hooks and transcript import feed a local Core, a worker
+extracts claims with an LLM, and a closed-set decision model, Jev,
+decides whether each claim adds to, replaces, negates, conflicts with or
+repeats a current memory. Prompt hooks inject recalled memories and the
+project's conventions before each turn.</p>
+<p>Notable: memory is versioned, not edited. Stored documents are
+immutable, a replacement links the old version behind the new one, and
+every change is one version plan committed under a revision check. The
+decision model picks targets only from ids it was offered, and an
+event-time guard stops a late report of an older state from retiring a
+later one. The accompanying paper measures that guard.</p>
+<p>Weak: scope is held by the caller. The SDK's MCP server lets the
+model name the user, list every scope and delete a whole app. The REST
+service accepts any bearer string. The Hub is one user, and its project
+filter is widened by a second pass. Delete archives and nothing erases
+one memory. The default decision endpoint is a hosted third-party
+model.</p>
+<p><strong>Lineage.</strong> The package was <code>dual_mem</code> until
+0.2.2 (<code>CHANGELOG.md:126</code>). It is not a GitHub fork of <a
+href="../hy-memory/">Hy-Memory</a>, and the repository has no parent,
+but it borrows from Hy-Memory by name. System 2 is "aligned with
+hy-memory 2.0.4" (<code>memhub/system2/system2_agent.py:1</code>), the
+read engine claims "Hy-Memory parity"
+(<code>memhub/retrieval/hybrid_engine.py:3</code>), and the Hub was
+modelled on Hy-Memory's MemHub (<code>CHANGELOG.md:235</code>). Three
+differences matter against Hy-Memory at its atlas pin. memhub checks a
+decision's target against the offered ids; Hy-Memory's chat reconciler
+does not. Its delete archives and restores nothing; Hy-Memory's restores
+the predecessor. Its updates append; Hy-Memory's UPDATE rewrites in
+place.</p>
+<p>Three marks are present and four are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> The default write-decision model is a
+hosted service outside the grant: <code>jev_endpoint</code> is
+<code>https://api.typesafe.ai/v1/systemone</code> with model
+<code>jev-1.13.0</code> (<code>memhub/config.py:171-173</code>), and the
+terms for that service are nowhere in the tree. Every write that finds a
+similar memory sends the extracted claims and candidate memories there.
+The self-hostable alternative the paper evaluates, MEMJEV, is trained
+and served from a separate repository. The code itself is Apache-2.0 in
+<code>LICENSE</code>, with the appendix's copyright line left as the
+template. There is no <code>SECURITY.md</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A turn becomes evidence before it becomes belief. The raw dialogue is
+stored as an <code>L0_RAW</code> node whose document can never change
+(<code>memhub/storage/vector_store.py:1034-1072</code>). An LLM then
+proposes atomic claims, each tagged with who said it and, only for an
+explicitly limited exception, a validity window
+(<code>memhub/agent/extractor.py:168-173</code>).</p>
+<p><strong>A belief is a node that is <code>ACTIVE</code> and
+<code>is_latest</code>.</strong> <code>MemoryStatus</code> has one
+value, <code>ACTIVE</code> (<code>memhub/types.py:38-39</code>), so
+currency is carried entirely by <code>is_latest</code>,
+<code>supersedes</code>, <code>superseded_by</code> and an
+<code>archived</code> flag in <code>custom</code>.</p>
+<p>Each claim is compared with the scope's current heads. A head below
+cosine 0.60 is not a candidate, and a claim with none is appended
+without a model call (<code>memhub/agent/reconciler.py:398-402</code>,
+<code>:477-481</code>). Otherwise Jev answers two closed questions:
+which offered id, or <code>NONE</code>, is this claim about; and which
+action applies (<code>:505-552</code>). The answer must be one of the
+offered ids (<code>:519-521</code>) and one of the offered actions
+(<code>:295-296</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Effect on the target</th>
+<th>New node</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADD_SUPPLEMENT</code></td>
+<td>none</td>
+<td>current</td>
+</tr>
+<tr>
+<td><code>ADD_TEMPORAL</code></td>
+<td>none</td>
+<td>current, with a validity window</td>
+</tr>
+<tr>
+<td><code>ADD_OVERRIDE</code>, <code>ADD_NEGATE</code></td>
+<td>not latest, linked forward</td>
+<td>current, <code>supersedes</code> the target</td>
+</tr>
+<tr>
+<td><code>ADD_HISTORICAL</code></td>
+<td>stays current, links back</td>
+<td>not latest, behind the target</td>
+</tr>
+<tr>
+<td><code>ADD_CONFLICT</code></td>
+<td>stays current</td>
+<td>current, <code>conflicts_with</code> the target</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td>archived, not latest</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>SKIP</code>, <code>RAW_ONLY</code>, <code>INVALID</code></td>
+<td>none</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The event-time guard.</strong> When the claim's source is
+older than a chosen target, the action set shrinks to
+<code>ADD_HISTORICAL</code>, <code>ADD_CONFLICT</code>,
+<code>SKIP</code>, <code>INVALID</code> and <code>NEED_CONTEXT</code>
+(<code>memhub/agent/reconciler.py:53-61</code>, <code>:141</code>,
+<code>:524-543</code>). An imported old conversation can record a past
+value, linked behind the head at commit
+(<code>memhub/storage/vector_store.py:1445-1459</code>); it cannot
+retire a later one. An undecided relation, or one under the configured
+confidence floor, is written as an independent supplement
+(<code>:651-659</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every claim is decided against the scope's current heads, and a retired head stays in the store as a bridge to what replaced it</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every claim is decided against the scope&#39;s current heads, and a retired head stays in the store as a bridge to what replaced it
+flowchart TD
+    TURN[&quot;Host turn or&lt;br/&gt;SDK add&quot;] --&gt; RAW[&quot;L0_RAW node&lt;br/&gt;immutable document&quot;]
+    RAW --&gt; EXT[&quot;LLM extraction&lt;br/&gt;claims, owner,&lt;br/&gt;explicit window&quot;]
+    EXT --&gt; NB{&quot;current head in scope&lt;br/&gt;at cosine 0.60+?&quot;}
+    NB -- &quot;no&quot; --&gt; APP[&quot;ADD_SUPPLEMENT&lt;br/&gt;or ADD_TEMPORAL&quot;]
+    NB -- &quot;yes&quot; --&gt; TGT[&quot;Jev picks a target&lt;br/&gt;from offered ids&quot;]
+    TGT --&gt; AGE{&quot;source older&lt;br/&gt;than target?&quot;}
+    AGE -- &quot;yes&quot; --&gt; OLD[&quot;HISTORICAL, CONFLICT,&lt;br/&gt;SKIP or INVALID&quot;]
+    AGE -- &quot;no&quot; --&gt; ACT[&quot;OVERRIDE, NEGATE,&lt;br/&gt;DELETE, CONFLICT,&lt;br/&gt;SKIP&quot;]
+    APP --&gt; PLAN[&quot;apply_version_plan&lt;br/&gt;revision and scope CAS&quot;]
+    OLD --&gt; PLAN
+    ACT --&gt; PLAN
+    PLAN --&gt; HEAD[&quot;new head&lt;br/&gt;is_latest true&quot;]
+    PLAN --&gt; RET[&quot;old head not latest,&lt;br/&gt;or archived&quot;]
+    HEAD --&gt; READ[&quot;recall: app, user, agent,&lt;br/&gt;ACTIVE, latest&quot;]
+    RET -. &quot;bridge to successor&quot; .-&gt; READ</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The SDK is <code>MemoryClient</code> (<code>memhub/client.py</code>).
+It builds a <code>MemoryWriter</code> in <code>system1</code> mode or a
+<code>System2Writer</code> in <code>dual</code> mode, and both write
+through <code>MemAgent</code> and <code>Reconciler</code>
+(<code>memhub/agent/</code>). <code>ChromaVectorStore</code> holds every
+node in one Chroma collection and owns a SQLite journal,
+<code>versions.db</code>, of plans, a replication log, scope epochs,
+request keys and node tombstones
+(<code>memhub/storage/vector_store.py:214-288</code>). Coding
+trajectories take a parallel path in <code>memhub/coding/</code> that
+distils procedures through the same version plans. Dual mode adds Kuzu
+for derived schemas (<code>memhub/storage/graph_store.py</code>).</p>
+<p>The Hub (<code>memhub/hub/</code>) is the product most users install.
+<code>memhub serve</code> runs one FastAPI Core, refused any host but
+loopback, behind a bearer token it generates
+(<code>memhub/cli/hub.py:320-341</code>,
+<code>memhub/hub/server.py:615-626</code>). A durable
+<code>hub_writes</code> queue receives evidence, and one worker
+processes it in event-time order with retries
+(<code>memhub/hub/queue.py:1-17</code>, <code>:276</code>).
+<code>memhub/hub/hosts.py:733-837</code> defines 19 host entries, each
+wired with an MCP server, a recall skill and, where the host has hooks,
+capture and prompt-time recall. <code>memhub/hub/sync.py</code>
+replicates the store's change log across devices through a git
+repository, a folder or SSH, with no model call on the receiving
+side.</p>
+<p>A separate REST service (<code>memhub/api/app.py</code>) and an SDK
+MCP server (<code>memhub/mcp/server.py</code>) expose the SDK's
+operations to developers embedding it.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>pip install "memhub[all]"</code>,
+<code>memhub install-service</code>, <code>memhub install-host</code>
+and optionally <code>memhub scan</code> to import past transcripts.
+Three model endpoints are configured in
+<code>~/.memhub/config.yaml</code>: an LLM, an embedding model and the
+Jev decision endpoint. The LLM and embedding keys are checked at start
+(<code>memhub/client.py:193-215</code>); the Jev key is not. Nothing
+else runs as a service: Chroma, SQLite and Kuzu are embedded.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture (Hub).</strong> A host hook or transcript scan posts
+to <code>/v1/hub/writes</code>; the Core skips excluded workspaces and
+<code>&lt;private&gt;</code> turns, sanitises, and queues
+(<code>memhub/hub/server.py:652-712</code>).</li>
+<li><strong>Raw evidence.</strong> <code>MemoryWriter.write</code>
+derives the raw node's id from the request, stores it and its embedding,
+and then extracts (<code>memhub/writer/memory_writer.py:53-123</code>,
+<code>:125-176</code>).</li>
+<li><strong>Extract.</strong> <code>MemAgent.run_system1</code>: one
+extraction pass; no candidates records a <code>RAW_ONLY</code> decision
+(<code>memhub/agent/mem_agent.py:297-355</code>).</li>
+<li><strong>Decide.</strong> <code>Reconciler.reconcile</code>:
+neighbours per claim, target questions, action questions, ops
+(<code>memhub/agent/reconciler.py:382-583</code>), under a per-scope
+lock (<code>memhub/agent/mem_agent.py:373-387</code>).</li>
+<li><strong>Commit.</strong> <code>apply_version_plan</code>: replay
+check, revision and scope check on every target, patch old heads, retire
+derived schemas that cited a retired fact, journal the plan, then write
+Chroma and the history events
+(<code>memhub/storage/vector_store.py:1324-1603</code>,
+<code>:952-990</code>).</li>
+<li><strong>Recall (Hub).</strong> The prompt hook calls
+<code>/v1/hub/recall</code> with the workspace; the Core builds the
+project view and runs the scoped search and a wider pass
+(<code>memhub/cli/hub.py:841-856</code>,
+<code>memhub/hub/server.py:861-956</code>).</li>
+<li><strong>Search.</strong> <code>search_hybrid</code>: filtered vector
+query, lexical candidates, BM25 fusion, superseded bridges, profile and
+procedure groups
+(<code>memhub/retrieval/hybrid_engine.py:628-712</code>,
+<code>:176-218</code>).</li>
+<li><strong>Correct.</strong> <code>MemoryClient.update</code> appends a
+version and <code>delete</code> archives, both through
+<code>apply_version_plan</code>
+(<code>memhub/client.py:712-777</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>MemoryNode</code> (<code>memhub/types.py:68-94</code>):</p>
+<ul>
+<li>scope: <code>app_id</code>, <code>user_id</code>,
+<code>agent_id</code>, <code>session_id</code>;</li>
+<li><code>layer</code>: <code>L0_RAW</code>, <code>L1_FACT</code>,
+<code>L2_PROFILE</code>, <code>L3_DERIVED</code>, with <code>kind</code>
+for fact, profile, intention, procedure, schema and persona
+catalog;</li>
+<li>version: <code>revision</code>, <code>supersedes</code>,
+<code>superseded_by</code>, <code>is_latest</code>, and in
+<code>custom</code> the <code>update_type</code>,
+<code>conflicts_with</code>, <code>source_ids</code> and
+<code>archived</code>;</li>
+<li>time: <code>memory_at</code> (when the source happened),
+<code>gmt_created</code> (the clock at write),
+<code>gmt_modified</code>, and <code>valid_from</code>,
+<code>valid_until</code>;</li>
+<li><code>owner</code>: <code>user</code> or <code>agent</code>, from
+the extractor's speaker field
+(<code>memhub/agent/mem_agent.py:227-230</code>).</li>
+</ul>
+<p><code>versions.db</code> holds <code>plans</code> (one row per
+committed plan, with its decisions, nodes, patches and an
+<code>audit</code> list), <code>log</code> (every local change by origin
+and sequence), <code>epochs</code>, <code>requests</code>,
+<code>projections</code> and <code>tombstones</code>, which is keyed on
+node id and exists so a replica does not bring a deleted node back
+(<code>memhub/storage/vector_store.py:227-256</code>).
+<code>history.db</code> holds <code>history</code>, an event table of
+old and new metadata
+(<code>memhub/storage/history_store.py:14-24</code>).</p>
+<p>A procedure keeps task, solution, files, branch and environment
+boundaries in <code>custom["procedure"]</code>; a correction to one
+replaces its solution and keeps the task as the index text
+(<code>memhub/client.py:724-728</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The read path has no model call. <code>search_hybrid</code> builds
+three filters from the caller's app ids, user, agent ids and session
+ids: current facts and profiles (<code>ACTIVE</code>, latest, not
+procedures), profiles, and superseded versions
+(<code>memhub/retrieval/hybrid_engine.py:681-712</code>). It queries
+Chroma for a pool of at least 60, adds lexical candidates from an
+inverted BM25 index keyed on the store's write generation, and fuses
+semantic and BM25 scores at 0.6 and 0.4
+(<code>memhub/config.py:249-250</code>).</p>
+<p><strong>Superseded wording leads to its replacement.</strong> Up to
+20 superseded versions near the query are fetched, and each passes its
+score to the current node that replaced it, which is added if it is
+latest, in the same app and user, and valid at <code>as_of</code>
+(<code>memhub/retrieval/hybrid_engine.py:176-218</code>,
+<code>:727-737</code>). A committed test asserts the replacement is
+returned and the superseded version is not
+(<code>tests/test_hybrid_engine.py:164-169</code>).</p>
+<p><code>as_of</code> drops nodes whose explicit window excludes it
+(<code>:73-80</code>). Only the REST search passes one through from a
+request (<code>memhub/api/app.py:192</code>); the Hub never does. The
+Hub's project view, built per workspace from current nodes, checks
+windows against the clock (<code>memhub/hub/server.py:192-199</code>,
+<code>:202-269</code>).</p>
+<p><strong>Hub scope.</strong> The Hub has one user,
+<code>default</code> (<code>memhub/hub/server.py:67</code>). A workspace
+maps to the sessions recorded in it. Recall searches those sessions,
+then searches the whole user and admits any other project's fact that
+scores above this project's best (<code>:890-919</code>). A committed
+test pins that admission (<code>tests/test_memhub.py:2347-2409</code>).
+The Hub MCP server's <code>memory_search</code> passes no workspace at
+all (<code>memhub/hub/mcp.py:287-299</code>).</p>
+<p>The prompt hook also asks for up to three dated raw excerpts
+(<code>memhub/cli/hub.py:853-855</code>). Superseded or archived wording
+drawn from an excerpt's dialogue is attached as
+<code>retired_claims</code>, so the reader sees which of its sentences
+were retired (<code>memhub/hub/server.py:293-346</code>,
+<code>:930-940</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>On the Hub, writes do not block the agent: the Core answers once the
+evidence row is durable, and the worker extracts later
+(<code>memhub/hub/server.py:709-712</code>). A memory is retrievable
+once the worker has committed its plan; the project view and the
+retired-claims index rebuild on the next read after the store's write
+generation changes (<code>memhub/hub/server.py:328-346</code>,
+<code>:366-372</code>). Through the SDK, <code>add</code> blocks for
+extraction and decision.</p>
+<p>Extraction asks for atomic claims with speaker, durability and an
+explicit window when stated, and drops candidates marked
+<code>durable=false</code>
+(<code>memhub/agent/mem_agent.py:196-258</code>). Assistant claims are
+kept as <code>L1_FACT</code> with owner <code>agent</code>; the project
+view excludes them (<code>memhub/hub/server.py:255</code>).</p>
+<p>The decision runs under a per-scope lock, so a concurrent write sees
+the prior heads. Collisions inside one batch are settled without another
+model round: two proposals retiring one head leave the higher-confidence
+one linked and the rest as supplements
+(<code>memhub/agent/mem_agent.py:45-126</code>). An external update that
+moves a linked head between decision and commit fails the revision check
+and raises for a retry (<code>:431-434</code>).</p>
+<p><strong>Nothing waits for review.</strong> The writer's docstring
+says so: there is no review queue to come back to
+(<code>memhub/agent/mem_agent.py:306-311</code>), and the reconciler
+writes an undecided relation as a supplement instead of deferring it
+(<code>memhub/agent/reconciler.py:651-654</code>).</p>
+<p>No background pass rewrites the store. In dual mode, System 2
+clusters current facts into derived schemas and a persona catalog; a
+schema whose evidence is retired is set not latest at commit
+(<code>memhub/storage/vector_store.py:1471-1504</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>One LLM extraction per write and one embedding per claim. Jev is
+called only for claims with a candidate head; the paper reports that the
+cosine shortcut skips 41.2% of production writes. Reads cost one query
+embedding.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The Hub MCP server registers <code>memory_add</code>,
+<code>memory_search</code>, <code>memory_get</code>,
+<code>memory_list</code>, <code>memory_update</code>,
+<code>memory_delete</code>, <code>conversation_search</code> and
+<code>memory_status</code>, all bound to the Hub's one user
+(<code>memhub/hub/mcp.py:245-428</code>). Hooks inject a
+<code>&lt;relevant-memories&gt;</code> block with the project view,
+memories and excerpts before each prompt
+(<code>memhub/cli/hub.py:841-880</code>).</p>
+<p>The SDK MCP server registers ten tools. It takes <code>user_id</code>
+and <code>app_ids</code> from the model on <code>memory_add</code>,
+<code>memory_search</code>, <code>conversation_search</code> and
+<code>memory_list</code>, and adds <code>memory_get</code>,
+<code>memory_update</code> and <code>memory_delete</code> by id,
+<code>memory_delete_scope</code>, <code>memory_list_scopes</code> and
+<code>memory_digest</code> (<code>memhub/mcp/server.py:72-216</code>).
+Framework integrations for Agentica, Hermes and OpenClaw fix the user
+and agent from configuration for reads and writes, and pass update and
+delete through by id
+(<code>memhub/integrations/_base.py:953-978</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="versions-commit-or-replay">Versions commit or replay</h3>
+<p>A plan's id hashes its scope, nodes, archives and expected revisions.
+A replay of a done plan checks that the content matches and returns; a
+different content under the same id raises
+(<code>memhub/storage/vector_store.py:1347-1374</code>). Every target
+must exist, sit in the plan's scope, be latest and active, and carry the
+expected revision (<code>:1377-1387</code>). The plan is journalled
+before Chroma changes, and unfinished plans are completed on the next
+open (<code>:316-330</code>).</p>
+<h3 id="scope-is-the-callers">Scope is the caller's</h3>
+<p><code>build_filter</code> applies app, user, agent and session on
+every SDK read (<code>memhub/isolation.py:15-51</code>), and commit
+refuses a node that crosses scope
+(<code>memhub/storage/vector_store.py:1422-1424</code>). Who chooses the
+scope is the gap. The SDK MCP server takes the user from the model and
+lists every scope. <code>memory_delete_scope</code> with
+<code>confirm=true</code> and no user deletes every memory in the app
+(<code>memhub/mcp/server.py:189-203</code>,
+<code>memhub/client.py:787-798</code>). <code>get</code>,
+<code>update</code> and <code>delete</code> by id check no scope
+(<code>memhub/client.py:684-689</code>, <code>:712-777</code>).</p>
+<p>The documentation describes the REST service as authenticated
+(<code>docs/architecture.md:48</code>,
+<code>docs/mcp_integration.md:110</code>), but
+<code>_verify_bearer</code> accepts any non-empty bearer string, and
+<code>auth_disabled</code> defaults to true
+(<code>memhub/api/app.py:49-60</code>,
+<code>memhub/config.py:152-153</code>). The user comes from the request
+body.</p>
+<h3 id="correction-and-erasure">Correction and erasure</h3>
+<p>Update appends and delete archives. The archived node keeps its
+content and embedding, and the documentation says so
+(<code>docs/memhub.md:86-87</code>). The only physical delete is the
+scope-wide one. A deleted value extracted again finds no current head,
+because the candidate filter reads latest nodes only
+(<code>memhub/agent/reconciler.py:429-438</code>), and is appended as a
+new memory. <code>ADD_NEGATE</code> is the nearest thing to a refusal:
+the negation is a current head the next extraction is compared against,
+and the model decides the relation.</p>
+<h3 id="privacy">Privacy</h3>
+<p><code>&lt;private&gt;</code> blocks and whole private turns are
+dropped before storage; secret redaction is off by default
+(<code>memhub/config.py:157-161</code>). The README calls the product
+local-first with no telemetry, while the default Jev endpoint is a
+third-party host that receives claims and candidate memories.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>bitemporal</code></strong> — present. A validity
+window apart from record time and source time, filtered by
+<code>as_of</code>; set only for explicit exceptions, and the Hub's
+dynamic recall never passes <code>as_of</code>.</li>
+<li><strong><code>audit_log</code></strong> — present.
+<code>history</code> is insert-only and receives every version plan's
+events; <code>persist_history</code> defaults to false, and the
+always-on record is the plan journal's <code>audit</code> list.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+absences for a superseded version, an expired window, another workspace
+and another agent.</li>
+<li><strong><code>scope_enforced</code></strong> — withheld. The library
+filters on scope, and the shipped SDK MCP server lifts it: the model
+names the user, lists every scope and can delete an app. The Hub has one
+user and treats project as a preference.</li>
+<li><strong><code>trust_state</code></strong> — withheld.
+<code>MemoryStatus</code> has one value; <code>is_latest</code>,
+<code>archived</code> and <code>conflicts_with</code> are lifecycle and
+relation, and both sides of a conflict are delivered.</li>
+<li><strong><code>tombstone</code></strong> — withheld. The
+<code>tombstones</code> table is keyed on node id for replication; an
+archived value re-extracted is appended anew. A negation head is
+compared by the model, not keyed on the value.</li>
+<li><strong><code>human_review</code></strong> — withheld. Nothing
+waits: the writer commits every decision, and the UI and the agent's own
+<code>memory_update</code> edit after the write.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is pytest with fake embeddings, a scripted LLM and a
+scripted Jev: 579 test functions in 63 files, 88 of them in
+<code>tests/test_memhub.py</code> for the Hub. One recall benchmark is
+behind a <code>benchmark</code> marker and skipped by default. The
+repository's only workflow builds the documentation
+(<code>.github/workflows/docs.yml</code>), so no CI runs the tests. I
+ran none of them.</p>
+<p>The negative cases are populated. The supersession case puts five
+distractors closer to the query than the replacement, so only the bridge
+can recall it, and asserts the old version absent
+(<code>tests/test_hybrid_engine.py:125-169</code>). The validity case
+asserts the same memory present inside the window, absent after it and
+present with no time
+(<code>tests/test_decision_protocol.py:181-198</code>).</p>
+<p><strong>A paper describes the system.</strong> Its subtitle is
+<em>Versioned Long-Term Memory for Chat Agents in Deployed Advertising
+Support</em>; it is committed as
+<code>docs/public/Versioned-memory.pdf</code>, by six Tencent authors,
+with arXiv submission pending and no id. Its two-stage decision, 0.60
+cosine shortcut, event-time guard and version bridges match the code.
+Its decision model is MEMJEV, self-hosted; the code's default is
+TypeSafe's <code>jev-1.13.0</code>. Its offline benchmark, Ad-MemBench,
+is internal and not released, and no harness for its LoCoMo,
+LongMemEval-S or PersonaMem-v2 numbers is committed: <code>/exp/</code>
+and <code>tmp/</code> are gitignored.</p>
+<p>Cases to want first: one SDK user's search beside another user's
+populated memories; a deleted value extracted again; an expired window
+through Hub recall.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Guard replacement with event time.</strong> If the incoming
+source is older than the target, offer only historical, conflict and
+skip. Imports and late messages then record the past without overwriting
+the present.</li>
+<li><strong>Constrain the decision to offered ids.</strong> Ask a closed
+question whose options are the candidate ids plus <code>NONE</code>, and
+reject anything else.</li>
+<li><strong>Make documents immutable and versions plans.</strong> A
+journalled plan with expected revisions gives retries, crash recovery
+and replication one shape.</li>
+<li><strong>Let retired wording find its replacement.</strong> Searching
+superseded versions and following the edge recalls a change whose new
+wording shares nothing with the question.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not let the model choose the scope.</strong> A
+<code>user_id</code> argument and a list-scopes tool on an agent-facing
+server put every user's memory one call away.</li>
+<li><strong>Do not accept any bearer string.</strong> Compare it with
+something.</li>
+<li><strong>Do not make archive the only delete.</strong> A memory a
+person removes should be erasable, and its value should not return on
+the next extraction.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one developer who uses several coding tools on one or more
+machines, wants corrections to replace rather than accumulate, and is
+content to call three model endpoints. The decision layer and the
+version journal are worth reading whatever the product.</p>
+<p>Walk away if several people share a deployment, if memory must not
+leave the machine and the decision model cannot be self-hosted, or if a
+deleted memory must be gone.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the SDK MCP server is meant for multi-user deployments,
+given the model-supplied <code>user_id</code> and
+<code>memory_delete_scope</code>.</li>
+<li>Whether the REST bearer check is meant to be completed by something
+in front of the service, since nothing in it compares the token.</li>
+<li>Whether the Hub's dynamic recall should pass the clock as
+<code>as_of</code>, as the project view effectively does.</li>
+<li>How the paper's MEMJEV relates to the default
+<code>jev-1.13.0</code> endpoint for users who follow the README.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Domain: <code>memhub/types.py</code>,
+<code>memhub/isolation.py</code>, <code>memhub/config.py</code></li>
+<li>Write: <code>memhub/writer/memory_writer.py</code>,
+<code>memhub/agent/mem_agent.py</code>,
+<code>memhub/agent/extractor.py</code>,
+<code>memhub/agent/reconciler.py</code>,
+<code>memhub/providers/jev.py</code></li>
+<li>Store: <code>memhub/storage/vector_store.py</code>,
+<code>memhub/storage/history_store.py</code>,
+<code>memhub/storage/graph_store.py</code></li>
+<li>Read: <code>memhub/retrieval/hybrid_engine.py</code>,
+<code>memhub/retrieval/reader.py</code>,
+<code>memhub/retrieval/bm25.py</code></li>
+<li>Coding: <code>memhub/coding/</code></li>
+<li>System 2: <code>memhub/system2/system2_agent.py</code></li>
+<li>Hub: <code>memhub/hub/server.py</code>,
+<code>memhub/hub/queue.py</code>, <code>memhub/hub/mcp.py</code>,
+<code>memhub/hub/sync.py</code>, <code>memhub/hub/hosts.py</code>,
+<code>memhub/cli/hub.py</code></li>
+<li>Developer surfaces: <code>memhub/client.py</code>,
+<code>memhub/api/app.py</code>, <code>memhub/mcp/server.py</code>,
+<code>memhub/integrations/_base.py</code></li>
+<li>Paper and docs: <code>docs/public/Versioned-memory.pdf</code>,
+<code>docs/memhub.md</code>, <code>docs/jev-memory-design.md</code>,
+<code>docs/benchmarks.md</code></li>
+<li>Tests: <code>tests/test_hybrid_engine.py</code>,
+<code>tests/test_decision_protocol.py</code>,
+<code>tests/test_memhub.py</code>,
+<code>tests/test_progressive_recall_and_project_view.py</code>,
+<code>tests/test_sqlite_stores.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>One status value.</strong>
+<code>git grep -n -E "MemoryStatus\.[A-Z_]+" -- memhub</code> returns
+only <code>MemoryStatus.ACTIVE</code>.</li>
+<li><strong>The history table is never updated, deleted or
+read.</strong>
+<code>git grep -n -i -E "DELETE FROM|UPDATE (plans|log|history)|DROP TABLE" -- memhub</code>
+returns <code>cache_store.py:103</code> and <code>:148</code>,
+<code>vector_store.py:540</code>, <code>:806</code>, <code>:827</code>
+and <code>:988</code>, none on <code>history</code>;
+<code>git grep -n list_for_node -- memhub</code> returns only its
+definition at <code>memhub/storage/history_store.py:83</code>.</li>
+<li><strong><code>persist_history</code> has no setter in code.</strong>
+<code>git grep -n persist_history</code> returns the default, the
+registry, <code>client.py:806</code>, a test of the default and
+documentation.</li>
+<li><strong>Only the REST service passes <code>as_of</code> from
+outside.</strong>
+<code>git grep -n -E "as_of=" -- memhub | grep -v "as_of=as_of"</code>
+returns <code>memhub/api/app.py:192</code>.</li>
+<li><strong>The write path does not consult archived nodes.</strong>
+<code>git grep -n -E "archived" -- memhub/agent memhub/coding memhub/system2</code>
+returns nothing; the same pattern over <code>memhub/hub/server.py</code>
+returns its read filters.</li>
+<li><strong>No review queue.</strong>
+<code>git grep -n -i -E "approve|pending_review|review_queue" -- memhub</code>
+returns nothing; <code>git grep -n -i review -- memhub/agent</code>
+returns the confidence floor and one docstring.</li>
+<li><strong>The REST bearer is not compared.</strong>
+<code>git grep -n -E "compare_digest|api_key|token" -- memhub/api</code>
+returns <code>memhub/api/app.py:58-59</code>, the prefix strip and the
+emptiness check.</li>
+<li><strong>No cross-user negative case.</strong>
+<code>git grep -n -E 'user_id="(u2|bob|other|user2|b|u_b)"' -- tests</code>
+returns <code>tests/test_list_scopes.py:14</code> only, a scope
+listing.</li>
+<li><strong>CI.</strong> <code>git ls-files .github</code> returns
+<code>.github/workflows/docs.yml</code> only.</li>
+<li><strong>No benchmark harness.</strong>
+<code>git grep -l -i -E "locomo|longmemeval|personamem" -- .</code>
+returns <code>CHANGELOG.md</code>, the two READMEs,
+<code>docs/benchmarks.md</code>, <code>docs/index.md</code>,
+<code>memhub/config.py</code> and
+<code>tests/test_formatter.py</code>.</li>
+<li><strong>Paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E "arxiv|doi\.org|bibtex" -- .</code> returns the
+README badges, citation blocks and news lines for the committed PDF,
+<code>docs/benchmarks.md:3</code>, <code>docs/index.md:70</code>, and
+<code>CHANGELOG.md:289</code>, which cites DCPM (arXiv 2606.09483) as a
+design source.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/shibing624/memhub/commit/74ddc2d47fff474538b246bf2b4a15337983c33f"><code class="commit-id" title="74ddc2d47fff474538b246bf2b4a15337983c33f">74ddc2d4…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>main</code>. Triage assessed <code>cb32124</code>, 21 commits
+before the pin; the depth-1 clone does not hold it. Screened: five files
+scanned, no auto-run surface; <code>pyproject.toml</code> and
+<code>requirements-docs.txt</code> inside the seven-day cooldown, a
+count the depth-1 clone inflates; one build-time execution point
+(<code>tests/conftest.py</code>); two unpinned surfaces. Nothing was
+installed, built or run, and none of the 579 test functions was run.
+Three marks (<a href="#9-reliability-safety-and-trust">section
+9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
