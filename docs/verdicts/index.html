@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 943 reports.</strong></p>
+<p><strong>This page covers all 944 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39291,6 +39291,50 @@ read.</li>
 <li>Do not copy when: corrections must hold on semantic reads, projects
 with similar vocabulary share one database, or changes to memory must
 leave a trail.</li>
+</ul>
+<h3 id="eimemory"><a
+href="../systems/eimemory/"><code>eimemory</code></a></h3>
+<ul>
+<li>Best idea: <strong>valid time from the user's own
+characters.</strong> A dated chat fact is admitted only when the model's
+subject, attribute, value and date are literal spans of the user's
+message. It is appended once to a journal under a compare-and-swap on
+the family head, and recall re-runs the grounding against the stored
+turn (<code>eimemory/knowledge/chat_temporal.py:288-378</code>,
+<code>:399-427</code>,
+<code>eimemory/storage/runtime_store.py:280-381</code>).</li>
+<li>Second idea: a bounded retraction masks its target and adds no
+value, so a retracted later value does not resurrect its predecessor;
+and a delivered record whose source is withdrawn empties the whole
+bundle instead of leaking through a partial one
+(<code>eimemory/contracts/temporal_facts.py:239-266</code>,
+<code>eimemory/api/memory.py:902-923</code>).</li>
+<li>Biggest risk: <strong>removal is not durable.</strong> A Hermes
+remove writes a contentless removal record, an add of the same text
+restores the value, and the L1 extractor never consults removals
+(<code>eimemory/adapters/runtime/service.py:695-790</code>,
+<code>:864-913</code>).</li>
+<li>Second risk: scope comes from the caller behind one bearer token;
+every record outside the journal changes in place; tests select inline
+heuristic extraction through <code>PYTEST_CURRENT_TEST</code>; formal
+recall acceptance is 0 of 3 by the README's receipts.</li>
+<li>Most reusable component: <code>ground_assertion</code> and
+<code>persist_observation</code> in
+<code>eimemory/knowledge/chat_temporal.py</code> with
+<code>eimemory/contracts/temporal_facts.py</code>, and their cases in
+<code>tests/test_ordinary_chat_temporal_grounding.py</code>.</li>
+<li>Maturity impression: MIT; 245,926 lines of Python under
+<code>eimemory</code>, 82,690 of them governance, in 2,023 commits dated
+21 April to 3 December 2026, 1,684 under the maintainer's account; 9,948
+pytest functions run in CI, none run here. Four marks:
+<code>bitemporal</code>, <code>scope_enforced</code>,
+<code>audit_log</code>, <code>negative_eval</code>.</li>
+<li>Study when: facts change on dates people state, "as of" questions
+must get the value that held then, and a model must not be the one to
+supply the date.</li>
+<li>Do not copy when: you want an embeddable memory library, several
+users share one deployment and must not read each other's memory, or a
+removed memory must stay removed.</li>
 </ul>
         </article>
       </div>

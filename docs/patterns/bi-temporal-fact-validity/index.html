@@ -910,6 +910,24 @@ bound every read applies is <code>occurred_at &lt;= θ</code>
 interval and past it alike; the loser keeps <code>is_active</code> true
 by design, and a manual retire writes wall-clock time into
 <code>valid_to</code> (<code>memory/mutate.py:118-120</code>).</p>
+<p><a href="../../systems/eimemory/">eimemory</a> takes the interval
+from the user's own characters and appends every change. A dated chat
+statement becomes a journal row only when the extraction model's
+subject, attribute, value and date are literal spans of the user's
+message; the row carries <code>valid_from</code> and
+<code>valid_until</code> from those literals and
+<code>recorded_at</code> and a commit order from the server, and the
+store refuses to insert it twice or rewrite it
+(<code>eimemory/knowledge/chat_temporal.py:288-378</code>,
+<code>eimemory/storage/runtime_store.py:346-370</code>,
+<code>eimemory/storage/sqlite_store.py:3746-3776</code>). A correction
+or retraction must name a closing date and masks its targets only over
+its interval, and a retraction adds no value, so retracting a later
+value does not bring back its predecessor
+(<code>eimemory/contracts/temporal_facts.py:239-266</code>). Default
+recall resolves each family at the current second or at the one date the
+question names; <code>known_at</code> raises, so the record clock is
+stored and never queried.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

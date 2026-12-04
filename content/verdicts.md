@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 943 reports.**
+**This page covers all 944 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8753,3 +8753,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 23,703 lines of TypeScript under src and 9,693 in hook files, in 345 commits dated 31 January to 2 December 2026, 282 under the maintainer's account; 1,674 bun test cases run in CI on macOS and Ubuntu, none run here. Three marks: `trust_state`, `scope_enforced`, `negative_eval`.
 - Study when: several coding agents on one machine should share one SQLite memory with no server, and the session-start block is the main read.
 - Do not copy when: corrections must hold on semantic reads, projects with similar vocabulary share one database, or changes to memory must leave a trail.
+
+### [`eimemory`](../systems/eimemory/)
+- Best idea: **valid time from the user's own characters.** A dated chat fact is admitted only when the model's subject, attribute, value and date are literal spans of the user's message. It is appended once to a journal under a compare-and-swap on the family head, and recall re-runs the grounding against the stored turn (`eimemory/knowledge/chat_temporal.py:288-378`, `:399-427`, `eimemory/storage/runtime_store.py:280-381`).
+- Second idea: a bounded retraction masks its target and adds no value, so a retracted later value does not resurrect its predecessor; and a delivered record whose source is withdrawn empties the whole bundle instead of leaking through a partial one (`eimemory/contracts/temporal_facts.py:239-266`, `eimemory/api/memory.py:902-923`).
+- Biggest risk: **removal is not durable.** A Hermes remove writes a contentless removal record, an add of the same text restores the value, and the L1 extractor never consults removals (`eimemory/adapters/runtime/service.py:695-790`, `:864-913`).
+- Second risk: scope comes from the caller behind one bearer token; every record outside the journal changes in place; tests select inline heuristic extraction through `PYTEST_CURRENT_TEST`; formal recall acceptance is 0 of 3 by the README's receipts.
+- Most reusable component: `ground_assertion` and `persist_observation` in `eimemory/knowledge/chat_temporal.py` with `eimemory/contracts/temporal_facts.py`, and their cases in `tests/test_ordinary_chat_temporal_grounding.py`.
+- Maturity impression: MIT; 245,926 lines of Python under `eimemory`, 82,690 of them governance, in 2,023 commits dated 21 April to 3 December 2026, 1,684 under the maintainer's account; 9,948 pytest functions run in CI, none run here. Four marks: `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: facts change on dates people state, "as of" questions must get the value that held then, and a model must not be the one to supply the date.
+- Do not copy when: you want an embeddable memory library, several users share one deployment and must not read each other's memory, or a removed memory must stay removed.

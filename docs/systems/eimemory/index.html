@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="Local-first memory and
+evidence-gated learning for long-running agents, in MIT Python: scoped
+SQLite recall, and an append-only valid-time journal for dated chat
+facts.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="eimemory — Agent Memory Atlas">
+    <meta property="og:description" content="Local-first memory and
+evidence-gated learning for long-running agents, in MIT Python: scoped
+SQLite recall, and an append-only valid-time journal for dated chat
+facts.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="eimemory — Agent Memory Atlas">
+    <meta name="twitter:description" content="Local-first memory and
+evidence-gated learning for long-running agents, in MIT Python: scoped
+SQLite recall, and an append-only valid-time journal for dated chat
+facts.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>eimemory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "eimemory",
+      "description": "Local-first memory and evidence-gated learning for long-running agents, in MIT Python: scoped SQLite recall, and an append-only valid-time journal for dated chat facts.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Agent memory whose dated chat facts live in
+an append-only valid-time journal, grounded in the user's own words</p>
+          <h1>eimemory</h1>
+          <p class="document-deck">Local-first memory and evidence-gated
+learning for long-running agents, in MIT Python: scoped SQLite recall,
+and an append-only valid-time journal for dated chat facts.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/darrowz/eimemory">
+              <span>Source</span>
+              <strong>darrowz/eimemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/darrowz/eimemory/commit/45d22f1a8de7439471ebd4f1ba78549bd582af21" title="45d22f1a8de7439471ebd4f1ba78549bd582af21">
+              <span>Analyzed revision</span>
+              <code>45d22f1a…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/darrowz--eimemory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>darrowz--eimemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and pyproject.toml</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>245,926
+lines of Python in 668 files under eimemory, 82,690 of them the
+governance and self-improvement layer and about 45,000 the storage,
+retrieval and recall packages; 21,142 lines of deployment scripts, 6,217
+lines of host integrations, and 257,073 lines of tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>2,023
+commits on master dated 21 April to 3 December 2026, 1,684 under the
+maintainer's account and the rest under thirteen other names, among them
+codex and cursoragent; package version 1.15.105</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>9,948
+pytest functions in 1,025 test files; CI runs every test not marked slow
+on four xdist workers on each push to master, plus a named
+business-closure subset; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>eimemory is a local-first memory runtime for long-running agents,
+wired into Hermes Agent, Codex and OpenClaw, with a self-improvement
+layer on top that proposes, evaluates and promotes changes to its own
+policies and code. Memory is one SQLite database of record envelopes,
+mirrored to JSONL. Each host turn is captured, and a background worker
+extracts facts, preferences and instructions from it with a model.</p>
+<p>Notable: a fact the user states with a date ("since 2021-06-01,
+node007's region is East") becomes a row in an append-only journal with
+a validity interval taken from the user's own characters and a record
+time from the clock. Recall resolves such facts at the current time or
+at the date the question names. Corrections and retractions are
+appended, bounded to an interval, and cannot resurrect what they
+masked.</p>
+<p>Weak: the memory core sits inside about 246,000 lines of Python, a
+third of it governance. Every other record changes in place, and
+removing a memory does not stop extraction or a re-add from restoring
+it. Scope comes from the caller. The project's own receipts record
+formal recall acceptance at 0 of 3 cases.</p>
+<p>Four marks are present and three withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code> (copyright 2026
+The eimemory Authors) and in <code>pyproject.toml</code>, with no rider.
+The core declares no runtime dependencies, and the optional extras bound
+or pin theirs. There is no <code>SECURITY.md</code>; the README names a
+maintainer contact. The Hermes host patches ship as <code>.patch</code>
+files against another project's source, and the tree states no licence
+for the patched code.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Everything is a <code>RecordEnvelope</code>: a kind from a fixed set
+of 50, a status, a four-part scope, a source partition, links, evidence
+and metadata (<code>eimemory/models/records.py:22-75</code>,
+<code>:138-217</code>). A host turn is an L0 conversation record. An L1
+record is what a model extracted from one turn. A record is believed
+while its status is <code>active</code>; supersession, removal and the
+capture gate move it to <code>superseded</code>, <code>removed</code> or
+<code>rejected</code>, and recall drops those
+(<code>eimemory/storage/sqlite_store.py:5621-5623</code>).</p>
+<p>Dated chat facts follow a second, stricter model. A grounded fact is
+an L1 record plus a journal row in a fact family keyed by owner,
+channel, entity and attribute. The row holds an operation —
+<code>claim</code>, <code>transition</code>, <code>correction</code> or
+<code>retraction</code> — an interval, the targets it masks and digests
+of its evidence
+(<code>eimemory/contracts/temporal_facts.py:166-198</code>). What is
+true at an instant is computed by replaying the family: each covering
+operation masks its targets, retractions add no value, and two values
+for a single-valued attribute are a <code>conflict</code>
+(<code>:239-266</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a dated statement becomes an append-only journal row; recall keeps a managed fact only when its family resolves to it at the asked time, and a withdrawn source empties the whole answer</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a dated statement becomes an append-only journal row; recall keeps a managed fact only when its family resolves to it at the asked time, and a withdrawn source empties the whole answer
+flowchart TD
+    TURN[&quot;Host turn&lt;br/&gt;sync_turn&quot;] --&gt; L0[&quot;L0 record&lt;br/&gt;active&quot;]
+    L0 --&gt; W[&quot;L1 worker&lt;br/&gt;every 30 seconds&quot;]
+    W --&gt; M[&quot;Extraction model&lt;br/&gt;proposes atoms&quot;]
+    M --&gt; G{&quot;ground_assertion:&lt;br/&gt;literal date and&lt;br/&gt;fields in user text?&quot;}
+    G -- &quot;no&quot; --&gt; J0[&quot;Model judge&lt;br/&gt;store, skip, update&quot;]
+    G -- &quot;yes&quot; --&gt; F[&quot;L1 fact record&quot;]
+    F --&gt; JR[&quot;Journal row&lt;br/&gt;insert once, CAS&lt;br/&gt;on family head&quot;]
+    J0 --&gt; SUP[&quot;Supersede by&lt;br/&gt;title key or target&quot;]
+    Q[&quot;recall query&quot;] --&gt; IDX[&quot;Recall index&lt;br/&gt;exact scope,&lt;br/&gt;withdrawn dropped&quot;]
+    IDX --&gt; R{&quot;managed&lt;br/&gt;chat fact?&quot;}
+    R -- &quot;no&quot; --&gt; OUT[&quot;Candidate kept&quot;]
+    R -- &quot;yes&quot; --&gt; C{&quot;family resolves&lt;br/&gt;to it at the&lt;br/&gt;asked time?&quot;}
+    C -- &quot;yes&quot; --&gt; OUT
+    C -- &quot;no&quot; --&gt; DROP[&quot;Withheld&quot;]
+    OUT --&gt; EV{&quot;every source&lt;br/&gt;current?&quot;}
+    EV -- &quot;no&quot; --&gt; EMPTY[&quot;Whole bundle&lt;br/&gt;unavailable&quot;]
+    EV -- &quot;yes&quot; --&gt; CTX[&quot;Delivered&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>Runtime</code> is the in-process facade; it opens a
+<code>RuntimeStore</code> and a <code>MemoryAPI</code>, and in the
+default <code>full</code> profile also capability, evolution, proactive
+and safety services (<code>eimemory/api/runtime.py:90-140</code>).
+<code>RuntimeStore</code> owns a single writer connection under a lock,
+a pool of read-only WAL readers, and a transactional outbox that copies
+every committed record snapshot to segmented <code>records.jsonl</code>
+and every record to Markdown after commit
+(<code>eimemory/storage/runtime_store.py:252-278</code>,
+<code>:665-685</code>, <code>:2871-2897</code>).
+<code>SqliteRecordStore</code> is 9,203 lines: records, the recall index
+and FTS5, edges, events, proactive decisions and migrations.</p>
+<p>Hosts reach it three ways. The Codex plugin runs
+<code>eimemory codex-hook</code> on four lifecycle events and serves an
+MCP server; Hermes loads a memory provider from
+<code>integrations/hermes/eimemory</code>; OpenClaw loads a Node plugin.
+Remote hosts call a loopback HTTP RPC that requires one bearer token for
+every ordinary method, with separate producer tokens for attestation
+methods and none for health
+(<code>eimemory/adapters/eibrain/rpc_server.py:197-267</code>).</p>
+<p>The governance plane is most of the code: capability registries,
+evaluation catalogs, hypothesis and replay packs, code-patch proposal,
+promotion and rollback, release closure and "L5" readiness assessments
+(<code>docs/architecture.md:164-195</code>). The architecture's tenth
+design rule lets a verified local code patch be applied by machine gates
+without a human approval queue
+(<code>docs/architecture.md:27-29</code>). This report reads that plane
+only where it touches memory.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>pip install -e .</code> and <code>eimemory init</code> give a
+working local store with no third-party dependency. Production is an
+immutable release under <code>/opt/eimemory</code>, a user systemd RPC
+service on port 8091, and fourteen timers
+(<code>deploy/systemd/</code>). PostgreSQL with pgvector and an
+OpenAI-compatible embedding service are optional; without them recall is
+lexical, hashed-vector and graph. Extraction needs a model command
+configured as a JSON argv array in <code>EIMEMORY_LLM_COMMAND</code> or
+a per-purpose variant
+(<code>eimemory/llm/command_client.py:373-382</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture a turn.</strong> Host hook →
+<code>AgentRuntimeMemoryService.sync_turn</code> → an L0 conversation
+record, then either inline extraction or a queued job
+(<code>eimemory/adapters/runtime/service.py:917-1015</code>).</li>
+<li><strong>Extract.</strong> <code>extract_l1_from_l0_record</code> →
+<code>extract_l1_atoms</code> with the model,
+<code>adjudicate_l1_atoms</code> against up to five similar active L1
+memories, then <code>persist_l1_atoms</code>
+(<code>eimemory/knowledge/l1_conflict.py:44-125</code>,
+<code>eimemory/knowledge/l1_pipeline.py:227-308</code>).</li>
+<li><strong>Ground a dated fact.</strong>
+<code>ground_observation</code> → <code>ground_assertion</code> checks
+the model's literals against the user's characters;
+<code>persist_observation</code> ingests the L1 record and appends the
+journal row under the family head
+(<code>eimemory/knowledge/chat_temporal.py:288-378</code>,
+<code>:714-825</code>).</li>
+<li><strong>Ingest directly.</strong> <code>MemoryAPI.ingest</code>:
+capture score, persist a reject as <code>rejected</code>, or append and
+supersede by <code>semantic_key</code> inside one transaction
+(<code>eimemory/api/memory.py:200-373</code>,
+<code>eimemory/storage/runtime_store.py:461-634</code>).</li>
+<li><strong>Mutate from Hermes.</strong> Hermes's own memory tool →
+<code>on_memory_write</code> → <code>adapter.mutate_memory</code> → add,
+replace or remove under a content-revision check
+(<code>eimemory/adapters/hermes/provider_core.py:880-915</code>,
+<code>eimemory/adapters/runtime/service.py:604-915</code>).</li>
+<li><strong>Recall.</strong> <code>MemoryAPI.recall</code> →
+<code>GovernedRecallEngine.recall</code> → scoped candidates, scoring,
+graph expansion, final evidence admission, then the chat-temporal
+resolution (<code>eimemory/api/memory.py:802-892</code>,
+<code>eimemory/retrieval/engine.py:413-415</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><code>records</code>: one row per record and source partition, with
+the envelope as JSON and projected columns for kind, status, scope and
+source. Three times sit on every envelope — <code>created_at</code>,
+<code>updated_at</code>, <code>occurred_at</code> — all set from the
+clock unless the writer or a source binding supplies
+<code>occurred_at</code>
+(<code>eimemory/models/records.py:163-172</code>,
+<code>eimemory/api/memory.py:261-266</code>).</li>
+<li><code>recall_index</code> and <code>recall_index_fts</code>: a lane,
+a visibility, quality score, title, anchor terms and body per active
+record, with the same four scope columns.</li>
+<li><code>memory_edges</code>: typed edges with confidence, evidence id,
+scope and a reason, written for supersession, removal and journal
+targets.</li>
+<li><code>export_outbox</code>: committed snapshots waiting to be
+appended to JSONL; exported rows beyond the newest 10,000 are pruned
+(<code>eimemory/storage/sqlite_store.py:2677-2690</code>).</li>
+<li>Temporal journal rows: <code>kind="unknown"</code>,
+<code>status="inactive"</code>, id <code>mem_tf_&lt;digest&gt;</code>,
+and under <code>living_memory_v1.temporal</code> the operation,
+interval, targets, family id and sequence, <code>commit_order</code>,
+<code>recorded_at</code>, authority, request digest and evidence digests
+(<code>eimemory/storage/runtime_store.py:346-370</code>).</li>
+</ul>
+<p>Statuses on memory records are lifecycle values. The recall filter
+also names <code>refuted</code> and <code>expired</code>, and no writer
+in the package assigns either literal (recorded search below).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Candidates come from FTS5 BM25 over the recall index, a LIKE pass
+over title, anchor terms and body for up to eight query terms, then lane
+seeds or recent records when both find nothing
+(<code>eimemory/storage/sqlite_store.py:5144-5256</code>,
+<code>:5430-5520</code>). Every candidate query carries
+<code>_recall_index_where</code>: withdrawn statuses excluded, kind,
+lane and visibility allowlists, raw and conversation types excluded
+unless evidence is requested, and the scope predicate
+(<code>:5612-5682</code>).</p>
+<p>Scoring hydrates each row, drops any not <code>active</code> or
+rejected by the capture gate, and combines lexical signal,
+character-trigram Jaccard, cosine over a 128-bucket hashed token vector,
+stored quality and source weight (<code>:4886-4990</code>,
+<code>eimemory/embeddings/local.py:11-49</code>). The hashed vector is
+lexical in effect; semantic retrieval needs the optional PostgreSQL arm.
+The default <code>balanced</code> profile expands one hop over links and
+memory edges (<code>eimemory/api/memory.py:2128-2148</code>,
+<code>eimemory/retrieval/engine.py:1160-1215</code>).</p>
+<p>Two gates run last. The current-evidence check walks each delivered
+record's sources to depth 32 and, if any is withdrawn, changed or
+unreadable, returns an empty bundle marked unavailable rather than a
+partial one (<code>eimemory/knowledge/current_evidence.py:25-42</code>,
+<code>eimemory/api/memory.py:902-923</code>). Then the chat-temporal
+pass replaces managed facts with the members their family resolves to at
+the asked time
+(<code>eimemory/knowledge/chat_temporal.py:1238-1345</code>). The asked
+time is the current second, or the single date the query attaches to an
+operator such as "as of" or "截至"; a question with a relative time word
+gets no managed fact (<code>:74-97</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A turn write is synchronous and cheap: one L0 record. Extraction is
+queued to <code>state/l1_extract_queue.json</code> and drained by the L1
+worker every 30 seconds, so an extracted fact is retrievable within
+about half a minute of the turn
+(<code>deploy/systemd/eimemory-l1-extract.timer</code>). Under pytest,
+or with <code>EIMEMORY_L1_EXTRACT_INLINE=1</code>, extraction runs
+inline; under pytest it also uses a heuristic in place of the model
+(<code>eimemory/adapters/runtime/service.py:972-975</code>,
+<code>:1037-1041</code>).</p>
+<p>The model judge compares each atom with similar active L1 memories in
+the same scope and source and answers store, skip, update or merge; with
+no similar memory it stores without a call. Managed chat facts are
+excluded from its candidates, because only the journal may mask them
+(<code>eimemory/knowledge/l1_conflict.py:79-82</code>,
+<code>:123-124</code>). Direct ingest of a durable type supersedes on
+<code>semantic_key</code>, a hash of memory type and lowercased title,
+so the same title replaces and a reworded title does not
+(<code>eimemory/knowledge/sediment.py:212-214</code>).</p>
+<p>A dated fact is accepted only when every model field is a literal
+span of the user's message in the right order, the date sits in a
+business-date role, and a correction or retraction carries the word and
+a closing date
+(<code>eimemory/knowledge/chat_temporal.py:288-378</code>). Anything
+else is stored as an <code>unresolved</code> observation and never
+becomes a current value.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>One extraction call per turn, plus one judge call when a similar
+memory exists. No pass rewrites the whole store; the nightly job runs
+maintenance and evaluation, and the learning timers write their own
+record kinds.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The Codex MCP server registers <code>eimemory_recall</code>,
+<code>eimemory_remember</code>, <code>eimemory_verify_outcome</code> and
+<code>eimemory_status</code>
+(<code>eimemory/adapters/codex/mcp_server.py:178-235</code>); the Hermes
+provider adds <code>eimemory_search_l0</code>
+(<code>eimemory/adapters/hermes/provider_core.py:815-870</code>). Hooks
+do the routine work: prefetch before a prompt, capture after a turn. The
+Hermes host patch forwards Hermes's own <code>memory</code> tool writes,
+so the agent's add, replace and remove on its built-in memory become
+revision-checked mutations here.</p>
+<p>Each channel's scope gets its own workspace suffix, so Codex and
+Hermes do not read each other's memory unless a caller names the other
+workspace (<code>eimemory/adapters/runtime/channel.py:18-29</code>,
+<code>README.md:234-236</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-journal-is-grounded-twice">The journal is grounded
+twice</h3>
+<p>At write, <code>ground_assertion</code> refuses a model proposal
+whose subject, attribute, value or date is not a span of the original
+user text, or whose connective does not match the operation. At read,
+<code>access_for</code> re-runs the same grounding against the parent
+turn and requires it to equal the stored one, so an edited parent makes
+the family unavailable rather than wrong
+(<code>eimemory/knowledge/chat_temporal.py:399-427</code>). The write is
+a compare-and-swap on the family head, inside the same transaction as
+the target reads
+(<code>eimemory/storage/runtime_store.py:304-381</code>).</p>
+<p>A retraction masks its target for its interval and contributes no
+value, so a retracted later value does not bring back its predecessor;
+the docstring states that reverting requires a new assertion
+(<code>eimemory/contracts/temporal_facts.py:239-245</code>).</p>
+<h3 id="removal-is-not-durable">Removal is not durable</h3>
+<p>The Hermes remove writes a contentless removal record and marks the
+target <code>removed</code>
+(<code>eimemory/adapters/runtime/service.py:864-913</code>). An
+<code>add</code> of the same text checks the removal's integrity and
+then creates a new incarnation with a <code>restores</code> link
+(<code>:695-790</code>). The L1 extractor never consults removals, so
+the same statement in a later turn is extracted again.</p>
+<h3 id="scope-and-the-rpc">Scope and the RPC</h3>
+<p>The scope predicate is equality on tenant, agent and workspace and on
+user or the empty user, for every candidate query
+(<code>eimemory/storage/sqlite_store.py:5664-5682</code>). The RPC
+authenticates ordinary methods with one bearer token and takes the scope
+from the request (<code>eimemory/adapters/eibrain/rpc.py:93-123</code>),
+so any token holder may name any workspace. For the configured primary
+agent, <code>hongtu_query_scopes</code> adds legacy agent and workspace
+ids to the read (<code>eimemory/identity.py:261-291</code>).</p>
+<h3 id="review-is-a-string">Review is a string</h3>
+<p>Intake candidates move through <code>reviewed</code>,
+<code>rejected</code>, <code>quarantined</code> and
+<code>deprecated</code> with a <code>reviewer</code> the caller passes;
+the CLI defaults it to <code>cli</code>
+(<code>eimemory/intake/review.py:25-31</code>, <code>:96-127</code>,
+<code>eimemory/cli/main.py:259</code>). Promotion accepts a candidate
+that was never reviewed
+(<code>eimemory/intake/review.py:185</code>).</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>bitemporal</code></strong> — present. Journal validity
+from the user's literal date, record time and commit order from the
+server, and a recall that resolves at the asked time; limited to
+grounded chat facts, and no as-of-record-time read.</li>
+<li><strong><code>scope_enforced</code></strong> — present. Four-part
+equality predicate on every candidate query; the scope is the
+caller's.</li>
+<li><strong><code>audit_log</code></strong> — present. The temporal
+journal is insert-once, refused to generic writes, rewrites and scope
+moves; it covers dated chat facts only.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+absences for corrected and not-yet-valid values through the real capture
+path, and for another workspace.</li>
+<li><strong><code>trust_state</code></strong> — withheld. Record
+statuses are lifecycle values; the grounding state <code>resolved</code>
+or <code>unresolved</code> is fixed at write and nothing moves it;
+<code>refuted</code> is filtered and never written; intake review
+statuses belong to a source queue before anything becomes memory.</li>
+<li><strong><code>tombstone</code></strong> — withheld. The removal
+record is keyed on the content revision, and the add path uses it to
+restore the value, not to refuse it.</li>
+<li><strong><code>human_review</code></strong> — withheld. The reviewer
+is a caller-supplied name, the same CLI is open to any shell, and
+promotion skips review.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>9,948 pytest functions in 1,025 files. CI runs every test not marked
+slow on four xdist workers on each push to master, plus a named
+business-closure set
+(<code>.github/workflows/project-validation.yml:1-60</code>,
+<code>:395-410</code>). I ran none of them.</p>
+<p>The temporal tests are the strongest.
+<code>test_ordinary_chat_temporal_grounding.py</code> drives real turns
+through <code>sync_turn</code>, the L1 path, the journal and
+<code>prefetch</code>, with only the model replaced by an echo, and
+pairs each absence with a presence at the same date
+(<code>:85-115</code>); <code>test_temporal_facts.py</code> covers CAS
+winners, cycles, rollback and the append-only guard
+(<code>:307-379</code>). The fixture runs under pytest, so it exercises
+the inline path that <code>PYTEST_CURRENT_TEST</code> selects rather
+than the queued worker production uses
+(<code>tests/test_ordinary_chat_temporal_semantics.py:103-123</code>).</p>
+<p>The Hermes remove tests assert that neither removed record is
+recalled with <code>all(...)</code> over a store that holds no other
+match, so an empty result passes them
+(<code>tests/test_runtime_adapter_rpc.py:227-228</code>,
+<code>:315-316</code>).</p>
+<p>The repository carries LongMemEval and LoCoMo converters and smoke
+datasets under <code>examples/evaluation/</code>, and no committed
+result. The README reports deployment receipts and records formal recall
+acceptance at 0 of 3 cases (<code>README.md:532-546</code>). No paper
+describes eimemory: <code>CITATION.cff</code> is absent, and the arXiv
+references in the tree belong to the paper-intake code and its
+notes.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Ground a model's fields in the user's characters.</strong>
+Accept a dated fact only when subject, attribute, value and date are
+spans of the original message, and re-check that on read against the
+stored parent.</li>
+<li><strong>Mask, do not resurrect.</strong> A bounded retraction that
+removes a value without restoring its predecessor avoids the "undo
+brings back the wrong answer" failure.</li>
+<li><strong>Fail the whole answer on stale evidence.</strong> Returning
+nothing when one delivered record's source was withdrawn is harsher than
+filtering and cannot leak the withdrawn text through an explanation
+lane.</li>
+<li><strong>Make the mutation revision-checked and idempotent.</strong>
+A SHA-256 of the old text plus an idempotency key turns a racing double
+write into a clean error.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not branch production on the test runner.</strong> A
+pytest variable that selects inline extraction and a heuristic means the
+suite verifies a path the deployment does not run.</li>
+<li><strong>Do not let a re-add quietly undo a removal.</strong> If
+removal matters, the extractor and the add path both need to consult
+it.</li>
+<li><strong>Do not take scope from a shared-token caller</strong> when
+several users share a deployment.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits an operator running Hermes, Codex or OpenClaw for themselves on
+one Linux host who wants turn capture, scoped recall and dated facts
+that answer "as of" questions correctly, and who will run systemd timers
+and read receipts.</p>
+<p>Walk away if you want a memory library to embed: the memory core
+cannot be taken without the governance plane, the README is a release
+log, and the deployment is fourteen timers. Walk away too if users must
+not read each other's memory over the RPC, or a removed memory must stay
+removed.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether removal is meant to block re-extraction of the same
+statement.</li>
+<li>Whether <code>refuted</code> and <code>expired</code> have a planned
+writer, given the recall filter names both.</li>
+<li>Whether a known-time read is planned for the journal, which stores
+<code>recorded_at</code> and <code>commit_order</code> and refuses
+<code>known_at</code>.</li>
+<li>How the formal recall acceptance in the README is meant to move from
+0 of 3.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Model: <code>eimemory/models/records.py</code></li>
+<li>Memory facade: <code>eimemory/api/memory.py</code>,
+<code>eimemory/api/runtime.py</code></li>
+<li>Store: <code>eimemory/storage/runtime_store.py</code>,
+<code>eimemory/storage/sqlite_store.py</code>,
+<code>eimemory/storage/jsonl.py</code></li>
+<li>Temporal facts: <code>eimemory/contracts/temporal_facts.py</code>,
+<code>eimemory/knowledge/chat_temporal.py</code></li>
+<li>Extraction: <code>eimemory/knowledge/l1_pipeline.py</code>,
+<code>eimemory/knowledge/l1_conflict.py</code>,
+<code>eimemory/knowledge/sediment.py</code>,
+<code>eimemory/cli/l1_worker.py</code></li>
+<li>Retrieval: <code>eimemory/retrieval/engine.py</code>,
+<code>eimemory/retrieval/sqlite_source.py</code>,
+<code>eimemory/knowledge/current_evidence.py</code>,
+<code>eimemory/embeddings/local.py</code></li>
+<li>Host surface: <code>eimemory/adapters/runtime/service.py</code>,
+<code>eimemory/adapters/runtime/channel.py</code>,
+<code>eimemory/adapters/eibrain/rpc.py</code>,
+<code>eimemory/adapters/eibrain/rpc_server.py</code>,
+<code>eimemory/adapters/codex/mcp_server.py</code>,
+<code>eimemory/adapters/hermes/provider_core.py</code>,
+<code>integrations/</code></li>
+<li>Review: <code>eimemory/intake/review.py</code></li>
+<li>Safety audit chain:
+<code>eimemory/governance/safety/audit.py</code>,
+<code>eimemory/governance/safety/kill_switch.py</code></li>
+<li>Tests: <code>tests/test_ordinary_chat_temporal_grounding.py</code>,
+<code>tests/test_ordinary_chat_temporal_semantics.py</code>,
+<code>tests/test_temporal_facts.py</code>,
+<code>tests/test_recall_fts_parallel_rrf.py</code>,
+<code>tests/test_runtime_adapter_rpc.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>No writer assigns <code>refuted</code> or
+<code>expired</code>.</strong>
+<code>git grep -n -E 'status *= *"(refuted|expired)"' -- eimemory</code>
+returns nothing; the same pattern for <code>superseded</code> returns
+three writers, including <code>eimemory/api/memory.py:397</code>.</li>
+<li><strong>The hash-chained audit log covers the kill switch
+only.</strong> <code>git grep -n -E 'AuditLog\(' -- eimemory</code>
+returns the verifier, the reseal tool and one appender,
+<code>eimemory/governance/safety/kill_switch.py:96</code>.</li>
+<li><strong>Extraction does not consult removals.</strong>
+<code>git grep -n -E 'removed_by|mutation_state' -- eimemory/knowledge eimemory/api/memory.py</code>
+returns the supersession writers, the current-evidence reader at
+<code>eimemory/knowledge/current_evidence.py:39</code>, and the L1 edit
+path stripping those keys at
+<code>eimemory/knowledge/l1_pipeline.py:787-800</code>; nothing on the
+extraction or adjudication path.</li>
+<li><strong>No actor check on intake review.</strong>
+<code>git grep -n -E 'isatty' -- eimemory/intake eimemory/cli</code>
+returns nothing; <code>eimemory/cli/main.py:259</code> sets
+<code>--reviewer</code> with default <code>cli</code>.</li>
+<li><strong>No security policy file.</strong>
+<code>git ls-files | grep -i -E '(^|/)security\.md$'</code> returns
+nothing.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- README.md FAQ.md docs/README.md docs/architecture.md docs/COMPARISON.md CONTRIBUTING.md</code>
+returns nothing, and the 64 files matching across the tree are the
+paper-intake code, its tests, and release and audit notes.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/darrowz/eimemory/commit/45d22f1a8de7439471ebd4f1ba78549bd582af21"><code class="commit-id" title="45d22f1a8de7439471ebd4f1ba78549bd582af21">45d22f1a…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>master</code> reached on 2026-12-04; the shortlist assessed
+<code>cddce87aa726</code>, which the depth-1 clone does not hold.
+Screened: no auto-run surface; one build-time execution point
+(<code>tests/conftest.py</code>); two dependency surfaces inside the
+cooldown (<code>pyproject.toml</code>,
+<code>integrations/openclaw/eimemory-bridge/package.json</code>), a
+count the depth-1 clone inflates; one floating surface
+(<code>pyproject.toml</code>). Nothing was installed, built or run, and
+none of the 9,948 test functions was run. Four marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
