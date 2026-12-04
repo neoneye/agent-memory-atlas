@@ -614,6 +614,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [MemForge](../../systems/memforge/) chains per memory and then archives the start of the chain. Consolidation, model revisions, cold restores and bootstrap append to `audit_chain` with the old and new text, a content HMAC and the previous record's chain hash for the same target, and a trigger refuses `DELETE` unless a session flag is set (`src/audit.ts:107-165`, `schema/schema.sql:966-981`). `archiveExpired` sets that flag and moves closed records older than 90 days to `cold_audit` with hashes only, while `verify` still requires an empty `previous_hash` at the first surviving record (`src/audit.ts:189-264`, `:347-386`). Hot-tier writes, supersession hints, validity changes and the Anthropic pull write nothing, and evictions are a count at target 0. **A retention job has to leave the chain verifiable, and the before-text is what a retention job most wants to drop.**
 
+[Fist KB](../../systems/fist-kbskill/) binds its journal to the commit rather than chaining it. Each write appends one entry naming its revision, writer and operations, and every replacing operation first appends a numbered history entry holding the value it replaced, which `restore` can put back (`src/fist_kb/_engine/kb_write.py:348-378`, `:756-774`). The journal is rewritten whole on every commit, and `core.json`, replaced last, records its SHA-256, so every read and write refuses a journal edited outside the tool (`src/fist_kb/_engine/kb_store.py:244-249`, `:634-677`). Two limits. The hash covers one revision and nothing chains them, so a consistent rewrite of journal and core passes; and the writer is the name the caller supplies.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

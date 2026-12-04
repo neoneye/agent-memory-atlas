@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 952 reports.**
+**This page covers all 953 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8843,3 +8843,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0-only, copyright Sergey Padurets; 156,615 lines of non-test TypeScript beside a 74,247-line web client, version 0.2.0, in 72 commits on `main` dated 2 August to 4 September 2026, all under the maintainer's account; 540 Vitest files run in GitLab CI, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: memory must be something a person reads, edits and trashes in the same tool as their notes, with one history and one attribution for human and agent edits.
 - Do not copy when: a distrusted fact must stop reaching the agent on every path, a removed fact must stay removed, or one project's memory must be hidden from other members of its space.
+
+### [`fist-kbskill`](../systems/fist-kbskill/)
+- Best idea: **archive on replace, inside the engine.** Every `set`, `remove`, `status`, `restore` and `core` change writes the replaced value to a numbered history entry before the new one is stored, and `restore` puts it back as an ordinary write (`src/fist_kb/_engine/kb_write.py:355-378`, `:547-568`, `tests/test_engine.py:199-218`).
+- Second idea: one request is one revision across four files: the candidate is validated whole, the base files are checked unchanged, `core.json` is replaced last with the others' hashes, and an interrupted write reports which files it replaced instead of retrying (`src/fist_kb/_engine/kb_store.py:608-677`, `tests/test_engine.py:292-314`).
+- Biggest risk: **status ranks and never withholds.** Search returns superseded and historical records at half score and disputed ones at three quarters, a test requires the superseded record in the results, and supersession leaves a pinned record in the orientation the hook injects (`src/fist_kb/_engine/kb_read.py:32`, `:496-497`, `:181-183`, `tests/test_engine.py:634-641`).
+- Second risk: an `owner_decision` written without an origin is stored as an owner message; the writer's name is whatever the caller passes; nothing deletes a record or erases a journalled value; a hand edit of any state file makes every read return `recovery_required`.
+- Most reusable component: `commit`, `write_outcome` and `outcome_for` in `src/fist_kb/_engine/kb_store.py`, with `Builder.fresh` and `Builder.archive` in `src/fist_kb/_engine/kb_write.py`.
+- Maturity impression: MIT, copyright 2026 Fist; 5,339 lines of Python in 20 files under src, version 0.4.2, in 9 commits dated 23 October to 2 December 2026, 6 under the maintainer's account and 3 authored as Claude; the engine is a port of a Seed KB v08 package not in the tree; 98 unittest functions and no CI configuration, none run here. Two marks: `audit_log`, `negative_eval`.
+- Study when: an agent should keep decisions and findings in plain files a person can diff and back up, and no correction may lose the value it replaced.
+- Do not copy when: a corrected answer must stop reaching the agent, several writers must be told apart, or remembered content may need to be erased.

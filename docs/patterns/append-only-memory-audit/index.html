@@ -1291,6 +1291,19 @@ changes and the Anthropic pull write nothing, and evictions are a count
 at target 0. <strong>A retention job has to leave the chain verifiable,
 and the before-text is what a retention job most wants to
 drop.</strong></p>
+<p><a href="../../systems/fist-kbskill/">Fist KB</a> binds its journal
+to the commit rather than chaining it. Each write appends one entry
+naming its revision, writer and operations, and every replacing
+operation first appends a numbered history entry holding the value it
+replaced, which <code>restore</code> can put back
+(<code>src/fist_kb/_engine/kb_write.py:348-378</code>,
+<code>:756-774</code>). The journal is rewritten whole on every commit,
+and <code>core.json</code>, replaced last, records its SHA-256, so every
+read and write refuses a journal edited outside the tool
+(<code>src/fist_kb/_engine/kb_store.py:244-249</code>,
+<code>:634-677</code>). Two limits. The hash covers one revision and
+nothing chains them, so a consistent rewrite of journal and core passes;
+and the writer is the name the caller supplies.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

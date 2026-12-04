@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An MIT file-based memory for
+Claude Code and Codex: typed records in hash-bound JSON files, two MCP
+tools, and every replaced value journalled.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Fist KB — Agent Memory Atlas">
+    <meta property="og:description" content="An MIT file-based memory
+for Claude Code and Codex: typed records in hash-bound JSON files, two
+MCP tools, and every replaced value journalled.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Fist KB — Agent Memory Atlas">
+    <meta name="twitter:description" content="An MIT file-based memory
+for Claude Code and Codex: typed records in hash-bound JSON files, two
+MCP tools, and every replaced value journalled.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Fist KB — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Fist KB",
+      "description": "An MIT file-based memory for Claude Code and Codex: typed records in hash-bound JSON files, two MCP tools, and every replaced value journalled.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Agent-written memory in four hash-bound
+files, where every replaced value is kept and status only ranks</p>
+          <h1>Fist KB</h1>
+          <p class="document-deck">An MIT file-based memory for Claude
+Code and Codex: typed records in hash-bound JSON files, two MCP tools,
+and every replaced value journalled.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/lordfist/Fist.KBSkill">
+              <span>Source</span>
+              <strong>lordfist/Fist.KBSkill</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/lordfist/Fist.KBSkill/commit/e555d37ced9b4f86f4cf41e3e3242a527391b96c" title="e555d37ced9b4f86f4cf41e3e3242a527391b96c">
+              <span>Analyzed revision</span>
+              <code>e555d37c…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/lordfist--Fist.KBSkill" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>lordfist--Fist.KBSkill</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and pyproject.toml</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>5,339
+lines of Python in 20 files under src (the engine is 4,166 lines in 9
+files, of which the source preparer is 1,216), 944 lines of launcher,
+installer and build scripts, and 2,625 lines of tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>9
+commits dated 23 October to 2 December 2026, 6 under the maintainer's
+account and 3 authored as Claude; the GitHub repository was created on
+23 October; version 0.4.2; the engine is a port of a Seed KB v08 package
+that is not in the tree</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>98
+unittest functions in 9 files, driven through the public CLI, a real MCP
+stdio client and the hook entry point; no CI configuration is committed;
+VALIDATION.md reports a 97-test discovery run on Windows and WSL for
+0.4.2; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Fist KB is a local memory for Claude Code and Codex in which the
+agent decides what to record. It writes typed records through one MCP
+tool and reads them through another, and a session-start hook puts the
+project's orientation into context. State is four files in a
+<code>KnowledgeBase</code> folder, bound together by hashes in
+<code>core.json</code>. There is no model call and no automatic
+capture.</p>
+<p>Notable: the write path. One request commits as one revision or not
+at all, every replaced value goes to a journal and can be restored, a
+replacing operation is refused if its target changed after the revision
+it names, and an interrupted write reports which files it replaced.</p>
+<p>Weak: statuses rank and never withhold, so a superseded or disputed
+record is returned beside its replacement. An agent-written owner
+decision is labelled an owner message by default. The writer's name is
+whatever the caller supplies, and no operation deletes a record or
+erases a journalled value.</p>
+<p>Two marks are present and five are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code> (copyright 2026
+Fist) and in <code>pyproject.toml</code>, with no rider. The engine is a
+port of a Seed KB v08 package that <code>PROVENANCE.json</code>
+identifies only by name and per-file hashes; that package is not in the
+tree, and <code>VALIDATION.md:40</code> says one of its engine test
+cases was not ported because it needs data outside the repository. No
+<code>SECURITY.md</code> is committed, so no private reporting route is
+stated.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A record is what the agent chose to write down, labelled by kind. The
+schema separates an owner's decision from an observed fact, a source's
+claim, the agent's inference and an assumption, and gives each kind its
+own statuses (<code>src/fist_kb/_engine/kb_schema.json:55-64</code>).
+Inferences and assumptions are born <code>provisional</code>; everything
+else is born <code>active</code> or <code>open</code>.</p>
+<p>A record changes only through operations, and each operation that
+replaces a value writes the old one to the journal first
+(<code>kb_write.py:355-378</code>). The current record is the answer;
+the journal is how it came to be. Status is moved by the same agent with
+the <code>status</code> operation, and <code>superseded</code> links the
+old record to its replacement in both directions
+(<code>kb_write.py:496-545</code>).</p>
+<p>Status never removes a record from a read. Search multiplies a
+superseded or historical record's score by 0.5 and a disputed one's by
+0.75, and returns it with <code>superseded_by</code>
+(<code>kb_read.py:32</code>, <code>:496-497</code>,
+<code>:520-521</code>). A committed test requires the superseded record
+to appear (<code>tests/test_engine.py:634-641</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — one request becomes one revision with every replaced value journalled; on the way back, status changes the order and never the membership</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: one request becomes one revision with every replaced value journalled; on the way back, status changes the order and never the membership
+flowchart TD
+    AG[&quot;Agent: kb_write&lt;br/&gt;changes, by, revision&quot;] --&gt; B[&quot;Builder on a copy&lt;br/&gt;of revision N&quot;]
+    B --&gt; ST{&quot;replacing op and&lt;br/&gt;target changed after&lt;br/&gt;expect_revision?&quot;}
+    ST -- &quot;yes&quot; --&gt; NW[&quot;not_written&quot;]
+    ST -- &quot;no&quot; --&gt; AR[&quot;old value to&lt;br/&gt;journal history&quot;]
+    AR --&gt; V{&quot;whole candidate&lt;br/&gt;validates and base&lt;br/&gt;files unchanged?&quot;}
+    V -- &quot;no&quot; --&gt; NW
+    V -- &quot;yes&quot; --&gt; REP[&quot;records, journal,&lt;br/&gt;sources replaced&quot;]
+    REP --&gt; CORE[&quot;core.json last:&lt;br/&gt;file hashes, N+1&quot;]
+    CORE --&gt; RD[&quot;kb_read or hook:&lt;br/&gt;hashes checked&quot;]
+    HK[&quot;SessionStart hook&quot;] --&gt; RD
+    RD --&gt; SC[&quot;term score&lt;br/&gt;x status weight&quot;]
+    SC --&gt; OUT[&quot;every status returned;&lt;br/&gt;superseded at 0.5&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package is <code>src/fist_kb</code>. The engine in
+<code>_engine/</code> holds storage and the commit protocol
+(<code>kb_store.py</code>), writes (<code>kb_write.py</code>), reads and
+search (<code>kb_read.py</code>), migration from the 0.3.x layout, a
+read-only guest reader, and a preparer that turns registered files into
+searchable JSONL. Around it sit a CLI that runs every engine call as a
+child process with <code>-P</code> and a per-KB write lock
+(<code>cli.py:33-79</code>, <code>:173-178</code>), a Python API that
+calls the same CLI (<code>api.py:62-96</code>), an MCP server
+(<code>mcp_server.py</code>), per-project selection
+(<code>setup.py</code>), and the hook text
+(<code>session_context.py</code>).</p>
+<p>The package checks its own bytes against a shipped manifest on every
+read and write, and a write is refused on a mismatch
+(<code>runtime.py:72-96</code>, <code>kb_store.py:574-588</code>,
+<code>kb_write.py:73-76</code>). The manifest detects edits to the
+installed package; its own docstring says it is not a signature.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The plugin starts the MCP server through <code>uv</code>, which on
+first launch downloads Python 3.12.15 and the locked dependencies into a
+per-user runtime folder (<code>scripts/launch.py:59-82</code>). The hook
+runs <code>uv --offline</code> and adds nothing until that runtime
+exists (<code>hooks/hooks.json:10-11</code>,
+<code>scripts/launch.py:85-94</code>). The project installer, by default
+fetched from <code>main</code> by <code>curl | sh</code>
+(<code>install.sh:14-15</code>), writes the CLI, skills and hooks into
+the project and pre-approves the read tools; it pre-approves
+<code>kb_write</code> only with <code>--allow-writes</code>
+(<code>scripts/install_project.py:534-538</code>).</p>
+<p><code>dist/</code> holds the 0.4.2 wheel and plugin ZIP with a
+release manifest. Each archive's SHA-256 matches
+<code>dist/release-manifest.json</code>, and every entry of both matches
+the tree's file byte for byte; I compared them without extracting or
+running either.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Select.</strong> <code>kb_setup</code> saves
+<code>{format, project, kb}</code> to <code>.fist-kb.json</code>; every
+project-mode tool call names the project and <code>read_binding</code>
+refuses a file whose <code>project</code> is another folder
+(<code>setup.py:35-51</code>, <code>:133-183</code>,
+<code>mcp_server.py:38-48</code>).</li>
+<li><strong>Write.</strong> <code>_write</code>: tool check, load and
+validate, writer name, idempotent <code>request_id</code>,
+<code>expect_revision</code> for replacing operations, build, then
+preview or publish (<code>kb_write.py:66-116</code>).</li>
+<li><strong>Build.</strong> <code>Builder.apply_all</code> allocates ids
+and <code>$ref</code> names, applies each operation to a copy, archives
+replaced values, and <code>finish</code> appends the write entry
+(<code>kb_write.py:226-247</code>, <code>:382-389</code>,
+<code>:756-774</code>).</li>
+<li><strong>Commit.</strong> <code>store.commit</code>: validate the
+candidate, stage four files, refuse if any base file changed, replace
+with <code>core.json</code> last, reload and validate
+(<code>kb_store.py:634-677</code>).</li>
+<li><strong>Read.</strong> <code>_read</code>: load with hash check,
+validate, build the mode's parts, page them to a budget
+(<code>kb_read.py:49-83</code>, <code>:142-155</code>).</li>
+<li><strong>Search.</strong> <code>search_mode</code>
+(<code>kb_read.py:465-547</code>).</li>
+<li><strong>Orient and inject.</strong> <code>orientation</code> and
+<code>session_context</code> (<code>kb_read.py:158-184</code>,
+<code>session_context.py:34-73</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><strong>Record</strong> (<code>records.jsonl</code>):
+<code>id</code> (<code>DEC-0001</code>, <code>FACT-0001</code> and so
+on), <code>kind</code>, <code>status</code>, <code>title</code>,
+<code>statement</code>, optional <code>topics</code>,
+<code>related</code>, <code>sources</code>, <code>origin</code>,
+<code>resolution</code> and kind-specific fields; automatic
+<code>created_at</code>, <code>created_by</code>,
+<code>updated_at</code>, <code>created_rev</code>,
+<code>updated_rev</code>, <code>superseded_by</code>,
+<code>supersedes</code> (<code>kb_schema.json:28-64</code>). Fields are
+closed and size-limited.</li>
+<li><strong>Origin</strong>: <code>type</code> (owner message,
+observation, source, inference, peer message, import) with optional
+<code>by</code>, <code>at</code>, <code>channel</code>,
+<code>reason</code>, each a string of at most 300 bytes
+(<code>kb_store.py:311-322</code>).</li>
+<li><strong>Journal</strong> (<code>journal.jsonl</code>):
+<code>write</code> entries (rev, at, by, note, ops, request id and
+digest), <code>log</code> entries numbered per record, and
+<code>history</code> entries numbered per record holding a field's
+replaced value (<code>kb_store.py:194-202</code>,
+<code>:423-452</code>).</li>
+<li><strong>Sources</strong> (<code>sources.json</code>): a file path
+inside the bound folder or a URL, SHA-256 and size at registration, and
+a supersession chain when a file is revised
+(<code>kb_write.py:655-752</code>).</li>
+<li><strong>Core</strong> (<code>core.json</code>): purpose, owner,
+current task, up to 12 pinned records, up to 40 routes,
+<code>guest_reads</code>, the last write, and the three state files'
+hashes (<code>kb_store.py:36-37</code>, <code>:376-420</code>).</li>
+</ul>
+<p>Times are the server's write time and the revision.
+<code>origin.at</code> is free text the caller supplies, and no code
+parses it.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>A query is split into lowercase terms
+(<code>kb_read.py:390-391</code>). Each term scores 1 for a whole word
+or its inflection, 2/3 for a word start and 1/3 inside a word
+(<code>:398-430</code>), weighted by field: id 12, title and topics 8,
+statement 6, down to history 1 (<code>kb_schema.json:67</code>). Log and
+history count once, at their best entry, so many matching notes cannot
+swamp a matching title (<code>kb_read.py:476-478</code>). Coverage is
+squared, and a query whose every term matched gets 40 more
+(<code>:433-440</code>). The status weight applies last
+(<code>:496-497</code>). Ties follow the lead order of a route the query
+names (<code>:504-511</code>).</p>
+<p>Search covers current fields and log entries, history only with
+<code>scope: "all"</code>, and never <code>origin</code>
+(<code>:454-462</code>). Matching sources and prepared evidence are
+appended; evidence whose bytes do not match their recorded hash is
+skipped (<code>kb_store.py:521-528</code>).</p>
+<p>Every result pages to an estimated token budget, bytes over three,
+and a continuation token carries the request and the revision, so a
+changed KB is reported rather than mixed (<code>kb_read.py:59-79</code>,
+<code>kb_store.py:76-79</code>).</p>
+<p>The orientation the hook injects holds the core, the current task
+with its rule titles and statuses, the five latest writes, an index of
+counts, the task's three latest log entries and every pinned record in
+full (<code>kb_read.py:158-184</code>). The hook tries five budgets to
+fit 6,000 bytes (<code>session_context.py:18-23</code>,
+<code>:53-73</code>).</p>
+<p>No retrieval-quality evaluation is committed.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The agent writes when it judges something material, following the
+skill (<code>skills/fist-kb/SKILL.md:30-39</code>). Nothing captures
+conversation. A write is synchronous: the MCP tool runs the CLI as a
+child process, which takes the write lock, commits, re-reads and returns
+the echo, so the record is retrievable on the next read. No background
+pass rewrites anything.</p>
+<p><code>new</code> allocates the id and sets the default status. It
+does not look for an existing record with the same content; the skill
+asks the agent to search first. <code>set</code> with <code>null</code>
+removes an optional field and archives it; <code>title</code> and
+<code>statement</code> cannot be removed
+(<code>kb_write.py:359-369</code>). <code>restore</code> puts a history
+entry's value back, except status, which only <code>status</code> moves
+(<code>kb_write.py:547-568</code>).</p>
+<p>Concurrency is handled three ways: an exclusive
+<code>.write.lock</code> in the CLI (<code>cli.py:33-65</code>), a check
+that no state file changed while the candidate was built
+(<code>kb_store.py:649-652</code>), and <code>expect_revision</code>,
+which every replacing operation needs and which refuses a target updated
+after it (<code>kb_write.py:103-109</code>, <code>:310-320</code>). A
+<code>request_id</code> makes a resend return the first outcome
+(<code>:119-134</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No model calls. Each write re-serialises all four files, the whole
+journal included, and each read loads and validates the entire state
+before answering (<code>kb_store.py:639-664</code>,
+<code>kb_read.py:60-61</code>), so both grow with the journal.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers <code>kb_status</code>,
+<code>kb_setup</code>, <code>kb_read</code> and <code>kb_write</code>
+(<code>mcp_server.py:92-123</code>); a test lists exactly these four
+(<code>tests/test_mcp.py:64</code>). In project mode every call carries
+the project directory, and there is no global or last-used KB
+(<code>mcp_server.py:43-44</code>). The server instructions and the
+operating skill tell the agent when to read, when to write, and that
+recorded knowledge confers no authority.</p>
+<p>The SessionStart hook prints the orientation as plain text under a
+header calling it read-only evidence, not instructions
+(<code>session_context.py:51-61</code>). A project without a selection
+gets nothing; a selection naming another project gets one line
+(<code>:36-42</code>). <code>hooks/hooks.json</code> registers
+SessionStart only, with the matcher
+<code>startup|resume|clear|compact</code>.</p>
+<p>A guest reader lets another agent read a KB through the CLI after
+checking its own bytes against the manifest;
+<code>guest_reads: false</code> refuses it, and its docstring says it is
+not an access-control boundary (<code>guest.py:1-13</code>,
+<code>:123-127</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="the-commit-is-the-strongest-part">The commit is the strongest
+part</h3>
+<p><code>commit</code> validates the whole candidate before touching
+disk, writes four staged files, refuses if any base file changed,
+replaces them with <code>core.json</code> last, then reloads and
+validates (<code>kb_store.py:634-677</code>). Progress is tracked per
+file, so a failure reports <code>not_written</code>,
+<code>uncertain</code> or <code>committed_unverified</code> with the
+files replaced (<code>kb_store.py:608-622</code>,
+<code>kb_write.py:49-63</code>). A committed test injects faults before
+replacement, after the records file and after core, and checks each
+outcome and that a half-written state refuses reads and writes
+(<code>tests/test_engine.py:292-314</code>).</p>
+<p>The same hash check makes a hand edit fatal. Any change to a state
+file outside the tool leaves every read and write returning
+<code>recovery_required</code>, and <code>admin recover</code> only
+inspects (<code>kb_store.py:244-249</code>, <code>kb.py:72-84</code>).
+The usage guide says not to edit by hand
+(<code>docs/USAGE.md:44</code>); the README offers the files to inspect
+and back up.</p>
+<h3 id="status-ranks-it-does-not-withhold">Status ranks, it does not
+withhold</h3>
+<p>No read path filters on status unless the caller lists statuses
+(<code>kb_read.py:273-276</code>). A superseded decision stays pinned
+until someone unpins it, because <code>status</code> does not touch
+<code>core.pinned</code>, and the orientation injects every pinned
+record in full at each session start (<code>kb_write.py:496-545</code>,
+<code>kb_read.py:181-183</code>). The status is shown beside the record,
+and the skill tells the model what it means.</p>
+<h3 id="who-wrote-it-and-who-said-it">Who wrote it, and who said it</h3>
+<p><code>created_by</code> and the journal's <code>by</code> are the
+name the caller supplies, or <code>KB_ACTOR</code> from the environment
+(<code>kb_write.py:79-82</code>). An <code>owner_decision</code> written
+without an origin is stored as <code>{"type": "owner_message"}</code>,
+while the comment on the line above says origin is never silently the
+recorder (<code>kb_write.py:35</code>, <code>:415-418</code>). The only
+check is a warning when the record has no <code>quote</code>
+(<code>:424-425</code>).</p>
+<h3 id="nothing-leaves">Nothing leaves</h3>
+<p>There is no delete operation, and no value leaves the journal.
+Correcting a statement keeps the old wording in history, where
+<code>scope: "all"</code> searches it and <code>restore</code> brings it
+back. A secret written once stays until someone edits the files and
+repairs the hashes by hand.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>audit_log</code></strong> — present.
+<code>journal.jsonl</code> holds one entry per committed write and every
+replaced value, appended by both writers and hash-bound by
+<code>core.json</code>; the writer is self-declared.</li>
+<li><strong><code>negative_eval</code></strong> — present. Tampered
+prepared evidence and a page's script text must stay out of search, and
+a topic-limited search must leave out records an unscoped one
+returned.</li>
+<li><strong><code>trust_state</code></strong> — withheld. Provisional,
+disputed, superseded and historical are discrete and agent-settable, and
+every read returns them; the statuses rank and label.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. Records carry
+write time and revision; the old value's time is its history entry's.
+<code>origin.at</code> is caller text no code reads.</li>
+<li><strong><code>scope_enforced</code></strong> — withheld. Each
+project has its own folder, a physical partition with no key on a record
+and no predicate on a read. The selection file and the KB's bound parent
+folder refuse a mismatched pairing.</li>
+<li><strong><code>human_review</code></strong> — withheld.
+<code>preview</code> and <code>confirm</code> are fields of the same
+<code>kb_write</code> call the agent holds, and the confirming
+<code>by</code> is any name. The task status <code>awaiting_owner</code>
+gates nothing.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A superseded
+record and an archived value are keyed on the record; <code>new</code>
+compares nothing, so the corrected wording can be written again as a
+fresh <code>active</code> record.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is <code>unittest</code>: 98 test functions in nine files.
+The engine tests (26) run every operation through the public CLI as
+separate processes, the way a host does
+(<code>tests/test_engine.py:1-7</code>). The MCP tests start a real
+stdio server and client (<code>tests/test_mcp.py</code>,
+<code>tests/test_project_mcp.py</code>). The hook tests run the
+<code>session-context</code> entry point and the launcher
+(<code>tests/test_session_context.py</code>). The installer has 14
+cases. Two cases skip without <code>uv</code> or off Linux.</p>
+<p>No CI configuration is committed. <code>VALIDATION.md</code> records
+the maintainer's runs per release, including ten mutation controls for
+0.4.0, each a fault that made its targeted test fail
+(<code>VALIDATION.md:41-49</code>). Those are claims about runs I did
+not see. I ran none of the tests.</p>
+<p>The negative cases are about integrity and topic, not belief. In one
+test, search returns a prepared page's evidence without its script text;
+one byte appended to the prepared file then removes the evidence from
+the next search (<code>tests/test_engine.py:548-578</code>). The
+session-start tests assert that a project with no selection, and a
+selection file naming another project, inject no core
+(<code>tests/test_session_context.py:81-102</code>).</p>
+<p>Cases to want first: a search after supersession that asserts what
+the agent is given, or a test that names the ranking as the intended
+contract; a pinned superseded record in the orientation; and an owner
+decision written without an origin.</p>
+<p>No paper describes Fist KB.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Archive on replace, in the engine.</strong> If every
+replacing operation writes the old value before the new one, a
+correction is never a loss and <code>restore</code> is a write like any
+other.</li>
+<li><strong>Name the revision you read.</strong> Requiring
+<code>expect_revision</code> on replacing operations only, and checking
+it per target, refuses the stale edit without serialising every
+append.</li>
+<li><strong>Report the honest outcome.</strong> Tracking which files
+were replaced lets an interrupted write say <code>uncertain</code>
+rather than retry, and a <code>request_id</code> makes the resend
+safe.</li>
+<li><strong>Page, never truncate.</strong> A continuation token that
+carries the revision makes a large read complete or explicitly
+stale.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not default provenance to the most authoritative
+source.</strong> If the writer omits an origin, record that it was
+omitted.</li>
+<li><strong>Do not leave a superseded record pinned.</strong>
+Supersession should unpin, or the orientation should drop it.</li>
+<li><strong>Do not make the store's own files a trap.</strong> A hash
+check that refuses every read after a hand edit needs a repair command
+beside it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one developer who wants a coding agent to keep decisions and
+findings in a format they can read, diff and back up, and who wants
+every correction kept. The write path is careful enough to copy.</p>
+<p>Walk away if a correction must stop the old answer reaching the
+agent, if several people write to one KB and attribution matters, or if
+remembered content may need to be erased.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether status is meant to filter anywhere, given that the usage
+guide documents ranking and the skill says ranking does not establish
+supersession.</li>
+<li>Whether <code>owner_message</code> is the intended default origin
+for an agent-written owner decision.</li>
+<li>How a user is meant to remove a value from the journal.</li>
+<li>What the one unported Seed KB engine test covered.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Engine: <code>src/fist_kb/_engine/kb_store.py</code>,
+<code>kb_write.py</code>, <code>kb_read.py</code>,
+<code>kb_schema.json</code>, <code>kb.py</code></li>
+<li>Sources and evidence: <code>src/fist_kb/_engine/prepare.py</code>,
+<code>src/fist_kb/_engine/source_versions.py</code></li>
+<li>Guest and migration: <code>src/fist_kb/_engine/guest.py</code>,
+<code>src/fist_kb/_engine/kb_migrate.py</code></li>
+<li>Agent surface: <code>src/fist_kb/mcp_server.py</code>,
+<code>src/fist_kb/session_context.py</code>,
+<code>skills/fist-kb/SKILL.md</code>,
+<code>skills/setup/SKILL.md</code>, <code>hooks/hooks.json</code>,
+<code>hooks/codex-hooks.json</code></li>
+<li>Selection and process: <code>src/fist_kb/setup.py</code>,
+<code>src/fist_kb/cli.py</code>, <code>src/fist_kb/api.py</code>,
+<code>src/fist_kb/runtime.py</code></li>
+<li>Install and launch: <code>scripts/launch.py</code>,
+<code>scripts/install_project.py</code>, <code>install.sh</code>,
+<code>install.ps1</code></li>
+<li>Claims: <code>PROVENANCE.json</code>, <code>VALIDATION.md</code>,
+<code>docs/USAGE.md</code>, <code>docs/EVIDENCE.md</code></li>
+<li>Tests: <code>tests/test_engine.py</code>,
+<code>tests/test_session_context.py</code>,
+<code>tests/test_mcp.py</code>, <code>tests/test_project_mcp.py</code>,
+<code>tests/test_setup.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>No operation deletes a record.</strong>
+<code>git grep -n -E 'def op_' -- src/fist_kb/_engine/kb_write.py</code>
+returns <code>op_new</code>, <code>op_set</code>, <code>op_log</code>,
+<code>op_add</code>, <code>op_remove</code> (list items),
+<code>op_status</code>, <code>op_restore</code>, <code>op_core</code>
+and <code>op_source</code>.</li>
+<li><strong>Nothing erases.</strong>
+<code>git grep -n -i -E 'erase|purge|forget' -- src</code> returns
+nothing; the same search with <code>|redact</code> added matches 42
+lines, all in <code>prepare.py</code>.</li>
+<li><strong>Status is not a default filter.</strong>
+<code>git grep -n -F 'STATUS_WEIGHT' -- src</code> returns
+<code>kb_read.py:32</code> and <code>:497</code>;
+<code>git grep -n -E 'statuses' -- src/fist_kb/_engine/kb_read.py</code>
+returns only <code>filtered</code> at <code>:274-276</code>, which
+applies a caller's list.</li>
+<li><strong>No validity time.</strong>
+<code>git grep -n -w -E 'valid_from|valid_to|valid_until|expires_at|expires' -- src</code>
+returns nothing; <code>-w -E 'created_at|updated_at'</code> matches in
+three files.</li>
+<li><strong>Origin is never searched or parsed.</strong>
+<code>git grep -n -E 'origin' -- src/fist_kb/_engine/kb_read.py</code>
+returns <code>:340</code>, <code>:370</code> (echo and paging) and
+<code>:456</code>, which excludes it from search.</li>
+<li><strong>No duplicate check on a new record.</strong>
+<code>git grep -n -i 'duplicate' -- src/fist_kb/_engine/kb_write.py</code>
+returns only <code>duplicate_source</code> at <code>:692</code>.</li>
+<li><strong>No tombstone.</strong>
+<code>git grep -n -i -E 'rejected|tombstone|denylist|blocklist' -- src</code>
+returns nothing.</li>
+<li><strong>Supersession does not unpin.</strong>
+<code>git grep -n -E 'pinned' -- src/fist_kb/_engine/kb_write.py</code>
+returns <code>CORE_TARGET</code> at <code>:33</code> and the
+<code>pin</code>/<code>unpin</code> branch at
+<code>:594-600</code>.</li>
+<li><strong>One hook event.</strong>
+<code>git grep -n -E 'PreCompact|Stop' -- hooks</code> returns nothing;
+<code>SessionStart</code> matches both hook files at line 4.</li>
+<li><strong>No CI, security policy or paper.</strong>
+<code>git ls-files | grep -i -E 'security|^\.github|citation'</code>
+returns nothing;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- .</code> returns
+nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/lordfist/Fist.KBSkill/commit/e555d37ced9b4f86f4cf41e3e3242a527391b96c"><code class="commit-id" title="e555d37ced9b4f86f4cf41e3e3242a527391b96c">e555d37c…</code></a>.
+First reading, at the head of <code>main</code> on 2026-12-04. Screened:
+ten files; five auto-run surfaces (the Claude Code marketplace and
+plugin manifests, the plugin manifest starting the MCP server,
+<code>hooks/hooks.json</code> and <code>hooks/codex-hooks.json</code>,
+which register SessionStart only, and <code>mcp.json</code>). Two
+dependency surfaces fell inside the cooldown, a count the depth-1 clone
+inflates; one build-time execution point was flagged by name,
+<code>src/fist_kb/setup.py</code>, which is the KB selection module
+under a Hatchling build; no surface was unpinned. Nothing was installed,
+built or run, and none of the 98 test functions was run. Two marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
