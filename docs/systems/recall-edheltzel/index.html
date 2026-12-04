@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An MIT local memory for coding
+agents: one SQLite file with FTS5 and optional Ollama vectors, filled by
+Stop-hook extraction and MCP writes.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Recall
+(edheltzel) — Agent Memory Atlas">
+    <meta property="og:description" content="An MIT local memory for
+coding agents: one SQLite file with FTS5 and optional Ollama vectors,
+filled by Stop-hook extraction and MCP writes.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Recall
+(edheltzel) — Agent Memory Atlas">
+    <meta name="twitter:description" content="An MIT local memory for
+coding agents: one SQLite file with FTS5 and optional Ollama vectors,
+filled by Stop-hook extraction and MCP writes.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Recall (edheltzel) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Recall (edheltzel)",
+      "description": "An MIT local memory for coding agents: one SQLite file with FTS5 and optional Ollama vectors, filled by Stop-hook extraction and MCP writes.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Coding-agent memory whose status and
+project filters sit on the keyword leg and not the vector leg</p>
+          <h1>Recall (edheltzel)</h1>
+          <p class="document-deck">An MIT local memory for coding
+agents: one SQLite file with FTS5 and optional Ollama vectors, filled by
+Stop-hook extraction and MCP writes.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/edheltzel/Recall">
+              <span>Source</span>
+              <strong>edheltzel/Recall</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/edheltzel/Recall/commit/9305d58fd9bedc06df716e02661f3b8dd23845ce" title="9305d58fd9bedc06df716e02661f3b8dd23845ce">
+              <span>Analyzed revision</span>
+              <code>9305d58f…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/edheltzel--Recall" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>edheltzel--Recall</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, package.json and the Claude Code plugin
+manifest</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>23,703
+lines of TypeScript in 109 files under src, 9,693 in 42 hook files,
+1,411 lines of host adapters and a 1,752-line Go dashboard; 40,741 lines
+of tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>345
+commits dated 31 January to 2 December 2026, 282 under the maintainer's
+account and 63 under one other that the .mailmap also assigns Cursor
+Agent and Claude commits to; the GitHub repository was created on 4
+March; version 0.10.3</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,674
+bun test cases in 147 files; CI runs <code>bun test</code>, lint, build
+and two OpenCode end-to-end suites on macOS, and the vector and install
+tests on Ubuntu; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Recall is a local memory for coding agents: one SQLite file with FTS5
+and optional Ollama embeddings, reached through an MCP server, a CLI and
+lifecycle adapters for nine hosts. A Stop hook spawns a detached
+extractor after each turn that sends the transcript to the
+<code>claude</code> CLI or Ollama and parses decisions, learnings and
+breadcrumbs from the answer. A session-start hook injects an identity
+file and the top records of the current project.</p>
+<p>Notable: the session-start block reads only the project it detects
+from the checkout, and a committed test seeds a second project at higher
+importance and asserts it absent. One duplicate predicate is shared by
+the keyword leg, the vector leg and the CLI, and is tested on each.
+Provenance is stamped by the write path, and the MCP add tool takes
+none.</p>
+<p>Weak: the vector leg of hybrid search applies neither the decision
+status nor the project. <code>memory_add</code> supersedes any active
+decision in any project that shares three long words with the new one.
+Extraction labels records with a different project name than session
+start reads. No supersede, revert or prune leaves a record.</p>
+<p>Three marks are present and four are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code> (copyright 2026
+Ed Heltzel), restated in <code>package.json</code>,
+<code>site/LICENSE</code> and the Claude Code plugin manifest; the grant
+is plain and the tree agrees with it. <code>CHANGELOG.md</code> points
+to an <code>ACKNOWLEDGMENTS.md</code> for its MemPalace credits
+(<code>CHANGELOG.md:1030</code>), a file absent from the tree; the
+README names MemPalace and PAI as inspiration. No
+<code>SECURITY.md</code> is committed.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A record enters as one of four kinds. An agent writes one through
+<code>memory_add</code>, stamped <code>user_authored</code>; the
+extractor writes many, stamped <code>extracted</code>
+(<code>src/mcp-server.ts:889-901</code>,
+<code>hooks/lib/sqlite-writers.ts:88-92</code>). Every record starts
+trusted. Only decisions carry a status, and it has three values:
+<code>active</code>, <code>superseded</code> and <code>reverted</code>,
+the last described to the agent as a decision that was wrong
+(<code>src/db/schema.ts:227</code>,
+<code>src/mcp-server.ts:963-972</code>).</p>
+<p>A decision stops being served when someone supersedes or reverts it.
+The agent can do that with <code>decision_update</code>, a person with
+<code>recall decision supersede</code>, and <code>memory_add</code> does
+it unasked when a new decision shares three words of five letters or
+more with an active one (<code>src/mcp-server.ts:875-887</code>).
+Nothing links the superseded row to its replacement.</p>
+<p>Whether a stopped decision stays out depends on which leg reads it.
+The keyword leg, the recent lists and the session-start block filter
+<code>status = 'active'</code>. The vector leg looks a hit up by id and
+returns its text whatever its status.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every decision starts active; the keyword leg and session start filter status and project, the vector leg filters neither, and fusion merges both</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every decision starts active; the keyword leg and session start filter status and project, the vector leg filters neither, and fusion merges both
+flowchart TD
+    STOP[&quot;Stop hook:&lt;br/&gt;detached extractor&quot;] --&gt; EXT[&quot;claude CLI or Ollama&lt;br/&gt;quality gate, scrub&quot;]
+    EXT --&gt; JEV{&quot;Jev key?&quot;}
+    JEV -- &quot;yes&quot; --&gt; KEEP[&quot;keep, demote&lt;br/&gt;or drop&quot;]
+    JEV -- &quot;no&quot; --&gt; ROWS
+    KEEP --&gt; ROWS[&quot;rows: active,&lt;br/&gt;provenance extracted&quot;]
+    ADD[&quot;memory_add&lt;br/&gt;user_authored&quot;] --&gt; OVL{&quot;3 long words shared&lt;br/&gt;with an active one?&quot;}
+    OVL -- &quot;yes, any project&quot; --&gt; SUP[&quot;old decision&lt;br/&gt;superseded&quot;]
+    OVL --&gt; ROWS
+    ROWS --&gt; DB[&quot;SQLite: FTS5&lt;br/&gt;+ embeddings&quot;]
+    DB --&gt; KW[&quot;keyword leg:&lt;br/&gt;active, project, not dup&quot;]
+    DB --&gt; VEC[&quot;vector leg:&lt;br/&gt;not dup only&quot;]
+    KW --&gt; RRF[&quot;RRF fusion&quot;]
+    VEC --&gt; RRF
+    RRF --&gt; CTX[&quot;agent context&quot;]
+    DB --&gt; L1[&quot;session start:&lt;br/&gt;active, detected project&quot;]
+    L1 --&gt; CTX</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>src/</code> holds the database layer, the library and the CLI:
+schema and migrations in <code>src/db/</code>, records, search and
+lifecycle in <code>src/lib/memory.ts</code>, dedup, aging, repair and
+the learned tail in <code>src/lib/</code>, and one command module per
+CLI verb. <code>src/mcp-server.ts</code> is the stdio MCP server.
+<code>hooks/</code> holds the Claude Code lifecycle scripts and a
+self-contained <code>hooks/lib/</code> that does not import from
+<code>src/</code>, so the extractor and session-start code carry their
+own copies of some helpers. <code>hosts/</code> carries the OpenCode,
+Pi, omp and JCode adapters, the Claude and Codex plugin bundles, and the
+Go dashboard.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>./packaging/install.sh</code> builds the CLI with Bun,
+registers per-host hooks and symlinks, and creates
+<code>~/.agents/Recall/recall.db</code> with mode 0600. Embeddings need
+a local Ollama and a manual <code>recall embed backfill</code>; without
+them search is keyword-only. <code>package.json</code> names the package
+<code>recall-memory</code>, the npm name the README warns belongs to an
+unrelated project. The optional Jev scorer sends scrubbed candidates to
+an outside service when a key is set.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> The Stop hook checks a tracker and a
+semaphore, then spawns itself detached with <code>--extract</code>
+(<code>hooks/RecallExtract.ts:1143-1144</code>). The child runs the
+shared core: model call, quality gate, scrub, threat report, dual write
+(<code>hooks/lib/extract-core.ts:84-129</code>).</li>
+<li><strong>Parse and score.</strong> <code>dualWriteToSqlite</code>
+parses decisions, learnings and breadcrumbs, scores them through Jev
+when a key resolves, and writes kept rows, demoted ones at importance 3
+(<code>hooks/lib/extraction-parsers.ts:236-300</code>,
+<code>hooks/lib/jev.ts:433-444</code>).</li>
+<li><strong>Agent write.</strong> <code>memory_add</code> scrubs, runs
+auto-supersede for decisions and inserts the row
+(<code>src/mcp-server.ts:823-961</code>).</li>
+<li><strong>Keyword search.</strong> <code>search</code> runs one FTS5
+query per table with the status, duplicate and project predicates
+(<code>src/lib/memory.ts:416-512</code>).</li>
+<li><strong>Hybrid search.</strong> <code>hybridSearch</code> runs
+<code>search</code> with the project, then <code>vectorSearch</code>
+with no project, and fuses both by reciprocal rank
+(<code>src/mcp-server.ts:303-455</code>).</li>
+<li><strong>Session start.</strong> <code>gatherContext</code> detects
+the project and assembles L0 and L1
+(<code>hooks/lib/session-start-context.ts:438-456</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>decisions</code> holds the text, reasoning, alternatives,
+<code>status</code>, <code>importance</code> 1 to 10,
+<code>provenance</code> and a <code>confidence</code> of high, medium or
+low (<code>src/db/schema.ts:218-234</code>). <code>learnings</code> and
+<code>breadcrumbs</code> have the same project, importance and
+provenance columns and no status; a breadcrumb may carry
+<code>expires_at</code> (<code>:237-269</code>).
+<code>loa_entries</code> hold a session extract with message range,
+parent entry and source ids (<code>:278-303</code>).
+<code>messages</code> hold raw turns. <code>telos</code> and
+<code>documents</code> hold the person's goals and imported files.</p>
+<p><code>dedup_lineage</code> records a survivor and a duplicate with a
+reason, similarity and a status of <code>marked</code> or
+<code>deleted</code>; its only writer is an <code>INSERT</code>
+(<code>src/db/schema.ts:388-404</code>,
+<code>src/lib/dedup.ts:645-650</code>). A marked duplicate stays in its
+table and is hidden by <code>notMarkedDuplicateSql</code>
+(<code>src/lib/dedup.ts:252-259</code>).</p>
+<p>There is one time per record, <code>created_at</code>. A supersede or
+revert changes the status in place and leaves no time or reason.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Keyword search ranks each table by FTS5 BM25, ranking decisions by
+confidence first; a <code>bias_type</code> multiplies one table's rank
+by 4 (<code>src/lib/memory.ts:344-357</code>, <code>:457-468</code>).
+Hybrid search fuses that list with a cosine list from sqlite-vec or a
+brute-force scan (<code>src/mcp-server.ts:228-279</code>).</p>
+<p>The two legs filter differently. The keyword leg drops non-active
+decisions, marked duplicates and, when asked, other projects
+(<code>src/lib/memory.ts:463-465</code>). The vector leg drops marked
+duplicates and rows that are not published, then resolves each hit's
+text by id (<code>src/mcp-server.ts:129-190</code>,
+<code>src/lib/published-records.ts:22-38</code>,
+<code>src/lib/memory.ts:716-725</code>). Embeddings are built for every
+decision regardless of status (<code>src/lib/repair.ts:66-76</code>,
+<code>src/commands/embed.ts:78-85</code>). A superseded decision with a
+close vector returns through <code>memory_hybrid_search</code>,
+<code>context_for_agent</code> and <code>recall hybrid</code>.</p>
+<p><code>memory_search</code> with a project and no keyword hit retries
+through hybrid search, whose comment calls it a global query; the guard
+checks only for a table filter (<code>src/mcp-server.ts:531-537</code>,
+<code>src/lib/search-fallback.ts:40-45</code>). The vector half of that
+retry reads every project.</p>
+<p>Session start ranks by importance with four LoA slots reserved, keeps
+low-confidence decisions out, and caps the block at 12 records
+(<code>hooks/lib/session-start-context.ts:27-28</code>,
+<code>:236-247</code>, <code>:385-406</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Extraction does not block the agent: the hook returns once the child
+is spawned, and a record is searchable when the child commits after its
+model call returns. A tracker skips a transcript that has not grown. The
+quality gate requires 50 words and two named section headers
+(<code>hooks/lib/extraction-quality.ts:12-30</code>). No background pass
+rewrites the whole store; aging and prune run on request or from a
+quarterly cron.</p>
+<p>The project label is composed on the write side apart from the read
+side. The Claude extractor uses the most recently modified folder under
+<code>~/.claude/sessions/&lt;date&gt;</code> or the directory basename
+(<code>hooks/RecallExtract.ts:630-644</code>). Markdown drops from
+OpenCode and Pi are labelled
+<code>&lt;host&gt;/&lt;session id&gt;</code> (<code>:799-811</code>).
+The batch catch-up decodes Claude's project directory by turning every
+hyphen into a slash, and falls back to <code>$HOME</code> when that path
+does not exist (<code>hooks/RecallBatchExtract.ts:272-281</code>).
+Session start reads the git remote's repository name first
+(<code>hooks/lib/session-start-context.ts:60-74</code>). A record
+labelled one way is invisible to a session that names the project the
+other.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>One model call per extraction, with inputs over 120,000 characters
+chunked (<code>hooks/lib/extraction-input.ts:4</code>), and one Jev
+request when configured. Embedding is a separate local Ollama call per
+record at backfill time.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers nine tools: <code>memory_search</code>,
+<code>memory_hybrid_search</code>, <code>memory_recall</code>,
+<code>loa_show</code>, <code>memory_add</code>,
+<code>decision_update</code>, <code>memory_dump</code>,
+<code>memory_stats</code> and <code>context_for_agent</code>
+(<code>src/mcp-server.ts:496</code>, <code>:617</code>,
+<code>:698</code>, <code>:767</code>, <code>:823</code>,
+<code>:964</code>, <code>:1032</code>, <code>:1135</code>,
+<code>:1170</code>). Every read takes <code>project</code> as an
+optional argument. Claude Code gets SessionStart, Stop and PreCompact
+hooks and a plugin with twelve skills; Codex, Pi, omp, OpenCode, Grok,
+Cursor, JCode and Empryo get the subsets their hosts support.</p>
+<p>The learned tail runs after extraction and writes up to 15 notes into
+a managed block of <code>~/.claude/CLAUDE.md</code>,
+<code>~/.codex/AGENTS.md</code> and the other hosts' global rules files
+(<code>hooks/lib/learned-tail.ts:41-60</code>,
+<code>hooks/RecallExtract.ts:565-590</code>). A high-confidence note
+stamped <code>user_authored</code> qualifies on its own
+(<code>hooks/lib/learned-tail.ts:394-399</code>), and
+<code>memory_add</code> stamps every agent write that way.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="two-legs-two-predicates">Two legs, two predicates</h3>
+<p>The status and project predicates live in the SQL of the keyword leg
+and of the session-start fetchers. The duplicate predicate lives in a
+shared function that the keyword leg, the vector leg and the CLI each
+call, with a test on each path
+(<code>tests/commands/dedup.test.ts:448-491</code>). Fusion merges both
+lists with no second filter. The predicate written once reached every
+leg; the two written per query reached one.</p>
+<h3 id="supersession-by-word-overlap">Supersession by word overlap</h3>
+<p><code>memory_add</code> runs an FTS5 OR query over the first ten
+words of four letters or more in the new decision, then supersedes any
+of the top three active matches sharing three words of five letters or
+more (<code>src/lib/memory.ts:234-253</code>,
+<code>src/mcp-server.ts:875-887</code>). The query takes no project. A
+decision about "database migration strategy" in one repository can
+retire one in another, and the reply lists the ids it superseded. No
+test covers this path.</p>
+<h3 id="provenance-and-the-tail">Provenance and the tail</h3>
+<p>Provenance is stamped by the write path, and ADR-0001 records why the
+MCP add tool takes no provenance argument
+(<code>docs/adr/0001-record-provenance-automatic-write-path-metadata.md:19</code>).
+The value it stamps is <code>user_authored</code> whether a person or
+the agent chose the words, and the learned tail treats that value as
+enough to copy a high-confidence note into every host's global rules
+file.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>trust_state</code></strong> — present. Decision
+<code>status</code> filters keyword search, the recent lists and session
+start; only decisions carry it, and the vector leg ignores it.</li>
+<li><strong><code>scope_enforced</code></strong> — present. Session
+start reads only the detected project, with a populated leakage test;
+search scopes only when asked, and its vector leg never does.</li>
+<li><strong><code>negative_eval</code></strong> — present. Another
+project's rows absent from the session-start block, and a marked
+duplicate absent from keyword, CLI semantic and CLI hybrid results
+beside its survivor.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. One
+<code>created_at</code> per record; supersede and revert record no
+time.</li>
+<li><strong><code>audit_log</code></strong> — withheld.
+<code>dedup_lineage</code> is insert-only and records dedup marks and
+deletes; supersede, revert, prune, aging and pinning change rows with no
+record.</li>
+<li><strong><code>human_review</code></strong> — withheld. Nothing waits
+in a state for a person. The omp <code>recall_dump</code> tool asks for
+a yes in the omp UI before saving
+(<code>hosts/omp/recall.ts:475-481</code>); the MCP
+<code>memory_dump</code> saves without asking.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A reverted
+decision is a status on its row, and extraction inserts a re-extracted
+decision as a new active row. The extractor appends a "things to reject"
+section to <code>REJECTIONS.log</code>
+(<code>hooks/RecallExtract.ts:477-492</code>), which no write path
+reads.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree carries 1,674 bun test cases in 147 files. CI runs
+<code>bun test</code>, lint, the build and the OpenCode end-to-end
+suites on macOS, and the vector and install tests on Ubuntu
+(<code>.github/workflows/ci.yml</code>). I ran none of them.</p>
+<p>The negative cases are populated. The leakage test seeds project B at
+importance 10 beside six project A decisions and asserts A's block holds
+no B row (<code>tests/hooks/l1-golden-leakage.test.ts:113-124</code>,
+<code>tests/fixtures/l1-golden/seed.ts:24-35</code>). The dedup tests
+mark one of an identical pair and assert the survivor present and the
+duplicate absent on the keyword, CLI semantic and CLI hybrid paths
+(<code>tests/commands/dedup.test.ts:93-111</code>,
+<code>:448-474</code>).</p>
+<p>The decision lifecycle is tested as transitions on the row
+(<code>tests/lib/memory.test.ts:177-222</code>), not as absence from a
+read. Cases to want first: a superseded decision with a close embedding,
+queried through <code>memory_hybrid_search</code>; a project-scoped
+hybrid query over two projects; and a <code>memory_add</code> in one
+project beside a similar decision in another.</p>
+<p><code>docs/benchmarks/</code> holds suites for token cost, precision
+under noise and latency, with 39 committed result files; the
+supersession suite is listed as planned and has no code
+(<code>docs/benchmarks/README.md</code>). No paper describes Recall:
+<code>CITATION.cff</code> is absent, and a search for arXiv, DOI and
+BibTeX references returns nothing.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Derive the session's scope from the checkout.</strong> The
+session-start block needs no argument from the model, and a leakage test
+with the other project at higher importance proves the filter, not the
+ranking.</li>
+<li><strong>Put an exclusion in one shared function.</strong> The
+duplicate predicate reaches every leg because it is one function each
+leg calls.</li>
+<li><strong>Stamp provenance on the write path.</strong> Give the
+agent's add tool no provenance argument.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not filter status in per-leg SQL.</strong> Put status and
+scope in the shared predicate the vector leg calls, and test against the
+fused result.</li>
+<li><strong>Do not supersede on word overlap across scopes.</strong>
+Scope the similarity query and name the replacement on the retired
+row.</li>
+<li><strong>Do not compose the project label twice.</strong> One
+function, used by the writer and the reader.</li>
+<li><strong>Do not let a tool's stamp stand for a person.</strong>
+<code>user_authored</code> on an agent write promotes it into every
+host's global rules.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one developer who wants a zero-infrastructure memory shared by
+several coding agents on one machine, and who mostly reads it through
+the session-start block. The keyword path and session start are
+coherent; the semantic path does not hold the same rules.</p>
+<p>Walk away if memory must be correctable with the correction holding
+on every read, if several projects with similar vocabulary share one
+database, or if a change to memory must leave a trail.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the vector leg is meant to omit the status and project
+predicates, given that the duplicate predicate was added to it.</li>
+<li>Whether <code>memory_add</code> auto-supersede is meant to search
+across projects.</li>
+<li>Whether anything in the install writes the
+<code>~/.claude/sessions</code> folders the extractor reads, since
+nothing in the tree creates them.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Schema and migrations: <code>src/db/schema.ts</code>,
+<code>src/db/migrations.ts</code>, <code>src/db/vec.ts</code></li>
+<li>Records, search, lifecycle: <code>src/lib/memory.ts</code>,
+<code>src/lib/published-records.ts</code>,
+<code>src/lib/search-fallback.ts</code></li>
+<li>Dedup, aging, prune, repair: <code>src/lib/dedup.ts</code>,
+<code>src/lib/aging.ts</code>, <code>src/commands/prune.ts</code>,
+<code>src/lib/repair.ts</code>, <code>src/commands/embed.ts</code></li>
+<li>MCP server: <code>src/mcp-server.ts</code></li>
+<li>Capture and extraction: <code>hooks/RecallExtract.ts</code>,
+<code>hooks/RecallBatchExtract.ts</code>,
+<code>hooks/lib/extract-core.ts</code>,
+<code>hooks/lib/extraction-parsers.ts</code>,
+<code>hooks/lib/sqlite-writers.ts</code>, <code>hooks/lib/jev.ts</code>,
+<code>hooks/lib/extraction-quality.ts</code></li>
+<li>Session start and tail:
+<code>hooks/lib/session-start-context.ts</code>,
+<code>hooks/RecallStart.ts</code>,
+<code>hooks/lib/learned-tail.ts</code></li>
+<li>Hosts: <code>hosts/omp/recall.ts</code>,
+<code>hosts/plugins/recall-claude/</code></li>
+<li>Provenance decision:
+<code>docs/adr/0001-record-provenance-automatic-write-path-metadata.md</code></li>
+<li>Tests: <code>tests/hooks/l1-golden-leakage.test.ts</code>,
+<code>tests/fixtures/l1-golden/seed.ts</code>,
+<code>tests/commands/dedup.test.ts</code>,
+<code>tests/lib/memory.test.ts</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>Every reader of decision status.</strong>
+<code>git grep -n -E "status ?= ?'active'|'superseded'|'reverted'" -- src hooks lib hosts</code>,
+outside the host-ingest generation tables, returns the similarity lookup
+at <code>src/lib/memory.ts:244</code>, the keyword leg at
+<code>:463</code>, the recent list at <code>:776-777</code>, session
+start at <code>hooks/lib/session-start-context.ts:241</code>,
+<code>:318</code>, the tail at
+<code>hooks/lib/learned-tail.ts:254</code>, the dedup scan at
+<code>src/lib/dedup.ts:296</code>, prune at
+<code>src/commands/prune.ts:117</code> and the writers; nothing in
+<code>src/db/vec.ts</code>, <code>src/lib/published-records.ts</code> or
+<code>src/commands/embed.ts</code>.</li>
+<li><strong>The vector leg takes no project.</strong>
+<code>git grep -n -E "vectorSearch" -- src</code> returns the definition
+at <code>src/mcp-server.ts:228</code> and calls at <code>:349</code> and
+<code>:602</code>, each with an embedding and a limit only.</li>
+<li><strong>No validity time.</strong>
+<code>git grep -n -i -E "valid_from|valid_to|valid_until|valid_at|as_of" -- src hooks hosts lib</code>
+returns nothing.</li>
+<li><strong>No review state.</strong>
+<code>git grep -n -i -E "approve|needs_review|pending_review|awaiting_review" -- src hooks hosts lib</code>
+returns the omp dump confirmation at
+<code>hosts/omp/recall.ts:479-481</code> and four
+<code>--no-approve</code> flags in <code>lib/install-lib.sh</code>.</li>
+<li><strong>No value tombstone.</strong>
+<code>git grep -n -i -E "tombstone|rejected_value|blocklist|denylist" -- src hooks hosts lib</code>
+returns one comment at <code>src/db/migrations.ts:449</code>.
+<code>git grep -n -E "REJECTIONS_PATH|REJECTIONS\.log" -- src hooks hosts lib</code>
+returns the writer in <code>hooks/RecallExtract.ts</code>, the document
+importer pattern at <code>src/commands/import-docs.ts:28</code> and the
+archive scrubber; no write path reads it.</li>
+<li><strong>The lineage table is insert-only.</strong>
+<code>git grep -n -E "INSERT INTO dedup_lineage|UPDATE dedup_lineage|DELETE FROM dedup_lineage" -- src hooks hosts lib</code>
+returns <code>src/lib/dedup.ts:649</code> only.</li>
+<li><strong>No security policy, acknowledgements file or citation
+file.</strong>
+<code>git ls-files | grep -i -E 'security|acknowledg|citation'</code>
+returns nothing, while <code>CHANGELOG.md:1030</code> links
+<code>ACKNOWLEDGMENTS.md</code>.</li>
+<li><strong>No paper.</strong>
+<code>git grep -n -i -E "arxiv|doi\.org|bibtex" -- .</code> returns
+nothing.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/edheltzel/Recall/commit/9305d58fd9bedc06df716e02661f3b8dd23845ce"><code class="commit-id" title="9305d58fd9bedc06df716e02661f3b8dd23845ce">9305d58f…</code></a>.
+First reading, from the 2026-12-03 triage shortlist, at the head of
+<code>main</code> reached on 2026-12-04; the shortlist assessed
+<code>396e55ed6102</code>, which the depth-1 clone does not hold.
+Screened: seven auto-run surfaces (<code>.claude-plugin/</code>,
+<code>.claude/settings.json</code>,
+<code>.claude/settings.local.json</code>, <code>.mcp.json</code>,
+<code>hooks/</code>, and the nested plugin
+<code>hosts/plugins/recall-claude/</code> with its
+<code>plugin.json</code> and <code>.mcp.json</code>); one build-time
+execution point (the <code>package.json</code>
+<code>prepublishOnly</code> script). Seven dependency surfaces sit
+inside the cooldown, a count the depth-1 clone inflates; one floating
+surface (<code>package.json</code>); <code>AGENTS.md</code> and
+<code>CLAUDE.md</code> read as data. Nothing was installed, built or
+run, and none of the 1,674 tests was run. Three marks (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

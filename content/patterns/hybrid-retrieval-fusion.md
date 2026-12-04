@@ -276,6 +276,8 @@ between a retriever that degrades and one that degrades silently.
 
 **[Czip](../../systems/czip/) re-reads every vector hit from the current source before fusing it.** Its job index fuses BM25 over title, tags and text with a local EmbeddingGemma arm by reciprocal rank at k = 60, weights 1.0 and 0.8; each semantic candidate is fetched again from the `sources` table and dropped when its stored hash differs or its extracted case list lacks the case the query named, and a query holding a number the case does not explain never takes the semantic arm (`is_kaynagi.py:80-121`). Tests require a stale vector and another case's record absent from populated results, with the semantic backend mocked (`tests/test_semantic_retrieval.py:28-35`).
 
+**[Recall (edheltzel)](../../systems/recall-edheltzel/) shares one exclusion across its legs and writes two others per query.** The duplicate predicate is a function the FTS5 leg, the sqlite-vec leg and the brute-force scan each call, tested on each path (`src/lib/dedup.ts:252-259`, `tests/commands/dedup.test.ts:448-491`). The decision status and the project are written into the FTS5 SQL only; `hybridSearch` passes the project to the keyword leg and not to `vectorSearch`, and a vector hit's text is looked up by id with no status check, so a superseded decision or another project's record enters the fusion (`src/mcp-server.ts:303-455`, `src/lib/memory.ts:463-465`, `:716-725`). **Every predicate the keyword leg applies belongs in the function the vector leg calls.**
+
 ## Tests to require
 
 - Exact identifiers, paraphrases, dates, negation, and typo cases.

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 942 reports.</strong></p>
+<p><strong>This page covers all 943 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39245,6 +39245,52 @@ the agent uses it.</li>
 <li>Do not copy when: the injection layer must enforce project isolation
 itself, suppression must follow a person rather than the agent, or the
 memory behind it is not memtomem.</li>
+</ul>
+<h3 id="recall-edheltzel"><a
+href="../systems/recall-edheltzel/"><code>recall-edheltzel</code></a></h3>
+<ul>
+<li>Best idea: <strong>derive the session's scope from the checkout and
+test it against a louder neighbour.</strong> Session start names the
+project from the git remote or directory and reads only its rows; the
+leakage test seeds the other project at importance 10 and asserts none
+of it in a block that project A's rows fill
+(<code>hooks/lib/session-start-context.ts:60-74</code>,
+<code>:236-247</code>,
+<code>tests/hooks/l1-golden-leakage.test.ts:113-124</code>).</li>
+<li>Second idea: one duplicate predicate,
+<code>notMarkedDuplicateSql</code>, called by the keyword leg, the
+vector leg and the CLI, with a survivor-present, duplicate-absent test
+on each path (<code>src/lib/dedup.ts:252-259</code>,
+<code>tests/commands/dedup.test.ts:448-491</code>).</li>
+<li>Biggest risk: <strong>the vector leg filters neither status nor
+project.</strong> Hybrid search passes the project to the keyword leg
+only and resolves each vector hit's text by id whatever the decision's
+status, so a superseded or reverted decision, or another project's
+record, returns through <code>memory_hybrid_search</code>,
+<code>context_for_agent</code> and the zero-hit fallback of
+<code>memory_search</code> (<code>src/mcp-server.ts:303-455</code>,
+<code>src/lib/memory.ts:716-725</code>).</li>
+<li>Second risk: <code>memory_add</code> supersedes any active decision
+in any project sharing three words of five letters or more; extraction
+labels records by directory, session folder or host and session id while
+session start reads the git remote's name; no supersede, revert, prune
+or importance change is recorded.</li>
+<li>Most reusable component:
+<code>hooks/lib/session-start-context.ts</code> with
+<code>tests/hooks/l1-golden-leakage.test.ts</code> and its seed, and
+<code>notMarkedDuplicateSql</code> in
+<code>src/lib/dedup.ts</code>.</li>
+<li>Maturity impression: MIT; 23,703 lines of TypeScript under src and
+9,693 in hook files, in 345 commits dated 31 January to 2 December 2026,
+282 under the maintainer's account; 1,674 bun test cases run in CI on
+macOS and Ubuntu, none run here. Three marks: <code>trust_state</code>,
+<code>scope_enforced</code>, <code>negative_eval</code>.</li>
+<li>Study when: several coding agents on one machine should share one
+SQLite memory with no server, and the session-start block is the main
+read.</li>
+<li>Do not copy when: corrections must hold on semantic reads, projects
+with similar vocabulary share one database, or changes to memory must
+leave a trail.</li>
 </ul>
         </article>
       </div>

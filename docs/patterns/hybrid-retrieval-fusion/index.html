@@ -630,6 +630,20 @@ never takes the semantic arm (<code>is_kaynagi.py:80-121</code>). Tests
 require a stale vector and another case's record absent from populated
 results, with the semantic backend mocked
 (<code>tests/test_semantic_retrieval.py:28-35</code>).</p>
+<p><strong><a href="../../systems/recall-edheltzel/">Recall
+(edheltzel)</a> shares one exclusion across its legs and writes two
+others per query.</strong> The duplicate predicate is a function the
+FTS5 leg, the sqlite-vec leg and the brute-force scan each call, tested
+on each path (<code>src/lib/dedup.ts:252-259</code>,
+<code>tests/commands/dedup.test.ts:448-491</code>). The decision status
+and the project are written into the FTS5 SQL only;
+<code>hybridSearch</code> passes the project to the keyword leg and not
+to <code>vectorSearch</code>, and a vector hit's text is looked up by id
+with no status check, so a superseded decision or another project's
+record enters the fusion (<code>src/mcp-server.ts:303-455</code>,
+<code>src/lib/memory.ts:463-465</code>, <code>:716-725</code>).
+<strong>Every predicate the keyword leg applies belongs in the function
+the vector leg calls.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Exact identifiers, paraphrases, dates, negation, and typo

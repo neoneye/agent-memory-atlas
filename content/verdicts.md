@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 942 reports.**
+**This page covers all 943 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8743,3 +8743,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, with a CLA letting DAPADA Inc. relicense contributions on any terms; 89,441 lines of Python in 131 files, version 0.8.0, labelled beta, in 1,263 commits dated 10 April to 4 December 2026, 1,018 under the memtomem account; 9,520 pytest functions run in CI on Ubuntu and Windows with a 90% branch-coverage floor on one lane, none run here. One mark: `negative_eval`.
 - Study when: long-term memory should arrive in tool results unasked without repeating itself every session, and you want to measure whether the agent uses it.
 - Do not copy when: the injection layer must enforce project isolation itself, suppression must follow a person rather than the agent, or the memory behind it is not memtomem.
+
+### [`recall-edheltzel`](../systems/recall-edheltzel/)
+- Best idea: **derive the session's scope from the checkout and test it against a louder neighbour.** Session start names the project from the git remote or directory and reads only its rows; the leakage test seeds the other project at importance 10 and asserts none of it in a block that project A's rows fill (`hooks/lib/session-start-context.ts:60-74`, `:236-247`, `tests/hooks/l1-golden-leakage.test.ts:113-124`).
+- Second idea: one duplicate predicate, `notMarkedDuplicateSql`, called by the keyword leg, the vector leg and the CLI, with a survivor-present, duplicate-absent test on each path (`src/lib/dedup.ts:252-259`, `tests/commands/dedup.test.ts:448-491`).
+- Biggest risk: **the vector leg filters neither status nor project.** Hybrid search passes the project to the keyword leg only and resolves each vector hit's text by id whatever the decision's status, so a superseded or reverted decision, or another project's record, returns through `memory_hybrid_search`, `context_for_agent` and the zero-hit fallback of `memory_search` (`src/mcp-server.ts:303-455`, `src/lib/memory.ts:716-725`).
+- Second risk: `memory_add` supersedes any active decision in any project sharing three words of five letters or more; extraction labels records by directory, session folder or host and session id while session start reads the git remote's name; no supersede, revert, prune or importance change is recorded.
+- Most reusable component: `hooks/lib/session-start-context.ts` with `tests/hooks/l1-golden-leakage.test.ts` and its seed, and `notMarkedDuplicateSql` in `src/lib/dedup.ts`.
+- Maturity impression: MIT; 23,703 lines of TypeScript under src and 9,693 in hook files, in 345 commits dated 31 January to 2 December 2026, 282 under the maintainer's account; 1,674 bun test cases run in CI on macOS and Ubuntu, none run here. Three marks: `trust_state`, `scope_enforced`, `negative_eval`.
+- Study when: several coding agents on one machine should share one SQLite memory with no server, and the session-start block is the main read.
+- Do not copy when: corrections must hold on semantic reads, projects with similar vocabulary share one database, or changes to memory must leave a trail.

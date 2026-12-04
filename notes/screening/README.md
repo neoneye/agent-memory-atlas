@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 941 of 942 screened at the report's current pin.**
+**Progress: 942 of 943 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 463 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 422 |
-| Repositories with build-time execution (`EXEC`) | 675 |
+| Repositories with an auto-run surface (`RUNS`) | 464 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 423 |
+| Repositories with build-time execution (`EXEC`) | 676 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
 
@@ -394,6 +394,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`ragflow`](../../content/systems/ragflow.md) | `.github/copilot-instructions.md` |
 | [`re-call`](../../content/systems/re-call.md) | `.claude-plugin/`, `hooks/`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json`, `server.json` |
 | [`reasonix`](../../content/systems/reasonix.md) | `.githooks/` |
+| [`recall-edheltzel`](../../content/systems/recall-edheltzel.md) | `.claude-plugin/`, `.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json`, `hooks/`, `hosts/plugins/recall-claude/.claude-plugin/plugin.json`, `hosts/plugins/recall-claude/.mcp.json` |
 | [`recall-polign`](../../content/systems/recall-polign.md) | `server.json` |
 | [`recallnest`](../../content/systems/recallnest.md) | `.claude-plugin/`, `.mcp.json` |
 | [`recollect`](../../content/systems/recollect.md) | `.opencode/` |
