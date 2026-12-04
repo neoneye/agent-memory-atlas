@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 954 reports.</strong></p>
+<p><strong>This page covers all 955 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39784,6 +39784,57 @@ should see and undo what was kept under the reply that kept it.</li>
 <li>Do not copy when: notes must be reviewed before an agent uses them,
 a forgotten fact must stay forgotten, or one person's agents must not
 read each other's notes.</li>
+</ul>
+<h3 id="sno-station"><a
+href="../systems/sno-station/"><code>sno-station</code></a></h3>
+<ul>
+<li>Best idea: <strong>ask a second model before any destructive
+cleanup, and back up first.</strong> The nightly pass puts every
+proposed deletion and replacement to a confirmation call, another
+vendor's agent when one is connected, journals undecided verdicts too,
+and changes nothing if the <code>VACUUM INTO</code> snapshot fails
+(<code>packages/memory/src/engine/precision-night.ts:149-185</code>,
+<code>:446-457</code>,
+<code>packages/memory/src/sidecar/rem-batch-executor.ts:75-91</code>).</li>
+<li>Second idea: a correction inserts the successor under the old fact
+id and closes the old row in one transaction, and retirement follows
+when a statement was said rather than when it was written, so a
+late-arriving older fact closes itself
+(<code>packages/memory/src/store/memory-store-correct-api.ts:97-160</code>,
+<code>packages/memory/src/store/memory-source-order.ts:232-281</code>).</li>
+<li>Biggest risk: <strong>a deletion leaves nothing a writer
+consults.</strong> <code>deleteByIds</code> removes the row and logs a
+hash no capture reads, so the same words come back as a new active row;
+the suppression table the extraction writer does check has no shipped
+producer
+(<code>packages/memory/src/store/memory-store-admin-api.ts:29-48</code>,
+<code>packages/memory/src/engine/bindings/memory-forget-tool.ts:27-49</code>).</li>
+<li>Second risk: parked and quarantined rows are fixed at write, never
+served and never promoted; only the newest pre-cleanup snapshot is kept;
+the project is whatever a token-holding local client names and
+<code>clear all</code> crosses projects with no gate; Agent Native, the
+shipped default, uploads the day's sessions for Self Learning.</li>
+<li>Most reusable component:
+<code>commitPreparedAtomicExtractionWrite</code> with
+<code>closeOnArrival</code> in
+<code>packages/memory/src/store/memory-store-atomic-extraction-write-api.ts</code>,
+<code>MemoryStore.correct</code> in
+<code>memory-store-correct-api.ts</code>, and the backup gate in
+<code>rem-batch-executor.ts</code>.</li>
+<li>Maturity impression: Apache-2.0, copyright 2026 Sno AI; 76,736 lines
+of TypeScript in 360 files under <code>packages/memory/src</code>, in
+2,201 commits dated 26 February to 4 December 2026,
+<code>@snoai/memory</code> 2.4.1; 1,939 Vitest cases in 310 files, which
+no workflow runs and none were run here. Four marks:
+<code>bitemporal</code>, <code>scope_enforced</code>,
+<code>audit_log</code>, <code>negative_eval</code>.</li>
+<li>Study when: one developer runs several coding agents on one machine
+and wants them to share what they learn per repository, with corrections
+that keep history and an unattended cleanup that has to justify each
+deletion.</li>
+<li>Do not copy when: a deleted memory must stay deleted, several people
+share the store, every memory must be reviewed by a person, or no
+session text may leave the machine under the default mode.</li>
 </ul>
         </article>
       </div>

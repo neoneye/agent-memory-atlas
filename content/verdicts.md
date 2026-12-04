@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 954 reports.**
+**This page covers all 955 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8863,3 +8863,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, copyright 2026 Aaen Studios, with the name and logo reserved; 91,974 lines of Calx in 98 files under server, in 627 commits dated 15 September to 4 December 2026 under one contributor account, release notes to 0.7.1; 1,000 `@test` functions and 163 protocol scripts run in CI, none run here. Three marks: `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: a chat app should let its agents keep notes cheaply and learn from each conversation without a second pipeline, and a person should see and undo what was kept under the reply that kept it.
 - Do not copy when: notes must be reviewed before an agent uses them, a forgotten fact must stay forgotten, or one person's agents must not read each other's notes.
+
+### [`sno-station`](../systems/sno-station/)
+- Best idea: **ask a second model before any destructive cleanup, and back up first.** The nightly pass puts every proposed deletion and replacement to a confirmation call, another vendor's agent when one is connected, journals undecided verdicts too, and changes nothing if the `VACUUM INTO` snapshot fails (`packages/memory/src/engine/precision-night.ts:149-185`, `:446-457`, `packages/memory/src/sidecar/rem-batch-executor.ts:75-91`).
+- Second idea: a correction inserts the successor under the old fact id and closes the old row in one transaction, and retirement follows when a statement was said rather than when it was written, so a late-arriving older fact closes itself (`packages/memory/src/store/memory-store-correct-api.ts:97-160`, `packages/memory/src/store/memory-source-order.ts:232-281`).
+- Biggest risk: **a deletion leaves nothing a writer consults.** `deleteByIds` removes the row and logs a hash no capture reads, so the same words come back as a new active row; the suppression table the extraction writer does check has no shipped producer (`packages/memory/src/store/memory-store-admin-api.ts:29-48`, `packages/memory/src/engine/bindings/memory-forget-tool.ts:27-49`).
+- Second risk: parked and quarantined rows are fixed at write, never served and never promoted; only the newest pre-cleanup snapshot is kept; the project is whatever a token-holding local client names and `clear all` crosses projects with no gate; Agent Native, the shipped default, uploads the day's sessions for Self Learning.
+- Most reusable component: `commitPreparedAtomicExtractionWrite` with `closeOnArrival` in `packages/memory/src/store/memory-store-atomic-extraction-write-api.ts`, `MemoryStore.correct` in `memory-store-correct-api.ts`, and the backup gate in `rem-batch-executor.ts`.
+- Maturity impression: Apache-2.0, copyright 2026 Sno AI; 76,736 lines of TypeScript in 360 files under `packages/memory/src`, in 2,201 commits dated 26 February to 4 December 2026, `@snoai/memory` 2.4.1; 1,939 Vitest cases in 310 files, which no workflow runs and none were run here. Four marks: `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
+- Study when: one developer runs several coding agents on one machine and wants them to share what they learn per repository, with corrections that keep history and an unattended cleanup that has to justify each deletion.
+- Do not copy when: a deleted memory must stay deleted, several people share the store, every memory must be reviewed by a person, or no session text may leave the machine under the default mode.

@@ -583,6 +583,22 @@ them a shortcut
 (<code>crates/stash-daemon/src/control/server.rs:461-463</code>).
 <strong>Mark the range before the send, and the retry is the same
 request.</strong></p>
+<p><strong><a href="../../systems/sno-station/">Sno Station</a> takes a
+snapshot before the night's first change, and keeps one.</strong> The
+nightly precision pass merges duplicates, closes replaced facts and
+deletes rows a model judges not worth keeping. Before the first change
+the batch executor runs <code>VACUUM INTO</code>, and if that fails
+every change of the round is skipped and the failure logged
+(<code>packages/memory/src/sidecar/rem-batch-executor.ts:75-91</code>).
+Each verdict, undecided ones included, goes to
+<code>nodix_rem_journal</code> with its reason and row ids, and a
+destructive verdict applies only after a second call, another vendor's
+agent when one is connected, confirms it
+(<code>packages/memory/src/engine/precision-night.ts:149-185</code>).
+The gap is retention: <code>removeOlderPrecisionBackups</code> keeps
+only the newest snapshot
+(<code>packages/memory/src/store/backup.ts:217-230</code>), so a wrong
+deletion is recoverable for one night.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>
