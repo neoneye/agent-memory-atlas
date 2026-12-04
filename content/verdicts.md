@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 947 reports.**
+**This page covers all 948 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8793,3 +8793,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 26,384 lines of Python in 80 files, version 0.13.0, in 37 commits dated 24 June to 11 November 2026, all under the maintainer's account; 1,783 pytest functions and 64 vitest cases run in CI, PostgreSQL included, none run here. Four marks: `trust_state`, `bitemporal`, `scope_enforced`, `negative_eval`.
 - Study when: facts change on known dates, "what held then" must answer correctly, and no model may sit on the write path.
 - Do not copy when: deletion must be complete, one server must authenticate many agents, or the store grows large enough that a full rewrite per recall matters.
+
+### [`cruxible`](../systems/cruxible/)
+- Best idea: **a recorded none refuses the value it denies.** A none states, on evidence the ClaimType's inverse admits, that a many-valued field does not hold a value, and every candidate that would leave a live value beside it, a Line's included, is refused with `cruxible.claim.polarity_conflict` unless the same change retires the none (`src/cruxible_core/indexes/claim_units.py:686-785`, `src/cruxible_core/proposals/proposals.py:5517-5544`).
+- Second idea: citations pin exact bytes, so `next` brings back the Claims resting on an edited passage with a rebind or retire repair; and each accepted generation is a daemon-signed commit carrying its change-set receipt, advanced by compare-and-set (`src/cruxible_core/service/discovery/next.py:4116-4130`, `src/cruxible_core/proposals/settlement.py:278-331`, `src/cruxible_core/ledger/git.py:1688-1701`).
+- Biggest risk: **the shipped plugin holds the approve verb.** It runs the MCP server at `admin` with `cruxible_proposal_approve` and `cruxible_proposal_activate` on its 26-tool allowlist, the daemon is unauthenticated by default, and the plugin's skill has a subagent approve as the reviewer, so cosign is a convention unless the operator configures `--auth` and separate credentials (`plugins/cruxible/.mcp.json:1-17`, `plugins/cruxible/skills/_shared/references/governance-flow.md:18-33`, `SECURITY.md:55-64`).
+- Second risk: retiring a value as `was-wrong` writes no none; the refusal index keys it on the statement and its evidence digests and only informs a reviewer and `next`, so the value restated on new evidence lands; resolution status lives in a rebuildable index, and a slot with no accepted Claim shows its ineligible ones, flagged.
+- Most reusable component: the polarity law in `src/cruxible_core/indexes/claim_units.py` with its cases in `tests/test_service/test_write_inverse.py`, and `ChangeSetRecord` in `src/cruxible_core/proposals/settlement.py` with `compare_and_set_main` in `src/cruxible_core/ledger/git.py`.
+- Maturity impression: Apache-2.0, copyright Cruxible LLC; 278,885 lines of Python in 449 files under `src/cruxible_core` and 114,240 in the SDK package, version 0.6.5, in 664 commits dated 4 March to 1 December 2026, 660 of them under the maintainer's account; 9,232 pytest function definitions run in CI on Python 3.11, 3.12 and 3.13, none run here. Five marks: `tombstone`, `trust_state`, `bitemporal`, `audit_log`, `negative_eval`.
+- Study when: knowledge about a codebase, a fleet or a vulnerability inventory must cite what it rests on, come back when that changes, and be accepted through a deterministic, replayable law.
+- Do not copy when: you want conversational or semantic recall, a small library to embed, or a review gate that holds against the agent without configuring authenticated credentials yourself.

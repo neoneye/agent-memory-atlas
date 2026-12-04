@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 946 of 947 screened at the report's current pin.**
+**Progress: 947 of 948 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 465 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 426 |
-| Repositories with build-time execution (`EXEC`) | 680 |
+| Repositories with an auto-run surface (`RUNS`) | 466 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 427 |
+| Repositories with build-time execution (`EXEC`) | 681 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 10 |
 | Repositories that could not be screened | 0 |
 
@@ -138,6 +138,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`cortexes`](../../content/systems/cortexes.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
 | [`cortexgraph`](../../content/systems/cortexgraph.md) | `.envrc`, `.github/copilot-instructions.md`, `.vscode/settings.json`, `server.json`, `smithery.yaml` |
 | [`craft`](../../content/systems/craft.md) | `.claude-plugin/`, `.mcp.json`, `hooks/`, `hooks/hooks.json` |
+| [`cruxible`](../../content/systems/cruxible.md) | `.claude-plugin/`, `plugins/cruxible/.claude-plugin/plugin.json`, `plugins/cruxible/.mcp.json`, `server.json` |
 | [`csm`](../../content/systems/csm.md) | `.mcp.json`, `hooks/`, `hooks/hooks.json` |
 | [`ctx`](../../content/systems/ctx.md) | `.claude-plugin/`, `.cursor/rules/`, `.github/copilot-instructions.md`, `internal/assets/claude/.claude-plugin/plugin.json`, `internal/assets/claude/.mcp.json`, `internal/assets/claude/hooks/`, `internal/assets/claude/hooks/hooks.json` |
 | [`ctx-open`](../../content/systems/ctx-open.md) | `.devcontainer/devcontainer.json` |

@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first, Git-backed state
+engine for AI agents: typed claims cite file passages or captured
+evidence and land in a signed ledger through governed proposals.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Cruxible — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first, Git-backed
+state engine for AI agents: typed claims cite file passages or captured
+evidence and land in a signed ledger through governed proposals.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cruxible — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first, Git-backed
+state engine for AI agents: typed claims cite file passages or captured
+evidence and land in a signed ledger through governed proposals.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Cruxible — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Cruxible",
+      "description": "A local-first, Git-backed state engine for AI agents: typed claims cite file passages or captured evidence and land in a signed ledger through governed proposals.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A signed Git ledger of cited, typed claims,
+where a recorded none refuses the value it denies</p>
+          <h1>Cruxible</h1>
+          <p class="document-deck">A local-first, Git-backed state
+engine for AI agents: typed claims cite file passages or captured
+evidence and land in a signed ledger through governed proposals.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/cruxible-ai/cruxible">
+              <span>Source</span>
+              <strong>cruxible-ai/cruxible</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/cruxible-ai/cruxible/commit/59fd8e36fb1e17432aff287fe00d3429e51e8065" title="59fd8e36fb1e17432aff287fe00d3429e51e8065">
+              <span>Analyzed revision</span>
+              <code>59fd8e36…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/cruxible-ai--cruxible" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>cruxible-ai--cruxible</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, with a NOTICE file, and in both pyproject.toml
+files</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>278,885
+lines of Python in 449 files under src/cruxible_core, 114,240 in 211
+files of the cruxible-client SDK package, and 413,274 lines of
+tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>664
+commits dated 4 March to 1 December 2026, 660 of them under the
+maintainer's account; the GitHub repository was created on 4 March;
+version 0.6.5</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>9,232
+pytest function definitions in 1,042 test files, run in CI on Python
+3.11, 3.12 and 3.13 in four shards each; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Cruxible is a local-first state engine for AI agents. A daemon keeps
+each project's knowledge in a Git ledger that only it writes. The
+knowledge is typed Claims about Subjects under declared ClaimTypes.
+Every Claim cites its evidence: the author's own words, a quoted passage
+from a workspace file, or a retained Capture of fetched bytes. Agents
+reach it through a CLI, a stdio MCP server and a Python SDK. No model
+runs inside the engine (<code>README.md:59</code>).</p>
+<p>Notable: every change is a proposal checked by deterministic laws
+against the parent generation, and an accepted one becomes a signed
+commit with a change-set receipt. Citations pin exact bytes, so an
+edited source brings the Claims resting on it back to a work queue. A
+field can hold a value, a recorded none, or nothing, and a live none
+refuses a write of the value it denies.</p>
+<p>Weak: review is a convention by default. A plain <code>init</code>
+lets an author approve their own changes, the daemon runs without
+authentication, and the shipped Claude Code plugin runs the agent at the
+<code>admin</code> tier with approve and activate on its allowlist.
+Retiring a value as wrong leaves no record that refuses it. The codebase
+is large for one maintainer to audit.</p>
+<p>Five marks are present and two are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>, with a
+<code>NOTICE</code> reading <em>Copyright 2026 Cruxible LLC</em>, and
+declared in both <code>pyproject.toml</code> files.
+<code>SECURITY.md</code> asks for vulnerabilities through a private
+GitHub advisory or by email, never a public issue
+(<code>SECURITY.md:15-20</code>). Its supported-versions table names
+0.5.x only, while the package at this commit is 0.6.5.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A Claim is one value of one field of one Subject, with the evidence
+its author cited and the reason they gave
+(<code>docs/concepts.md:235-242</code>). The ledger holds what was
+accepted; everything else, the SQLite indexes, the floor files in the
+workspace, a table in a document, is derived and can be rebuilt
+(<code>docs/concepts.md:95-103</code>).</p>
+<p>Belief has three layers. The <strong>lifecycle</strong> is stored on
+the Claim: live, or retired with <code>was-wrong</code>,
+<code>was-rescinded</code> or <code>superseded</code>
+(<code>packages/cruxible-client/src/cruxible_client/contracts/claims.py:621-641</code>).
+The <strong>verdict</strong> is computed from current evidence and
+attestations: supported, uncovered, stale, contradicted or unresolved.
+The <strong>resolution status</strong> places each live Claim in its
+slot as accepted, conflicted, overturned or ineligible
+(<code>src/cruxible_core/service/discovery/claim_status.py:379-405</code>).
+Reads serve what resolution accepted.</p>
+<p>Absence is a fourth kind of answer. A ClaimType may declare an
+inverse, and a Claim stating that a field does not hold a value is a
+<strong>none</strong>. A field then has three answers: a value, a
+current none, or unknown (<code>docs/concepts.md:275-287</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every change is a proposal judged at the parent generation; a live none refuses its value, and reads serve only what resolution accepted</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every change is a proposal judged at the parent generation; a live none refuses its value, and reads serve only what resolution accepted
+flowchart TD
+    W[&quot;Agent, CLI, SDK&lt;br/&gt;or a Line writes&quot;] --&gt; P[&quot;Proposal&lt;br/&gt;state untouched&quot;]
+    P --&gt; L{&quot;Candidate laws&lt;br/&gt;at the parent&quot;}
+    L -- &quot;value beside&lt;br/&gt;a live none&quot; --&gt; R[&quot;Refused:&lt;br/&gt;polarity_conflict&quot;]
+    L -- &quot;passes&quot; --&gt; A{&quot;Approval policy&lt;br/&gt;and caller tier&quot;}
+    A -- &quot;self-approval,&lt;br/&gt;tier may activate&quot; --&gt; G[&quot;Generation N+1&lt;br/&gt;signed commit&lt;br/&gt;and receipt&quot;]
+    A -- &quot;independent approval&lt;br/&gt;or accept never&quot; --&gt; Q[&quot;Waits for a&lt;br/&gt;second principal&quot;]
+    Q --&gt; G
+    G --&gt; X[&quot;SQLite projection&lt;br/&gt;rebuildable&quot;]
+    X --&gt; V{&quot;live, and accepted&lt;br/&gt;or conflicted?&quot;}
+    V -- &quot;yes&quot; --&gt; OUT[&quot;query, get,&lt;br/&gt;floor files&quot;]
+    V -- &quot;retired or&lt;br/&gt;overturned&quot; --&gt; H[&quot;not served;&lt;br/&gt;--at reads the past&quot;]
+    F[&quot;Cited file or&lt;br/&gt;Capture changes&quot;] --&gt; N[&quot;next: drifted&lt;br/&gt;or stale rows&quot;]
+    N --&gt; W</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The daemon is the only process that touches accepted state. It serves
+HTTP over a Unix socket or TCP, and the CLI, the MCP server and the SDK
+are its clients; work that needs the client's files happens on the
+client, which sends bytes, never paths
+(<code>docs/architecture.md:72-84</code>). Each instance is its own
+ledger under the daemon's state root at
+<code>instances/&lt;id&gt;</code>
+(<code>src/cruxible_core/server/registry.py:305-308</code>).</p>
+<p>Storage is split by authority
+(<code>docs/architecture.md:8-15</code>). The Git ledger is
+authoritative for accepted envelopes, principals, proposals, approvals
+and generations. Content-addressed storage holds exact bodies by digest.
+SQLite holds query indexes and rebuildable projections. An operational
+journal holds high-rate run records outside the ledger.</p>
+<p>Background work runs as consumers inside the daemon: floor delivery
+after each accepted generation, the <code>next</code> findings worker,
+and enabled Lines (<code>docs/architecture.md:82-84</code>). A Line
+binds a Procedure, a deterministic graph of steps calling pinned
+provider builds, to triggers and an authority ceiling.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>uv tool install cruxible</code>, then
+<code>cruxible init --principal-id owner</code> in a project, which
+starts a daemon if none runs. Python 3.11 or later and Git, on Linux
+x86-64 or macOS on Apple silicon (<code>README.md:63-77</code>). The
+default is one owner principal, self-approval, and an unauthenticated
+daemon on a Unix socket. A team setup takes
+<code>--require-independent-approval</code>, a daemon started with
+<code>--auth</code>, and credentials minted per principal
+(<code>docs/review-and-governance.md:290-310</code>,
+<code>:376-397</code>). Kits package a domain's vocabulary, queries and
+Procedures for install.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Write.</strong> <code>cruxible_set</code>,
+<code>cruxible_write</code> or the CLI verbs lower the request to a
+Claim authoring payload in
+<code>src/cruxible_core/service/authoring/write_verbs.py</code>, admit
+it as a proposal, and evaluate the candidate against the parent
+generation, the polarity law included
+(<code>src/cruxible_core/proposals/proposals.py:5517-5544</code>).</li>
+<li><strong>Land or wait.</strong> Under self-approval with a tier that
+may activate, the change lands in the same call; otherwise the result
+names the reason and the next command
+(<code>src/cruxible_core/service/authoring/landing.py:307-360</code>).</li>
+<li><strong>Approve.</strong> <code>prepare</code> builds a challenge
+over the candidate digest and refuses the creator's own signer under
+independent approval
+(<code>src/cruxible_core/service/proposals/review.py:801-823</code>).</li>
+<li><strong>Settle.</strong> Settlement re-derives the candidate,
+verifies the approvals with the creator excluded, and builds the
+change-set receipt
+(<code>src/cruxible_core/proposals/settlement.py:585-640</code>).</li>
+<li><strong>Activate.</strong> <code>compare_and_set_main</code>
+advances <code>main</code> only over its expected parent
+(<code>src/cruxible_core/ledger/git.py:1688-1701</code>,
+<code>src/cruxible_core/ledger/activation.py:227-237</code>).</li>
+<li><strong>Read.</strong> Compact queries take their answer from
+resolution statuses
+(<code>src/cruxible_core/service/discovery/compact_query.py:966-983</code>);
+<code>get</code> does the same per field
+(<code>src/cruxible_core/service/discovery/get.py:1755-1757</code>).</li>
+<li><strong>Judge.</strong> <code>evaluate_claim_verdict</code> turns
+evidence, attestations and the effective interval into a verdict
+(<code>packages/cruxible-client/src/cruxible_client/contracts/claim_verdicts.py:611-725</code>).</li>
+<li><strong>Wake.</strong> <code>next</code> emits
+<code>citation_drifted</code> with a rebind or retire repair when a
+cited passage changed
+(<code>src/cruxible_core/service/discovery/next.py:4116-4130</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><strong>Claim</strong> (<code>playbill-claim-v4</code>): identity
+<code>CLM-</code> plus 128 random bits
+(<code>packages/cruxible-client/src/cruxible_client/contracts/claims.py:724-727</code>),
+a statement, a backing of citations and evidence, pins to what it rests
+on, a lifecycle, and a retirement attribution exactly when retired
+(<code>:673-711</code>).</li>
+<li><strong>Statement:</strong> subject, ClaimType and its digest,
+predicate, optional qualifier, object (a value, a Subject reference or a
+none), role, and an optional effective interval that must be increasing
+(<code>:245-296</code>).</li>
+<li><strong>Subject:</strong> <code>kind/id</code>, named by key fields
+or a minted id; the same key names the same Subject for every
+writer.</li>
+<li><strong>ClaimType:</strong> value type, cardinality, permitted
+roles, evidence admission per role, freshness, resolution policy, and an
+optional inverse.</li>
+<li><strong>Capture:</strong> retained evidence bytes in
+content-addressed storage under a CaptureContract, which also decides
+whether the body may be erased.</li>
+<li><strong>Attestation:</strong> a signed support, contradiction or
+unsure on a Claim, with an observation time and an optional end; the
+facts worker indexes them as <code>door_events</code>
+(<code>src/cruxible_core/consumers/next/facts.py:182-187</code>).</li>
+<li><strong>Change-set record:</strong> per generation, the members, law
+evidence, required tier, approval requirements, approvals, actor binding
+and mandate digest
+(<code>src/cruxible_core/proposals/settlement.py:152-170</code>,
+<code>:278-308</code>).</li>
+<li><strong>Projections:</strong> <code>claim_facts</code> per Claim
+with lifecycle, verdict, status and visibility
+(<code>src/cruxible_core/consumers/next/facts.py:135-141</code>);
+<code>claim_units</code> per live Claim with an inverse-declaring type
+(<code>src/cruxible_core/indexes/claim_units.py:49-60</code>).</li>
+</ul>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There is no vector search and no model in the read path. A compact
+query selects by kind, filters by field, follows relation ClaimTypes,
+and matches <code>contains</code> as a case-folded substring
+(<code>src/cruxible_core/service/discovery/compact_query.py:1571-1575</code>).
+Named queries add absence tests, hops and a visibility setting; a
+<code>current</code> read hides stale and not-yet-effective values
+(<code>tests/core_support/_query_reach_world.py:1-6</code>).</p>
+<p>The default is live Claims only (<code>compact_query.py:199</code>).
+Within a slot the answer is what resolution placed <code>accepted</code>
+or <code>conflicted</code>; when nothing in the slot is either, the
+ineligible Claims are shown with their flags
+(<code>compact_query.py:966-983</code>). Nones are listed beside values
+and never as one, and a query never follows a none as a
+relationship.</p>
+<p>Every read names the coordinate it answered at, and <code>--at</code>
+answers <code>query</code>, <code>get</code> and <code>orient</code> at
+any past generation by number or Git object id
+(<code>docs/asking-questions.md:266-279</code>). The projection of an
+evicted generation is rebuilt from the ledger on demand
+(<code>docs/architecture.md:200-211</code>).</p>
+<p>The agent also reads plain files: the floor, YAML mirrors of accepted
+state delivered to the workspace after each generation, which it can
+grep beside its Markdown.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes block the caller. The proposal is evaluated in the request
+and, when the policy and tier allow it, activated in the same call, so
+the value is readable at the receipt's coordinate when the call returns
+(<code>docs/review-and-governance.md:17-22</code>). A write that stops
+at a proposal changes nothing a reader sees until it is approved and
+activated (<code>docs/architecture.md:67-70</code>).</p>
+<p>Change sets are atomic: one or more value changes, document sections
+and definitions accepted or refused together. <code>--expect</code> and
+<code>--expect-absent</code> make a write compare-and-set on the current
+value, and <code>--dry-run</code> runs every check without proposing.
+Refusals name a code and a repair.</p>
+<p>A new value is a revision of the Claim it replaces or a new lineage;
+a retirement is a Claim artifact in the retired state naming its
+predecessor. A Claim that pins another with <code>based-on</code> is not
+revised when the other moves; <code>next</code> lists it as
+<code>claim_dependency_stale</code>.</p>
+<p>No background pass rewrites Claims. Lines propose or settle changes
+through the same candidate path, and the findings worker only computes
+rows. Capture erasure removes a retained body when its contract declares
+<code>erasure: authorized_by_rule</code>, and leaves the envelope and
+the Claims citing it
+(<code>docs/evidence-and-admission.md:449-480</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No model call on any write. Each accepted generation adds a Git
+commit and a full SQLite projection piece; the daemon keeps the head and
+64 generations, and repacks the ledger every 64
+(<code>docs/architecture.md:194-262</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers 84 tools
+(<code>src/cruxible_core/mcp/tools.py</code>). The shipped Claude Code
+plugin starts it with <code>uvx</code> at version 0.6.5, with
+<code>CRUXIBLE_MODE</code> set to <code>admin</code> and an allowlist of
+26 tools that includes <code>cruxible_set</code>,
+<code>cruxible_write</code>, <code>cruxible_retire</code>,
+<code>cruxible_proposal_approve</code> and
+<code>cruxible_proposal_activate</code>
+(<code>plugins/cruxible/.mcp.json:1-17</code>).
+<code>cruxible_proposal_approve</code> takes a <code>signer_id</code>
+whose key comes from the server's key directory
+(<code>src/cruxible_core/mcp/tools.py:675-708</code>).</p>
+<p>Five core skills (<code>survey</code>, <code>adopt-kit</code>,
+<code>create-state</code>, <code>automate-state</code>,
+<code>review-state</code>) install from the CLI. The plugin's governance
+reference has the author never approve its own proposal and has a
+subagent acting as the <code>reviewer</code> principal approve it with
+<code>cruxible_proposal_approve</code>
+(<code>plugins/cruxible/skills/_shared/references/governance-flow.md:18-33</code>).</p>
+<p><code>cruxible hook install</code> adds a <code>SessionStart</code>
+hook that prints three to five lines of attention work from
+<code>next</code>, or one orientation line when the queue is clean; it
+never starts a daemon and never writes
+(<code>src/cruxible_core/cli/commands/hook.py:1-18</code>). The SDK
+offers typed handles generated from the vocabulary into
+<code>.cruxible/world.pyi</code>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3
+id="approval-is-a-record-and-the-shipped-plugin-holds-the-pen">Approval
+is a record, and the shipped plugin holds the pen</h3>
+<p>The independent-approval law is real. A creator's signature is
+refused at prepare
+(<code>src/cruxible_core/service/proposals/review.py:801-823</code>),
+settlement verifies approvals with the creator excluded
+(<code>src/cruxible_core/proposals/settlement.py:604-610</code>), and a
+committed test requires both refusals
+(<code>tests/test_proposals/test_approval_policy.py:181-206</code>).
+With <code>--auth</code>, the credential decides the principal and caps
+the tier, and a client can only lower it
+(<code>src/cruxible_core/server/auth.py:567-633</code>); approve, reject
+and activate need <code>graph_write</code>
+(<code>src/cruxible_core/runtime/permissions.py:172-175</code>).</p>
+<p>The defaults do not use it. Without auth the principal a request
+names is a claim, and the unauthenticated ceiling is <code>admin</code>
+(<code>src/cruxible_core/server/auth.py:576-585</code>,
+<code>src/cruxible_core/runtime/permissions.py:237-243</code>). The
+reviewer's key sits in the same user's config directory. The project
+says so: review by a separate principal is <em>"a convention, not a
+control"</em> in that mode (<code>SECURITY.md:55-64</code>;
+<code>docs/review-and-governance.md:358-374</code>). A refused write
+returns the exact approve call with the reviewer as signer
+(<code>src/cruxible_core/service/authoring/landing.py:317-332</code>).</p>
+<h3 id="evidence-decides-what-a-value-is-worth">Evidence decides what a
+value is worth</h3>
+<p>A verdict counts admitted Captures and accepted attestations, and a
+ClaimType can require captured evidence from a fresh fetch. Citations
+pin exact bytes; when a passage changes, <code>next</code> offers a
+rebind or a retirement. The architecture document separates integrity
+from isolation: content hashes guard against accidents, not against a
+process running as the daemon's user
+(<code>docs/architecture.md:95-117</code>).</p>
+<h3 id="what-a-rejection-leaves">What a rejection leaves</h3>
+<p>Claim ids are random, so a value retired as <code>was-wrong</code>
+and written again is a new Claim. The refusal index keys each retired
+Claim and each rejected proposal on subject, predicate, qualifier,
+object and evidence digests, and surfaces a match to the reviewer and in
+<code>next</code>; by its own docstring it does not refuse or change
+settlement
+(<code>src/cruxible_core/proposals/refusal_index.py:1-36</code>). The
+refusing record is a none, which a writer asserts separately.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>tombstone</code></strong> — present. A live none
+refuses its value on a many-valued field at the candidate boundary;
+one-valued nones are revised by <code>set</code>, and retiring as wrong
+writes no none.</li>
+<li><strong><code>trust_state</code></strong> — present. Retired Claims
+are off by default, and overturned or ineligible contenders are not
+served beside an accepted one.</li>
+<li><strong><code>bitemporal</code></strong> — present. An effective
+interval on the statement, judged at evaluation time, beside the
+generation that recorded it.</li>
+<li><strong><code>audit_log</code></strong> — present. A signed
+change-set receipt in every generation, with <code>main</code> advanced
+by compare-and-set.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+exact-list cases for a retired edge, stale and future values and a
+none.</li>
+<li><strong><code>scope_enforced</code></strong> — withheld. Each
+instance is its own ledger, and an authenticated credential may be bound
+to one instance; that is a physical partition, and Claims carry no scope
+key a read filters on.</li>
+<li><strong><code>human_review</code></strong> — withheld. Under
+<code>--auth</code> a <code>governed_write</code> agent cannot approve
+or activate, which is the mark's shape. The shipped plugin runs the
+agent at <code>admin</code> with approve and activate on its allowlist,
+and its skill has a subagent approve as the reviewer.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is pytest: 9,232 test function definitions in 1,042 test
+files under <code>tests/</code>, organised by domain. CI runs it on
+Python 3.11, 3.12 and 3.13, four shards each, against a pinned checkout
+of the separate providers repository, whose tests fail rather than skip
+when it is missing (<code>.github/workflows/ci.yml</code>). Architecture
+tests guard package boundaries and forbid kit or provider names in core.
+I ran none of them.</p>
+<p>The memory-relevant cases are exact lists over populated worlds: the
+retired edge read at the head and at the prior generation, the SBOM read
+excluding stale, future and none-only occurrences, and the polarity
+refusal.</p>
+<p><code>benchmarks/agent_memory_series</code> compares Cruxible against
+a skill's findings file across a repository's changes, and states it has
+no real target and no live model integration
+(<code>benchmarks/agent_memory_series/README.md:1-6</code>); its arm B
+has a reviewer subagent approve as its own principal (<code>:44</code>).
+The other benchmark directories time Procedure delivery and ledger
+reopening at scale.</p>
+<p>Cases to want: a value written beside a live none on a many-valued
+field; a read after a reviewer rejects a proposal; a Line settling a
+value retired as wrong, asserting what <code>next</code> reports.</p>
+<p>No paper describes Cruxible. <code>CITATION.cff</code> is absent, and
+the README cites LongMemEval and MemoryAgentBench as motivation
+(<code>README.md:239-243</code>).</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Cite bytes, not files.</strong> A citation that pins the
+exact passage lets an edit bring back exactly the Claims that rest on
+it.</li>
+<li><strong>Make absence a value.</strong> A none with its own evidence,
+refused beside the value it denies, separates "checked, not there" from
+"never looked".</li>
+<li><strong>Put the receipt in the commit.</strong> A change-set record
+inside each generation makes the history and the authority one
+object.</li>
+<li><strong>Answer at a coordinate.</strong> A read that names the
+generation it came from can be reproduced, and <code>--at</code> costs a
+projection rebuild.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not ship the approve verb with the author's
+tools.</strong> An admin-tier plugin with approve and activate on its
+allowlist makes cosign a request to the model.</li>
+<li><strong>Do not let a rejection end at an index that only
+informs.</strong> If retiring as wrong should stop a value, write the
+none in the same change.</li>
+<li><strong>Do not make readers learn three status axes.</strong>
+Lifecycle, verdict and resolution are each sound; a caller reading one
+flag will misjudge the others.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a team, or one careful developer, keeping cited operational
+knowledge about a codebase, a fleet or a vulnerability inventory, where
+a value must say what it rests on and come back when that changes. It
+suits deterministic pipelines that earn the right to settle fields.</p>
+<p>Walk away if you want conversational recall, semantic search, or a
+small library to embed. The daemon, the ledger and the vocabulary are a
+commitment, and the review gate needs an authenticated deployment you
+configure yourself.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether retiring a Claim <code>was-wrong</code> on a ClaimType with
+an inverse is meant to offer writing the none in the same change.</li>
+<li>Whether the plugin's <code>admin</code> default and its approve
+tools are intended for instances under independent approval.</li>
+<li>Why <code>SECURITY.md</code> lists 0.5.x as the supported line at
+version 0.6.5.</li>
+<li>How a deployment is meant to keep the reviewer key out of the author
+agent's reach on one machine without a second OS user.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Contracts:
+<code>packages/cruxible-client/src/cruxible_client/contracts/claims.py</code>,
+<code>.../contracts/claim_verdicts.py</code>,
+<code>.../contracts/refusal_receipts.py</code>,
+<code>.../contracts/governance.py</code></li>
+<li>Proposals and settlement:
+<code>src/cruxible_core/proposals/proposals.py</code>,
+<code>src/cruxible_core/proposals/settlement.py</code>,
+<code>src/cruxible_core/proposals/refusal_index.py</code></li>
+<li>Ledger: <code>src/cruxible_core/ledger/git.py</code>,
+<code>src/cruxible_core/ledger/activation.py</code></li>
+<li>Indexes: <code>src/cruxible_core/indexes/claim_units.py</code>,
+<code>src/cruxible_core/consumers/next/facts.py</code></li>
+<li>Reads:
+<code>src/cruxible_core/service/discovery/compact_query.py</code>,
+<code>src/cruxible_core/service/discovery/get.py</code>,
+<code>src/cruxible_core/service/discovery/claim_status.py</code>,
+<code>src/cruxible_core/service/discovery/next.py</code></li>
+<li>Writes and review:
+<code>src/cruxible_core/service/authoring/write_verbs.py</code>,
+<code>src/cruxible_core/service/authoring/landing.py</code>,
+<code>src/cruxible_core/service/proposals/review.py</code></li>
+<li>Access: <code>src/cruxible_core/runtime/permissions.py</code>,
+<code>src/cruxible_core/server/auth.py</code>,
+<code>src/cruxible_core/server/registry.py</code></li>
+<li>Agent surface: <code>src/cruxible_core/mcp/tools.py</code>,
+<code>src/cruxible_core/cli/commands/hook.py</code>,
+<code>plugins/cruxible/</code></li>
+<li>Docs: <code>docs/architecture.md</code>,
+<code>docs/concepts.md</code>,
+<code>docs/review-and-governance.md</code>,
+<code>SECURITY.md</code></li>
+<li>Tests: <code>tests/test_service/test_write_inverse.py</code>,
+<code>tests/test_service/test_get_incoming.py</code>,
+<code>tests/test_query/test_query_pair_hops.py</code>,
+<code>tests/test_query/test_query_reach.py</code>,
+<code>tests/test_proposals/test_approval_policy.py</code>,
+<code>tests/test_mcp/test_playbill_permissions.py</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>. <code>.gitmodules</code> is absent.</p>
+<ul>
+<li><strong>No vector or embedding read.</strong>
+<code>git grep -n -i -E 'embedding|cosine|sqlite_vec|faiss|vector' -- src/cruxible_core/query src/cruxible_core/service/discovery src/cruxible_core/indexes</code>
+returns nothing; the same pattern over <code>src</code> returns
+unrelated hits such as <code>authoring/preflight.py:1</code>.</li>
+<li><strong>No model client in the engine.</strong>
+<code>git grep -n -i -E 'openai|anthropic|ollama|litellm' -- src pyproject.toml</code>
+returns nothing; over the whole tree it returns only packaging notes in
+<code>plugins/README.md:191-197</code>.</li>
+<li><strong>No scope key on reads within an instance.</strong>
+<code>git grep -n -i -E 'tenant|owner_id|user_id' -- src/cruxible_core/query src/cruxible_core/service/discovery src/cruxible_core/indexes</code>
+returns nothing; over <code>src</code> it returns provider-runtime and
+execution-policy comments.</li>
+<li><strong>The CLI value verbs take no effective time.</strong>
+<code>git grep -n -i 'effective' -- src/cruxible_core/cli</code> returns
+two lines of egress reporting at
+<code>commands/playbill.py:10122-10125</code>.</li>
+<li><strong>The refusal index is read, not enforced.</strong>
+<code>git grep -l 'prior_refusal' -- src</code> returns seven files: the
+index, the review and summary services, <code>next</code>, its
+settled-refusals consumer, procedure runs and the CLI renderer; none is
+in the candidate laws.</li>
+<li><strong>Only one direction of the polarity law has a write-path
+case.</strong> <code>git grep -n -l 'polarity_conflict' -- tests</code>
+returns <code>tests/test_service/test_write_inverse.py</code> and
+<code>tests/test_scale/test_claim_units_upkeep.py</code>; both write a
+none beside a value.</li>
+<li><strong>No paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- . ':!tests'</code>
+returns <code>README.md:239</code> and <code>:242</code>, two benchmarks
+cited as motivation.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/cruxible-ai/cruxible/commit/59fd8e36fb1e17432aff287fe00d3429e51e8065"><code class="commit-id" title="59fd8e36fb1e17432aff287fe00d3429e51e8065">59fd8e36…</code></a>.
+First reading, from the 2026-12-04 triage shortlist, at the head of
+<code>main</code>. Screened: four auto-run surfaces (the Claude Code
+marketplace and plugin manifests, the plugin's <code>.mcp.json</code>
+and <code>server.json</code>, both launching a package fetched by
+<code>uvx</code>); three dependency surfaces inside the cooldown, a
+count the depth-1 clone inflates; twelve build-time execution points,
+all of them <code>conftest.py</code> files; one unpinned surface;
+<code>AGENTS.md</code> and the plugin's skills read as data. Nothing was
+installed, built or run, and none of the 9,232 test functions was run.
+Five marks (<a href="#9-reliability-safety-and-trust">section
+9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
