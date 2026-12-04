@@ -897,6 +897,19 @@ Assembly and the graph views read only open intervals.
 <code>holds_at</code> exists and only a test calls it, so the past is
 not queryable, and restatement on title-word overlap ends a fact the
 writer did not mean to end.</p>
+<p><a href="../../systems/mem-plus-plus/">Mem++</a> closes the interval
+in event time and no read consults it. <code>valid_from</code> copies
+the caller's <code>occurred_at</code>, <code>created_at</code> is the
+server's clock, and automatic conflict consolidation picks the winner by
+<code>valid_from</code> and sets each loser's <code>valid_to</code> to
+the winner's start, so a document ingested late about an old decision
+does not win (<code>memory/consolidation.py:274-296</code>). The as-of
+bound every read applies is <code>occurred_at &lt;= θ</code>
+(<code>memory/store.py:58-66</code>), and no read path filters on
+<code>valid_to</code>, so a superseded row is returned inside its
+interval and past it alike; the loser keeps <code>is_active</code> true
+by design, and a manual retire writes wall-clock time into
+<code>valid_to</code> (<code>memory/mutate.py:118-120</code>).</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 940 reports.**
+**This page covers all 941 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8723,3 +8723,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, a fork of NeuralMemory; 142,254 lines of Python in `src/surreal_memory`, 596 commits dated 27 May to 19 November 2026, mostly the maintainer's; 7,866 pytest functions run in CI with a 65% coverage floor and against live SurrealDB 3.2.0 and 3.2.4, none run here. Two marks: `scope_enforced`, `negative_eval`.
 - Study when: corrections must stop being recalled without deleting them, or a vector search must stay inside one partition of a shared SurrealDB.
 - Do not copy when: hooks are the main write path and corrections must take effect, validity must be stated apart from record time, or the brain boundary must hold against the agent that names it.
+
+### [`mem-plus-plus`](../systems/mem-plus-plus/)
+- Best idea: **the as-of bound is in the base filter.** Every leg, lexical, tag and vector, and the three latest-dated reserve slots draw only from rows dated before the question's date, and an undated row fails the bound (`memory/store.py:324-333`, `memory/turn_context/adapters.py:88-104`).
+- Second idea: conflict consolidation picks the winner by event time, so a document ingested late about an old decision does not supersede the more recent one, and closes each loser's `valid_to` at the winner's date (`memory/consolidation.py:274-296`).
+- Biggest risk: **a supersession recall does not read.** Automatic supersession leaves `is_active` true, and recall reads neither `valid_to` nor `superseded_by_id`, so the replaced value reaches the answerer unmarked beside its replacement (`memory/consolidation.py:285-296`, `memory/recall.py:102-116`).
+- Second risk: the user scope is `MEMORY_USER` or the OS login and the project a context variable, selectors by the code's own account; `authority` has no writer; configuration comments state a vector weight of 4.0 and a cap of 50 where the defaults are 2.0 and 200, and the configuration's note says the OrgMemBench numbers fall at the defaults (`memory/config.py:13-16`, `:66-80`).
+- Most reusable component: `_recall_scoped` in `memory/store.py:341-525` for scope-first fusion with a recency reserve, and `eval/tests/test_project_scope.py:55-69` for a scope test against a populated neighbour.
+- Maturity impression: Apache-2.0 with no copyright line; 6,811 lines of Python in 36 files under `memory`, in 50 commits dated 3 September to 3 December 2026, 44 under one author name; 581 pytest functions, the PostgreSQL ones skipped without a database, no CI, none run here; a paper, [arXiv:2610.02002](https://arxiv.org/abs/2610.02002). Three marks: `bitemporal`, `scope_enforced`, `negative_eval`.
+- Study when: questions are asked of a shared record written by many authors, the answer depends on what held on a date, and you want no model on the write path.
+- Do not copy when: a replaced value must stop reaching the agent, several people must not read each other's projects, or one record must be erasable.

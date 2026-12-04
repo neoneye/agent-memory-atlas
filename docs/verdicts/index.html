@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 940 reports.</strong></p>
+<p><strong>This page covers all 941 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39152,6 +39152,50 @@ SurrealDB.</li>
 <li>Do not copy when: hooks are the main write path and corrections must
 take effect, validity must be stated apart from record time, or the
 brain boundary must hold against the agent that names it.</li>
+</ul>
+<h3 id="mem-plus-plus"><a
+href="../systems/mem-plus-plus/"><code>mem-plus-plus</code></a></h3>
+<ul>
+<li>Best idea: <strong>the as-of bound is in the base filter.</strong>
+Every leg, lexical, tag and vector, and the three latest-dated reserve
+slots draw only from rows dated before the question's date, and an
+undated row fails the bound (<code>memory/store.py:324-333</code>,
+<code>memory/turn_context/adapters.py:88-104</code>).</li>
+<li>Second idea: conflict consolidation picks the winner by event time,
+so a document ingested late about an old decision does not supersede the
+more recent one, and closes each loser's <code>valid_to</code> at the
+winner's date (<code>memory/consolidation.py:274-296</code>).</li>
+<li>Biggest risk: <strong>a supersession recall does not read.</strong>
+Automatic supersession leaves <code>is_active</code> true, and recall
+reads neither <code>valid_to</code> nor <code>superseded_by_id</code>,
+so the replaced value reaches the answerer unmarked beside its
+replacement (<code>memory/consolidation.py:285-296</code>,
+<code>memory/recall.py:102-116</code>).</li>
+<li>Second risk: the user scope is <code>MEMORY_USER</code> or the OS
+login and the project a context variable, selectors by the code's own
+account; <code>authority</code> has no writer; configuration comments
+state a vector weight of 4.0 and a cap of 50 where the defaults are 2.0
+and 200, and the configuration's note says the OrgMemBench numbers fall
+at the defaults (<code>memory/config.py:13-16</code>,
+<code>:66-80</code>).</li>
+<li>Most reusable component: <code>_recall_scoped</code> in
+<code>memory/store.py:341-525</code> for scope-first fusion with a
+recency reserve, and <code>eval/tests/test_project_scope.py:55-69</code>
+for a scope test against a populated neighbour.</li>
+<li>Maturity impression: Apache-2.0 with no copyright line; 6,811 lines
+of Python in 36 files under <code>memory</code>, in 50 commits dated 3
+September to 3 December 2026, 44 under one author name; 581 pytest
+functions, the PostgreSQL ones skipped without a database, no CI, none
+run here; a paper, <a
+href="https://arxiv.org/abs/2610.02002">arXiv:2610.02002</a>. Three
+marks: <code>bitemporal</code>, <code>scope_enforced</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: questions are asked of a shared record written by many
+authors, the answer depends on what held on a date, and you want no
+model on the write path.</li>
+<li>Do not copy when: a replaced value must stop reaching the agent,
+several people must not read each other's projects, or one record must
+be erasable.</li>
 </ul>
         </article>
       </div>

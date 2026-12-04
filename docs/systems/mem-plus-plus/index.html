@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An Apache-2.0 organizational
+memory engine for LLM agents that stores every record verbatim and dated
+in PostgreSQL and selects among versions at read time.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Mem++ — Agent Memory Atlas">
+    <meta property="og:description" content="An Apache-2.0
+organizational memory engine for LLM agents that stores every record
+verbatim and dated in PostgreSQL and selects among versions at read
+time.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mem++ — Agent Memory Atlas">
+    <meta name="twitter:description" content="An Apache-2.0
+organizational memory engine for LLM agents that stores every record
+verbatim and dated in PostgreSQL and selects among versions at read
+time.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Mem++ — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Mem++",
+      "description": "An Apache-2.0 organizational memory engine for LLM agents that stores every record verbatim and dated in PostgreSQL and selects among versions at read time.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Organizational memory that keeps every
+dated record and lets the question choose, while automatic supersession
+changes nothing recall reads</p>
+          <h1>Mem++</h1>
+          <p class="document-deck">An Apache-2.0 organizational memory
+engine for LLM agents that stores every record verbatim and dated in
+PostgreSQL and selects among versions at read time.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/AIDAChip-Inc/mem-plus-plus">
+              <span>Source</span>
+              <strong>AIDAChip-Inc/mem-plus-plus</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/AIDAChip-Inc/mem-plus-plus/commit/c145d119887931a993b393b5a98682b89ee38a1e" title="c145d119887931a993b393b5a98682b89ee38a1e">
+              <span>Analyzed revision</span>
+              <code>c145d119…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-04</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/AIDAChip-Inc--mem-plus-plus" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>AIDAChip-Inc--mem-plus-plus</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, with the appendix's copyright line left as the template;
+pyproject.toml declares no licence</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>6,811
+lines of Python in 36 files under memory (the store is memory/store.py,
+701 lines, and the opt-in turn-context selector 1,905), 2,471 lines in
+the Gradio demo, 4,711 in the evaluation harness, 978 in four benchmark
+adapters, three Alembic migrations, and 8,863 lines of
+tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>50
+commits dated 3 September to 3 December 2026, 44 under one author name
+and six under two others; the GitHub repository was created on 3
+September; version 0.1.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>581
+pytest functions in 53 files; the PostgreSQL suites skip without a
+reachable database, some engine tests run on SQLite, and no CI workflow
+is committed; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Mem++ is AIDAChip's organizational memory engine for LLM agents,
+published as a self-contained replica of an internal production engine.
+It keeps every record whole, with its event date and contributor, in one
+PostgreSQL table, and writes through its main path with no model call. A
+question is answered by a scope and date filter, three ranked legs fused
+by weighted reciprocal rank, and three slots reserved for the
+latest-dated matches.</p>
+<p>Notable: the event-time bound sits in the base query of every read,
+so a question can be asked of the record as it stood on a date.
+Automatic consolidation picks a conflict's winner by event time rather
+than ingest order. The scope boundary is tested against populated
+neighbours, and the dated evaluation records state their protocol, cost
+and confidence intervals.</p>
+<p>Weak: automatic supersession writes <code>valid_to</code> and a
+pointer and leaves the loser active, and recall reads neither column, so
+the old value is delivered unmarked beside its replacement. Scope keys
+come from an environment variable or the OS login. Comments in the
+configuration and the store describe ranking constants the defaults do
+not use, and no CI runs the suite.</p>
+<p>Three marks are present and four are withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p><strong>Licence.</strong> The grant covers a copy, not the system the
+paper measured. <code>pyproject.toml</code> calls the package a
+<em>"faithful replica"</em> of the AIDAChip engine, that engine is not
+in the tree, and the README says the entity-graph variant
+Mem<sup>g</sup>++ in the paper's tables is not packaged. The licence is
+Apache-2.0 in <code>LICENSE</code>, whose appendix is left as the
+template, so the tree carries no copyright line, and
+<code>pyproject.toml</code> declares no licence.
+<code>eval/judge.py</code> reproduces Mem0's Apache-2.0 judge prompt and
+LongMemEval's MIT prompts with their notices. <code>SECURITY.md</code>
+describes a local research tool with no authentication or tenant
+isolation and names no private reporting channel.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A record is a document, not a fact. The verbatim write stores the
+text as given, dated by the caller, and never asks a model what it means
+(<code>memory/recall.py:313-324</code>). Interpretation happens at read
+time, by ranking and, on the opt-in path, by one listwise model
+call.</p>
+<p>Two sets of columns decide what a reader can see and what is on
+record. <code>is_active</code> is the filter every read applies.
+<code>valid_to</code> and <code>superseded_by_id</code> record that a
+value was replaced (<code>memory/models.py:154-165</code>). They are
+separate on purpose: automatic conflict supersession sets the second
+pair and leaves <code>is_active</code> true, which the code calls the
+<em>"queryable-A property"</em>
+(<code>memory/consolidation.py:274-296</code>). A manual retire from the
+Memory tab sets all three (<code>memory/mutate.py:100-132</code>).</p>
+<p>The consequence is that an automatically superseded value reaches a
+reader as any other row does. Recall returns summary, date, hit count
+and contributor (<code>memory/recall.py:102-116</code>), so the
+answering model sees two dated claims and must choose. That is the
+design's thesis; the paper's abstract puts it as leaving <em>"the choice
+to the answering model"</em>.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — only is_active decides what recall can return; automatic supersession leaves it true, so the replaced value is delivered unmarked</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: only is_active decides what recall can return; automatic supersession leaves it true, so the replaced value is delivered unmarked
+flowchart TD
+    V[&quot;store_facts_verbatim&lt;br/&gt;no model call&quot;] --&gt; ROW
+    G[&quot;demo post-turn hook&lt;br/&gt;one Haiku call&quot;] --&gt; ROW
+    ROW[&quot;agent_memory row&lt;br/&gt;occurred_at, valid_from,&lt;br/&gt;created_at, is_active&quot;]
+    ROW --&gt; SC{&quot;own scope or team pool,&lt;br/&gt;is_active, and&lt;br/&gt;occurred_at before θ?&quot;}
+    SC -- &quot;no&quot; --&gt; OUT[&quot;not a candidate&quot;]
+    SC -- &quot;yes&quot; --&gt; LEGS[&quot;lexical, tag, vector&lt;br/&gt;weighted RRF&lt;br/&gt;+ 3 latest-dated slots&quot;]
+    LEGS --&gt; EV[&quot;rows to the reader:&lt;br/&gt;text, date, author&quot;]
+    ROW --&gt; CON[&quot;consolidate(persona)&lt;br/&gt;cosine at least 0.85&quot;]
+    CON --&gt; CL{&quot;Haiku: conflict,&lt;br/&gt;restatement, distinct?&quot;}
+    CL -- &quot;conflict&quot; --&gt; SUP[&quot;losers get valid_to&lt;br/&gt;and superseded_by_id;&lt;br/&gt;is_active stays true&quot;]
+    CL -- &quot;restatement&quot; --&gt; ARC[&quot;new root row;&lt;br/&gt;children inactive&quot;]
+    SUP --&gt; SC
+    ARC --&gt; SC
+    HUM[&quot;Memory tab retire&quot;] --&gt; RET[&quot;valid_to set,&lt;br/&gt;is_active false&quot;]
+    RET --&gt; SC</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>memory/</code> is the engine. <code>store.py</code> holds the
+write and the ranked read, <code>recall.py</code> the persona-level API
+and scope derivation, <code>consolidation.py</code> the merge and
+supersession pass, <code>mutate.py</code> the manual retire, merge and
+reset, and <code>browse.py</code> the read-only views the demo uses.
+<code>turn_context/</code> is a separate, opt-in read pipeline behind
+ports. <code>aml_api.py</code> and <code>memoryarena_api.py</code> are
+WSGI services for external benchmark harnesses.
+<code>snapshots.py</code>, <code>snapshot_pages.py</code>,
+<code>snapshot_merge.py</code> and <code>object_store.py</code> are an
+alternative backend: each session loads one published SQLite snapshot
+into memory and a writer publishes changed chunks with a conditional put
+(<code>memory/snapshots.py:1-5</code>).</p>
+<p><code>chat/</code> is a Gradio demo that replays the production hook
+loop: recall before the reply, extraction and storage after it
+(<code>chat/engine.py:1-20</code>). <code>eval/</code> is the benchmark
+harness, and <code>integrations/</code> packages adapters for
+MemoryBench, LongMemEval v2, benchd and MemoryArena.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>One PostgreSQL 16 or 17 with pgvector, migrated by Alembic, and
+Python 3.13. Embeddings default to an ONNX export of MiniLM-L6 run in
+process, so the core write and read paths need no API key; OpenAI
+embeddings need their own database because the column is fixed at 384
+dimensions (<code>memory/config.py:91-103</code>). The demo listens on
+loopback only and refuses any other host
+(<code>chat/app.py:401-409</code>). The object-store backend needs a
+store with conditional writes and searches differently, and the README
+says its published scores do not describe that backend.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Scope.</strong> <code>_scope</code> derives the user from
+<code>MEMORY_USER</code> or the OS login and the project and customer
+from fixed names, overridden by the <code>project_scope</code> context
+manager (<code>memory/recall.py:52-88</code>).</li>
+<li><strong>Verbatim write.</strong> <code>store_facts_verbatim</code> →
+<code>_persist_facts</code>: skip a summary that is active in the same
+scope, then <code>store.write</code> per fact
+(<code>memory/recall.py:160-221</code>, <code>:313-324</code>).</li>
+<li><strong>Row write.</strong> <code>PostgresMemoryStore.write</code>:
+idempotent on <code>source_message_id</code>, <code>valid_from</code>
+from <code>occurred_at</code>, full-text vector and embedding in
+process, tags reconciled against the scope's registry, commit
+(<code>memory/store.py:158-237</code>).</li>
+<li><strong>Recall.</strong> <code>recall_facts</code> →
+<code>recall_project_sections</code>: a team pass capped at eight, then
+the caller's own scope, own rows first
+(<code>memory/recall.py:119-157</code>,
+<code>memory/store.py:527-585</code>).</li>
+<li><strong>Rank.</strong> <code>_recall_scoped</code>: recency pool,
+lexical, tag and vector legs, weighted RRF, then the reserve
+(<code>memory/store.py:341-525</code>).</li>
+<li><strong>Hit writeback.</strong> <code>record_recall_hits</code>: one
+<code>UPDATE</code> setting <code>last_used_at</code> and
+<code>salience</code> on every returned row and <code>hit_count</code>
+on relevance matches (<code>memory/store.py:587-632</code>).</li>
+<li><strong>Consolidate.</strong> <code>consolidate</code> →
+<code>_consolidate_pool</code>: group, classify, then supersede, merge
+or skip; upsert the ledger row
+(<code>memory/consolidation.py:363-446</code>,
+<code>:503-544</code>).</li>
+<li><strong>HTTP add and search.</strong> <code>AMLService.add</code>
+writes one row per message with a receipt in the same transaction;
+<code>search</code> recalls with no hit writeback
+(<code>memory/aml_api.py:89-167</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<ul>
+<li><code>agent_memory</code>: id; <code>created_at</code>,
+<code>last_used_at</code>, <code>occurred_at</code>;
+<code>hit_count</code>, <code>last_hit_by</code>, <code>salience</code>;
+<code>memory_tier</code>; scope columns <code>user_id</code>,
+<code>customer_id</code>, <code>project_id</code>,
+<code>agent_type</code>, with <code>session_id</code> as provenance
+only; <code>discipline</code> and <code>authority</code>;
+<code>is_active</code>; <code>valid_from</code>, <code>valid_to</code>,
+<code>superseded_by_id</code>; <code>content</code>,
+<code>context_summary</code>, <code>agent_summary</code>,
+<code>content_tsv</code>, <code>embedding</code>;
+<code>source_message_id</code>; <code>parent_id</code>
+(<code>memory/models.py:118-200</code>).</li>
+<li><code>memory_tag</code> and <code>memory_tag_link</code>: a
+canonical label registry keyed on <code>user|persona|project</code>,
+unique per label (<code>memory/models.py:226-254</code>).</li>
+<li><code>memory_consolidation_run</code>: one row per scope key,
+overwritten on each run with the latest counts
+(<code>memory/models.py:273-291</code>,
+<code>memory/consolidation.py:473-500</code>).</li>
+<li><code>memory_api_request</code>: a receipt per HTTP add, keyed on a
+hash of scope and request id, with the payload digest to refuse a reused
+id (<code>memory/models.py:257-270</code>).</li>
+</ul>
+<p>Times: <code>created_at</code> is the server's clock.
+<code>occurred_at</code> is the caller's event date, or the model's on
+the extraction path. <code>valid_from</code> copies
+<code>occurred_at</code> when one is given and is otherwise the record
+time (<code>memory/store.py:220-221</code>). <code>authority</code> is
+written only from an argument no caller passes, and the Memory tab
+labels it <em>"Authority / trust level"</em>
+(<code>chat/memory_tab.py:225</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The scope list is the first filter on every leg: user, persona,
+project with <code>NULL</code> matching <code>NULL</code>,
+<code>is_active</code>, and <code>occurred_at</code> bounds when given
+(<code>memory/store.py:324-333</code>). An undated row fails any bound
+(<code>memory/recall.py:133-134</code>).</p>
+<p>Four candidate lists are drawn from that base. The recency slice is a
+pool, not a ranking signal. The lexical leg ORs the stop-word-stripped
+query terms into a <code>to_tsquery</code> and ranks by
+<code>ts_rank_cd</code>, after a comment recording that the conjunctive
+form returned zero rows for 70% of 60 LoCoMo questions
+(<code>memory/store.py:378-407</code>). The tag leg matches normalised
+query terms against the scope's tag labels. The vector leg orders by
+cosine distance on the HNSW index. Each leg takes up to 200 rows.</p>
+<p>Fusion is weighted reciprocal rank with <code>k = 60</code> and
+weights 1.0, 1.0 and 2.0 for lexical, tag and vector
+(<code>memory/config.py:54-80</code>). Rows sort by fused score, then
+log hit count, then a seven-day recency decay. The top
+<code>k − 3</code> are taken by rank and three more by latest event date
+among the remaining relevance matches
+(<code>memory/store.py:487-509</code>).</p>
+<p>Hits feed back. Every relevance-matched row returned by
+<code>recall_facts</code> increments <code>hit_count</code>, which
+breaks ties in later rankings; the HTTP search and snapshot readers skip
+the writeback (<code>memory/aml_api.py:152-155</code>,
+<code>memory/store.py:601</code>).</p>
+<p>The opt-in turn-context path runs the default recall, a
+conversation-aware vector lane and a salient-term keyword lane in
+parallel under the same scope predicate
+(<code>memory/turn_context/adapters.py:88-104</code>). One listwise call
+to a configured model, <code>claude-opus-5-5</code> by default, keeps a
+subset; a failed or timed-out call injects up to 24 rows with no model
+(<code>memory/config.py:140-151</code>).</p>
+<p>What reaches the reader is text and a date. The demo prefixes each
+row with its date (<code>chat/engine.py:118-131</code>). The harness
+passes the stored text alone (<code>eval/harness.py:160-162</code>), and
+its stored text carries the date and speaker inline
+(<code>eval/adapters/base.py:25-28</code>). Nothing on either path says
+a row was superseded.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The verbatim path blocks for one embedding computed in process and
+one commit; a record is retrievable when the call returns
+(<code>memory/store.py:223-237</code>). An exact summary that is active
+in the same scope is skipped, and a <code>source_message_id</code> makes
+a retried write return the existing row
+(<code>memory/recall.py:191-203</code>,
+<code>memory/store.py:184-196</code>).</p>
+<p>The demo's post-turn hook calls <code>store_facts</code> in
+<code>auto</code> mode, which resolves to the gated path: one Haiku call
+decides whether the turn is worth storing and returns a summary, tags,
+an event date and an agent-stated section
+(<code>memory/recall.py:224-273</code>,
+<code>memory/extraction.py:1-13</code>). With no model available the
+turn is not stored and the result says why. Atomic fact fan-out exists
+behind <code>MEMORY_ATOMIC_FACTS</code>, off by default
+(<code>memory/config.py:35</code>).</p>
+<p>The HTTP add endpoint writes each message as
+<code>role: content</code> with its timestamp, refuses the whole request
+if any embedding is missing, and commits the rows and the receipt
+together (<code>memory/aml_api.py:111-137</code>).</p>
+<p>No background pass rewrites the store. Consolidation runs when a
+person presses the demo's button or the harness calls it, over one
+scope's active, current, embedded rows; rows tagged
+<code>confidential</code> or <code>pinned</code> are excluded
+(<code>memory/consolidation.py:363-396</code>,
+<code>:129-132</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The main write and read paths cost no model calls. The demo's write
+costs one Haiku call per turn. Consolidation costs one classification
+call per near-duplicate group and one merge call per restatement. The
+turn-context path costs one selector call per read, which the committed
+evaluation records at about $0.035 a question on LoCoMo and $0.16 on
+LongMemEval<sub>S</sub>.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>There is no MCP server or tool registry. An agent reaches memory
+through the Python API, through the demo's hook replay, or through the
+HTTP services built for external evaluation harnesses. The AML service
+accepts only <code>/add</code> and <code>/search</code> behind a bearer
+token of at least 32 characters, compared in constant time
+(<code>memory/aml_api.py:83-87</code>, <code>:185-187</code>). The
+MemoryArena facade adds <code>initialize</code>, <code>add</code> and
+<code>wrap_user_prompt</code> on the same base
+(<code>memory/memoryarena_api.py:35-60</code>).</p>
+<p>The demo's Memory tab gives a person browse, inspect, retire, merge,
+reset and consolidate, each behind a confirm box or a one-click button
+(<code>chat/memory_tab.py:346-439</code>, <code>:586-614</code>). The
+model in the demo has no tool that writes memory; its post-turn write is
+the hook's.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<h3 id="supersession-that-recall-does-not-read">Supersession that recall
+does not read</h3>
+<p><code>supersede_conflict</code> closes each loser's interval at the
+winner's event date and points it at the winner, leaving
+<code>is_active</code> true
+(<code>memory/consolidation.py:285-296</code>). The recall path filters
+<code>is_active</code> and reads neither <code>valid_to</code> nor
+<code>superseded_by_id</code>; the only reads of <code>valid_to</code>
+in <code>memory/</code> are the consolidation pool, the browse view and
+a model property (<code>memory/consolidation.py:383</code>,
+<code>memory/browse.py:162</code>, <code>memory/models.py:205</code>).
+The old value competes for the same slots and arrives with no mark. That
+is the stated design, and it means the supersession is on record for a
+person browsing and invisible to the reader.</p>
+<h3 id="scope-is-a-selector">Scope is a selector</h3>
+<p>The user id is a hash of <code>MEMORY_USER</code> or the OS login,
+and <code>project_scope</code> says of itself that it is <em>"a scope
+selector, not authentication"</em>
+(<code>memory/recall.py:52-88</code>). Team recall spans every persona
+and user in the project. The Memory tab gates its actions on the project
+pool only, so one persona's rows can be retired from another's view
+(<code>memory/mutate.py:83-97</code>). <code>SECURITY.md</code> states
+the boundary: single user, loopback, no tenant isolation.</p>
+<h3 id="what-the-comments-say-and-the-code-does">What the comments say
+and the code does</h3>
+<p><code>memory/config.py:13-16</code> lists vector weight 4.0 and a
+candidate cap of 50; the defaults are 2.0 and 200 (<code>:73</code>,
+<code>:80</code>). The degraded-path warning comment in
+<code>memory/store.py:105</code> repeats 4.0 of 6.0.
+<code>memory/config.py:40-42</code> says no ported code reads
+<code>MEMORY_SUPERSESSION</code>;
+<code>memory/consolidation.py:403</code> reads it. The configuration's
+own note says the OrgMemBench numbers were measured under 4.0 and 50 and
+fall at the default (<code>memory/config.py:66-72</code>).</p>
+<h3 id="deletion">Deletion</h3>
+<p>The one hard delete empties all three memory tables
+(<code>memory/mutate.py:199-220</code>). No path erases one record.</p>
+<h3 id="marks">Marks</h3>
+<ul>
+<li><strong><code>bitemporal</code></strong> — present.
+<code>valid_from</code> from the event date beside the server's
+<code>created_at</code>, and automatic supersession closes
+<code>valid_to</code> in event time and picks the winner by it. No read
+filters on the interval, and manual retires write wall-clock time into
+it.</li>
+<li><strong><code>scope_enforced</code></strong> — present. User,
+persona and exact project on every recall, with a team pass on customer
+and project, applied on the default and turn-context paths; the keys are
+selectors, not identities.</li>
+<li><strong><code>negative_eval</code></strong> — present. Populated
+cases keep another project, another customer, an inactive row, and later
+or undated rows out of default recall and each lane.</li>
+<li><strong><code>trust_state</code></strong> — withheld.
+<code>is_active</code> is a lifecycle flag that automatic supersession
+leaves true, and <code>authority</code> has no writer.</li>
+<li><strong><code>tombstone</code></strong> — withheld. A retired value
+is a row with <code>is_active</code> false, and the duplicate check
+counts active rows only (<code>memory/recall.py:191-201</code>), so the
+same text stored again is a new active record.</li>
+<li><strong><code>audit_log</code></strong> — withheld. The
+consolidation ledger is one overwritten row per scope and the HTTP
+receipt records requests; a retire's reason is logged and never stored
+(<code>memory/mutate.py:123-124</code>).</li>
+<li><strong><code>human_review</code></strong> — withheld. Every write
+takes effect at once; the Memory tab edits after the fact.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>581 pytest functions in 53 files: 152 engine tests, 151 harness
+tests, 135 for the turn-context pipeline, 76 for the demo, 30 end-to-end
+and 37 in the benchmark adapters. The engine and end-to-end suites skip
+their PostgreSQL cases when <code>MEMORY_DATABASE_URL</code> is unset or
+unreachable (<code>tests_engine/conftest.py:39-50</code>), and several
+mutation, consolidation and scope tests run on SQLite instead. No CI
+workflow is committed. I ran none of them.</p>
+<p>The scope cases are the strongest.
+<code>test_org_sharing_survives_and_other_examples_are_excluded</code>
+requires recall in one example's scope to return exactly its two facts
+while another example holds a matching one, on SQLite and on PostgreSQL
+(<code>eval/tests/test_project_scope.py:55-69</code>). The lane tests
+build a world of own, teammate, other-project, other-customer and
+inactive rows on one topic, and an as-of case with a dated-before, a
+dated-after and an undated row
+(<code>tests_engine/test_turn_context_lanes.py:83-176</code>).</p>
+<p>Two cases are weaker than their names. The manual-retire test seeds
+one row, retires it, and asserts no returned summary mentions it over a
+recall with nothing left to return
+(<code>tests_engine/test_mutate.py:66-82</code>). The conflict test
+dates its two rows in ingest order, so it cannot fail if the winner were
+picked by record time
+(<code>tests_engine/test_consolidation.py:205-231</code>).</p>
+<p>A paper describes the system: <em>Mem++: Non-Destructive Memory for
+Long-Term Organizational LLM Agents</em>, listed in the README as <a
+href="https://arxiv.org/abs/2610.02002">arXiv:2610.02002</a>, with the
+anonymous ICLR 2027 submission committed as
+<code>paper/mempp_iclr2027_submission.pdf</code>. Its abstract matches
+the code's write and read paths; its entity-graph variant is not in the
+tree. Dated evaluations under <code>docs/evaluations/</code> commit
+protocols and summary JSON; the per-question run files are gitignored,
+so run means recompute and confidence intervals do not.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the as-of bound in the base filter.</strong> Every leg
+and the reserve slots see only rows dated before θ, so a past question
+cannot be answered from a later document.</li>
+<li><strong>Pick a conflict's winner by event time.</strong> A document
+ingested late about an old decision does not overwrite the more recent
+one.</li>
+<li><strong>Reserve slots for the latest-dated matches.</strong> Three
+of <code>k</code> kept for recency among relevance matches puts the
+current version beside the most similar one.</li>
+<li><strong>Test scope against a populated neighbour.</strong> An exact
+expected set beside a matching row in another scope fails the way a leak
+does.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Do not record a supersession the reader cannot see.</strong>
+If <code>valid_to</code> is written, either filter on it or render it
+beside the row.</li>
+<li><strong>Do not derive identity from the OS login.</strong> A shared
+service needs a key that the caller cannot choose.</li>
+<li><strong>Do not leave tuning constants in comments.</strong> Two
+comments state weights the defaults abandoned.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a team evaluating organizational memory as a research question,
+or a single user who wants verbatim, dated recall with no model on the
+write path and a date bound on every read. Whatever you build, the dated
+evaluation records show how to report a memory result: protocol, cost,
+latency and a paired interval beside every delta.</p>
+<p>Walk away if several people share a deployment and must not read each
+other's projects, if a replaced value must stop reaching the agent, or
+if one record must be erasable.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether recall is meant to render <code>valid_to</code> or the
+superseding row, since consolidation computes both.</li>
+<li>Which RRF weights and candidate cap the paper's OrgMemBench tables
+used, given the configuration note that they do not reproduce at the
+defaults.</li>
+<li>Whether the production engine this replicates filters
+<code>is_active</code> the same way on the automatic path.</li>
+<li>Whether <code>authority</code> has a producer in the production
+engine.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li>Engine: <code>memory/store.py</code>, <code>memory/recall.py</code>,
+<code>memory/models.py</code>, <code>memory/config.py</code></li>
+<li>Consolidation and edits: <code>memory/consolidation.py</code>,
+<code>memory/mutate.py</code>, <code>memory/browse.py</code></li>
+<li>Extraction and model calls: <code>memory/extraction.py</code>,
+<code>memory/llm.py</code></li>
+<li>Turn-context path: <code>memory/turn_context/</code></li>
+<li>HTTP services: <code>memory/aml_api.py</code>,
+<code>memory/memoryarena_api.py</code></li>
+<li>Object-store backend: <code>memory/snapshots.py</code>,
+<code>memory/snapshot_pages.py</code>,
+<code>memory/snapshot_merge.py</code>,
+<code>memory/object_store.py</code>,
+<code>docs/object-store.md</code></li>
+<li>Schema: <code>alembic/versions/0001_initial_schema.py</code>,
+<code>alembic/versions/0002_memory_consolidation_run.py</code>,
+<code>alembic/versions/0003_memory_api_request.py</code></li>
+<li>Demo: <code>chat/engine.py</code>, <code>chat/memory_tab.py</code>,
+<code>chat/app.py</code></li>
+<li>Harness: <code>eval/harness.py</code>,
+<code>eval/memory_client.py</code>, <code>eval/adapters/</code></li>
+<li>Tests: <code>tests_engine/</code>, <code>tests/</code>,
+<code>eval/tests/</code>, <code>chat/test_*.py</code></li>
+<li>Paper and results: <code>paper/mempp_iclr2027_submission.pdf</code>,
+<code>docs/evaluations/</code></li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned commit with
+<code>/usr/bin/git grep</code>.</p>
+<ul>
+<li><strong>Recall reads no validity column.</strong>
+<code>git grep -n -E 'valid_to|valid_from' -- memory</code> returns
+writers in <code>memory/store.py:221</code>,
+<code>memory/aml_api.py:130</code>, <code>memory/mutate.py:119</code>
+and <code>memory/consolidation.py:285-353</code>, reads at
+<code>memory/consolidation.py:383</code>,
+<code>memory/browse.py:161-162</code> and
+<code>memory/models.py:205</code>, and docstrings; nothing in the read
+path of <code>memory/store.py</code>, in <code>memory/recall.py</code>
+or in <code>memory/turn_context/</code>.</li>
+<li><strong><code>authority</code> has no producer.</strong>
+<code>git grep -n -E 'authority *=' -- '*.py'</code> returns
+<code>memory/store.py:208</code> only, the pass-through of the
+<code>write</code> argument.</li>
+<li><strong>No append-only mutation record.</strong>
+<code>git grep -n -E '__tablename__|op.create_table\(' -- memory alembic</code>
+returns five tables;
+<code>git grep -n -i -E 'audit|event_log|changelog|history' -- memory alembic</code>
+returns docstrings and comments only.</li>
+<li><strong>No single-record delete.</strong>
+<code>git grep -n -E '\.delete\(|DELETE FROM' -- memory chat</code>
+returns <code>memory/mutate.py:214-216</code>, the full reset, and
+<code>memory/snapshot_merge.py:62</code>, which replays a writer's row
+diff.</li>
+<li><strong>No tombstone.</strong>
+<code>git grep -n -i -E 'tombstone' -- .</code> returns nothing;
+<code>git grep -n -i -E 'tombstone|blocklist|denylist|reject' -- memory</code>
+returns embedding size checks, a merge-conflict docstring and a word
+list in <code>memory/turn_context/_render.py:28</code>.</li>
+<li><strong>No MCP server.</strong>
+<code>git grep -n -i -l 'mcp' -- .</code> returns an SVG and the paper
+PDF.</li>
+<li><strong>No CI.</strong> <code>git ls-files .github</code> returns
+nothing.</li>
+<li><strong>The paper.</strong> <code>CITATION.cff</code> is absent;
+<code>git grep -n -i -E 'arxiv|doi\.org|bibtex' -- README.md llms.txt</code>
+returns the paper links at <code>README.md:10</code>, <code>:36</code>,
+<code>:538</code>, the BibTeX block at <code>README.md:838-846</code>
+and <code>llms.txt:32</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-04</strong> — <a
+href="https://github.com/AIDAChip-Inc/mem-plus-plus/commit/c145d119887931a993b393b5a98682b89ee38a1e"><code class="commit-id" title="c145d119887931a993b393b5a98682b89ee38a1e">c145d119…</code></a>.
+First reading, from the 2026-12-03 triage shortlist, at the head of
+<code>main</code> reached on 2026-12-04; the shortlist had assessed
+<code>c224b619fca1</code>. Screened: no auto-run surface; four
+build-time execution points (<code>eval/tests/conftest.py</code>,
+<code>tests/conftest.py</code>,
+<code>tests/turn_context/conftest.py</code>,
+<code>tests_engine/conftest.py</code>); two dependency surfaces inside
+the cooldown (<code>pyproject.toml</code>, <code>uv.lock</code>), a
+count the depth-1 clone inflates; no unpinned surface;
+<code>AGENTS.md</code> and <code>CLAUDE.md</code> read as data. Nothing
+was installed, built or run, and none of the 581 test functions was run.
+Three marks (<a href="#9-reliability-safety-and-trust">section
+9</a>).</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

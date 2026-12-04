@@ -315,6 +315,8 @@ date *"never decides which of two contradicting edges the graph retires"*
 
 [Post-Cortex](../../systems/post-cortex/) stores only the start and derives the end on every read. A record carries the writer's `valid_from` beside its timestamp and a list of the records it supersedes; one function walks a session's records and ends each interval where a superseding, contradicting or restating record begins, or where `forget` retired it, naming the reason (`crates/post-cortex-core/src/graph/temporal.rs:138-248`). Assembly and the graph views read only open intervals. `holds_at` exists and only a test calls it, so the past is not queryable, and restatement on title-word overlap ends a fact the writer did not mean to end.
 
+[Mem++](../../systems/mem-plus-plus/) closes the interval in event time and no read consults it. `valid_from` copies the caller's `occurred_at`, `created_at` is the server's clock, and automatic conflict consolidation picks the winner by `valid_from` and sets each loser's `valid_to` to the winner's start, so a document ingested late about an old decision does not win (`memory/consolidation.py:274-296`). The as-of bound every read applies is `occurred_at <= θ` (`memory/store.py:58-66`), and no read path filters on `valid_to`, so a superseded row is returned inside its interval and past it alike; the loser keeps `is_active` true by design, and a manual retire writes wall-clock time into `valid_to` (`memory/mutate.py:118-120`).
+
 ## A third clock
 
 Two clocks answer *what was true* and *what did we believe*. The temporal
