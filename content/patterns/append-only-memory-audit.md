@@ -265,8 +265,10 @@ is not a record of what happened to memory, it *is* where liveness lives, folded
 at read time on every briefing. That forces two properties most audit logs never
 need. The fold keys on the latest event by timestamp rather than by line order,
 with same-second ties broken on event *content*, so a reordered or concurrently
-written log folds identically. And unknown statuses resolve rather than vanish,
-because a writer who bothered to record a lifecycle fact meant something by it.
+written log folds identically. And an unknown status on a lifecycle row
+resolves rather than vanishes, because a writer who bothered to record a
+lifecycle fact meant something by it, while a row of a kind the fold does not
+list stays inert.
 It is append-only with one documented carve-out: after a forget's tombstone
 lands, `scrub_event_fields` replaces any `item_text`, `status` or `note` whose
 whole value is the forgotten one with a marker and keeps every row, so the

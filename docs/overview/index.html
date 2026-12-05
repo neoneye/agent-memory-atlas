@@ -675,15 +675,7 @@ that asserts an outcome — merged, deployed, tests green — without citing
 a tool result that shows it. Three of the atlas's harder extraction
 problems get deterministic answers here, and the module comments are
 unusually clear about what is left: <em>"verbatim matching certifies
-TRANSCRIPTION, not truth"</em>. A related backstop is worth stealing on
-its own. Because trust assignment is model-chosen, a "never do X" that
-the model paraphrases into prose leaves no quote to verify and can
-soften undetectably later — so <code>pin_imperatives</code> scans user
-turns for hard imperatives (must, never, don't, always, forbidden) with
-a regex and force-pins any the model skipped, through the same
-verification gauntlet. Soft modals are deliberately left to the model.
-It is the only place in this atlas where a system defends specifically
-against <em>constraint inversion</em>.</p>
+TRANSCRIPTION, not truth"</em>.</p>
 <p>The research lineage adds two capture disciplines the practical
 systems mostly lost. <a
 href="../systems/voyager/"><code>voyager</code></a> writes memory
@@ -2424,7 +2416,7 @@ in <code>V0/agent_memory_server/long_term_memory.py</code>.</li>
 <li><a href="../systems/daimon/"><code>daimon</code></a>:
 <code>serialize_strict()</code> in
 <code>plugin/daimon_briefing/serializer.py</code> with its gate chain
-(<code>sanitize_source_ids</code>, <code>pin_imperatives</code>,
+(<code>sanitize_source_ids</code>, <code>derive_stated_by</code>,
 <code>verify_quotes</code>, <code>ground_outcomes</code>);
 <code>merge()</code> in <code>carry.py</code>;
 <code>write_checkpoint()</code> in <code>store.py</code>.</li>
@@ -3207,8 +3199,8 @@ the structural-loss guard that is its best idea.</li>
 far exceed implementation — 4,256 for the LanceDB extension and 2,814
 for the memory-core doctor contract; no committed retrieval
 benchmark.</li>
-<li><a href="../systems/daimon/"><code>daimon</code></a>: 10,437 tests
-across roughly 172,700 lines against 70,000 lines of source, with
+<li><a href="../systems/daimon/"><code>daimon</code></a>: 12,063 tests
+across roughly 198,400 lines against 79,000 lines of source, with
 dedicated quote-verification, carry, read-view, redaction-leak, receipt,
 and host-isolation suites, and a read census that drives every CLI verb,
 MCP tool and viewer route against a store of sentinel values. Its
@@ -3565,13 +3557,12 @@ capture path. It fails when raw capture has no privacy, size, retention,
 or retrieval policy.</p>
 <p><a href="../systems/daimon/"><code>daimon</code></a> is the useful
 hybrid. Its main extraction is an LLM call, but every mechanism guarding
-that call is stdlib code: quote verification, outcome grounding,
-imperative pinning, carry, dedup, redaction, code anchors, the
-world-check probes, and the scar harvester that drafts
-negative-knowledge candidates from a session by regex and drops any hit
-with no file path in its own span. The lesson is not "avoid the model"
-but "never let the model be the only thing between a transcript and a
-durable claim".</p>
+that call is stdlib code: quote verification, outcome grounding, carry,
+dedup, redaction, code anchors, the world-check probes, and the scar
+harvester that drafts negative-knowledge candidates from a session by
+regex and drops any hit with no file path in its own span. The lesson is
+not "avoid the model" but "never let the model be the only thing between
+a transcript and a durable claim".</p>
 <p><a href="../systems/helm/"><code>helm</code></a> is the smallest
 instance and a clean demonstration of the pattern's real failure mode,
 which is not privacy but <em>keying</em>. One regex on the reply path —
