@@ -34,7 +34,7 @@ matrix:
   background: "A capture worker per host, and a nightly precision pass due once a day per scope that takes a backup before its first change and journals every verdict"
   trust: "Extracted rows failing structural or subject checks are parked or quarantined at write and never served; assistant-asserted rows are labelled and left out of session start; nightly deletions need a second model's confirmation, another vendor's when one is connected; injected memory is framed as data"
   strengths: "A correction that keeps history and leaves automatic recall in one transaction; a lifecycle log the database refuses to edit; a nightly cleanup that backs up first, journals undecided verdicts as well as applied ones, and needs a second model to agree"
-  risks: "Deletion leaves nothing behind, so removed text can be captured again; the value-keyed suppression table has no shipped caller; a parked row is never served or promoted; no workflow runs the tests; Agent Native uploads the day's sessions by default"
+  risks: "Deletion leaves nothing behind, so removed text can be captured again; the suppression table, keyed on a subject-and-attribute slot or a text hash, has no shipped caller; a parked row is never served or promoted; no workflow runs the tests; Agent Native uploads the day's sessions by default"
 ---
 
 ## 1. Executive Summary
@@ -304,7 +304,10 @@ The store has the mechanism that would close this.
 hash, and the extraction writer refuses a matching card. Its only producer is
 the `forget` branch of the mutate route with `suppressKey` or
 `suppressContent` (`packages/memory/src/engine/bindings/memory-forget-tool.ts:27-49`),
-and no adapter, CLI command or agent tool sends either.
+and no adapter, CLI command or agent tool sends either. Only the hash key
+holds the value. The slot key holds none, so a suppression on a subject and
+attribute would also refuse a corrected value for them, such as a new phone
+number.
 
 ### Lanes are fixed at write
 
@@ -324,8 +327,9 @@ shipped client sends it.
 
 ### Marks
 
-- **`tombstone`** — withheld. The suppression table is value-keyed and
-  consulted at the extraction write, and nothing shipped produces a row in it;
+- **`tombstone`** — withheld. The suppression table is keyed on a
+  subject-and-attribute slot or on a text hash and is consulted at the
+  extraction write, and nothing shipped produces a row in it;
   a retired row's hash blocks the same text only in its own project and
   category, keyed on that record.
 - **`trust_state`** — withheld. `lane` withholds parked and quarantined rows
@@ -498,5 +502,7 @@ Run from the repository root at the pinned commit with `/usr/bin/git grep`.
   `packages/chunking/src/chunk-config.ts:73`.
 
 ## History
+
+**2026-12-05** — [`59eec6e58a12f9dfb7ac324b31d168d1eb38e46e`](https://github.com/sno-ai/sno-station/commit/59eec6e58a12f9dfb7ac324b31d168d1eb38e46e) — corrected at the unchanged pin. The page called the suppression table value-keyed; only its text-hash key holds the value, and its subject-and-attribute key is a slot key that would refuse a corrected value too. No mark changes.
 
 **2026-12-04** — [`59eec6e58a12f9dfb7ac324b31d168d1eb38e46e`](https://github.com/sno-ai/sno-station/commit/59eec6e58a12f9dfb7ac324b31d168d1eb38e46e). First reading, at the head of `main` on 2026-12-04. Screened: no auto-run surfaces; five build-time execution points (four Makefiles and the `@snoai/memory` postinstall that downloads a tokenizer); nineteen dependency surfaces inside the cooldown; fourteen floating surfaces, most with no lockfile beside them; `AGENTS.md` read as data. Nothing was installed, built or run, and none of the 1,939 memory test cases was run. Four marks ([section 9](#9-reliability-safety-and-trust)).

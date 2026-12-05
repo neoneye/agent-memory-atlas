@@ -442,7 +442,10 @@ or on the text's hash, and the extraction writer refuses a matching
 card. Its only producer is the <code>forget</code> branch of the mutate
 route with <code>suppressKey</code> or <code>suppressContent</code>
 (<code>packages/memory/src/engine/bindings/memory-forget-tool.ts:27-49</code>),
-and no adapter, CLI command or agent tool sends either.</p>
+and no adapter, CLI command or agent tool sends either. Only the hash
+key holds the value. The slot key holds none, so a suppression on a
+subject and attribute would also refuse a corrected value for them, such
+as a new phone number.</p>
 <h3 id="lanes-are-fixed-at-write">Lanes are fixed at write</h3>
 <p><code>parked</code> and <code>quarantined</code> rows are excluded
 from every chunk search and refused by correction
@@ -462,9 +465,10 @@ shipped client sends it.</p>
 <h3 id="marks">Marks</h3>
 <ul>
 <li><strong><code>tombstone</code></strong> — withheld. The suppression
-table is value-keyed and consulted at the extraction write, and nothing
-shipped produces a row in it; a retired row's hash blocks the same text
-only in its own project and category, keyed on that record.</li>
+table is keyed on a subject-and-attribute slot or on a text hash and is
+consulted at the extraction write, and nothing shipped produces a row in
+it; a retired row's hash blocks the same text only in its own project
+and category, keyed on that record.</li>
 <li><strong><code>trust_state</code></strong> — withheld.
 <code>lane</code> withholds parked and quarantined rows from every read,
 and is fixed at write; <code>asserted_by</code> labels and is left out
@@ -660,6 +664,12 @@ returns <code>README.md:635-637</code> and a chunk-size citation in
 <code>packages/chunking/src/chunk-config.ts:73</code>.</li>
 </ul>
 <h2 id="history">History</h2>
+<p><strong>2026-12-05</strong> — <a
+href="https://github.com/sno-ai/sno-station/commit/59eec6e58a12f9dfb7ac324b31d168d1eb38e46e"><code class="commit-id" title="59eec6e58a12f9dfb7ac324b31d168d1eb38e46e">59eec6e5…</code></a>
+— corrected at the unchanged pin. The page called the suppression table
+value-keyed; only its text-hash key holds the value, and its
+subject-and-attribute key is a slot key that would refuse a corrected
+value too. No mark changes.</p>
 <p><strong>2026-12-04</strong> — <a
 href="https://github.com/sno-ai/sno-station/commit/59eec6e58a12f9dfb7ac324b31d168d1eb38e46e"><code class="commit-id" title="59eec6e58a12f9dfb7ac324b31d168d1eb38e46e">59eec6e5…</code></a>.
 First reading, at the head of <code>main</code> on 2026-12-04. Screened:
