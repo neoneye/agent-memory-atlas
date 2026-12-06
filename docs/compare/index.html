@@ -20039,62 +20039,75 @@ the documented review gate and validity columns have no writer</td>
 for connector, connection, feed, run, client and author, an
 <code>entity_ids</code> array and a <code>supersedes_event_id</code>
 edge — beside a typed entity graph whose rows carry a jsonb body,
-per-field human-ownership controls and normalised identity claims</td>
+per-field human-ownership controls, normalised identity claims and
+governed identity links</td>
 <td>One Postgres database with pgvector: <code>events</code> append-only
 under a DELETE-blocking trigger, <code>event_embeddings</code> as
-per-chunk 768-dimension vectors, a generated <code>search_tsv</code>
-column, and entity, identity, relationship, ACL, run and approval
-tables</td>
-<td>Hybrid on one SQL statement: <code>ts_rank_cd</code> over the
-generated tsvector plus an ILIKE bonus, linearly combined with the
-best-matching chunk's cosine similarity at a default 0.6 vector weight,
-over a candidate set expanded through identity-graph joins; filters for
-entity, semantic type, classification, date on <code>occurred_at</code>,
-automation and per-agent scope</td>
+per-chunk 768-dimension vectors fed by an outbox, a generated
+<code>search_tsv</code> column, and entity, identity, relationship, ACL,
+run and approval tables, with row-level security on the tables member
+SQL can read</td>
+<td>Hybrid on one SQL statement: a text rank bounded to [0,1] — half an
+escaped substring match, half normalised <code>ts_rank_cd</code> —
+weighted against the best-matching chunk's cosine at a default 0.6
+vector weight, with an exact vector scan for small scopes and an ANN
+index above, over a candidate set an entity filter expands through
+identity-graph joins; identical content collapsed to its best copy;
+filters for entity, semantic type, classification, date on
+<code>occurred_at</code>, automation and per-agent scope</td>
 <td><code>save_memory</code> appends synchronously and returns an id
-that is lexically searchable at once; the embedding is left null and
-filled by a <code>*/5</code> backfill run per organisation, reported to
-the caller as <code>indexing_status</code>. Connector ingest supplies
-its vector inline. No LLM extraction on the hot path</td>
+that is lexically searchable at once; an insert trigger enqueues the
+event in an embedding outbox drained by a one-minute cron and
+back-to-back batches, reported to the caller as
+<code>indexing_status</code>. Connector ingest supplies its vector
+inline. No LLM on the hot path, and no inferred mention edges</td>
 <td>Append-only throughout: a correction is a new row carrying
-<code>supersedes_event_id</code>, a delete is a
-<code>tombstone</code>-typed empty row doing the same, a unique partial
-index allows one superseder per target, and the
-<code>current_event_records</code> view masks every superseded row from
-all recall. Nothing is physically removed except an organisation cascade
-or an explicitly opted-in maintenance transaction</td>
-<td>Three ANDed SQL predicates compiled from one <code>AuthzScope</code>
-— tenant, private-versus-org connection ownership, and
-<code>member_of</code> membership of the source system's own resource
-mirrored from GitHub and Slack, failing closed while the ACL sync is
-stale — plus a per-agent <code>metadata-&gt;&gt;'agent_id'</code> filter
-on <code>search_memory</code>'s content arm and a per-entity-type read
-policy applied to agents in application code</td>
-<td>A remote MCP server with fourteen advertised tools over OAuth, a
-<code>connect</code> CLI for Claude Code, Codex and OpenCode, a
-capability-scoped TypeScript SDK sandbox behind
-<code>query_sdk</code>/<code>run_sdk</code>, REST and OpenAPI, and
-Lobu's own persistent agents whose turns run a recall-and-capture plugin
-and a pre-compaction memory flush</td>
-<td>Cron jobs on the server: embedding backfill every five minutes, ACL
-graph re-sync, classifier reconciliation, approval expiry, feed polling
-and scheduled automations; a worker drains runs and an embeddings
-service holds the model</td>
+<code>supersedes_event_id</code> and inheriting the target's resource
+requirements, a delete is a <code>tombstone</code>-typed empty row doing
+the same, a unique partial index allows one superseder per target, and
+<code>current_event_records</code> masks every superseded row from all
+recall. Identity links rejected or withdrawn by a person are remembered
+by pair and evidence and suppress an agent's re-proposal. Nothing is
+physically removed except an organisation cascade or a workspace
+purge</td>
+<td>ANDed SQL predicates compiled from one <code>AuthzScope</code> —
+tenant, private-versus-org connection ownership, and
+<code>member_of</code> membership of every source-system resource a row
+links, mirrored from GitHub and Slack and failing closed while the ACL
+sync is stale — plus a per-agent
+<code>metadata-&gt;&gt;'agent_id'</code> filter on
+<code>search_memory</code>'s content arm, a per-entity-type read policy
+pushed into the entity query, and row-level security under a restricted
+role for member SQL</td>
+<td>A remote MCP server with eleven tools over OAuth, three of them
+app-only and hidden from clients without MCP Apps; a
+<code>connect</code> CLI for Claude Code, Codex, OpenCode, Antigravity
+and Cursor; a Claude Code and Codex plugin pointing at the hosted
+server; a capability-scoped TypeScript SDK sandbox behind
+<code>query_sdk</code>/<code>run_sdk</code>; REST and OpenAPI; and
+Lobu's own persistent agents, whose turns run a recall-and-capture
+plugin and a pre-compaction memory flush</td>
+<td>Cron jobs on the server: an embedding outbox drained every minute
+with an outbox reconciler, ACL graph re-sync, classifier reconciliation,
+approval expiry, feed polling and scheduled automations; a worker drains
+runs and an embeddings service holds the model</td>
 <td>Provenance is thorough — connector, connection, feed, run, OAuth
 client, author and acting agent on every row, with a server-owned
 <code>_lobu_</code> metadata namespace stripped from caller input — and
 epistemic status is absent: no memory carries a state that withholds it
-from being believed, and classifier confidences are returned but never
+from being believed, and classifier confidences are returned and never
 filtered on</td>
 <td>The scope predicate is worked out to an unusual depth: one compiler,
-three composed fragments, a three-state ACL split that fails closed on a
-stalled sync, and end-to-end tests that pair each exclusion with a
-control asserting the row is visible without the gate</td>
-<td>Correction is masking, not refusal — a retired value can be re-saved
-as new and nothing is keyed on the value; the per-agent fence quietly
-narrows a Lobu specialist's own recall to what it wrote; and the
-plugin's auto-capture appends verbatim turn pairs into the shared org
-store with no extraction or deduplication</td>
+composed fragments, a three-state ACL split that fails closed on a
+stalled sync, all-of membership for derived content, row-level security
+behind member SQL, and end-to-end tests that pair each exclusion with a
+positive control in the same result</td>
+<td>Correction of an event is masking, not refusal — retired text can be
+saved again as a new live head, and only identity links remember a
+rejection; the per-agent fence narrows a Lobu specialist's own recall to
+what it wrote; and the plugin's auto-capture appends quoted turn
+excerpts into the shared org store with no extraction; the web front end
+and approval card bundle ship from a private submodule</td>
 </tr>
 <tr>
 <td><a
@@ -43562,7 +43575,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>93 of 955:</em> <a
+<p><em>94 of 955:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -43590,6 +43603,7 @@ href="../systems/inspeximus/"><code>inspeximus</code></a>, <a
 href="../systems/keepfold/"><code>keepfold</code></a>, <a
 href="../systems/kenfold/"><code>kenfold</code></a>, <a
 href="../systems/kibisis/"><code>kibisis</code></a>, <a
+href="../systems/lobu/"><code>lobu</code></a>, <a
 href="../systems/lokalbot/"><code>lokalbot</code></a>, <a
 href="../systems/loreai/"><code>loreai</code></a>, <a
 href="../systems/luna-local-agent/"><code>luna-local-agent</code></a>,

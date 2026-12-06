@@ -1059,20 +1059,21 @@ principal and agent is built once from the tool context, and three
 functions turn it into SQL that every content-recall seam splices in:
 one binds the tenant, one admits a connection-sourced row only when the
 connection is org-visible or the principal created it, and one requires
-a membership edge from the principal's member entity to a resource
-entity named in the row. The third is what the pattern does not usually
-reach: the scope key is not Lobu's own invention but GitHub's
-collaborator list and Slack's channel membership, synced into entities
-and joined at read time, so a leak requires the upstream to be wrong.
-The enforcement state is deliberately three-valued rather than two —
-never graphed, enforced, or graphed-but-stale — because a negated set
-membership silently makes the stale case permissive; the stale case
-matches neither branch and its rows are dropped, with the reason in the
-module comment: <em>"a stalled sync hides data, it does not leak
-it."</em> The limit worth naming beside it is that the per-entity-type
-read policy is a post-fetch filter in application code, so an agent's
-page can come back short with the total computed before the filter
-ran.</p>
+a membership edge from the principal's member entity to every resource
+entity named in the row, so a summary derived from two repositories is
+readable only by a member of both. The third is what the pattern does
+not usually reach: the scope key is not Lobu's own invention but
+GitHub's collaborator list and Slack's channel membership, synced into
+entities and joined at read time, so a leak requires the upstream to be
+wrong. The enforcement state is deliberately three-valued rather than
+two — never graphed, enforced, or onboarded but not enforcing — because
+a negated set membership silently makes the stale case permissive; the
+type's own comment marks the third state <em>"fails closed"</em>. Member
+SQL adds a second, coarser layer: a restricted database role whose
+row-level security binds workspace and connection visibility, applied
+before any caller predicate can probe another tenant's row. The limit
+beside it is that recall runs as the owning role, outside that layer,
+and relies on the compiled predicate alone.</p>
 <p><a
 href="../../systems/create-context-graph/">create-context-graph</a>
 shows how a scope key can be real on one read path and absent from the

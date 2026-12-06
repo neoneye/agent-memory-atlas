@@ -1586,30 +1586,29 @@ separately, so the pi extension's own writer inserts turns unmasked.</p>
 <p><strong><a href="../systems/lobu/">Lobu</a> puts the access rule in
 the query rather than in the store, and that is the whole
 design.</strong> One Postgres database with pgvector behind a remote MCP
-server, 280 migrations and roughly 355,000 non-test lines of TypeScript
-across nineteen packages. Connector polls, webhooks, device signals,
-agent writes and tool invocations all land as immutable rows in one
-events table; a typed entity graph and normalised identity claims sit
-over it, and a hybrid read combines a lexical rank with the
-best-matching chunk vector. What distinguishes it from the rest of the
-family is that one value — an authorization scope of organisation,
-principal and agent — compiles every read seam's visibility clause, and
-the third fragment mirrors the <em>source</em> system's own access
-control into SQL: a GitHub repo's collaborators, a Slack channel's
-members, joined as a membership edge at recall time. A connection whose
-ACL sync has gone stale matches neither the passthrough nor the
-membership branch and its rows are dropped rather than served on stale
-membership, and the membership test runs over the whole linked set
-rather than any one of it: a memory derived from two repositories is
-readable only by someone entitled to both. Correction is masking on an
-append-only log: a tombstone-typed row stamps the target as superseded,
-a view hides it from every recall arm, and one read path still reads the
-raw table, while nothing is keyed on the retired value, so the same text
-saved again is a new live head. The human layer lives on the entity
-graph instead — an agent's write to a human-owned field is blocked into
-a durable approval only a signed-in person can resolve, and a proposal
-whose value drifted since it was queued is skipped rather than
-applied.</p>
+server. Connector polls, webhooks, device signals, agent writes and tool
+invocations all land as immutable rows in one events table; a typed
+entity graph and normalised identity claims sit over it, and a hybrid
+read weights a bounded lexical rank against the best-matching chunk
+vector. What distinguishes it from the rest of the family is that one
+value — an authorization scope of organisation, principal and agent —
+compiles every read seam's visibility clause, and one fragment mirrors
+the <em>source</em> system's own access control into SQL: a GitHub
+repo's collaborators, a Slack channel's members, joined as a membership
+edge at recall time. A connection whose ACL graph is onboarded but not
+enforcing fails closed rather than serving on stale membership, and the
+membership test runs over the whole linked set: a memory derived from
+two repositories is readable only by someone entitled to both. Member
+SQL runs under a restricted role with row-level security as a coarser
+second layer. Correction is masking on an append-only log: a
+tombstone-typed row stamps the target as superseded and a view hides it
+from every recall arm, while nothing is keyed on the retired text, so
+the same text saved again is a new live head. The human layer lives on
+the entity graph instead — an agent's write to a human-owned field is
+blocked into a durable approval only a signed-in person can resolve, a
+proposal whose value drifted since it was queued is skipped, and an
+identity link a person rejected is remembered by the pair and suppresses
+an agent's re-proposal, the system's one value-level refusal.</p>
 <p><strong><a href="../systems/halofy/">Halofy</a> draws the same
 boundary from the other side: the key decides the scope, and the store
 never sees a namespace a caller chose.</strong> AGPL-3.0-or-later, about

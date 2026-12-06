@@ -178,7 +178,7 @@ Where the atlas has an exact count — the seven mechanisms on
 | Explicit trust state | 249 of 955 |
 | Bi-temporal validity | 173 of 955 |
 | Human review surface | 118 of 955 |
-| Rejected-value tombstone | 93 of 955 |
+| Rejected-value tombstone | 94 of 955 |
 <!-- END GENERATED SPREAD -->
 
 Read the bottom two rows as what they are: PLACEHOLDER_PATTERN_HUMAN_REVIEW_COUNT

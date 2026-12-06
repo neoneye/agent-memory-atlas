@@ -332,11 +332,16 @@ approval turns the write into a deferred mutation whose queue closure
 the core runs strictly post-commit — the repository's stated invariant
 that approvals never ride the caller's transaction. Two details make the
 gate hold rather than merely exist: the approval context check rejects
-any context carrying an agent, client or MCP session id and requires a
-user id, so an automation cannot approve the run it queued, and the
-queued proposal carries the snapshot it was built on, so a field a human
-edited in the meantime is skipped as stale instead of being clobbered by
-the approval.</p>
+any context carrying an agent, client, MCP session, acting Automation or
+token-derived session and requires a user id, so an automation cannot
+approve the run it queued, and the queued proposal carries the snapshot
+it was built on, so a field a human edited in the meantime is skipped as
+stale instead of being clobbered by the approval. The gate had one hole
+beside the check: the MCP App card resolved approvals by redeeming a
+"human pressed Approve" capability, and until 17 November 2026 that
+capability was handed to any connected client, which could read it and
+approve its own queued write; it is issued only to hosted web clients
+after that date.</p>
 <p><a href="../../systems/yantrikdb-mcp/">yantrikdb-mcp</a> is a
 counterexample: a gate that is thorough and not exclusive.
 <code>skill(action="define")</code> runs a write gate off by default and
