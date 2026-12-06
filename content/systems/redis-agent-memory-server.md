@@ -1,15 +1,19 @@
 ---
 title: Redis Agent Memory Server
 eyebrow: Working/long-term memory service
-description: A vendor-neutral memory service splitting TTL-scoped working memory from extracted long-term memory, with pluggable extraction strategies, layered deduplication, and an explicit composite forgetting policy that ships switched off.
+description: "Redis's deprecated open reference memory server: TTL-scoped working memory, background extraction into a vector index, layered dedupe, and a forgetting policy that ships off."
 root: ../..
 page_kind: system
 source_name: redis/agent-memory-server
 source_url: https://github.com/redis/agent-memory-server
 archive_name: "redis--agent-memory-server"
-revision: 8683648f4756dd5ee5c0e600f5c22be4625f43dc
-revision_url: https://github.com/redis/agent-memory-server/commit/8683648f4756dd5ee5c0e600f5c22be4625f43dc
-analyzed_at: 2026-09-15
+revision: 843d2078830f7297882316efb1aae0fb7ae1481f
+revision_url: https://github.com/redis/agent-memory-server/commit/843d2078830f7297882316efb1aae0fb7ae1481f
+analyzed_at: 2026-12-06
+licence: "Apache-2.0 in the root, client and benchmark LICENSE files, no rider"
+size: "16,106 lines of Python in 41 files under V0/agent_memory_server/ and 29,046 in 61 test files; a 2,940-line LongMemEval harness beside it"
+activity: "771 commits by 24 authors, 14 March 2025 – 17 November 2026; last server release v0.15.2 on 10 April 2026; server code last changed 9 July 2026"
+tests: "971 test functions under V0/tests/ and 59 in the benchmark harness; GitHub Actions runs the V0 suite against three Redis images; none run for this reading"
 capabilities: "negative_eval"
 capability_evidence:
   negative_eval: "the working-memory session index — a deleted session must not be listed | V0/agent_memory_server/working_memory.py (`delete_working_memory`, `list_sessions`) | `test_delete_working_memory_removes_session_from_search_index` writes a session, asserts it appears in `list_sessions` for its namespace, deletes it, and asserts `session_id not in sessions_after` with the message `Session should be removed from index after delete`. The first listing is the positive control on the same query. The test predates the 2026-07-27 pin | V0/tests/test_working_memory.py:789 and :826"
@@ -25,14 +29,14 @@ matrix:
   scoping: "Namespace, user_id and session_id as optional caller-supplied filters and key segments; the authenticated user never constrains a query, auth is off by default, and an empty namespace-filtered semantic search is retried without the namespace"
   integration: "REST, MCP, CLI, SDKs; backs the OpenClaw Redis plugin"
   background: "Debounced extraction, compaction, dedupe, forgetting sweeps (off by default)"
-  trust: "Session linkage and per-message extraction flags; no trust state"
-  strengths: "Best-specified retention policy in the atlas; cohesion-gated semantic merge"
-  risks: "Deletion is not durable against re-extraction; access-driven reinforcement"
+  trust: "Session linkage, per-message extraction flags and source message ids on thread summaries; no trust state"
+  strengths: "A composite forgetting policy with pinning, type allowlists and separate access and creation half-lives; cohesion-gated semantic merge"
+  risks: "Deletion is not durable against re-extraction; access-driven reinforcement; deprecated upstream in favour of a separately built managed product"
 ---
 
 ## 1. Executive Summary
 
-Redis Agent Memory Server is Redis's Apache-2.0 reference implementation of agent memory, living under `V0/` in the repository (the directory name marks it as the open research foundation beneath a managed Redis Cloud offering). It is a REST + MCP service of roughly 14,500 lines, and it is the backend behind the official OpenClaw Redis memory plugin.
+Redis Agent Memory Server is Redis's open reference implementation of agent memory, a REST and MCP service under `V0/`. The README marks it deprecated: the supported path is Redis Agent Memory, a managed product that is a new implementation with its own API and data model, not drop-in compatible (`README.md:5`, `:71`, `:75`). The server is the backend of the `redis-developer/openclaw-redis-agent-memory` plugin.
 
 Its shape is the textbook version of a split this atlas repeatedly identifies as correct:
 
@@ -41,13 +45,15 @@ Its shape is the textbook version of a split this atlas repeatedly identifies as
 
 Three things make it worth a report of its own rather than a footnote to Redis.
 
-**Pluggable extraction strategies.** `BaseMemoryStrategy` has four implementations — `DiscreteMemoryStrategy`, `SummaryMemoryStrategy`, `UserPreferencesMemoryStrategy`, and `CustomMemoryStrategy` — so *what counts as a memory* is configuration, not a hard-coded pipeline. Very few systems here make extraction policy swappable.
+**Pluggable extraction strategies.** `BaseMemoryStrategy` has four implementations — `DiscreteMemoryStrategy`, `SummaryMemoryStrategy`, `UserPreferencesMemoryStrategy`, and `CustomMemoryStrategy` — so *what counts as a memory* is configuration, not a hard-coded pipeline.
 
 **Layered deduplication.** Hash-exact, ID-based, and semantic dedupe are separate functions, and the semantic path is guarded by `_semantic_merge_group_is_cohesive` before an LLM is allowed to merge a cluster — a check against the common failure where semantic dedupe silently fuses related-but-distinct facts.
 
 **A composite forgetting policy, off by default.** `select_ids_for_forgetting` combines TTL, inactivity, pinning, per-type allowlists, and budget-based pruning, with separate half-lives for last-access (7 days) and creation (30 days), and a "hard age multiplier" so a recently-used memory survives its nominal TTL unless it is extremely old. The periodic job that applies it is a no-op until an operator sets `forgetting_enabled`, which defaults to `False`, and gives it thresholds, which default to `None` (`V0/agent_memory_server/config.py:485-490`).
 
 The notable gap is epistemic rather than operational: memory types are cognitive (`episodic`, `semantic`, `message`) rather than evidential, forgetting is real deletion with no tombstone, and there is no candidate/verified/rejected state — so a memory deleted by policy or by a user can be re-extracted from the same conversation on the next pass with nothing to prevent it.
+
+**Licence.** Apache-2.0 for the server, the client libraries and the benchmark harness, each under a header line naming Redis, Inc., with no rider. The appendix of the root and client licence files carries the boilerplate example notice filled in as "Copyright 2023 Metal Technologies Inc" (`LICENSE:190`); that block is instructions for applying the licence, not a grant, and changes nothing about the terms.
 
 ## 2. Mental Model
 
@@ -58,7 +64,7 @@ Two stores with different lifetimes:
 | Store | Redis | indexed vector records |
 | Scope | session | namespace |
 | Lifetime | TTL-expired | until forgotten or deleted |
-| Holds | `messages[]` with `created_at`, `persisted_at` and a `discrete_memory_extracted` flag; structured state; context percentage | `MemoryRecord`: `id`, `text`, `memory_type`, `namespace`, `user_id`, `session_id`, `topics`, `entities`, `created_at`, `last_accessed`, `pinned` |
+| Holds | `messages[]` with `created_at`, `persisted_at` and a `discrete_memory_extracted` flag; structured state; context percentage | `MemoryRecord`: `id`, `text`, `memory_type`, `namespace`, `user_id`, `session_id`, `topics`, `entities`, `created_at`, `updated_at`, `last_accessed`, `access_count`, `pinned`, `memory_hash`, `event_date`, `extracted_from`, `extraction_strategy` |
 
 `promote_working_memory_to_long_term()` moves material from the left column to the
 right, in the background. The `discrete_memory_extracted` flag is what keeps the
@@ -87,8 +93,7 @@ flowchart TB
     style PER fill:#f4e2bd,stroke:#b8860b
 ```
 
-Three dedup passes in series — hash, then id, then semantic — is the most
-thorough dedup chain in the atlas. The highlighted loop is the other half: a
+Three dedup passes run in series: hash, then id, then semantic. The highlighted loop is the other half: a
 *scheduled* forgetting pass is registered beside the on-demand delete, and it
 deletes nothing until an operator turns it on.
 
@@ -143,7 +148,7 @@ Rather than extracting on every turn, `should_extract_session_thread` and `set_e
 - `UserPreferencesMemoryStrategy` — preference-focused extraction.
 - `CustomMemoryStrategy` — a user-supplied prompt.
 
-That last one is why `prompt_security.py` exists. `PromptValidator` screens user-provided prompts for injection and template-injection patterns (`ignore previous instructions`, `forget everything`, and similar) before they reach the model. This is an unusual and specific threat model — the *operator's own configuration* as an injection vector — and most systems that allow custom prompts do not check them at all.
+That last one is why `prompt_security.py` exists. `PromptValidator` screens user-provided prompts for injection and template-injection patterns (`ignore previous instructions`, `forget everything`, and similar) before they reach the model. The threat model is specific: the *operator's own configuration* as an injection vector.
 
 ### Deduplication and compaction
 
@@ -153,7 +158,7 @@ Three independent layers:
 - `deduplicate_by_id` — identity collisions.
 - `deduplicate_by_semantic_search` — near-duplicates, gated by `_semantic_merge_group_is_cohesive`, which verifies a candidate cluster actually is one thing before `merge_memories_with_llm` collapses it.
 
-The cohesion guard is the interesting part. Semantic dedupe is dangerous precisely because "similar" and "same" diverge, and this is the only implementation in the atlas that puts an explicit cohesion test between the clustering step and the merge step.
+The cohesion guard is the interesting part. Semantic dedupe is dangerous precisely because "similar" and "same" diverge, and here an explicit cohesion test sits between the clustering step and the merge step (`long_term_memory.py:1723`, called at `:1880`).
 
 `compact_long_term_memories` runs the whole pipeline periodically, and `delete_invalid_memories` removes records that fail validation.
 
@@ -171,31 +176,34 @@ Note what this is: a deletion policy. There is no tombstone, so a forgotten memo
 
 ## 5. Memory Data Model
 
-`MemoryRecord` carries id, text, `memory_type`, namespace, `user_id`, `session_id`, topics, entities, `created_at`, `last_accessed`, and `pinned`. Vector storage is abstracted behind `memory_vector_db.py` and `memory_vector_db_factory.py`, so Redis is the reference backend rather than a hard requirement.
+`MemoryRecord` carries id, text, `memory_type`, namespace, `user_id`, `session_id`, topics, entities, `created_at`, `last_accessed`, `pinned`, and `extracted_from`, a list of source message ids (`models.py:319-322`). Vector storage is abstracted behind `memory_vector_db.py` and `memory_vector_db_factory.py`, so Redis is the reference backend rather than a hard requirement.
 
 Scope is namespace + `user_id` + `session_id`, and none of the three is a
 boundary. They are key segments and search filters the caller chooses to send.
 `SearchRequest.get_filters` adds each only when it is not `None`; the search
 endpoint takes `current_user` from `get_current_user` and never uses it to
-constrain the query; and `disable_auth` defaults to `True`, in which case
-`get_current_user` returns a default user. Two paths go further and relax a scope
+constrain the query (`api.py:690-694`); and `disable_auth` defaults to `True`
+(`config.py:422`), in which case `get_current_user` returns a default user with
+the admin role (`auth.py:352-356`). All twenty routes that take `current_user`
+leave it unread, and the `require_scope` and `require_role` dependencies have no
+caller (`auth.py:381-410`). Two paths go further and relax a scope
 the caller did send. When a semantic search with filters returns nothing,
 `search_long_term_memory` in `api.py` pops `namespace` — with topics, entities,
 memory type, extraction strategy and event date — and runs the search again,
-appending the dropped values to the query text as a hint, so a namespace with no
+appending the dropped values to the query text as a hint (`api.py:765-780`), so a namespace with no
 match returns the nearest records from other namespaces; `user_id` and
 `session_id` are kept. And `get_working_memory` resolves a session stored under a
 user and namespace when the caller supplies neither, through
 `_resolve_working_memory_key_via_index`, which `test_issue_235.py` pins as the
 fix for a 404.
 
-`migrations.py` gives the index a versioned upgrade path — a detail many systems in the atlas lack entirely.
+`migrations.py` gives the index a versioned upgrade path.
 
 Absent from the model:
 
 - **No trust or status field.** Nothing distinguishes a candidate from a corroborated memory.
 - **No rejected-value tombstone**, so corrections are not durable against re-extraction.
-- **No evidence rows.** `session_id` links a memory back to its session, but not to the specific message spans that justify it.
+- **Evidence on summaries, not on facts.** A thread summary records the ids of the messages it was built from in `extracted_from` (`long_term_memory.py:427-436`, `:608-611`), and `tests/test_extraction_logic_fix.py:532` asserts it. A discrete memory takes the field only from the model's JSON, and no extraction prompt asks for it, so a discrete fact links back to its session and no further.
 - **Cognitive types, not epistemic ones.** `episodic` versus `semantic` describes what kind of thing is remembered, not how much it should be believed.
 
 ## 6. Retrieval Mechanics
@@ -236,7 +244,7 @@ Strengths:
 Gaps:
 
 - **No epistemic state or tombstones** — deletion is not durable against re-extraction.
-- **No evidence linkage** below session granularity.
+- **Evidence linkage only on thread summaries**; a discrete fact links back to its session.
 - **Scope is optional and relaxable.** Namespace and user filters are sent by the
   caller, the authenticated user does not constrain queries, auth is off by
   default, and a namespace-filtered semantic search that finds nothing is retried
@@ -244,18 +252,18 @@ Gaps:
 - **Recency reinforcement** through `last_accessed`.
 - **`PromptValidator` is a denylist**, and pattern lists are never complete.
 - **LLM merging can still lose nuance** even when the cohesion gate passes.
-- The `V0/` framing means the open implementation and the managed product may diverge; conclusions here apply to the inspected code only.
+- **Deprecated upstream.** The README points new projects at a managed product it describes as a new implementation; conclusions here apply to `V0/` only.
 
 ## 10. Tests, Evals, and Benchmarks
 
-The suite is substantial — roughly 27,000 lines across `V0/tests/`, including `test_forgetting.py`, `test_extraction.py`, `test_extraction_logic_fix.py`, `test_working_memory_strategies.py`, `test_working_memory_reconstruction.py`, `test_contextual_grounding.py` and its integration counterpart, `test_client_strategy_support.py`, `test_filters.py`, `test_auth.py`, plus `tests/integration/` and a `tests/benchmarks/` directory with Docker Compose definitions for real-backend runs.
+The suite under `V0/tests/` includes `test_forgetting.py`, `test_extraction.py`, `test_extraction_logic_fix.py`, `test_working_memory_strategies.py`, `test_working_memory_reconstruction.py`, `test_contextual_grounding.py` and its integration counterpart, `test_client_strategy_support.py`, `test_filters.py`, `test_auth.py`, plus `tests/integration/`, Docker Compose files under `tests/` for the test Redis, and `tests/benchmarks/test_migration_benchmark.py`, which times the working-memory migration from strings to JSON.
 
-The suites were not run for this review. The committed negative case is
+I did not run the suites. The committed negative case is
 `test_delete_working_memory_removes_session_from_search_index`, which lists a
 session, deletes it, and asserts it is absent from the same listing. The scope
 behaviour is tested in the other direction: `test_issue_235.py` asserts that a
 session written with `user_id="alice"` and `namespace="demo"` is found by a GET
-that supplies neither. Coverage is unusually well aligned with the risky logic — forgetting, extraction, strategies, and contextual grounding all have dedicated files, which is exactly where a memory service accumulates silent bugs. No committed end-to-end recall-quality benchmark result was found; the `benchmarks` directory provides harness scaffolding rather than published numbers.
+that supplies neither. Coverage is unusually well aligned with the risky logic — forgetting, extraction, strategies, and contextual grounding all have dedicated files, which is exactly where a memory service accumulates silent bugs. No recall-quality result for this server is committed. The repository's `agent-memory-benchmark/` is a LongMemEval harness whose Redis adapter calls the hosted Redis Agent Memory API (`agent-memory-benchmark/src/agent_memory_benchmark/memory/redis_agent_memory_store.py:27`), beside adapters for eight other providers and none for this server, and it commits no result.
 
 ## 11. For Your Own Build
 
@@ -281,7 +289,7 @@ that supplies neither. Coverage is unusually well aligned with the risky logic �
   namespace is information; retrying without the namespace turns it into another
   namespace's memories.
 - **Cognitive type taxonomy standing in for a trust model.**
-- **Open reference implementation adjacent to a managed product**, where the visible code may not describe the hosted behaviour.
+- **Reading the hosted product's behaviour off this code.** Redis describes the managed service as a separate implementation.
 
 ### Fit
 
@@ -305,7 +313,6 @@ Do not copy:
 - Should `pinned` be joined by an explicit rejected state, so a user correction is durable rather than merely a deletion?
 - How does `_semantic_merge_group_is_cohesive` behave on genuinely adjacent facts — is its precision measured anywhere?
 - How much do the recency weights and dual half-lives matter in practice? They are configurable but undefended by published evaluation.
-- How far has the managed Redis offering diverged from `V0/`?
 - Is the soft-filter fallback meant to cross namespaces, or only topics and
   entities? The namespace sits in the same pop list as the descriptive filters.
 
@@ -321,8 +328,26 @@ Do not copy:
 - Scope and auth: `V0/agent_memory_server/filters.py`, `auth.py`.
 - Background work and migrations: `V0/agent_memory_server/docket_tasks.py`, `tasks.py`, `migrations.py`.
 - Tests: `V0/tests/test_forgetting.py`, `test_extraction*.py`, `test_working_memory_*.py`, `test_contextual_grounding*.py`, `V0/tests/integration/`.
+- Benchmark harness for the hosted product: `agent-memory-benchmark/`.
+
+**Searches recorded for the negative claims**, run from `V0/`:
+
+```sh
+rg -l -i 'tombstone' agent_memory_server                                    # none
+rg -n -i 'trust_state|verification_status|is_verified|needs_review|corroborat' agent_memory_server   # none
+rg -n -i "'(pending|candidate|verified|unverified|rejected|approved|disputed)'|\"(pending|candidate|verified|unverified|rejected|approved|disputed)\"" agent_memory_server   # TaskStatusEnum.PENDING only, a background-task status
+rg -n 'current_user[^:]' agent_memory_server/api.py | rg -v import          # the twenty Depends(get_current_user) parameters; nothing reads them
+rg -n -w 'require_scope|require_role' agent_memory_server | rg -v 'def require'   # none
+rg -n 'extracted_from=' agent_memory_server                                 # the extraction builder and the vector-store reader
+rg -n -i 'extracted_from' agent_memory_server/memory_strategies.py agent_memory_server/extraction.py   # none: no prompt asks for it
+rg -n -w 'update_last_accessed' agent_memory_server                         # the definition, two task registrations, and the search route's background task (api.py:853)
+```
+
+From the repository root, `rg -n -i 'agent_memory_server|agent-memory-server|V0' agent-memory-benchmark --glob '!uv.lock'` returns nothing: the harness has no adapter for this server.
 
 ## History
+
+**2026-12-06** — [`843d2078830f7297882316efb1aae0fb7ae1481f`](https://github.com/redis/agent-memory-server/commit/843d2078830f7297882316efb1aae0fb7ae1481f) — two commits on, and `V0/` is byte-identical apart from its README. The README marks the server deprecated in favour of a separately built managed product, and a LongMemEval harness for that product was added; §1 and §10 say so. Three published claims were wrong at the old pin: thread summaries do record their source message ids ([§5](#5-memory-data-model)), `tests/benchmarks/` holds one migration-timing file, not Docker Compose definitions, and the source is 16,106 lines, not about 14,500. Added: no route reads `current_user`, and the role and scope dependencies have no caller. Unverifiable corpus superlatives removed. No mark moved.
 
 **2026-09-25** — [`8683648f4756dd5ee5c0e600f5c22be4625f43dc`](https://github.com/redis/agent-memory-server/commit/8683648f4756dd5ee5c0e600f5c22be4625f43dc) — audited at the unchanged pin. The report described a scheduled forgetting pass without saying it is off: `forgetting_enabled` defaults to `False` and the age, inactivity and budget thresholds to `None` (`V0/agent_memory_server/config.py:485-490`), and `periodic_forget_long_term_memories` returns without scanning while the flag is off (`long_term_memory.py:2514-2516`). The description, §1, the pipeline diagram, §4's forgetting section, the frontmatter background field and the Fit list now say so, and the corpus superlatives about the policy are removed. No mark moved.
 
