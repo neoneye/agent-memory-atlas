@@ -21884,6 +21884,70 @@ Screened before reading: no auto-run surface,
 <code>docs/requirements.txt</code> inside the seven-day cooldown, two
 <code>conftest.py</code> files that execute on pytest collection, and
 one unpinned docs requirement. Nothing was installed, built or run.</li>
+<li><strong><code>microsoft/FreeHand</code> was examined and has no
+report: it is a coding-agent harness whose model edits its own context
+for one session, and nothing it stores outlives that session as
+something that could turn out to be false.</strong> MIT
+(<code>LICENSE</code>, "Copyright (c) Microsoft Corporation."), no
+rider; 20,483 lines of Python in 44 files under <code>src/</code> beside
+13,936 lines of JavaScript for the web and desktop interfaces, 1,259
+test functions in 143 test files, 133 commits by 13 authors since 17
+November 2026, read from a full clone at <a
+href="https://github.com/microsoft/FreeHand/commit/76605265a2a4e86ded91e1491f138fb24df7fad2"><code class="commit-id" title="76605265a2a4e86ded91e1491f138fb24df7fad2">76605265…</code></a>,
+the head of <code>main</code> on 2026-12-06 and the 0.1.3 Preview
+release. It accompanies <em>Freehand: The Bitter Lesson Comes to Agent
+Harnesses</em> (<a
+href="https://arxiv.org/abs/2612.02442">arXiv:2612.02442</a>, Zeng et
+al., submitted 1 December 2026). A run lives in a session directory
+whose <code>transcript.json</code> holds the items sent to the model,
+rewritten after every turn; an edited file replaces the in-memory
+transcript before the next call and is reverted if the API rejects it
+(<code>src/freehand/runtime/agent.py:4-17</code>), and the system prompt
+tells the model it may remove, shorten or reorganise anything there
+(<code>src/freehand/prompt.md:5</code>). What the model removes stays in
+a call trace kept outside every directory it reads, so it cannot look
+the removed context up
+(<code>src/freehand/runtime/calltrace.py:1-4</code>). A rolling summary
+adapted from pi-mono is off by default
+(<code>src/freehand/runtime/compaction.py:13</code>). Three things cross
+a session boundary, and none is memory. <code>--resume</code>,
+<code>-c</code> and <code>/fork</code> reopen or copy one session's
+transcript and journal (<code>src/freehand/session.py:687-700</code>).
+<code>AGENTS.md</code> or <code>CLAUDE.md</code> files from the
+repository root down to the working directory are loaded into every
+session in a trusted folder (<code>src/freehand/session.py:54</code>,
+<code>:966-977</code>), and the built-in <code>/init</code> asks the
+model to write or improve one
+(<code>src/freehand/usercommands.py:20-24</code>): a project instruction
+file the user asks for, which the harness neither writes on its own nor
+recalls from. And skills are folders a person places, which nothing in
+the tree writes. When it drives GitHub Copilot's runtime, it switches
+that runtime's own memory and cross-session store off
+(<code>src/freehand/copilot_bridge.py:157-162</code>). The paper's term
+for the transcript is <em>memory as a file</em>, and its evaluations run
+each task in an isolated container; it claims no memory across tasks.
+Its ablation replaces self-editing with compaction at 90% of the window
+and reports no significant accuracy difference at higher cost for the
+compacting variant. No result file is committed, so those figures are
+the paper's and were not recomputed. A transcript records what a run was
+sent, which happened and cannot be corrected, so this sits with <a
+href="../families/#not-in-scope-conversation-window-management">conversation-window
+management</a>, beside the <code>NVlabs/SoL-Pi</code> entry above. The
+part that transfers is the trace: context a model deletes is kept
+losslessly where the model cannot reach it, so a deletion is reversible
+by the operator and not by the agent. Searched at the pin with
+<code>/usr/bin/git grep -n -I -i -w -E 'remember|forget|memory|memories|recall' -- 'src/*.py'</code>:
+a cached Copilot sign-in status and its callers
+(<code>src/freehand/runtime/copilot.py:44-47</code>), the Copilot memory
+switch, a docstring and a comment elsewhere, and the runtime's module
+docstring; there is no <code>.gitmodules</code>. Screened before
+reading: no auto-run surface, <code>tests/conftest.py</code> executing
+on pytest collection, <code>pyproject.toml</code>, <code>uv.lock</code>
+and the desktop <code>package.json</code> and
+<code>package-lock.json</code> inside the seven-day cooldown, and five
+caret ranges in <code>desktop/package.json</code> behind its lockfile;
+<code>AGENTS.md</code> was treated as data. Nothing was installed, built
+or run.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
