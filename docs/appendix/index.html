@@ -21948,6 +21948,52 @@ and the desktop <code>package.json</code> and
 caret ranges in <code>desktop/package.json</code> behind its lockfile;
 <code>AGENTS.md</code> was treated as data. Nothing was installed, built
 or run.</li>
+<li><strong><code>codejunkie99/keel</code> was examined and has no
+report: it is a macOS coding workspace that runs existing coding agents
+and lets a selector pick one route per fresh task, and nothing it stores
+is read back into a later session as something that could turn out to be
+false.</strong> MIT (<code>LICENSE</code>, "Copyright (c) 2026
+codejunkie99"), no rider; 167,784 lines of Rust in 286 files, 75 of them
+under a <code>tests/</code> directory, 1,516 test attributes, 10 commits
+by two authors from 23 to 25 September 2026, read from a full clone at
+<a
+href="https://github.com/codejunkie99/keel/commit/5cef4569e7f850b3a85dc998cc64c64e944c80a0"><code class="commit-id" title="5cef4569e7f850b3a85dc998cc64c64e944c80a0">5cef4569…</code></a>,
+the head of <code>main</code> on 2026-12-06, workspace version 0.2.0
+with no tag. A local Core ML selector (Laya) or a hosted one (Jev)
+chooses among host-prepared provider and model routes, and its input is
+the task prompt, a fixed context string and the candidates
+(<code>crates/engine/src/jev_routing.rs:168-176</code>,
+<code>:214-222</code>); no earlier decision or outcome reaches it. Each
+decision leaves a receipt in the chat's session document, and the only
+reader opens that database read-only for
+<code>keel decisions export</code> and
+<code>keel decisions report</code>
+(<code>crates/engine/src/decision_log.rs:1-10</code>,
+<code>:53-60</code>; <code>apps/keel/src/main.rs:218-227</code>); the
+README says automatic training is not implemented
+(<code>README.md:80</code>), so the receipts are an evaluation log for a
+human, not memory. A per-chat append-only journal replays live streams
+and marks runs that died mid-stream
+(<code>crates/engine/src/run_journal.rs:1-11</code>), and a restart
+carries each chat's provider-native session id into the next run so the
+provider resumes its own conversation
+(<code>crates/engine/tests/restart_resume.rs:1-8</code>); the coding
+agents keep whatever memory they have themselves. A <code>Recall</code>
+context kind, described as material lifted out of another session's log,
+is declared and referenced nowhere else
+(<code>crates/dsh/llm/src/message.rs:55-57</code>). This sits with <a
+href="../families/#not-in-scope-conversation-window-management">conversation-window
+management</a>, beside the <code>microsoft/FreeHand</code> entry above.
+Searched at the pin with
+<code>/usr/bin/git grep -n -I -i -w -E 'remember|forget|memory|memories|recall' -- '*.rs'</code>:
+121 lines, which are in-memory stores and transports, fire-and-forget
+comments, resident-memory budgets, a <code>forget</code> for a stored
+provider account
+(<code>crates/engine/src/agent_accounts.rs:415-417</code>), the restart
+test's codeword, and the unused <code>Recall</code>; there is no
+<code>.gitmodules</code>. Screened before reading: no auto-run,
+build-time or unpinned surface, and <code>Cargo.lock</code> unchanged
+for 74 days. Nothing was installed, built or run.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
