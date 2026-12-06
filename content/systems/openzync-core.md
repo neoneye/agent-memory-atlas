@@ -7,35 +7,35 @@ page_kind: system
 source_name: "openzync/openzync-core"
 source_url: https://github.com/openzync/openzync-core
 archive_name: "openzync--openzync-core"
-revision: 17cea04bdebac1ff7a0c78c2f0b0139bc0bd2d03
-revision_url: https://github.com/openzync/openzync-core/commit/17cea04bdebac1ff7a0c78c2f0b0139bc0bd2d03
-analyzed_at: 2026-09-30
-licence: "AGPL-3.0-only, with a COMMERCIAL-LICENSE.md offering a dual licence"
-size: "80,690 lines of Python outside tests/ and 95,333 in 280 test files; 62 Alembic revisions"
-activity: "648 commits on master by two authors, 5 June – 30 September 2026; release 1.0.0rc3"
-tests: "3,673 test functions: 3,234 unit, 410 integration, 14 eval, 8 security, 5 end-to-end, one benchmark and one at the root; GitHub Actions runs unit and integration on pull requests, and the in-tree GitLab pipeline also runs security; none run for this reading"
+revision: f3c85275c9b9e5b98e3d21ee826737b9d549e955
+revision_url: https://github.com/openzync/openzync-core/commit/f3c85275c9b9e5b98e3d21ee826737b9d549e955
+analyzed_at: 2026-12-06
+licence: "AGPL-3.0-only; the README states that no commercial licence is offered"
+size: "90,644 lines of Python outside tests/ and 96,617 in 321 test files; 99 Alembic revisions"
+activity: "898 commits on master by two authors and a CI account, 5 June – 6 December 2026; release 1.1.0"
+tests: "3,495 test functions: 2,991 unit, 476 integration, 14 eval, 8 security, 5 end-to-end and one at the root; GitHub Actions runs unit and integration on pull requests, and the in-tree GitLab pipeline also runs security; none run for this reading"
 capabilities: "tombstone, bitemporal, scope_enforced, audit_log, negative_eval"
 capability_evidence:
-  tombstone: "the fact invalidation service — the retraction gate consulted on both insert paths | services/fact_invalidation_service.py:387-404, :448-465, :504-521, repositories/fact_repository.py:592-648 | `find_retracted_by_match_keys` fetches the organisation's and project's rows whose `invalid_at` is set, and `_name_identity_of_fact` groups them by normalized `(subject, predicate, object)`. Before either insert path writes, `_candidate_conflicts` runs against that set and a match skips the row, logging `fact_invalidation.tombstone_skip` and emitting no event. The comment above the fetch draws the boundary: *\"Superseded/expired-only rows (invalid_at NULL) never match — re-assertion after supersession still inserts\"*. The retract route produces the state (routers/facts.py:203-256), and so does the project wipe, which stamps the same column on every fact (repositories/fact_repository.py:1036-1058) | tests/integration/test_fact_supersession.py:1215 (same triple), :1269 (a case variant whose content differs, so the skip cannot come from the identical-content path); tests/unit/test_fact_invalidation_service.py:1542 (a tombstone wins over a live row), :1585 (the control: neither matches and the insert happens)"
-  bitemporal: "validity time on the fact, held apart from record time and tested on every fact search and listing | models/fact.py:122-130, repositories/fact_repository.py:49-74, services/hybrid_retriever.py:546-549, :658-661, repositories/fact_repository.py:956, services/context_service.py:215-216 | a fact carries `valid_from` and `valid_to` for when it was true and `invalid_at` for a retraction, beside the row's `created_at` and `updated_at`. It is effective at `t` when it is not retracted at `t` and `t` lies in `[valid_from, valid_to)`. `_effective_at_clause` builds that test for three repository methods; both fact search legs, the session listing, the prompt renderer and the observation service restate the same three clauses inline. An `as_of` from the context and fact-listing routes reaches the SQL legs and the graph backends. Limits: `valid_from` defaults to insert time, so without an extracted window the two axes coincide, and the GiST exclusion constraint forbids overlap only for one triple within one source episode (migrations/versions/0024_add_temporal_exclusion_facts.py:66-80) | tests/integration/test_fact_supersession.py:686-777, tests/integration/test_temporal_conflicts.py:590-703, tests/integration/test_fact_supersession_api.py:301"
-  scope_enforced: "a project key on every search leg, under a membership guard | dependencies/project_auth.py:34, services/hybrid_retriever.py:487, :546, :605, :658, packages/graph_backend/falkordb.py:258-267 | `require_project_membership` gates every project-scoped route, checking a JWT user's membership or an API key's project. All four SQL legs of hybrid search filter on `project_id`, and the graph leg opens a graph named `openzync_{org_id}_{project_id}`. The organisation key reaches that graph name and the write path's conflict scan (repositories/fact_repository.py:582-590), not the search SQL. Row-level security on the organisation (migrations/versions/0001_initial_schema.py:266-278) binds only a role that does not own the tables; the tag-deploy workflow migrates with the URL the API serves on, and dependencies/db.py:75-81 records the application role as owner with `rls_forced = false` | tests/security/test_cross_tenant.py:367 (org A's project search returns no org-B rows after a positive control; run by .gitlab-ci.yml:159 and by no GitHub Actions job), tests/integration/test_fact_supersession.py:841 (org isolation of the conflict scan)"
-  audit_log: "an append-only audit row for every mutating request, written off the request path | middleware/audit.py:243, :333-345, services/worker/tasks/audit_log.py:71, services/audit_log_service.py:34, models/audit_log.py:1-5, services/memory_service.py:635-649, workers/tasks/merge_duplicate_entities.py:473 | the middleware enqueues a `write_audit_log` job after every request except GET, OPTIONS and the health, metrics and docs paths, carrying the organisation, the actor and its type, the action, the resource, a redacted details blob, the caller's address and a trace id. The worker inserts into `audit_logs`, documented as immutable and deliberately without `updated_at`, and no UPDATE or DELETE on the table exists in the tree. The project wipe writes a `memory.wipe` row with its deletion counts and the entity merge one with a before-and-after snapshot. Extraction and LLM invalidation run in the worker and write no audit row | tests/unit/middleware/test_audit.py:57 (enqueued for a mutating request), :72 (not for GET), :182 (the fields)"
-  negative_eval: "a superseded fact given the same embedding as its successor and asserted absent from both fact legs | tests/integration/test_fact_supersession.py:686-777 | the case ingests a claim, supersedes it with new content, writes the identical embedding onto both rows so the superseded one must rank if the filter fails, asserts that the old window closed, then asserts the successor present and the predecessor absent in the vector leg and again in the BM25 leg at a pinned `as_of`, against a real Postgres through testcontainers in the GitHub Actions integration job | tests/security/test_cross_tenant.py:367 (a scope-boundary case with a positive control), tests/integration/test_temporal_conflicts.py:590-703, tests/integration/test_fact_supersession_api.py:348, tests/integration/test_graph_backend_postgres.py:855"
+  tombstone: "the facts service's tombstone scan — the retraction gate consulted on both insert paths | services/facts/persistence.py:53-85, :121-136, :205-220, repositories/fact_repository.py:526-582, services/facts/conflict_matching.py:214-262 | `find_retracted_by_match_keys` fetches the user's and project's rows whose `invalid_at` is set, and `_name_identity_of_fact` buckets them by normalized `(subject, predicate, object)`. Before either insert path writes, `_candidate_conflicts` runs against that bucket — entity ids decide when both sides resolved them, normalized names otherwise — and a match skips the row, logging `fact_invalidation.tombstone_skip` and emitting no event. The scan's docstring draws the boundary: *\"Superseded/expired-only rows (invalid_at NULL) never match — re-assertion after supersession still inserts\"*. The retract route produces the state (routers/facts.py:204-256), and so does the project wipe, which stamps the same column on every fact (repositories/fact_repository.py:949-975) | tests/integration/test_fact_supersession.py:1194 (same triple), :1248 (a case variant whose content differs, so the skip cannot come from the identical-content path); tests/unit/test_fact_invalidation_service.py:1508 (a tombstone wins over a live row), :1551 (the control: neither matches and the insert happens), :1413 and :1444 (batch and repeated re-assertion)"
+  bitemporal: "validity time on the fact, held apart from record time and tested on every fact search and listing | models/fact.py:114-122, repositories/fact_repository.py:49-73, repositories/retrieval_repository.py:96-98, repositories/fact_repository.py:1203-1205, services/context_service.py:186-190, :242 | a fact carries `valid_from` and `valid_to` for when it was true and `invalid_at` for a retraction, beside the row's `created_at` and `updated_at`. It is effective at `t` when it is not retracted at `t` and `t` lies in `[valid_from, valid_to)`. `_effective_at_clause` builds that test for four repository methods; both fact search legs, the session listing and the prompt context restate the same three clauses as SQL text. An `as_of` from the context and fact-listing routes reaches the SQL legs and the graph walk. Limits: `valid_from` defaults to insert time, so without an extracted window the two axes coincide; the graph walk closes the window at the upper end with `valid_to >= $as_of` (packages/graph_backend/falkordb.py:1473-1477); and the GiST exclusion constraint forbids overlap only for one triple within one source episode (migrations/versions/0024_add_temporal_exclusion_facts.py:66-80) | tests/integration/test_fact_supersession.py:680-768, tests/integration/test_temporal_conflicts.py:441-498, tests/integration/test_fact_supersession_api.py:225, :333"
+  scope_enforced: "a project key on every search leg, a forced per-user row-level security policy, and a membership guard | dependencies/project_auth.py:34, :121, repositories/retrieval_repository.py:54, :95, repositories/fact_repository.py:1201-1202, repositories/episode_repository.py:397-398, services/retrieval/legs.py:96-98, core/rls.py:83-84, :122-187, migrations/versions/0069_drop_org_add_user.py:85-92, :196-262, packages/graph_backend/falkordb.py:272 | `require_project_membership` gates every project-scoped route, admitting active members only. Every SQL search leg filters on `project_id` and the BM25 legs on `user_id` too; each leg runs on its own session bound to the caller by `set_user_context`, and migration 0069 puts a `user_isolation` policy under `FORCE ROW LEVEL SECURITY` on every tenant table, so the vector legs are user-scoped through the policy and the table owner is bound as well. An unbound session reads nothing. The graph leg opens a graph named `openzync_{user_id}_{project_id}`. A superuser or `BYPASSRLS` role passes the policy; the tag-deploy workflow migrates and serves with one URL from a secret (.github/workflows/cd.yml:171, :231-232) | tests/integration/test_rls_tenant_context.py:84 (a NOSUPERUSER NOBYPASSRLS role), :291 (no context reads zero rows), :192-397; tests/security/test_cross_tenant.py:364 (one tenant's project search returns none of another's rows after a positive control; run by .gitlab-ci.yml:159 and by no GitHub Actions job); tests/integration/test_fact_supersession.py:835 (user isolation of the conflict scan)"
+  audit_log: "an append-only audit row for every mutating request, written off the request path | middleware/audit.py:194, :301-302, services/worker/tasks/audit_log.py:88, services/audit_log_service.py:40, services/memory/project_wipe.py:146, workers/tasks/merge_duplicate_entities.py:494 | the middleware enqueues a `write_audit_log` job after every request except GET, OPTIONS and the exempt health, metrics and docs paths, carrying the user, the actor and its type, the action, the resource, a redacted details blob and a trace id. The worker inserts into `audit_logs`, and no UPDATE or DELETE on the table exists in the application. The project wipe writes a `memory.wipe` row with its deletion counts and the entity merge one with a before-and-after snapshot. Extraction and LLM invalidation run in the worker and write no audit row. Migration 0069 truncates the table with the rest of the tenant data (migrations/versions/0069_drop_org_add_user.py:148-152) | tests/unit/middleware/test_audit.py:57 (enqueued for a mutating request), :72 (not for GET), :182 (the fields)"
+  negative_eval: "a superseded fact given the same embedding as its successor and asserted absent from both fact legs | tests/integration/test_fact_supersession.py:680-768 | the case ingests a claim, supersedes it with new content, writes the identical embedding onto both rows so the superseded one must rank if the filter fails, asserts that the old window closed, then asserts the successor present and the predecessor absent in the vector leg and again in the BM25 leg at a pinned `as_of`, against a real Postgres through testcontainers in the GitHub Actions integration job | tests/security/test_cross_tenant.py:364 (a scope-boundary case with a positive control), tests/integration/test_temporal_conflicts.py:441-498, tests/integration/test_fact_supersession_api.py:333"
 stack_storage: "postgres, graph"
 stack_retrieval: "vector, lexical, graph"
 stack_source: "reviewed"
 matrix:
   memory_unit: "Two units. An `episode` is a raw message turn — role, content, metadata, sequence number, embedding, an enrichment status bitmask and a soft-delete flag. A `fact` is what an LLM extracted from it: a subject, predicate and object with types and optional entity ids, a confidence float, the source episode, `valid_from`/`valid_to`/`invalid_at`, a `superseded_by_fact_id` and its own embedding"
-  storage: "PostgreSQL with pgvector (768-dimension columns under HNSW cosine indexes), pg_trgm and btree_gist, 62 Alembic revisions; Redis for the ARQ job queues and cache; a pluggable graph backend defaulting to FalkorDB with one graph per organisation and project, with SurrealDB and a deprecated Postgres-native backend beside it"
-  retrieval: "Five legs run in sequence — vector over episodes, vector over facts, BM25 over episodes, BM25 over facts, and a breadth-first graph walk — fused by reciprocal rank at k=60 with episodes and facts fused separately and entities bypassing fusion, then an optional cross-encoder rerank. Any leg failing aborts the whole search rather than returning a partial result, and there is no relevance threshold anywhere on the path"
-  write: "`POST /v1/projects/{id}/memory` stores the turn inline — archived-project check, idempotency key, session resolution, an atomic content-hash claim, fail-closed PII redaction, sequence numbers under a session row lock, batch insert, commit — then enqueues three background jobs per episode: one LLM call producing classification, entities, fact triples, structured extractions and contradiction invalidations in a single response, applied in independent savepoints, plus embedding and entity linking"
-  update_delete: "A fact is never edited. Re-asserting the same normalized triple with new content, or an LLM-detected contradiction, closes the predecessor's window with `valid_to = now`; retraction sets `invalid_at`; each is recorded in `fact_invalidation_events` as superseded, llm_invalidated or retracted, and the fourth permitted kind, time_expired, has no writer. The retracted set is consulted before every insert. The project wipe soft-deletes episodes and stamps `invalid_at` on every fact, so each wiped triple becomes a tombstone and the facts stay readable through an earlier `as_of`"
-  scoping: "An organisation and a project column on every record and a membership dependency on every project-scoped route; the four search legs filter on the project and the graph leg opens a per-organisation-and-project graph; row-level security on the organisation binds only a role that does not own the tables"
-  integration: "A FastAPI service with thirty-one router modules, an ARQ worker with fifteen task types and a cron schedule, a Streamlit chat client, Docker Compose and Helm charts, OpenBao for secrets and a Grafana stack. The MCP server the README advertises is not in this repository"
-  background: "Enrichment with contradiction invalidation, embedding, entity linking, blob text extraction, audit writes, entity merging, community summarisation, observation computation, webhook delivery, user summaries, orphan-blob cleanup, and cron jobs that reconcile stalled enrichment and expire graph edges"
+  storage: "PostgreSQL with pgvector (768-dimension columns under HNSW cosine indexes), pg_trgm and btree_gist, 99 Alembic revisions; Redis for the ARQ job queues, the ingest claim and the cache; S3-compatible blob storage; a pluggable graph backend defaulting to FalkorDB with one graph per user and project, with SurrealDB beside it"
+  retrieval: "Five legs run concurrently, each on its own session bound to the caller — vector over episodes, vector over facts, BM25 over episodes, BM25 over facts, and a breadth-first graph walk — fused by reciprocal rank at k=60 with episodes and facts fused separately and entities bypassing fusion, then an optional cross-encoder rerank. A failed leg degrades the result and is named in it; only all five failing raises. There is no relevance threshold anywhere on the path"
+  write: "`POST /v1/projects/{id}/memory` stores the turn inline — archived-project check, idempotency key, an atomic content-hash claim, fail-closed PII redaction, sequence numbers under a session row lock, batch insert, commit — then enqueues the background jobs: one LLM call producing classification, entities, fact triples, structured extractions and contradiction invalidations in a single response, applied in independent savepoints, plus embedding and entity linking. An optional MiniLM gate can skip enrichment for low-signal turns, off by default and fail-open"
+  update_delete: "A fact is never edited. Re-asserting the same triple with new content, or an LLM-detected contradiction, closes the predecessor's window with `valid_to = now`; retraction sets `invalid_at`; each is recorded in `fact_invalidation_events` as superseded, llm_invalidated or retracted, and the fourth permitted kind, time_expired, has no writer. The retracted set is consulted before every insert. The project wipe soft-deletes episodes and stamps `invalid_at` on every fact, so each wiped triple becomes a tombstone and the facts stay readable through an earlier `as_of`"
+  scoping: "A user and a project column on every record and an active-membership dependency on every project route; every search leg filters on the project, the BM25 legs on the user too, and a forced per-user row-level security policy binds every leg's session, the table owner included; the graph leg opens a per-user-and-project graph. Release 1.1.0 removed organisations"
+  integration: "A FastAPI service with twenty-nine router modules, an ARQ worker with sixteen task types on two queues and a cron schedule, a Streamlit chat client, Docker Compose and Helm charts and a Grafana stack. The MCP server, the SDK and the frontend the README advertises are separate repositories"
+  background: "Enrichment with contradiction invalidation, embedding of episodes and facts, entity linking, blob text extraction, audit writes, entity merging, community summarisation, observation computation, webhook delivery, user summaries, orphan-blob cleanup, and cron jobs that reconcile stalled enrichment, graph edges and temporal consistency and expire graph edges"
   trust: "A confidence float on a fact, thresholded at 0.3 once at extraction time and offered as a sort key on the fact listings; no status, no state, and no retrieval leg ranks or filters on it"
-  strengths: "One effective-at test applied on every fact search and listing, with an as-of instant threaded from the route to the graph backends; a retraction gate keyed on the normalized triple and consulted on both insert paths; a negative test that forces the ranking to fail if the filter does; a cross-tenant search test with a positive control"
-  risks: "The project wipe stamps the retraction column on every fact, so wiped facts stay readable through an earlier as_of and every wiped triple is refused if it is said again; the effective-at test is restated inline at most read sites rather than shared; the search SQL carries the project key and not the organisation key, and row-level security binds only a role that does not own the tables, which the tag-deploy workflow's single database URL does not arrange; a superseded triple is inserted again by design; no GitHub Actions job runs the cross-tenant suite; `episodes.token_count` is returned to clients and written by nothing; the context formatter's community section is always handed an empty list"
+  strengths: "One effective-at test applied on every fact search and listing, with an as-of instant threaded from the route to the graph walk; a retraction gate keyed on the normalized triple and consulted on both insert paths; forced row-level security tested as a role it binds; a negative test that forces the ranking to fail if the filter does; a cross-tenant search test with a positive control"
+  risks: "The project wipe stamps the retraction column on every fact, so wiped facts stay readable through an earlier as_of and every wiped triple is refused if it is said again; the effective-at test is restated at four SQL sites and the graph walk's version closes the window at the upper end; migration 0069 truncates the memory and audit tables of any deployment upgrading through 1.1.0; a superseded triple is inserted again by design; no GitHub Actions job runs the cross-tenant suite; the published LongMemEval figure is a retrieved-context hit rate whose recorded commit graded answers; `episodes.token_count` is returned to clients and written by nothing; the context formatter's community section is always handed an empty list"
 ---
 
 ## 1. Executive Summary
@@ -49,36 +49,47 @@ again. The weak side is deletion: the project wipe stamps the retraction column
 on every fact, so wiped facts stay readable through an earlier `as_of` and every
 wiped triple joins the refusal list.
 
-The code is AGPL-3.0 with a commercial dual-licence file beside it. The screen
-found no auto-run surface, nine build-time execution points (eight `conftest.py`
-files and a Makefile), two unpinned surfaces, and `pyproject.toml` and
-`requirements.txt` inside the seven-day cooldown. Nothing was installed, built
-or run, and the read was made from a full clone.
+**Licence.** AGPL-3.0-only in `LICENSE` and in `pyproject.toml`. The README
+states that no commercial licence is offered and that the AGPL applies equally
+to SaaS deployments (`README.md:155`). The `COMMERCIAL-LICENSE.md` that offered
+a dual licence was deleted on 19 November 2026 in
+[`d51933cd576d533142d992eb881a0f3ad66e919a`](https://github.com/openzync/openzync-core/commit/d51933cd576d533142d992eb881a0f3ad66e919a).
+
+The screen found no auto-run surface, eight build-time execution points (seven
+`conftest.py` files and a Makefile), one unpinned surface (`pyproject.toml` with
+no lockfile beside it), and `pyproject.toml` inside the seven-day cooldown.
+Nothing was installed, built or run, and the read was made from a full clone.
 
 **The memory has two units and the second one is where the design lives.** An
 episode is the raw turn. A fact is what one LLM call extracted from it — a
 subject, predicate and object, a confidence, and optionally a window saying
-when it was true. That call (`workers/tasks/enrich_episode.py:366-376`,
+when it was true. That call (`workers/tasks/enrich_episode.py:646-664`,
 `temperature=0.0`) returns the classification, the entities, the fact triples,
 the structured extractions and a list of contradicted facts together. Each
 section is applied in its own savepoint, so one bad section does not lose the
 others. Facts below a confidence of 0.3 are dropped, as are incomplete triples
 and windows born dead with `valid_from >= valid_to`
-(`workers/tasks/extract_facts.py:39-117`).
+(`workers/tasks/extract_facts.py:39-117`). An optional in-process classifier can
+skip enrichment for low-signal turns; it is off unless a user's configuration
+turns it on, and it fails open (`:413-492`).
 
 **Validity time is tested on every fact search and listing.** A fact is
 effective at `t` when it is not retracted at `t` and `t` lies inside
 `[valid_from, valid_to)`. Both fact search legs apply that test
-(`services/hybrid_retriever.py:546-549`, `:658-661`), as do the point-in-time
-and project readers, the session listing, the prompt renderer's fact context and
-the write path's conflict scan. An `as_of` instant travels from the context and
-fact-listing routes through the retriever into the graph backends. That earns
-`bitemporal`, with two limits. `valid_from` defaults to insert time, so without
-an extracted window the two axes coincide. And the test is restated rather than
-shared: `_effective_at_clause` (`repositories/fact_repository.py:49-74`) serves
-three repository methods, and both search legs and five other readers write the
-same three clauses inline. They agree at this commit, and nothing makes them
-agree.
+(`repositories/retrieval_repository.py:96-98`,
+`repositories/fact_repository.py:1203-1205`), as do the point-in-time and project
+readers, the session listing, the prompt context and the write path's conflict
+scan. An `as_of` instant travels from the context and fact-listing routes
+through the retriever into the graph backend.
+
+That earns `bitemporal`, with three limits. `valid_from` defaults to insert time, so without an extracted
+window the two axes coincide. The test is restated rather than shared:
+`_effective_at_clause` (`repositories/fact_repository.py:49-73`) serves four
+repository methods, and both search legs and two other readers write the same
+three clauses as SQL text. And the graph walk closes the window at the upper
+end, `r.valid_to >= $as_of` (`packages/graph_backend/falkordb.py:1473-1477`),
+where every SQL site has `valid_to > t`, so an edge whose fact was superseded at
+exactly the queried instant is walked while the fact is filtered out.
 
 A GiST exclusion constraint over `tstzrange(valid_from, valid_to)` backs the
 application in the database, over a narrower key than its name suggests: the
@@ -86,53 +97,66 @@ same triple within one source episode, among rows not retracted
 (`migrations/versions/0024_add_temporal_exclusion_facts.py:66-80`). Overlapping
 windows for one triple asserted by two episodes are legal.
 
-Four more marks. `scope_enforced` rests on a project key in all four SQL search
-legs, a per-project graph, and a membership guard on every route. `audit_log`
-rests on a middleware that enqueues a durable row for every mutating request.
-`negative_eval` rests on a test that gives a superseded fact the *same
+Four more marks. `scope_enforced` rests on a project key in every SQL search
+leg, a per-user row-level security policy forced on the table owner, a
+per-user-and-project graph, and a membership guard on every project route.
+`audit_log` rests on a middleware that enqueues a durable row for every mutating
+request. `negative_eval` rests on a test that gives a superseded fact the *same
 embedding* as its successor, so the superseded row must rank if the filter
 fails, then asserts it absent from the vector and the BM25 leg
-(`tests/integration/test_fact_supersession.py:686-777`). And `tombstone`:
+(`tests/integration/test_fact_supersession.py:680-768`). And `tombstone`:
 before either insert path writes, `find_retracted_by_match_keys`
-(`repositories/fact_repository.py:592-648`) fetches the rows whose `invalid_at`
-is set, keyed on normalized subject, predicate and object, and a match skips the
-write (`services/fact_invalidation_service.py:448-465`, `:504-521`).
+(`repositories/fact_repository.py:526-582`) fetches the rows whose `invalid_at`
+is set, keyed on the normalized subject, predicate and object, and a match skips
+the write (`services/facts/persistence.py:121-136`, `:205-220`).
 
 **A retraction stops its own return and a supersession does not, and the code
 draws that line on purpose.** The conflict scan applies the effective-at test
 and sees only live rows, so a triple closed by supersession is inserted again.
-The comment above the tombstone fetch states the boundary: *"Superseded/expired-only
+The docstring of the tombstone scan states the boundary: *"Superseded/expired-only
 rows (invalid_at NULL) never match — re-assertion after supersession still
 inserts."*
 
 **The project wipe is a retraction of everything.** `DELETE
 /v1/projects/{id}/memory` soft-deletes the episodes and stamps `invalid_at` on
-every fact in the project (`repositories/fact_repository.py:1036-1058`), the
+every fact in the project (`repositories/fact_repository.py:949-975`), the
 column the tombstone gate reads. Every triple the project held becomes a refusal
 key: a user who wipes their memory and then says the same thing again has the
-turn stored and the fact refused. The stamp is also time-scoped: a fact listing or context request with an
-`as_of` before the wipe returns the wiped facts, because the effective-at test
-asks whether a fact was retracted *by* `t`. No test covers either consequence.
+turn stored and the fact refused. The stamp is also time-scoped: a fact listing
+or context request with an `as_of` before the wipe returns the wiped facts,
+because the effective-at test asks whether a fact was retracted *by* `t`. No
+test covers either consequence.
 
-**The search SQL carries the project key and not the organisation key.** The
-four SQL legs filter on `project_id` alone (`services/hybrid_retriever.py:487`,
-`:546`, `:605`, `:658`); the retriever holds the organisation for a metrics
-label and the graph leg. Project ids are UUIDs behind a membership guard, so the
-project filter is itself a tenant boundary. The organisation-keyed row-level
-security under it binds only a role that does not own the tables. The
-tag-deploy workflow migrates with the same `OZ_DATABASE_URL` the API serves on
-(`.github/workflows/cd.yml:191-193`), and the comment above the session setup
-records the application role as owner with `rls_forced = false`
-(`dependencies/db.py:75-81`).
+**Tenancy is the user.** Release 1.1.0 removed organisations. Migration `0069`
+re-keys every tenant table on `user_id`, replaces the organisation policies with
+a `user_isolation` policy, and forces row-level security on each table
+(`migrations/versions/0069_drop_org_add_user.py:196-262`); `0059` and `0060` had
+forced it on the organisation policies first. It does so by truncating
+nineteen tables with no backfill, `facts`, `fact_invalidation_events` and
+`audit_logs` among them, under a comment that reads *"DEV-ONLY, never prod"*
+(`:148-152`), and the tag-deploy workflow runs `alembic upgrade head` on every
+deploy (`.github/workflows/cd.yml:231-232`). A deployment upgraded through 1.1.0
+starts with no memory and no audit trail.
 
 **The cross-tenant suite runs in one of the two CI pipelines.**
 `TestCrossTenantIsolation` holds eight cases, the strongest a search leakage
 test with a positive control. The GitLab pipeline in the tree runs
 `pytest tests/security/` (`.gitlab-ci.yml:159`); the GitHub Actions workflow
-collects `tests/unit/` and `tests/integration/` only. **Two documented things
-are not there:** `episodes.token_count` is returned to every client and written
-by no code, and the context formatter's community section is always handed an
-empty list (`services/hybrid_retriever.py:352`).
+collects `tests/unit/` and `tests/integration/` only. A separate integration
+test, which GitHub Actions does run, connects as a role with neither superuser
+nor `BYPASSRLS` and asserts the row-level security binding directly.
+
+**The published benchmark measures retrieval, not answers.** The README's
+LongMemEval-S table reports 87.1 % overall. The judge that produced it grades
+whether the *retrieved context* contains the answer, and credits an abstention
+question when the context lacks it (`benchmarks/longmemeval_evaluator.py:59-77`),
+so all thirty abstention questions score. That is a recall measure under a model
+judge, not the generated-answer accuracy LongMemEval is usually reported in.
+Section 10 has the rest.
+
+**Two documented things are not there:** `episodes.token_count` is returned to
+every client and written by no code, and the context formatter's community
+section is always handed an empty list (`services/retrieval/__init__.py:298`).
 
 ## 2. Mental Model
 
@@ -156,180 +180,180 @@ the weakest facts at write time, and no retrieval leg consults it.
 
 ```mermaid
 %% caption: a turn is stored inline and enqueues one LLM call that returns entities, fact triples, structured data and contradicted facts; every fact search applies the same effective-at test at a chosen moment; supersession and contradiction close a window, retraction stamps invalid_at, and the retracted set is checked before every insert, which the project wipe fills with every fact
-flowchart TB
-    TURN["POST /memory<br/>a message turn"]
-    INLINE["inline: idempotency, session,<br/>content-hash claim,<br/>fail-closed PII redaction,<br/>insert, commit"]
-    EP[("episodes<br/>role, content, metadata,<br/>sequence, embedding, is_deleted")]
-    JOB["three background jobs:<br/>enrich, embed, link entities"]
-    LLM["one LLM call returns<br/>classification, entities,<br/>fact triples, structured data,<br/>contradicted facts"]
-    FILT{"confidence &gt;= 0.3,<br/>triple complete,<br/>window not born dead?"}
+flowchart TD
+    TURN["POST /memory: a turn"]
+    INLINE["inline: claim, redact PII,<br/>insert, commit"]
+    EP[("episodes")]
+    LLM["background: one LLM call<br/>returns entities, triples,<br/>contradicted facts"]
+    FILT{"confidence &gt;= 0.3,<br/>window not born dead?"}
     DROP["dropped"]
-    TOMB{"normalized triple<br/>matches a row with<br/>invalid_at set?"}
+    TOMB{"triple matches a row<br/>with invalid_at set?"}
     SKIP["skipped, no event"]
-    FACT[("facts<br/>subject, predicate, object<br/>valid_from, valid_to, invalid_at<br/>superseded_by_fact_id")]
-    SUP["supersede or contradict:<br/>close the old window"]
-    RET["retract one fact:<br/>stamp invalid_at"]
-    WIPE["wipe the project:<br/>stamp invalid_at on every fact"]
-    EV[("fact_invalidation_events<br/>read only by the history endpoint")]
-    Q["read at a moment<br/>as_of, default now"]
-    EFF["effective-at test,<br/>restated at each read:<br/>not retracted by t, and t inside<br/>[valid_from, valid_to)"]
-    LEGS["five legs, in sequence:<br/>vector and BM25 over episodes<br/>and facts, plus a graph walk"]
-    RRF["reciprocal rank fusion, k=60<br/>then optional cross-encoder"]
+    FACT[("facts<br/>valid_from, valid_to,<br/>invalid_at")]
+    CLOSE["supersede or contradict:<br/>valid_to = now"]
+    RET["retract one fact, or<br/>wipe the project:<br/>stamp invalid_at"]
+    Q["read at as_of,<br/>default now"]
+    LEGS["five legs at once,<br/>effective-at test,<br/>RLS bound per leg"]
+    RRF["fusion, k=60"]
 
-    TURN --> INLINE
-    INLINE --> EP
-    INLINE --> JOB
-    JOB --> LLM
-    LLM --> FILT
+    TURN --> INLINE --> EP --> LLM --> FILT
     FILT -- no --> DROP
     FILT -- yes --> TOMB
     TOMB -- yes --> SKIP
     TOMB -- no --> FACT
-    LLM --> SUP
-    FACT --> SUP
+    FACT --> CLOSE
     FACT --> RET
-    FACT --> WIPE
-    SUP --> EV
-    RET --> EV
     RET -.-> TOMB
-    WIPE -.-> TOMB
-    Q --> EFF
-    EFF --> LEGS
-    EP --> LEGS
+    CLOSE ~~~ Q
+    Q --> LEGS
     FACT --> LEGS
     LEGS --> RRF
 ```
 
 ## 3. Architecture
 
-A FastAPI monolith in layers that are kept honest: `routers/` (thirty-one
-modules) hold the endpoints, `services/` the business logic, `repositories/`
-the database access, `models/` the SQLAlchemy tables. `packages/` holds the
-swappable parts — the graph backends, the reranker, the community algorithms.
+A FastAPI monolith in layers: `routers/` (twenty-nine modules) hold the
+endpoints, `services/` the business logic, `repositories/` the database access,
+`models/` the SQLAlchemy tables, and `core/` the cross-cutting pieces — the
+row-level security binding, the LLM client, the enrichment bits and the gate.
+`packages/` holds the swappable parts: the graph backends, the reranker, the
+community algorithms. The large services are packages of mixins composed into
+one class each: `services/retrieval/`, `services/facts/` and
+`services/memory/`, with the old module paths kept as re-export shims.
 `workers/tasks/` and `services/worker/` are two task trees registered into one
-ARQ worker. The read side has exceptions to the layering: the hybrid retriever,
-the prompt renderer and the observation service issue their own SQL against
-`facts`.
+ARQ worker on a high and a low queue.
 
-Sizes: `services` 20,374 lines, `packages` 10,474, `repositories` 8,452,
-`routers` 8,090, `core` 7,756, `workers` 6,813, `migrations` 5,491 across 62
-revisions, `schemas` 5,138, `middleware` 2,574, `models` 2,471.
+Sizes: `services` 23,602 lines, `repositories` 9,810, `migrations` 8,953 across
+99 revisions, `core` 8,273, `workers` 8,046, `packages` 7,853, `routers` 6,649,
+`schemas` 4,564, `middleware` 2,781, `models` 2,175, `dependencies` 1,981,
+`domain` 811.
 
 The graph backend isolates tenants physically rather than by predicate: one
-graph per organisation and project, keyed
-`f"openzync_{org_id}_{project_id}"` (`packages/graph_backend/falkordb.py:258-267`).
+graph per user and project, keyed `f"openzync_{user_id}_{project_id}"`
+(`packages/graph_backend/falkordb.py:272`). FalkorDB and SurrealDB are the two
+backends; the Postgres-native graph backend was removed and its tables dropped
+(`migrations/versions/0093_drop_pg_graph_tables.py:33-36`).
 
 ### Deployment and ergonomics
 
 - **What has to run:** PostgreSQL with three extensions, Redis, an ARQ worker,
-  and a model endpoint for enrichment. FalkorDB for the graph, or SurrealDB.
-  Compose and Helm charts ship, with OpenBao for secrets and a Grafana stack.
+  S3-compatible blob storage, and a model endpoint for enrichment. FalkorDB for
+  the graph, or SurrealDB. Compose and Helm charts ship under `infra/`, with a
+  Grafana and Prometheus stack.
 - **Fully local and offline:** no. The enrichment path needs a model, and
-  without it a stored episode never becomes a fact. PII redaction is fail-closed
-  on OpenBao: when the redaction policy cannot be fetched, the ingest returns
-  503 and stores nothing (`services/memory_service.py:734-792`).
-- **Hand-repairable:** the store is Postgres with 62 migrations and JSON
+  without it a stored episode never becomes a fact. PII redaction is
+  fail-closed: when the user's redaction configuration cannot be fetched, the
+  ingest returns 503 and stores nothing
+  (`services/memory/pii_redaction.py:26-64`).
+- **Hand-repairable:** the store is Postgres with 99 migrations and JSON
   columns; the graph is rebuildable from it.
-- **Install:** Compose for development, Helm for a cluster. The Compose
-  `local-db` profile creates a migrator role that owns the schema and an
-  application role with CRUD grants only (`scripts/init_postgres.sh:121-168`).
-  The tag-deploy workflow runs `alembic upgrade head` with the database URL the
-  API reads, so there one role owns the tables and serves requests.
+- **Install:** Compose for development, Helm for a cluster.
+  `scripts/init_postgres.sh` creates a migrator role that owns the schema and an
+  application role with CRUD grants only (`:137-172`). The tag-deploy workflow
+  runs `alembic upgrade head` with the same `OZ_DATABASE_URL` the API reads
+  (`.github/workflows/cd.yml:171`, `:231-232`). Forced row-level security binds
+  that owner too; a superuser or `BYPASSRLS` role would pass it, and which role
+  the secret names is not in the repository.
 
 ## 4. Essential Implementation Paths
 
-- **Store a turn.** `services/memory_service.py:170` `ingest()` runs inline and
-  numbered: archived-project check (`:239`), idempotency key (`:250`), session
-  resolve (`:273`), a content-hash claim that is the only dedup gate (`:325`),
-  fail-closed PII redaction (`:432`), sequence numbers under a session row lock
-  (`:455`), batch insert (`:465`), blob upload (`:499`), commit (`:514`) and
-  three enqueues per episode (`:911-921`).
-- **Extract.** `workers/tasks/enrich_episode.py` runs one LLM call (`:366-376`)
+- **Store a turn.** `services/memory/ingest.py` `IngestMixin.ingest()` runs
+  inline and numbered: archived-project check (`:100`), idempotency key
+  (`:120`), an atomic content-hash claim through Redis and a unique
+  `ingest_dedup` row that is the only dedup gate (`:144`), fail-closed PII
+  redaction (`:168`), sequence numbers under a session row lock
+  (`services/memory/episode_write.py:17-33`), batch insert, blob upload
+  (`:178`), commit (`:201`) and the enrichment, linking and embedding enqueues
+  (`services/memory/enqueue_tasks.py:22-24`).
+- **Extract.** `workers/tasks/enrich_episode.py` runs one LLM call (`:646-664`)
   returning every section at once and applies each in its own savepoint
-  (`:438`, `:459`, `:507`, `:625`), flipping a bit in an enrichment bitmask
-  (`workers/tasks/base.py:44-51`). `workers/tasks/extract_facts.py:39-117`
-  drops facts under the 0.3 floor (`:33`, `:58`), incomplete triples (`:66`)
-  and born-dead windows (`:81`), then resolves subject and object against known
-  graph entities (`:120-183`).
-- **Filter by time.** `repositories/fact_repository.py:49-74` is the predicate
+  (`:735`, `:781`, `:876`, `:1042`), flipping a bit in an enrichment bitmask
+  (`core/enrichment_bits.py`). `workers/tasks/extract_facts.py:39-117` drops
+  facts under the 0.3 floor (`:33`), incomplete triples and born-dead windows
+  (`:81`), then resolves subject and object against known graph entities
+  (`:120-183`).
+- **Filter by time.** `repositories/fact_repository.py:49-73` is the predicate
   as a SQLAlchemy expression. Its docstring names the trap it exists for:
   supersession closes a window rather than setting `invalid_at`, *"so filtering
   only on `invalid_at IS NULL` would let superseded facts leak into queries."*
   The same test appears as SQL text in the vector fact leg
-  (`services/hybrid_retriever.py:546-549`), the session listing
-  (`repositories/fact_repository.py:1148-1150`), the prompt renderer
-  (`services/worker/prompt_renderer.py:679-681`) and the observation service
-  (`services/observation_service.py:904-906`).
-- **Search.** `services/hybrid_retriever.py:89` runs five legs sequentially
-  (`:171-268`), raising if any fails; the query is embedded once and shared
-  (`:154`). Fusion is `_rrf_merge` (`:745-800`) at `RRF_K = 60`, applied to
-  episodes and facts separately (`:278-288`) while entities bypass it (`:289`).
-  An optional cross-encoder reranks afterwards (`:313-341`).
+  (`repositories/retrieval_repository.py:96-98`), the BM25 fact leg
+  (`repositories/fact_repository.py:1203-1205`), the session listing
+  (`:1070-1072`) and the prompt context
+  (`repositories/prompt_context_repository.py:236-238`).
+- **Search.** `services/retrieval/__init__.py:94` `hybrid_search` embeds the
+  query once, then runs five legs concurrently through `asyncio.gather`
+  (`:224-249`), each on its own session bound to the caller by
+  `set_user_context` (`services/retrieval/legs.py:96-98`). A failed leg is
+  logged and named in `failed_legs` with `degraded=True`; only when all five
+  fail does the search raise (`:260`), and a failed embedding degrades the two
+  vector legs (`:181-183`). Fusion is `_rrf_merge`
+  (`services/retrieval/fusion.py:158-212`) at `RRF_K = 60`, applied to episodes
+  and facts separately while entities bypass it, then an optional cross-encoder.
 - **Supersede, contradict or retract.** Supersession closes a window at
-  `services/fact_invalidation_service.py:467` and `:524`; the LLM contradiction
-  pass at `:747`, gated per organisation and on by default
-  (`workers/tasks/enrich_episode.py:401-407`). Retraction is
-  `POST /facts/{id}/retract` (`routers/facts.py:203-256`), stamping `invalid_at`
-  at `services/fact_service.py:348`. All three append to
-  `fact_invalidation_events` (`repositories/fact_repository.py:718-760`), whose
-  only reader is `get_fact_history` (`:761-848`).
-- **Wipe.** `services/memory_service.py:586-651` checks that the body echoes the
-  project id, soft-deletes episodes and facts (`:620-621`) and writes a
-  `memory.wipe` audit row (`:635-649`).
-- **Audit.** `middleware/audit.py:333-345` enqueues one job per request that is
-  not a GET, an OPTIONS or an exempt path (`:243`);
-  `services/worker/tasks/audit_log.py:71` writes the row.
-- **Scope.** `dependencies/project_auth.py:34` gates the routes;
-  `dependencies/db.py:94-100` sets `app.org_id` per request and each worker sets
-  it per job; the RLS policies were created in the initial migration
-  (`0001_initial_schema.py:266-278`) and extended to later tables.
+  `services/facts/persistence.py:138` and `:223`; the LLM contradiction pass at
+  `services/facts/llm_invalidation.py:148`, on unless a user's configuration
+  turns it off (`workers/tasks/enrich_episode.py:685-693`). Retraction is
+  `POST /facts/{id}/retract` (`routers/facts.py:204-256`), stamping
+  `invalid_at` at `services/fact_service.py:355`. All three append to
+  `fact_invalidation_events` (`repositories/fact_repository.py:652-694`), whose
+  only reader is `get_fact_history` (`:695-782`).
+- **Wipe.** `services/memory/project_wipe.py:24-150` checks that the body echoes
+  the project id, loads the project under the caller's user scope,
+  soft-deletes episodes and facts (`:81-87`), commits, sweeps the project's
+  blobs from S3 after the commit, and writes a `memory.wipe` audit row
+  (`:146`).
+- **Audit.** `middleware/audit.py:301-302` enqueues one job per request that is
+  not a GET, an OPTIONS or an exempt path (`:194`);
+  `services/worker/tasks/audit_log.py:88` writes the row.
+- **Scope.** `dependencies/project_auth.py:34` gates the routes and admits only
+  active members (`:121`); `core/rls.py` binds `app.user_id` with
+  `set_config(..., true)` and re-applies it after every commit and rollback
+  (`:83-84`, `:122-187`); the policies are created in migration `0069`.
 
 ## 5. Memory Data Model
 
-An **episode** (`models/episode.py:28-147`): id, organisation, project,
-session, user, role, content, metadata, a 768-dimension embedding,
-`token_count`, sequence number, an enrichment status bitmask, a soft-delete
-flag, and record timestamps. A partial unique index keeps sequence numbers
-unique per session among live rows (`:131-140`).
+An **episode** (`models/episode.py`): id, user, project, session, role,
+content, metadata, a 768-dimension embedding, `token_count`, sequence number, an
+enrichment status bitmask, a soft-delete flag, and record timestamps.
 
-A **fact** (`models/fact.py:26-164`): id, project, user, organisation — the last
-carrying a comment that its integrity is *"application-enforced, not
-DB-enforced"* (`:80-81`) — content, subject, predicate, object with their types
-and optional entity ids, confidence, source episode, `valid_from`, `valid_to`,
-`invalid_at` (`:122-130`), `superseded_by_fact_id`, embedding and `embedded_at`.
+A **fact** (`models/fact.py:26-156`): id, user, project, content, subject,
+predicate, object with their types and optional entity ids, confidence, source
+episode, `valid_from`, `valid_to`, `invalid_at` (`:114-122`),
+`superseded_by_fact_id` (`:123`), embedding and `embedded_at`.
 
-A **fact invalidation event** (`models/fact_invalidation_event.py:25-105`) with a
-CHECK restricting its kind to superseded, retracted, llm_invalidated or
-time_expired (`0048:126-130`). No code writes `time_expired`.
+A **fact invalidation event** (`models/fact_invalidation_event.py`) with a CHECK
+restricting its kind to superseded, retracted, llm_invalidated or time_expired
+(`0048:126-130`). No code writes `time_expired`.
 
 **Temporal:** two axes, kept apart and both read. `bitemporal` earned.
 
 **Trust:** a confidence float, used once at extraction and offered as a sort key
-on the fact listings (`repositories/fact_repository.py:33-46`); no retrieval
-leg reads it. `trust_state` withheld.
+on the fact listings; no retrieval leg reads it. `trust_state` withheld.
 
-**Scoping:** organisation and project columns, route guards, per-project
-graphs, and RLS policies whose reach depends on the database role.
-`scope_enforced` earned.
+**Scoping:** user and project columns, route guards, per-user-and-project
+graphs, and forced row-level security on the user. `scope_enforced` earned.
 
 **Tombstone:** earned — see section 9.
 
 **A column with no writer.** `episodes.token_count` is documented in the model
-as the message's approximate token count (`:42`), declared with a server default
-of 0 in the migration (`0001:114`), and returned to every API consumer
-(`schemas/mappers.py:92`). The insert names ten columns and that is not one of
-them (`repositories/episode_repository.py:124-127`); it appears in the statement
-only inside the `RETURNING` list (`:131`), read straight back at `:153`. Every
-episode reports zero.
+as the message's approximate token count (`models/episode.py:42`), declared with
+a server default of 0 in the migration (`0001:114`), and returned to every API
+consumer (`repositories/mappers.py:98`). The insert names nine columns and that
+is not one of them (`repositories/episode_repository.py:118-121`); it appears in
+the statement only inside the `RETURNING` list (`:125`), read straight back at
+`:147`. Every episode reports zero.
 
 ## 6. Retrieval Mechanics
 
-Five legs, run one after another rather than concurrently, and a failure in any
-one raises rather than degrading — the code is explicit that a partial result is
-not offered. Vector legs use pgvector's cosine distance operator scored as
-`1 - distance`; BM25 legs use `plainto_tsquery` with `ts_rank`; the graph leg
-fans out over every configured backend, dedups by entity id, sorts by distance
-and truncates at fifty.
+Five legs, run concurrently, each on its own database session so the five can
+be in flight at once, and each bound to the caller's user before its first
+statement. A failing leg degrades the result rather than aborting it, and the
+response says which legs failed. Vector legs order by pgvector's raw `<=>`
+operator, the form an HNSW index serves, with a module comment saying so
+(`repositories/retrieval_repository.py:8-9`, `:58`, `:101`); no query plan was
+run for this reading. BM25 legs use `plainto_tsquery` with `ts_rank`; the graph
+leg searches matching entities and walks outward under the as-of edge test.
 
 Fusion is reciprocal rank at `k = 60`, and the interesting choice is that
 episodes and facts are fused in separate pools while entities skip fusion
@@ -337,17 +361,19 @@ entirely — so the raw turn and the extracted claim compete within their own ki
 rather than against each other.
 
 **There is no relevance threshold anywhere on the read path.** The only cutoffs
-are a result limit, the graph walk's fifty, and the reranker's top-k and top-n.
-The single numeric threshold in the fact pipeline is the 0.3 confidence floor at
-extraction time. `confidence` is selected into every result row and is a sort
-key on the fact listings; no search leg ranks or filters on it.
+are a result limit, the graph walk's depth and fan-out, and the reranker's top-k
+and top-n. The single numeric threshold in the fact pipeline is the 0.3
+confidence floor at extraction time. `confidence` is selected into every result
+row and is a sort key on the fact listings; no search leg ranks or filters on
+it.
 
 **Failure modes.** A stalled enrichment leaves an episode with no facts, which a
 cron job reconciles. An embedding that never lands leaves a row invisible to the
-vector legs, which require one; migration `0054` nulled every embedding that was
-not 768 dimensions and left those rows to the reconcile pass. And a fact whose
-window the extractor did not set is effective from the moment it was written,
-which is the right default and erases the distinction the schema exists to draw.
+vector legs, which require one. A degraded search returns what the surviving
+legs found, so a caller that ignores `degraded` cannot tell a quiet memory from
+a failed leg. And a fact whose window the extractor did not set is effective
+from the moment it was written, which is the right default and erases the
+distinction the schema exists to draw.
 
 ## 7. Write Mechanics
 
@@ -364,88 +390,91 @@ and the invalidations together. Each success flips a bit in the episode's
 enrichment mask, which is what the reconciliation cron reads.
 
 **Correction is a new row.** Nothing edits a fact's text. The deterministic path
-supersedes only on the same normalized subject, predicate *and* object with
-different content (`services/fact_invalidation_service.py:937-983`). A new
-object for the same subject and predicate closes the old fact only if the LLM
-lists it as contradicted.
+supersedes on the same subject, predicate and object with different content
+(`services/facts/conflict_matching.py:214-262`). When both the incoming triple
+and the stored one carry resolved entity ids, the ids decide; otherwise the
+normalized names do. A new object for the same subject and predicate closes the
+old fact only if the LLM lists it as contradicted.
 
 **What the write path consults.** The conflict scan applies the effective-at
-test (`repositories/fact_repository.py:582-590`), so it sees only live rows. The
-retracted set is fetched separately and consulted before either insert path, so
-of the closed rows only those with `invalid_at` set speak.
+test and the caller's user and project (`repositories/fact_repository.py:465-524`),
+so it sees only live rows. The retracted set is fetched separately
+(`services/facts/persistence.py:53-85`) and consulted before either insert path,
+so of the closed rows only those with `invalid_at` set speak.
 
 **The wipe writes into that set.** `soft_delete_by_project` stamps `invalid_at`
 on every fact in the project not yet retracted
-(`repositories/fact_repository.py:1036-1058`), and `find_retracted_by_match_keys`
-selects on `invalid_at IS NOT NULL` alone (`:644`). So the wipe turns every
-triple the project held, superseded ones included, into a tombstone, and writes
-no invalidation event for any of them. The content-hash claim table is
-append-only and the wipe leaves it alone, so an identical batch resent to the
-same session is answered as already ingested. Nothing purges the soft-deleted
-rows: the route's docstring promises a hard purge after 30 days, and the one
-purge in the tree is a TODO for user deletion (`services/user_service.py:498`).
-
-Until [`f8c5acd0775301d3b1d2efab344e0eb83f59d47c`](https://github.com/openzync/openzync-core/commit/f8c5acd0775301d3b1d2efab344e0eb83f59d47c)
-on 29 September 2026, the wipe did not persist under uvicorn. The route returned
-`None` on a 204, uvicorn rejected the serialised `null` body, and the session
-teardown rolled the wipe back, in the fix's own account
-(`routers/memory.py:235-238`).
+(`repositories/fact_repository.py:949-975`), and `find_retracted_by_match_keys`
+selects on `invalid_at IS NOT NULL` (`:578`). So the wipe turns every triple
+the project held, superseded ones included, into a tombstone, and writes no
+invalidation event for any of them. Nothing purges the soft-deleted rows: the
+route's docstring promises a hard purge after a 30-day grace period
+(`routers/memory.py:301-302`), and the one purge in the tree is a TODO for user
+deletion (`services/user_service.py:480-482`).
 
 ### Operational cost
 
-- A write is one transaction plus three enqueues; no model call.
-- Enrichment is one LLM call per episode at up to 8,192 output tokens.
-- A search is five sequential database round trips plus one embedding, and an
+- A write is one transaction plus the enqueues; no model call.
+- Enrichment is one LLM call per episode at up to 8,192 output tokens, plus a
+  MiniLM inference when the gate is on.
+- A search is five concurrent database sessions plus one embedding, and an
   optional cross-encoder pass.
 
 ## 8. Agent Integration
 
-The surface is HTTP: thirty-one router modules covering memory, search, context,
-facts, sessions, graph, schemas, webhooks, audit and LLM usage. Context assembly
-(`services/context_service.py:124`) caches on the organisation, project, query
-and as-of instant, then calls hybrid search with that instant (`:215-216`).
+The surface is HTTP: twenty-nine router modules covering memory, search,
+context, facts, sessions, graph, schemas, webhooks, audit and LLM usage. Context
+assembly caches on the user, project, query, as-of instant and sort
+(`services/context_service.py:186-190`), then calls hybrid search with that
+instant (`:242`).
 
-The README's feature list names an MCP server twice. It is not in this
-repository — every `mcp` token in the Python is a `must-change-password` JWT
-claim — and the commercial-licence file places it in a separate repository
-alongside the SDK, the frontend and the docs. The one interface here is a
+The README names an MCP server, documented on the project's site. It is not in
+this repository: every `mcp` token in the Python is a must-change-password JWT
+claim (`services/auth/token.py:190-227`), and the route-usage audit script reads
+`openzync-mcp`, `openzync-frontend` and `openzync-python-sdk` as sibling
+checkouts (`scripts/audit_route_usage.py:30`). The one interface here is a
 Streamlit chat client.
 
 ## 9. Reliability, Safety, and Trust
 
 **Bitemporal — awarded.** Validity and record time are separate columns, every
 fact search and listing applies the effective-at test, an as-of parameter
-reaches the graph backends, and a GiST exclusion constraint forbids overlapping
+reaches the graph backend, and a GiST exclusion constraint forbids overlapping
 windows for one triple within one episode. The predicate's docstring explains
 why filtering on `invalid_at` alone would be wrong. The explanation lives in one
-place and the test in eight: `_effective_at_clause` and its three importers,
-the BM25 fact leg rebuilding it in SQLAlchemy
-(`services/hybrid_retriever.py:658-661`), and six sites writing it as SQL text.
+place and the test in nine: `_effective_at_clause` and its four importers, and
+four sites writing it as SQL text. The graph walk writes a fifth version with a
+closed upper bound.
 
-**Scope — awarded on the project key.** A project column in every search leg, a
-per-project graph, and a membership dependency on every route. What the search
-SQL does not carry is the organisation key: the retriever holds it for a metrics
-label and the graph leg. All four repository search methods filter on the
-organisation (`repositories/fact_repository.py:1227`, `:1288`;
-`repositories/episode_repository.py:445`, `:498`), and none is on the search
-path. The two vector methods have no production caller, and the BM25 pair feeds
-only the enrichment prompt (`services/worker/prompt_renderer.py:398`, `:445`).
+**Scope — awarded on the project key and the user policy.** Every SQL search leg
+filters on `project_id`, and the two BM25 legs also on `user_id`
+(`repositories/fact_repository.py:1201-1202`,
+`repositories/episode_repository.py:397-398`). The vector legs carry only the
+project key in their SQL; the user key reaches them through the policy, because
+each leg's session is bound to the caller before it runs. The policy reads
+`app.bypass_rls = 'true' OR user_id = NULLIF(current_setting('app.user_id',
+true), '')::uuid` (`migrations/versions/0069_drop_org_add_user.py:85-92`), so a
+session with no user bound reads nothing rather than raising, and every table
+in the list is forced, so the owner is bound as well. The bypass is set by the
+admin, user-management and audit-log routers behind a platform permission and by
+the maintenance workers, never on the search path.
 
-**Row-level security fails closed where it applies, and whether it applies is a
-deployment property.** The policy reads `current_setting('app.bypass_rls', true)
-= 'true' OR organization_id = current_setting('app.org_id')::UUID`
-(`migrations/versions/0001_initial_schema.py:276-277`). An unset `app.org_id`
-raises rather than returning rows, and `dependencies/db.py:94-100` sets both
-settings transaction-locally. No migration forces RLS, so the table owner
-bypasses it. The `local-db` profile keeps ownership with a migrator role; the
-tag-deploy workflow does not, and the session setup's comment relies on the
-owner bypass for signup.
+**Row-level security is tested against a role it binds.**
+`tests/integration/test_rls_tenant_context.py` creates a role with `NOSUPERUSER
+NOBYPASSRLS` (`:84`), because the testcontainers role is a superuser and the
+policies would be inert. Its cases assert that the user survives a commit and a
+rollback, that a session with no context reads zero projects, and that a
+binding does not leak through a pooled connection (`:192-397`). It reads the
+`projects` table; the search legs themselves are exercised as the superuser,
+so what they test there is the SQL filter and the route guard.
 
 **Audit log — awarded.** Every mutating request produces a durable row with
 actor, action, resource and trace id, written by a worker so the request does
-not pay for it, into a model documented as append-only and deliberately without
-an `updated_at`. GET requests are not audited. The wipe and the entity merge
-write their own rows.
+not pay for it, into a table with no UPDATE or DELETE anywhere in the
+application. GET requests are not audited. The wipe and the entity merge write
+their own rows (`services/memory/project_wipe.py:146`,
+`workers/tasks/merge_duplicate_entities.py:494`). The one statement in the tree
+that removes audit rows is migration `0069`'s `TRUNCATE`.
 
 **Negative evaluation — awarded, and the test is better than most here.**
 Giving the superseded fact the same embedding as its successor removes the
@@ -453,33 +482,33 @@ possibility that the assertion passes because the row ranked badly. It must
 rank; the filter is what keeps it out. Both legs are asserted, with the
 successor's presence in the same block. The cross-tenant search case adds a
 scope-boundary assertion with a positive control first
-(`tests/security/test_cross_tenant.py:367`).
+(`tests/security/test_cross_tenant.py:364`).
 
 **Tombstone — earned, on a gate narrower than the retraction machinery around
 it.** A retraction keeps the row, `superseded_by_fact_id` names a successor, and
 `fact_invalidation_events` records why each fact died. The consultation is what
-earns the mark: `find_retracted_by_match_keys` pulls the rows whose `invalid_at`
-is set, `_name_identity_of_fact` keys them on the normalized
-`(subject, predicate, object)`, and both insert paths test an incoming entry
-against that set. A match skips the row and emits no event.
+earns the mark: `find_retracted_by_match_keys` pulls the user's and project's
+rows whose `invalid_at` is set, `_name_identity_of_fact` buckets them on the
+normalized `(subject, predicate, object)`, and both insert paths test an
+incoming entry against that bucket with the same conflict rule supersession
+uses. A match skips the row, logs `fact_invalidation.tombstone_skip` and emits
+no event.
 
-Four committed cases hold it, and the fourth is what makes the other three mean
+Committed cases hold it, and the control is what makes the others mean
 something. Re-asserting the same triple is skipped
-(`tests/integration/test_fact_supersession.py:1215`). A **case variant** whose
-content differs is skipped too, and the docstring says the content was chosen so
-the skip cannot come from the identical-content path (`:1269`). Two mocked unit
-cases follow: a tombstone beats a live row
-(`tests/unit/test_fact_invalidation_service.py:1542`), and when neither matches
-the insert happens (`:1585`), the control that stops the gate passing by
-refusing everything. The wipe is a second producer of the same state, and no
-test covers what it does to the gate.
+(`tests/integration/test_fact_supersession.py:1194`). A **case variant** whose
+content differs is skipped too, with content chosen so the skip cannot come
+from the identical-content path (`:1248`). Mocked unit cases follow: a tombstone
+beats a live row (`tests/unit/test_fact_invalidation_service.py:1508`), and
+when neither matches the insert happens (`:1551`), the control that stops the
+gate passing by refusing everything; batch and repeated re-assertions after a
+retraction are skipped (`:1413`, `:1444`). The wipe is a second producer of the
+same state, and no test covers what it does to the gate.
 
 **Trust state — withheld.** A confidence float, thresholded once at extraction
 and never read by a retrieval leg. There is no status on a fact or an episode;
-the only constrained status vocabulary in the schema belongs to organisation
-lifecycle. The `is_merged` flag on the Postgres graph backend's entities is a
-read filter, but it is a deduplication marker rather than a
-candidate-verified-rejected ladder.
+the constrained status vocabularies in the schema belong to organisation and
+project-member lifecycle.
 
 **Human review — withheld.** The only adjudication over memory content is the
 retract endpoint, which requires the same `project:write` permission as the
@@ -488,46 +517,63 @@ the tree is a chat client; the admin dashboard the README advertises is a
 separate repository.
 
 **What is not covered.** No test asserts what the wipe does to the tombstone
-gate or to `as_of` reads; the wipe test counts episodes and not facts. The
-cross-tenant search case runs as the `postgres` superuser in testcontainers, so
-it exercises the project filter and the route guard, not RLS.
+gate or to `as_of` reads. The cross-tenant search case runs as the `postgres`
+superuser in testcontainers, so it exercises the project filter and the route
+guard, not the policy.
 
 ## 10. Tests, Evals, and Benchmarks
 
-3,673 test functions: 3,234 unit, 410 integration, 14 in `tests/evals/`, 8 in
-`tests/security/`, 5 end-to-end, one benchmark and one at the root. The
-integration suite runs against a real Postgres through testcontainers and is the
-one that carries the temporal work. GitHub Actions runs unit and integration on
-pull requests into `master` (`.github/workflows/ci.yml:143`, `:201`). The GitLab
-pipeline runs those and `tests/security/` (`.gitlab-ci.yml:159`); the
-repository does not show whether a GitLab instance executes it.
+3,495 test functions: 2,991 unit, 476 integration, 14 in `tests/evals/`, 8 in
+`tests/security/`, 5 end-to-end and one at the root. The integration suite runs
+against a real Postgres through testcontainers and is the one that carries the
+temporal work. GitHub Actions runs unit and integration on pull requests into
+`master` (`.github/workflows/ci.yml:143`, `:204`). The GitLab pipeline runs
+those and `tests/security/` (`.gitlab-ci.yml:159`); the repository does not show
+whether a GitLab instance executes it. The end-to-end tests call the
+project-scoped routes and are collected by the Makefile's `pytest tests/`
+target (`Makefile:72`) and by no CI job.
 
-`tests/evals/` measures **extraction quality only** — classification accuracy at
-or above 0.85, entity type accuracy and recall at 0.80, structured extraction at
-0.85, PII detection at 1.0 with regex rules — against committed golden files.
-Three of the five need a live model, all are gated behind a `--run-eval` flag,
-and no results are committed. Nothing in it measures retrieval.
+`tests/evals/` measures **extraction quality only** — classification, entity
+typing and merging, structured extraction and PII detection — against committed
+golden files, gated behind a `--run-eval` flag, with no results committed.
+Nothing in it measures retrieval.
 
-A LongMemEval harness exists (`tests/benchmarks/test_longmemeval.py`) and cannot
-run from this tree: it wants a live instance, a model judge, and a dataset
-directory that is not in the repository. `benchmarks/results/` contains a
-`.gitkeep`, and the benchmark workflow was deleted on 21 September 2026.
+**The LongMemEval-S result.** `benchmarks/` holds a resumable harness and one
+committed run, `benchmarks/results/longmemeval_s_20261010_051940.json`, which
+the README's table reproduces (`README.md:31-45`). Recomputed from its 500
+per-question rows, the per-category counts match the table: temporal reasoning
+133/133, knowledge update 78/78, single-session assistant 56/56, single-session
+user 65/70, multi-session 89/133, preference 15/30. Three things about it:
 
-One suite is dead: the end-to-end tests call `/v1/users/{user_id}/memory`,
-`/sessions` and `/search`, and all three live under a project prefix
-(`routers/memory.py:51`). The coverage `source` in `pyproject.toml` names an
-`openzync` package that is not in the tree. The CI invocations pass `--cov=` per
-directory, so the CI figure is real, and a bare `pytest --cov` measures nothing.
+- **It is a retrieval measure.** The judge prompt says *"grade only the
+  context, never a model's answer"*
+  (`benchmarks/longmemeval_evaluator.py:59-77`): a factual question is correct
+  when the retrieved context contains the ground truth, and an abstention
+  question when it does not. The thirty abstention questions all score.
+- **The recorded commit does not reproduce it.** The file names `9e2fd5e` as
+  the commit it ran at. At `9e2fd5e` the evaluator graded a generated answer;
+  the context-grading judge was committed in `7f938c8`, at 05:50 UTC on 10
+  October, half an hour after the file's own timestamp of 05:19. Of the
+  per-question reasonings, 99 name the retrieved context as what they read and
+  none names a model answer.
+- **The headline and the rows disagree in the third digit.** The rows sum to
+  436/500, 0.872; the file's `overall_accuracy` and the README say 0.871.
+  `compute_metrics` (`benchmarks/longmemeval_utils.py:301-326`) divides the same
+  count by the same total. A README commit of 24 October removed the "(436/500)"
+  beside the headline as conflicting with the JSON's rounding.
+
+The coverage `source` in `pyproject.toml` names an `openzync` package that is
+not in the tree (`:243`). The CI invocations pass `--cov=` per directory, so the
+CI figure is real, and a bare `pytest --cov` measures nothing.
 
 Three fixes in this history say how a defect passed a green suite, and they
 share a cause. The wipe test asserted the wipe over httpx's ASGI transport,
 while uvicorn rejected the `null` body on the 204 and rolled the wipe back
-(`tests/integration/conftest.py:574-580`). The mypy step
-sat after ruff in one job, so a ruff failure meant it never ran, and the
-workflow comment records 599 type errors unseen. The Docker images installed an
-unpinned extra while CI installed the frozen requirements, so the API
-crash-looped on a SQLAlchemy release CI had never run. Each time, what the suite
-exercised was not what shipped.
+(`routers/memory.py:309-311`). The mypy step sat after ruff in one job, so a
+ruff failure meant it never ran, and the workflow comment recorded 599 type
+errors unseen. The Docker images installed an unpinned extra while CI installed
+the frozen requirements, so the API crash-looped on a SQLAlchemy release CI had
+never run. Each time, what the suite exercised was not what shipped.
 
 ## 11. For Your Own Build
 
@@ -536,8 +582,9 @@ exercised was not what shipped.
 - **Write the temporal predicate once and import it at every read.** The failure
   this prevents is subtle and common: supersession that closes a window is
   invisible to a filter that checks only a retraction flag. This repository has
-  the shared expression and three importers; its other readers restate it,
-  which is the drift a shared version exists to stop.
+  the shared expression and four importers; its other readers restate it, and
+  the graph's restatement differs at the boundary, which is the drift a shared
+  version exists to stop.
 - **Put an exclusion constraint in the database**, and key it as widely as the
   invariant you mean. A GiST constraint over the validity range turns an
   overlapping window into a write error; keyed per episode, it guards only
@@ -545,6 +592,9 @@ exercised was not what shipped.
 - **Thread the as-of parameter all the way down**, including into the graph
   backend. A point-in-time query that is honest in SQL and approximate in the
   graph is worse than not having one.
+- **Force row-level security, and test it as a role it binds.** A policy the
+  table owner skips is a policy on paper, and a suite run as a superuser cannot
+  see the difference.
 - **Store the turn before you understand it.** Inline persistence with
   background extraction means a model outage costs facts, not conversations.
 - **Apply each section of a multi-part extraction in its own savepoint**, so a
@@ -559,10 +609,12 @@ exercised was not what shipped.
   A tombstone keyed on the retraction stamp turns a wipe into a list of things
   the system will not learn again, and a time-scoped stamp leaves the wiped
   facts one `as_of` away.
+- **A tenancy migration that truncates.** A re-key with no backfill empties the
+  memory and the audit trail of any deployment that upgrades through it.
 - **Two CI pipelines that disagree about what runs.** The cross-tenant suite is
   collected by one and not the other, and nothing in the test file shows it.
-- **A scope key that lives in the route guard and the database but not the
-  query**, when the database layer depends on which role owns the tables.
+- **Naming a retrieval hit rate after a QA benchmark.** Readers compare it with
+  answer accuracy.
 - **A test client laxer than the server.** The wipe passed its test and did not
   persist in deployment.
 - **Returning a column nothing writes.** Every episode reports a token count of
@@ -585,9 +637,11 @@ beyond a float, a review surface, or a system that runs without a model.
 - Will a *superseded* triple ever be refused on re-assertion? The retracted set
   is consulted and the superseded set is not, which the code states as a choice
   rather than an omission.
-- Do the vector legs use the HNSW indexes migration `0054` created? They order
-  by a computed score expression rather than by `embedding <=> :q`, the form a
-  pgvector index serves; no query plan was run for this reading.
+- Does the deployed application connect as a superuser? Forced row-level
+  security binds the owner and not a superuser, and the tag-deploy workflow
+  migrates and serves with one database URL held in a secret.
+- What does the LongMemEval run score as generated-answer accuracy? The harness
+  at the recorded commit could produce that; the committed result does not.
 - Is the confidence float worth keeping? It is computed by the model,
   thresholded once, carried on every row and offered as a sort key, and no
   retrieval leg consults it.
@@ -596,48 +650,55 @@ beyond a float, a review surface, or a system that runs without a model.
 
 | Path | What it holds |
 | --- | --- |
-| `models/fact.py` | The fact table: the triple, `valid_from`/`valid_to`/`invalid_at` (122-130), `superseded_by_fact_id` (131) |
-| `models/episode.py` | The turn: content, embedding, enrichment mask, `token_count` (95) |
+| `models/fact.py` | The fact table: the triple, `valid_from`/`valid_to`/`invalid_at` (114-122), `superseded_by_fact_id` (123) |
+| `models/episode.py` | The turn: content, embedding, enrichment mask, `token_count` (90) |
 | `models/fact_invalidation_event.py` | The death record and its constrained kind |
-| `repositories/fact_repository.py` | `_effective_at_clause` (49-74), the conflict scan (531-590), the tombstone fetch (592-648), `set_valid_to` (650), `set_invalid_at` (669), the event write (718-760), `get_fact_history` (761-848), the point-in-time reader (884-966), the project wipe (1036-1058), the session listing (1061-1226) |
-| `services/fact_invalidation_service.py` | Supersession identity (29-40), the tombstone scan (387-404) and skips (448-465, 504-521), LLM invalidations (636-760), `_candidate_conflicts` (937-983) |
-| `services/hybrid_retriever.py` | Five legs (171-268), the fact leg filters (546-549, 658-661), the graph leg (671-744), `_rrf_merge` (745-800), the community placeholder (352) |
-| `services/memory_service.py` | Inline ingest (170-584), the enqueues (911-921), the wipe (586-651) |
-| `workers/tasks/enrich_episode.py` | The single LLM call (366-376), the invalidation gate (401-407), the savepoint sections (435-640) |
+| `repositories/fact_repository.py` | `_effective_at_clause` (49-73), the conflict scan (465-524), the tombstone fetch (526-582), `set_valid_to` (584), `set_invalid_at` (603), the event write (652-694), `get_fact_history` (695-782), the point-in-time reader (818-902), the project wipe (949-975), the session listing (979-1155), the BM25 fact leg (1156-1215) |
+| `repositories/retrieval_repository.py` | The vector statements, the HNSW note (8-9) and the fact leg's filter (96-98) |
+| `services/facts/` | The tombstone scan (`persistence.py:53-85`) and skips (121-136, 205-220), the conflict rule (`conflict_matching.py:214-262`), LLM invalidations (`llm_invalidation.py:37-226`) |
+| `services/retrieval/` | Five concurrent legs (`__init__.py:224-265`), per-leg RLS binding (`legs.py:96-98`), `_rrf_merge` (`fusion.py:158-212`), the community placeholder (`__init__.py:298`) |
+| `services/memory/` | Inline ingest (`ingest.py`), PII redaction (`pii_redaction.py`), the wipe (`project_wipe.py:24-150`) |
+| `workers/tasks/enrich_episode.py` | The enrichment gate (413-492), the single LLM call (646-664), the invalidation gate (685-693), the savepoint sections (735-1042) |
 | `workers/tasks/extract_facts.py` | The 0.3 floor (33), the filters (39-117), entity resolution (120-183) |
-| `middleware/audit.py` | The GET and OPTIONS skip (243) and the per-request enqueue (333-345) |
-| `dependencies/db.py`, `dependencies/project_auth.py` | The owner-bypass comment (75-81), the RLS session setting (94-100) and the membership guard (34) |
-| `migrations/versions/0001_initial_schema.py` | The tables and the RLS policies (266-278) |
+| `middleware/audit.py` | The GET and OPTIONS skip (194) and the per-request enqueue (301-302) |
+| `core/rls.py`, `dependencies/project_auth.py` | The transaction-local binding and its re-application (83-84, 122-187); the membership guard (34) |
+| `migrations/versions/0069_drop_org_add_user.py` | The user re-key, the truncate (148-152) and the forced `user_isolation` policies (196-262) |
 | `migrations/versions/0024_add_temporal_exclusion_facts.py` | The GiST exclusion constraint, per source episode (66-80) |
-| `packages/graph_backend/falkordb.py` | One graph per organisation and project (258-267) |
-| `tests/integration/test_fact_supersession.py` | The negative eval (686-777), org scoping (841), the tombstone cases (1205-1338) |
-| `tests/security/test_cross_tenant.py` | Eight cross-tenant cases; the search leakage case (367) |
-| `.gitlab-ci.yml`, `.github/workflows/ci.yml` | The pipeline that runs `tests/security/` (159) and the one that does not |
+| `packages/graph_backend/falkordb.py` | One graph per user and project (272), the as-of walk (1473-1477) |
+| `tests/integration/test_fact_supersession.py` | The negative eval (680-768), user isolation of the conflict scan (835), the tombstone cases (1194, 1248) |
+| `tests/integration/test_rls_tenant_context.py` | The non-superuser role (84) and the binding cases (192-397) |
+| `tests/security/test_cross_tenant.py` | Eight cross-tenant cases; the search leakage case (364) |
+| `benchmarks/` | The LongMemEval harness, the retrieval judge (`longmemeval_evaluator.py:59-77`) and the committed result |
+| `.gitlab-ci.yml`, `.github/workflows/ci.yml`, `.github/workflows/cd.yml` | The pipeline that runs `tests/security/` (159), the one that does not, and the deploy migration (231-232) |
 
 **Searches recorded for the negative claims**
 
 ```sh
-rg -l -i 'tombstone' .                                     # 4 files: the gate, its repository fetch and two test files
+rg -l -i 'tombstone' .                                     # 6 files: the facts service, its repository fetch and two test files
 rg -i 'trust_state|verification_status|is_verified|needs_review' .   # none: no status on a memory
-rg -n -i "'(pending|candidate|verified|unverified|rejected|approved|disputed)'" --glob '*.py' models migrations   # organisation lifecycle only
+rg -n -i "'(pending|candidate|verified|unverified|rejected|approved|disputed)'" --glob '*.py' models migrations   # organisation and project-member lifecycle only
 rg -i 'human_review|approve_fact|adjudicate' .             # none
 rg -n 'token_count' --glob '*.py' . | rg -v '^\./tests/'   # model, migration, schema, mapper, RETURNING and read-back; no writer
-rg -n '_effective_at_clause' --glob '*.py' . | rg -v '^\./tests/'    # one definition, three repository callers, one comment
-rg -n 'search_by_vector|search_by_bm25' --glob '*.py' . | rg -v '^\./tests/'   # 4 definitions; callers: prompt_renderer BM25 only
+rg -n '_effective_at_clause' --glob '*.py' . | rg -v '^\./tests/'    # one definition, four repository callers
+rg -n 'valid_to IS NULL OR' --glob '*.py' . | rg -v '^\./(tests|migrations)/'   # four SQL restatements, two graph queries with >=, one reconcile worker
+rg -n 'search_by_vector|search_by_bm25' --glob '*.py' . | rg -v '^\./tests/'   # BM25 pair: the retriever and the prompt renderer; no search_by_vector
 rg -n 'soft_delete_by_project' --glob '*.py' . | rg -v '^\./tests/'  # 2 definitions; one caller, the wipe
 rg -n 'llm_invalidated|time_expired' --glob '*.py' . | rg -v '^\./(tests|migrations)/'   # llm_invalidated written once; time_expired never
-rg -n -i 'purge' --glob '*.py' workers services routers | rg -v -i 'cache|context'   # the wipe route's docstring, a Phase 2 stub in user_service.py, a queue docstring; no purge task
+rg -n -i 'purge' --glob '*.py' workers services routers | rg -v -i 'cache|context'   # the wipe route's docstring, a Phase 2 stub in user_service.py, a blob-cache comment; no purge task
 rg -n 'tests/security' .github Makefile .gitlab-ci.yml     # .gitlab-ci.yml only
-rg -l -i 'mcp' --glob '*.py' .                             # every hit is the must-change-password JWT claim
-rg -i 'FORCE ROW LEVEL SECURITY' .                         # none: the table owner bypasses RLS
+rg -l -i 'mcp' --glob '*.py' .                             # the must-change-password JWT claim, and the route audit script naming openzync-mcp as a sibling checkout
+rg -n -i 'FORCE ROW LEVEL SECURITY' --glob '*.py' migrations   # 0059, 0060, 0069, 0071, 0091, 0092
+rg -n 'rls_bypass\(|set_bypass_rls\(' --glob '*.py' . | rg -v '^\./(tests|migrations)/'   # admin, users and audit-log routers, invite and user services, maintenance workers; none on the search path
 rg -l -i 'wipe' $(rg -l -i 'tombstone|as_of' tests)       # none: no test combines the wipe with the gate or an as_of read
-rg -n 'confidence' services/hybrid_retriever.py packages/reranker   # selected into rows; no ORDER BY or WHERE on it
-rg -n 'log_action' --glob '*.py' workers services         # the audit worker, the wipe and the entity merge
+rg -n 'confidence' services/retrieval repositories/retrieval_repository.py packages/reranker | rg -i 'order|where|sort'   # none
+rg -n 'log_action\(' --glob '*.py' . | rg -v '^\./tests/'  # the audit worker, the wipe and the entity merge
 rg -n -i 'values\(.*content|SET content' --glob '*.py' repositories services workers   # none: no fact text is edited
-rg -n 'UPDATE audit_logs|DELETE FROM audit_logs|update\(AuditLog|delete\(AuditLog' --glob '*.py' .   # none
+rg -n 'UPDATE audit_logs|DELETE FROM audit_logs|update\(AuditLog|delete\(AuditLog' --glob '*.py' . | rg -v '^\./tests/'   # none
 ```
 
 ## History
+
+**2026-12-06** — [`f3c85275c9b9e5b98e3d21ee826737b9d549e955`](https://github.com/openzync/openzync-core/commit/f3c85275c9b9e5b98e3d21ee826737b9d549e955) — 250 commits on, 744 files, release 1.1.0. Screened before reading: no auto-run surface, eight build-time execution points, one unpinned surface, `pyproject.toml` inside the cooldown; nothing installed, built or run. No mark moved. Organisations were removed: tenancy is per user under forced row-level security, which binds the table owner and is tested as a non-superuser role, and migration `0069` truncates nineteen tables, memory and audit rows among them ([section 1](#1-executive-summary)). The search legs run concurrently and a failed leg degrades. The commercial dual-licence offer was withdrawn on 19 November. Added: the README's LongMemEval figure is a retrieved-context hit rate, and its recorded commit graded answers ([section 10](#10-tests-evals-and-benchmarks)); the graph walk's as-of test closes the window at the upper end. The HNSW open question is answered in the code.
 
 **2026-09-30** — [`17cea04bdebac1ff7a0c78c2f0b0139bc0bd2d03`](https://github.com/openzync/openzync-core/commit/17cea04bdebac1ff7a0c78c2f0b0139bc0bd2d03) — 57 commits on, 193 files. Screened before reading: no auto-run surface, nine build-time execution points, two unpinned surfaces, `pyproject.toml` and `requirements.txt` inside the cooldown; nothing installed, built or run. No mark moved. Since [`f8c5acd0775301d3b1d2efab344e0eb83f59d47c`](https://github.com/openzync/openzync-core/commit/f8c5acd0775301d3b1d2efab344e0eb83f59d47c) the project wipe persists; it stamps `invalid_at` on every fact, so each wiped triple is a tombstone and stays readable to an earlier `as_of` ([section 7](#7-write-mechanics)). Five published claims overstated the system at the previous pin: the search legs restate the effective-at test rather than import it; no repository search method is on the search path, and the vector pair already took `org_id`; RLS binds only a non-owner role; the GiST constraint is per episode; GET requests are not audited. One understated it: `.gitlab-ci.yml` runs `tests/security/`. Census added.
 

@@ -8071,27 +8071,28 @@ for the write sites, so the withholding is enforced here and the lifting
 is not.</p>
 <p><strong><a href="../systems/openzync-core/">OpenZync Core</a> is the
 family's temporal backend, and its validity filter runs on every fact
-search and listing at an instant the caller can name.</strong> AGPL-3.0
-with a commercial-licence file beside it, 648 commits since 5 June 2026
-by two authors, 80,690 lines of Python beside 3,673 test functions on
-Postgres with pgvector. One LLM call per turn returns the
-classification, the entities, the fact triples, the structured
-extractions and the facts the turn contradicts, each applied in its own
-savepoint; a fact carries <code>valid_from</code>, <code>valid_to</code>
-and a separate <code>invalid_at</code>, and both search legs, the
-point-in-time and project readers and the conflict scan apply the same
-effective-at test, with an as-of parameter threaded to the graph
-backends. Five marks, among them a retraction gate keyed on the triple's
-value and consulted on both insert paths, and a negative eval that gives
-the superseded fact the <em>same embedding</em> as its successor so
-ranking cannot do the filter's work. Three findings. The project wipe
-stamps the retraction column on every fact, so every wiped triple is
-refused if it is said again and stays readable to an earlier
-<code>as_of</code>. The effective-at test is restated inline at most
-read sites rather than imported from the one shared expression. And the
-search SQL carries the project key and not the organisation key, over
-row-level security that binds only a role that does not own the
-tables.</p>
+search and listing at an instant the caller can name.</strong>
+AGPL-3.0-only, 898 commits since 5 June 2026 by two authors, 90,644
+lines of Python beside 3,495 test functions on Postgres with pgvector,
+at release 1.1.0. One LLM call per turn returns the classification, the
+entities, the fact triples, the structured extractions and the facts the
+turn contradicts, each applied in its own savepoint; a fact carries
+<code>valid_from</code>, <code>valid_to</code> and a separate
+<code>invalid_at</code>, and both search legs, the point-in-time and
+project readers and the conflict scan apply the same effective-at test,
+with an as-of parameter threaded to the graph walk. Five marks, among
+them a retraction gate keyed on the triple's value and consulted on both
+insert paths, forced per-user row-level security tested as a role it
+binds, and a negative eval that gives the superseded fact the <em>same
+embedding</em> as its successor so ranking cannot do the filter's work.
+Three findings. The project wipe stamps the retraction column on every
+fact, so every wiped triple is refused if it is said again and stays
+readable to an earlier <code>as_of</code>. The migration that replaced
+organisations with users truncates nineteen tables, the memory and the
+audit log among them, for any deployment upgrading through it. And the
+README's LongMemEval figure grades whether the retrieved context
+contains the answer, not a generated answer, and its recorded commit
+carried the answer-grading judge.</p>
 <p><strong><a href="../systems/sibyl-memory/">Sibyl Memory</a> is the
 family's answer to a question most stores leave to the caller: what a
 zero result means.</strong> MIT, 68 commits since 20 May 2026 by four

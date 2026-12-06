@@ -14812,12 +14812,13 @@ at <code>t</code> when it is not retracted by <code>t</code> and
 docstring on <code>_effective_at_clause</code> names the trap it exists
 for — supersession closes a window rather than setting a retraction
 flag, so a filter on the flag alone would leak — and the
-<code>as_of</code> instant reaches the graph walk.</li>
+<code>as_of</code> instant reaches the graph walk, whose own test closes
+the window at the upper end.</li>
 <li>Second idea: <strong>a retraction gate keyed on the value.</strong>
 Before either insert path writes, rows with <code>invalid_at</code> set
 are fetched by normalized subject, predicate and object, and a match
-skips the write. Supersession is left out on purpose, and the comment
-above the fetch says so.</li>
+skips the write. Supersession is left out on purpose, and the scan's
+docstring says so.</li>
 <li>Biggest risk: <strong>the project wipe is a retraction of
 everything.</strong> It stamps <code>invalid_at</code> on every fact,
 the column the gate reads, so every wiped triple is refused if it is
@@ -14827,11 +14828,13 @@ covers either consequence.</li>
 <li>Most reusable component: the negative test that gives the superseded
 fact the same embedding as its successor, so it must rank if the filter
 fails — the shape every exclusion test should take.</li>
-<li>Maturity impression: AGPL-3.0 with a commercial-licence file, 648
-commits between 5 June and 30 September 2026 by two authors, 80,690
-lines of Python beside 95,333 lines of tests holding 3,673 functions, 62
-migrations, Postgres with pgvector and a pluggable graph backend; five
-of seven capability marks.</li>
+<li>Maturity impression: AGPL-3.0-only, 898 commits between 5 June and 6
+December 2026 by two authors, 90,644 lines of Python beside 96,617 lines
+of tests holding 3,495 functions, 99 migrations, release 1.1.0, Postgres
+with pgvector and a pluggable graph backend; per-user row-level security
+forced on the table owner; a published LongMemEval-S figure that
+measures retrieved context rather than answers; five of seven capability
+marks.</li>
 <li>Study when: <em>when was this true</em> is a real question for you
 and the answer has to survive being asked about the past.</li>
 <li>Do not copy when: you need a deletion that removes content,

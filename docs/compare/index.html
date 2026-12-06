@@ -31208,27 +31208,28 @@ optional entity ids, a confidence float, the source episode,
 <code>valid_from</code>/<code>valid_to</code>/<code>invalid_at</code>, a
 <code>superseded_by_fact_id</code> and its own embedding</td>
 <td>PostgreSQL with pgvector (768-dimension columns under HNSW cosine
-indexes), pg_trgm and btree_gist, 62 Alembic revisions; Redis for the
-ARQ job queues and cache; a pluggable graph backend defaulting to
-FalkorDB with one graph per organisation and project, with SurrealDB and
-a deprecated Postgres-native backend beside it</td>
-<td>Five legs run in sequence — vector over episodes, vector over facts,
-BM25 over episodes, BM25 over facts, and a breadth-first graph walk —
-fused by reciprocal rank at k=60 with episodes and facts fused
-separately and entities bypassing fusion, then an optional cross-encoder
-rerank. Any leg failing aborts the whole search rather than returning a
-partial result, and there is no relevance threshold anywhere on the
-path</td>
+indexes), pg_trgm and btree_gist, 99 Alembic revisions; Redis for the
+ARQ job queues, the ingest claim and the cache; S3-compatible blob
+storage; a pluggable graph backend defaulting to FalkorDB with one graph
+per user and project, with SurrealDB beside it</td>
+<td>Five legs run concurrently, each on its own session bound to the
+caller — vector over episodes, vector over facts, BM25 over episodes,
+BM25 over facts, and a breadth-first graph walk — fused by reciprocal
+rank at k=60 with episodes and facts fused separately and entities
+bypassing fusion, then an optional cross-encoder rerank. A failed leg
+degrades the result and is named in it; only all five failing raises.
+There is no relevance threshold anywhere on the path</td>
 <td><code>POST /v1/projects/{id}/memory</code> stores the turn inline —
-archived-project check, idempotency key, session resolution, an atomic
-content-hash claim, fail-closed PII redaction, sequence numbers under a
-session row lock, batch insert, commit — then enqueues three background
-jobs per episode: one LLM call producing classification, entities, fact
-triples, structured extractions and contradiction invalidations in a
-single response, applied in independent savepoints, plus embedding and
-entity linking</td>
-<td>A fact is never edited. Re-asserting the same normalized triple with
-new content, or an LLM-detected contradiction, closes the predecessor's
+archived-project check, idempotency key, an atomic content-hash claim,
+fail-closed PII redaction, sequence numbers under a session row lock,
+batch insert, commit — then enqueues the background jobs: one LLM call
+producing classification, entities, fact triples, structured extractions
+and contradiction invalidations in a single response, applied in
+independent savepoints, plus embedding and entity linking. An optional
+MiniLM gate can skip enrichment for low-signal turns, off by default and
+fail-open</td>
+<td>A fact is never edited. Re-asserting the same triple with new
+content, or an LLM-detected contradiction, closes the predecessor's
 window with <code>valid_to = now</code>; retraction sets
 <code>invalid_at</code>; each is recorded in
 <code>fact_invalidation_events</code> as superseded, llm_invalidated or
@@ -31237,39 +31238,43 @@ The retracted set is consulted before every insert. The project wipe
 soft-deletes episodes and stamps <code>invalid_at</code> on every fact,
 so each wiped triple becomes a tombstone and the facts stay readable
 through an earlier <code>as_of</code></td>
-<td>An organisation and a project column on every record and a
-membership dependency on every project-scoped route; the four search
-legs filter on the project and the graph leg opens a
-per-organisation-and-project graph; row-level security on the
-organisation binds only a role that does not own the tables</td>
-<td>A FastAPI service with thirty-one router modules, an ARQ worker with
-fifteen task types and a cron schedule, a Streamlit chat client, Docker
-Compose and Helm charts, OpenBao for secrets and a Grafana stack. The
-MCP server the README advertises is not in this repository</td>
-<td>Enrichment with contradiction invalidation, embedding, entity
-linking, blob text extraction, audit writes, entity merging, community
-summarisation, observation computation, webhook delivery, user
-summaries, orphan-blob cleanup, and cron jobs that reconcile stalled
-enrichment and expire graph edges</td>
+<td>A user and a project column on every record and an active-membership
+dependency on every project route; every search leg filters on the
+project, the BM25 legs on the user too, and a forced per-user row-level
+security policy binds every leg's session, the table owner included; the
+graph leg opens a per-user-and-project graph. Release 1.1.0 removed
+organisations</td>
+<td>A FastAPI service with twenty-nine router modules, an ARQ worker
+with sixteen task types on two queues and a cron schedule, a Streamlit
+chat client, Docker Compose and Helm charts and a Grafana stack. The MCP
+server, the SDK and the frontend the README advertises are separate
+repositories</td>
+<td>Enrichment with contradiction invalidation, embedding of episodes
+and facts, entity linking, blob text extraction, audit writes, entity
+merging, community summarisation, observation computation, webhook
+delivery, user summaries, orphan-blob cleanup, and cron jobs that
+reconcile stalled enrichment, graph edges and temporal consistency and
+expire graph edges</td>
 <td>A confidence float on a fact, thresholded at 0.3 once at extraction
 time and offered as a sort key on the fact listings; no status, no
 state, and no retrieval leg ranks or filters on it</td>
 <td>One effective-at test applied on every fact search and listing, with
-an as-of instant threaded from the route to the graph backends; a
-retraction gate keyed on the normalized triple and consulted on both
-insert paths; a negative test that forces the ranking to fail if the
-filter does; a cross-tenant search test with a positive control</td>
+an as-of instant threaded from the route to the graph walk; a retraction
+gate keyed on the normalized triple and consulted on both insert paths;
+forced row-level security tested as a role it binds; a negative test
+that forces the ranking to fail if the filter does; a cross-tenant
+search test with a positive control</td>
 <td>The project wipe stamps the retraction column on every fact, so
 wiped facts stay readable through an earlier as_of and every wiped
 triple is refused if it is said again; the effective-at test is restated
-inline at most read sites rather than shared; the search SQL carries the
-project key and not the organisation key, and row-level security binds
-only a role that does not own the tables, which the tag-deploy
-workflow's single database URL does not arrange; a superseded triple is
-inserted again by design; no GitHub Actions job runs the cross-tenant
-suite; <code>episodes.token_count</code> is returned to clients and
-written by nothing; the context formatter's community section is always
-handed an empty list</td>
+at four SQL sites and the graph walk's version closes the window at the
+upper end; migration 0069 truncates the memory and audit tables of any
+deployment upgrading through 1.1.0; a superseded triple is inserted
+again by design; no GitHub Actions job runs the cross-tenant suite; the
+published LongMemEval figure is a retrieved-context hit rate whose
+recorded commit graded answers; <code>episodes.token_count</code> is
+returned to clients and written by nothing; the context formatter's
+community section is always handed an empty list</td>
 </tr>
 <tr>
 <td><a
