@@ -21994,6 +21994,67 @@ test's codeword, and the unused <code>Recall</code>; there is no
 <code>.gitmodules</code>. Screened before reading: no auto-run,
 build-time or unpinned surface, and <code>Cargo.lock</code> unchanged
 for 74 days. Nothing was installed, built or run.</li>
+<li><strong><code>billy-enrizky/openbrowser-ai</code> was examined and
+has no report: it is a browser-automation framework whose model writes
+Python against a live Chrome session, and its only memory is a note the
+model rewrites every step of one run.</strong> MIT
+(<code>LICENSE</code>, "Copyright (c) 2026 Muhammad Enrizky Brillian"),
+no rider; 78,791 lines of Python in 215 files under <code>src/</code>
+(881 of them generated CDP stubs under <code>_cdp_lazy/</code>), 3,440
+test functions in 287 test files, 3,473 commits by eight authors since
+18 December 2025, read from a full clone at <a
+href="https://github.com/billy-enrizky/openbrowser-ai/commit/70fb33e39ad883f1ea877a826b0aa0da2d6d6d66"><code class="commit-id" title="70fb33e39ad883f1ea877a826b0aa0da2d6d6d66">70fb33e3…</code></a>,
+the head of <code>main</code> on 2026-12-06 and release v0.1.65. The
+step agent's output schema requires a <code>memory</code> string beside
+<code>evaluation_previous_goal</code> and <code>next_goal</code>
+(<code>src/openbrowser/agent/views.py:170-174</code>), which the message
+manager puts back into the next prompt
+(<code>src/openbrowser/agent/message_manager/views.py:49-51</code>):
+working state for one task, overwritten each step. The code agent keeps
+variables in a namespace that lasts across calls to one MCP server or
+daemon process
+(<code>src/openbrowser/code_use/executor.py:37-43</code>), and the
+agent's file workspace deletes its data directory whenever it is created
+(<code>src/openbrowser/filesystem/file_system.py:199-205</code>). What
+survives a restart is the Chrome profile: cookies and storage in the
+user-data directory
+(<code>src/openbrowser/daemon/server.py:789-791</code>), which is
+browser state, not a claim. A caller can save a run's history to
+<code>AgentHistory.json</code> and replay its actions with
+<code>load_and_rerun</code>
+(<code>src/openbrowser/agent/service.py:2333-2349</code>), which only an
+example and the tests call
+(<code>examples/features/rerun_history.py:37</code>): a recording
+replayed, not knowledge recalled. The
+<code>examples/context_atlas</code> extension keeps up to 100 recent
+search results for a person reading a page
+(<code>examples/context_atlas/ui/src/shared/history.js:4</code>), keyed
+by a hash of the page and, by its README, discarded when the page
+changes: a result cache for a human, not an agent's memory. This sits
+with <a
+href="../families/#not-in-scope-conversation-window-management">conversation-window
+management</a>, beside the <code>codejunkie99/keel</code> entry above.
+Searched at the pin with
+<code>/usr/bin/git grep -n -I -i -w -E 'remember|memory|memories|recall|forget' -- 'src/*.py'</code>:
+148 lines, which are the step note and its callers; a
+<code>long_term_memory</code> field on every action result
+(<code>src/openbrowser/models.py:25</code>), a one-line summary of the
+action that the message manager appends to the same run's history
+(<code>src/openbrowser/agent/message_manager/service.py:200-201</code>);
+CDP's <code>Memory</code> domain stubs; in-memory storage-state and
+config fallbacks; Chrome's low-memory launch option; a DOM-cache
+<code>forget</code>; and comments on leaks. There is no
+<code>.gitmodules</code>. Screened before reading: six harness manifests
+(<code>.claude-plugin/</code>, <code>plugin/</code>,
+<code>.opencode/</code>, <code>server.json</code> and two
+<code>.mcp.json</code>, the root one empty) that start
+<code>uvx openbrowser-ai</code> from PyPI only inside a harness opened
+on the tree, <code>tests/conftest.py</code> executing on pytest
+collection, <code>infra/Makefile</code>, <code>pyproject.toml</code> and
+the native client's <code>Cargo.toml</code> and <code>Cargo.lock</code>
+inside the seven-day cooldown, and 17 caret ranges in
+<code>frontend/package.json</code> behind its lockfile. Nothing was
+installed, built or run.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
