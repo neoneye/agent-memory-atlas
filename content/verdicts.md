@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 955 reports.**
+**This page covers all 956 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8873,3 +8873,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, copyright 2026 Sno AI; 76,736 lines of TypeScript in 360 files under `packages/memory/src`, in 2,201 commits dated 26 February to 4 December 2026, `@snoai/memory` 2.4.1; 1,939 Vitest cases in 310 files, which no workflow runs and none were run here. Four marks: `bitemporal`, `scope_enforced`, `audit_log`, `negative_eval`.
 - Study when: one developer runs several coding agents on one machine and wants them to share what they learn per repository, with corrections that keep history and an unattended cleanup that has to justify each deletion.
 - Do not copy when: a deleted memory must stay deleted, several people share the store, every memory must be reviewed by a person, or no session text may leave the machine under the default mode.
+
+### [`shoggoth`](../systems/shoggoth/)
+- Best idea: **put the exact bytes on the approval card, and refuse where nobody can answer.** `save_skill` validates first, shows the whole `SKILL.md` and every extra file's content, accepts only an offered choice, throws when there is no UI, and is never registered for an unattended job (`shoggoth/pi/shoggoth-skillsmith.js:118-132`, `shoggoth/agent.py:838-839`).
+- Second idea: the gate waives its own card for `save_skill` only when the registered tool's real path is the bundled file, so a package shipping a same-named tool is gated like any other (`shoggoth/pi/shoggoth-gate.js:198-212`, `:238`).
+- Biggest risk: **the card guards the tool, not the store.** The skill sets are plain folders whose enablement is an off-list, so a `SKILL.md` written there with `write` is on at the next task start; the gate checks Shoggoth's own data folder only on reads, so a home-folder chat on Edit freely or Do everything writes one with no card (`shoggoth/pi/shoggoth-gate.js:216-223`, `:254-271`, `shoggoth/skills.py:178-184`, `:292-319`).
+- Second risk: a declined proposal leaves only a sentence in the tool result asking the model not to repeat it; a Replace overwrites the earlier provenance; no test covers a direct write into the store or a switched-off skill's absence.
+- Most reusable component: `execute` and `write` in `shoggoth/pi/shoggoth-skillsmith.js`, and `isSkillsmith` in `shoggoth/pi/shoggoth-gate.js`.
+- Maturity impression: MIT, copyright Yudhanjaya Wijeratne; 19,578 lines of Python in 45 modules and 686 lines of Pi extensions, in 336 commits dated 20 October to 4 December 2026 by one author entry, server 5.0.0; 277 Python test methods and nine node test files that CI runs on every push, none run here. One mark: `human_review`, with the direct-write path as its limit.
+- Study when: an agent should accumulate a small library of procedures on one person's machine, and every addition should be read in full before it is kept.
+- Do not copy when: the agent holds a general file-write tool over the store's directory, a declined memory must stay declined, or memory means facts to recall rather than procedures to follow.

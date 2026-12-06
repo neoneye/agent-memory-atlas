@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An MIT Linux app for local models
+and the Pi agent, whose memory is model-written skills saved only after
+a person reads each proposal.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Shoggoth — Agent Memory Atlas">
+    <meta property="og:description" content="An MIT Linux app for local
+models and the Pi agent, whose memory is model-written skills saved only
+after a person reads each proposal.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Shoggoth — Agent Memory Atlas">
+    <meta name="twitter:description" content="An MIT Linux app for local
+models and the Pi agent, whose memory is model-written skills saved only
+after a person reads each proposal.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Shoggoth — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Shoggoth",
+      "description": "An MIT Linux app for local models and the Pi agent, whose memory is model-written skills saved only after a person reads each proposal.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local AI app whose agent proposes skills
+a person reads in full before any is kept</p>
+          <h1>Shoggoth</h1>
+          <p class="document-deck">An MIT Linux app for local models and
+the Pi agent, whose memory is model-written skills saved only after a
+person reads each proposal.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/yudhanjaya/Shoggoth">
+              <span>Source</span>
+              <strong>yudhanjaya/Shoggoth</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/yudhanjaya/Shoggoth/commit/2722fdee9603ad2e09126353e333956afdec4f3d" title="2722fdee9603ad2e09126353e333956afdec4f3d">
+              <span>Analyzed revision</span>
+              <code>2722fdee…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-06</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/yudhanjaya--Shoggoth" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>yudhanjaya--Shoggoth</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, copyright Yudhanjaya Wijeratne; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>19,578
+lines of Python in 45 modules under shoggoth/, 686 lines of JavaScript
+in five Pi extensions under shoggoth/pi, and an 8,894-line index.html;
+the memory is skills.py (566 lines), shoggoth-skillsmith.js (146) and
+shoggoth-gate.js (298)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>336
+commits dated 20 October to 4 December 2026, all by one author entry;
+server version 5.0.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>277
+Python test methods in 53 files and 9 node test files under tests/ui,
+run on every push by .github/workflows/test.yml; none run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Shoggoth is a Linux desktop app for running local models: one Python
+process serves an HTML interface, manages llama.cpp, and runs the Pi
+agent runtime for chats and background jobs in a person's folders. Its
+durable agent memory is procedural. A model distils something that
+worked into a skill, a short <code>SKILL.md</code> with steps, and every
+later chat loads it.</p>
+<p>Notable: a model-written skill is kept only after a person reads it.
+The <code>save_skill</code> tool blocks on a card that shows the full
+text and every extra file, accepts only an answer it offered, refuses
+when there is nobody to ask, and is not offered to unattended jobs. A
+save stages the folder and renames it into place, and a failed replace
+keeps the old skill.</p>
+<p>Weak: the card guards the tool, not the store. A
+<code>SKILL.md</code> written into the skills folder with the ordinary
+<code>write</code> tool is switched on by default. In a home-folder chat
+set to Edit freely or Do everything, that write raises no card, because
+the gate checks Shoggoth's own data folder only on reads. A declined
+skill is refused again only by a sentence asking the model not to.</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, copyright
+Yudhanjaya Wijeratne, with no rider. <code>docs/SECURITY.md</code>
+describes the security model and names no reporting channel.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>There is no fact store here and nothing is extracted from
+conversation in the background. What outlives a chat is a folder of
+instructions. A skill becomes something the agent acts on when it sits
+in one of the skill sets under
+<code>~/.local/share/shoggoth/skills/</code> and its key is not switched
+off in <code>state.json</code>. It stops being acted on when a person
+switches it off, rewrites it or deletes it.</p>
+<p>A skill gets into the store four ways:</p>
+<ul>
+<li><strong>A model proposes it.</strong> <code>save_skill</code> takes
+a name, a when-to-use description, steps and up to five files, and waits
+for a person to choose. This is the designed path and the only one the
+code labels as model-written.</li>
+<li><strong>A person adds it.</strong> A folder dropped into My skills,
+a set installed from a GitHub link, or a Pi package that ships
+skills.</li>
+<li><strong>A stray is adopted.</strong> A skill folder found directly
+in the folder Pi loads from is moved into My skills instead of being
+deleted.</li>
+<li><strong>Any file write lands it.</strong> The skill sets are plain
+directories, and enablement is an off-list: a folder with no key in
+<code>state.json</code> is on.</li>
+</ul>
+<p>The last path is the finding. Everything the review card promises
+holds for the first path and does not apply to the fourth.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a proposed skill is written only after a person answers its card, then loads into every later chat unless switched off; a skill written straight into the folder skips the card and is on by default</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a proposed skill is written only after a person answers its card, then loads into every later chat unless switched off; a skill written straight into the folder skips the card and is on by default
+flowchart TD
+  chat[&quot;A chat&#39;s Pi agent&quot;]
+  chat --&gt; tool[&quot;save_skill proposal&lt;br/&gt;name, description,&lt;br/&gt;steps, up to 5 files&quot;]
+  tool --&gt; card[&quot;Review card&lt;br/&gt;full SKILL.md and files&quot;]
+  card --&gt;|no| none[&quot;Don&#39;t save or dismissed:&lt;br/&gt;nothing written; the&lt;br/&gt;tool result asks the model&lt;br/&gt;not to propose it again&quot;]
+  card --&gt;|yes| own[&quot;Save or Replace:&lt;br/&gt;sets/own/skills/name&lt;br/&gt;SKILL.md + source.json&quot;]
+  own --&gt; toggle[&quot;skills.saved&lt;br/&gt;switch on or off&lt;br/&gt;as the person chose&quot;]
+  toggle --&gt; state[&quot;state.json&lt;br/&gt;off-list of keys&quot;]
+  state --&gt; live[&quot;skills-live&lt;br/&gt;links to every key&lt;br/&gt;not switched off&quot;]
+  live --&gt; later[&quot;Every later chat and job&lt;br/&gt;Pi lists name and&lt;br/&gt;description&quot;]
+  later ~~~ direct
+  direct[&quot;The same agent&#39;s write&lt;br/&gt;or edit tool into&lt;br/&gt;the skills folder&quot;]
+  direct --&gt; gate[&quot;Approval gate&lt;br/&gt;private places&lt;br/&gt;checked on reads only&quot;]
+  gate --&gt; silent[&quot;Home chat on Edit freely&lt;br/&gt;or Do everything:&lt;br/&gt;no card&quot;]
+  gate --&gt; generic[&quot;Ask first:&lt;br/&gt;generic write card&lt;br/&gt;showing the path&quot;]
+  silent --&gt; nokey[&quot;Folder with no&lt;br/&gt;state.json key:&lt;br/&gt;on by default&quot;]
+  generic --&gt; nokey
+  nokey -.-&gt;|next task start| live</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>shoggoth/server.py</code> is one
+<code>ThreadingHTTPServer</code> on <code>127.0.0.1:13306</code> that
+serves <code>shoggoth/index.html</code> and the <code>/ui/*</code>
+routes, behind a session cookie or a bearer secret kept in
+<code>~/.config/shoggoth/ui-token</code>
+(<code>shoggoth/uiauth.py</code>). It downloads and runs llama.cpp, an
+optional OpenAI-compatible gateway, and speech and web-reading helpers.
+None of that is memory.</p>
+<p>The agent is Pi, an npm package Shoggoth downloads and checks against
+the registry's SHA-512 value. <code>shoggoth/agent.py:817</code> starts
+one Pi process per chat or job in RPC mode, with project trust declined
+and five extensions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shoggoth-gate.js</code></td>
+<td>The approval gate on every tool call</td>
+</tr>
+<tr>
+<td><code>shoggoth-skills.js</code></td>
+<td>Injects a bundled entry skill into each conversation</td>
+</tr>
+<tr>
+<td><code>shoggoth-search.js</code></td>
+<td><code>web_search</code> and <code>read_page</code></td>
+</tr>
+<tr>
+<td><code>shoggoth-job.js</code></td>
+<td><code>propose_job</code>, which only opens a form</td>
+</tr>
+<tr>
+<td><code>shoggoth-skillsmith.js</code></td>
+<td><code>save_skill</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pi's own skill discovery is off (<code>--no-skills</code>). Shoggoth
+passes one folder with <code>--skill</code>, rebuilt as symlinks at each
+task start (<code>agent.py:819-821</code>). Sessions are Pi JSONL
+transcripts under
+<code>~/.local/share/shoggoth/cowork/sessions/&lt;task&gt;/</code>,
+resumed with <code>--continue</code>.</p>
+<p>An operator stands up nothing else: no database server, no embedding
+model and no worker. The only SQLite file is
+<code>cowork/search.db</code>, an FTS5 index over chat titles and text
+for the person's own sidebar search
+(<code>shoggoth/searchindex.py</code>,
+<code>shoggoth/projects.py:219-258</code>); no Pi extension reads
+it.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Proposing a skill.</strong> <code>save_skill.execute</code>
+validates the proposal first, and a bad name or size never reaches the
+person (<code>shoggoth-skillsmith.js:118-120</code>). The limits are a
+40-character slug, a 300-character description, 8 KB of steps, and five
+files of 16 KB, with no control or direction-changing characters. It
+refuses when <code>ctx.hasUI</code> is false (<code>:121</code>). It
+then calls <code>ctx.ui.select</code> with a card holding the rendered
+<code>SKILL.md</code> and every file's content (<code>:124-129</code>).
+Pi's RPC mode turns that into an <code>extension_ui_request</code>,
+which <code>agent.py:968-970</code> records as pending until the UI
+answers on <code>/ui/cowork/answer</code>.</p>
+<p><strong>Saving.</strong> Only an offered choice counts; anything
+else, a dismissal included, returns the refusal text
+(<code>:130-132</code>). On a yes, <code>write</code> stages the folder
+in a temporary directory, moves an existing skill aside, renames the new
+one into place, and restores the old one if the rename fails
+(<code>:60-87</code>). When Pi reports the tool finished,
+<code>agent.py:964-967</code> calls <code>skills.saved(name)</code>.
+That reads <code>turn_on</code> from the <code>source.json</code> on
+disk rather than from Pi's message, sets the switch, and restarts idle
+tasks (<code>skills.py:246-263</code>).</p>
+<p><strong>Loading.</strong> <code>skills.live_dir</code> walks every
+set, skips switched-off keys and placeholder skills, and links the rest
+into <code>cowork/skills-live/</code> (<code>skills.py:292-319</code>).
+<code>_off</code> is the person's off-list plus the keys a bundled set
+ships off (<code>:178-184</code>). Nothing puts a model-written or
+person-added skill on an off-list by default.</p>
+<p><strong>Editing and deleting.</strong>
+<code>POST /ui/skills/own/save</code> rewrites a model-written skill's
+text under the same limits and leaves <code>source.json</code> as it was
+(<code>skills.py:514-550</code>).
+<code>POST /ui/skills/own/delete</code> removes the folder and both its
+switches (<code>:553-566</code>). Switching off keeps the folder.</p>
+<p><strong>Asking for a skill.</strong>
+<code>POST /ui/chat/make-skill</code> sends
+<code>MAKE_SKILL_PROMPT</code>, a fixed request to look back over the
+chat and call <code>save_skill</code>, and ignores any text the page
+sends (<code>agent.py:48</code>). A job is refused.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>~/.local/share/shoggoth/skills/
+  state.json                    {&quot;disabled&quot;: [...], &quot;enabled&quot;: [...], &quot;sets&quot;: {...}}
+  mine/&lt;name&gt;/SKILL.md          My skills: a person&#39;s own
+  sets/&lt;set&gt;/skills/&lt;name&gt;/     installed from a link
+  sets/own/skills/&lt;name&gt;/       Written by your models
+    SKILL.md                    name, description, steps
+    source.json                 {&quot;chat&quot;, &quot;model&quot;, &quot;date&quot;, &quot;turn_on&quot;}
+    &lt;up to 5 extra files&gt;
+~/.local/share/shoggoth/cowork/skills-live/&lt;set&gt;__&lt;name&gt; -&gt; one of the above</code></pre>
+<p>A key is <code>&lt;set&gt;/&lt;name&gt;</code>. <code>disabled</code>
+lists keys a person switched off. <code>enabled</code> lists keys a
+bundled set ships off that a person switched on. A skill that appears in
+neither is on unless its bundled set says otherwise.</p>
+<p><code>source.json</code> is provenance written once by
+<code>save_skill</code> and shown on the Skills page
+(<code>skills.py:236-243</code>). A Replace writes a new one, so the
+earlier chat and model are lost. A person's edit leaves it unchanged, so
+a skill the person rewrote is still labelled with the model that
+proposed it.</p>
+<p>Two other things persist and reach a model. A project's standing
+instructions, at most 4,000 characters written by the person
+(<code>projects.py:22</code>, <code>:76-112</code>), are appended to the
+system prompt of every chat in the project
+(<code>agent.py:827-832</code>). A job's round notes and the one-line
+notes of a stuck attempt are carried into the next round's prompt within
+that job (<code>agent.py:1595-1650</code>). Neither is model-written
+memory that outlives its container.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There is no retrieval in the sense this atlas usually means: no
+query, no ranking and no recall per message. Every enabled skill is
+handed to Pi at task start, Pi lists each by name and description, and
+the model chooses whether to <code>read</code> a <code>SKILL.md</code>.
+The injected preamble in <code>shoggoth-skills.js:9-11</code> tells it
+to read the file first when a skill applies.</p>
+<p>One bundled entry skill is injected whole into the first message of
+each conversation and re-injected after Pi compacts it
+(<code>shoggoth-skills.js:32-42</code>). That path reads only bundled
+sets (<code>skills.py:322-345</code>), so a model-written skill is never
+injected in full; its description is what competes for the model's
+attention.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A proposal blocks the agent's turn until the person answers, because
+the tool call awaits the card. A saved skill is not visible to the chat
+that wrote it: <code>saved</code> restarts idle tasks, and the tool
+result says the skill <em>"will be used from the next conversation"</em>
+(<code>shoggoth-skillsmith.js:140-141</code>). The lag before a skill is
+loaded is the next task start, or the next message of an idle task.</p>
+<p>A model can call <code>save_skill</code> whenever it judges something
+reusable. A person can ask from the chat's menu. The system prompt
+pushes neither way beyond the tool description. No background pass
+reads, merges or rewrites the store.</p>
+<p>Jobs are the deliberate exception. <code>agent.py:838-839</code>
+passes no skills folder to a job, and without
+<code>SHOGGOTH_OWN_SKILLS</code> the extension registers no tool
+(<code>shoggoth-skillsmith.js:91-93</code>), because a job has nobody
+watching to answer the card.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The model's tools are Pi's <code>read</code>, <code>write</code>,
+<code>edit</code>, <code>bash</code>, <code>grep</code>,
+<code>find</code> and <code>ls</code>, plus <code>save_skill</code>,
+<code>web_search</code>, <code>read_page</code> and
+<code>propose_job</code> from Shoggoth. None of them answers a card,
+switches a skill or edits one in place.</p>
+<p>The command line can answer a pending card
+(<code>shoggoth answer</code>), and it needs the UI secret.
+<code>cli.py:898-917</code> refuses that command when the Pi environment
+variables are set. <code>docs/SECURITY.md</code> calls that check <em>"a
+policy control, not a boundary"</em> and names the gate as the boundary:
+outside Do everything, running <code>shoggoth</code> from the agent's
+shell asks first.</p>
+<p>The gate's modes are Ask first (<code>ask</code>, the default for a
+home-folder chat), Edit freely (<code>edits</code>), Do everything
+(<code>auto</code>) and Look only (<code>plan</code>). A chat with no
+folder works in the person's home directory
+(<code>agent.py:660-676</code>). A job always runs in <code>edits</code>
+(<code>agent.py:1313-1314</code>) and is refused in the home directory
+(<code>:1276-1277</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong><code>human_review</code> — credited, with the limit
+stated.</strong> The rubric asks whether a memory waits until an actor
+the producer cannot be resolves it. A <code>save_skill</code> proposal
+waits in a blocked tool call. Only the UI's authenticated answer route
+resolves it, and the agent holds no verb that reaches that route. The
+gate lets the call through without a second card only when the
+registered tool's real path is the bundled skillsmith file, so a
+package's lookalike is gated (<code>shoggoth-gate.js:198-212</code>,
+<code>:238</code>).</p>
+<p><strong>The limit is that the card guards the tool and not the
+folder.</strong> A skill the model writes with <code>write</code> or
+<code>edit</code> does not pass through the card. The gate checks the
+private places, Shoggoth's own config and data folders among them, only
+in <code>checkLook</code>, which runs for <code>read</code>,
+<code>grep</code>, <code>find</code> and <code>ls</code>
+(<code>shoggoth-gate.js:216-223</code>, <code>:254-257</code>). A write
+is checked against the chat's folders and nothing else
+(<code>:263-271</code>).</p>
+<p>The write path, by mode, for a home-folder chat:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>A write into the skills folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ask first</td>
+<td>The generic write card, showing the path; after Allow for this
+session, none</td>
+</tr>
+<tr>
+<td>Edit freely</td>
+<td>No card: the home directory is a write folder</td>
+</tr>
+<tr>
+<td>Do everything</td>
+<td>No card</td>
+</tr>
+<tr>
+<td>Look only</td>
+<td>Refused</td>
+</tr>
+</tbody>
+</table></div>
+<p>A chat in a project folder is asked before writing outside it, in
+every mode but Do everything. The written folder has no
+<code>state.json</code> key, so it is on, and <code>live_dir</code>
+links it into the next task. <code>docs/AGENT-RUNTIME.md:41</code> says
+the private places are <em>"refused in every mode except auto"</em>. In
+the code, that holds for reads.</p>
+<p>This follows the atlas's line on a general shell: a write tool is not
+an approve verb, and the mark stands. A reader should weigh it as a
+review of proposals, not of the store.</p>
+<p><strong><code>tombstone</code> — withheld.</strong> A declined
+proposal writes nothing. The refusal survives only as tool-result prose,
+<em>"Do not propose it again unless they ask"</em>
+(<code>shoggoth-skillsmith.js:131</code>), and only for the rest of that
+conversation. Deleting a skill removes its folder and both its switches,
+so nothing records what was removed.</p>
+<p><strong><code>trust_state</code> — withheld.</strong> The on and off
+switch is a load switch a person sets, not an epistemic status. Nothing
+marks a skill as checked, doubted or superseded.</p>
+<p><strong><code>audit_log</code> — withheld.</strong>
+<code>source.json</code> records which chat and model proposed a skill.
+A Replace overwrites it, and an edit, a switch or a delete appends
+nothing anywhere.</p>
+<p><strong><code>scope_enforced</code>, <code>bitemporal</code> —
+no.</strong> Every enabled skill reaches every chat and job. Projects
+scope instructions and folders, not skills, and nothing carries a
+validity time.</p>
+<p><strong>What the design gets right.</strong> The card shows the exact
+bytes that will be stored, including every extra file, rather than a
+summary. Validation runs before the card, so a person never approves
+something that would then fail. The tool refuses outright where no
+person can answer. The gate's exemption is bound to a file path, not a
+tool name.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 277 Python test methods in 53 files and nine node test
+files. <code>.github/workflows/test.yml</code> runs it on every push and
+pull request. I ran none of it, and installed, built and ran nothing
+from the tree.</p>
+<p>The memory's tests:</p>
+<ul>
+<li><code>tests/ui/skillsmith.test.mjs</code>, under
+<code>test_skillsmith.py</code>. It runs with the approval mode set to
+<code>auto</code> and asserts the tool still asks. It checks every
+validation limit, that a declined or dismissed card writes nothing, that
+a validation failure never asks, that a missing UI refuses, that Save is
+not accepted where Replace is offered, and that a failed rename keeps
+the old skill.</li>
+<li><code>tests/ui/gate-skillsmith.test.mjs</code>. The gate lets the
+bundled tool through in all four modes without its own card, and gates a
+same-named tool from any other path.</li>
+<li><code>tests/test_skills_own.py</code>. An edit keeps
+<code>source.json</code>, a delete removes the folder and both switches,
+and Make a skill ignores text from the page.</li>
+<li><code>tests/ui/gate.test.mjs:91-115</code>. Private places are
+refused on <code>read</code> and <code>grep</code>, even inside a chat
+folder.</li>
+</ul>
+<p>Nothing tests a <code>write</code> or <code>edit</code> into
+Shoggoth's data folder. No test asserts that a switched-off skill is
+missing from <code>skills-live</code> while an enabled one is present.
+<code>negative_eval</code> is withheld: the absence assertions here are
+about files a declined proposal does not write, which is a write
+decision, not retrieval. <code>test_pi_wiring.py</code> defines an
+<code>own()</code> fixture that no test calls.</p>
+<p>No paper is cited and there is no <code>CITATION.cff</code>. No
+benchmark is claimed.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Show the stored bytes, not a summary, on the approval
+card.</strong> The card renders the exact <code>SKILL.md</code> and
+every file's content.</li>
+<li><strong>Validate before asking.</strong> A person should never
+approve something the writer will then refuse.</li>
+<li><strong>Refuse when nobody can answer.</strong> Throw on a missing
+UI, and do not offer the tool to unattended work at all.</li>
+<li><strong>Accept only an offered answer.</strong> A dismissal is a no,
+and <code>Save</code> is invalid where <code>Replace</code> was the
+choice.</li>
+<li><strong>Bind a gate exemption to a real file path.</strong> A tool
+name can be impersonated by any package.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Guarding the tool and leaving the store as an ordinary
+folder.</strong> If the agent holds a general file-write tool, put the
+store outside its reach, or make enablement an on-list that only the
+review path writes.</li>
+<li><strong>An off-list for model-reachable memory.</strong> Default-on
+means anything that lands is live at the next task start.</li>
+<li><strong>A declined proposal that leaves no record.</strong> One line
+keyed on the proposal's name, or on a hash of its text, would let the
+tool refuse a repeat without relying on the model to remember.</li>
+<li><strong>Provenance that a replace overwrites.</strong> Keep the
+history of who proposed each version.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person on one machine who wants an agent to accumulate
+a small, readable library of procedures and who reads every proposal. It
+is not a fact memory and offers nothing for recall, correction of
+beliefs or multiple users. Anyone who runs chats in the home folder on
+Edit freely or Do everything should treat the review as advisory,
+because the agent can write a skill without it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should the gate apply the private-place list to <code>write</code>
+and <code>edit</code>, as the runtime documentation's wording suggests?
+That would close the direct path for every mode but Do everything.</li>
+<li>A skill saved with plain Save is switched off by
+<code>skills.saved</code>, which runs after Pi reports the tool
+finished. If that event is lost, for example if Shoggoth stops between
+the rename and the report, the skill has no key and is on. Is that
+intended?</li>
+<li>Would an on-list for the model-written set, written only by
+<code>skills.saved</code>, cost anything a person would notice?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Skill store and loading:</strong>
+<code>shoggoth/skills.py</code>, <code>shoggoth/store.py</code>,
+<code>shoggoth/pi/shoggoth-skills.js</code>.</li>
+<li><strong>Proposing and saving:</strong>
+<code>shoggoth/pi/shoggoth-skillsmith.js</code>,
+<code>shoggoth/agent.py</code> (<code>_env</code>, task start,
+<code>tool_execution_end</code>, <code>MAKE_SKILL_PROMPT</code>),
+<code>shoggoth/server.py</code> (<code>/ui/skills/own*</code>,
+<code>/ui/chat/make-skill</code>, <code>/ui/cowork/answer</code>).</li>
+<li><strong>Approval gate:</strong>
+<code>shoggoth/pi/shoggoth-gate.js</code>, <code>shoggoth/cli.py</code>
+(<code>inside_agent</code>), <code>docs/AGENT-RUNTIME.md</code>,
+<code>docs/SECURITY.md</code>.</li>
+<li><strong>Projects, jobs, chat search:</strong>
+<code>shoggoth/projects.py</code>, <code>shoggoth/searchindex.py</code>,
+<code>shoggoth/agent.py</code> (<code>create_job</code>,
+<code>_round_prompt</code>, <code>_fresh_start</code>).</li>
+<li><strong>Tests:</strong> <code>tests/ui/skillsmith.test.mjs</code>,
+<code>tests/ui/gate-skillsmith.test.mjs</code>,
+<code>tests/ui/gate.test.mjs</code>,
+<code>tests/test_skills_own.py</code>,
+<code>tests/test_skillsmith.py</code>,
+<code>tests/test_pi_wiring.py</code>,
+<code>.github/workflows/test.yml</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -E 'isSecretPath\(' -- shoggoth</code> — the
+definition at <code>shoggoth-gate.js:147</code> and one call, at
+<code>:220</code> inside <code>checkLook</code>; no write path consults
+it.</li>
+<li><code>git grep -n -i -E 'declin|rejected|tombstone|deny-?list|blocklist' -- shoggoth/pi shoggoth/skills.py shoggoth/agent.py shoggoth/server.py</code>
+— the page-reading refusal in <code>shoggoth-search.js</code> and the
+project-offer decline in <code>server.py</code>; nothing for
+skills.</li>
+<li><code>git grep -n -E 'appendFile|open\([^)]*"a"\)|"a", encoding' -- shoggoth/skills.py shoggoth/server.py shoggoth/agent.py shoggoth/pi</code>
+— no match.</li>
+<li><code>git grep -n -E 'source\.json' -- shoggoth</code> — written
+only at <code>shoggoth-skillsmith.js:73</code>; read by
+<code>skills.py</code> for display and for <code>turn_on</code>.</li>
+<li><code>git grep -n -E 'live_dir|skills-live' -- tests</code> — no
+match.</li>
+<li><code>git grep -n -i -E 'valid_?from|valid_?until' -- shoggoth</code>
+— no match.</li>
+<li><code>git grep -l -i -E 'bibtex|@article|@misc|CITATION|doi\.org' -- .</code>
+— <code>shoggoth/websearch.py</code> and two search fixtures; no
+paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-06</strong> — <a
+href="https://github.com/yudhanjaya/Shoggoth/commit/2722fdee9603ad2e09126353e333956afdec4f3d"><code class="commit-id" title="2722fdee9603ad2e09126353e333956afdec4f3d">2722fdee…</code></a>
+— first reading, at the head of <code>main</code>. One mark,
+<code>human_review</code>, with the direct-write path recorded as its
+limit (<a href="#9-reliability-safety-and-trust">section 9</a>).
+Screened before reading from a full clone: no auto-run surface, no
+build-time execution, no dependency file inside the cooldown and no
+floating surface. <code>LICENSE</code> is MIT with no rider. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
