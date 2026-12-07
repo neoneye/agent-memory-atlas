@@ -4463,7 +4463,7 @@ words still verifies.
 ## Research lineage
 
 [`generative-agents`](../systems/generative-agents/), [`voyager`](../systems/voyager/), [`hipporag`](../systems/hipporag/), [`a-mem`](../systems/a-mem/), [`memoryos`](../systems/memoryos/), [`nooa-memory`](../systems/nooa-memory/),
-[`second-me`](../systems/second-me/), [`simplemem`](../systems/simplemem/), [`livingfeed`](../systems/livingfeed/), [`mnemopi`](../systems/mnemopi/), [`aeris`](../systems/aeris/), [`sesa`](../systems/sesa/), [`pro-long`](../systems/pro-long/), [`arc-code`](../systems/arc-code/), [`memharness`](../systems/memharness/), [`tycho`](../systems/tycho/), [`retrodict`](../systems/retrodict/), [`polyphony-arc`](../systems/polyphony-arc/), [`merchantbench`](../systems/merchantbench/), [`dovsg`](../systems/dovsg/), [`lightmem`](../systems/lightmem/), [`context-infrastructure`](../systems/context-infrastructure/), [`t-mem`](../systems/t-mem/), [`mini-agi`](../systems/mini-agi/), [`selmem`](../systems/selmem/), [`rrsi`](../systems/rrsi/), [`agent-memory-distillation`](../systems/agent-memory-distillation/), [`farm`](../systems/farm/), [`embodied-lgr`](../systems/embodied-lgr/), [`zenbrain`](../systems/zenbrain/), [`harness-evolution`](../systems/harness-evolution/), [`harness2`](../systems/harness2/), [`librarian-agents`](../systems/librarian-agents/), [`agentmemory-v4`](../systems/agentmemory-v4/), [`autoresearchclaw`](../systems/autoresearchclaw/), [`lethe`](../systems/lethe/), [`memorybank`](../systems/memorybank/), [`rck`](../systems/rck/), [`reflexion`](../systems/reflexion/), [`sage-novelty-gate`](../systems/sage-novelty-gate/), [`truememory`](../systems/truememory/), [`refind`](../systems/refind/), [`clm-mem`](../systems/clm-mem/), [`evomemnav`](../systems/evomemnav/), [`homebody`](../systems/homebody/), [`lucid`](../systems/lucid/), [`gsw-memory`](../systems/gsw-memory/), [`butterfly`](../systems/butterfly/), [`romem`](../systems/romem/), [`mem-plus-plus`](../systems/mem-plus-plus/)
+[`second-me`](../systems/second-me/), [`simplemem`](../systems/simplemem/), [`livingfeed`](../systems/livingfeed/), [`mnemopi`](../systems/mnemopi/), [`aeris`](../systems/aeris/), [`sesa`](../systems/sesa/), [`pro-long`](../systems/pro-long/), [`arc-code`](../systems/arc-code/), [`memharness`](../systems/memharness/), [`tycho`](../systems/tycho/), [`retrodict`](../systems/retrodict/), [`polyphony-arc`](../systems/polyphony-arc/), [`merchantbench`](../systems/merchantbench/), [`dovsg`](../systems/dovsg/), [`lightmem`](../systems/lightmem/), [`context-infrastructure`](../systems/context-infrastructure/), [`t-mem`](../systems/t-mem/), [`mini-agi`](../systems/mini-agi/), [`selmem`](../systems/selmem/), [`rrsi`](../systems/rrsi/), [`agent-memory-distillation`](../systems/agent-memory-distillation/), [`farm`](../systems/farm/), [`embodied-lgr`](../systems/embodied-lgr/), [`zenbrain`](../systems/zenbrain/), [`harness-evolution`](../systems/harness-evolution/), [`harness2`](../systems/harness2/), [`librarian-agents`](../systems/librarian-agents/), [`agentmemory-v4`](../systems/agentmemory-v4/), [`autoresearchclaw`](../systems/autoresearchclaw/), [`lethe`](../systems/lethe/), [`memorybank`](../systems/memorybank/), [`rck`](../systems/rck/), [`reflexion`](../systems/reflexion/), [`sage-novelty-gate`](../systems/sage-novelty-gate/), [`truememory`](../systems/truememory/), [`refind`](../systems/refind/), [`clm-mem`](../systems/clm-mem/), [`evomemnav`](../systems/evomemnav/), [`homebody`](../systems/homebody/), [`lucid`](../systems/lucid/), [`gsw-memory`](../systems/gsw-memory/), [`butterfly`](../systems/butterfly/), [`romem`](../systems/romem/), [`mem-plus-plus`](../systems/mem-plus-plus/), [`arc-forge`](../systems/arc-forge/)
 
 **Context Infrastructure is the family's clearest case of consolidation that
 deletes its own evidence.** 159 commits from three authors, 10,646 lines of
@@ -4609,6 +4609,18 @@ version of the rule — mark each point *checked against the log* or *still
 assumed*, and do not build multi-step plans on the second — and reads it nowhere;
 Tycho states nothing about belief at all and is the only one whose memory
 boundary can fail a test.
+
+**[ARC-Forge](../systems/arc-forge/) is the ARC-AGI-3 harness here whose memory
+crosses games, and it routes that memory through a reviewer.** Its player keeps
+[arc-code](../systems/arc-code/)'s per-game `notes.md` and level documents. After each documented clear,
+one chat request rewrites that game's card from the cleared levels and the
+previous card: rules, levels, blind spots written as *Believed / Actually / Cue /
+Test*, and lessons for other games. A read-only reviewer of a different, stalled
+game gets every card except its own game's and may pass on three ideas, each
+with the test that would settle it. Every card version is kept beside an
+append-only log of writes. What the design does not separate is checked from
+unchecked: the 25 static cards were checked against the rule books offline, the
+live ones only for shape, and both sit in one index.
 
 **MerchantBench is the family's inversion of that arrangement, and the only
 benchmark here that prices a memory failure in money.** The three ARC harnesses

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 956 reports.**
+**This page covers all 957 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8883,3 +8883,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, copyright Yudhanjaya Wijeratne; 19,578 lines of Python in 45 modules and 686 lines of Pi extensions, in 336 commits dated 20 October to 4 December 2026 by one author entry, server 5.0.0; 277 Python test methods and nine node test files that CI runs on every push, none run here. One mark: `human_review`, with the direct-write path as its limit.
 - Study when: an agent should accumulate a small library of procedures on one person's machine, and every addition should be read in full before it is kept.
 - Do not copy when: the agent holds a general file-write tool over the store's directory, a declined memory must stay declined, or memory means facts to recall rather than procedures to follow.
+
+### [`arc-forge`](../systems/arc-forge/)
+- Best idea: **a card is written only from finished, documented levels, and revised rather than appended to.** A level clear plus a player-written level document triggers one request that rewrites the game's card from the cleared levels and the previous card, with the level in play left out (`agi3/work/arc_code/review_scheduler.py:274-302`, `review_prompts/c2/card.md:25-27`, `:63-67`).
+- Second idea: blind spots are written as *Believed / Actually / Cue / Test*, and a card reaches another game only through a reviewer told to test each idea against that game's record and pass on at most three (`review_prompts/r9/brief.md:76-84`, `:136-138`).
+- Biggest risk: **checked and unchecked cards share one index.** The static cards were checked against the rule books offline; a live card is the player's account of its own clears, checked for headings and length only (`agi3/work/arc_code/card_library.py:42-55`, `:101-128`).
+- Second risk: a failed card write counts as a write, so the older card stays live until another level clears; the notes-finished gate is two modification times; nothing in the tree tests any of it.
+- Most reusable component: `run_card` and `card_documents` in `agi3/work/arc_code/review_scheduler.py`, with the prompt in `review_prompts/c2/card.md`.
+- Maturity impression: MIT-0; 185,944 lines of Python in 493 files, most of it model compression, serving and training; one commit dated 10 November 2026 by one author. No tests and no committed result. One mark, `audit_log`.
+- Study when: many agents work concurrently on related tasks within one bounded run, and what one learns should reach another that is stuck.
+- Do not copy when: a wrong shared belief costs more than a few actions to refute, or the memory has to outlive the run without a person curating it.

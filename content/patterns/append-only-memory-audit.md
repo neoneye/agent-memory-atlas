@@ -618,6 +618,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [Fist KB](../../systems/fist-kbskill/) binds its journal to the commit rather than chaining it. Each write appends one entry naming its revision, writer and operations, and every replacing operation first appends a numbered history entry holding the value it replaced, which `restore` can put back (`src/fist_kb/_engine/kb_write.py:348-378`, `:756-774`). The journal is rewritten whole on every commit, and `core.json`, replaced last, records its SHA-256, so every read and write refuses a journal edited outside the tool (`src/fist_kb/_engine/kb_store.py:244-249`, `:634-677`). Two limits. The hash covers one revision and nothing chains them, so a consistent rewrite of journal and core passes; and the writer is the name the caller supplies.
 
+[ARC-Forge](../../systems/arc-forge/) keeps the record out of reach of everything that reads the memory. Each card write, published or failed, appends a row to `cards/cards.jsonl` with the game, the card id, the levels covered and the outcome. The attempt's request, response and text stay in `cards/<game>/Cnn/` beside it, in a directory set to `0700` before any player or reviewer starts. The row follows the publish rather than preceding it, so a process killed between the two leaves a card with no row (`agi3/work/arc_code/review_scheduler.py:726-783`, `:830-848`).
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

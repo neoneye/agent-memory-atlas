@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An ARC Prize 2026 submission whose
+ARC-AGI-3 harness turns each game's cleared levels into a card that
+reviewers of other games read mid-run.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="ARC-Forge — Agent Memory Atlas">
+    <meta property="og:description" content="An ARC Prize 2026
+submission whose ARC-AGI-3 harness turns each game's cleared levels into
+a card that reviewers of other games read mid-run.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ARC-Forge — Agent Memory Atlas">
+    <meta name="twitter:description" content="An ARC Prize 2026
+submission whose ARC-AGI-3 harness turns each game's cleared levels into
+a card that reviewers of other games read mid-run.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>ARC-Forge — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "ARC-Forge",
+      "description": "An ARC Prize 2026 submission whose ARC-AGI-3 harness turns each game's cleared levels into a card that reviewers of other games read mid-run.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Cards from other games</p>
+          <h1>ARC-Forge</h1>
+          <p class="document-deck">An ARC Prize 2026 submission whose
+ARC-AGI-3 harness turns each game's cleared levels into a card that
+reviewers of other games read mid-run.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/fieldsmodelorg/ARC-Forge">
+              <span>Source</span>
+              <strong>fieldsmodelorg/ARC-Forge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/fieldsmodelorg/ARC-Forge/commit/afa685a586c0587102c4799e2048a976ad5b08b0" title="afa685a586c0587102c4799e2048a976ad5b08b0">
+              <span>Analyzed revision</span>
+              <code>afa685a5…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-07</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/fieldsmodelorg--ARC-Forge" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>fieldsmodelorg--ARC-Forge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT-0
+for the code and documentation; the model weights, distributed outside
+the tree, under the Qwen Community License 1.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>185,944
+lines of Python in 493 files: 28,164 in agi3/, 39,748 in agi2/, 116,383
+in training/, 1,574 in runtime/; 25 static game cards</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>One
+commit, dated 10 November 2026, by one author</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>None:
+no test file, test directory or CI configuration; a scheduler docstring
+mentions a fake used by tests that are not in the tree; nothing run for
+this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>ARC-Forge is the code behind four ARC Prize 2026 submissions, two for
+ARC-AGI-2 and two for ARC-AGI-3. Both tracks run the same pruned,
+INT3-quantised Qwen model behind a patched codex CLI. Most of the tree
+is model compression, serving and training. The memory is in the
+ARC-AGI-3 harness, and it is a library of <strong>game cards</strong>: a
+short Markdown account of one game's rules, its levels, where its player
+lost time and what cracked it. One kind of reader uses it: a read-only
+reviewer looking at a different game whose player is stuck.</p>
+<p>Two sources feed it, in one format. Twenty-five static cards of the
+public games ship in the tree. According to their README they were
+written offline from 37 to 39 played copies each and checked against the
+published rule books. Live cards are written during the scored run. Once
+a game clears a level and its player has written that level's document,
+one chat request rewrites the game's card from the cleared levels, with
+the previous card as input. When a review starts, the harness copies
+every card except those of the reviewed game into the reviewer's
+workspace.</p>
+<p>The design is careful about what a card may claim. The writer is told
+to use only cleared levels and to leave out the level in play. The index
+tells the reader that <em>"an idea from a card is a hypothesis to test
+here, never evidence about this game"</em>. The reviewer may pass on at
+most three such ideas, each with the test that would settle it. What
+code enforces is narrower. A live card is checked for shape, not
+content, and it sits in the same index as the static cards, which were
+checked. Nothing in the tree tests any of it.</p>
+<p><strong>One mark, <code>audit_log</code>.</strong> Every card write,
+published or failed, is appended to <code>cards/cards.jsonl</code>, and
+each version's request, response and text are kept beside it.
+<code>scope_enforced</code> is withheld: the one game-keyed filter
+excludes a game's own cards from its reviewer, so its purpose is to
+share across games, not to contain one.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>There are three layers, and they hold different kinds of belief.</p>
+<p><strong>Inside one game</strong>, the player keeps
+<code>notes.md</code> (what it believes now) and
+<code>levels/LNN.md</code> (one document per cleared level: goal, rules
+relied on, the clearing sequence, what failed, earlier beliefs that were
+wrong). The brief calls these all the player has after a compaction
+(<code>agi3/work/arc_code/prompts/v14tk5an/brief.md:233-257</code>).
+This layer has the same shape as <a href="../arc-code/">arc-code</a>,
+whose harness the submission carries as a patched dependency. The
+middleware owns <code>record/</code> and is the only path to the
+game.</p>
+<p><strong>Across games in one run</strong>, the card turns those
+documents into a claim another game can borrow. Its unit is the cleared
+level, never the level in play
+(<code>review_prompts/c2/card.md:63-67</code>). A card is revised, not
+appended to: each write takes the previous card and is told to <em>"keep
+what still holds, correct what the newer level documents show was wrong,
+add the new levels"</em> (<code>:25-27</code>).</p>
+<p><strong>Across runs</strong>, the 25 static cards carry what earlier
+runs learned about the public games. Their production is a human-run
+pipeline outside the tree
+(<code>agi3/work/arc_code/game_cards/README.md:1-7</code>).</p>
+<p>A card never reaches a player directly. It reaches a reviewer, and
+only a finding the reviewer writes under <em>Ideas from other games</em>
+reaches the player, which is the filter the design relies on.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a level clear in one game becomes a card that only a reviewer of another game reads, and only a reviewer's report reaches that game's player</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>flowchart TD
+%% caption: a level clear in one game becomes a card that only a reviewer of another game reads, and only a reviewer&#39;s report reaches that game&#39;s player
+    subgraph G[&quot;one game&#39;s workspace&quot;]
+    direction TB
+    P[&quot;player session&lt;br/&gt;codex, one uid per game&quot;] ~~~ N[&quot;notes.md&lt;br/&gt;levels/LNN.md&quot;]
+    end
+    G --&gt; C{&quot;level cleared and&lt;br/&gt;both files newer&lt;br/&gt;than the clear?&quot;}
+    C --&gt;|&quot;no&quot;| G
+    C --&gt;|&quot;yes, run total&lt;br/&gt;over 10 clears&quot;| W[&quot;card writer&lt;br/&gt;one chat request&lt;br/&gt;thinking off&quot;]
+    PC[&quot;previous live card&lt;br/&gt;of this game&quot;] --&gt; W
+    W --&gt; K{&quot;reply complete and&lt;br/&gt;seven sections in order,&lt;br/&gt;400-14,000 chars?&quot;}
+    K --&gt;|&quot;no&quot;| F[&quot;row: failed&lt;br/&gt;older card stays live&quot;]
+    K --&gt;|&quot;yes&quot;| V[&quot;cards/game/Cnn/&lt;br/&gt;request, response, CARD.md&quot;]
+    V --&gt; L[&quot;cards/live/game.md&lt;br/&gt;replaced whole&quot;]
+    F --&gt; J[&quot;cards/cards.jsonl&lt;br/&gt;one row per write&quot;]
+    L --&gt; J
+    L --&gt; A
+    S[&quot;25 static cards&lt;br/&gt;public games, written&lt;br/&gt;offline, checked vs&lt;br/&gt;rule books&quot;] --&gt; A
+    A[&quot;assemble for a review&lt;br/&gt;every card except the&lt;br/&gt;reviewed game&#39;s own&lt;br/&gt;plus INDEX.md&quot;]
+    T[&quot;another game stalled&lt;br/&gt;45 min on one level,&lt;br/&gt;after the run&#39;s first 2 h&quot;] --&gt; R
+    A --&gt; R[&quot;read-only reviewer&lt;br/&gt;tests ideas against&lt;br/&gt;this game&#39;s record&quot;]
+    R --&gt; D[&quot;REVIEW.md, at most 3&lt;br/&gt;ideas from other games&quot;]
+    D --&gt; PL[&quot;other game&#39;s player&lt;br/&gt;review/Rnn.md, root-owned&lt;br/&gt;notice via the proxy&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><strong>Infrastructure.</strong> The scored ARC-AGI-3 run is one
+Kaggle notebook on one RTX PRO 6000. It starts one sglang server with a
+240,000-token context and 110 concurrent requests, then plays every game
+with one codex session per game for a nine-hour wall clock
+(<code>agi3/README.md:9-20</code>; <code>wall_seconds</code> 32,400 in
+the final arm config). The notebook is built deterministically by
+<code>work/arc_code/kaggle/build_notebook.py</code>, which carries
+<code>card_library.py</code> and the static cards in its payload
+(<code>:76</code>).</p>
+<p><strong>Isolation.</strong> Each game gets its own workspace and
+POSIX uid. The run directory holds <code>games/</code>,
+<code>reviews/</code> and <code>cards/</code>, and
+<code>run_arm.py</code> sets <code>cards/</code> to mode
+<code>0700</code> before the first write, so neither players nor
+reviewers can reach it (<code>run_arm.py:4209-4212</code>). A reviewer
+works in a hard-linked snapshot of the player's workspace refreshed
+during the review (<code>review_scheduler.py:539-565</code>). Its report
+is delivered into the player's <code>review/</code> directory after
+<code>claim_delivery_dir</code> reclaims that directory for root and
+refuses one holding symlinks (<code>:786-806</code>), and
+<code>seal</code> makes the delivered tree read-only
+(<code>:809-827</code>).</p>
+<p><strong>Capacity.</strong> Players, reviewers and card writers share
+one cap, <code>max_total</code> 64. Players never yield: the cap only
+blocks reviewer and writer launches. At most four card writers run at
+once, each with a 300-second timeout and 6,000 output tokens (final arm
+config, <code>cards</code> block).</p>
+<p><strong>What an operator stands up.</strong> All of it runs inside
+the notebook with no network: the runtime archive, the sglang fork tree,
+the patched codex binary, the model and drafter weights, and the harness
+payload. The root README lists 15 Kaggle inputs across both tracks, each
+with its builder. The memory adds nothing to that list: it is files in
+the run directory.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>When a card is written.</strong>
+<code>ReviewScheduler.card_candidates</code> walks every game, finished
+ones included, and keeps a game once it has cleared more levels than at
+its previous card write, has fewer than <code>max_cards_per_game</code>
+writes, and passes <code>notes_done</code>
+(<code>review_scheduler.py:274-302</code>). <code>notes_done</code> is
+the same condition as the player's <code>./act note_done</code>.
+<code>levels/LNN.md</code> and <code>notes.md</code> must both be
+regular files modified after the clear, symlinks not followed
+(<code>:182-195</code>;
+<code>agi3/src/arcforge/arc_code/act_client.py:1201-1221</code>).
+Nothing is written until the run's total clears exceed
+<code>min_total_clears</code>, 10 in the final config
+(<code>:299</code>). The game whose newly cleared levels took longest
+goes first.</p>
+<p><strong>A failed write counts as a write.</strong> The comment at
+<code>:289-290</code> says it plainly. A game is due again only once it
+clears more levels than at the previous attempt, <em>"success or failure
+both count"</em>. A card cut off at the token limit therefore leaves the
+older card live until the player clears another level, which on the last
+level of a run never happens.</p>
+<p><strong>What the writer sees.</strong> <code>card_documents</code>
+assembles one request from the snapshot (<code>:685-703</code>). It
+contains a per-level statistics table computed from
+<code>record/history.jsonl</code> (minutes, actions, RESETs and
+GAME_OVERs per cleared level, <code>card_library.py:131-150</code>), the
+level document of each cleared level, <code>notes.md</code>, this game's
+previous live card and one static card as an example of the shape.
+Documents over 200,000 characters are not sent
+(<code>review_scheduler.py:82</code>, <code>:743-745</code>).</p>
+<p><strong>What gets published.</strong> <code>run_card</code> sends the
+request with thinking disabled (<code>:726-760</code>). It refuses a
+reply whose <code>finish_reason</code> is not <code>stop</code>
+(<code>:769-772</code>). It strips one outer code fence if the model
+added one, and runs <code>check_card</code>: a <code># </code> title,
+400 to 14,000 characters, and the seven section headings in order
+(<code>card_library.py:42-55</code>). Only then does it write
+<code>CARD.md</code> into the attempt directory and call
+<code>publish</code>. <code>publish</code> writes the card and then its
+JSON sidecar, each through a temporary file and <code>os.replace</code>,
+card first because the reader keys on the sidecar
+(<code>card_library.py:153-165</code>).</p>
+<p><strong>How a review gets its cards.</strong> <code>run_review</code>
+calls <code>card_library.assemble</code> when cards are on
+(<code>review_scheduler.py:564-565</code>). <code>assemble</code> copies
+every static card except the one whose base id matches the reviewed
+game. From the live cards, <code>live_cards</code> keeps one per base
+game: the one with the most levels cleared, ties to the newest
+(<code>card_library.py:84-99</code>). The reviewed game's own base id is
+dropped from those as well (<code>:106</code>, <code>:113</code>). The
+copy gets an <code>INDEX.md</code> with one line per card. Each line
+gives the file, title and keywords, and a source column: <em>"public
+game, written from many plays"</em> or <em>"played in this run: N of M
+levels cleared"</em> (<code>:101-128</code>).</p>
+<p><strong>How a review reaches the player.</strong> The reviewer's
+<code>REVIEW.md</code> is copied into the player's
+<code>review/Rnn.md</code>, and a notice is dropped for the sampling
+proxy. The proxy appends one line after the player's next tool output.
+It re-attaches the line when a compaction pushes it out of context and
+the player has not yet opened the report
+(<code>review_notice.py:1-24</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>A card</strong> is Markdown with seven required sections, in
+order: <code>Keywords:</code>, <code>Looks like:</code>,
+<code>## Rules</code>, <code>## Levels</code>,
+<code>## Blind spots</code>, <code>## Breakthroughs</code>,
+<code>## Lessons that carry to other games</code>
+(<code>card_library.py:27-28</code>). The prompt fixes the shape inside
+each: four to eight rule bullets, one line per cleared level with its
+minutes, and two to six blind spots. Each blind spot is written as
+<strong>Believed</strong> / <strong>Actually</strong> /
+<strong>Cue</strong> / <strong>Test</strong>, and each lesson as <em>"a
+thing to check, not a law"</em>
+(<code>review_prompts/c2/card.md:35-74</code>). The blind-spot form
+records how a belief failed, not only what turned out true.</p>
+<p><strong>A live card's sidecar</strong> holds <code>game</code>,
+<code>levels_completed</code>, <code>win_levels</code>,
+<code>step</code>, the card id and <code>written_unix</code>
+(<code>review_scheduler.py:779-781</code>,
+<code>card_library.py:161</code>). The sidecar is all the provenance the
+reader sees. The full provenance — the exact request, which embeds every
+source document, and the raw response — is in
+<code>cards/&lt;game&gt;/Cnn/</code>, which only the harness can
+read.</p>
+<p><strong>A static card</strong> has the same sections. Its blind spots
+are counted across the copies that were played, for example <em>"Win
+test misread (9 copies, mostly L5, L7, L8)"</em> in
+<code>game_cards/AR25.md</code>, and its levels carry clear rates and
+median minutes. Nothing in the tree records which runs or rule-book
+checks produced a given line. The README names the directory that does,
+outside the repository.</p>
+<p><strong>The player's notes</strong> have no schema. The brief asks
+for confirmed mechanics, ruled-out hypotheses and current attempts, and
+asks the player to correct a wrong note <em>"there and then: after a
+compaction a wrong note misleads you again"</em>
+(<code>brief.md:236-239</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There is no ranking. The harness selects by rule: all static cards,
+one live card per other base game, and none of the reviewed game's own.
+It writes them into the reviewer's workspace as files. The reviewer
+prompt makes card use conditional on the player being stuck. It is told
+to open <code>INDEX.md</code> and <em>"the two or three cards whose
+keywords or first board most resemble this game"</em>. It should check
+each blind spot or breakthrough against this game's record and <em>"keep
+only the ideas the record does not rule out"</em>
+(<code>review_prompts/r9/brief.md:76-84</code>). A reviewer can grep the
+files; the harness runs no search of its own.</p>
+<p>Two properties of the selection matter. The reviewer never sees the
+reviewed game's own card: what the player learned about its game reaches
+its reviewer through the player's <code>notes.md</code> and
+<code>levels/</code>, which are in the snapshot. And reviews open only
+after the run's first 7,200 seconds, for games that have spent at least
+2,700 seconds on their current level. A game that clears every level in
+under 45 minutes never receives anything from another game.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Blocking.</strong> Card writes never block the player: they
+run in scheduler threads on a snapshot. The player is blocked only by
+its own <code>./act note_done</code> gate, when the arm config enables
+<code>note_gate</code>, which the final arm does not.</p>
+<p><strong>Lag.</strong> A card is retrievable from the moment
+<code>publish</code> returns, and a review that starts after that copies
+it. A review already running keeps the copy it was given at launch. The
+lag from a clear to a card is the player's time to write two files, plus
+the queue behind four writers, plus one request of up to 300
+seconds.</p>
+<p><strong>Whole-store rewrites.</strong> None. Each write replaces one
+game's card, and the previous text survives in that game's earlier
+<code>Cnn/CARD.md</code>.</p>
+<p><strong>The player's notes</strong> are written with ordinary file
+tools. The patched codex sends <code>compact_reminder.md</code> once the
+context passes 85,000 tokens, asking the player to bring
+<code>notes.md</code> up to date and correct anything in
+<code>notes.md</code> or <code>levels/</code> it now knows is wrong
+(<code>run_arm.py:694-705</code>). The brief asks for a level document
+after each clear. Nothing reads either file back into the context: the
+brief and the resume prompt tell the player to read them in full
+(<code>prompts/v14tk5an/resume.md:9-12</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The player is codex CLI 0.154.0 with the patch set p8. The patches
+add, among other things, an external compaction request, a
+pre-compaction reminder, and a patch that drops that reminder at
+compaction
+(<code>runtime/patches/codex-0.154.0-p8/0004-external-compact-request.patch</code>,
+<code>0005-pre-compact-reminder.patch</code>,
+<code>0006-compaction-drops-reminder.patch</code>). The final arm is a
+generation-1 harness: the config sets no <code>harness</code> key, so
+<code>run_arm.py</code> defaults to <code>gen1</code>
+(<code>:1012-1016</code>). The tree also has generation-2 hooks that
+inject <code>notes.md</code> and the level documents at session start
+and after compaction
+(<code>agi3/work/arc_code/gen2/hooks/common.py:165-217</code>), and they
+are not installed in this arm.</p>
+<p>The reviewer is a second codex session with the r9 prompt, a
+100,000-token output cap and a 3,000-second wall clock. It is read-only
+by construction: it works on a snapshot, and its only output is
+<code>REVIEW.md</code>.</p>
+<p>The ARC-AGI-2 track has a smaller version of the same idea within one
+task. A second session starts after the first and gets a read-only
+<code>previous/</code> with the first session's solution, notes and
+check result
+(<code>agi2/work/arc_code/arc2/run_arc2_seq.py:9-13</code>). Nothing
+crosses tasks.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Two kinds of card, one index.</strong> The static cards were
+checked against the rule books by a second model call, and their
+evidence quotes were matched to source documents by program, according
+to their README. Live cards are checked for headings and length. The
+<code>INDEX.md</code> source column distinguishes them in words, and the
+reviewer prompt does not tell the reviewer to treat them differently. A
+live card is the player's account of its own cleared levels. When the
+player cleared a level for a reason it misread, which its own level
+document will not reveal, the card states the misreading as a rule.</p>
+<p><strong>The guard is in the reader's prompt.</strong> Two sentences
+carry the trust policy. One is the <code>INDEX.md</code> header written
+by code: <em>"an idea from a card is a hypothesis to test here, never
+evidence about this game"</em> (<code>card_library.py:121-127</code>).
+The other is the reviewer rule that a card's ideas <em>"go only under
+'Ideas from other games', never into a finding"</em>
+(<code>review_prompts/r9/brief.md:136-138</code>). Nothing checks a
+review against either.</p>
+<p><strong>The notes-finished gate is two modification times.</strong>
+<code>notes_done</code> passes as soon as both files are newer than the
+clear. A player that touches the files without writing to them triggers
+a card write from stale documents. The guard against that is the card
+prompt's instruction to use only what a level document says the clear
+relied on.</p>
+<p><strong>The record directory is defended.</strong> Both
+<code>run_review</code> and <code>run_card</code> refuse to snapshot a
+workspace whose <code>record/</code> is not owned by root, which would
+mean the player replaced it (<code>review_scheduler.py:545-548</code>,
+<code>:731-733</code>). The statistics a card is written from come from
+the middleware's record, not from the player.</p>
+<p><strong>What survives the run.</strong> The scored rerun is the
+hidden-game run whose output nobody sees. A card written there is read
+by that run's reviewers and goes nowhere after it. The cross-run path is
+the static set, built by hand from earlier runs.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p><strong>No tests are committed.</strong> There is no test file, test
+directory or CI configuration. <code>ReviewScheduler</code>'s docstring
+says <code>review_one</code> is <em>"a fake in tests"</em>
+(<code>review_scheduler.py:198-200</code>), so a suite exists or existed
+somewhere, and the tree does not contain it. I ran nothing.</p>
+<p><strong>No result is committed.</strong> The README names the four
+submissions and their Kaggle kernels and states no score. It links no
+leaderboard entry or scorecard. The comments do record measurements the
+design responded to. One example: codex took 12 minutes per card, and in
+a 90-minute test its four writers had carded 24 games while 106 had
+cleared a level, which is why the writer is one request with thinking
+off (final arm config, <code>note</code>;
+<code>review_scheduler.py:31-33</code>). The run logs behind such
+figures are not in the tree.</p>
+<p><strong>No paper.</strong> The tree cites arXiv papers for training
+methods (<code>training/</code>), and none describes this harness or its
+cards.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<p><strong>Write the cross-task note from the finished unit
+only.</strong> A card is rewritten only after a level clears and the
+player has documented it, and the level in play is excluded by
+instruction. That keeps the claim surface to what has been confirmed at
+least once.</p>
+<p><strong>Ask for failures as Believed / Actually / Cue /
+Test.</strong> It is the most reusable shape here. It records a wrong
+belief, the observation that should have broken it and the cheapest test
+that settles it, and the test is directly usable as advice in another
+task.</p>
+<p><strong>Revise from the previous version, and keep every
+version.</strong> Feeding the old card to the writer with <em>"correct
+what the newer level documents show was wrong"</em> makes each write a
+revision. Keeping <code>Cnn/</code> with the exact request makes any
+card's claims traceable to the documents it was written from.</p>
+<p><strong>Put a reviewer between shared memory and the actor.</strong>
+Cards reach a stuck player only through a reviewer who must test each
+idea against this game's record and may pass on three. That filter is
+where cross-task transfer is cheapest to get wrong.</p>
+<h3 id="avoid">Avoid</h3>
+<p><strong>One index for verified and unverified cards.</strong> If a
+second check is worth running on the static cards, the live cards need
+either the same check or a different label the reader is told to act
+on.</p>
+<p><strong>Counting a failed write as a write.</strong> A transient
+failure should not cost a game its card until the next clear.</p>
+<p><strong>Inferring "documented" from file times.</strong> Check that
+the level document exists and mentions the level, or have the player
+declare it, as <code>note_gate</code> does in arms that use it.</p>
+<h3 id="fit">Fit</h3>
+<p>This is a design for many agents working in parallel on related tasks
+within one bounded run, with a fixed budget and one operator. It does
+not hold memory for a person or a product. The card format and the
+reviewer-as-filter are the parts that transfer. If your tasks share
+structure and your agents run concurrently, and a wrong borrowed idea
+costs a few actions to refute, this is a cheap and well-instrumented way
+to share what one agent learned. If a wrong shared belief costs more
+than that, the missing content check on live cards is the first thing to
+build.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<p><strong>How often did a live card carry a wrong rule, and did a
+reviewer pass it on?</strong> The run directories that would answer it
+are not committed.</p>
+<p><strong>What did the cards add?</strong> The final arm config's
+change log records two differences between the v39 and v40 arms: the
+cards, and a final-call notice moved from 10 to 15 minutes before the
+end. No comparison of the two is in the tree.</p>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agi3/work/arc_code/card_library.py</code></td>
+<td>Card format, the shape check, live-card selection,
+<code>assemble</code>, level statistics, <code>publish</code></td>
+</tr>
+<tr>
+<td><code>agi3/work/arc_code/review_scheduler.py</code></td>
+<td>When reviews and card writes launch, <code>run_review</code>,
+<code>card_documents</code>, <code>run_card</code>, delivery, both
+recorders</td>
+</tr>
+<tr>
+<td><code>agi3/work/arc_code/review_prompts/c2/card.md</code></td>
+<td>The card-writing prompt</td>
+</tr>
+<tr>
+<td><code>agi3/work/arc_code/review_prompts/r9/</code></td>
+<td>The reviewer prompt that reads cards</td>
+</tr>
+<tr>
+<td><code>agi3/work/arc_code/game_cards/</code></td>
+<td>The 25 static cards and their README</td>
+</tr>
+<tr>
+<td><code>agi3/work/arc_code/prompts/v14tk5an/</code></td>
+<td>The player's brief, resume and pre-compaction reminder</td>
+</tr>
+<tr>
+<td><code>agi3/work/arc_code/review_notice.py</code></td>
+<td>The proxy-side notice that a review was delivered</td>
+</tr>
+<tr>
+<td><code>agi3/work/arc_code/run_arm.py</code></td>
+<td>The arm driver: wiring of reviewer, cards and recorders</td>
+</tr>
+<tr>
+<td><code>agi3/work/arc_code/configs/kaggle-competition-v14tk5an-c110-p8-dyn-v512r2-review9-cards-click-final.json</code></td>
+<td>The scored arm's config, with the change log in
+<code>note</code></td>
+</tr>
+<tr>
+<td><code>agi3/src/arcforge/arc_code/act_client.py</code></td>
+<td>The generated <code>./act</code> client, including
+<code>note_done</code></td>
+</tr>
+<tr>
+<td><code>agi2/work/arc_code/arc2/run_arc2_seq.py</code></td>
+<td>ARC-AGI-2 sessions per task and the read-only
+<code>previous/</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked with <code>/usr/bin/git</code> against the checkout at the
+pinned revision, from the tree root. Line counts:
+<code>git ls-files -z | grep -z '\.py$' | xargs -0 cat | wc -l</code>
+gives 185,944 over 493 files, and the same per top-level directory gives
+the figures in the header.</p>
+<ul>
+<li><code>git ls-files | grep -i -E '(^|/)tests?/|test_[^/]*\.py$|_test\.py$'</code>
+— no match.
+<code>git ls-files | grep -i -E '(^|/)(conftest|pyproject|setup\.py|requirements|package\.json|Makefile|Dockerfile|\.github)'</code>
+— no match.</li>
+<li><code>git grep -n -E '^def test_|^    def test_'</code> — one match,
+a helper in <code>training/work/arc_code/arc2/check.py</code>, not a
+test.</li>
+<li><code>git grep -n -E 'publish\(|cards_live|card_recorder\(|CardContext\(' -- '*.py'</code>
+— the only <code>card_library.publish</code> call is
+<code>review_scheduler.py:779</code>; <code>cards_live</code> is set
+only in <code>run_arm.py:4206</code> and <code>:4216</code>.</li>
+<li><code>git grep -n -E 'rmtree|unlink\(|os\.remove|truncate|open\([^)]*"w"' -- agi3/work/arc_code/card_library.py agi3/work/arc_code/review_scheduler.py</code>
+— no match; both recorders open their logs with <code>"a"</code>
+(<code>review_scheduler.py:838</code>, <code>:858</code>).</li>
+<li><code>git grep -n -I -E 'agi3_game_cards|dossier'</code> — the
+README and docstring naming
+<code>$ARC_RUNS/agi3_game_cards_20261031/</code>, and an unrelated use
+in <code>training/work/seed_bank/TRAINING.md</code>; no builder of the
+static cards.</li>
+<li><code>git grep -n -E 'game_cards' -- 'agi3/*.py'</code> — read only
+by <code>card_library.py</code> and its callers in
+<code>review_scheduler.py</code> and <code>run_arm.py</code>; no
+player-side reader.</li>
+<li><code>git grep -n -E '"harness"|cfg.get\("harness' -- agi3/work/arc_code/run_arm.py</code>
+— the <code>gen1</code> default at <code>:1012</code>; the final config
+sets no <code>harness</code> key.</li>
+<li><code>git grep -n -i -E 'score|rhae|leaderboard' -- README.md agi3/README.md submissions/README.md</code>
+— one match, <em>"the scored rerun"</em> in
+<code>agi3/README.md:17</code>; no result.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|citation|doi\.org'</code> —
+arXiv citations in <code>training/</code> comments and one in a
+Chinese-language prompt comment under <code>agi2/</code>; none for this
+system.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-07</strong> — <a
+href="https://github.com/fieldsmodelorg/ARC-Forge/commit/afa685a586c0587102c4799e2048a976ad5b08b0"><code class="commit-id" title="afa685a586c0587102c4799e2048a976ad5b08b0">afa685a5…</code></a>
+— first reading. Screened before reading: <code>NOTHING SCANNED</code>.
+The tree has no manifest the screen parses, and its shell builders and
+notebooks were checked by hand. Nothing auto-runs on checkout. Nothing
+was installed, built or run. One mark, <code>audit_log</code>, for the
+append-only card log with every version kept.
+<code>scope_enforced</code> is withheld: the one game-keyed filter
+shares across games rather than containing one. <code>trust_state</code>
+is withheld because no card carries a status, and
+<code>negative_eval</code> because no test is committed.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

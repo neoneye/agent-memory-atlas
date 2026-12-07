@@ -1305,6 +1305,16 @@ read and write refuses a journal edited outside the tool
 <code>:634-677</code>). Two limits. The hash covers one revision and
 nothing chains them, so a consistent rewrite of journal and core passes;
 and the writer is the name the caller supplies.</p>
+<p><a href="../../systems/arc-forge/">ARC-Forge</a> keeps the record out
+of reach of everything that reads the memory. Each card write, published
+or failed, appends a row to <code>cards/cards.jsonl</code> with the
+game, the card id, the levels covered and the outcome. The attempt's
+request, response and text stay in <code>cards/&lt;game&gt;/Cnn/</code>
+beside it, in a directory set to <code>0700</code> before any player or
+reviewer starts. The row follows the publish rather than preceding it,
+so a process killed between the two leaves a card with no row
+(<code>agi3/work/arc_code/review_scheduler.py:726-783</code>,
+<code>:830-848</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>
