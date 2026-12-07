@@ -20790,10 +20790,34 @@ test, and most of the reported gain is serving: a pruned,
 quantization-aware-distilled Qwen3.8-Flash-Next and a sparse-attention
 KV cache offloaded to CPU memory to play 96 games at once, which is <a
 href="../families/#not-in-scope-the-kv-cache">out of scope here as
-well</a>. Its code is in datasets attached to the selected Kaggle
-notebooks and a zip on the write-up page, not a repository at a commit.
-A harness that writes its notes to disk and reads them back in a later
-pass or game is what would be read first.</li>
+well</a>. The code is in four Kaggle datasets attached to the selected
+notebook, not a repository; the zip on the write-up page holds the
+write-up, its figures and a manifest. The harness dataset, <a
+href="https://www.kaggle.com/datasets/eladsarafian/arc3-c237-j30vfh-20261102-harness"><code>eladsarafian/arc3-c237-j30vfh-20261102-harness</code></a>
+version 1, was read in full: 119 files whose SHA-256 sums all match its
+<code>MANIFEST.json</code>, 38,858 lines of Python, built according to
+<code>HARNESS-PROVENANCE.json</code> from commit <code>30d2cc8b</code>
+of a repository that is not public. The screen found two Makefiles and
+nothing else, and nothing was run. Every (game, pass) gets a new
+<code>ToolAgent</code> with its own state file
+(<code>taaf/src/ARC3-Inference/inference/framework/solver.py:1968-1973</code>),
+and the agent also clears its level summary, world-model sections and
+history whenever that file's directory changes
+(<code>inference/agent/tool_agent.py:4720-4749</code>).
+<code>LevelSummary</code> is <em>"Per-attempt, cumulative lessons from
+confirmed level completions"</em>, held in memory
+(<code>inference/agent/level_summary.py:1</code>). The Python sandbox
+runs in a fresh temporary directory, and its file helpers refuse paths
+outside it (<code>inference/agent/python_tool_sandbox.py:1853</code>,
+<code>inference/utils/sandbox_filesystem.py:17-21</code>). The opt-in
+<code>ARC3_LEVEL_TRANSFER_GUIDANCE</code> rewrites system-prompt lines
+about levels within a game
+(<code>inference/agent/prompts.py:72-100</code>), and the 18 guidance
+cards are fixed text: <em>"No game selection, route evidence or external
+file is needed at runtime"</em>
+(<code>inference/agent/guidance_cards.py:1-5</code>). A harness that
+writes its notes to disk and reads them back in a later pass or game is
+what would be read first.</li>
 <li><strong><code>Tufalabs/arc-prize-2026</code>, Tufa Labs' ARC Prize
 2026 solutions for both tracks, was examined and has no report: every
 game and every task pass is played by a fresh copy of one template
@@ -24393,6 +24417,13 @@ report, which describes the game cards in its Section 5, is
 <code>ycchen-tw/ARC-Forge-2026</code>, that the tree does not name; the
 search for a paper covered only the pinned tree. The Kaggle results were
 added at the same time.</li>
+<li><strong>One published claim about the NVIDIA team's ARC-AGI-3
+solution, in the <code>Tufalabs/duck-harness</code> entry, was
+wrong.</strong> It said the code was in the attached datasets
+<em>and</em> a zip on the write-up page. The zip,
+<code>arc3-team-writeup-source-20261112.zip</code>, holds the write-up,
+its figures and a source manifest, and no code. The harness dataset has
+since been read, and the entry now cites it.</li>
 </ul>
 <h3 id="weights-as-memory-at-adapter-granularity">Weights as memory, at
 adapter granularity</h3>
