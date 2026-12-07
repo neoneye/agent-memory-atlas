@@ -20794,6 +20794,72 @@ well</a>. Its code is in datasets attached to the selected Kaggle
 notebooks and a zip on the write-up page, not a repository at a commit.
 A harness that writes its notes to disk and reads them back in a later
 pass or game is what would be read first.</li>
+<li><strong><code>Tufalabs/arc-prize-2026</code>, Tufa Labs' ARC Prize
+2026 solutions for both tracks, was examined and has no report: every
+game and every task pass is played by a fresh copy of one template
+agent, and the harness confines each copy's file reads to its own
+working directory, so nothing one game or pass learns reaches
+another.</strong> MIT-0 (<code>LICENSE</code>, "Copyright 2026 Tufa
+Labs"), no rider; the Kaggle notebooks are under Apache 2.0, the weights
+are published separately on Kaggle. 554,442 lines of Python in 1,791
+files, 152,892 of them under <code>arc3/</code>, with 685
+<code>test_*.py</code> files, read from a shallow clone at <a
+href="https://github.com/Tufalabs/arc-prize-2026/commit/19a186b0b2cb285e653ab7c8167aa7ec2a993644"><code class="commit-id" title="19a186b0b2cb285e653ab7c8167aa7ec2a993644">19a186b0…</code></a>.
+The history is one release commit on 9 November 2026 and three
+documentation commits up to 12 November; the README says earlier
+histories <em>"are not public"</em>. The screen found no auto-run hooks,
+nothing inside the cooldown, 12 build-time execution surfaces and 11
+manifests without a lockfile beside them; nothing was installed or run.
+ARC-AGI-3 is played by the <em>seal</em>, a successor to the Duck in
+<code>Tufalabs/duck-harness</code>: Qwen3.8-Flash-Next in a persistent
+Python REPL whose kernel resets between levels while its files do not,
+with a model-written summary replacing the context at about 148k tokens.
+Both solvers take a per-(game, pass) <code>copy.deepcopy</code> of the
+template agent
+(<code>arc3/packages/platypus/src/platypus/solver.py:1172</code>,
+<code>arc2/packages/platypus/src/platypus/solver.py:781</code>). The one
+cross-game channel is declared and unwired:
+<code>MoveContext.shared</code> is documented as <em>"agent-published
+cross-game resources (<code>_host_setup</code> — not yet wired, always
+empty)"</em>
+(<code>arc3/packages/platypus/src/platypus/context.py:75-76</code>), the
+solver passes <code>shared={}</code> (<code>solver.py:1486</code>), and
+<code>_host_setup</code> is <em>"Not yet called by
+<code>AgentSolver</code>"</em>
+(<code>arc3/packages/platypus/src/platypus/agent.py:98-100</code>). The
+seal's journal, a <code>memory</code> tool feeding a snapshot at the
+system prompt's tail, is agent state and off by default
+(<code>arc3/packages/seal/src/seal/agent.py:425-434</code>,
+<code>:970-975</code>). The sandbox refuses reads of <em>"the other
+games' working directories beside this one, other jobs, or shared
+storage holding earlier runs"</em>
+(<code>arc3/packages/seal/src/seal/harness/game.py:1745-1748</code>).
+<code>tried_action_signatures</code> is commented as <em>"Cross-level
+and cross-game, owned by the agent, which adds one for every action it
+plays"</em>
+(<code>arc3/packages/seal/src/seal/planner.py:573-576</code>), but
+<code>git grep -n tried_action_signatures</code> finds assignments only
+in <code>arc3/packages/seal/tests/test_seal_planner.py</code>. On
+ARC-AGI-2 the write-up says each pass of a task starts <em>"fresh with
+no knowledge of the others"</em>, and passes meet only in answer
+selection by vote and self-reported confidence. Both write-ups, <a
+href="https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/general-approaches-now-beat-domain-specific-tricks">ARC-AGI-3</a>
+and <a
+href="https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/general-approaches-now-beat-domain-specific-tricks">ARC-AGI-2</a>,
+published on 9 November 2026 with a paper-track submission, report swept
+ablations with confidence intervals. On ARC-AGI-3, end-of-level
+reflection scored −0.9 ± 1.5 when switched off and the strategy audit
+−0.1 ± 1.6, so neither difference is distinguishable from zero. On
+ARC-AGI-2, the summary at the context limit beat pruning to half by 4.7
+± 1.4. The <a
+href="https://www.kaggle.com/code/jeroencottaar/tufa-labs-arc3-final-solution">final
+notebooks</a> run a "TAAF Kaggle Source Bundle" dataset rather than a
+checkout of this repository. The team placed 1st on the ARC-AGI-3
+private leaderboard at 72.56 and 2nd on ARC-AGI-2 at 90.00, beside <a
+href="../systems/arc-forge/">ARC-Forge</a>, whose game cards are the
+cross-game memory this harness leaves unwired. A preset that wires
+<code>shared</code> or opens a read path to an earlier game's directory
+is what would be read first.</li>
 <li><strong><code>matiasbattocchia/open-bsp-api</code> was examined and
 has no report: it is a messaging platform whose agent reads a window of
 the conversation, and its one memory field has had no writer since the
