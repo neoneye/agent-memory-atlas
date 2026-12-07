@@ -177,6 +177,12 @@ most three such ideas, each with the test that would settle it. What
 code enforces is narrower. A live card is checked for shape, not
 content, and it sits in the same index as the static cards, which were
 checked. Nothing in the tree tests any of it.</p>
+<p>The submissions placed 1st on the ARC-AGI-2 private leaderboard and
+2nd on ARC-AGI-3. The ARC-AGI-3 placing came from the selected entry
+without cards. The entry with cards scored lower on the private set, and
+reruns of one unchanged notebook spread wider than the gap, so the
+results say nothing about the cards either way (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>).</p>
 <p><strong>One mark, <code>audit_log</code>.</strong> Every card write,
 published or failed, is appended to <code>cards/cards.jsonl</code>, and
 each version's request, response and text are kept beside it.
@@ -472,18 +478,137 @@ directory or CI configuration. <code>ReviewScheduler</code>'s docstring
 says <code>review_one</code> is <em>"a fake in tests"</em>
 (<code>review_scheduler.py:198-200</code>), so a suite exists or existed
 somewhere, and the tree does not contain it. I ran nothing.</p>
-<p><strong>No result is committed.</strong> The README names the four
-submissions and their Kaggle kernels and states no score. It links no
-leaderboard entry or scorecard. The comments do record measurements the
-design responded to. One example: codex took 12 minutes per card, and in
-a 90-minute test its four writers had carded 24 games while 106 had
-cleared a level, which is why the writer is one request with thinking
-off (final arm config, <code>note</code>;
-<code>review_scheduler.py:31-33</code>). The run logs behind such
-figures are not in the tree.</p>
-<p><strong>No paper.</strong> The tree cites arXiv papers for training
-methods (<code>training/</code>), and none describes this harness or its
-cards.</p>
+<p><strong>No result is committed to the tree.</strong> The README names
+the four submissions and their Kaggle kernels and states no score. The
+results are on Kaggle. Both are code competitions whose notebooks Kaggle
+reruns on hidden games or tasks. The private leaderboard scores about
+half of that hidden set, and the final standing takes the better private
+score of a team's two selected entries. Final private standings, read on
+7 December 2026 from the <a
+href="https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/leaderboard">ARC-AGI-2</a>
+and <a
+href="https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/leaderboard">ARC-AGI-3</a>
+leaderboards:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Track</th>
+<th>Place</th>
+<th>Private score</th>
+<th>Next team</th>
+<th>Teams</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ARC-AGI-2</td>
+<td>1st</td>
+<td>91.25</td>
+<td>Tufa Labs, 90.00</td>
+<td>3,544</td>
+</tr>
+<tr>
+<td>ARC-AGI-3</td>
+<td>2nd</td>
+<td>71.16</td>
+<td>Tufa Labs, 72.56, 1st</td>
+<td>4,926</td>
+</tr>
+</tbody>
+</table></div>
+<p>The author's write-ups (<a
+href="https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-2/writeups/arc-agi-2-public-2nd-place-engineering-reasonin">ARC-AGI-2</a>,
+<a
+href="https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3/writeups/arc-agi-3-2nd-place-solution">ARC-AGI-3</a>)
+give the per-entry figures. On ARC-AGI-2 the selected entries scored
+87.22 (57747104, without RL weights) and 85.97 (57848658, with them) on
+the public set. The write-up does not say which one produced the private
+91.25, and five runs of the 87.22 notebook ranged from 84.31 to 87.22 on
+public.</p>
+<p>On ARC-AGI-3 the write-up, dated 6 December 2026, pairs public and
+private scores per run:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Notebook</th>
+<th>Run</th>
+<th>Public</th>
+<th>Private</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v35, no cards (57678190)</td>
+<td>selected</td>
+<td>75.56</td>
+<td>71.16</td>
+</tr>
+<tr>
+<td>v35</td>
+<td>late rerun</td>
+<td>77.01</td>
+<td>74.56</td>
+</tr>
+<tr>
+<td>v35</td>
+<td>late rerun</td>
+<td>71.07</td>
+<td>74.74</td>
+</tr>
+<tr>
+<td>v39, no cards</td>
+<td>before the deadline, not selected</td>
+<td>74.05</td>
+<td>75.01</td>
+</tr>
+<tr>
+<td>v39</td>
+<td>late rerun</td>
+<td>69.08</td>
+<td>71.45</td>
+</tr>
+<tr>
+<td>v40, cards (57846476)</td>
+<td>selected</td>
+<td>75.44</td>
+<td>70.68</td>
+</tr>
+<tr>
+<td>v40</td>
+<td>late rerun</td>
+<td>75.20</td>
+<td>72.87</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 2nd place recomputes from the table: 71.16 is the better of the
+two selected private scores, and it is v35's, which has no cards. One
+unchanged notebook moved 3.58 points on private across three runs, more
+than any difference between the arms. The write-up gives a
+public–private rank correlation of 0.19 over the last ten entries. Its
+best private score, 76.34, came from an unselected v38 entry.</p>
+<p>The comments record measurements the design responded to. One
+example: codex took 12 minutes per card, and in a 90-minute test its
+four writers had carded 24 games while 106 had cleared a level, which is
+why the writer is one request with thinking off (final arm config,
+<code>note</code>; <code>review_scheduler.py:31-33</code>). The run logs
+behind such figures are not in the tree.</p>
+<p><strong>The paper is outside this tree.</strong> Chen and Frieder,
+<em>Engineering Reasoning Agents for ARC-AGI-2 and ARC-AGI-3</em>
+(technical report, November 2026), is <a
+href="https://github.com/ycchen-tw/ARC-Forge-2026/blob/bc4d26593b7256083100fb1c8c771b5224a49c43/paper.pdf"><code>paper.pdf</code></a>
+in the author's own repository, <code>ycchen-tw/ARC-Forge-2026</code>.
+Its first commit, <code>db72378</code>, has the same tree as this pin.
+The paper was added in <code>bc4d265</code> on 9 November 2026, and a
+README note there points to this repository. Section 5 describes the
+cards as the code implements them: 25 static cards, a writer after each
+clear, and a reviewer that never gets the reviewed game's card and opens
+two or three. The paper keeps the cards on mechanism-level observations
+and calls their effect at the full deployment budget unresolved. It
+cites a per-game score-difference SD of 19.2 between repeated runs, and
+states that no leaderboard score isolates any single component of the
+ARC-AGI-3 entry. The tree's own arXiv citations are for training methods
+(<code>training/</code>).</p>
 <h2 id="11-for-your-own-build">11. For Your Own Build</h2>
 <h3 id="steal">Steal</h3>
 <p><strong>Write the cross-task note from the finished unit
@@ -532,7 +657,10 @@ are not committed.</p>
 <p><strong>What did the cards add?</strong> The final arm config's
 change log records two differences between the v39 and v40 arms: the
 cards, and a final-call notice moved from 10 to 15 minutes before the
-end. No comparison of the two is in the tree.</p>
+end. Two private runs each give 75.01 and 71.45 for v39, and 70.68 and
+72.87 for v40. Those ranges overlap, and one v35 notebook alone spanned
+3.58 points. A paired comparison on fixed games with repeated runs is
+the measurement neither the tree nor the paper reports.</p>
 <h2 id="appendix-file-index">Appendix: File Index</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -634,8 +762,19 @@ sets no <code>harness</code> key.</li>
 arXiv citations in <code>training/</code> comments and one in a
 Chinese-language prompt comment under <code>agi2/</code>; none for this
 system.</li>
+<li><code>git grep -n -i -E 'writeups|ARC-Forge-2026|paper\.pdf|Frieder'</code>
+— no match; the write-ups and the paper are reached from Kaggle, not
+from this tree.</li>
 </ul>
 <h2 id="history">History</h2>
+<p><strong>2026-12-07</strong> — same commit; results added from the
+Kaggle private leaderboards and the author's two write-ups: 1st on
+ARC-AGI-2 (91.25), 2nd on ARC-AGI-3 (71.16, from the selected entry
+without cards). The ARC-AGI-3 write-up's rerun table shows the spread
+between runs of one notebook exceeding the difference the cards made.
+The technical report, which the first entry missed because it sits in
+the author's other repository, describes the cards as the code does and
+calls their effect unresolved. No mark moved.</p>
 <p><strong>2026-12-07</strong> — <a
 href="https://github.com/fieldsmodelorg/ARC-Forge/commit/afa685a586c0587102c4799e2048a976ad5b08b0"><code class="commit-id" title="afa685a586c0587102c4799e2048a976ad5b08b0">afa685a5…</code></a>
 — first reading. Screened before reading: <code>NOTHING SCANNED</code>.

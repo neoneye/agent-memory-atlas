@@ -4620,7 +4620,9 @@ game gets every card except its own game's and may pass on three ideas, each
 with the test that would settle it. Every card version is kept beside an
 append-only log of writes. What the design does not separate is checked from
 unchecked: the 25 static cards were checked against the rule books offline, the
-live ones only for shape, and both sit in one index.
+live ones only for shape, and both sit in one index. The submission placed 2nd
+on the ARC-AGI-3 private leaderboard with its entry without cards; the entry
+with cards scored lower, by less than one notebook's spread between reruns.
 
 **MerchantBench is the family's inversion of that arrangement, and the only
 benchmark here that prices a memory failure in money.** The three ARC harnesses
