@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="Persistent Claude Code agents over
+Telegram: a SQLite knowledge graph journaled to JSONL, and an opt-in
+mode that sandboxes each person's memory folder.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Instar — Agent Memory Atlas">
+    <meta property="og:description" content="Persistent Claude Code
+agents over Telegram: a SQLite knowledge graph journaled to JSONL, and
+an opt-in mode that sandboxes each person's memory folder.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Instar — Agent Memory Atlas">
+    <meta name="twitter:description" content="Persistent Claude Code
+agents over Telegram: a SQLite knowledge graph journaled to JSONL, and
+an opt-in mode that sandboxes each person's memory folder.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Instar — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Instar",
+      "description": "Persistent Claude Code agents over Telegram: a SQLite knowledge graph journaled to JSONL, and an opt-in mode that sandboxes each person's memory folder.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Persistent Claude Code agents whose opt-in
+privacy mode gives each person a sandboxed memory folder</p>
+          <h1>Instar</h1>
+          <p class="document-deck">Persistent Claude Code agents over
+Telegram: a SQLite knowledge graph journaled to JSONL, and an opt-in
+mode that sandboxes each person's memory folder.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/JKHeadley/instar">
+              <span>Source</span>
+              <strong>JKHeadley/instar</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/JKHeadley/instar/commit/0bb3cc33d637bec43eed113400ec612b4b2ee9d7" title="0bb3cc33d637bec43eed113400ec612b4b2ee9d7">
+              <span>Analyzed revision</span>
+              <code>0bb3cc33…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-08</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/JKHeadley--instar" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>JKHeadley--instar</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE (copyright 2026 SageMind AI), agreeing with package.json and
+the three packages' manifests; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>1,154,471
+lines of TypeScript in 3,282 files under src; the memory package
+src/memory is 12,610 lines in 22 files, and the privacy boundary sits in
+src/users and src/core/memorySessionPolicy.ts</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>8,513
+commits on main from 16 February to 8 December 2026 per the GitHub
+commits API; the contributors API puts EchoOfDawn (2,430),
+github-actions[bot] (2,288) and JKHeadley (1,808) first; version
+1.3.2215</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>6,421
+*.test.ts files under tests, with vitest configurations for unit,
+integration, e2e, contract and push suites; none run for this
+report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Instar is a server that keeps Claude Code or Codex agents running for
+a person over Telegram, Slack, WhatsApp, iMessage and its own app. It
+schedules jobs, supervises sessions in tmux and gives them memory. The
+memory is layered: a SQLite knowledge graph with FTS5 and optional
+vectors, every channel message per topic with rolling summaries, LLM
+digests of session activity, and markdown the agent writes. The notable
+part is the privacy boundary. When the owner turns it on, a session
+serving one person or a shared group gets its own memory folder under an
+OS sandbox and a token the server refuses on every memory route. The
+weak part is that it is off by default, and the stores' own per-user
+filters are written and never called.</p>
+<p>The graph journals its writes, but not its decay, to an append-only
+JSONL file, and rebuilds itself from that file after corruption. The
+rebuild reads five of the eight action names the journal writes, so the
+rows created with provenance are the ones a rebuild loses. Nothing a
+memory writer produces waits for a person.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is whatever a writer put in a store, believed at
+once.</strong> There are four stores and none holds a status. A graph
+entity carries a <code>confidence</code> float,
+<code>last_verified</code> and an optional <code>expires_at</code>
+(<code>src/memory/SemanticMemory.ts:875-891</code>). The float ranks
+every search and filters one when a caller sets
+<code>minConfidence</code>. A topic message is a record of what was
+said. A digest is an LLM's account of a stretch of session. A line in
+<code>.instar/MEMORY.md</code> is the agent's own note.</p>
+<p><strong>Facts enter from three directions.</strong> The agent posts
+to <code>/semantic/remember</code> with the agent token
+(<code>src/server/routes.ts:9214-9234</code>). The session-activity
+sentinel asks an LLM for entities in each stretch of a session and
+remembers them at confidence 0.7
+(<code>src/monitoring/SessionActivitySentinel.ts:560-617</code>). The
+decision journal, dispatch executor and evolution learnings write with
+evidence rows naming their source
+(<code>src/memory/SemanticMemory.ts:1163-1196</code>). None of the three
+sets <code>ownerId</code>, so an entity's owner is empty, and its scope
+is the default <code>shared-project</code> (<code>:1034-1035</code>)
+unless the decision journal is constructed with another
+(<code>src/core/DecisionJournal.ts:262-271</code>). The one writer that
+sets a private owner is the Claude and ChatGPT history import
+(<code>src/server/routes.ts:3851-3855</code>).</p>
+<p><strong>A fact stops counting in four ways.</strong>
+<code>forget</code> deletes the row and its edges
+(<code>src/memory/SemanticMemory.ts:1133-1147</code>).
+<code>supersede</code> adds a <code>supersedes</code> edge and halves
+the old confidence (<code>:1905-1921</code>). <code>decayAll</code>
+multiplies confidence by a half-life of 30 days, 90 for lessons, and
+deletes rows past <code>expires_at</code>; nothing schedules it
+(<code>:1813-1876</code>). A decayed or superseded fact still appears
+unless the caller filters on confidence. The sentinel deduplicates by
+name, keeping the first entity's content
+(<code>src/monitoring/SessionActivitySentinel.ts:575-591</code>): a
+later digest that learns more about "Tom" attaches to the old row and
+changes nothing in it.</p>
+<p><strong>Who sees a memory is decided by the place, when privacy is
+on.</strong> A private chat's audience is that person. A group's
+audience is everyone who reads it, so even the owner's private memory
+stays out of a channel. Anything not recognised resolves to
+<code>none</code>, which loads nothing
+(<code>src/users/MemoryAudience.ts:20-32</code>,
+<code>:49-60</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every writer lands at once in one shared graph and its journal; the per-person boundary is a folder and a sandbox around the session, not a filter in the store</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every writer lands at once in one shared graph and its journal; the per-person boundary is a folder and a sandbox around the session, not a filter in the store
+flowchart TD
+  subgraph writers [&quot;Writers, none reviewed&quot;]
+    direction TB
+    w1[&quot;Agent curl&lt;br/&gt;POST /semantic/remember&quot;]
+    w2[&quot;Session sentinel&lt;br/&gt;LLM digest, conf 0.7&quot;]
+    w3[&quot;Decision journal,&lt;br/&gt;evolution learnings&lt;br/&gt;rememberWithEvidence&quot;]
+    w1 ~~~ w2 ~~~ w3
+  end
+  writers --&gt; db[&quot;semantic.db&lt;br/&gt;owner empty,&lt;br/&gt;scope shared-project&quot;]
+  db --&gt; jl[&quot;semantic.jsonl&lt;br/&gt;append-only journal&quot;]
+  jl --&gt; rb[&quot;Corrupt on open:&lt;br/&gt;replay remember,&lt;br/&gt;connect, forget, verify&quot;]
+  rb --&gt;|&quot;evidence-born&lt;br/&gt;rows dropped&quot;| db
+  db --&gt; who{&quot;Session start:&lt;br/&gt;audience?&quot;}
+  who --&gt;|&quot;open, owner,&lt;br/&gt;system&quot;| wm[&quot;working-memory hook&lt;br/&gt;search, no userId:&lt;br/&gt;whole store&quot;]
+  who --&gt;|&quot;person, place, none&lt;br/&gt;privacy on&quot;| tok[&quot;mps_ token&lt;br/&gt;memory routes 403&quot;]
+  tok --&gt; folder[&quot;autoMemoryDirectory&lt;br/&gt;memory-scopes/agent/&lt;br/&gt;person- or place-hash&quot;]
+  folder --&gt; box[&quot;OS sandbox reads&lt;br/&gt;this folder only&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Instar is one Node.js server per agent, installed with
+<code>npx instar</code>, with a CLI, a localhost HTTP API behind a
+bearer token, a dashboard and companion apps. Each conversation runs as
+a real Claude Code or Codex process in tmux, started with
+<code>--dangerously-skip-permissions</code> unless memory privacy
+rewrites the launch
+(<code>src/core/memorySessionPolicy.ts:129-145</code>). State lives
+under the agent's <code>.instar/</code> directory.</p>
+<p>The memory package is <code>src/memory/</code>.
+<code>SemanticMemory</code> is the graph: <code>entities</code>,
+<code>edges</code>, an external-content FTS5 table kept in sync by
+triggers, and <code>entity_evidence</code> with
+<code>ON DELETE CASCADE</code>
+(<code>src/memory/SemanticMemory.ts:871-966</code>). Vectors come from
+an ONNX all-MiniLM-L6-v2 model loaded through Transformers.js and stored
+with sqlite-vec; either failing leaves FTS5 alone
+(<code>src/memory/EmbeddingProvider.ts:1-13</code>).
+<code>TopicMemory</code> holds every message per topic in
+<code>state/topic-memory.db</code> with FTS5 and
+<code>topic_summaries</code>, rebuilt from the channel JSONL logs
+(<code>src/memory/TopicMemory.ts:1-19</code>, <code>:519-577</code>).
+<code>EpisodicMemory</code> writes digests as JSON files under
+<code>state/episodes/</code>. <code>AgentOwnedMemory</code> links every
+login's Claude Code auto-memory folder to
+<code>.instar/agent-memory</code>, so the agent keeps one auto-memory
+across subscription logins
+(<code>src/core/AgentOwnedMemory.ts:1-21</code>).</p>
+<p>The graph does not travel between machines. The state registry lists
+<code>semantic.db</code>, <code>episodes</code> and
+<code>semantic.jsonl</code> as a derived cache with transport
+<code>none</code>
+(<code>src/data/state-coherence-registry.json:1687-1708</code>).
+Preferences, learnings and knowledge-base rows have replicated stores of
+their own, which this report did not read.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing beyond Node.js 20 and a signed-in Claude Code, Codex or
+Gemini CLI is required. The graph and topic stores need
+<code>better-sqlite3</code>, installed by a <code>postinstall</code>
+script that patches the native module. The embedding model downloads on
+first use, about 80 MB, and its absence costs only the vector arm.
+Memory privacy needs Claude Code's sandbox: on Ubuntu two packages and
+an administrator step. Without it a scoped session refuses to start
+(<code>src/core/SessionManager.ts:2203-2205</code>). The stores are
+inspectable: JSONL, JSON and markdown beside the SQLite files.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>SemanticMemory.remember</code>
+inserts the row, journals it, and embeds in a promise nothing awaits
+(<code>src/memory/SemanticMemory.ts:999-1074</code>).
+<code>rememberWithEvidence</code> wraps insert and evidence in one
+transaction and journals a single consolidated line
+(<code>:1163-1196</code>), checking a per-producer kind allowlist and a
+narrowing-only privacy tier (<code>:1315-1381</code>).</li>
+<li><strong>Extraction.</strong>
+<code>SessionActivitySentinel.materializeEntities</code> reuses an
+entity found by case-insensitive name and type, or remembers a new one,
+then connects relationships it can resolve by name
+(<code>src/monitoring/SessionActivitySentinel.ts:560-617</code>).</li>
+<li><strong>Retrieval.</strong> <code>search</code> builds a strict AND
+query without stopwords and, only when that is empty, an OR query, and
+records which served (<code>src/memory/SemanticMemory.ts:139-152</code>,
+<code>:1557-1632</code>). <code>searchHybrid</code> runs KNN first and
+passes the similarities into <code>search</code>
+(<code>:1715-1752</code>).</li>
+<li><strong>Context assembly.</strong> The session-start hook calls
+<code>/context/working-memory</code> with the agent token
+(<code>src/core/PostUpdateMigrator.ts:22382-22383</code>).
+<code>WorkingMemoryAssembler.searchAndMerge</code> searches the full
+query and up to five terms and boosts multi-term hits by 1.1
+(<code>src/memory/WorkingMemoryAssembler.ts:556-600</code>). A Telegram
+session's bootstrap carries
+<code>formatContextForSession(topicId, 50)</code>
+(<code>src/commands/server.ts:1818-1828</code>). Compaction recovery
+prints the first 50 lines of <code>.instar/MEMORY.md</code>
+(<code>src/core/PostUpdateMigrator.ts:23628-23640</code>).</li>
+<li><strong>Correction.</strong> <code>forget</code>,
+<code>verify</code>, <code>supersede</code> and <code>decayAll</code>
+above, over HTTP at <code>/semantic/forget/:id</code>,
+<code>/semantic/verify/:id</code>, <code>/semantic/supersede</code> and
+<code>/semantic/decay</code>
+(<code>src/server/routes.ts:9247-9362</code>).</li>
+<li><strong>Recovery.</strong> <code>open</code> runs
+<code>integrity_check</code> and a probe read of every plain table,
+renames a corrupt file aside with a marker, and replays the journal up
+to 50 MB (<code>src/memory/SemanticMemory.ts:649-757</code>).</li>
+<li><strong>Privacy boundary.</strong> <code>planMemorySession</code>
+computes place, audience and scope folder for every interactive spawn
+and writes the session's settings file
+(<code>src/core/SessionManager.ts:2192-2221</code>);
+<code>buildMemorySessionSettings</code> and
+<code>applyMemorySessionLaunch</code> turn that into Claude Code flags
+(<code>src/core/memorySessionPolicy.ts:57-90</code>,
+<code>:129-145</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>state/semantic.db
+  entities(id, type, name, content, confidence, created_at, last_verified,
+           last_accessed, expires_at, source, source_session, tags, domain,
+           owner_id, privacy_scope DEFAULT &#39;shared-project&#39;)
+  edges(id, from_id, to_id, relation, weight, context, created_at)
+  entity_evidence(evidence_id, entity_id, kind, source_id, path, line_start,
+                  line_end, weight, confidence, privacy_tier, note, updated_at)
+state/semantic.jsonl   {action, timestamp, ...} one line per journaled write
+state/topic-memory.db
+  messages(topic_id, message_id, text, from_user, user_id,
+           privacy_scope DEFAULT &#39;private&#39;, channel_message_id, origin, ...)
+  topic_summaries(topic_id, summary, purpose, last_message_id, updated_at)
+~/.instar/memory-scopes/&lt;agentId&gt;/person-&lt;16 hex&gt; | place-&lt;16 hex&gt;</code></pre>
+<p>Provenance is a free-text <code>source</code>
+(<code>session:ABC</code>, <code>user:Justin</code>,
+<code>import:…</code>) and, for three producers, typed evidence rows
+with file and line. Eleven relation types include
+<code>supersedes</code>, <code>contradicts</code> and
+<code>verified_by</code> (<code>src/server/routes.ts:9207-9210</code>);
+no code in <code>src/memory</code> reads the <code>contradicts</code>
+relation. Time is <code>created_at</code>, <code>last_verified</code>
+and <code>expires_at</code>: when the system recorded and last confirmed
+a fact, not when it held. Messages carry a per-row privacy scope
+defaulting to <code>private</code>, read only by the unused per-user
+queries.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The score is
+<code>0.5·fts + 0.3·confidence + 0.1·access + 0.1·verified-recency</code>
+without vectors, and
+<code>0.4·fts + 0.3·confidence + 0.1·access + 0.2·cosine</code> with
+them; vector-only hits score from confidence, access and cosine
+(<code>src/memory/SemanticMemory.ts:1636-1703</code>). The stopword list
+exists because, per the comment, FTS5's implicit AND made recall of
+natural sentences return nothing (<code>:103-122</code>). Strategy is
+recorded on every call, so a caller can tell a semantic answer from a
+keyword one.</p>
+<p>Injection is bounded. The working-memory assembly caps knowledge at
+800 tokens, episodes 400, relationships 300 and 2,000 overall
+(<code>src/memory/WorkingMemoryAssembler.ts:104-110</code>). The opt-in
+pre-prompt recall caps at five entries and 1,200 characters behind a
+2-second race (<code>src/core/PromptBuildRecall.ts:49-58</code>). That
+recall prints <code>entry.description</code> beside each name, and graph
+entities have no such field, so the block lists names only
+(<code>:228</code>; <code>src/core/types.ts:9228-9273</code>). Its test
+supplies <code>description</code> in a fake
+(<code>tests/unit/PromptBuildRecall.test.ts:85-86</code>). The hook that
+posts to it is shipped as
+<code>.claude/hooks/instar/before-prompt-recall.js</code> in this
+repository, for operators to copy; neither the scaffold nor the migrator
+installs it.</p>
+<p>No search, assembly or context route passes a user.
+<code>search</code> applies <code>buildPrivacySqlFilter</code> only when
+<code>options.userId</code> is set
+(<code>src/memory/SemanticMemory.ts:1597-1605</code>), and the HTTP
+routes, the assembler and the recall call it without one
+(<code>src/server/routes.ts:9283</code>, <code>:9300</code>,
+<code>:9410</code>;
+<code>src/memory/WorkingMemoryAssembler.ts:570</code>,
+<code>:581</code>; <code>src/core/PromptBuildRecall.ts:160</code>). The
+privacy spec states the same: <em>"There is also unused code for marking
+data private. Nothing calls it"</em>
+(<code>docs/specs/memory-privacy.eli16.md:9</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Graph writes are synchronous SQLite inserts on the request, then a
+journal append; the embedding follows in an unawaited promise, so an
+entity is searchable by keyword at once and by vector when the model
+returns. Sentinel extraction runs in the background every 30 to 60
+minutes and at session end, so a conversational fact is in the graph
+within the hour, with failed digests queued for retry. Rolling topic
+summaries are an LLM call on session end. No pass rewrites the whole
+graph on a schedule; <code>decayAll</code> reads every row but runs only
+when called.</p>
+<p>Deduplication is by name for the sentinel and by <code>source</code>
+for migrations (<code>src/memory/SemanticMemory.ts:1513-1544</code>).
+The agent's own route does neither. Nothing checks a new fact against an
+old one. Correction-loop preferences, when the owner enables them, are
+upserted by a dedupe key into <code>.instar/preferences.json</code> and
+injected at session start with no review
+(<code>src/core/PreferencesManager.ts:1-25</code>,
+<code>src/core/correctionLearningMode.ts:7-20</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent is told to write <code>.instar/MEMORY.md</code> as its
+primary memory and that Claude Code's auto-memory is a bonus
+(<code>src/scaffold/templates.ts:371-377</code>), and to search
+<code>/semantic/search</code> for past learnings
+(<code>src/scaffold/conversationSearchGuidance.ts:7-8</code>). It
+reaches the graph with curl and the agent token, which every unscoped
+session inherits as <code>INSTAR_AUTH_TOKEN</code>
+(<code>src/core/PostUpdateMigrator.ts:22368-22373</code>). Compaction is
+handled by a hook that re-injects working memory and the head of
+<code>MEMORY.md</code>. The MCP package
+<code>packages/threadline-mcp</code> serves agent-to-agent messaging and
+was not read past its specs.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The privacy boundary is drawn around the session.</strong>
+With <code>memoryPrivacy</code> enabled on an agent several people
+reach, the place sets the audience
+(<code>src/users/MemoryPrivacy.ts:427-443</code>), and a
+<code>person</code>, <code>place</code> or <code>none</code> audience
+gets a folder named by a hash, created <code>0700</code> outside the
+agent home (<code>:446-456</code>;
+<code>src/users/MemoryAudience.ts:220-241</code>). The session's
+settings set that folder as <code>autoMemoryDirectory</code>, deny file
+tools on every top-level entry of the agent home except
+<code>CLAUDE.md</code> and <code>.claude</code>, and run Bash in a
+sandbox that denies reading the home, the agent home and the temp roots
+and fails if unavailable
+(<code>src/core/memorySessionPolicy.ts:57-90</code>).</p>
+<p>The session's token, <code>mps_…</code>, is checked against a
+default-deny list with no memory or history route on it
+(<code>src/server/middleware.ts:566-575</code>;
+<code>src/server/memorySessionGuard.ts:1-11</code>,
+<code>:127-141</code>). The hooks withhold
+<code>.instar/MEMORY.md</code> from such a session
+(<code>src/core/PostUpdateMigrator.ts:22288-22300</code>,
+<code>:23628-23640</code>). An audience change drops the resume, so an
+old transcript read by another audience does not come back
+(<code>src/users/MemoryPrivacy.ts:463-471</code>,
+<code>src/core/SessionManager.ts:10273-10276</code>).</p>
+<p><strong>That boundary is the near-miss for
+<code>scope_enforced</code>, and the mark is withheld.</strong> It is
+real, and against a <code>grep</code> over a shared file it is stronger
+than a filter, but it is a physical partition: one folder per person or
+place, with no key on a record and no predicate on a query. The token
+refusal is authorisation. The key-based filters in
+<code>SemanticMemory</code> and <code>TopicMemory</code> that would earn
+the mark have no product caller (§6), and the mode is off by
+default.</p>
+<p><strong>It is opt-in, and with it off nothing separates
+people.</strong> <code>audienceFor</code> returns <code>open</code> when
+disabled (<code>src/users/MemoryPrivacy.ts:440-443</code>), and the
+migrator writes <code>enabled: false</code> into any existing config
+that lacks it (<code>src/core/PostUpdateMigrator.ts:19771-19782</code>).
+A team share turns it on
+(<code>src/server/AgentServer.ts:8937-8940</code>). On a one-person
+agent, private chats stay <code>open</code> by design. In every unscoped
+session the graph, topic search and <code>MEMORY.md</code> are one
+pool.</p>
+<p><strong>The graph's privacy columns are a second, dormant
+boundary.</strong> The import route writes
+<code>privacyScope: 'private'</code> with the owner, and no read passes
+a user, so the column changes no result; with privacy off on an agent
+several people reach, an imported private fact is in every session's
+search. <code>eraseUserData</code>, the GDPR erasure, has no caller in
+<code>src</code>, and <code>deleteEntitiesByUser</code> writes no
+journal line, so a rebuild after it would restore the rows
+(<code>src/users/GdprCommands.ts:94-122</code>;
+<code>src/memory/SemanticMemory.ts:1444-1467</code>).</p>
+<p><strong>The journal is a mutation record and an incomplete recovery
+source.</strong> Every remember, evidence write, connect, forget, verify
+and supersede appends a line
+(<code>src/memory/SemanticMemory.ts:853-867</code>), and
+<code>appendFileSync</code> is its only writer. Replay handles
+<code>remember</code>, <code>connect</code>, <code>forget</code>,
+<code>verify</code> and <code>supersede</code>, the last as a no-op on
+the stated grounds that the confidence update is replayed from its own
+entry (<code>:2167-2213</code>). No such entry exists:
+<code>supersede</code> writes the halved confidence only inside its own
+line (<code>:1919</code>). <code>rememberWithEvidence</code>,
+<code>addEvidence</code> and <code>import</code> are not replayed. A
+rebuild therefore restores superseded facts at full confidence and loses
+every entity written with evidence, from the decision journal, the
+dispatch executor and evolution learnings. Decay and expiry write
+nothing, so a rebuild also restores expired rows. A failed append is
+swallowed. This earns <code>audit_log</code> with those limits: the
+record of what changed is there, and the rebuild that trusts it reads a
+subset.</p>
+<p><strong>No memory waits for a person.</strong>
+<code>human_review</code> is withheld. Every writer lands its row at
+once, and the agent holds the forget, verify and supersede verbs on the
+same token. The nearest surface is the topic-profile confirmation, which
+applies only on an authenticated operator's exact <em>yes</em> to a
+delivered message
+(<code>src/core/handleProfileProposalReply.ts:4-31</code>). It governs a
+topic's framework, model and thinking mode, not memory, and its queue is
+a process-memory <code>Map</code> with a five-minute TTL
+(<code>src/core/ProfileProposalRequests.ts:31-38</code>). Evolution
+proposals move to <code>approved</code> through
+<code>PATCH /evolution/proposals/:id</code> on the agent's own token
+(<code>src/server/routes.ts:35214-35232</code>).</p>
+<p><strong>Trust is a float.</strong> <code>trust_state</code> is
+withheld: no column withholds a fact, and <code>contradicts</code> edges
+change nothing at read time. <code>bitemporal</code> is withheld: there
+is no valid-time field. <code>tombstone</code> is withheld:
+<code>forget</code> journals an entity id, and
+<code>DeletionIntentLog</code> tombstones record keys for replication,
+so nothing stops a later digest re-deriving a forgotten fact.</p>
+<p><strong>The security model is stated plainly.</strong>
+<code>SECURITY.md</code> says sessions run with
+<code>--dangerously-skip-permissions</code> and that safety rests on
+hooks, an LLM gate and a localhost API. An unscoped session holds the
+agent token and can rewrite or delete any memory over HTTP.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree carries 6,421 test files. I ran none of them, and installed,
+built and ran nothing. For memory, the relevant ones read as
+follows.</p>
+<p><code>tests/unit/semantic-memory.test.ts:452-476</code> stores a 0.2-
+and a 0.9-confidence fact that both match "GraphQL" and requires
+<code>minConfidence: 0.5</code> to return exactly the second. The result
+is populated and both HTTP search routes pass <code>minConfidence</code>
+through, but it tests a threshold filter, an ordinary recall test.
+<code>tests/integration/semantic-privacy.test.ts:98-145</code> and
+<code>tests/unit/topic-memory-privacy.test.ts:240-258</code> assert,
+over populated sets, that each user's context holds their own and shared
+items and not another's private ones. They pin the per-user filters that
+§6 shows no product path calls, so they assert nothing about a read path
+that runs. These are the near-miss for <code>negative_eval</code>, and
+the mark is withheld.</p>
+<p><code>tests/e2e/semantic-memory-lifecycle.test.ts:741-781</code>
+forgets a fact over HTTP and asserts the same query, which matched
+before, returns nothing. The corruption suite seeds two
+<code>remember</code> calls, garbles the file and asserts both come back
+(<code>tests/unit/semantic-memory-corruption-recovery.test.ts:153-176</code>);
+no case replays a <code>rememberWithEvidence</code> line, which is where
+the replay gap sits. The privacy spawn tests check the launch flags, the
+<code>mps_</code> token and the settings file
+(<code>tests/integration/memory-privacy-spawn.test.ts:217-231</code>).</p>
+<p>No paper is cited and no LongMemEval or LoCoMo harness or result is
+committed. The README's <em>about 2,000 people</em> for Dawn, the agent
+Instar grew from, is a product claim with nothing in the tree behind
+it.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Draw the privacy boundary around what a session can
+reach.</strong> A per-audience memory folder, an OS sandbox on the
+session, and a separate default-deny token for the server close leaks a
+store-level filter misses, such as a <code>grep</code> over a shared
+file.</li>
+<li><strong>Let the place decide the audience, and fail closed.</strong>
+A group's audience is its readers, so the owner's private memory stays
+out of a channel even when the owner asks there. An unrecognised place
+loads no memory.</li>
+<li><strong>Record which retrieval strategy served a query.</strong> A
+keyword answer and a semantic one look alike; a field naming the
+strategy shows when the vector path stopped running.</li>
+<li><strong>Quarantine a corrupt database by renaming it and leave a
+marker file,</strong> then rebuild from a journal.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A journal whose replay reads a subset of what the writer
+writes.</strong> Derive the replay's action list from the writer's, or
+fail the rebuild on an unknown action instead of skipping it
+silently.</li>
+<li><strong>Ownership columns that one writer fills and no reader
+consults.</strong> A <code>private</code> flag a search never filters on
+is a promise to the user that the next unscoped session breaks.</li>
+<li><strong>First write wins on a name.</strong> Reusing an entity by
+name without merging its content means the graph never learns more about
+anything it has met.</li>
+<li><strong>A test fake carrying a field the real type lacks.</strong>
+The recall block's test passes; production prints names only.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits an owner running one long-lived agent for themselves or a
+small team, who wants it reachable from a phone and remembering across
+sessions, and who accepts an agent that runs with full permissions on
+their machine. The memory is convenient rather than governed: facts are
+believed on arrival, corrected by an agent that holds every verb, and
+kept apart per person only once the owner opts in. Anyone serving
+several people should enable privacy first and read §9 before trusting
+the graph's own columns. Anyone who needs reviewed or correctable memory
+should start from the <a
+href="../../patterns/governed-write-gateway/">governed write gateway</a>
+pattern instead.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the replay's omission of <code>rememberWithEvidence</code>,
+<code>addEvidence</code> and <code>import</code> known, and is the
+<code>supersede</code> comment meant to describe a journal line that was
+later merged away?</li>
+<li>Will the graph's <code>owner_id</code> and the per-user topic
+queries be wired, or removed in favour of the folder boundary?</li>
+<li>Is <code>eraseUserData</code> meant to be reached from a channel
+command, and should it journal its deletions?</li>
+<li>What does a scoped session's Claude Code write into its auto-memory
+folder, and does anything ever consolidate those folders?</li>
+<li>Not read: <code>packages/threadline-core</code>,
+<code>threadline-mcp</code> and <code>witness</code>; the dashboard,
+console and site; the replicated stores for preferences, learnings and
+knowledge; <code>KnowledgeManager</code>; <code>EpisodicMemory</code>
+internals and the digest and summary prompts; most of
+<code>src/server/routes.ts</code> (54,157 lines) and
+<code>src/core/SessionManager.ts</code> outside memory planning.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/memory/SemanticMemory.ts</code>,
+<code>src/memory/TopicMemory.ts</code>,
+<code>src/memory/EpisodicMemory.ts</code>,
+<code>src/memory/VectorSearch.ts</code>,
+<code>src/memory/EmbeddingProvider.ts</code>,
+<code>src/core/AgentOwnedMemory.ts</code>,
+<code>src/data/state-coherence-registry.json</code>.</li>
+<li><strong>Write path:</strong> <code>src/server/routes.ts</code>
+(<code>/semantic/*</code>, imported history),
+<code>src/monitoring/SessionActivitySentinel.ts</code>,
+<code>src/memory/MemoryMigrator.ts</code>,
+<code>src/core/PreferencesManager.ts</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>src/memory/WorkingMemoryAssembler.ts</code>,
+<code>src/core/PromptBuildRecall.ts</code>,
+<code>src/commands/server.ts</code> (<code>spawnSessionForTopic</code>),
+<code>src/core/PostUpdateMigrator.ts</code>
+(<code>getSessionStartHook</code>,
+<code>getCompactionRecovery</code>).</li>
+<li><strong>Privacy boundary:</strong>
+<code>src/users/MemoryAudience.ts</code>,
+<code>src/users/MemoryPrivacy.ts</code>,
+<code>src/core/memorySessionPolicy.ts</code>,
+<code>src/core/SessionManager.ts</code>
+(<code>planMemorySession</code>),
+<code>src/server/memorySessionGuard.ts</code>,
+<code>src/server/middleware.ts</code>,
+<code>src/users/GdprCommands.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/unit/semantic-memory.test.ts</code>,
+<code>tests/integration/semantic-privacy.test.ts</code>,
+<code>tests/unit/topic-memory-privacy.test.ts</code>,
+<code>tests/unit/semantic-memory-corruption-recovery.test.ts</code>,
+<code>tests/e2e/semantic-memory-lifecycle.test.ts</code>,
+<code>tests/integration/memory-privacy-spawn.test.ts</code>,
+<code>tests/e2e/memory-privacy-lifecycle.test.ts</code>,
+<code>tests/unit/PromptBuildRecall.test.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'eraseUserData|exportUserData' -- src</code> —
+the two definitions in <code>src/users/GdprCommands.ts</code> only;
+control <code>git grep -c eraseUserData -- tests</code> — two test
+files.</li>
+<li><code>git grep -n -E '(search|searchHybrid|getRelevantContext)\([^)]*userId' -- src</code>
+— <code>src/memory/SemanticMemory.ts:2343</code>, the pass-through
+inside <code>getRelevantContext</code>; control
+<code>git grep -n -E 'search\([^)]*minConfidence' -- src</code> matches
+<code>src/server/routes.ts:9283</code>.</li>
+<li><code>git grep -n -E 'formatContextForUser|getRecentMessagesForUser' -- src</code>
+— definitions and one internal call in
+<code>src/memory/TopicMemory.ts</code>; no other caller.</li>
+<li><code>grep -n 'appendToJournal(' src/memory/SemanticMemory.ts</code>
+— the definition and eight calls (<code>:1042</code>,
+<code>:1146</code>, <code>:1188</code>, <code>:1231</code>,
+<code>:1500</code>, <code>:1896</code>, <code>:1919</code>,
+<code>:2115</code>); none in <code>decayAll</code> or
+<code>deleteEntitiesByUser</code>.</li>
+<li><code>grep -n -E "case '" src/memory/SemanticMemory.ts</code> —
+replay cases <code>remember</code>, <code>connect</code>,
+<code>forget</code>, <code>verify</code>, <code>supersede</code> at
+<code>:2168-2209</code>, plus the privacy-scope switch at
+<code>:2520-2527</code>.</li>
+<li><code>grep -n -E 'jsonlPath' src/memory/SemanticMemory.ts | grep -E 'write|unlink|truncate|rename'</code>
+— no match; the journal's one write is <code>appendFileSync</code> at
+<code>:863</code>.</li>
+<li><code>git grep -n -E 'decayAll\(|semantic/decay' -- src</code> — the
+CLI command and the HTTP route; no scheduled caller.</li>
+<li><code>git grep -l 'derived-semantic-memory'</code> —
+<code>src/data/state-coherence-registry.json</code> only; its retention
+entry has no runtime reader.</li>
+<li><code>git grep -l 'prompt-recall'</code> — the repository's
+<code>.claude/hooks/instar/before-prompt-recall.js</code>, docs, site,
+upgrades, tests, <code>src/core/PromptBuildRecall.ts</code> and
+<code>src/server/routes.ts</code>; nothing under
+<code>src/templates</code> or <code>src/scaffold</code>.</li>
+<li><code>sed -n '9228,9274p' src/core/types.ts | grep -c description</code>
+— 0; <code>MemoryEntity</code> has no <code>description</code>.</li>
+<li><code>git grep -n -i -E 'pending|approv|quarantin|review' -- src/memory src/knowledge src/core/PreferencesManager.ts src/core/AgentOwnedMemory.ts src/users/Memory*.ts</code>
+— <code>EpisodicMemory</code>'s queue of failed LLM digests, a
+deletion-intent import and comments; no review state on a memory.</li>
+<li><code>git grep -n -i -E 'valid_from|validFrom|valid_at|invalid_at|valid_to' -- src/memory</code>
+— no match; control
+<code>git grep -c last_verified -- src/memory/SemanticMemory.ts</code> —
+16.</li>
+<li><code>git grep -l -i -E 'longmemeval|locomo'</code> — no match;
+control <code>git grep -l -i fts5 -- src/memory</code> matches.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@misc' -- README.md CITATION.cff docs/*.md</code>
+— no match, and no <code>CITATION.cff</code>; control
+<code>git grep -c -i citation -- docs/INSTAR-DESIGN-PRINCIPLES-AND-LESSONS.md</code>
+— 3.</li>
+<li><code>git grep -n contradicts -- src/memory</code> — no match;
+control <code>git grep -n supersedes -- src/memory</code> matches
+<code>SemanticMemory.ts:1155</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-08</strong> — <a
+href="https://github.com/JKHeadley/instar/commit/0bb3cc33d637bec43eed113400ec612b4b2ee9d7"><code class="commit-id" title="0bb3cc33d637bec43eed113400ec612b4b2ee9d7">0bb3cc33…</code></a>
+— first report, at the head of <code>main</code> (a monitoring commit,
+#4427, dated 8 December 2026). One mark: <code>audit_log</code> on the
+graph's journal with its replay gaps. <code>scope_enforced</code> is
+withheld because the opt-in privacy boundary is a folder per audience, a
+physical partition, and <code>negative_eval</code> because the populated
+exclusion cases test a threshold filter or per-user filters no product
+path calls (<a href="#9-reliability-safety-and-trust">section 9</a>, <a
+href="#10-tests-evals-and-benchmarks">section 10</a>). Screened before
+reading, from a clone of depth 200: three <code>.claude/hooks</code>
+entries, <code>.claude/settings.json</code> and
+<code>settings.local.json</code> hooks launching <code>npx</code>, and
+<code>.mcp.json</code> starting MCP servers through <code>npx</code>;
+<code>postinstall</code>, <code>prepare</code> and
+<code>prepublishOnly</code> scripts; <code>package.json</code> and
+<code>package-lock.json</code> inside the cooldown. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run. Commit counts are from the GitHub API.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

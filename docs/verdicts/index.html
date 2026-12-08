@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 962 reports.</strong></p>
+<p><strong>This page covers all 963 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40166,6 +40166,60 @@ deduplication.</li>
 <li>Do not copy when: the machine runs untrusted web content, the vault
 would sit on a third-party store, a deleted memory must stay deleted, or
 every memory must be reviewed before an agent sees it.</li>
+</ul>
+<h3 id="instar"><a
+href="../systems/instar/"><code>instar</code></a></h3>
+<ul>
+<li>Best idea: <strong>draw the privacy boundary around what a session
+can reach.</strong> An audience decided by the place names a hashed
+memory folder outside the agent home; the session's Claude Code
+<code>autoMemoryDirectory</code> is that folder, its Bash runs in a
+sandbox that denies the home and agent home, its <code>mps_</code> token
+meets a default-deny route list, and the hooks withhold
+<code>MEMORY.md</code> on the scope
+(<code>src/core/memorySessionPolicy.ts:57-90</code>,
+<code>src/server/memorySessionGuard.ts:127-141</code>,
+<code>src/core/PostUpdateMigrator.ts:23628-23640</code>).</li>
+<li>Second idea: the graph search records which strategy served it,
+strict FTS, the OR fallback or vector-hybrid, so a degraded recall
+reports itself (<code>src/memory/SemanticMemory.ts:1612</code>,
+<code>:1629</code>, <code>:1746</code>).</li>
+<li>Biggest risk: <strong>privacy is opt-in, and the store's own
+boundary is unwired.</strong> <code>memoryPrivacy.enabled</code> is
+false unless the owner sets it, and no product read passes the
+<code>userId</code> that the graph's and topic store's per-user filters
+need, so the column changes no result and, with privacy off, an imported
+private fact is in every session's search
+(<code>src/users/MemoryPrivacy.ts:440-443</code>,
+<code>src/memory/SemanticMemory.ts:1597-1605</code>,
+<code>src/server/routes.ts:3851-3855</code>).</li>
+<li>Second risk: the journal's replay reads five of the eight actions it
+writes, so a corruption rebuild loses every
+<code>rememberWithEvidence</code> entity and restores superseded and
+expired facts at full confidence; GDPR erasure has no caller and writes
+no journal line (<code>src/memory/SemanticMemory.ts:2167-2213</code>,
+<code>:1444-1467</code>,
+<code>src/users/GdprCommands.ts:94-122</code>).</li>
+<li>Most reusable component: <code>buildMemorySessionSettings</code> and
+<code>applyMemorySessionLaunch</code> in
+<code>src/core/memorySessionPolicy.ts</code>, with
+<code>resolveMemoryAudience</code> in
+<code>src/users/MemoryAudience.ts</code>.</li>
+<li>Maturity impression: MIT; 1,154,471 lines of TypeScript under
+<code>src</code>, of which <code>src/memory</code> is 12,610; 8,513
+commits on <code>main</code> from 16 February to 8 December 2026 per the
+GitHub API, largely from agent and bot accounts; 6,421 test files
+committed, none run here. One mark: <code>audit_log</code> (with replay
+gaps); <code>scope_enforced</code> withheld because the opt-in boundary
+is a folder per audience, and <code>negative_eval</code> because the
+exclusion cases test a threshold filter or unwired per-user
+filters.</li>
+<li>Study when: one agent serves several people over chat channels and a
+leak through a file search or a resumed transcript matters more than
+recall across them.</li>
+<li>Do not copy when: memory must be reviewed before use, a correction
+must outlive re-extraction, or the store's own rows must carry the
+boundary rather than the session around them.</li>
 </ul>
         </article>
       </div>

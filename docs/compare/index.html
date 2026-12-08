@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-962, generated from each report's frontmatter —
+963, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-962, generated from each report's frontmatter —
+963, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-962, generated from each report's frontmatter —
+963, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 962, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 963, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-962, generated from each report's frontmatter —
+963, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 962 systems by the seven mechanisms
+filters all 963 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -17294,6 +17294,64 @@ README's comparison figures are the project's own measurements at n=30
 per system, and none was reproduced here. The "one zero-dependency
 Python file" framing describes core.py running standalone, not the
 package</td>
+</tr>
+<tr>
+<td><a href="../systems/instar/"><code>instar</code></a></td>
+<td>Four kinds. A knowledge-graph entity (fact, person, project, tool,
+pattern, decision, lesson) with a confidence float, edges and optional
+evidence rows; every channel message per Telegram topic with a rolling
+LLM summary; episode digests and session syntheses as JSON files; and
+markdown the agent writes itself, .instar/MEMORY.md and Claude Code's
+auto-memory folder</td>
+<td>state/semantic.db (SQLite, FTS5, optional sqlite-vec with
+all-MiniLM-L6-v2) beside an append-only state/semantic.jsonl;
+state/topic-memory.db rebuilt from channel JSONL logs; state/episodes;
+.instar/MEMORY.md and .instar/agent-memory; per-audience folders under
+~/.instar/memory-scopes when privacy is on</td>
+<td>FTS5 over the graph with stopwords dropped and an OR fallback when
+the AND query is empty, re-ranked by text match, confidence, access
+recency and verification recency, plus cosine similarity when vectors
+load; BFS over edges; the topic's last messages and summary at session
+start; a session-start hook that assembles 2,000 tokens from the graph
+and episodes</td>
+<td>Immediate and unreviewed: the agent curls POST /semantic/remember
+with the agent token, a background sentinel extracts entities from
+session activity with an LLM at confidence 0.7, and the decision
+journal, dispatch executor and evolution learnings write entities with
+evidence; the agent edits MEMORY.md as a file</td>
+<td>forget deletes an entity and its edges and journals the id with a
+reason; supersede adds an edge and halves the old confidence; verify
+refreshes last_verified; decay on demand multiplies confidence by a
+half-life and deletes past expires_at; the GDPR erasure function has no
+caller</td>
+<td>One agent per install. Opt-in memory privacy gives a person's
+private chat or a shared place its own memory folder, sandboxed, and
+refuses that session every memory route; otherwise every session reads
+the whole store, and the userId filters on graph and topic reads are
+passed by no product caller</td>
+<td>A server supervising real Claude Code or Codex processes in tmux,
+reached from Telegram, Slack, WhatsApp, iMessage and an app; bash hooks
+inject topic history, the working-memory assembly and the head of
+MEMORY.md at session start and after compaction; the agent uses the HTTP
+API with curl</td>
+<td>A session-activity sentinel digests running sessions with an LLM
+every 30 to 60 minutes and at session end, materialising entities into
+the graph; rolling topic summaries on session end; decay only when
+called</td>
+<td>A confidence float that ranks and, with minConfidence, filters;
+supersession halves it; no state withholds a fact, nothing is reviewed
+before it is used, and the default write leaves the owner empty and the
+scope shared-project</td>
+<td>A privacy boundary drawn at what a session can reach rather than at
+what each store remembers to filter: per-audience folder, OS sandbox, a
+default-deny route list for the session token, hooks that branch on the
+scope; a mutation journal that rebuilds the graph after corruption, with
+the corrupt file quarantined and a marker left</td>
+<td>Privacy is off unless the owner turns it on, and with it off every
+session reads every person's facts; the graph's own owner and scope
+columns are written by one route and read by none; the journal's replay
+drops evidence-born entities and supersession's confidence cut; first
+write wins on a name, so a later digest never updates a fact</td>
 </tr>
 <tr>
 <td><a href="../systems/intaris/"><code>intaris</code></a></td>
@@ -43919,7 +43977,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>94 of 962:</em> <a
+<p><em>94 of 963:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -44017,7 +44075,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>249 of 962:</em> <a
+<p><em>249 of 963:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -44276,7 +44334,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>174 of 962:</em> <a
+<p><em>174 of 963:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -44461,7 +44519,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>431 of 962:</em> <a
+<p><em>431 of 963:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -44912,7 +44970,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>335 of 962:</em> <a
+<p><em>336 of 963:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -45052,6 +45110,7 @@ href="../systems/ibex-harness/"><code>ibex-harness</code></a>, <a
 href="../systems/icarus/"><code>icarus</code></a>, <a
 href="../systems/infinity-context/"><code>infinity-context</code></a>,
 <a href="../systems/inspeximus/"><code>inspeximus</code></a>, <a
+href="../systems/instar/"><code>instar</code></a>, <a
 href="../systems/invalidate/"><code>invalidate</code></a>, <a
 href="../systems/ironrag/"><code>ironrag</code></a>, <a
 href="../systems/joebro/"><code>joebro</code></a>, <a
@@ -45260,7 +45319,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>122 of 962:</em> <a
+<p><em>122 of 963:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -45386,7 +45445,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>641 of 962:</em> <a
+<p><em>641 of 963:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -46067,7 +46126,7 @@ href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
 641 repositories of
-962 assert that particular material must
+963 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -46140,7 +46199,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 962 is the real figure for the second kind, and
+of 963 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

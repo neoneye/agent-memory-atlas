@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 962 reports.**
+**This page covers all 963 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8943,3 +8943,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 with no rider and no licence field in any manifest; 76,223 lines of Rust under `src-tauri/src` and 35,284 of TypeScript, in 134 commits from 5 June to 8 December 2026, 130 by one author, version 2.1.2; 821 Rust test functions run by `cargo test` in CI, none run here; four design documents the code cites as its contracts are not in the tree at any commit. Two marks: `human_review`, `negative_eval`.
 - Study when: one developer runs several coding agents on one machine and wants them to share decisions and preferences with no per-client setup, and wants a person in the loop for the model's deduplication.
 - Do not copy when: the machine runs untrusted web content, the vault would sit on a third-party store, a deleted memory must stay deleted, or every memory must be reviewed before an agent sees it.
+
+### [`instar`](../systems/instar/)
+- Best idea: **draw the privacy boundary around what a session can reach.** An audience decided by the place names a hashed memory folder outside the agent home; the session's Claude Code `autoMemoryDirectory` is that folder, its Bash runs in a sandbox that denies the home and agent home, its `mps_` token meets a default-deny route list, and the hooks withhold `MEMORY.md` on the scope (`src/core/memorySessionPolicy.ts:57-90`, `src/server/memorySessionGuard.ts:127-141`, `src/core/PostUpdateMigrator.ts:23628-23640`).
+- Second idea: the graph search records which strategy served it, strict FTS, the OR fallback or vector-hybrid, so a degraded recall reports itself (`src/memory/SemanticMemory.ts:1612`, `:1629`, `:1746`).
+- Biggest risk: **privacy is opt-in, and the store's own boundary is unwired.** `memoryPrivacy.enabled` is false unless the owner sets it, and no product read passes the `userId` that the graph's and topic store's per-user filters need, so the column changes no result and, with privacy off, an imported private fact is in every session's search (`src/users/MemoryPrivacy.ts:440-443`, `src/memory/SemanticMemory.ts:1597-1605`, `src/server/routes.ts:3851-3855`).
+- Second risk: the journal's replay reads five of the eight actions it writes, so a corruption rebuild loses every `rememberWithEvidence` entity and restores superseded and expired facts at full confidence; GDPR erasure has no caller and writes no journal line (`src/memory/SemanticMemory.ts:2167-2213`, `:1444-1467`, `src/users/GdprCommands.ts:94-122`).
+- Most reusable component: `buildMemorySessionSettings` and `applyMemorySessionLaunch` in `src/core/memorySessionPolicy.ts`, with `resolveMemoryAudience` in `src/users/MemoryAudience.ts`.
+- Maturity impression: MIT; 1,154,471 lines of TypeScript under `src`, of which `src/memory` is 12,610; 8,513 commits on `main` from 16 February to 8 December 2026 per the GitHub API, largely from agent and bot accounts; 6,421 test files committed, none run here. One mark: `audit_log` (with replay gaps); `scope_enforced` withheld because the opt-in boundary is a folder per audience, and `negative_eval` because the exclusion cases test a threshold filter or unwired per-user filters.
+- Study when: one agent serves several people over chat channels and a leak through a file search or a resumed transcript matters more than recall across them.
+- Do not copy when: memory must be reviewed before use, a correction must outlive re-extraction, or the store's own rows must carry the boundary rather than the session around them.

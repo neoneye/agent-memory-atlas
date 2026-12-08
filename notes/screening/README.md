@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 961 of 962 screened at the report's current pin.**
+**Progress: 962 of 963 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 468 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 437 |
-| Repositories with build-time execution (`EXEC`) | 691 |
+| Repositories with an auto-run surface (`RUNS`) | 469 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 438 |
+| Repositories with build-time execution (`EXEC`) | 692 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -222,6 +222,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`infinity-context`](../../content/systems/infinity-context.md) | `plugins/infinity-context-agent-plugin/.claude-plugin/plugin.json`, `plugins/infinity-context-agent-plugin/.mcp.json`, `plugins/infinity-context-agent-plugin/hooks/`, `plugins/infinity-context-agent-plugin/hooks/hooks.json` |
 | [`inite-brain`](../../content/systems/inite-brain.md) | `.claude-plugin/`, `plugins/inite-brain/.claude-plugin/plugin.json`, `plugins/inite-brain/.mcp.json`, `plugins/inite-brain/hooks/`, `plugins/inite-brain/hooks/hooks.json`, `server.json` |
 | [`inspeximus`](../../content/systems/inspeximus.md) | `.claude-plugin/`, `.mcp.json`, `hooks/`, `hooks/hooks.json`, `server.json` |
+| [`instar`](../../content/systems/instar.md) | `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json` |
 | [`joplin`](../../content/systems/joplin.md) | `.envrc`, `.vscode/settings.json` |
 | [`juggler`](../../content/systems/juggler.md) | `.gitmodules` |
 | [`kaeru`](../../content/systems/kaeru.md) | `.gitmodules` |
