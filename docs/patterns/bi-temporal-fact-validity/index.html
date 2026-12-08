@@ -974,6 +974,24 @@ checks neither window, and <code>unsupersede</code> sets both closures
 to NULL, so the span in which the store believed the correction instead
 is lost (<code>src/brain4agent/store.py:1461-1476</code>,
 <code>:1747-1752</code>).</p>
+<p><a href="../../systems/tiramemsu/">Tiramemsu</a> makes it impossible
+for a read path to forget a clock by writing every time predicate in one
+function. A statement row carries <code>t_add</code> and
+<code>t_ret</code>, transaction numbers mapped to clock instants, beside
+<code>v_from</code> and <code>v_to</code>, which only the caller sets
+and which default to unbounded rather than to the write time
+(<code>crates/tm-core/src/storage/ddl_v1.sql:24-40</code>,
+<code>crates/tm-core/src/report.rs:23-37</code>).
+<code>scan_predicates</code> crosses now, as-of a transaction or an
+instant, and history with an optional valid-at instant, and pattern
+scans, FTS5 recall, exact vector search, fused recall, conflicts and
+bundles all call it (<code>crates/tm-core/src/view.rs:108-134</code>); a
+committed test combines an as-of transaction with a valid-at date and
+gets a different answer from now at the same date
+(<code>crates/tm-core/tests/temporal_views.rs:141-171</code>). The
+default is the half this page warns about: the now view applies no
+valid-time filter, so an MCP read without <code>validAt</code> returns a
+fact whose interval has already closed.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

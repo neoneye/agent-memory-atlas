@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 959 reports.</strong></p>
+<p><strong>This page covers all 960 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40019,6 +40019,53 @@ not be steerable by forwarded text into wiping it.</li>
 <li>Do not copy when: a user's request to forget must be honoured across
 every stored copy, or the record must show what a note said before it
 changed.</li>
+</ul>
+<h3 id="tiramemsu"><a
+href="../systems/tiramemsu/"><code>tiramemsu</code></a></h3>
+<ul>
+<li>Best idea: <strong>put the immutability in the file.</strong>
+<code>triple_no_delete</code>, <code>triple_retract_once</code> and
+<code>triple_no_replace</code> refuse a delete, any change but one
+retraction stamp, and a silent <code>INSERT OR REPLACE</code>; date
+guards refuse a write outside the active transaction, so a raw SQL
+writer meets the same rules as the library
+(<code>crates/tm-core/src/storage/ddl_v1.sql:77-108</code>,
+<code>crates/tm-core/src/storage/ddl_date_guards.sql:4-19</code>).</li>
+<li>Second idea: one function, <code>scan_predicates</code>, writes
+every time predicate, crossing now, as-of and history with an optional
+valid-at instant, so text, vector, fused recall, conflicts and bundles
+all read both clocks
+(<code>crates/tm-core/src/view.rs:108-134</code>).</li>
+<li>Biggest risk: <strong>no erasure.</strong> Statements, terms and
+embeddings are refused deletion by trigger, and crypto-shredding is
+planned and not implemented, so a secret or a person's data written once
+stays in the file and its history views
+(<code>crates/tm-core/README.md:68</code>,
+<code>crates/tm-core/src/storage/ddl_embedding.sql:19-22</code>).</li>
+<li>Second risk: the default now view applies no valid-time filter, so
+an MCP read returns facts whose interval has closed;
+<code>supersede</code> copies confidence and source onto the corrected
+value, which the project's own paper says misrepresents it; nothing
+records who made a change unless the caller writes
+<code>sys:author</code>.</li>
+<li>Most reusable component: the trigger set in
+<code>crates/tm-core/src/storage/ddl_v1.sql</code> and
+<code>scan_predicates</code> in
+<code>crates/tm-core/src/view.rs</code>.</li>
+<li>Maturity impression: MIT OR Apache-2.0; 108,127 lines of Rust
+outside tests in 298 files, 162 commits by one author from 29 September
+to 8 December 2026, version 0.14.0; 168 test files with 1,518 test
+functions and 152 two-host blocks, run by
+<code>cargo test --workspace</code> in CI. A formal paper with a
+finite-model checker whose exhaustive counts recompute from the
+committed code. Three marks: <code>bitemporal</code>,
+<code>audit_log</code>, <code>negative_eval</code>.</li>
+<li>Study when: a memory must answer what was true at a date and what
+was believed at a transaction, every correction must stay auditable, and
+the data contains nothing anyone may ask to have deleted.</li>
+<li>Do not copy when: memory holds third parties' data or secrets,
+several users or agents share a file and need a read boundary, or the
+agent should see only what is true now by default.</li>
 </ul>
         </article>
       </div>

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 959 reports.**
+**This page covers all 960 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8913,3 +8913,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 without the upstream MIT notice; 71,654 lines of Python in 226 files, 79 commits by one author from 2 December to 7 December 2026, version 0.6.1; 994 test functions committed, 59 for memory, none run here.
 - Study when: a single-user desktop assistant needs a readable, hand-editable memory with a scheduled model review, and the review must not be steerable by forwarded text into wiping it.
 - Do not copy when: a user's request to forget must be honoured across every stored copy, or the record must show what a note said before it changed.
+
+### [`tiramemsu`](../systems/tiramemsu/)
+- Best idea: **put the immutability in the file.** `triple_no_delete`, `triple_retract_once` and `triple_no_replace` refuse a delete, any change but one retraction stamp, and a silent `INSERT OR REPLACE`; date guards refuse a write outside the active transaction, so a raw SQL writer meets the same rules as the library (`crates/tm-core/src/storage/ddl_v1.sql:77-108`, `crates/tm-core/src/storage/ddl_date_guards.sql:4-19`).
+- Second idea: one function, `scan_predicates`, writes every time predicate, crossing now, as-of and history with an optional valid-at instant, so text, vector, fused recall, conflicts and bundles all read both clocks (`crates/tm-core/src/view.rs:108-134`).
+- Biggest risk: **no erasure.** Statements, terms and embeddings are refused deletion by trigger, and crypto-shredding is planned and not implemented, so a secret or a person's data written once stays in the file and its history views (`crates/tm-core/README.md:68`, `crates/tm-core/src/storage/ddl_embedding.sql:19-22`).
+- Second risk: the default now view applies no valid-time filter, so an MCP read returns facts whose interval has closed; `supersede` copies confidence and source onto the corrected value, which the project's own paper says misrepresents it; nothing records who made a change unless the caller writes `sys:author`.
+- Most reusable component: the trigger set in `crates/tm-core/src/storage/ddl_v1.sql` and `scan_predicates` in `crates/tm-core/src/view.rs`.
+- Maturity impression: MIT OR Apache-2.0; 108,127 lines of Rust outside tests in 298 files, 162 commits by one author from 29 September to 8 December 2026, version 0.14.0; 168 test files with 1,518 test functions and 152 two-host blocks, run by `cargo test --workspace` in CI. A formal paper with a finite-model checker whose exhaustive counts recompute from the committed code. Three marks: `bitemporal`, `audit_log`, `negative_eval`.
+- Study when: a memory must answer what was true at a date and what was believed at a transaction, every correction must stay auditable, and the data contains nothing anyone may ask to have deleted.
+- Do not copy when: memory holds third parties' data or secrets, several users or agents share a file and need a read boundary, or the agent should see only what is true now by default.

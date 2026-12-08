@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An embedded Rust graph store on
+SQLite or redb where every fact has an id, two clocks, and a row that
+triggers forbid deleting.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Tiramemsu — Agent Memory Atlas">
+    <meta property="og:description" content="An embedded Rust graph
+store on SQLite or redb where every fact has an id, two clocks, and a
+row that triggers forbid deleting.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Tiramemsu — Agent Memory Atlas">
+    <meta name="twitter:description" content="An embedded Rust graph
+store on SQLite or redb where every fact has an id, two clocks, and a
+row that triggers forbid deleting.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Tiramemsu — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Tiramemsu",
+      "description": "An embedded Rust graph store on SQLite or redb where every fact has an id, two clocks, and a row that triggers forbid deleting.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A bitemporal statement store whose rows are
+never deleted, read through one time predicate</p>
+          <h1>Tiramemsu</h1>
+          <p class="document-deck">An embedded Rust graph store on
+SQLite or redb where every fact has an id, two clocks, and a row that
+triggers forbid deleting.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Volland/tiramemsu">
+              <span>Source</span>
+              <strong>Volland/tiramemsu</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Volland/tiramemsu/commit/bc1aa0219831477f1db83a99aaec656bbb31b131" title="bc1aa0219831477f1db83a99aaec656bbb31b131">
+              <span>Analyzed revision</span>
+              <code>bc1aa021…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-08</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Volland--tiramemsu" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Volland--tiramemsu</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+OR Apache-2.0, dual, in LICENSE-MIT and LICENSE-APACHE and every crate
+manifest; GitHub labels it Apache-2.0 alone; no rider. The vendored W3C
+SPARQL, openCypher TCK and eyeron N3 suites carry their own licence
+files</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>108,127
+lines of Rust in 298 files outside tests, benches and examples; the
+memory is tm-core (18,733), tm-store (6,232), tm-redb (3,485), the
+tiramemsu facade (11,315) and tiramemsu-mcp (3,124)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>162
+commits on main by Volodymyr Pavlyshyn from 29 September to 8 December
+2026; version 0.14.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>168
+test files under crates/*/tests: 1,518 #[test] functions and 152
+host_test! blocks run on both SQLite hosts, plus the W3C SPARQL and
+openCypher TCK suites; CI runs cargo test --workspace</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Tiramemsu is an embedded graph database for agent memory, in Rust
+over SQLite or redb, with SPARQL, openCypher, text and vector recall and
+an MCP server. Every fact is a row with its own id, a transaction
+lifetime and a valid interval the caller states. Rows are never deleted:
+triggers inside the file refuse it. One function writes the time
+predicates for every read, so each query can ask what was true and what
+was believed at any point. The weak points follow from the same design.
+Nothing can be erased, the default view ignores valid time, and a
+correction carries the old fact's confidence and source over to the new
+value.</p>
+<p>The project describes itself as new: designed and built in September
+and October 2026 (<code>README.md:12</code>). The README's "What agents
+are saying" quotes are invented, and the README says so
+(<code>README.md:51</code>). A formal paper on the calculus, <em>Layered
+Bitemporal Graphs</em>, is in <code>paper/</code> with a finite-model
+checker; section 10 says which of its numbers recompute from what is
+committed.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>statement occurrence</strong>, not a fact.
+<code>(alice worksAt acme)</code> asserted twice with disjoint valid
+intervals is two rows with two ids. Assert is idempotent only against a
+live row with the same subject, predicate and object whose interval
+overlaps (<code>crates/tm-core/src/engine/ops.rs:456-478</code>).
+Anything said about a statement is another statement whose subject is
+that id: confidence, source, graph membership, a confirmation, the
+support of a derived conclusion. Those are <strong>layers</strong>.</p>
+<p>A statement has two states, live and retracted, and moves once.</p>
+<ul>
+<li><strong>Live</strong> rows have <code>t_ret IS NULL</code>. They are
+what the now view returns.</li>
+<li><strong>Retracted</strong> rows carry the transaction that retracted
+them and a kind: explicit, cascade, supersede or cardinality
+(<code>crates/tm-core/src/storage/ddl_v1.sql:30-40</code>). They stay
+readable in as-of and history views.</li>
+</ul>
+<p>Retraction cascades. Retracting a statement retracts every layer
+built on it and every conclusion derived from it, in the same
+transaction (<code>crates/tm-core/src/engine/cascade.rs:14-58</code>,
+<code>:85-101</code>). Correction is <code>supersede</code>: retract the
+statement and its cascade, insert fresh copies with the patched object
+or interval, and link new to old with <code>sys:supersedes</code>
+(<code>crates/tm-core/src/engine/supersede.rs:143-300</code>). Foreign
+graph memberships and derived conclusions are dropped from the copy;
+every other layer, confidence and source included, is copied onto the
+corrected value (<code>:182-218</code>).</p>
+<p>Nothing here is a belief state in the epistemic sense. A live row is
+believed by the store until someone retracts it. Confidence is a number
+someone wrote. Conflicts are reported, not resolved. The store never
+forgets: re-asserting a retracted fact creates a new live row, because
+the idempotency check reads only live rows.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a statement row is inserted once and stamped retracted at most once; triggers in the file refuse everything else, and every read chooses rows through one function that crosses the two clocks</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a statement row is inserted once and stamped retracted at most once; triggers in the file refuse everything else, and every read chooses rows through one function that crosses the two clocks
+flowchart TD
+  caller[&quot;Caller states valid time&lt;br/&gt;or leaves it unbounded&quot;]
+  caller --&gt; w[&quot;assert, create, derive,&lt;br/&gt;import_bundle&quot;]
+  w --&gt; idem{&quot;Live row, same s p o,&lt;br/&gt;overlapping interval?&quot;}
+  idem --&gt;|&quot;yes&quot;| same[&quot;Existing eid returned&quot;]
+  idem --&gt;|&quot;no&quot;| row[&quot;New triple row&lt;br/&gt;t_add, v_from, v_to&quot;]
+  row --&gt; corr[&quot;retract, supersede,&lt;br/&gt;cascade, cardinality one&quot;]
+  corr --&gt; stamp[&quot;t_ret and ret_kind&lt;br/&gt;stamped once&quot;]
+  stamp --&gt; trig[&quot;Triggers refuse DELETE,&lt;br/&gt;a second stamp, a backdate&quot;]
+  trig --&gt; ev[&quot;event view:&lt;br/&gt;assert and retract by t&quot;]
+  ev --&gt; saved[&quot;Saved answers marked&lt;br/&gt;stale or recheck&quot;]
+  saved ~~~ scan
+  scan[&quot;scan_predicates:&lt;br/&gt;now, as-of, history,&lt;br/&gt;optional valid-at&quot;]
+  scan --&gt; reads[&quot;SPARQL, Cypher, text,&lt;br/&gt;vector, recall, conflicts&quot;]
+  stamp -.-&gt;|&quot;same fact asserted&lt;br/&gt;again: new live row&quot;| w
+  vol[&quot;volatile table:&lt;br/&gt;upsert and delete,&lt;br/&gt;no event&quot;]
+  reads ~~~ vol
+  vol --&gt;|&quot;now view only&quot;| reads</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Cargo workspace. <code>tm-core</code> holds the term dictionary,
+the format-1 schema and its triggers, the transaction engine and the
+views, behind an <code>Executor</code> trait with no SQLite dependency.
+<code>tm-rusqlite</code> is the native SQLite host. <code>tm-ir</code>,
+<code>tm-exec</code>, <code>tm-sparql</code> and <code>tm-cypher</code>
+share one logical IR and planner. <code>tm-store</code> and
+<code>tm-redb</code> run the same engine over a redb key-value file.
+<code>tiramemsu</code> is the facade (<code>Db</code>,
+<code>View</code>, <code>Tx</code>). Reasoning sits in optional crates:
+N3 through eyeron, Datalog in <code>tm-datalog</code>, and λProlog
+through lean-elpi's native library.</p>
+<p>The store is one file. On SQLite: <code>term</code>, <code>tx</code>
+and <code>triple</code>, the <code>event</code> view, an
+<code>embedding</code> table, saved-answer tables, lineage and merge
+maps, and an FTS5 index when enabled
+(<code>crates/tm-core/src/storage/</code>). Forks are separate files
+with an identity and lineage. There is no network server.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the process. No key is needed to store
+anything, and no model is called: embeddings are vectors the caller
+computes and passes to <code>set_embedding</code>. It runs fully
+offline, on native SQLite, on SQLite compiled to WebAssembly in a
+browser worker, or on redb. Install is a crate, a PyPI wheel, an npm
+package or <code>tiramemsu-mcp --db ./memory.db</code>. The file is
+inspectable with any SQLite client, but not repairable by hand: the
+triggers refuse a delete or an edit, which is the point. ELPI needs a
+native library from a separate release and is off in every package
+(<code>README.md:38</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>Tx::write</code>
+(<code>crates/tm-core/src/engine/ops.rs:341-391</code>) runs one
+pipeline for assert, create, confirm and metadata: position and
+reserved-namespace checks, the interval check, value and subject types,
+schema-change validation, the idempotency lookup, unique and cardinality
+one, then <code>insert_row</code>. The transaction's number and instant
+are taken at <code>begin</code>, the instant from the clock and kept
+strictly increasing
+(<code>crates/tm-core/src/engine/mod.rs:638-644</code>).</li>
+<li><strong>Valid time.</strong> <code>Valid</code> is a half-open
+interval whose <code>ALWAYS</code> default is unbounded at both ends
+(<code>crates/tm-core/src/report.rs:23-37</code>). The JSON bridge reads
+<code>validFrom</code> and <code>validTo</code> from the op
+(<code>bindings/json/src/tx.rs:127-133</code>) and MCP's
+<code>assert</code> passes them through
+(<code>crates/tiramemsu-mcp/src/tools.rs:187-211</code>,
+<code>:1068-1076</code>).</li>
+<li><strong>Correction.</strong> <code>Tx::supersede</code>
+(<code>crates/tm-core/src/engine/supersede.rs:143-300</code>);
+<code>retract_root</code>
+(<code>crates/tm-core/src/engine/cascade.rs:85-101</code>);
+cardinality-one replacement in <code>unique_and_cardinality</code>
+(<code>ops.rs:397-453</code>).</li>
+<li><strong>Reads.</strong> <code>scan_predicates</code>
+(<code>crates/tm-core/src/view.rs:108-134</code>) is the only code that
+writes time predicates; <code>read::triples</code>, text search, vector
+search, recall, bundles and conflicts all call it
+(<code>crates/tm-core/src/read.rs:82</code>,
+<code>crates/tm-core/src/text.rs:470</code>,
+<code>crates/tm-core/src/recall.rs:236</code>,
+<code>crates/tm-core/src/conflict.rs:214</code>).</li>
+<li><strong>Event log.</strong> The <code>event</code> view
+(<code>crates/tm-core/src/storage/ddl_v1.sql:72-75</code>) and
+<code>events_since</code>
+(<code>crates/tm-core/src/read.rs:130-150</code>), exposed through the
+JSON bridge (<code>bindings/json/src/read.rs:775</code>).</li>
+<li><strong>Integrity.</strong>
+<code>crates/tm-core/src/storage/ddl_v1.sql:77-108</code> and
+<code>ddl_date_guards.sql:4-19</code> on SQLite;
+<code>retract_returning_p</code> on redb, which refuses a retracted row
+in code and records the retraction in a <code>LOG_RET</code> table
+(<code>crates/tm-redb/src/store.rs:1651-1691</code>).</li>
+<li><strong>MCP.</strong> <code>tools.rs</code> and
+<code>branches.rs</code> in <code>crates/tiramemsu-mcp/src/</code>; the
+read-only refusal comes before argument parsing
+(<code>tools.rs:1046-1053</code>).</li>
+<li><strong>Tests.</strong>
+<code>crates/tm-core/tests/never_forget.rs</code>,
+<code>temporal_views.rs</code>, <code>supersede.rs</code>,
+<code>retraction_cascade.rs</code>;
+<code>crates/tiramemsu/tests/vector_recall.rs</code>,
+<code>text_retrieval.rs</code>;
+<code>crates/tiramemsu-mcp/tests/server.rs</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>tx      (t PK, instant)                              immutable by trigger
+triple  (eid PK, s, p, o, t_add, t_ret, v_from, v_to, ret_kind)
+          t_ret NULL = live; ret_kind 0 explicit, 1 cascade, 2 supersede, 3 cardinality
+          v_from / v_to NULL = unbounded
+term    (id, tag, lex, dt, lang, num)                immutable by trigger
+event   VIEW: (t_add, eid, &#39;assert&#39;) UNION (t_ret, eid, &#39;retract&#39;, ret_kind)
+volatile(s, key, value, updated_at)                  upserted, no history
+embedding (statement, model, vector)                 append-only by trigger
+saved_answer (..., status 0 fresh | 1 recheck | 2 stale, cause_*)</code></pre>
+<p>Indexes split the two clocks: partial <code>live_*</code> covering
+indexes for <code>t_ret IS NULL</code>, full <code>hist_*</code> indexes
+ordered by <code>t_add DESC</code> for time travel, and
+<code>valid_p</code> over current beliefs
+(<code>crates/tm-core/src/storage/ddl_v1.sql:42-54</code>). Provenance
+is ordinary statements: <code>sys:author</code>, <code>sys:source</code>
+and <code>sys:reason</code> about a transaction,
+<code>sys:confirmedBy</code> and <code>sys:supersedes</code> written by
+the engine (<code>crates/tm-core/src/vocab.rs:62-71</code>). There is no
+user, agent or tenant column on any table.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Every read takes a view: now (<code>t_ret IS NULL</code>), as-of a
+transaction or an instant
+(<code>t_add &lt;= t AND (t_ret IS NULL OR t_ret &gt; t)</code>, an
+instant resolving to the last transaction at or before it), or history;
+any of the three may add a valid-at instant
+(<code>crates/tm-core/src/view.rs:108-134</code>). Because one function
+emits the predicates, a new read path inherits both clocks without
+writing them again.</p>
+<p>Text recall is FTS5 over string values, ranked by BM25 then by
+evidence (confidence, confirmations, authors, recency), with the view
+and graph filters in the same SQL
+(<code>crates/tm-core/src/text.rs:448-500</code>). Vector search is
+exact over the stored embeddings and filters by view, predicate and
+graph before ranking (<code>README.md:31</code>). <code>recall</code>
+fuses the two by reciprocal rank with <code>rrf_k</code> 60 and can
+expand each hit to its layers and to statements about its subject
+(<code>crates/tm-core/src/recall.rs:1-40</code>).</p>
+<p>The default view is now with no valid-time filter: an MCP read
+without a <code>view</code> gets <code>{"kind": "now"}</code>
+(<code>crates/tiramemsu-mcp/src/tools.rs:1057</code>), and
+<code>ValidSel::Unfiltered</code> is the default
+(<code>crates/tm-core/src/view.rs:26-34</code>). "Now" means what the
+store currently believes, not what is currently true. A fact valid until
+March is returned in December unless the caller passes
+<code>validAt</code>.</p>
+<p><code>View::conflicts</code> lists subject-predicate pairs with
+distinct objects whose intervals overlap, with every statement's
+evidence, and writes nothing
+(<code>crates/tm-core/src/conflict.rs:1-12</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit calls, one transaction each, synchronous on the
+caller's thread. A committed statement is visible to the next read; the
+text index is updated inside the writing transaction. No background pass
+rewrites the store. The redb engine flushes to disk on a timer or every
+thousand commits unless <code>Immediate</code> durability is set. Dry
+runs, <code>with</code> speculation and failed transactions leave no row
+and no event
+(<code>crates/tm-core/tests/temporal_views.rs:234-242</code>).</p>
+<p>Nothing is extracted or summarised. An agent decides what to assert,
+and the MCP <code>assert</code> tool takes subject, predicate, object,
+optional valid bounds and an optional graph. There is no MCP
+<code>retract</code>: an MCP client corrects through
+<code>supersede</code>, <code>revert</code> behind
+<code>--allow-revert</code>, or a cardinality-one replacement. The Rust
+API and the JSON bridge retract directly
+(<code>bindings/json/src/tx.rs:317</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>tiramemsu-mcp</code> serves one file over stdio. The default
+build lists 32 memory tools: writes (<code>assert</code>,
+<code>confirm</code>, <code>supersede</code>, <code>derive</code>,
+<code>import_bundle</code>, <code>set_embedding</code>), reads on a
+view, checkpoints and diffs, saved answers, and N3 and Datalog
+reasoning. Ten branch tools add forks, preview, merge requests and
+rebase. The operator chooses <code>--read-only</code>, budgets,
+<code>--allow-revert</code> and <code>--allow-merge</code> at start-up
+(<code>crates/tiramemsu-mcp/src/config.rs:144-162</code>). Every read
+result names its view and whether its provenance is complete.</p>
+<p><strong>Branches are the review surface, and they are
+optional.</strong> An agent may fork, write in the fork with a
+<code>branch</code> argument, and <code>request_merge_back</code>, which
+records a request for a reviewer
+(<code>crates/tiramemsu-mcp/src/branches.rs:677-688</code>). Without
+<code>--allow-merge</code> the server offers no merge verb, and a person
+applies the request with <code>tm merge-back PARENT CHILD</code>
+(<code>crates/tiramemsu-cli/src/fork.rs:304</code>). With it,
+<code>merge_back</code> applies a clean merge under the server's policy
+and queues the rest (<code>branches.rs:466-490</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The append-only claim is enforced in the file, not in the
+library.</strong> <code>triple_no_delete</code>,
+<code>triple_retract_once</code> and <code>triple_no_replace</code>
+refuse a delete, any change to a row other than one retraction stamp,
+and an <code>INSERT OR REPLACE</code> that would delete silently;
+<code>term</code> and <code>tx</code> refuse delete and update
+(<code>crates/tm-core/src/storage/ddl_v1.sql:77-108</code>). Format 4
+adds date guards: an insert or retraction must carry the active
+transaction's number, above the committed watermark
+(<code>ddl_date_guards.sql:4-19</code>). A raw SQL writer with the file
+open meets the same refusals, and <code>never_forget.rs:37-90</code>
+tests them through a raw connection. The comment states the limit: the
+guards assume schema and metadata are not deliberately tampered with
+(<code>ddl_date_guards.sql:3</code>).</p>
+<p><strong>That makes it the <code>audit_log</code> mark, with no actor
+in it.</strong> The <code>event</code> view is the mutation record: each
+assertion and each retraction with its kind and transaction. Who made a
+change and why are statements a caller may add with
+<code>Tx::meta</code>
+(<code>crates/tm-core/src/engine/ops.rs:207-212</code>). The MCP server
+never writes one: <code>git grep</code> finds <code>author</code> in
+<code>crates/tiramemsu-mcp/src</code> only in tool descriptions. The
+<code>volatile</code> table is outside the record by design, "no eid, no
+history" (<code>lat.md/storage.md:214</code>), and reachable only from
+the Rust <code>Tx</code> API.</p>
+<p><strong>Bitemporal, and every read path takes it.</strong> Valid time
+comes from the caller or stays unbounded; no writer fills it from the
+clock (recorded search below). <code>temporal_views.rs:141-171</code>
+combines an as-of transaction with a valid-at instant and gets a
+different answer from now at the same instant. The default now view not
+filtering valid time is the consumer-side risk section 6 describes.</p>
+<p><strong>Nothing can be erased.</strong> Legal erasure is "planned as
+crypto-shredding" and "not implemented"
+(<code>crates/tm-core/README.md:68</code>). Embeddings are append-only
+by trigger too
+(<code>crates/tm-core/src/storage/ddl_embedding.sql:19-22</code>). A
+password an agent asserts, or a person's address, stays in the file, in
+history views and in its vector. For a single user's own notes that may
+be acceptable; for memory about other people it is a compliance problem
+the README names and does not solve.</p>
+<p><strong>A correction keeps the old layers' word.</strong>
+<code>supersede</code> copies confidence, source and every other layer
+that is not a foreign membership or a derived conclusion onto the new
+value (<code>crates/tm-core/src/engine/supersede.rs:182-218</code>). A
+<code>source: chat-2026-09-29</code> that supported "acme" then
+annotates "globex". The project's paper says copying them "would
+misrepresent the replacement" and leaves exclusion to the application
+(<code>paper/layered-bitemporal-graphs.tex:1194-1197</code>);
+<code>Patch</code> carries only the object and the bounds, so the API
+offers no exclusion set
+(<code>crates/tm-core/src/report.rs:375-383</code>).</p>
+<p><strong>Marks withheld, and why.</strong></p>
+<ul>
+<li><code>tombstone</code>: no. A retraction is keyed on the row.
+<code>find_overlapping</code> reads only <code>t_ret IS NULL</code>
+(<code>ops.rs:466</code>), so asserting a retracted fact again creates a
+new live row. Datalog and ELPI constraints enforced at commit could
+refuse a value, but only a rule someone writes; no retraction produces
+one.</li>
+<li><code>trust_state</code>: no. Live and retracted is a lifecycle of
+the transaction clock, the one deletion the store has. Confidence is a
+number used to break ranking ties. Saved answers carry fresh, recheck
+and stale, but they are cached query results, "derived records" outside
+the event log
+(<code>crates/tm-core/src/storage/ddl_saved_answers.sql:1-4</code>), and
+<code>saved_answer</code> returns a stale one with its status for the
+caller to check (<code>crates/tiramemsu/src/saved.rs:317</code>,
+<code>:1320</code>).</li>
+<li><code>scope_enforced</code>: no. No table has a scope column. A
+memory is one file, a physical boundary; named graphs are optional
+filters the caller supplies on each query.</li>
+<li><code>human_review</code>: no, and this is the close one. A merge
+request waits until a person runs <code>tm merge-back</code>, and
+without <code>--allow-merge</code> the agent has no verb that applies it
+(<code>branches.rs:254-262</code>, tested at
+<code>crates/tiramemsu-mcp/tests/server.rs:1733</code>). But the queue
+holds only what an agent chooses to stage. The same agent writes the
+main memory through <code>assert</code> with no queue, and no
+configuration closes that door: <code>--read-only</code> refuses
+<code>fork</code> too (<code>branches.rs:211-237</code>, tested at
+<code>server.rs:1599</code>). With <code>--allow-merge</code>, clean
+merges apply under a policy with no person.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific to the invariants: raw-SQL trigger
+tests on both SQLite hosts, view tests on each clock, cascade and
+supersede property tests, and MCP integration tests of every gate named
+in section 9. CI runs <code>cargo fmt</code>,
+<code>clippy -D warnings</code>, <code>cargo test --workspace</code>,
+the W3C SPARQL suite, a feature matrix and the WebAssembly tests
+(<code>.github/workflows/ci.yml</code>). I ran none of it.</p>
+<p><code>views_decide_which_embeddings_are_visible</code> carries
+<code>negative_eval</code>. It stores paris at <code>[1, 0]</code> and
+lisbon at <code>[0.6, 0.8]</code>, retracts paris, and requires the now
+search for <code>[1, 0]</code> to return exactly <code>[lisbon]</code>;
+as-of and history return paris, and a valid-at instant past paris's
+interval returns lisbon alone
+(<code>crates/tiramemsu/tests/vector_recall.rs:198-246</code>). The
+excluded item is the nearest one, so an empty or unfiltered retriever
+fails. <code>every_hit_satisfies_the_graph_and_the_valid_instant</code>
+asserts an exact hit list that leaves out three same-text notes, by
+graph and by valid instant
+(<code>crates/tiramemsu/tests/text_retrieval.rs:191-236</code>).</p>
+<p><strong>The paper.</strong> <em>Layered Bitemporal Graphs: Statement
+Identity, Two Clocks, and Metagraphs as Tags</em>, revision 4, dated 3
+October 2026, single author. The arXiv package in
+<code>paper/arxiv/revision-4/</code> is marked "Prepared locally; not
+submitted to arXiv"; the paper's README gives a Zenodo DOI. It is a
+calculus of reference integrity, and it says it measures no "throughput,
+latency, storage overhead, or agent-memory quality"
+(<code>paper/layered-bitemporal-graphs.tex:1222-1224</code>).</p>
+<p><strong>Its checker's counts recompute from the committed code, and
+its output is not committed.</strong> The paper reports 2,470 reference
+graphs, 38,946 row subsets, 618,820 intersection cases, 19,053 minimal
+cascades, 1,730 admissible corrections, 200 metagraph roundtrips, 8,400
+snapshots and 1,000 journeys (<code>:1217-1221</code>). The results file
+it cites is <code>paper/review-v4/</code>, which is not in the tree; the
+README says review material is kept outside the repository. I recounted
+the exhaustive part with a standalone script written from the loop
+bounds in <code>paper/artifact/check_model.py:21-42</code>, and got
+2,470, 38,946, 618,820 and 19,053. The 200, 8,400 and 1,000 follow from
+the loop constants (<code>:94-107</code>, <code>:110-130</code>). The
+1,730 corrections depend on the seeded random generator and were not
+recomputed. The checker's docstring still says "for paper revision 2"
+(<code>:1</code>).</p>
+<p>The companion paper <code>statement-as-one-record/</code> commits its
+results: <code>validation-counts.tex</code> matches
+<code>validation-results.json</code>, whose 217,625 candidate stores are
+the sum of its four by-size rows.</p>
+<p><code>bench/backends/</code> compares SQLite, redb and Oxigraph on a
+WatDiv-style graph, with committed result files. The README's figures
+match them where I checked: at 10⁵ statements, bulk load 7.10 s against
+2.85 s, the Cypher 2-hop 1.94 ms against 0.32 ms and F1 13.9 ms against
+6.7 ms; at 10⁶, F1 23.2 ms against 20.2 ms
+(<code>bench/backends/results-100000.json</code>,
+<code>results-1000000.json</code>). These are database timings run on
+tiramemsu 0.8.0 on 27 October 2026, not memory quality.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the immutability in the file.</strong>
+<code>BEFORE DELETE</code> and <code>BEFORE UPDATE</code> triggers with
+a single permitted transition make "never forget" hold for any writer
+that opens the database, not only for your library.</li>
+<li><strong>Write the time predicates in one function.</strong> Every
+read path then gets as-of and valid-at for free, and a new path cannot
+forget them.</li>
+<li><strong>Make the event log a view over the fact table.</strong>
+Assertions and retraction stamps already are the log; a second table can
+drift from the rows it describes.</li>
+<li><strong>Cascade retraction to everything built on a fact.</strong>
+Layers and derived conclusions fall in the same transaction, and
+<code>dependents</code> shows the set before you commit.</li>
+<li><strong>Test the negative against the nearest neighbour.</strong>
+Retract the item that would rank first and assert the exact list.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Append-only with no erasure path.</strong> Decide how a
+secret or a person's data leaves before the first write; adding it later
+means a format change.</li>
+<li><strong>A default view that ignores valid time.</strong> Expose
+"currently true" as the agent's default, and make "currently believed"
+the explicit choice.</li>
+<li><strong>Correction that copies evidence by default.</strong> Make
+the caller say which layers carry over, or drop source and confidence
+unless asked.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one agent or one person who wants an auditable fact store
+with time travel and can live with keeping everything forever. The
+engineering is strong where a database's should be: integrity in the
+file, one time model, typed errors, budgets, and tests of each
+invariant. It is a store, not a memory policy. Nothing decides what to
+remember, extracts, reconciles a contradiction or scopes a reader.
+Multi-tenant products, memory about third parties, and anything subject
+to erasure requests should not adopt it before the crypto-shredding the
+README plans exists.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will crypto-shredding cover embeddings and the FTS index as well as
+statement values, and how does it meet the triggers?</li>
+<li>Should the MCP server stamp <code>sys:author</code> with something
+the operator configures, so the event log names a writer?</li>
+<li>Would <code>supersede</code> take an exclusion set, as the paper's
+correction workflow describes?</li>
+<li>Is there a configuration intended where an agent writes only to
+forks, so that merge requests become a gate rather than an option?</li>
+<li>Will <code>paper/review-v4/</code> be committed, so the 1,730
+corrections and the four engine probes can be checked from the
+tree?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Schema and integrity:</strong>
+<code>crates/tm-core/src/storage/ddl_v1.sql</code>,
+<code>ddl_date_guards.sql</code>, <code>ddl_embedding.sql</code>,
+<code>ddl_saved_answers.sql</code>.</li>
+<li><strong>Engine:</strong>
+<code>crates/tm-core/src/engine/ops.rs</code> (<code>write</code>,
+<code>retract</code>, <code>find_overlapping</code>, <code>meta</code>),
+<code>supersede.rs</code>, <code>cascade.rs</code>,
+<code>volatile.rs</code>, <code>mod.rs</code> (<code>begin</code>).</li>
+<li><strong>Views and reads:</strong>
+<code>crates/tm-core/src/view.rs</code> (<code>scan_predicates</code>),
+<code>read.rs</code>, <code>text.rs</code>, <code>recall.rs</code>,
+<code>conflict.rs</code>.</li>
+<li><strong>redb:</strong> <code>crates/tm-redb/src/store.rs</code>
+(<code>retract_returning_p</code>).</li>
+<li><strong>MCP:</strong>
+<code>crates/tiramemsu-mcp/src/tools.rs</code>,
+<code>branches.rs</code>, <code>config.rs</code>.</li>
+<li><strong>Bridge:</strong> <code>bindings/json/src/tx.rs</code>,
+<code>bindings/json/src/read.rs</code>.</li>
+<li><strong>Tests:</strong>
+<code>crates/tm-core/tests/never_forget.rs</code>,
+<code>temporal_views.rs</code>;
+<code>crates/tiramemsu/tests/vector_recall.rs</code>,
+<code>text_retrieval.rs</code>;
+<code>crates/tiramemsu-mcp/tests/server.rs</code>.</li>
+<li><strong>Paper:</strong>
+<code>paper/layered-bitemporal-graphs.tex</code>,
+<code>paper/artifact/check_model.py</code>,
+<code>paper/statement-as-one-record/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'Valid::from\([^)]*now|from: *Some\([^)]*now' -- crates bindings</code>
+(tests excluded) — no match; control
+<code>git grep -n -E 'Valid::from\(' -- crates</code> matches the README
+and benches.</li>
+<li><code>git grep -n -i -E 'tenant|user_id|agent_id|namespace_id|owner_id' -- 'crates/*.rs' 'bindings/*'</code>
+(tests excluded) — no match; control
+<code>git grep -c -i -E 'tenant|user_id|agent_id' -- crates</code>
+matches <code>crates/tiramemsu/README.md</code>.</li>
+<li><code>git grep -n -i -E 'author' -- crates/tiramemsu-mcp/src</code>
+— three tool descriptions (<code>tools.rs:324</code>, <code>:411</code>,
+<code>:478</code>); no write of <code>sys:author</code>.</li>
+<li><code>git grep -n -i -E 'setVolatile|set_volatile|"volatile"' -- bindings crates/tiramemsu/src crates/tiramemsu-cli</code>
+— a coverage-reason name in <code>saved.rs</code> and a type in
+<code>bindings/node/lib/index.ts</code>; no bridge or CLI writer.</li>
+<li><code>grep -n -E '^        name: "' crates/tiramemsu-mcp/src/tools.rs</code>
+— 37 tools, none named <code>retract</code>; the five ELPI tools are
+behind a non-default feature.</li>
+<li><code>git grep -n -i -E 'fn supersede[a-z_]*|exclude' -- crates/tm-core/src/engine crates/tiramemsu/src/db.rs crates/tiramemsu/src/view.rs bindings/json/src</code>
+— <code>supersede</code> once, and <code>excluded</code> in the volatile
+upsert; no exclusion option.</li>
+<li><code>git grep -n -i -E 'tombstone'</code> — design documents and
+proposals only; no code.</li>
+<li><code>git ls-files paper | grep review</code> — one hit,
+<code>paper/arxiv/revision-4/layered-bitemporal-graphs-arxiv-preview-v4.pdf</code>;
+no <code>paper/review-v4/</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-08</strong> — <a
+href="https://github.com/Volland/tiramemsu/commit/bc1aa0219831477f1db83a99aaec656bbb31b131"><code class="commit-id" title="bc1aa0219831477f1db83a99aaec656bbb31b131">bc1aa021…</code></a>
+— first report, at a site commit after the 0.14.0 release, dated 8
+December 2026. Three marks: <code>bitemporal</code>,
+<code>audit_log</code> and <code>negative_eval</code>;
+<code>human_review</code> withheld because main-memory writes bypass the
+merge queue (<a href="#9-reliability-safety-and-trust">section 9</a>).
+Screened before reading from a full clone: <code>Cargo.toml</code>,
+<code>Cargo.lock</code>, the Node binding's package files and two crate
+manifests inside the 7-day cooldown; build-time execution at
+<code>bindings/node/build.rs</code>,
+<code>bindings/python/build.rs</code> and
+<code>bindings/python/tests/conftest.py</code>;
+<code>bindings/python/pyproject.toml</code> without a lockfile; a
+<code>CLAUDE.md</code> addressed to agents, read as data. Read with
+<code>git grep</code> and <code>sed</code>; nothing from the repository
+was installed, built or run. I recounted the paper's enumerated checks
+with a standalone script of my own.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

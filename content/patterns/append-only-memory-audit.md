@@ -620,6 +620,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [ARC-Forge](../../systems/arc-forge/) keeps the record out of reach of everything that reads the memory. Each card write, published or failed, appends a row to `cards/cards.jsonl` with the game, the card id, the levels covered and the outcome. The attempt's request, response and text stay in `cards/<game>/Cnn/` beside it, in a directory set to `0700` before any player or reviewer starts. The row follows the publish rather than preceding it, so a process killed between the two leaves a card with no row (`agi3/work/arc_code/review_scheduler.py:726-783`, `:830-848`).
 
+[Tiramemsu](../../systems/tiramemsu/) derives its mutation record from the fact table instead of keeping a second one. A statement is inserted once and may be stamped retracted once, with a kind (explicit, cascade, supersede, cardinality), and the `event` view is those two moments for every row; `BEFORE DELETE`, single-retraction and no-replace triggers, plus date guards tying each stamp to the active transaction, hold that for any writer of the SQLite file (`crates/tm-core/src/storage/ddl_v1.sql:72-108`, `crates/tm-core/src/storage/ddl_date_guards.sql:4-19`), and a raw-connection test proves the refusals (`crates/tm-core/tests/never_forget.rs:37-90`). The record cannot drift from the state because it is the state. What it lacks is an actor: who and why are optional statements about the transaction, and the MCP server never writes them.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

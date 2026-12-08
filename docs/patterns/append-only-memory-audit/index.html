@@ -1315,6 +1315,20 @@ reviewer starts. The row follows the publish rather than preceding it,
 so a process killed between the two leaves a card with no row
 (<code>agi3/work/arc_code/review_scheduler.py:726-783</code>,
 <code>:830-848</code>).</p>
+<p><a href="../../systems/tiramemsu/">Tiramemsu</a> derives its mutation
+record from the fact table instead of keeping a second one. A statement
+is inserted once and may be stamped retracted once, with a kind
+(explicit, cascade, supersede, cardinality), and the <code>event</code>
+view is those two moments for every row; <code>BEFORE DELETE</code>,
+single-retraction and no-replace triggers, plus date guards tying each
+stamp to the active transaction, hold that for any writer of the SQLite
+file (<code>crates/tm-core/src/storage/ddl_v1.sql:72-108</code>,
+<code>crates/tm-core/src/storage/ddl_date_guards.sql:4-19</code>), and a
+raw-connection test proves the refusals
+(<code>crates/tm-core/tests/never_forget.rs:37-90</code>). The record
+cannot drift from the state because it is the state. What it lacks is an
+actor: who and why are optional statements about the transaction, and
+the MCP server never writes them.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>
