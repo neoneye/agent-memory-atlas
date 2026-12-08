@@ -384,6 +384,8 @@ wired: the row changes status and the losing edge is still served
 
 [Provena](../../systems/provena/) detects on write and has a person resolve, and the resolution is an edge. A claim with the same subject and predicate, a different value and an overlapping validity interval opens a `related_to` case; a human key decides it as contradiction, temporal change or dismissed, and a temporal change must name the superseding claim (`src/web/app.py:258-266`, `:429-448`). The decision adds `contradicts` or `supersedes` and writes no status, which the architecture document states, so retrieval, which filters on status, keeps delivering the older claim until the reviewer also sets it superseded.
 
+[HiveDock](../../systems/hivedock/) has a model detect and a person resolve, and the person must write the result. Its refinement pass proposes `conflict` actions over memories that disagree, optionally with a recommended source; the action waits pending and changes nothing. `refinement_apply` refuses a conflict unless the person names one of the originals as the source and supplies the final text, retires every original in the same transaction, and keeps them for undo (`src-tauri/src/telemetry_store/refinement.rs:723-800`). The disposition is a replacement rather than a status, so retrieval needs no filter to stop serving the losing side. Detection runs only when a person starts a refinement run.
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

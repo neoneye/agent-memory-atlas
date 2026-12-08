@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 961 reports.</strong></p>
+<p><strong>This page covers all 962 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40114,6 +40114,58 @@ a browser panel.</li>
 <li>Do not copy when: one store serves several repositories and a
 project's memory must stay out of another's prompt, or a rejected value
 must stay rejected.</li>
+</ul>
+<h3 id="hivedock"><a
+href="../systems/hivedock/"><code>hivedock</code></a></h3>
+<ul>
+<li>Best idea: <strong>make the model's cleanup a proposal, and make a
+person write the result of a conflict.</strong> Refinement output is
+stored as pending actions with a signature of each original;
+<code>refinement_apply</code> marks an action stale when an original
+changed or was pinned, refuses a conflict without a person-chosen source
+and confirmed text, and every applied change can be undone
+(<code>src-tauri/src/memory_refinement.rs:1</code>,
+<code>src-tauri/src/telemetry_store/refinement.rs:723-800</code>).</li>
+<li>Second idea: a recall hands the agent a ten-minute context token
+that admits source excerpts only for the memory ids it just returned,
+capped at 8,000 characters, so an agent can check a memory against its
+conversation without a general transcript read
+(<code>src-tauri/src/memory_mcp.rs:940-948</code>).</li>
+<li>Biggest risk: <strong>the loopback API answers any origin with no
+credential.</strong> Every response carries
+<code>Access-Control-Allow-Origin: *</code>, the code's contract says no
+authentication, and <code>/memory/context</code>,
+<code>/memory/profile</code> and <code>/memory/recall</code> return
+memory while <code>/memory/hook</code> buffers a planted user message
+for extraction (<code>src-tauri/src/agent_http.rs:107</code>,
+<code>:383-384</code>,
+<code>src-tauri/src/memory_ingest.rs:214-252</code>).</li>
+<li>Second risk: the profile's advertised human gate is bypassed by the
+L2/L3 scheduler, on by default, which drafts and publishes in one call;
+the deletion tombstone is keyed on the hash of the session key and the
+record's ordinal, so a reordered re-extraction brings a deleted value
+back; the vault key is <code>SHA-256(password)</code> and the password
+is stored under a key derived from the host name.</li>
+<li>Most reusable component: the refinement apply and undo in
+<code>src-tauri/src/telemetry_store/refinement.rs</code>, the
+evidence-token read in <code>src-tauri/src/memory_evidence.rs</code>,
+and the ranking fixture with forbidden ids in
+<code>src-tauri/src/memory_retrieval/fixtures.json</code> and
+<code>evaluation.rs</code>.</li>
+<li>Maturity impression: Apache-2.0 with no rider and no licence field
+in any manifest; 76,223 lines of Rust under <code>src-tauri/src</code>
+and 35,284 of TypeScript, in 134 commits from 5 June to 8 December 2026,
+130 by one author, version 2.1.2; 821 Rust test functions run by
+<code>cargo test</code> in CI, none run here; four design documents the
+code cites as its contracts are not in the tree at any commit. Two
+marks: <code>human_review</code>, <code>negative_eval</code>.</li>
+<li>Study when: one developer runs several coding agents on one machine
+and wants them to share decisions and preferences with no per-client
+setup, and wants a person in the loop for the model's
+deduplication.</li>
+<li>Do not copy when: the machine runs untrusted web content, the vault
+would sit on a third-party store, a deleted memory must stay deleted, or
+every memory must be reviewed before an agent sees it.</li>
 </ul>
         </article>
       </div>

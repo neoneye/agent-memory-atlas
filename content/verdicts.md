@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 961 reports.**
+**This page covers all 962 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8933,3 +8933,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, 17,946 lines of TypeScript under `src/` including a 5,284-line browser panel, 256 commits from 17 August to 25 November 2026 under one author's two names plus a stats bot, version 0.11.0. 54 Vitest spec files run in CI, with negative cases paired against positive controls; an LLM-judged evaluation harness is committed without run output. Two marks.
 - Study when: you want a review gate that covers deletion and pinning as well as writes, kept off the model's tool surface, on a harness with a browser panel.
 - Do not copy when: one store serves several repositories and a project's memory must stay out of another's prompt, or a rejected value must stay rejected.
+
+### [`hivedock`](../systems/hivedock/)
+- Best idea: **make the model's cleanup a proposal, and make a person write the result of a conflict.** Refinement output is stored as pending actions with a signature of each original; `refinement_apply` marks an action stale when an original changed or was pinned, refuses a conflict without a person-chosen source and confirmed text, and every applied change can be undone (`src-tauri/src/memory_refinement.rs:1`, `src-tauri/src/telemetry_store/refinement.rs:723-800`).
+- Second idea: a recall hands the agent a ten-minute context token that admits source excerpts only for the memory ids it just returned, capped at 8,000 characters, so an agent can check a memory against its conversation without a general transcript read (`src-tauri/src/memory_mcp.rs:940-948`).
+- Biggest risk: **the loopback API answers any origin with no credential.** Every response carries `Access-Control-Allow-Origin: *`, the code's contract says no authentication, and `/memory/context`, `/memory/profile` and `/memory/recall` return memory while `/memory/hook` buffers a planted user message for extraction (`src-tauri/src/agent_http.rs:107`, `:383-384`, `src-tauri/src/memory_ingest.rs:214-252`).
+- Second risk: the profile's advertised human gate is bypassed by the L2/L3 scheduler, on by default, which drafts and publishes in one call; the deletion tombstone is keyed on the hash of the session key and the record's ordinal, so a reordered re-extraction brings a deleted value back; the vault key is `SHA-256(password)` and the password is stored under a key derived from the host name.
+- Most reusable component: the refinement apply and undo in `src-tauri/src/telemetry_store/refinement.rs`, the evidence-token read in `src-tauri/src/memory_evidence.rs`, and the ranking fixture with forbidden ids in `src-tauri/src/memory_retrieval/fixtures.json` and `evaluation.rs`.
+- Maturity impression: Apache-2.0 with no rider and no licence field in any manifest; 76,223 lines of Rust under `src-tauri/src` and 35,284 of TypeScript, in 134 commits from 5 June to 8 December 2026, 130 by one author, version 2.1.2; 821 Rust test functions run by `cargo test` in CI, none run here; four design documents the code cites as its contracts are not in the tree at any commit. Two marks: `human_review`, `negative_eval`.
+- Study when: one developer runs several coding agents on one machine and wants them to share decisions and preferences with no per-client setup, and wants a person in the loop for the model's deduplication.
+- Do not copy when: the machine runs untrusted web content, the vault would sit on a third-party store, a deleted memory must stay deleted, or every memory must be reviewed before an agent sees it.

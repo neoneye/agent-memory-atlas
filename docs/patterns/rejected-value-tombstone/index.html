@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 94 systems of
-961 carry the mark, and <a
+962 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -292,7 +292,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>94 systems of
-961 in the atlas carry the mark.</strong> The
+962 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -1068,6 +1068,20 @@ identical human decisions. Head and tail compare case-sensitively while
 node identity folds case; a PostgreSQL error loads no corrections; node
 deletions are recorded as <code>element_kind</code> node and nothing
 reads them; no test exercises the skip.</p>
+<p><strong><a href="../../systems/hivedock/">HiveDock</a> keys its
+tombstone on a position, so it guards the slot and not the
+value.</strong> Deleting an extracted memory records its id in
+<code>l1_deletion_tombstones</code> and syncs that id to every device.
+The id is the hash of the session's event key and the record's ordinal
+in the extraction output, and a native transcript keeps one event key
+across revisions, each of which re-extracts the session
+(<code>src-tauri/src/telemetry_store/memory_store.rs:70-83</code>,
+<code>src-tauri/src/telemetry_store.rs:327-333</code>,
+<code>:566-572</code>). The check skips whatever the model now puts at
+the deleted ordinal. If the model reorders its output, the deleted value
+comes back at another position and an unrelated record is dropped in its
+place. It is <a href="../../systems/atmem/">AtMem</a>'s occurrence key
+with the occurrence reduced to a list index.</p>
 <h3 id="sorted-by-what-actually-stops-the-value">Sorted by what actually
 stops the value</h3>
 <p>The mark covers four different mechanisms. The table sorts the

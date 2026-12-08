@@ -965,6 +965,18 @@ name the superseding claim (<code>src/web/app.py:258-266</code>,
 <code>supersedes</code> and writes no status, which the architecture
 document states, so retrieval, which filters on status, keeps delivering
 the older claim until the reviewer also sets it superseded.</p>
+<p><a href="../../systems/hivedock/">HiveDock</a> has a model detect and
+a person resolve, and the person must write the result. Its refinement
+pass proposes <code>conflict</code> actions over memories that disagree,
+optionally with a recommended source; the action waits pending and
+changes nothing. <code>refinement_apply</code> refuses a conflict unless
+the person names one of the originals as the source and supplies the
+final text, retires every original in the same transaction, and keeps
+them for undo
+(<code>src-tauri/src/telemetry_store/refinement.rs:723-800</code>). The
+disposition is a replacement rather than a status, so retrieval needs no
+filter to stop serving the losing side. Detection runs only when a
+person starts a refinement run.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert

@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Tauri desktop app that captures
+eleven coding agents' sessions into one local SQLite memory, distils
+facts and a profile, and injects them back.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="HiveDock — Agent Memory Atlas">
+    <meta property="og:description" content="A Tauri desktop app that
+captures eleven coding agents' sessions into one local SQLite memory,
+distils facts and a profile, and injects them back.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HiveDock — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Tauri desktop app that
+captures eleven coding agents' sessions into one local SQLite memory,
+distils facts and a profile, and injects them back.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>HiveDock — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "HiveDock",
+      "description": "A Tauri desktop app that captures eleven coding agents' sessions into one local SQLite memory, distils facts and a profile, and injects them back.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A desktop dock that gives eleven coding
+agents one SQLite memory and asks a person before it merges what it
+extracted</p>
+          <h1>HiveDock</h1>
+          <p class="document-deck">A Tauri desktop app that captures
+eleven coding agents' sessions into one local SQLite memory, distils
+facts and a profile, and injects them back.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Zafer-Liu/hivedock">
+              <span>Source</span>
+              <strong>Zafer-Liu/hivedock</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Zafer-Liu/hivedock/commit/37b576b0278b5fc6d38bd81c3fb751d8c3c9ed83" title="37b576b0278b5fc6d38bd81c3fb751d8c3c9ed83">
+              <span>Analyzed revision</span>
+              <code>37b576b0…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-08</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Zafer-Liu--hivedock" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Zafer-Liu--hivedock</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, unmodified and with no rider; no package.json or Cargo.toml
+declares a licence</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>76,223
+lines of Rust under src-tauri/src, 35,465 of them non-test code in the
+memory_*, telemetry_store and cloud_sync modules; 35,284 lines of
+TypeScript under frontend/src; a 616-line Rust sync server under
+vault/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>134
+commits from 5 June to 8 December 2026, 130 by Zafer_Liu and four
+release commits by github-actions[bot]; version 2.1.2; renamed from
+Agent Manager to Vibe Assistant and then to HiveDock</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>821
+Rust test functions, 529 of them in the memory, telemetry-store and
+cloud-sync modules, run by cargo test in CI; one frontend test file;
+none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>HiveDock is a Tauri desktop app that gives the coding agents on one
+machine a shared memory, skill library and MCP configuration. It
+captures every session of eleven clients into one SQLite ledger,
+extracts one to three typed records per session, and consolidates them
+into a working memory and a profile that are injected back into every
+client. The notable part is the refinement queue: a model proposes
+merges and rewrites, nothing changes until a person applies them, and a
+conflict needs a person to choose the source and confirm the text. The
+weak part is the perimeter. The loopback API answers any web origin with
+no credential, and a scheduler that is on by default bypasses the
+profile's advertised human gate.</p>
+<p>It has its own store. It does not copy other clients' memory files:
+it reads their transcripts and hook events and keeps what it extracts in
+its own SQLite file, under one owner, <code>agent-manager</code>
+(<code>src-tauri/src/memory_ingest.rs:39</code>). The skill and MCP
+halves of the app do write into other clients' configuration and skill
+directories, and are outside this report.</p>
+<p><strong>Licence.</strong> Apache-2.0, and the code points at a
+specification the tree has never contained. Four design documents are
+cited from seven source files as the contract a module implements —
+<code>docs/16-cloud-memory-vault-design.md</code> for the sync engine
+(<code>src-tauri/src/cloud_sync.rs:2</code>),
+<code>docs/30-dsh-bridge-plugin-plan.md</code> for the unauthenticated
+loopback routes (<code>src-tauri/src/agent_http.rs:383</code>), and two
+more for history archival and Hive Plaza. No <code>docs/</code>
+directory exists at any of the 134 commits. The Baidu Netdisk sync
+target downloads an OpenList release from GitHub and runs it as a local
+gateway (<code>src-tauri/src/openlist_runtime.rs:367</code>), and the
+tree does not state that program's terms.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is an extracted sentence about the user's work, and it is
+trusted the moment it is written. The layers above it are summaries with
+a lifecycle.</p>
+<p><strong>L0 is what happened.</strong> Every hook event and every
+scanned transcript becomes a row in <code>agent_events</code>, one row
+per session for native transcripts, with the conversation text and an
+extraction state of pending, stored or failed
+(<code>src-tauri/src/telemetry_store.rs:327-333</code>,
+<code>:566-580</code>). It is evidence, never injected whole.</p>
+<p><strong>L1 is what was said, and it is live at once.</strong> When a
+session goes idle, the extraction prompt asks for at most three records,
+the first a session summary, each typed and tagged with a durability,
+with <code>long_term</code> reserved for preferences the user stated
+explicitly (<code>src-tauri/src/memory_ingest.rs:512-518</code>). The
+records are inserted with no status and are searchable by
+<code>recall_memory</code> on the next call. A transcript revision
+deletes the session's unedited rows and extracts again
+(<code>src-tauri/src/telemetry_store.rs:566-572</code>).</p>
+<p><strong>An L1 row stops being acted on in three ways.</strong> A
+person deletes it, which writes a tombstone on its id
+(<code>src-tauri/src/telemetry_store/l1_sync.rs:21-36</code>). A person
+edits it, which marks it protected from re-extraction and refinement
+(<code>src-tauri/src/telemetry_store/memory_store.rs:1104-1119</code>).
+Or a person applies a refinement action that replaces it with a merged
+copy, which can be undone. Nothing expires an L1 row, and nothing marks
+one doubted.</p>
+<p><strong>L2 and L3 are documents with states.</strong> L2, the working
+memory, is a map-reduce of recent L1 and is written
+<code>published</code>
+(<code>src-tauri/src/memory_ingest/layers.rs:425-433</code>). L3, the
+profile, is written <code>draft</code> from published L2 plus long-term
+L1 decisions, constraints and preference candidates
+(<code>src-tauri/src/memory_ingest/layers.rs:69-86</code>,
+<code>:543-550</code>). Publishing archives the previous version. Only
+<code>published</code> documents are injected.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Extracted L1 records are live on arrival; a refinement proposal waits for a person; the L3 profile's draft can be published by a person or by the default scheduler</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Extracted L1 records are live on arrival; a refinement proposal waits for a person; the L3 profile&#39;s draft can be published by a person or by the default scheduler
+flowchart TD
+  cap[&quot;Client hooks, bridge,&lt;br/&gt;transcript scans&quot;]
+  cap --&gt; l0[&quot;L0 agent_events&lt;br/&gt;one row per session&quot;]
+  l0 --&gt; ext[&quot;Extraction model&lt;br/&gt;1 to 3 typed records&quot;]
+  ext --&gt; tomb{&quot;Row id = hash of&lt;br/&gt;session key, position&lt;br/&gt;Tombstoned?&quot;}
+  tomb --&gt;|&quot;yes: that position&lt;br/&gt;is skipped&quot;| skip[&quot;Not written&quot;]
+  tomb --&gt;|&quot;no&quot;| l1[&quot;L1 row, live&lt;br/&gt;no status&quot;]
+  l1 --&gt; recall[&quot;recall_memory&lt;br/&gt;/memory/recall&quot;]
+  l1 --&gt; refine[&quot;Refinement model&lt;br/&gt;merge, rewrite, conflict&quot;]
+  refine --&gt; pending[&quot;Action pending&lt;br/&gt;originals unchanged&quot;]
+  pending --&gt;|&quot;person applies&lt;br/&gt;in desktop UI&quot;| l1
+  l1 --&gt; l2[&quot;L2 map-reduce&lt;br/&gt;saved published&quot;]
+  l2 --&gt; draft[&quot;L3 profile&lt;br/&gt;saved draft&quot;]
+  draft --&gt;|&quot;person publishes&quot;| pub[&quot;L3 published&lt;br/&gt;old one archived&quot;]
+  draft --&gt;|&quot;scheduler, on by&lt;br/&gt;default, same call&quot;| pub
+  pub --&gt; inject[&quot;Injected every prompt&lt;br/&gt;and get_user_profile&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Rust backend under <code>src-tauri/</code> and a React frontend
+under <code>frontend/</code>, packaged by Tauri 2 for Windows, macOS and
+Linux. Everything memory-related lives in one SQLite file,
+<code>telemetry.sqlite3</code>, in the app's data directory per the
+README; the schema is at version 11
+(<code>src-tauri/src/telemetry_store/schema.rs:538</code>). Embedding
+vectors live in a separate cache database that the code calls disposable
+(<code>src-tauri/src/memory_backend/local_semantic.rs:1-3</code>).</p>
+<p>The running app owns four services: a loopback HTTP server on
+<code>127.0.0.1:9420</code> for hooks, injection and the bridge plugin
+(<code>src-tauri/src/agent_http.rs:23-24</code>); a standalone MCP
+server binary that clients launch over stdio; the background schedulers
+started at setup (<code>src-tauri/src/lib.rs:200-220</code>); and, when
+enabled, cloud sync. Extraction, consolidation, refinement and domain
+routing need an OpenAI-compatible chat model, local through Ollama or
+remote; semantic recall needs an embedding endpoint and falls back to
+keyword search without one.</p>
+<p>The optional sync server, <code>vault/</code>, is a 616-line Axum
+service over SQLite that stores encrypted objects with compare-and-swap
+revisions behind a bearer token. The other targets are WebDAV, S3 and
+Baidu Netdisk, each holding the whole vault as one encrypted envelope
+file.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>One installer per platform, no server to run, and no model needed to
+capture: sessions queue in the ledger until a model is configured. Hook
+installation is one click per client and writes <code>curl</code>
+commands into each client's configuration
+(<code>src-tauri/src/memory_ingest/hooks.rs:55-62</code>). The store is
+readable SQLite, and Settings offers export and import. The cost is the
+model bill: one extraction call per session, a map call per 50 L1
+records and a reduce call for each L2 rebuild, one profile call for L3,
+and the refinement model's calls when a person runs it.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>IngestStore::handle_hook</code>
+writes the payload to <code>agent_events</code> and buffers user and
+assistant messages by session
+(<code>src-tauri/src/memory_ingest.rs:214-260</code>); the idle flusher
+hands finished sessions to extraction workers
+(<code>:1538-1597</code>).</li>
+<li><strong>Extraction.</strong> <code>l1_extraction_messages</code>
+(<code>src-tauri/src/memory_ingest.rs:512-518</code>) and
+<code>store_typed_l1_memories</code>, which derives each row id from the
+session key and the record's position and skips tombstoned and edited
+ids
+(<code>src-tauri/src/telemetry_store/memory_store.rs:6-108</code>).</li>
+<li><strong>Recall.</strong> <code>recall_memory</code> →
+<code>memory_retrieval::recall_with_budget</code>: domain routing,
+keyword and semantic candidates, <code>select_candidates</code> against
+the ledger, RRF and MMR
+(<code>src-tauri/src/memory_retrieval.rs:84-120</code>).</li>
+<li><strong>Injection.</strong>
+<code>load_shared_context_documents</code> reads published L2 and L3 and
+user-defined L3 entries
+(<code>src-tauri/src/memory_mcp.rs:1102-1131</code>); per-turn injection
+is skipped when the content fingerprint is unchanged.</li>
+<li><strong>Consolidation.</strong> <code>consolidate_l2</code>,
+<code>draft_l3</code> and the scheduler
+<code>start_l2_l3_refresh_scheduler</code>
+(<code>src-tauri/src/memory_ingest/layers.rs:374-444</code>,
+<code>:449-560</code>, <code>:679-734</code>).</li>
+<li><strong>Correction.</strong> <code>delete_local_l1_memory</code>,
+<code>update_local_l1_memory</code>
+(<code>src-tauri/src/telemetry_store/memory_store.rs:1104-1150</code>)
+and the refinement commands
+(<code>src-tauri/src/memory_refinement.rs:1151-1402</code>,
+<code>src-tauri/src/telemetry_store/refinement.rs</code>).</li>
+<li><strong>Sync.</strong> <code>cloud_sync::run_sync</code>,
+<code>server_sync.rs</code> for the REST server and
+<code>envelope.rs</code> for the single-file targets; conflicts are
+resolved by <code>cloud_vault_resolve_conflict</code>
+(<code>src-tauri/src/cloud_sync.rs:597-727</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>agent_events            event_key UNIQUE, source, session_id, project_path, event_type,
+                        payload_json, conversation_text, conversation_state, l1_state
+local_memory_items      id, source_event_key, ordinal, memory, memory_type, durability,
+                        source, session_id, user_defined, origin_device, event_time,
+                        created_at, updated_at, UNIQUE(source_event_key, ordinal)
+local_memory_domains    memory_id, domain_id, weight 0..1, source auto|manual|backfill
+memory_layer_documents  id, layer l2|l3, scope &#39;global&#39;, content,
+                        state draft|published|archived|failed, window_start, window_end,
+                        created_at, published_at
+memory_layer_sources    document_id, source_layer l1|l2, source_id
+l1_deletion_tombstones  memory_id, deleted_at
+memory_refinement_*     runs (JSON payload), inputs, reviews, edits, provenance
+cloud_sync_conflicts    object_key, base_content, local_content, remote_content, ...</code></pre>
+<p>(<code>src-tauri/src/telemetry_store/schema.rs:619-878</code>,
+<code>src-tauri/src/telemetry_store/refinement.rs:13-36</code>.)
+<code>event_time</code> is the source event's timestamp, not a validity
+time. <code>scope</code> on a layer document is always written
+<code>'global'</code>
+(<code>src-tauri/src/telemetry_store/memory_store.rs:767-770</code>).
+The provenance from an L2 or L3 document to the L1 ids it used is a real
+join table, and refinement carries it to the merged copy.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>recall_memory</code> takes a query, a limit up to 12, optional
+domain ids and a <code>domain_mode</code> of auto, manual or off
+(<code>src-tauri/src/memory_mcp.rs:932-939</code>). In auto mode a
+decision model picks up to two domains, and the tool's own description
+says low-confidence routing falls back to global recall. Keyword
+candidates are SQL <code>LIKE</code> substrings, chosen so CJK text
+matches exactly
+(<code>src-tauri/src/telemetry_store/memory_store.rs:1033-1060</code>).
+Semantic candidates come from the embedding cache.
+<code>select_candidates</code> drops any nomination whose id is not in
+the ledger or whose text no longer matches it, applies the domain filter
+before truncation, and fuses with RRF (k 60) and MMR (0.85)
+(<code>src-tauri/src/memory_retrieval.rs:15-26</code>).</p>
+<p>A recall returns an <code>evidence_access.context_token</code>.
+<code>read_memory_evidence</code> reads bounded source excerpts only for
+ids that recall just returned, for ten minutes and 8,000 characters
+(<code>src-tauri/src/memory_mcp.rs:940-948</code>). The agent reaches
+the conversation text behind a memory without a general transcript
+read.</p>
+<p>L2 and L3 are not retrieved; they are injected, within a 10,000-token
+budget (<code>src-tauri/src/memory_mcp.rs:964</code>). A SessionStart
+hook gets the profile plus the 30-day working memory once, each
+UserPromptSubmit gets the profile and the user-defined profile entries
+when their fingerprint changed, and the MCP server's initialisation
+instructions carry both (<code>:994-1001</code>,
+<code>:1139-1141</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Capture never blocks the agent: a hook is a <code>curl</code> with a
+five-second timeout that fails silently when the app is closed
+(<code>src-tauri/src/memory_ingest/hooks.rs:55-62</code>,
+<code>:85</code>). Extraction runs after the session goes idle, so an L1
+record is retrievable some minutes after the session ends, plus the
+model call. Semantic recall of it waits for the background embedding
+build; keyword recall does not.</p>
+<p>L2 and L3 rebuild the whole document. The scheduler wakes every 30
+minutes, ten minutes after start; it rebuilds L2 when new L1 evidence
+exists and seven days have passed, and rebuilds and publishes L3 when L2
+is newer and 30 days have passed
+(<code>src-tauri/src/memory_ingest/layers.rs:574-586</code>,
+<code>:679-790</code>). One atomic flag serialises manual and scheduled
+runs. Nothing rewrites L1 in the background: refinement runs only when a
+person starts it.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Six MCP tools, all reads: <code>recall_memory</code>,
+<code>read_memory_evidence</code>, <code>list_memory_domains</code>,
+<code>get_user_profile</code>, <code>list_shared_skills</code> and
+<code>read_shared_skill</code>
+(<code>src-tauri/src/memory_mcp.rs:930-962</code>,
+<code>:1332-1368</code>). An agent cannot write, correct or delete a
+memory through them. It writes by talking: its sessions are captured and
+extracted. The L3 profile carries a fixed section telling every agent
+these tools exist, appended in code so a regenerated profile keeps it
+(<code>src-tauri/src/memory_mcp.rs:966-975</code>).</p>
+<p>The same reads are served over the loopback HTTP API for the DeepSeek
+Harness bridge, whose plugin also falls back to a snapshot file of the
+last injected context when the app is down
+(<code>src-tauri/src/dsh_injection.rs:16</code>,
+<code>:290-295</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The loopback API answers any origin and asks for
+nothing.</strong> Every response carries
+<code>Access-Control-Allow-Origin: *</code>
+(<code>src-tauri/src/agent_http.rs:107</code>), and the routes read
+their body as JSON whatever its content type. The code cites its
+contract as <code>POST、CORS *、仅本机、无鉴权</code>: POST, any origin,
+loopback only, no authentication (<code>:383-384</code>).
+<code>GET /memory/context</code> returns the injected context,
+<code>POST /memory/profile</code> the published L3, and
+<code>POST /memory/recall</code> a recall (<code>:96-101</code>,
+<code>:386-418</code>). <code>POST /memory/hook</code> writes the body
+to the ledger and, with a session id and a prompt, buffers it as a user
+message for extraction
+(<code>src-tauri/src/memory_ingest.rs:214-252</code>). A web page open
+in the user's browser can therefore send simple requests to all of
+these. Whether a browser lets a public page reach a loopback port is the
+browser's decision, and the app adds no defence of its own. Any local
+process can do the same.</p>
+<p><a href="../sno-station/">Sno Station</a>, a comparable multi-client
+sidecar, checks a random token from a discovery file before any route.
+HiveDock's hooks are <code>curl</code> commands with no header to carry
+one.</p>
+<p><strong>The profile's human gate is a default-off property.</strong>
+The README promises <em>"a human-gated long-term Profile"</em>
+(<code>README.md:42</code>). <code>draft_l3</code>'s docstring says
+<em>"Build, but never automatically publish"</em>
+(<code>src-tauri/src/memory_ingest/layers.rs:446</code>), and
+<code>publish_memory_layer_document</code> says publishing is the only
+operation that may replace the profile
+(<code>src-tauri/src/telemetry_store/memory_store.rs:795-796</code>).
+The scheduler calls <code>draft_l3</code> and then
+<code>publish_memory_layer_document</code> on the result
+(<code>src-tauri/src/memory_ingest/layers.rs:785-788</code>), and
+<code>AutoRefreshConfig</code> defaults to enabled (<code>:584</code>).
+The README's own scheduler section says it auto-publishes
+(<code>README.md:154</code>). With the default settings, the model
+writes the profile every agent receives on every prompt, at most once
+every 30 days.</p>
+<p><strong>The deletion tombstone is keyed on a position.</strong> An L1
+row's id is the hash of its session's event key and the record's ordinal
+in the extraction output
+(<code>src-tauri/src/telemetry_store/memory_store.rs:70-71</code>). A
+native transcript keeps one event key across revisions, and each
+revision deletes the session's unedited rows and extracts again
+(<code>src-tauri/src/telemetry_store.rs:327-333</code>,
+<code>:566-572</code>). The tombstone check then skips whichever record
+lands at the deleted position, with the comment <em>"A deleted item
+still consumes its stable source ordinal"</em>
+(<code>src-tauri/src/telemetry_store/memory_store.rs:80-83</code>). If
+the model orders the records differently, the deleted value returns at
+another position and an unrelated record at the old one is dropped.
+Re-extraction of the same text is not deterministic, so this depends
+only on the model's output. Edits are protected by the same positional
+id.</p>
+<p><strong>Deletion stops at L1.</strong> Deleting a row tombstones it
+and purges conversation text no other memory references, and leaves the
+published L2 and L3 that summarised it in place until the next rebuild.
+Their <code>memory_layer_sources</code> rows are not touched by either
+delete path (recorded search below).</p>
+<p><strong>The vault key is one unsalted hash.</strong>
+<code>vault_key</code> is <code>SHA-256(password)</code>, with no salt
+or work factor (<code>src-tauri/src/cloud_sync/crypto.rs:9-16</code>).
+Every remote object is AES-256-GCM under that key, so a copy of the
+vault on WebDAV, S3 or Baidu Netdisk can be attacked offline at hash
+speed. The sync password is also stored, encrypted with
+<code>derive_key</code>, which is <code>SHA-256</code> of a constant and
+<code>COMPUTERNAME</code> or <code>HOSTNAME</code>, falling back to the
+constant <code>"agent-manager"</code>
+(<code>src-tauri/src/cloud_sync.rs:432</code>,
+<code>src-tauri/src/llm.rs:10-21</code>). The README says the keys are
+<em>"never stored"</em> (<code>README.md:192</code>). The derived key is
+not; the password it comes from is, under a key anyone with the database
+and the host name can compute. API keys use the same scheme.</p>
+<p><strong>Cross-device conflicts wait for a person.</strong> When a
+published L2 or L3, or a user-defined L1 entry, changed both locally and
+remotely, sync records base, local and remote text in
+<code>cloud_sync_conflicts</code> and marks the object
+<code>conflict</code>
+(<code>src-tauri/src/cloud_sync/server_sync.rs:133-166</code>). A person
+picks local, remote or a merged text in Settings
+(<code>src-tauri/src/cloud_sync.rs:597-727</code>). The code's comment
+states the rule: keep both and wait for the user, never let a device
+clock decide
+(<code>src-tauri/src/cloud_sync/server_sync.rs:1341-1342</code>).
+Extracted L1 rows are not in this path; per the README each device
+publishes its own as a read-only mirror.</p>
+<p><strong>What earns the marks.</strong> <code>human_review</code> is
+earned on the refinement queue. A model's proposal is stored pending;
+<code>refinement_apply</code>, a Tauri command with no route from the
+MCP server or the loopback API, re-checks each original and, for a
+conflict, refuses without a person-chosen source and confirmed text
+(<code>src-tauri/src/telemetry_store/refinement.rs:723-800</code>). The
+L3 publish command would qualify on its own and is not cited because of
+the scheduler.</p>
+<p><strong>What is withheld, and why.</strong> <code>trust_state</code>
+came closest. The layer documents' <code>state</code> is
+CHECK-constrained to draft, published, archived and failed, and every
+injection read goes through <code>active_memory_layer_document</code>,
+which selects <code>published</code> only
+(<code>src-tauri/src/telemetry_store/schema.rs:816-830</code>,
+<code>src-tauri/src/telemetry_store/memory_store.rs:701-713</code>). The
+shape is right and the producer clears it: the default scheduler
+publishes each L3 draft in the call that writes it
+(<code>src-tauri/src/memory_ingest/layers.rs:763-790</code>), L2 is
+written published with no draft, and <code>archived</code> marks a
+superseded version. L1, the rows recall returns, carry no state.</p>
+<p><code>tombstone</code>: the record is keyed on a row id derived from
+a position, not on the value. <code>scope_enforced</code>: domains
+filter the read path, but they are model-assigned topics that the
+calling agent can switch off with <code>domain_mode=off</code>, and auto
+routing falls back to global; nothing separates projects or clients.
+<code>audit_log</code>: refinement runs record before and after for each
+applied change, and <code>memory_refinement_forget</code> and
+<code>refinement_clear</code> delete them
+(<code>src-tauri/src/telemetry_store/refinement.rs:408</code>,
+<code>:433</code>); L2 edits overwrite in place.
+<code>bitemporal</code>: <code>event_time</code> is when the
+conversation happened, and nothing records when a fact holds.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree holds 821 Rust test functions, 529 in the memory,
+telemetry-store and cloud-sync modules, and CI runs
+<code>cargo test</code> on <code>src-tauri</code> with a locked lockfile
+(<code>.github/workflows/ci.yml</code>). The refinement suite has 55
+cases, the telemetry store 46, cloud sync 45. I ran none of them and
+installed, built and ran nothing.</p>
+<p>The ranking fixture is the most useful for a reader. Nine cases in
+<code>memory_retrieval/fixtures.json</code> each name expected and,
+where it matters, forbidden ids, and one test asserts recall 1.0 and a
+forbidden rate of zero for each
+(<code>src-tauri/src/memory_retrieval/evaluation.rs:34-63</code>). The
+forbidden ids include an out-of-domain duplicate, a vector nomination
+whose row was deleted, and a memory that must not answer an unrelated
+query. The semantic nominations are fixed inputs, which the file header
+says, so it pins fusion and filtering rather than embedding quality. A
+benchmark runner with a dataset format, <code>forbidden_ids</code> and a
+Markdown report exists in <code>memory_retrieval/benchmark/</code>. Its
+committed <code>example.json</code> is a synthetic 40-question pilot
+whose own description says it holds no measured results, and no result
+is committed.</p>
+<p>No test exercises the scheduler's publish of an L3 draft, the
+positional tombstone under reordered extraction output, or the loopback
+routes from a foreign origin. No paper is cited in the README or the
+tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make the model's cleanup a proposal.</strong> Store merge
+and rewrite output as pending actions with a signature of each original,
+mark them stale when an original changes, and let a person apply or skip
+them in batches, with undo.</li>
+<li><strong>Require the person to write the result of a
+conflict.</strong> A conflict action that cannot be applied from the
+model's suggestion alone keeps the human decision from being one click
+on the model's text.</li>
+<li><strong>Gate source reads on the recall that returned the
+ids.</strong> A short-lived token that admits excerpts only for memories
+the agent was just given bounds what a memory tool exposes of the
+transcripts behind it.</li>
+<li><strong>Keep L1 provenance on every summary.</strong>
+<code>memory_layer_sources</code> makes each profile line traceable to
+the rows it came from, and survives a merge.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An unauthenticated loopback API with
+<code>Access-Control-Allow-Origin: *</code>.</strong> Issue a random
+token at startup, write it where the hooks read it, and reject requests
+without it or with a browser <code>Origin</code>.</li>
+<li><strong>A human gate a default setting turns off.</strong> If the
+scheduler must publish, say so where the gate is advertised, or make the
+scheduler produce drafts.</li>
+<li><strong>Row ids from position.</strong> Key a deletion on the
+normalised value, or a tombstone on an ordinal will drop the wrong
+record when the model reorders its output.</li>
+<li><strong>A bare hash as a key-derivation function.</strong> Use
+Argon2 or scrypt with a stored salt for anything synced to a third
+party.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>HiveDock suits one developer running several coding agents on one or
+a few machines, who wants them to share preferences and recent decisions
+without configuring each. It is a capture-everything design: what the
+agents discuss becomes memory unless a person deletes it, and the
+profile updates itself. Someone who wants memory a person approves
+before it acts should turn the refresh scheduler off and treat L1 as
+unreviewed. Anyone running untrusted web content on the same machine, or
+syncing the vault to a shared service, should wait for the loopback API
+and the key derivation to change.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the L3 auto-publish meant to stay on by default, given the
+docstrings on <code>draft_l3</code> and
+<code>publish_memory_layer_document</code>?</li>
+<li>Will the loopback API take a token, and does the DeepSeek Harness
+bridge contract allow one?</li>
+<li>Should a deletion tombstone also record the deleted text, so
+re-extraction at another position is caught?</li>
+<li>Will the four cited design documents be published?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage/schema:</strong>
+<code>src-tauri/src/telemetry_store/schema.rs</code>,
+<code>src-tauri/src/telemetry_store/memory_store.rs</code>,
+<code>src-tauri/src/telemetry_store/l1_sync.rs</code>,
+<code>src-tauri/src/telemetry_store/refinement.rs</code>.</li>
+<li><strong>Write path:</strong>
+<code>src-tauri/src/agent_http.rs</code>,
+<code>src-tauri/src/memory_ingest.rs</code>,
+<code>src-tauri/src/memory_ingest/hooks.rs</code>,
+<code>src-tauri/src/telemetry_store.rs</code>.</li>
+<li><strong>Consolidation:</strong>
+<code>src-tauri/src/memory_ingest/layers.rs</code>,
+<code>src-tauri/src/memory_refinement.rs</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>src-tauri/src/memory_retrieval.rs</code>,
+<code>src-tauri/src/memory_domain.rs</code>,
+<code>src-tauri/src/memory_backend.rs</code>,
+<code>src-tauri/src/memory_evidence.rs</code>,
+<code>src-tauri/src/memory_mcp.rs</code>.</li>
+<li><strong>Sync:</strong> <code>src-tauri/src/cloud_sync.rs</code>,
+<code>src-tauri/src/cloud_sync/</code>,
+<code>src-tauri/src/telemetry_store/cloud_sync_store.rs</code>,
+<code>vault/src/</code>.</li>
+<li><strong>Tests/evals:</strong>
+<code>src-tauri/src/memory_retrieval/evaluation.rs</code>,
+<code>src-tauri/src/memory_retrieval/fixtures.json</code>,
+<code>src-tauri/src/telemetry_store/refinement_tests.rs</code>,
+<code>src-tauri/src/memory_domain.rs</code> (tests module).</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'memory_refinement_apply|memory_long_term_profile_publish|publish_memory_layer_document' -- src-tauri/src/memory_mcp.rs src-tauri/src/agent_http.rs src-tauri/src/dsh_mcp.rs src-tauri/src/dsh_bridge.rs src-tauri/src/memory_mcp_runtime.rs</code>
+— no match; control
+<code>git grep -c 'recall_memory' -- src-tauri/src/memory_mcp.rs</code>
+— 13.</li>
+<li><code>git grep -n -E 'refinement_apply\(' -- src-tauri/src</code> —
+the Tauri command and its definition, plus tests; no scheduler or
+background caller.</li>
+<li><code>git grep -n -i -E 'authorization|bearer' -- src-tauri/src/agent_http.rs</code>
+— only the <code>Access-Control-Allow-Headers</code> line; no
+check.</li>
+<li><code>git grep -n 'memory_layer_sources' -- src-tauri/src</code> —
+writers in <code>memory_store.rs</code>, <code>refinement.rs</code> and
+<code>cloud_sync_store.rs</code>; none in <code>l1_sync.rs</code> or
+<code>delete_local_l1_memory</code>.</li>
+<li><code>git grep -n -i -E 'argon|pbkdf|scrypt|hkdf|bcrypt' -- 'src-tauri/src/*.rs' 'vault/src/*.rs' src-tauri/Cargo.toml</code>
+— no match; control
+<code>git grep -c -E 'Sha256::new' -- src-tauri/src/cloud_sync/crypto.rs</code>
+— 2.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_until|valid_at|validity' -- src-tauri/src</code>
+— one comment about cache validity; control
+<code>git grep -c -i 'event_time' -- src-tauri/src/telemetry_store/schema.rs</code>
+— 1.</li>
+<li><code>git grep -n -E 'CREATE TRIGGER' -- 'src-tauri/src/*.rs'</code>
+on <code>local_memory_items</code> — revision counters in
+<code>memory_queries.rs:19-31</code> and a test trigger; no event
+table.</li>
+<li><code>git grep -n -i -E 'expire|ttl|retention|prune' -- 'src-tauri/src/telemetry_store/*.rs' 'src-tauri/src/memory_*.rs'</code>
+— leases and token expiry in the embedding cache, evidence reads and the
+MCP runtime; <code>prune_deleted_rows</code> and mirror pruning, which
+remove rows already tombstoned or deleted on their origin device; and
+the opt-in history archive, which moves old <code>PostToolUse</code>
+payloads and never touches <code>local_memory_items</code>. Nothing ages
+out an L1 row.</li>
+<li><code>git log --format=%h -- docs</code> — empty: no
+<code>docs/</code> directory at any commit;
+<code>git grep -l -E 'docs/[0-9]+' -- src-tauri frontend vault</code> —
+seven files.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-08</strong> — <a
+href="https://github.com/Zafer-Liu/hivedock/commit/37b576b0278b5fc6d38bd81c3fb751d8c3c9ed83"><code class="commit-id" title="37b576b0278b5fc6d38bd81c3fb751d8c3c9ed83">37b576b0…</code></a>
+— first report, at the head of <code>main</code> (a sponsor-link commit
+after the v2.1.2 release, dated 8 December 2026). Two marks:
+<code>human_review</code> and <code>negative_eval</code>;
+<code>trust_state</code> withheld as a near-miss (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading from a full clone: no auto-run surface; build-time execution in
+<code>src-tauri/build.rs</code>; every <code>package.json</code>,
+<code>package-lock.json</code>, <code>Cargo.toml</code> and
+<code>Cargo.lock</code> changed on 8 December 2026, inside the cooldown;
+floating ranges with lockfiles present. Read with <code>git grep</code>
+and <code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
