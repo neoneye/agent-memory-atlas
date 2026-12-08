@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="Cairn, a DeepSeek Harness bundle:
+BM25 memories in three scopes, auto-extracted, with an opt-in human
+review queue; its per-step recall searches every project.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Cairn
+(dsh-memory) — Agent Memory Atlas">
+    <meta property="og:description" content="Cairn, a DeepSeek Harness
+bundle: BM25 memories in three scopes, auto-extracted, with an opt-in
+human review queue; its per-step recall searches every project.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cairn
+(dsh-memory) — Agent Memory Atlas">
+    <meta name="twitter:description" content="Cairn, a DeepSeek Harness
+bundle: BM25 memories in three scopes, auto-extracted, with an opt-in
+human review queue; its per-step recall searches every project.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Cairn (dsh-memory) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Cairn (dsh-memory)",
+      "description": "Cairn, a DeepSeek Harness bundle: BM25 memories in three scopes, auto-extracted, with an opt-in human review queue; its per-step recall searches every project.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A review gate on every memory verb, and a
+recall fence that ignores the project</p>
+          <h1>Cairn (dsh-memory)</h1>
+          <p class="document-deck">Cairn, a DeepSeek Harness bundle:
+BM25 memories in three scopes, auto-extracted, with an opt-in human
+review queue; its per-step recall searches every project.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/chenhw7/dsh-memory">
+              <span>Source</span>
+              <strong>chenhw7/dsh-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/chenhw7/dsh-memory/commit/98dbc41c7f524ecb8a565cbab2200ad236a4ea7b" title="98dbc41c7f524ecb8a565cbab2200ad236a4ea7b">
+              <span>Analyzed revision</span>
+              <code>98dbc41c…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-08</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/chenhw7--dsh-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>chenhw7--dsh-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json; no rider. The Smiley Sans font
+under assets/fonts carries its own OFL notice</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>17,946
+lines of TypeScript in 54 files under src, 5,284 of them the browser
+panel in src/client; the store is src/store/index.ts (1,624 lines), the
+tools src/tool/index.ts (1,268), extraction src/review/extract.ts
+(1,092); about 6,000 lines of evaluation harness under
+eval</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>256
+commits on main from 17 August to 25 November 2026: 213 under the author
+names chenhw7 and chenhw, 43 stats-file refreshes by
+github-actions[bot]; none between 10 September and 25 November; version
+0.11.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>54
+Vitest spec files, about 1,020 cases by a grep count, run in CI on every
+push to main; one real-API judge suite skips without DEEPSEEK_API_KEY.
+An LLM-judged evaluation harness and its datasets are committed, with no
+run output under eval</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Cairn is a long-term memory bundle for <a
+href="../deepseek-harness/">DeepSeek Harness</a>, published as
+<code>@chenhw7/dsh-memory</code>. It stores typed facts, preferences,
+conventions and pitfalls in three scopes, extracts them from the
+conversation with the session's own model, and recalls them by BM25. The
+notable part is an opt-in review gate that covers every verb: an
+addition, an edit, a removal, a batch forget, a pin and an identity
+rewrite all become proposals that only the browser panel can adopt. The
+weak part is the scope: the per-step recall fence, on by default,
+searches every project's entries, and only the project-notes section
+filters by project.</p>
+<p>Cairn here is not <a href="../cairn/">Cairn</a>, oritera's
+penetration-testing search engine. It is also a separate codebase from
+the other DeepSeek Harness memory plugins in this atlas: its history
+starts with its own initial commit on 17 August 2026. Its archived
+design notes compare it against three other DSH memory plugins, two of
+which supplied the review-queue design
+(<code>docs/archive/memory-plugins-comparison-zh.md:4</code>).</p>
+<p>The code is careful about its own failure modes. Fences are
+neutralised at render time, recall stamps go through atomic
+read-modify-write, two processes writing one medium are detected, and
+almost every decision sits beside a dated Agent Note naming the
+alternative it rejected. What it does not do is draw a project boundary
+on its main read path or keep any record of a rejected value.</p>
+<p><strong>Licence.</strong> MIT, with the full text in
+<code>LICENSE</code> and <code>"license": "MIT"</code> in
+<code>package.json</code> (<code>package.json:81</code>). The tree
+honours the grant: tests, the evaluation harness, datasets and rubrics
+are all committed. The one component under other terms is the Smiley
+Sans font in <code>assets/fonts</code>, which ships its own OFL
+notice.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a row in <code>entries</code>: content, an optional
+summary, one of seven categories, a scope and, for project scope, a
+<code>projectName</code> (<code>src/types.ts:16-129</code>). Nothing
+about a row says whether it is believed. It is active until
+consolidation marks it <code>superseded</code> with a pointer to its
+replacement, a transition no surface reverses
+(<code>src/types.ts:101-115</code>). A superseded row stays readable
+through <code>memory_get</code>, <code>memory_list</code> and the panel
+and is dropped from search and the injection snapshot.</p>
+<p>Rows arrive in two ways. The agent writes through its tools, and a
+background pipeline extracts from the conversation. A projection
+accumulator collects remember requests, stated preferences, corrections
+and failure streaks that a success resolved. An LLM then turns them into
+<code>scope: content</code> lines under a prompt of admission rules
+(<code>src/review/accumulator.ts:1-16</code>,
+<code>src/review/extract.ts:40-63</code>). The rules exclude anything
+the repository already records and procedures not verified by a tool run
+in the session. They are prompt text, enforced by nothing but the
+model.</p>
+<p>With <code>confirmBeforeWrite</code> on, neither route writes a row.
+Each lands in a separate <code>suggestions</code> table as a proposal
+carrying an action (<code>add</code>, <code>update</code>,
+<code>remove</code>, <code>pin</code> or <code>unpin</code>) and, for an
+edit, its target id (<code>src/types.ts:266-342</code>). A proposal is
+not a memory: nothing injects or searches it. A person adopts it,
+optionally edited, or rejects it in the panel's Review tab. Adoption
+writes through the store with source <code>ui</code>; rejection deletes
+the row and keeps nothing (<code>src/store/index.ts:1129-1194</code>). A
+repeated proposal increments <code>hits</code> instead of queueing
+twice.</p>
+<p>A row dies four ways. A person or the agent removes it. Consolidation
+supersedes it. The janitor deletes a project entry not recalled, edited
+or hit for 30 days, and marks a global or user entry
+<code>staleSince</code>, which hides it from injection until a recall
+clears the stamp (<code>src/store/index.ts:1431-1505</code>). And the
+entry cap, 500 by default, evicts the least-recalled unpinned rows
+(<code>src/store/index.ts:1226-1246</code>). None of the four leaves a
+value the next extraction is checked against.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every write passes one switch; with it on, nothing reaches entries until the panel adopts it. The read paths then disagree about the project boundary</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every write passes one switch; with it on, nothing reaches entries until the panel adopts it. The read paths then disagree about the project boundary
+flowchart TD
+  subgraph W[&quot;Writers&quot;]
+    direction TB
+    tool[&quot;Agent tools&lt;br/&gt;add, replace, remove,&lt;br/&gt;forget, pin, identity&quot;] ~~~ ext[&quot;Extraction&lt;br/&gt;review drain, flushes,&lt;br/&gt;curator&quot;]
+  end
+  W --&gt; gate{&quot;confirmBeforeWrite&lt;br/&gt;default false&quot;}
+  gate --&gt;|&quot;true&quot;| queue[&quot;suggestions table&lt;br/&gt;read by no recall path&quot;]
+  queue --&gt; panel[&quot;Panel Review tab&lt;br/&gt;suggestAdopt, suggestReject&lt;br/&gt;no agent tool&quot;]
+  panel --&gt;|&quot;reject&quot;| gone[&quot;row deleted,&lt;br/&gt;nothing kept&quot;]
+  panel --&gt;|&quot;adopt, source ui&lt;br/&gt;no-op on sqlite&quot;| entries
+  gate --&gt;|&quot;false&quot;| cons[&quot;Consolidation&lt;br/&gt;merge, update, supersede&lt;br/&gt;projectName not compared&quot;]
+  cons --&gt; entries[&quot;entries&lt;br/&gt;active or superseded&quot;]
+  sweep[&quot;Opt-in sweep&lt;br/&gt;ignores the switch&quot;] --&gt; entries
+  entries --&gt; fence[&quot;Per-step fence&lt;br/&gt;BM25 over every project&quot;]
+  fence ~~~ notes
+  entries --&gt; notes[&quot;project-notes section&lt;br/&gt;cwd basename filter,&lt;br/&gt;no status filter&quot;]
+  notes ~~~ search
+  entries --&gt; search[&quot;memory_search&lt;br/&gt;scope and projectName&lt;br/&gt;only if the model asks&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Cairn is one npm package mounted as eight rows of a DeepSeek Harness
+profile patch (<code>cordis.patch.yml:23-69</code>). <code>memory</code>
+opens the storage domain and registers <code>ctx.memory</code>.
+<code>memory-tools</code> registers the ten model tools.
+<code>memory-review</code> runs extraction, consolidation, the curator,
+the sweep and the janitor. <code>memory-notes</code> renders conventions
+and pitfalls. <code>memory-identity</code> seeds and reads SOUL and
+USER. <code>memory-autorecall</code> registers the prompt sections and
+the step-tail messages. <code>memory-remote</code> exposes the store to
+the browser panel, and <code>memory-root</code> exists so the host's
+client scanner finds the panel.</p>
+<p>The default store is the host's <code>dsh-storage-domain</code> KV
+medium, one <code>memory.json</code> under
+<code>$DSH_HOME/storages</code>, with six tables
+(<code>src/store/index.ts:186-200</code>). <code>storage: sqlite</code>
+moves everything into a plugin-owned <code>memory.db</code> through
+<code>node:sqlite</code> in WAL mode, migrating once
+(<code>src/store/sqlite.ts:1-23</code>). Both backends load the whole
+store into memory at open and serve reads from it; the stated target
+scale is tens to hundreds of entries. A cross-process owner stamp
+detects a second process writing the same medium, without locking
+against it (<code>src/store/cross-process.ts:1-21</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs beside the harness: no vector service, no embedding
+model and no second API key. Extraction, consolidation and curation call
+the session's own provider and model unless two settings name another.
+Installation is
+<code>dsh plugin add --profile web @chenhw7/dsh-memory</code> against a
+0.2.x harness, whose version range the package declares
+(<code>package.json:171-174</code>). The store is a JSON file a person
+can read, and the README's uninstall path is to delete it. Configuration
+lives on the bundle's settings page, five sections that apply without a
+restart. Management lives in the Memory panel.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Tool write.</strong> <code>memory_add</code> validates scope
+and content, scans the content, then either calls
+<code>store.observeSuggestion</code> in confirm mode or
+<code>store.add</code> (<code>src/tool/index.ts:529-566</code>).
+<code>memory_replace</code>, <code>memory_remove</code>,
+<code>memory_forget</code>, <code>memory_pin</code>,
+<code>memory_unpin</code> and <code>identity_update</code> follow the
+same branch, the lifecycle verbs through
+<code>queueLifecycleProposal</code>
+(<code>src/tool/index.ts:303-326</code>). The store re-scans on every
+write and appends an audit row
+(<code>src/store/index.ts:701-732</code>).</p>
+<p><strong>Extraction.</strong> <code>applyAccumulator</code> folds
+session events into candidates. On <code>agent/pre-step</code>,
+<code>maybeRunReview</code> drains once the unprocessed count reaches
+<code>reviewCandidateThreshold</code> (default 10) or one explicit
+remember request arrives, and the step awaits it
+(<code>src/review/index.ts:141</code>, <code>:382-393</code>).
+<code>runReviewExtraction</code> sends the whole store as a snapshot
+plus the candidates, with pitfall streaks on their own prompt
+(<code>src/review/extract.ts:884-925</code>). <code>storeMemories</code>
+strips tags and model-written date prefixes, scans, and either queues
+everything in confirm mode or runs two-tier consolidation
+(<code>src/review/extract.ts:697-760</code>).</p>
+<p><strong>Consolidation.</strong>
+<code>selectConsolidationCandidates</code> pairs each new line with
+stored entries by IDF-weighted overlap above 0.2 or a shared rare
+anchor, at most 20 pairs per call
+(<code>src/review/consolidate.ts:128-178</code>). One LLM call returns
+<code>merge</code>, <code>update</code>, <code>conflict</code> or
+<code>new</code> per pair, and <code>applyConsolidation</code> updates,
+supersedes or adds; a failed call fails closed to plain adds
+(<code>src/review/consolidate.ts:373-470</code>).</p>
+<p><strong>Recall.</strong> <code>store.search</code> filters by status,
+and by scope, category and projectName when given, then ranks by BM25
+with corpus statistics over every entry
+(<code>src/store/index.ts:797-876</code>). The step-tail injection runs
+it with only a query and a limit
+(<code>src/context/index.ts:500-512</code>). <code>memory_search</code>
+passes what the model supplied and, on a zero-hit query, falls back to
+the newest entries under the same filters
+(<code>src/tool/index.ts:406-447</code>).</p>
+<p><strong>Injection.</strong> At <code>session/created</code> the
+context plugin freezes the notes snapshot, the identity snapshot and the
+memory content and index, and re-freezes only after compaction
+(<code>src/context/index.ts:360-428</code>). The default
+<code>digest</code> mode puts guidance only in the system prompt and
+appends a one-time inventory and the per-step fence as one user-role
+message after the step's messages
+(<code>src/context/index.ts:473-545</code>).</p>
+<p><strong>Review queue.</strong> <code>observeSuggestion</code> matches
+a new proposal to an existing row by target and action, or by content
+similarity in the same scope, and bumps <code>hits</code>
+(<code>src/store/index.ts:979-1061</code>).
+<code>MemoryRemoteService.suggestAdopt</code> and
+<code>suggestReject</code> refuse unless
+<code>remoteWritesEnabled</code> is true
+(<code>src/remote/index.ts:620-665</code>); the shipped patch sets it
+true (<code>cordis.patch.yml:66-69</code>). The panel calls them from
+<code>src/client/memory-section-store.ts:593</code>,
+<code>:613</code>.</p>
+<p><strong>Background.</strong> The janitor runs on every
+<code>session/created</code> (<code>src/review/index.ts:432-441</code>);
+the curator every 20 session creations, selecting the five longest
+entries over 400 characters (<code>src/review/index.ts:447-469</code>);
+the sweep, when enabled, at startup and every 20 sessions behind a
+one-hour cooldown (<code>src/review/index.ts:472-500</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>MemoryEntry</code> carries <code>id</code>, <code>scope</code>,
+<code>category</code>, <code>content</code>, <code>summary</code>,
+<code>projectName</code>, <code>createdAt</code>,
+<code>updatedAt</code>, <code>pinned</code>,
+<code>lastRecalledAt</code>, <code>staleSince</code>,
+<code>accessCount</code>, <code>importance</code>, <code>anchors</code>,
+<code>status</code>, <code>supersededBy</code>, <code>hitCount</code>
+and <code>lastHitAt</code> (<code>src/types.ts:44-129</code>). Two
+timestamps record when the row was written and edited; nothing records
+when a fact held. <code>staleSince</code> and <code>status</code> are
+independent: stale is a decay stamp a recall clears, superseded is
+terminal.</p>
+<p>The project key is the basename of the session's cwd. Two checkouts
+that share a directory name share project memory, and a session opened
+in a subdirectory is a different project. The basename is computed twice
+with different separators. The context and notes plugins split on
+<code>/</code> and <code>\</code>
+(<code>src/context/index.ts:353-358</code>,
+<code>src/notes/index.ts:103-106</code>); extraction splits on
+<code>/</code> alone (<code>src/review/extract.ts:1058-1062</code>). On
+a Windows cwd the extractor stores the full path as
+<code>projectName</code>, which the notes filter, keyed on the basename,
+never matches. The model can also override the inference with a
+<code>[project: name]</code> tag, which wins
+(<code>src/review/extract.ts:640-645</code>).</p>
+<p><code>AuditEntry</code> records <code>op</code> (<code>add</code>,
+<code>update</code>, <code>remove</code>, <code>readRaw</code>), the
+entry id, scope, category, source, session id, a monotonic
+<code>seq</code> and a 100-character preview of the content after the
+change (<code>src/types.ts:231-257</code>). It holds no before-image.
+Identity documents have their own <code>identity_history</code> table,
+one full snapshot per version, trimmed to the newest 20 per
+document.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is lexical only. <code>tokenizeForSearch</code> yields
+Latin word tokens and CJK unigrams and bigrams; <code>Bm25Index</code>
+scores against document frequencies taken over every entry, so a small
+filtered pool cannot inflate a common term
+(<code>src/store/index.ts:808-831</code>). Ties break on pinned, then
+importance, then <code>updatedAt</code>. Summaries are indexed with
+content.</p>
+<p>The per-step fence is the default recall path and the one the model
+sees without asking. It joins the step's user text, skips anything under
+12 characters, runs
+<code>memory.search({ query, limit: 5, recordRecall: false })</code>,
+drops stale and superseded hits and caps the block at 1,200 characters
+(<code>src/context/index.ts:500-523</code>). The search carries no scope
+and no project, so a project entry recorded in one repository is
+recalled in another whenever the user's words overlap. The fence stamps
+<code>lastRecalledAt</code> on what it shows, which also keeps a foreign
+project's entry from decaying.</p>
+<p>The other surfaces disagree with the fence and with each other:</p>
+<ul>
+<li><strong>The project-notes section</strong> renders conventions and
+pitfalls. Project entries must match the cwd basename
+(<code>src/notes/scope.ts:41-52</code>), and stale entries are skipped,
+but nothing checks <code>status</code>
+(<code>src/notes/index.ts:124-150</code>). A superseded convention
+renders with its <code>[superseded → id]</code> suffix in the system
+prompt, while the snapshot, index, digest and fence all drop it.</li>
+<li><strong>The <code>full</code> and <code>index</code>
+snapshots</strong> list each scope with <code>memory.list(scope)</code>
+and no project, so every project's entries compete for one budget
+(<code>src/context/index.ts:202-230</code>, <code>:263-280</code>).</li>
+<li><strong>The digest</strong> groups counts and topic words per
+project for every project in the store
+(<code>src/context/policy.ts:418-440</code>).</li>
+<li><strong><code>memory_search</code> and
+<code>memory_list</code></strong> filter by scope and project only when
+the model passes them, and the zero-hit fallback reads
+<code>store.list</code>, which returns superseded and stale rows.</li>
+</ul>
+<p>The default token cost is small and stable. In <code>digest</code>
+mode the system prompt carries guidance only, the inventory is capped at
+800 characters and sent once, and the fence rides a user-role message
+after the step, so the provider's cached prefix is not invalidated. The
+golden-set test asserts floors of 0.85 success@5 and 0.75 MRR over 35
+entries and 35 queries (<code>tests/recall-golden.spec.ts:86-91</code>);
+the README's 100% and 0.902 are the measured values above those
+floors.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The review drain runs inside <code>agent/pre-step</code> and is
+awaited, so the step that crosses the threshold waits for one or two
+extraction calls and at most one consolidation call
+(<code>src/review/index.ts:382-393</code>). Below the threshold nothing
+runs. A preference or correction therefore waits for nine more signals
+or the next compaction; an explicit remember request drains at once. The
+default budget is 20 LLM calls per session, shared by drains, flushes
+and the curator.</p>
+<p>Entries written mid-session are invisible to the frozen system-prompt
+sections until compaction or the next session, and visible to the fence
+on the next step. The curator rewrites at most five long entries every
+20 sessions. The opt-in sweep re-reads the 20 most-used entries per
+pass, so neither scales with the whole store.</p>
+<p>Two places cross the project line on the write side.
+<code>selectConsolidationCandidates</code> compares scope but never
+<code>projectName</code>, and the consolidation prompt does not show it
+(<code>src/review/consolidate.ts:128-178</code>). A new project line
+from one repository can therefore be merged into, or supersede, the
+same-scope entry of another. The confirm-mode duplicate finder is
+likewise scope-only, so a proposal can arrive as an edit against another
+project's entry (<code>src/review/dedup.ts:59-84</code>).</p>
+<p>Every write path scans for secrets, injection and exfiltration
+patterns before storing, and every prompt-facing render redacts what
+fails a scan at load time (<code>src/scanner.ts:124-171</code>). That is
+the defence against an injected false memory; there is no provenance
+beyond the audit <code>source</code>.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The model holds ten tools: <code>memory_search</code>,
+<code>memory_add</code>, <code>memory_replace</code>,
+<code>memory_remove</code>, <code>memory_forget</code>,
+<code>memory_list</code>, <code>memory_get</code>,
+<code>memory_pin</code>, <code>memory_unpin</code> and, when the
+identity layer is enabled, <code>identity_update</code>
+(<code>src/tool/index.ts:341-1188</code>). The injected guidance tells
+it to write in the same turn when the user asks it to remember
+something. <code>memory_forget</code> requires
+<code>confirm: true</code> and refuses a batch above half the search
+ceiling, which guards against a slip and not against a decision.</p>
+<p>None of the ten reads or resolves the proposal queue. Adoption is
+reachable only through <code>memory-remote</code>, which the browser
+panel calls over the host's <code>/api</code> channel. Its transport
+fence admits loopback and the hosts named in the harness's
+<code>trustedHosts</code>, and every write method then checks one
+composition flag (<code>src/remote/index.ts:1-28</code>,
+<code>:459-467</code>). A shell tool, where the host grants one, reaches
+loopback like any admitted host. That is the general case of an agent
+with a shell, not a verb on the memory surface.</p>
+<p>The identity layer, off by default, injects SOUL and USER as two
+prompt sections and lets the agent replace either whole through
+<code>identity_update</code>. The panel's Identity view shows history
+and offers a revert; it has no editor.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong><code>human_review</code> — earned, opt-in.</strong> With
+<code>confirmBeforeWrite</code> on, every tool verb and every extraction
+route writes a proposal rather than an entry
+(<code>src/tool/index.ts:300</code>,
+<code>src/review/extract.ts:707-714</code>, <code>:1030-1041</code>). No
+recall path reads the queue. The resolver is two <code>@Remote</code>
+methods the panel calls, absent from the agent's tools, and a proposal
+changes state only when one of them runs. The queue is also one a person
+drains: the Review tab lists rows by hits, shows what adoption does, and
+allows an edit before adopting. Four limits go with the mark:</p>
+<ul>
+<li><code>confirmBeforeWrite</code> defaults to <code>false</code>
+(<code>src/review/index.ts:153</code>).</li>
+<li>On the SQLite backend, adopt and reject are no-ops for entry
+proposals and only identity proposals drain; a test pins the gap
+(<code>src/store/sqlite.ts:620-646</code>,
+<code>tests/suggestions.spec.ts:451-456</code>). With both options on,
+extraction fills a queue nothing empties, and nothing is
+remembered.</li>
+<li>The sweep, when <code>sweepEnabled</code> is on, calls
+<code>memory.update</code> and <code>memory.supersedeEntry</code> with
+LLM-written content and reads no confirm setting
+(<code>src/review/sweep.ts:270-310</code>).</li>
+<li>The janitor and the entry cap delete without a proposal.</li>
+</ul>
+<p><strong><code>scope_enforced</code> — withheld.</strong> A stored key
+is applied as a filter on one read path, the project-notes section. The
+default recall path, the per-step fence, passes no scope and no project,
+and on the model's own search both are optional arguments. The mark
+needs the predicate on the read path that carries recall, and here that
+path cannot express it. <a href="../dsh-ai-memory/">dsh-ai-memory</a>,
+another DeepSeek Harness plugin, binds the project when the session
+opens and keeps it out of every tool schema, which is the shape this
+fence lacks.</p>
+<p><strong><code>negative_eval</code> — earned.</strong>
+<code>tests/consolidate.spec.ts:376-393</code> seeds an old and a new
+fact for the same project, supersedes the old one, and asserts that
+search returns exactly the new fact and that both injection renders omit
+the old one while containing the new.
+<code>tests/notes.spec.ts:363-389</code> asserts a foreign project's
+convention is absent from the notes snapshot beside the current
+project's convention and the user's habit. No case covers the fence or
+the notes section's treatment of superseded rows, which is where the two
+defects above sit.</p>
+<p><strong><code>audit_log</code> — withheld.</strong> An
+<code>audit</code> table records add, update, remove and raw reads with
+source and session, and the panel's Audit tab filters it. It is a ring:
+past 500 rows <code>trimAudit</code> deletes the oldest on every append
+(<code>src/store/index.ts:1592-1603</code>,
+<code>src/store/limits.ts:14</code>). Appends are best-effort and
+swallowed on failure, pin and unpin write no row
+(<code>src/store/index.ts:1248-1262</code>), and a rejected proposal
+leaves no trace. It answers what happened lately, not why a memory reads
+as it does.</p>
+<p><strong><code>trust_state</code> — withheld.</strong>
+<code>status</code> holds <code>active</code> or
+<code>superseded</code>, set only by consolidation and the sweep. It
+records replacement, not doubt, and an entry has no candidate or
+unverified value. The proposal queue is a separate table, not a state of
+a memory.</p>
+<p><strong><code>tombstone</code> and <code>bitemporal</code> —
+withheld.</strong> Rejecting a proposal or removing an entry deletes the
+row; the next extraction can propose the same value again, and the
+extraction prompt sees only current entries. No field records when a
+fact held.</p>
+<p>The comparison inside the DeepSeek Harness plugins is with <a
+href="../dsh-mneme/">dsh-mneme</a>, whose conflict-freezing queue parks
+a pair while both memories keep reaching recall, so nothing waits behind
+it. Cairn's queue is the other shape: a proposal is invisible until a
+person adopts it.</p>
+<p>Other properties. <code>memoryRemote</code> reads are open to any
+admitted host, and the README says so. The cross-process guard detects
+and reports a second writer but cannot stop the medium's
+last-writer-wins republish. Hit counting is off by default and never
+deletes.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. The suite is 54 Vitest spec files; a grep for
+<code>it(</code> and <code>test(</code> calls finds about 1,020 cases.
+CI runs <code>npm ci</code>, the build and <code>npm test</code> on
+every push to <code>main</code> in this repository
+(<code>.github/workflows/ci.yml</code>).
+<code>judge-real-api.spec.ts</code> skips without a DeepSeek key.</p>
+<p>The negative assertions are written in the shape the atlas looks for:
+each excludes something from a populated result and asserts a sibling
+present, so an empty result fails. Confirm mode is covered at the tool
+boundary (<code>tests/tools-confirm-and-window.spec.ts:234-395</code>),
+including that writes stay direct with the setting off, and adoption is
+covered in the store (<code>tests/suggestions.spec.ts:99-170</code>). No
+test exercises the per-step fence with two projects.</p>
+<p><code>eval/</code> is a harness that boots a real DeepSeek Harness
+profile against mock or real models, plants facts across 42 scripted
+scenarios in four datasets, and scores storage and recall with an LLM
+judge under versioned rubrics. Nine <code>negative</code> questions ask
+the model to say it does not know; the mechanical scorer returns
+<code>null</code> for them and the judge grades the answer
+(<code>eval/mechanical.ts:246-258</code>). They test hallucination, not
+retrieval, and no run output is committed under <code>eval/</code>.
+Results appear only in archived Chinese evaluation write-ups under
+<code>docs/archive</code>. No paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the lifecycle verbs in the review queue, not only
+additions.</strong> A removal, a batch forget and a pin are proposals
+with an action, deduplicated by target and action so an edit and a
+removal of one entry stay distinct.</li>
+<li><strong>Keep the approve verb off the model's surface
+entirely,</strong> and have adoption write through the same contract
+with a distinct source, so the audit shows a person's decision.</li>
+<li><strong>Move recalled data out of the system prompt.</strong> A
+frozen guidance prefix plus a step-tail message keeps the provider's
+cache warm.</li>
+<li><strong>Pair every must-not assertion with a must-contain on the
+same fixture.</strong></li>
+<li><strong>Build IDF over the whole corpus, not the filtered
+pool,</strong> so a three-row candidate set cannot promote a function
+word.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A recall path that skips the scope predicate the other paths
+apply.</strong> Bind the project once at session start and pass it into
+every read.</li>
+<li><strong>Pairing entries for consolidation on scope alone.</strong>
+If the key has two parts, both belong in the candidate selector and in
+the prompt.</li>
+<li><strong>Computing a scope key twice.</strong> One function, imported
+by the writer and every reader.</li>
+<li><strong>A status filter written into each surface
+separately.</strong> The notes renderer is the one that forgot it; a
+shared visibility predicate would not.</li>
+<li><strong>A safety switch with a background pass that does not read
+it.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Cairn suits one developer on DeepSeek Harness who works mostly in one
+repository and wants memory that learns from conversation without
+another service. Turn on confirm mode, stay on the default backend and
+leave the sweep off, and it is a reviewed store with an unusually
+complete gate. Someone working across several repositories should expect
+one project's conventions to appear in another's recall fence, and
+should not rely on the project scope for anything confidential. Anyone
+needing a defensible record should look elsewhere: the audit is a
+recent-activity ring, and a rejected fact can come back.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the per-step fence meant to search across projects? The notes
+section's filter suggests not, and the design notes do not say.</li>
+<li>Will the SQLite backend gain entry adoption, or should confirm mode
+refuse to start on it?</li>
+<li>Should the sweep read <code>confirmBeforeWrite</code> and queue its
+verdicts?</li>
+<li>Should <code>inferProjectName</code> share the context plugin's
+separator handling?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>src/types.ts</code>,
+<code>src/store/index.ts</code> (<code>DomainMemoryStore</code>,
+<code>memoryDomainSpec</code>), <code>src/store/sqlite.ts</code>
+(<code>SqliteMemoryStore</code>), <code>src/store/limits.ts</code>,
+<code>src/store/cross-process.ts</code>,
+<code>src/store/bm25.ts</code>.</li>
+<li><strong>Write path:</strong> <code>src/tool/index.ts</code>,
+<code>src/review/accumulator.ts</code>,
+<code>src/review/extract.ts</code>,
+<code>src/review/consolidate.ts</code>,
+<code>src/review/dedup.ts</code>, <code>src/review/sweep.ts</code>,
+<code>src/review/index.ts</code>, <code>src/scanner.ts</code>.</li>
+<li><strong>Retrieval and injection:</strong>
+<code>src/context/index.ts</code>, <code>src/context/policy.ts</code>,
+<code>src/notes/scope.ts</code>, <code>src/notes/index.ts</code>,
+<code>src/notes/render.ts</code>.</li>
+<li><strong>Review and management:</strong>
+<code>src/remote/index.ts</code>,
+<code>src/client/memory-section-store.ts</code>,
+<code>cordis.patch.yml</code>.</li>
+<li><strong>Identity:</strong> <code>src/identity/index.ts</code>,
+<code>src/identity/seeds.ts</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>tests/consolidate.spec.ts</code>,
+<code>tests/notes.spec.ts</code>,
+<code>tests/suggestions.spec.ts</code>,
+<code>tests/tools-confirm-and-window.spec.ts</code>,
+<code>tests/recall-golden.spec.ts</code>, <code>eval/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the root of the checkout at the pinned revision. Each
+pattern was first checked against a term it should match.</p>
+<ul>
+<li><code>git grep -n -E 'confirmBeforeWrite|observeSuggestion|confirmMode' -- src ':!src/client'</code>
+— the tool branches, the extraction and curator branches and the review
+settings; <code>src/review/sweep.ts</code> does not appear.</li>
+<li><code>git grep -n -E '(memory|store)\??\.(add|update|remove|supersedeEntry|updateIdentity|pin|unpin)\(' -- src ':!src/store' ':!src/client'</code>
+— every writer outside the store. Apart from the remote service and the
+identity seed, each is reached only on the false arm of a confirm-mode
+check, except the sweep's <code>update</code> and
+<code>supersedeEntry</code> at <code>src/review/sweep.ts:290</code>,
+<code>:297</code>.</li>
+<li><code>git grep -n -E "name: '" -- src/tool/index.ts</code> — ten
+tools; no adopt, approve, reject or suggestion verb.</li>
+<li><code>git grep -n -E 'suggestAdopt|suggestReject' -- src</code> —
+the remote service, the client and its generated type declaration
+only.</li>
+<li><code>git grep -n -E 'status' -- src/notes</code> — no match;
+control <code>git grep -n -E 'staleSince' -- src/notes</code>
+matches.</li>
+<li><code>git grep -n 'projectName' -- src/review/consolidate.ts</code>
+— lines 327, 524 and 533, all on the add path; none in candidate
+selection or the prompt.</li>
+<li><code>git grep -n -E 'memory\.search\(' -- src/context/index.ts</code>
+— one call, at line 506, with <code>query</code>, <code>limit</code> and
+<code>recordRecall</code> only.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|validFrom|valid_from|validTo|asOf' -- src</code>
+— no match; control <code>git grep -c -i 'superseded' -- src</code>
+matches.</li>
+<li><code>git grep -n -E 'appendAudit' -- src/store/index.ts</code> —
+calls in add, update, remove, archive, unarchive, supersede, janitor,
+eviction and raw read; none in <code>pin</code> or
+<code>unpin</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org' -- . ':!package-lock.json'</code>
+— no match.</li>
+<li><code>git ls-files eval | grep -v -E '\.ts$|\.md$|workspace-templates'</code>
+— datasets and profile templates only; no result files.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-08</strong> — <a
+href="https://github.com/chenhw7/dsh-memory/commit/98dbc41c7f524ecb8a565cbab2200ad236a4ea7b"><code class="commit-id" title="98dbc41c7f524ecb8a565cbab2200ad236a4ea7b">98dbc41c…</code></a>
+— first report, at the 0.11.0 release commit dated 25 November 2026. Two
+marks: <code>human_review</code> on the opt-in confirm queue, with its
+default and its limits stated, and <code>negative_eval</code>;
+<code>scope_enforced</code> withheld because the default recall fence
+carries no project (<a href="#9-reliability-safety-and-trust">section
+9</a>). Screened before reading from a full clone: npm
+<code>prepare</code> (an echo) and <code>prepublishOnly</code> (build
+and test) as lifecycle scripts, a <code>link:</code> dependency in
+<code>eval/harness/profile-template/package.json</code>, and floating
+ranges with a lockfile. Nothing was inside the cooldown, and an
+<code>AGENTS.md</code> addressed to agents was read as data. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

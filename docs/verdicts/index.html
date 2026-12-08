@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 960 reports.</strong></p>
+<p><strong>This page covers all 961 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40066,6 +40066,54 @@ the data contains nothing anyone may ask to have deleted.</li>
 <li>Do not copy when: memory holds third parties' data or secrets,
 several users or agents share a file and need a read boundary, or the
 agent should see only what is true now by default.</li>
+</ul>
+<h3 id="dsh-memory"><a
+href="../systems/dsh-memory/"><code>dsh-memory</code></a></h3>
+<ul>
+<li>Best idea: <strong>one review queue for every verb, not only for
+additions.</strong> With <code>confirmBeforeWrite</code> on,
+<code>memory_add</code>, <code>memory_replace</code>,
+<code>memory_remove</code>, <code>memory_forget</code>,
+<code>memory_pin</code>, <code>memory_unpin</code>,
+<code>identity_update</code>, the review drain, both flushes and the
+curator write a proposal with an action and a target. Proposals are
+deduplicated by target and action, read by no recall path, and adopted
+or rejected only through two remote methods the panel calls; no agent
+tool reaches them.</li>
+<li>Second idea: <strong>recalled data rides a step-tail message, not
+the system prompt.</strong> The default <code>digest</code> mode keeps
+the prompt prefix byte-stable for the session and appends a one-time
+inventory and a per-step BM25 fence after the step's messages.</li>
+<li>Biggest risk: <strong>the default recall path has no project
+boundary.</strong> The per-step fence calls <code>memory.search</code>
+with a query and a limit only, so a project entry recorded in one
+repository is injected in another whenever the words overlap, and the
+recall stamp also keeps it from decaying. Only the project-notes section
+filters by the cwd basename, and consolidation pairs entries across
+projects without comparing <code>projectName</code>.</li>
+<li>Second risk: <strong>the gate has three ways around it.</strong> It
+is off by default; on the SQLite backend adopt and reject are no-ops for
+entry proposals, so the queue fills and nothing is remembered; and the
+opt-in sweep updates and supersedes entries with LLM-written content
+without reading the switch. The project-notes section also renders
+superseded conventions that every other surface drops.</li>
+<li>Most reusable component: <code>queueLifecycleProposal</code> and
+<code>adoptSuggestion</code> in <code>src/tool/index.ts</code> and
+<code>src/store/index.ts</code>: lifecycle verbs as proposals carrying
+an action, adopted through the same store contract with source
+<code>ui</code>.</li>
+<li>Maturity impression: MIT, 17,946 lines of TypeScript under
+<code>src/</code> including a 5,284-line browser panel, 256 commits from
+17 August to 25 November 2026 under one author's two names plus a stats
+bot, version 0.11.0. 54 Vitest spec files run in CI, with negative cases
+paired against positive controls; an LLM-judged evaluation harness is
+committed without run output. Two marks.</li>
+<li>Study when: you want a review gate that covers deletion and pinning
+as well as writes, kept off the model's tool surface, on a harness with
+a browser panel.</li>
+<li>Do not copy when: one store serves several repositories and a
+project's memory must stay out of another's prompt, or a rejected value
+must stay rejected.</li>
 </ul>
         </article>
       </div>

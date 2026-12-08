@@ -1054,6 +1054,8 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [Curion](../../systems/curion/) partitions physically and then reads across the partition by default. Each project is its own SQLite file with no key on a row, and every project that saves or recalls joins a per-user `registry.json` (`src/tools/remember.ts:287-289`, `src/tools/recall.ts:989-991`). Every other project's recall opens those files, searches them and appends their summaries unless `.curion/config.json` says `isPrivate`, which no command writes (`src/tools/recall.ts:335-406`, `src/config/project-config.ts:42-95`). The lexical pass runs with semantic retrieval off, and a committed test requires it to (`tests/cross-project-semantic.test.ts:230-300`).
 
+[Cairn (dsh-memory)](../../systems/dsh-memory/) applies its project key on the surface that renders conventions and drops it on the one that recalls. The project-notes section keeps a project entry only when its `projectName` equals the cwd basename, and a test asserts a foreign project's convention absent (`src/notes/scope.ts:41-52`, `tests/notes.spec.ts:363-389`). The per-step recall fence, on by default, calls `memory.search` with a query and a limit only (`src/context/index.ts:506`); `memory_search` takes the project as an optional model argument; and consolidation pairs a new line with stored entries on scope alone (`src/review/consolidate.ts:128-178`). The writer also computes the basename with a different separator rule from the readers (`src/review/extract.ts:1058-1062`, `src/notes/index.ts:103-106`).
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)

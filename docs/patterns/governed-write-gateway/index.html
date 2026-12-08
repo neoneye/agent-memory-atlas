@@ -559,6 +559,22 @@ and relationship tables refuse update and delete outright
 A committed test tries the direct SQL route and requires it to fail.
 What the gateway does not govern is first delivery: every candidate is
 retrievable, labelled, before anyone reviews it.</p>
+<p><a href="../../systems/dsh-memory/">Cairn (dsh-memory)</a> puts the
+deletions behind the gateway too, and leaves a background pass outside
+it. With <code>confirmBeforeWrite</code> on, every tool verb,
+<code>memory_remove</code>, <code>memory_forget</code>,
+<code>memory_pin</code> and <code>memory_unpin</code> included, and
+every extraction route write a proposal carrying an action and a target,
+which no recall path reads; only the panel's <code>suggestAdopt</code>
+and <code>suggestReject</code> remote methods resolve it, and none of
+the ten agent tools does (<code>src/tool/index.ts:300-326</code>,
+<code>src/store/index.ts:1129-1194</code>,
+<code>src/remote/index.ts:620-665</code>). The switch defaults to off,
+adoption is a no-op for entry proposals on the SQLite backend
+(<code>src/store/sqlite.ts:620-646</code>), and the opt-in consolidation
+sweep updates and supersedes entries without reading the switch
+(<code>src/review/sweep.ts:270-310</code>). <strong>A gate on a write
+path covers every writer, background maintenance included.</strong></p>
 <h3 id="gates-on-something-other-than-a-write">Gates on something other
 than a write</h3>
 <p>These are analogies rather than instances. Each puts one gate, or one

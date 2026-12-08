@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 960 reports.**
+**This page covers all 961 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8923,3 +8923,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT OR Apache-2.0; 108,127 lines of Rust outside tests in 298 files, 162 commits by one author from 29 September to 8 December 2026, version 0.14.0; 168 test files with 1,518 test functions and 152 two-host blocks, run by `cargo test --workspace` in CI. A formal paper with a finite-model checker whose exhaustive counts recompute from the committed code. Three marks: `bitemporal`, `audit_log`, `negative_eval`.
 - Study when: a memory must answer what was true at a date and what was believed at a transaction, every correction must stay auditable, and the data contains nothing anyone may ask to have deleted.
 - Do not copy when: memory holds third parties' data or secrets, several users or agents share a file and need a read boundary, or the agent should see only what is true now by default.
+
+### [`dsh-memory`](../systems/dsh-memory/)
+- Best idea: **one review queue for every verb, not only for additions.** With `confirmBeforeWrite` on, `memory_add`, `memory_replace`, `memory_remove`, `memory_forget`, `memory_pin`, `memory_unpin`, `identity_update`, the review drain, both flushes and the curator write a proposal with an action and a target. Proposals are deduplicated by target and action, read by no recall path, and adopted or rejected only through two remote methods the panel calls; no agent tool reaches them.
+- Second idea: **recalled data rides a step-tail message, not the system prompt.** The default `digest` mode keeps the prompt prefix byte-stable for the session and appends a one-time inventory and a per-step BM25 fence after the step's messages.
+- Biggest risk: **the default recall path has no project boundary.** The per-step fence calls `memory.search` with a query and a limit only, so a project entry recorded in one repository is injected in another whenever the words overlap, and the recall stamp also keeps it from decaying. Only the project-notes section filters by the cwd basename, and consolidation pairs entries across projects without comparing `projectName`.
+- Second risk: **the gate has three ways around it.** It is off by default; on the SQLite backend adopt and reject are no-ops for entry proposals, so the queue fills and nothing is remembered; and the opt-in sweep updates and supersedes entries with LLM-written content without reading the switch. The project-notes section also renders superseded conventions that every other surface drops.
+- Most reusable component: `queueLifecycleProposal` and `adoptSuggestion` in `src/tool/index.ts` and `src/store/index.ts`: lifecycle verbs as proposals carrying an action, adopted through the same store contract with source `ui`.
+- Maturity impression: MIT, 17,946 lines of TypeScript under `src/` including a 5,284-line browser panel, 256 commits from 17 August to 25 November 2026 under one author's two names plus a stats bot, version 0.11.0. 54 Vitest spec files run in CI, with negative cases paired against positive controls; an LLM-judged evaluation harness is committed without run output. Two marks.
+- Study when: you want a review gate that covers deletion and pinning as well as writes, kept off the model's tool surface, on a harness with a browser panel.
+- Do not copy when: one store serves several repositories and a project's memory must stay out of another's prompt, or a rejected value must stay rejected.
