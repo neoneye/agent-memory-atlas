@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 958 reports.</strong></p>
+<p><strong>This page covers all 959 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39976,6 +39976,49 @@ on a person's word, and that person is at a terminal.</li>
 <li>Do not copy when: agent code runs in-process with unrestricted
 imports, memory means facts to recall or correct, or the archive the
 next agent reads must be tamper-evident.</li>
+</ul>
+<h3 id="dictator-win"><a
+href="../systems/dictator-win/"><code>dictator-win</code></a></h3>
+<ul>
+<li>Best idea: <strong>fence what a background reviewer reads, and
+budget what it may destroy.</strong> The daily review puts the notes and
+transcripts in blocks tagged with a fresh random suffix, strips that tag
+from the content, and caps removals and evictions together at ten and a
+quarter of the notes per run
+(<code>src/dictator/memory/store.py:783-842</code>,
+<code>:848-947</code>), with tests for both.</li>
+<li>Second idea: automatic recall is withheld from hook, watch,
+automation, mission and review runs and from fenced untrusted messages,
+pinned by a test that also asserts the user's own chat still gets the
+same note
+(<code>tests/memory/test_index_deep_manager.py:315-330</code>).</li>
+<li>Biggest risk: <strong><code>forget</code> is note-level.</strong>
+The raw turn that stated the value stays in <code>memory.json</code>,
+returns through the <code>recall</code> tool's
+<code>conversations</code>, and can be injected into another chat.
+Hindsight's conversation documents are never deleted; only
+<code>clear</code> reaches every copy
+(<code>src/dictator/memory/deep.py:500-510</code>,
+<code>:539</code>).</li>
+<li>Second risk: the review's model output is applied with no person in
+the loop and outside the injection guard, while the agent's own writes
+ask only in a tainted session. Updates and deduping
+<code>remember</code> calls overwrite text with no prior value or log
+line kept.</li>
+<li>Most reusable component: <code>UserMemory.reflection_prompt</code>
+and <code>apply_review</code> with <code>_review_removals</code> in
+<code>src/dictator/memory/store.py</code>, and <code>unattended</code>
+in <code>src/dictator/memory/__init__.py</code>.</li>
+<li>Maturity impression: Apache-2.0 without the upstream MIT notice;
+71,654 lines of Python in 226 files, 79 commits by one author from 2
+December to 7 December 2026, version 0.6.1; 994 test functions
+committed, 59 for memory, none run here.</li>
+<li>Study when: a single-user desktop assistant needs a readable,
+hand-editable memory with a scheduled model review, and the review must
+not be steerable by forwarded text into wiping it.</li>
+<li>Do not copy when: a user's request to forget must be honoured across
+every stored copy, or the record must show what a note said before it
+changed.</li>
 </ul>
         </article>
       </div>

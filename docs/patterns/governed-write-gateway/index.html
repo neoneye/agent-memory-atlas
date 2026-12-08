@@ -776,6 +776,22 @@ reads no seat binding and accepts any non-blank
 admitted writes are all refused to make the write by hand, so "only the
 Curator writes memory" is an instruction and the commit-time validator
 is the boundary that holds.</p>
+<p><a href="../../systems/dictator-win/">Dictator for Windows</a> gates
+the agent's memory writes on session taint and leaves its background
+writer outside the gate. <code>InjectionGuard.check</code> asks the user
+before <code>remember</code>, <code>update_memory</code> or
+<code>forget</code> only once the session has read private data and
+others' text, and remembers a yes for six hours of that session
+(<code>src/dictator/proxy/guard.py:1805-1843</code>,
+<code>:1540-1561</code>). The daily review reads the same forwarded text
+and writes past the guard: code applies its JSON operations directly to
+the store (<code>src/dictator/memory/store.py:848-942</code>). The
+dialog's wording comes from the call's <code>text</code> argument for
+every memory verb, so a <code>forget</code> asks <em>"Let the agent
+remember this?"</em> over an empty string
+(<code>guard.py:1764-1766</code>). A gate keyed on the caller's exposure
+governs one door; the writer that never makes a tool call needs its own
+bound, which here is a removal budget.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Exercise every adapter against the same invariant suite.</li>

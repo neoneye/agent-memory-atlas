@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **958 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **959 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -253,6 +253,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/deus/"><span class="az-id">Deus</span><span class="az-what">A contradiction goes to the person, never to the invalidator</span><code class="az-repo">sliamh11/Deus</code><span class="az-caps"><span class="az-cap">Trust state</span><span class="az-cap">Human review</span></span></a></li>
 <li><a class="az-row" href="../systems/codex-dev-mcp-suite/"><span class="az-id">Dev MCP Suite</span><span class="az-what">Three headline tools are in the menu and not in the code</span><code class="az-repo">verrysimatupang99/codex-dev-mcp-suite</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/dexto/"><span class="az-id">Dexto</span><span class="az-what">CRUD, and no retrieval on purpose</span><code class="az-repo">truffle-ai/dexto</code><span class="az-caps"></span></a></li>
+<li><a class="az-row" href="../systems/dictator-win/"><span class="az-id">Dictator for Windows</span><span class="az-what">A Windows desktop agent whose memory is one notes file that the agent, a daily review and the user all rewrite</span><code class="az-repo">sarvarbekabdupattoyev/dictator-win</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/diffmem/"><span class="az-id">DiffMem</span><span class="az-what">A whitelisted shell for the memory repo</span><code class="az-repo">growth-kinetics/diffmem</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/distill-kura/"><span class="az-id">distill-kura</span><span class="az-what">Written only on verbatim evidence</span><code class="az-repo">lna-lab/distill-kura</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/distillery/"><span class="az-id">Distillery</span><span class="az-what">Skills-driven team knowledge in DuckDB, where a correction archives the old entry out of the deduplicator&#x27;s sight</span><code class="az-repo">norrietaylor/distillery</code><span class="az-caps"><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>

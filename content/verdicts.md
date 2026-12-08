@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 958 reports.**
+**This page covers all 959 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8903,3 +8903,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 52,164 lines of Python in 89 modules, published as 15 release and citation commits from 18 April to 7 December 2026, version 0.2.1; no test file in the tree though the source cites a suite. The paper ([arXiv:2609.26891](https://arxiv.org/abs/2609.26891)) evaluates in-run history, not these stores, and its committed StuLife table is v1's. One mark: `human_review`, with the direct-write path as its limit.
 - Study when: an agent's own standing instructions should change only on a person's word, and that person is at a terminal.
 - Do not copy when: agent code runs in-process with unrestricted imports, memory means facts to recall or correct, or the archive the next agent reads must be tamper-evident.
+
+### [`dictator-win`](../systems/dictator-win/)
+- Best idea: **fence what a background reviewer reads, and budget what it may destroy.** The daily review puts the notes and transcripts in blocks tagged with a fresh random suffix, strips that tag from the content, and caps removals and evictions together at ten and a quarter of the notes per run (`src/dictator/memory/store.py:783-842`, `:848-947`), with tests for both.
+- Second idea: automatic recall is withheld from hook, watch, automation, mission and review runs and from fenced untrusted messages, pinned by a test that also asserts the user's own chat still gets the same note (`tests/memory/test_index_deep_manager.py:315-330`).
+- Biggest risk: **`forget` is note-level.** The raw turn that stated the value stays in `memory.json`, returns through the `recall` tool's `conversations`, and can be injected into another chat. Hindsight's conversation documents are never deleted; only `clear` reaches every copy (`src/dictator/memory/deep.py:500-510`, `:539`).
+- Second risk: the review's model output is applied with no person in the loop and outside the injection guard, while the agent's own writes ask only in a tainted session. Updates and deduping `remember` calls overwrite text with no prior value or log line kept.
+- Most reusable component: `UserMemory.reflection_prompt` and `apply_review` with `_review_removals` in `src/dictator/memory/store.py`, and `unattended` in `src/dictator/memory/__init__.py`.
+- Maturity impression: Apache-2.0 without the upstream MIT notice; 71,654 lines of Python in 226 files, 79 commits by one author from 2 December to 7 December 2026, version 0.6.1; 994 test functions committed, 59 for memory, none run here.
+- Study when: a single-user desktop assistant needs a readable, hand-editable memory with a scheduled model review, and the review must not be steerable by forwarded text into wiping it.
+- Do not copy when: a user's request to forget must be honoured across every stored copy, or the record must show what a note said before it changed.
