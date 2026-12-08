@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **957 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **958 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -438,6 +438,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <ul class="az">
 <li><a class="az-row" href="../systems/janus-graph/"><span class="az-id">Janus-Graph</span><span class="az-what">A queue and an MCP surface over Graphiti on FalkorDB</span><code class="az-repo">Maple-Aikon/janus-graph</code><span class="az-caps"><span class="az-cap">Bi-temporal</span></span></a></li>
 <li><a class="az-row" href="../systems/jaz/"><span class="az-id">Jaz</span><span class="az-what">A write boundary that lives in a comment</span><code class="az-repo">gluonfield/jaz</code><span class="az-caps"></span></a></li>
+<li><a class="az-row" href="../systems/jaz-lang/"><span class="az-id">JAZ</span><span class="az-what">An agent framework whose console keeps every session and asks before its agent rewrites its own instructions</span><code class="az-repo">jaz-lang/jaz</code><span class="az-caps"><span class="az-cap">Human review</span></span></a></li>
 <li><a class="az-row" href="../systems/joebro/"><span class="az-id">JoeBro</span><span class="az-what">One project memory for every coding agent, kept by arithmetic, with the personal scope walled off on one route of three</span><code class="az-repo">joexk1/JoeBro</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/joplin/"><span class="az-id">Joplin</span><span class="az-what">Notes an assistant may edit, one tool at a time</span><code class="az-repo">laurent22/joplin</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/juggler/"><span class="az-id">Juggler</span><span class="az-what">A gitignored notebook with a delete button</span><code class="az-repo">juggler-ai/juggler</code><span class="az-caps"></span></a></li>

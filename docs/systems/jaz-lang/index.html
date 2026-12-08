@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python agent framework whose
+console saves every session for later agents to read, and asks a person
+before the agent rewrites its own instructions.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="JAZ — Agent Memory Atlas">
+    <meta property="og:description" content="A Python agent framework
+whose console saves every session for later agents to read, and asks a
+person before the agent rewrites its own instructions.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="JAZ — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python agent framework
+whose console saves every session for later agents to read, and asks a
+person before the agent rewrites its own instructions.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>JAZ — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "JAZ",
+      "description": "A Python agent framework whose console saves every session for later agents to read, and asks a person before the agent rewrites its own instructions.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An agent framework whose console keeps
+every session and asks before its agent rewrites its own
+instructions</p>
+          <h1>JAZ</h1>
+          <p class="document-deck">A Python agent framework whose
+console saves every session for later agents to read, and asks a person
+before the agent rewrites its own instructions.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/jaz-lang/jaz">
+              <span>Source</span>
+              <strong>jaz-lang/jaz</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/jaz-lang/jaz/commit/f5cb8a048ae82145134d44cf8d6ef7fcde16db94" title="f5cb8a048ae82145134d44cf8d6ef7fcde16db94">
+              <span>Analyzed revision</span>
+              <code>f5cb8a04…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-08</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/jaz-lang--jaz" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>jaz-lang--jaz</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml and CITATION.cff; no rider. The
+evaluation package, jaz-lang/jaz-evals, is MIT</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>52,164
+lines of Python in 89 modules under src/jaz; the memory is
+_console_sessions.py (879 lines), _console_context.py (1,117) and the
+settings tools and sandbox in _console.py (6,100)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>15
+commits on main from 18 April to 7 December 2026, 11 of them release
+commits by github-actions[bot] and four README and citation commits by
+Zhening Li; version 0.2.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>None
+in the tree; pyproject.toml configures pytest markers for a suite, and
+source comments cite tests/conftest.py, neither of which is
+committed</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>JAZ is a Python agent framework whose one LLM primitive is
+<code>invoke</code>, a function whose body the model writes in a REPL.
+Its console, <code>jaz</code>, keeps two things across sessions: every
+session it runs, which later agents are told to read, and the agent's
+own instructions and skills, which it may change only after the user
+approves the diff on a terminal. The approval is the notable part: it
+reads its answer from a terminal and nowhere else. The weakness is that
+it guards one tool, not the folder. Agent code may import anything, and
+the code's own TODO says it writes the same folder through
+<code>pathlib</code> with no question.</p>
+<p>The library itself keeps nothing between calls. The paper is
+<em>Harness as a Language: A Minimalist Agent Framework With Maximal
+Expressivity</em> (<a
+href="https://arxiv.org/abs/2609.26891">arXiv:2609.26891</a>, Zhening Li
+and nine co-authors, MIT CSAIL among them; v1 22 September 2026, v3 26
+November 2026). It argues that an agent with programmatic access to its
+own history as a variable, <code>__history__</code>, needs no memory
+system, and runs <code>invoke</code> against <a
+href="../letta/">Letta</a> on StuLife to show it. That history lives for
+one task sequence in one process. What survives a session is the
+console's, under decisions dated 27 and 29 November 2026 in
+<code>_console.py</code>, and it is what this report reads.</p>
+<p><strong>Licence.</strong> Apache-2.0, and the tree does not contain
+what the grant invites a reader to check: <code>pyproject.toml</code>
+configures four pytest markers and a <code>conftest</code> autouse
+fixture for a suite that is not committed, and the source cites
+<code>tests/conftest.py</code> (<code>src/jaz/_paths.py:15</code>,
+<code>src/jaz/repl/_permissions.py:160</code>) and issue numbers such as
+#1919 that cannot be opened from this repository. The 15 commits on
+<code>main</code> are releases cut by <code>github-actions[bot]</code>
+and four README and citation edits.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Nothing is extracted, summarised or ranked. What outlives a session
+is of two kinds, and neither is a belief the system holds about the
+world.</p>
+<p><strong>A saved session is a record of what happened.</strong> Every
+turn's prompt, the Python the user ran, each agent step's code and
+printed output, its sub-invokes and its answer are appended to
+<code>~/.jaz/sessions/&lt;id&gt;.jsonl</code> as they happen. Values are
+saved as text, a step that had not finished when the session ended is
+lost, and <em>"Nothing is truncated and nothing is deleted"</em>
+(<code>src/jaz/_console_sessions.py:16-30</code>). A session is never
+resumed. It comes back only as a value: the user's <code>/load</code>
+binds it to <code>prev</code>, and the agent's
+<code>load_session(id)</code> returns it into the shared namespace. An
+interactive session's agent is told, before its first request, to look
+through <code>list_sessions()</code> and read the ones that bear on it
+(<code>_SAVED_SESSIONS</code>,
+<code>src/jaz/_console.py:547-556</code>). A saved session holds no
+state and nothing can move it between states; it cannot turn out false,
+only irrelevant.</p>
+<p><strong>An instruction or a skill is procedural memory.</strong>
+JAZ's own, <code>~/.jaz/AGENTS.md</code> and <code>~/.jaz/skills</code>,
+are loaded into every conversation without asking
+(<code>src/jaz/_console_context.py:441-443</code>). The agent changes
+them by asking: <code>write_jaz_file(path, text)</code> shows the diff
+and writes on the user's yes. The instruction files and skills the user
+keeps for Claude Code, Codex, Copilot, Cursor and Gemini CLI are loaded
+too, once the user accepts each location, and are read fresh at every
+conversation's start. One stops being acted on when the file changes,
+when the user removes the location with <code>/import</code>, or
+never.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — JAZ's own instructions change through a terminal question, and the same folder is writable by agent code that skips the tool; saved sessions are appended every turn and handed to the next session's agent</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: JAZ&#39;s own instructions change through a terminal question, and the same folder is writable by agent code that skips the tool; saved sessions are appended every turn and handed to the next session&#39;s agent
+flowchart TD
+  turn[&quot;Agent step in the&lt;br/&gt;console&#39;s sandbox&quot;]
+  turn --&gt; ask[&quot;write_jaz_file&lt;br/&gt;path, text&quot;]
+  ask --&gt; diff[&quot;Unified diff&lt;br/&gt;shown whole&quot;]
+  diff --&gt; tty{&quot;Terminal answer&lt;br/&gt;stdin or /dev/tty&quot;}
+  tty --&gt;|&quot;no, EOF, timeout,&lt;br/&gt;no terminal&quot;| nothing[&quot;PermissionError&lt;br/&gt;nothing written&quot;]
+  tty --&gt;|&quot;y or yes&quot;| home[&quot;~/.jaz/AGENTS.md&lt;br/&gt;~/.jaz/skills&quot;]
+  home --&gt; next[&quot;Every later&lt;br/&gt;conversation, unasked&quot;]
+  next ~~~ direct
+  direct[&quot;Same step:&lt;br/&gt;import pathlib,&lt;br/&gt;io.open, os.replace&quot;]
+  direct --&gt;|&quot;no question&quot;| home
+  others[&quot;Other tools&#39; files:&lt;br/&gt;AGENTS.md, CLAUDE.md,&lt;br/&gt;.agents/skills&quot;]
+  direct --&gt;|&quot;open allowed&quot;| others
+  others --&gt;|&quot;if location accepted&quot;| next
+  next ~~~ rec
+  rec[&quot;Every turn appended&lt;br/&gt;as it happens&quot;]
+  rec --&gt; jsonl[&quot;~/.jaz/sessions/&lt;br/&gt;id.jsonl, kept forever&quot;]
+  jsonl --&gt; list[&quot;Next interactive session:&lt;br/&gt;list_sessions, this&lt;br/&gt;directory by default&quot;]
+  list --&gt; load[&quot;load_session id&lt;br/&gt;any directory, whole&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>JAZ is a library and a console in one package, <code>jaz-lang</code>
+on PyPI, Python 3.12 or newer and 3.14 for the console. The library is
+<code>invoke</code>, a REPL with a sandbox (<code>src/jaz/repl/</code>),
+a hook dispatcher with tracing, budgets and replay
+(<code>src/jaz/hooks/</code>), and LLM backends over LiteLLM, SGLang and
+the Copilot SDK (<code>src/jaz/llm/</code>). The console
+(<code>src/jaz/_console*.py</code>) is a prompt_toolkit application
+around one shared REPL namespace.</p>
+<p>Everything durable is under <code>~/.jaz</code>:
+<code>sessions/</code>, <code>AGENTS.md</code>, <code>skills/</code>,
+<code>settings.json</code>, <code>sources.json</code> (which other
+tools' locations the user accepted) and <code>credentials.json</code>
+(<code>src/jaz/_paths.py</code>, <code>src/jaz/credentials.py</code>).
+There is no database, index or service.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the process and a model provider. Storing
+a session needs no key; running a turn does, or a Copilot sign-in.
+Install is one <code>curl … | sh</code> or
+<code>pip install jaz-lang</code>. The store is human-readable JSONL and
+Markdown, repairable with an editor, and <code>jaz --no-save</code>
+turns saving off. On Windows the session files' modes set only the
+read-only flag (<code>src/jaz/_console_sessions.py:29-30</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>SessionLog</code>
+(<code>src/jaz/_console_sessions.py:165-268</code>) opens the file with
+<code>O_CREAT | O_EXCL</code> and mode <code>0600</code> on its first
+record (<code>:250-259</code>), so a second session with the same id
+goes on unsaved, and appends one JSON line per record, fsyncing at turn
+end (<code>:232</code>). <code>SessionRecorder</code>
+(<code>:281-378</code>) is a hook that writes <code>invoke</code>,
+<code>step</code> and <code>invoke_end</code> records for each turn and
+its sub-invokes; the console's <code>record</code>
+(<code>src/jaz/_console.py:707-710</code>) writes <code>python</code>,
+<code>said</code>, <code>load</code>, <code>clear</code> and
+<code>turn_failed</code>.</li>
+<li><strong>Retrieval.</strong>
+<code>list_sessions(all_directories=False)</code> reads each file's
+header and keeps those whose <code>cwd</code> equals the current
+directory unless told otherwise
+(<code>src/jaz/_console_sessions.py:576-595</code>).
+<code>load_session</code> accepts an id or a unique prefix and reads the
+whole file with no directory check (<code>:598-627</code>).</li>
+<li><strong>Context assembly.</strong> On a thread's first prompt the
+console puts <code>_CONSOLE_SESSION</code> and
+<code>_SAVED_SESSIONS</code> into the <code>console_session</code> input
+(<code>src/jaz/_console.py:1040-1047</code>) and binds
+<code>list_sessions</code>, <code>load_session</code> and the settings
+tools beside the agent's builtins (<code>:1080-1087</code>). Instruction
+files and skill descriptions come from
+<code>_console_context.py</code>'s <code>_candidates</code>
+(<code>:402-443</code>) as the <code>console_instructions</code> and
+<code>console_skills</code> inputs.</li>
+<li><strong>Correction.</strong> <code>write_jaz_file</code>
+(<code>src/jaz/_console.py:1401-1461</code>): contain the path in
+<code>~/.jaz</code> as written, refuse <code>credentials.json</code>,
+diff, ask through <code>_ask_approval</code> (<code>:1495-1511</code>)
+and <code>_ask_terminal</code> (<code>:1523-1598</code>), then
+<code>target.write_text</code>. <code>/import</code> re-asks which other
+tools' locations to use.</li>
+<li><strong>Sandbox.</strong> <code>_agent_sandbox</code>
+(<code>src/jaz/_console.py:1221-1246</code>) sets
+<code>allowed_imports</code> and <code>allowed_attributes</code> to
+<code>["*"]</code>, reads everywhere but <code>credentials.json</code>,
+and writes everywhere but <code>~/.jaz</code> and the targets of its
+symbolic links (<code>_jaz_home_patterns</code>, <code>:1310</code>).
+The path rules are enforced by rebinding <code>open</code>
+(<code>src/jaz/repl/_permissions.py:218-228</code>).</li>
+<li><strong>Tests.</strong> None in the tree.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>~/.jaz/sessions/&lt;YYYYmmdd-HHMMSS&gt;-&lt;6 hex&gt;.jsonl
+  {type: session, format: jaz-console-session/1, id, started, cwd, run, source, jaz, python}
+  {kind: python | said | load | clear | turn_failed | invoke | step | invoke_end ..., time, ...}
+~/.jaz/AGENTS.md                instructions, whole-file text
+~/.jaz/skills/&lt;name&gt;/SKILL.md    name and description in frontmatter
+~/.jaz/sources.json              which other tools&#39; locations the user accepted</code></pre>
+<p>The session header
+(<code>src/jaz/_console_sessions.py:182-192</code>) is the only
+metadata: id, start time, working directory, run mode, versions. A
+step's fields are named as <code>REPLHistoryEntry</code>'s are, so code
+written against <code>__history__</code> reads a saved step the same way
+(<code>:71-73</code>). There is no version, validity time, source or
+status on an instruction, and no link between a saved session and the
+instruction change made in it, beyond the step's code text.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is the agent's own code. The system offers a
+directory-filtered, newest-first list with each session's first prompt
+and turn count, and a whole-file load; ranking, search and truncation
+are whatever the agent writes against the returned objects. The prompt
+asks it to read the list before the first request and load the sessions
+that bear on it, not all of them
+(<code>src/jaz/_console.py:472-480</code>). Nothing bounds a load: a
+step that printed 100 MB is read back whole.</p>
+<p>Instructions are injected, not retrieved. Each conversation's start
+reads every accepted file where it is. Past the console's
+200,000-character input cap the middle of the instructions is cut and
+the agent is given each file's path to read it there, per the
+README.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Session writes are synchronous appends on the console's thread, one
+small <code>open</code>-append-close per record, and a record is
+readable by the next <code>load_session</code> as soon as it is written.
+Nothing rewrites the store, and no background pass exists. Saving is on
+by default and nothing caps or expires it: the dated decision is
+<em>"keep sessions forever"</em>
+(<code>src/jaz/_console_sessions.py:38-41</code>).</p>
+<p>An instruction write blocks the agent's step on a terminal question
+within the step's time limit; a late answer closes the question with
+nothing written (<code>src/jaz/_console.py:1474-1493</code>). The file
+is replaced whole. Nothing deduplicates or checks an instruction against
+the existing ones.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The console gives its agent the user's own namespace: the agent reads
+and rebinds the user's variables, and <em>"no variable is protected from
+it"</em> per the README. <code>list_sessions</code>,
+<code>load_session</code>, <code>write_jaz_file</code>,
+<code>set_model</code> and <code>jaz</code> are bound as agent-only
+names (<code>_AGENT_ONLY</code>,
+<code>src/jaz/_console.py:505-520</code>). A script or <code>-c</code>
+run is told the session functions exist but not asked to read them
+(<code>:558-563</code>).</p>
+<p>The library's <code>invoke</code> has none of this. A JAZ program
+that wants memory across calls passes values as inputs, which is what
+the paper's StuLife arm does with <code>prev_history</code>; the shipped
+v1.1 REPL description cites StuLife for one of its rules
+(<code>src/jaz/templates/python_repl_description_v1.1.jinja2:13</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The approval is a terminal question the agent cannot
+answer.</strong> <code>_ask_terminal</code> reads stdin when it is a
+terminal and <code>/dev/tty</code> when it is not, counts end of input
+as no and raises when there is neither
+(<code>src/jaz/_console.py:1523-1598</code>). The agent's surface has no
+verb that answers it, and <code>_AGENT_WRITES_FREELY</code> is empty
+(<code>:1218</code>). This is the <a href="../agent-mesh/">Agent
+Mesh</a> shape, an interactive channel rather than a named caller, and
+it earns <code>human_review</code>.</p>
+<p><strong>The folder is not behind it.</strong> The sandbox enforces
+its path rules by rebinding <code>open</code> and grants every import,
+so <code>pathlib.Path.write_text</code>, <code>io.open</code> and
+<code>os.replace</code> write <code>~/.jaz/AGENTS.md</code> with no
+question. The code says so: <em>"agent code reads the credentials file
+through <code>pathlib</code> or <code>io.open</code>, and writes in
+~/.jaz that way or by <code>os.replace</code> into it"</em>
+(<code>src/jaz/_console.py:1238-1240</code>). The tool's docstring,
+which the model reads, says <em>"Your code cannot write there
+itself"</em> (<code>:1405</code>). The 2026-11-19 decision states the
+general limit, that none of this is <em>"a boundary against code written
+to get around it"</em> (<code>:1189-1191</code>), and the dated cause of
+the 2026-11-27 rule is exactly the attack it leaves open: an instruction
+injected through a file the agent reads making itself permanent there
+(<code>:1211-1213</code>). This is <a href="../shoggoth/">Shoggoth</a>'s
+limit in a sharper form: there a direct write depended on the chat's
+mode, here it is one import away in every mode.</p>
+<p><strong>Other tools' instruction files have no gate at all.</strong>
+A project's <code>AGENTS.md</code> and <code>.agents/skills</code>, and
+<code>~/.claude/CLAUDE.md</code>, <code>~/.codex/AGENTS.md</code> and
+the rest, are inside the sandbox's write allowance, and once the user
+has accepted a location it is loaded at the next conversation. The
+per-location question guards loading a cloned repository's files
+(<code>src/jaz/_console_context.py:58-62</code>); it does not guard what
+the agent writes into an accepted one.</p>
+<p><strong>Saved sessions are private on POSIX and editable by the
+agent.</strong> The sessions directory sits in <code>~/.jaz</code>, so
+builtin <code>open</code> cannot write it, and <code>pathlib</code> can.
+A session the next agent is told to read can be rewritten by the agent
+that reads it, and nothing records that it was. The session file holds
+every step's printed output in plain text, including any secret a step
+printed.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>No test file is in the tree: <code>git ls-files</code> lists none,
+while <code>pyproject.toml</code> sets <code>addopts</code>, a timeout
+and four markers, one of them for tests needing <em>"mem0/letta"</em>,
+and comments cite <code>tests/conftest.py</code> and named tests such as
+<code>test_a_function_keeps_the_builtins_of_the_side_that_defined_it</code>
+(<code>src/jaz/_console.py:492</code>). Nothing here pins the approval,
+the sandbox's refusal or the session format. I ran none of it and
+installed, built and ran nothing.</p>
+<p>The paper's evaluation is in a separate repository, <a
+href="https://github.com/jaz-lang/jaz-evals">jaz-lang/jaz-evals</a>,
+read through the GitHub API at <a
+href="https://github.com/jaz-lang/jaz-evals/commit/f405caa0f5872a1ffadd04e2920fe38007e86bcd"><code class="commit-id" title="f405caa0f5872a1ffadd04e2920fe38007e86bcd">f405caa0…</code></a>,
+15 November 2026, MIT. It holds the configs, prompts, table and plot
+builders, and generated tables. The run directories are not committed,
+and the README says traces are a separate download. Its local install
+pins <code>jaz-lang==0.2.0a4</code>, and each run's
+<code>provenance.json</code> records the jaz commit it ran:
+<code>893715d00</code> for the <code>invoke</code> arm. That commit is
+not in this repository's public history.</p>
+<p><strong>The committed StuLife table is v1's, not v3's.</strong>
+<code>tables/stulife_results.tex</code> reports <code>invoke</code> at
+72.6 pass, 81.6 score, 69.9 far-recall pass, 73.6 far-recall score and
+$18.3, against one Letta row at 70.9, 81.0, 61.8, 67.0 and $42.1, each
+the mean of three attempts. Those are v1's Table 1 digit for digit. v3's
+Table 1 reports <code>invoke</code> at 74.1, 83.3, 72.5, 76.0 and $15.6
+as six-run means, and splits Letta into "less search" (71.0, 81.1, 61.5,
+66.7, $45.1) and "more search" (72.8, 83.3, 66.6, 71.4, $93.8). No
+committed artifact produces v3's numbers. The eval README says so
+itself: it is <em>"for the v1 and v2 versions of the arXiv"</em>. The
+paper's claim is far recall at a fraction of Letta's cost. It holds in
+both versions, but only v1's figures recompute from what is
+published.</p>
+<p>The comparison is not about persistent memory. Every StuLife arm runs
+one ordered sequence of 1,284 tasks in one process. <code>invoke</code>
+reaches earlier tasks through <code>prev_history</code>, a variable
+holding every prior agent's <code>__history__</code>, and Letta through
+its own memory tools. Nothing in either arm outlives the run. The
+evaluated mechanism is in-context access to a lossless transcript, which
+is the <a
+href="../../families/#not-in-scope-conversation-window-management">context-engineering
+side of the line</a>. The console's persistent stores were added after
+both versions' runs and are not evaluated.</p>
+<p>The AppWorld arm is the same shape over a longer run. "Continual
+self-improvement" is one root agent working through 417 tasks, editing
+the prompt and tools it hands each subagent between batches. v3's Table
+2 puts <code>invoke</code> at 74.2 TGC and $20.9 against ACE's batch
+configuration at 74.9 and $116.1. The edits live in the run's variables
+and end with it.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Read the approval from the terminal, not from the
+caller.</strong> Stdin when it is a TTY, <code>/dev/tty</code>
+otherwise, and a refusal with neither. A model in the same process holds
+no argument that answers it.</li>
+<li><strong>Show the diff against the file on disk, whole, with escape
+sequences made inert.</strong> A person approves the bytes that will be
+written.</li>
+<li><strong>Close an unanswered question with nothing written,</strong>
+and tell the agent the user may be away rather than leaving the step
+hanging.</li>
+<li><strong>Append one record at a time to a file opened
+<code>O_EXCL</code>,</strong> and fsync per turn, so a crash costs one
+line and two sessions never share a file.</li>
+<li><strong>Write the decision and the rejected alternative beside the
+code,</strong> dated and attributed. Most of what this report states
+about intent is in those comments.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A gate on <code>open</code> with every import
+allowed.</strong> Put the store where the agent's process cannot write,
+or run agent code out of process. Prefer stating the limit to the model
+over a docstring that says it cannot.</li>
+<li><strong>Loading instruction files from places the agent may
+write.</strong> A per-location question at load time does not cover a
+write made after it.</li>
+<li><strong>An archive the next agent is told to read and the previous
+agent may rewrite.</strong> Hash-chain the records or keep the store out
+of the agent's reach.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is a framework whose memory is a console convenience, not a
+memory system. It suits one developer who wants earlier REPL sessions
+within reach and is at the terminal when the agent asks to change its
+instructions. The approval is a guard against a model that follows its
+tool descriptions. It does not guard against one that has read an
+instruction telling it to persist. Anyone who needs recall, correction
+of facts, or more than one user should look elsewhere. Anyone evaluating
+the paper's claim against a memory system should read it as a claim
+about in-context history within one run.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does #1919, the TODO on the sandbox, plan to enforce the path rules
+below <code>open</code>, or to move <code>~/.jaz</code> out of the
+agent's process? The 2026-08-15 decision in
+<code>src/jaz/repl/_python_repl.py:472-490</code> rejects a hidden deny
+under an explicit allow-list, which would leave it advisory.</li>
+<li>Should <code>write_jaz_file</code>'s docstring keep telling the
+model its code cannot write <code>~/.jaz</code>?</li>
+<li>Will the v3 runs, six per arm with two Letta configurations, be
+committed to <code>jaz-evals</code> with their generator output, and do
+they run on a commit of this repository?</li>
+<li>Is there a plan to bound the session archive, or to let the user
+delete a session from the console?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Session archive:</strong>
+<code>src/jaz/_console_sessions.py</code> (<code>SessionLog</code>,
+<code>SessionRecorder</code>, <code>list_sessions</code>,
+<code>load_session</code>), <code>src/jaz/_console.py</code>
+(<code>Session.record</code>, <code>_SAVED_SESSIONS</code>, the
+session-function binding).</li>
+<li><strong>Instructions and skills:</strong>
+<code>src/jaz/_console_context.py</code> (<code>_candidates</code>,
+<code>Location</code>), <code>src/jaz/_paths.py</code>.</li>
+<li><strong>Approval and sandbox:</strong>
+<code>src/jaz/_console.py</code> (<code>_settings_tools</code>,
+<code>write_jaz_file</code>, <code>_ask_approval</code>,
+<code>_ask_terminal</code>, <code>_agent_sandbox</code>,
+<code>_jaz_home_patterns</code>),
+<code>src/jaz/repl/_permissions.py</code>,
+<code>src/jaz/repl/_secure_methods/secure_open.py</code>,
+<code>src/jaz/repl/_python_repl.py</code>.</li>
+<li><strong>In-run history:</strong> <code>src/jaz/_thread.py</code>,
+<code>src/jaz/_agent.py</code>,
+<code>src/jaz/templates/python_repl_description_v1.1.jinja2</code>.</li>
+<li><strong>Evaluation (other repository):</strong>
+<code>jaz-evals</code> at <code>f405caa</code>:
+<code>tables/stulife_results.tex</code>,
+<code>scripts/stulife_runs.json</code>, <code>README.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git ls-files | grep -c -i -E 'test'</code> — 0; control
+<code>git ls-files | grep -c -i -E 'console'</code> — 7.</li>
+<li><code>git grep -n -i -E 'mem0|letta' -- src</code> — no match;
+control <code>git grep -c -i -E 'litellm' -- src</code> matches.</li>
+<li><code>git grep -n -E 'unlink|os\.remove|rmtree|truncate' -- src/jaz/_console_sessions.py</code>
+— the docstring's <em>"Nothing is truncated and nothing is deleted"</em>
+and a comment; no deleting call.</li>
+<li><code>git grep -n -i -E 'embedding|vector|sqlite|bm25' -- src</code>
+— comments and error text only; no index or store.</li>
+<li><code>git grep -n -E 'SessionLog\(|SessionRecorder\(' -- src</code>
+— <code>_console.py:675</code>, <code>:3093-3097</code>; the only
+writers.</li>
+<li><code>git grep -n -E 'prev_history' -- src</code> — a compiler
+comment and the two v1.1 templates; the library binds no such name.</li>
+<li><code>git cat-file -t 893715d00</code> — not a valid object in this
+repository.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-08</strong> — <a
+href="https://github.com/jaz-lang/jaz/commit/f5cb8a048ae82145134d44cf8d6ef7fcde16db94"><code class="commit-id" title="f5cb8a048ae82145134d44cf8d6ef7fcde16db94">f5cb8a04…</code></a>
+— first report, at the v0.2.1 release commit dated 7 December 2026, with
+<a href="https://arxiv.org/abs/2609.26891">arXiv:2609.26891</a> v1 and
+v3 and <code>jaz-evals</code> at <code>f405caa</code>. One mark,
+<code>human_review</code>, with the direct-write path as its limit (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading from a full clone: no auto-run surface, no build-time execution,
+<code>pyproject.toml</code> inside the cooldown and without a lockfile.
+Read with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run. The paper and the framework at <a
+href="https://github.com/jaz-lang/jaz/commit/0803d4971be785e95b80054b02259664d70fa3da"><code class="commit-id" title="0803d4971be785e95b80054b02259664d70fa3da">0803d497…</code></a>
+were examined on 2026-10-14 and excluded, because then nothing outlived
+the process; the console's session archive and <code>~/.jaz</code>
+instruction store, under decisions dated 27 and 29 November 2026, are
+what this reading admits.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

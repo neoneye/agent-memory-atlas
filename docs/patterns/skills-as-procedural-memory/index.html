@@ -521,6 +521,20 @@ Staging out of the loader's sight, as <a
 href="../../systems/browsentic/">Browsentic</a> does, closes the same
 gap from the other side: an unreviewed skill is never opened, whoever
 wrote it.</p>
+<p><a href="../../systems/jaz-lang/">JAZ</a> has the same split with a
+narrower door and a wider wall. Its console loads
+<code>~/.jaz/AGENTS.md</code> and <code>~/.jaz/skills</code> into every
+conversation without asking, and the agent changes them through
+<code>write_jaz_file</code>, which shows the whole diff and reads the
+answer only from a terminal (<code>src/jaz/_console.py:1401-1461</code>,
+<code>:1523-1598</code>). The sandbox refuses writes there through
+<code>open</code> alone and allows every import, so agent code writes
+the store through <code>pathlib</code> in any mode, which the code's
+TODO states (<code>:1238-1240</code>). The console also loads the
+instruction files and skills the user keeps for other coding agents, and
+those it does not guard at all: a location is asked about once, when it
+is first loaded, and an agent write into an accepted one lands at the
+next conversation (<code>src/jaz/_console_context.py:58-62</code>).</p>
 <p><a href="../../systems/ripwire-rs/">ripwire-rs</a> shows the
 staleness cost from the supply side. Its seventeen skills are adapted
 from <a href="../../systems/ripwire/">ripwire</a>'s and embedded into

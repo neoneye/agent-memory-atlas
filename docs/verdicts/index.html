@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 957 reports.</strong></p>
+<p><strong>This page covers all 958 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -39932,6 +39932,50 @@ stuck.</li>
 <li>Do not copy when: a wrong shared belief costs more than a few
 actions to refute, or the memory has to outlive the run without a person
 curating it.</li>
+</ul>
+<h3 id="jaz-lang"><a
+href="../systems/jaz-lang/"><code>jaz-lang</code></a></h3>
+<ul>
+<li>Best idea: <strong>read the approval from the terminal, not from the
+caller.</strong> <code>write_jaz_file</code> shows the whole diff
+against the file on disk, reads <code>y</code> from stdin when it is a
+TTY and from <code>/dev/tty</code> otherwise, counts end of input as no,
+refuses with neither, and closes with nothing written when the step's
+time runs out (<code>src/jaz/_console.py:1401-1461</code>,
+<code>:1495-1511</code>, <code>:1523-1598</code>).</li>
+<li>Second idea: the session archive is appended one record at a time to
+a file opened <code>O_EXCL</code> with mode <code>0600</code>, fsynced
+per turn, and handed back only as a value the next agent reads, never
+resumed (<code>src/jaz/_console_sessions.py:165-268</code>,
+<code>:576-627</code>).</li>
+<li>Biggest risk: <strong>the approval guards the tool and not the
+folder.</strong> The sandbox enforces its path rules by rebinding
+<code>open</code> and allows every import, so agent code writes
+<code>~/.jaz/AGENTS.md</code> through <code>pathlib</code> or
+<code>os.replace</code> with no question, as the code's TODO says, while
+the tool's docstring tells the model its code cannot
+(<code>src/jaz/_console.py:1238-1242</code>, <code>:1405</code>).</li>
+<li>Second risk: other tools' instruction files load every conversation
+once their location is accepted and are writable without asking; saved
+sessions are unbounded and rewritable by the agent told to read them; no
+test is in the tree.</li>
+<li>Most reusable component: <code>_ask_terminal</code> and
+<code>write_jaz_file</code> in <code>src/jaz/_console.py</code>, and
+<code>SessionLog</code> in
+<code>src/jaz/_console_sessions.py</code>.</li>
+<li>Maturity impression: Apache-2.0; 52,164 lines of Python in 89
+modules, published as 15 release and citation commits from 18 April to 7
+December 2026, version 0.2.1; no test file in the tree though the source
+cites a suite. The paper (<a
+href="https://arxiv.org/abs/2609.26891">arXiv:2609.26891</a>) evaluates
+in-run history, not these stores, and its committed StuLife table is
+v1's. One mark: <code>human_review</code>, with the direct-write path as
+its limit.</li>
+<li>Study when: an agent's own standing instructions should change only
+on a person's word, and that person is at a terminal.</li>
+<li>Do not copy when: agent code runs in-process with unrestricted
+imports, memory means facts to recall or correct, or the archive the
+next agent reads must be tamper-evident.</li>
 </ul>
         </article>
       </div>

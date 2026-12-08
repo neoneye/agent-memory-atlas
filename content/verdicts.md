@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 957 reports.**
+**This page covers all 958 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8893,3 +8893,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT-0; 185,944 lines of Python in 493 files, most of it model compression, serving and training; one commit dated 10 November 2026 by one author. No tests. 1st on the ARC-AGI-2 private leaderboard (91.25) and 2nd on ARC-AGI-3 (71.16), the latter from the selected entry without cards; the entry with cards scored 70.68 on private. One mark, `audit_log`.
 - Study when: many agents work concurrently on related tasks within one bounded run, and what one learns should reach another that is stuck.
 - Do not copy when: a wrong shared belief costs more than a few actions to refute, or the memory has to outlive the run without a person curating it.
+
+### [`jaz-lang`](../systems/jaz-lang/)
+- Best idea: **read the approval from the terminal, not from the caller.** `write_jaz_file` shows the whole diff against the file on disk, reads `y` from stdin when it is a TTY and from `/dev/tty` otherwise, counts end of input as no, refuses with neither, and closes with nothing written when the step's time runs out (`src/jaz/_console.py:1401-1461`, `:1495-1511`, `:1523-1598`).
+- Second idea: the session archive is appended one record at a time to a file opened `O_EXCL` with mode `0600`, fsynced per turn, and handed back only as a value the next agent reads, never resumed (`src/jaz/_console_sessions.py:165-268`, `:576-627`).
+- Biggest risk: **the approval guards the tool and not the folder.** The sandbox enforces its path rules by rebinding `open` and allows every import, so agent code writes `~/.jaz/AGENTS.md` through `pathlib` or `os.replace` with no question, as the code's TODO says, while the tool's docstring tells the model its code cannot (`src/jaz/_console.py:1238-1242`, `:1405`).
+- Second risk: other tools' instruction files load every conversation once their location is accepted and are writable without asking; saved sessions are unbounded and rewritable by the agent told to read them; no test is in the tree.
+- Most reusable component: `_ask_terminal` and `write_jaz_file` in `src/jaz/_console.py`, and `SessionLog` in `src/jaz/_console_sessions.py`.
+- Maturity impression: Apache-2.0; 52,164 lines of Python in 89 modules, published as 15 release and citation commits from 18 April to 7 December 2026, version 0.2.1; no test file in the tree though the source cites a suite. The paper ([arXiv:2609.26891](https://arxiv.org/abs/2609.26891)) evaluates in-run history, not these stores, and its committed StuLife table is v1's. One mark: `human_review`, with the direct-write path as its limit.
+- Study when: an agent's own standing instructions should change only on a person's word, and that person is at a terminal.
+- Do not copy when: agent code runs in-process with unrestricted imports, memory means facts to recall or correct, or the archive the next agent reads must be tamper-evident.

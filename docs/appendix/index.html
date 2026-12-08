@@ -973,6 +973,7 @@ href="../systems/fist-kbskill/"><code>fist-kbskill</code></a></li>
 <li><a href="../systems/sno-station/"><code>sno-station</code></a></li>
 <li><a href="../systems/shoggoth/"><code>shoggoth</code></a></li>
 <li><a href="../systems/arc-forge/"><code>arc-forge</code></a></li>
+<li><a href="../systems/jaz-lang/"><code>jaz-lang</code></a></li>
 </ul>
 <h2 id="repos-inspected">Repos Inspected</h2>
 <ul>
@@ -10352,6 +10353,25 @@ ARC-AGI-3 harness under <code>agi3/</code>: the game cards, their writer
 and the reviewer that reads them. The model compression, serving and
 training code was searched for memory terms, not read. No tests are
 committed. Nothing was installed, built or run.</li>
+<li><a href="https://github.com/jaz-lang/jaz">jaz-lang/jaz</a> at <a
+href="https://github.com/jaz-lang/jaz/commit/f5cb8a048ae82145134d44cf8d6ef7fcde16db94"><code class="commit-id" title="f5cb8a048ae82145134d44cf8d6ef7fcde16db94">f5cb8a04…</code></a>
+— read only, from a full clone at the v0.2.1 release commit, the head of
+<code>main</code> on 8 December 2026. Apache-2.0 in
+<code>LICENSE</code>, agreeing with <code>pyproject.toml</code> and
+<code>CITATION.cff</code>, no rider; no <code>SECURITY.md</code>.
+Screened before reading: no auto-run surface, no build-time execution
+point, <code>pyproject.toml</code> inside the cooldown and without a
+lockfile. The console's session archive, instruction and skill loading,
+<code>write_jaz_file</code> and its terminal question, the agent sandbox
+and the REPL's path policy were read; the hooks, LLM backends and
+full-screen interface were not. The paper, <a
+href="https://arxiv.org/abs/2609.26891">arXiv:2609.26891</a>, was read
+at v1 and v3, and its evaluation package <a
+href="https://github.com/jaz-lang/jaz-evals">jaz-lang/jaz-evals</a>
+through the GitHub API at <a
+href="https://github.com/jaz-lang/jaz-evals/commit/f405caa0f5872a1ffadd04e2920fe38007e86bcd"><code class="commit-id" title="f405caa0f5872a1ffadd04e2920fe38007e86bcd">f405caa0…</code></a>,
+whose committed StuLife table is the paper's v1 Table 1. Nothing
+installed, built or run. One mark.</li>
 </ul>
 <h2 id="what-the-licences-actually-say">What the licences actually
 say</h2>
@@ -18339,47 +18359,6 @@ script's own working directory rather than the sandbox, so in sandbox
 mode it reads a different project from the one the judge wrote to. The
 screen found no manifest it parses (the tree has no requirements,
 pyproject or build file), so the scripts were read by hand; nothing was
-installed or run.</li>
-<li><strong>JAZ (<a
-href="https://arxiv.org/abs/2609.26891">arXiv:2609.26891</a>) was
-examined and has no report: its long-term memory is the previous agent's
-raw REPL history handed to the next one as a variable, inside one run,
-and nothing outlives the process.</strong> <em>Harness as a Language: A
-Minimalist Agent Framework With Maximal Expressivity</em> (Li, Liu,
-Vukelic, Shen, Lall, Thakur, Zhang, Khattab, Light and Solar-Lezama, v1
-22 September 2026, NeurIPS 2026 TTCL workshop), unrelated to the <a
-href="../systems/jaz/">jaz</a> report. The framework,
-<code>jaz-lang/jaz</code>, read at <a
-href="https://github.com/jaz-lang/jaz/commit/0803d4971be785e95b80054b02259664d70fa3da"><code class="commit-id" title="0803d4971be785e95b80054b02259664d70fa3da">0803d497…</code></a>,
-is Apache-2.0, six commits from April to September 2026; the evaluation
-code, <code>jaz-lang/jaz-evals</code>, read at <a
-href="https://github.com/jaz-lang/jaz-evals/commit/2ffe7b5e6792a76fccb26f9ce188c88fb95ffa72"><code class="commit-id" title="2ffe7b5e6792a76fccb26f9ce188c88fb95ffa72">2ffe7b5e…</code></a>,
-is MIT, four commits, and pulls its StuLife and AppWorld environments
-from two submodule forks on a <code>jaz</code> branch. Everything the
-model sees is a variable in a code environment, and one primitive,
-<code>invoke</code>, lets that code call the model again. On StuLife the
-configured handoff passes a fresh subagent
-<code>prev_history=globals().get("prev_history", []) + __history__</code>
-(<code>configs/stulife_jaz.yaml:34-39</code>), and the prompt tells it
-to search that list with code before acting
-(<code>prompts/long_horizon/jaz.md</code>). On AppWorld, "continual
-self-improvement" is one root agent with a four-hour execution budget
-working through 417 tasks, editing the prompt and tools it hands each
-subagent between batches (<code>configs/appworld_jaz.yaml:1-2</code>,
-<code>:21-22</code>; <code>prompts/ttsi/jaz.md:1-9</code>). Neither
-writes anything that a later run reads:
-<code>git grep -n -i -E 'pickle|dill|checkpoint|save_state|load_state|sqlite|shelve' -- src</code>
-matches only comments about <code>deepcopy</code> and process spawning
-in both repositories. The result worth carrying is the comparison the
-paper draws. Kept whole and searched by code, the raw history beats <a
-href="../systems/letta/">Letta</a> by 8% at half its cost on StuLife's
-recall-heavy tasks, inside one session. That makes a lossless transcript
-the baseline an extracting memory has to beat on recall. It says nothing
-about correcting or forgetting a fact across sessions, which a variable
-that dies with the process cannot be asked to do. Screened before
-reading: <code>jaz</code> has one unpinned surface and nothing else;
-<code>jaz-evals</code> has one auto-run surface,
-<code>.gitmodules</code> naming the two benchmark forks; nothing was
 installed or run.</li>
 <li><strong><code>bhensley5/overgraph</code> was examined and has no
 report: it is an embedded graph database with vector search that names
