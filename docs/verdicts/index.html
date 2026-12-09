@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 963 reports.</strong></p>
+<p><strong>This page covers all 964 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40220,6 +40220,54 @@ recall across them.</li>
 <li>Do not copy when: memory must be reviewed before use, a correction
 must outlive re-extraction, or the store's own rows must carry the
 boundary rather than the session around them.</li>
+</ul>
+<h3 id="cognirepo"><a
+href="../systems/cognirepo/"><code>cognirepo</code></a></h3>
+<ul>
+<li>Best idea: <strong>a store that could not be read is never treated
+as empty.</strong> Readers raise <code>StoreUnreadableError</code>,
+writers quarantine only a file that is unreadable twice with an
+unchanged stat and keep its bytes, and undecryptable ciphertext is
+<code>locked</code> and never moved
+(<code>core/config/safe_read.py:96-120</code>,
+<code>data/memory/episodic_memory.py:116-153</code>).</li>
+<li>Second idea: the FAISS adapter samples the on-disk stamp before
+reading and, on save, reloads and re-applies only its own pending adds,
+so a second process's vectors are never overwritten by a stale snapshot
+(<code>core/vector_db/local_vector_db.py:62-66</code>,
+<code>:137-159</code>).</li>
+<li>Biggest risk: <strong>one write, four copies, one
+correction.</strong> <code>store_memory</code> writes the vector store,
+an episodic event, a learning when a signal phrase matches, and a
+project-store mirror; <code>supersede_learning</code> deletes the Chroma
+row or deprecates the learning, and leaves the rest
+(<code>interface/tools/store_memory.py:82-117</code>,
+<code>interface/server/mcp_server.py:600-624</code>).</li>
+<li>Second risk: the automatic writer after six code tools constructs
+<code>LocalVectorDB</code> whatever the backend, so on the default
+Chroma install its rows are never retrieved, and its novelty and
+suppression checks call <code>search_with_scores(vec, k=1)</code>
+against a <code>top_k</code> signature and swallow the
+<code>TypeError</code> (<code>data/memory/auto_store.py:111</code>,
+<code>:158-160</code>, <code>:173-175</code>);
+<code>context_pack</code>'s episodic cache keys on
+<code>episodic/episodic.json</code>, a path no writer uses
+(<code>intelligence/retrieval/hybrid.py:852</code>).</li>
+<li>Most reusable component: <code>core/config/safe_read.py</code> with
+the writer-side gate in <code>LocalVectorDB._ensure_writable</code>, and
+the lock-allocated id counter in
+<code>core/vector_db/chroma_adapter.py:130-153</code>.</li>
+<li>Maturity impression: MIT with no rider; 41,967 lines of Python
+outside tests, most of it a code index; 450 commits from 12 March to 10
+December 2026 (+0530) under six author identities, version 2.5.0; 1,966
+test functions run by pytest in CI, none run here, three of the
+auto-store and soft-delete tests unable to fail on what they name. One
+mark: <code>negative_eval</code>.</li>
+<li>Study when: you want storage habits for JSON and FAISS files shared
+by several local processes, or a pair of supersede tests to copy.</li>
+<li>Do not copy when: a correction must reach every copy of a value, a
+deleted value must stay deleted, or automatic capture must be
+gated.</li>
 </ul>
         </article>
       </div>

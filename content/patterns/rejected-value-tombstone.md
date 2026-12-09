@@ -1161,6 +1161,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 **[Evolving Profile](../../systems/evolving-profile/) ships the value tombstone and not the table it lives in.** When consolidation deletes an observation it stores the text with its tag scope and effective time, and retain drops any new fact within 0.62 similarity of it in the same scope unless the fact is dated after it (`api/evolving_profile_api/engine/memories/supersession.py:69-144`, `api/evolving_profile_api/engine/retain/orchestrator.py:1266-1275`). The table is created only by `scripts/migrate_6_2_3_supersession.sql`, which no migration, installer or startup path runs, and both sides swallow the error (`consolidator.py:3064-3065`, `supersession.py:162-164`). The writers are the wrong ones too: the dedup merge writes a tombstone for a claim the store keeps, and a user's delete or correction writes none (`consolidator.py:589`, `:2460`). The key is right; the provisioning and the producer are what to fix.
 
+**[CogniRepo](../../systems/cognirepo/) deduplicates against live rows only, so a superseded learning comes back as a new one.** `supersede_learning` marks the old learning `deprecated` and links the replacement with `supersedes`, and retrieval drops deprecated rows (`data/memory/learning_store.py:207-223`, `:280`, `:338-354`). The store's own dedup compares a new text with rows that are not deprecated (`:184-192`), so the superseded text, written again by any `store_memory` or `log_episode` carrying a signal phrase, is a fresh live row. The vector stores keep no record of a deleted text at all.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

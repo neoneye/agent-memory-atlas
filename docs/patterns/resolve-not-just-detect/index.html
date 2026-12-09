@@ -977,6 +977,19 @@ them for undo
 disposition is a replacement rather than a status, so retrieval needs no
 filter to stop serving the losing side. Detection runs only when a
 person starts a refinement run.</p>
+<p><a href="../../systems/cognirepo/">CogniRepo</a> detects on write and
+hands the agent a verb that cannot always name what it found.
+<code>store_memory</code> returns each of the top five neighbours with
+more than 30% word overlap as a conflict, typed
+<code>value_contradiction</code> when only numbers or time units differ,
+and stores the new text anyway
+(<code>interface/tools/store_memory.py:57-82</code>). The docstring
+points at <code>supersede_learning</code>, which takes the conflict's
+id; FAISS rows have no id, so on that backend the id is empty and the
+verb falls through to the learning store. On Chroma it deletes the one
+row, and the episodic, learning and project-store copies the same write
+made stay live
+(<code>interface/server/mcp_server.py:600-624</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert

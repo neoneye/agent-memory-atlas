@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Python MCP server for
+coding agents that keeps semantic memories, an episodic log and typed
+learnings per repository beside a code index.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="CogniRepo — Agent Memory Atlas">
+    <meta property="og:description" content="A local Python MCP server
+for coding agents that keeps semantic memories, an episodic log and
+typed learnings per repository beside a code index.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CogniRepo — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Python MCP server
+for coding agents that keeps semantic memories, an episodic log and
+typed learnings per repository beside a code index.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>CogniRepo — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "CogniRepo",
+      "description": "A local Python MCP server for coding agents that keeps semantic memories, an episodic log and typed learnings per repository beside a code index.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A coding-agent MCP server whose one memory
+write lands in up to four stores and whose correction reaches one</p>
+          <h1>CogniRepo</h1>
+          <p class="document-deck">A local Python MCP server for coding
+agents that keeps semantic memories, an episodic log and typed learnings
+per repository beside a code index.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/ashlesh-t/cognirepo">
+              <span>Source</span>
+              <strong>ashlesh-t/cognirepo</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/ashlesh-t/cognirepo/commit/77b344c2e02bd9ca07d12e451a0c130f399abccf" title="77b344c2e02bd9ca07d12e451a0c130f399abccf">
+              <span>Analyzed revision</span>
+              <code>77b344c2…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-09</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/ashlesh-t--cognirepo" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>ashlesh-t--cognirepo</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and NOTICE, agreeing with pyproject.toml; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>41,967
+lines of Python outside tests; the memory is data/memory/ (2,417 lines),
+core/vector_db/ (1,201), intelligence/retrieval/hybrid.py (933) and the
+memory tools in interface/server/mcp_server.py (2,474); most of the rest
+is a code index</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>450
+commits from 12 March to 10 December 2026 (+0530) under six author
+identities, 372 of them under the owner's two; release v2.5.0 on 10
+October 2026, and the pin is 11 commits after it</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,966
+test functions in 131 tests/test_*.py files (29,414 lines), run by
+pytest in CI; none run for this report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>CogniRepo is a local Python MCP server and CLI for coding agents.
+Most of it indexes code. The memory beside the index is four stores per
+repository: free-text memories in a vector store, an append-only
+episodic event log, typed learnings in JSON, and an opt-in behaviour
+profile. The notable part is the storage engineering. Every
+read-modify-write runs under a cross-process lock, and a file that fails
+to load is never overwritten; it is set aside only once it stays
+unreadable and unchanged.</p>
+<p>The weak part is what a memory is. One <code>store_memory</code> call
+writes up to four copies, and the one correction verb,
+<code>supersede_learning</code>, reaches one of them. The automatic
+writer that stores a summary after six code tools always opens the FAISS
+file. The default backend, and so <code>retrieve_memory</code>, is
+Chroma, so on a default install what it stores is not retrieved. Its
+novelty and suppression gates call
+<code>search_with_scores(vec, k=1)</code> against a signature that takes
+<code>top_k</code>, and swallow the <code>TypeError</code>.</p>
+<p>Nothing is extracted by a model. A memory is what the agent passed, a
+tool result the server chose to keep, or a phrase-matched copy of
+either. No memory carries a status, a validity time or a source the
+agent cannot set.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A semantic memory is a row of text with an importance
+number.</strong> The agent's <code>store_memory</code> embeds the text
+and appends a row with <code>text</code>, <code>importance</code>,
+<code>source</code> and <code>behaviour_score</code>
+(<code>core/vector_db/local_vector_db.py:286-303</code>,
+<code>core/vector_db/chroma_adapter.py:157-176</code>). Importance is
+the text length over 100, capped at 1, plus 0.2 for each of
+<em>bug</em>, <em>fix</em>, <em>error</em> and <em>important</em>
+present, capped at 1
+(<code>data/memory/semantic_memory.py:34-48</code>). An exact duplicate
+among the top five hits is not stored again
+(<code>interface/tools/store_memory.py:45-56</code>). The row has no
+timestamp.</p>
+<p><strong>The same call writes three other copies.</strong> It logs an
+episodic event holding the first 50 characters
+(<code>interface/tools/store_memory.py:98-101</code>). If the repository
+belongs to an org project it mirrors the text into that project's shared
+FAISS store (<code>:104-117</code>). And the MCP wrapper passes the text
+to <code>intercept_after_store</code>, which copies it into the learning
+store when <code>auto_tag</code> finds a signal phrase such as <em>we
+decided</em>, <em>root cause</em> or <em>fix:</em>
+(<code>interface/server/mcp_server.py:562-563</code>,
+<code>interface/server/learning_middleware.py:31-62</code>,
+<code>data/memory/learning_store.py:48-113</code>).</p>
+<p><strong>A learning is typed and scoped by directory.</strong>
+<code>correction</code>, <code>prod_issue</code> or
+<code>decision</code>, stored under <code>.cognirepo/learnings/</code>
+or, when the text names a model or a preference,
+<code>~/.cognirepo/learnings/</code>
+(<code>data/memory/learning_store.py:100-111</code>,
+<code>:307-412</code>). It is the only store with a supersession link:
+the replacement carries <code>supersedes</code> and the old row gets
+<code>deprecated</code> and <code>deprecated_at</code>
+(<code>:207-223</code>, <code>:338-354</code>).</p>
+<p><strong>An episodic event is a log entry, and the log is memory
+content.</strong> <code>log_event</code> appends
+<code>{id, event, metadata, time, prev}</code> under the lock
+(<code>data/memory/episodic_memory.py:258-281</code>).
+<code>record_decision</code> and <code>log_episode</code> are agent
+tools that write it directly
+(<code>interface/server/mcp_server.py:656-681</code>,
+<code>:1558-1573</code>). At 10,000 events the oldest fifth moves to an
+archive file, and only after the archive write succeeds
+(<code>data/memory/episodic_memory.py:55-75</code>).</p>
+<p>How a memory stops being retrieved depends on the store:</p>
+<pre class="text"><code>vector row, Chroma  live --supersede_learning(id)--&gt; deleted (row gone)
+vector row, FAISS   live --deprecate_row--&gt; deprecated   (filtered in search)
+                    live --suppress_row--&gt; suppressed     (no live caller)
+                    live --cognirepo prune--&gt; dropped     (importance only)
+learning            live --supersede / deprecate--&gt; deprecated (filtered)
+episodic event      live --file deleted--&gt; stale=True     (nothing reads it)
+                    live --cap reached--&gt; archived        (searchable on request)</code></pre>
+<p>Nothing re-derives a memory, so a deleted value returns only when an
+agent or a tool result stores it again, and nothing stops that.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — One store_memory fans out to four copies; the correction verb reaches one; the automatic writer always opens the FAISS file while the default read path is Chroma</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: One store_memory fans out to four copies; the correction verb reaches one; the automatic writer always opens the FAISS file while the default read path is Chroma
+flowchart TD
+  sm[&quot;store_memory text&lt;br/&gt;agent tool&quot;]
+  sm --&gt; vec[&quot;Configured store&lt;br/&gt;Chroma by default,&lt;br/&gt;FAISS if set&quot;]
+  sm --&gt; copies[&quot;Same call also writes:&lt;br/&gt;episodic event,&lt;br/&gt;learning if signal phrase,&lt;br/&gt;project shared FAISS&quot;]
+  vec --&gt; rm[&quot;retrieve_memory&lt;br/&gt;hybrid_retrieve&quot;]
+  copies ~~~ tools
+  tools[&quot;context_pack, who_calls,&lt;br/&gt;subgraph and three more&quot;]
+  tools --&gt; auto[&quot;AutoStore.store_if_novel&lt;br/&gt;opens LocalVectorDB&quot;]
+  auto --&gt; gate{&quot;search_with_scores&lt;br/&gt;vec, k=1&quot;}
+  gate --&gt;|&quot;TypeError caught:&lt;br/&gt;treated as novel&quot;| faiss[&quot;semantic.index&lt;br/&gt;rows with no timestamp&quot;]
+  faiss --&gt;|&quot;read only when&lt;br/&gt;backend is faiss&quot;| rm
+  faiss ~~~ sup
+  sup[&quot;supersede_learning&lt;br/&gt;old_id&quot;]
+  sup --&gt;|&quot;Chroma id&quot;| del[&quot;Row deleted;&lt;br/&gt;episodic, learning and&lt;br/&gt;project copies remain&quot;]
+  sup --&gt;|&quot;FAISS hit has no id,&lt;br/&gt;or a learning id&quot;| ls[&quot;Learning deprecated;&lt;br/&gt;vector row remains&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A pip-installable package (<code>cognirepo</code> 2.5.0, Python
+3.11+) with three entry points: <code>cognirepo serve</code>, a stdio
+MCP server with 36 tools (<code>interface/server/mcp_server.py</code>);
+the <code>cognirepo</code> CLI (<code>interface/cli/main.py</code>,
+5,103 lines); and a Claude Code PostToolUse hook that copies Claude's
+own memory files into the store
+(<code>interface/tools/sync_claude_memory.py:7-20</code>). The code
+index (AST reverse index, FAISS symbol index, NetworkX graph) is the
+larger subsystem and is not memory in this report's sense.</p>
+<p>Storage resolves per call through <code>get_cognirepo_dir</code>: a
+ContextVar set by a tool's <code>repo_path</code>, then a process
+override from <code>--project-dir</code>, then
+<code>COGNIREPO_DIR</code>, then <code>./.cognirepo</code>, then
+<code>~/.cognirepo/storage/&lt;name&gt;_&lt;hash&gt;</code>
+(<code>core/config/paths.py:80-116</code>). The vector backend is read
+from <code>config.json</code> and defaults to Chroma
+(<code>core/vector_db/factory.py:276-283</code>). Every JSON store is
+written with an atomic replace under <code>store_lock</code>, a
+re-entrant file lock on <code>.cognirepo/cognirepo.lock</code>
+(<code>core/config/lock.py:176-193</code>).</p>
+<p>The corruption handling the CHANGELOG describes is in the code. A
+reader that cannot parse a store raises
+<code>StoreUnreadableError</code> rather than returning <code>[]</code>
+(<code>data/memory/episodic_memory.py:116-153</code>). A writer moves
+the file to <code>&lt;path&gt;.corrupt-&lt;ts&gt;</code> only if it is
+unreadable twice, 0.15 s apart, with an unchanged stat
+(<code>core/config/safe_read.py:96-120</code>). Intact ciphertext that
+cannot be decrypted is <code>locked</code> and never moved
+(<code>data/memory/episodic_memory.py:109-112</code>). A Chroma store
+that crashed its opener is probed in a subprocess before it is renamed
+(<code>core/vector_db/factory.py:180-193</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs beside the process: embeddings are fastembed on CPU, and
+no API key is needed to store or retrieve.
+<code>pipx install cognirepo</code> then <code>cognirepo setup</code>
+initialises, indexes and writes the MCP configuration for Claude, Cursor
+and VS Code, per the README. Learnings, episodic events and FAISS
+metadata are JSON a person can open and edit; the Chroma store is not.
+<code>storage.encrypt</code> encrypts the episodic log, the graph, the
+behaviour file and FAISS metadata with Fernet, and leaves Chroma,
+learnings and project memory in plain text, as <code>SECURITY.md</code>
+states.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture, agent.</strong> <code>store_memory</code>
+(<code>interface/server/mcp_server.py:547-575</code>) →
+<code>interface/tools/store_memory.py:19-125</code>: conflict scan over
+the top five hits, exact-duplicate return,
+<code>SemanticMemory.store</code>, cache invalidation, episodic event,
+project mirror; then <code>intercept_after_store</code>.
+<code>record_decision</code> and <code>log_episode</code> write the
+episodic log (<code>:656-681</code>, <code>:1558-1573</code>).</li>
+<li><strong>Capture, automatic.</strong> <code>_auto_store_hook</code>
+runs after <code>who_calls</code>, <code>subgraph</code>,
+<code>semantic_search_code</code>, <code>dependency_graph</code>,
+<code>explain_change</code> and <code>context_pack</code>
+(<code>interface/server/mcp_server.py:392-405</code>,
+<code>:1257-1825</code>), extracting text from the result
+(<code>:337-389</code>) and calling
+<code>AutoStore.store_if_novel</code>
+(<code>data/memory/auto_store.py:84-126</code>), which opens
+<code>LocalVectorDB</code> directly (<code>:111</code>).</li>
+<li><strong>Retrieval.</strong> <code>retrieve_memory</code> →
+<code>hybrid_retrieve</code>
+(<code>intelligence/retrieval/hybrid.py:719-797</code>) →
+<code>HybridRetriever.retrieve</code> (<code>:216-283</code>): vector
+candidates at six times <code>top_k</code>, AST exact and FAISS symbol
+candidates, merge, score, top-k.</li>
+<li><strong>Context assembly.</strong> <code>context_pack</code>
+budget-packs hybrid hits and five episodic BM25 hits into
+<code>max_tokens</code>, default 2,000
+(<code>interface/tools/context_pack.py:255-553</code>).
+<code>get_agent_bootstrap</code> returns profile, error patterns, a
+timeline digest and consolidation candidates
+(<code>interface/server/mcp_server.py:1852-2052</code>);
+<code>get_session_brief</code> returns learnings through
+<code>prime_session</code> (<code>:2093-2112</code>,
+<code>interface/tools/prime_session.py:210-224</code>).</li>
+<li><strong>Correction.</strong> <code>supersede_learning</code>
+(<code>interface/server/mcp_server.py:578-625</code>):
+<code>get_vector_adapter().remove([int(old_id)])</code>, store the
+replacement, and fall back to
+<code>CompositeLearningStore.supersede_learning</code> only if the
+remove raised.</li>
+<li><strong>Forgetting.</strong> <code>cognirepo prune</code> →
+<code>ops/cron/prune_memory.py:185-256</code> over the FAISS metadata
+only. <code>cleanup_suppressed</code> (<code>:259-342</code>) and the
+scheduler that would run both
+(<code>ops/cron/scheduler.py:182-218</code>) have no caller outside
+tests.</li>
+<li><strong>Tests.</strong> <code>tests/test_learning_store.py</code>,
+<code>tests/test_storage_adapter.py</code>,
+<code>tests/test_locked_rmw.py</code>,
+<code>tests/test_episodic_search.py</code>,
+<code>tests/test_hybrid_retrieval.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>vector row (Chroma metadata / FAISS semantic_metadata.json)
+  text, importance, source, behaviour_score
+  FAISS only: deprecated, suppressed, suppress_reason, suppressed_at
+episodic event (memory/episodic.json, memory/episodic_archive.json)
+  id e_N, event, metadata{type, ...}, time, prev, [stale, stale_reason]
+learning (learnings/learnings.json, project or ~/.cognirepo)
+  id uuid4 hex, type, scope, text, timestamp, source, source_model,
+  session_id, [supersedes], [deprecated, deprecated_at]
+behaviour (graph/behaviour.json, opt-in)
+  symbol_weights, query_history, interaction_style, preferences,
+  query_rewrites, error_patterns</code></pre>
+<p>The only time on a vector row is none. <code>cognirepo prune</code>
+scores <code>importance * exp(-0.1 * days)</code> and reads the age from
+<code>timestamp</code>, <code>created_at</code> or <code>time</code>,
+returning zero days when all are absent
+(<code>ops/cron/prune_memory.py:83-106</code>). No vector writer sets
+any of the three
+(<code>core/vector_db/local_vector_db.py:293-298</code>), so the decay
+factor is always 1 and prune drops a row only when its importance is
+under 0.15.</p>
+<p>The <code>source</code> field is a type label (<code>memory</code>,
+<code>symbol</code>, <code>auto_discovery</code>,
+<code>interaction_style</code>, <code>init_doc</code>), and the search
+filter on it (<code>core/vector_db/local_vector_db.py:419</code>)
+separates kinds of content, not owners.
+<code>learning_type="documentation"</code> is written by the CLI's
+release-notes prompt (<code>interface/cli/main.py:1745-1751</code>)
+though <code>auto_tag</code> never returns it.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>HybridRetriever</code> widens the vector net to
+<code>top_k * 6</code>
+(<code>intelligence/retrieval/hybrid.py:236-240</code>) and scores each
+candidate. With no graph or behaviour signal the score is
+<code>0.7 * vector + 0.3 * importance</code>; otherwise the configured
+weights, 0.5 / 0.3 / 0.2 by default, are scaled to 0.85 and importance
+adds 0.15 (<code>:52</code>, <code>:463-472</code>). Results are cached
+for 300 s under a key that includes the active directory
+(<code>:701</code>, <code>:731-734</code>). <code>store_memory</code>
+clears the cache.</p>
+<p>What retrieval returns depends on the backend. The FAISS adapter
+skips rows flagged <code>deprecated</code> or <code>suppressed</code>
+(<code>core/vector_db/local_vector_db.py:416-417</code>,
+<code>:447-448</code>); the Chroma adapter has no such flags because its
+remove deletes (<code>core/vector_db/chroma_adapter.py:279-285</code>).
+Neither returns an id through <code>retrieve_memory</code>:
+<code>_vector_retrieve</code> keeps the text as the dedup key and drops
+the id (<code>intelligence/retrieval/hybrid.py:314-324</code>). With the
+embedder's circuit open, <code>_bm25_only_retrieve</code> returns AST
+symbol hits and no stored memory (<code>:285-298</code>).</p>
+<p>The episodic arm of <code>context_pack</code> reads a BM25 cache
+keyed on the mtime of <code>episodic/episodic.json</code>
+(<code>intelligence/retrieval/hybrid.py:849-879</code>). Every writer
+writes <code>memory/episodic.json</code>
+(<code>data/memory/episodic_memory.py:90-91</code>). The watched path
+never exists, its mtime reads as 0.0 on every call, and the cache built
+on the first call is returned for the life of the MCP server. Events
+logged after that are absent from <code>context_pack</code> and
+<code>explain_change</code>, while <code>episodic_search</code>, which
+reads the right file, finds them.</p>
+<p>Learnings rank by
+<code>0.7 * (query words found) + 0.3 / (1 + days old)</code> with
+deprecated rows removed first
+(<code>data/memory/learning_store.py:279-302</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every write is synchronous on the tool call.
+<code>store_memory</code> embeds the text, searches five neighbours,
+writes the vector store, the episodic log, the learning store and the
+project store in sequence, each under a lock, and is retrievable on the
+next call because it clears the hybrid cache. No background pass
+rewrites any store; prune runs only when a person runs
+<code>cognirepo prune</code>.</p>
+<p><strong>The automatic writer's gates do not run.</strong>
+<code>AutoStore._is_novel</code> and <code>_suppress_similar</code> call
+<code>db.search_with_scores(vec, k=1)</code> and <code>k=5</code>
+(<code>data/memory/auto_store.py:158</code>, <code>:173</code>).
+<code>LocalVectorDB.search_with_scores</code> takes <code>top_k</code>
+and no <code>**kwargs</code>
+(<code>core/vector_db/local_vector_db.py:427</code>). The
+<code>TypeError</code> is caught: <code>_is_novel</code> returns True
+and <code>_suppress_similar</code> returns
+(<code>data/memory/auto_store.py:159-160</code>, <code>:174-175</code>).
+Once the index holds one row, every result over 50 characters is stored
+as <code>auto_discovery</code> and nothing is suppressed.
+<code>suppress_row</code>'s only caller is that dead branch, so the
+cleanup queue it feeds stays empty.</p>
+<p><strong>The automatic writer targets the wrong store on a default
+install.</strong> <code>store_if_novel</code> constructs
+<code>LocalVectorDB</code> (<code>data/memory/auto_store.py:111</code>),
+whatever <code>storage.vector_backend</code> says. <code>init</code>
+writes <code>chroma</code>
+(<code>interface/cli/init_project.py:126</code>, <code>:143</code>), and
+<code>HybridRetriever</code> reads through
+<code>get_vector_adapter</code>
+(<code>intelligence/retrieval/hybrid.py:202-204</code>). On Chroma the
+<code>auto_discovery</code> rows go to
+<code>vector_db/semantic.index</code>, which only <code>prune</code>
+reads. On FAISS they reach retrieval, ungated, and
+<code>context_pack</code> stores its own packed output each call.</p>
+<p>Conflict handling is detection handed to the agent.
+<code>store_memory</code> returns each of the top five hits with more
+than 30% word overlap as a conflict, typed
+<code>value_contradiction</code> when only numbers or time units differ
+(<code>interface/tools/store_memory.py:57-74</code>). It stores the new
+text regardless. On FAISS the conflicts carry an empty id, since FAISS
+rows have none, so the supersede the docstring recommends cannot name
+the row.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The server registers 36 tools. The memory tools are
+<code>store_memory</code>, <code>retrieve_memory</code>,
+<code>supersede_learning</code>, <code>record_decision</code>,
+<code>log_episode</code>, <code>episodic_search</code>,
+<code>get_user_profile</code>, <code>record_user_preference</code>,
+<code>get_error_patterns</code> and <code>record_error</code>, plus the
+bootstrap tools that read them. Tool docstrings carry the policy: call
+<code>get_agent_bootstrap</code> once at session start,
+<code>record_decision</code> only for non-obvious choices,
+<code>record_user_preference</code> when the user corrects an
+interpretation (<code>interface/server/mcp_server.py:1872-1873</code>,
+<code>:2244-2251</code>). The behaviour tools return a disabled notice
+unless <code>behaviour_tracking</code> is on in <code>config.json</code>
+(<code>:179-188</code>).</p>
+<p><code>get_agent_bootstrap</code> surfaces
+<code>consolidation_candidates</code> once there are five episodes and
+no decision: groups of three or more events whose BM25 score reaches 0.7
+of the query event's self-score
+(<code>data/memory/episodic_memory.py:443-526</code>,
+<code>interface/server/mcp_server.py:1990-2003</code>). The function
+never writes; the agent it returns to decides whether to call
+<code>record_decision</code>.</p>
+<p>Each tool takes an optional <code>repo_path</code>, which
+<code>_repo_ctx</code> turns into the ContextVar for that call
+(<code>interface/server/mcp_server.py:298-325</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>A correction reaches one copy.</strong> On Chroma,
+<code>supersede_learning</code> deletes the vector row and stores the
+replacement. The episodic event, the learning copy made by
+<code>intercept_after_store</code>, and the project-store mirror of the
+old text are untouched
+(<code>interface/server/mcp_server.py:600-624</code>). On FAISS, or for
+a learning id, <code>int(old_id)</code> raises and only the learning is
+deprecated; the vector copy stays retrievable. <code>found_old</code> is
+set once <code>remove</code> returns, and
+<code>ChromaDBAdapter.remove</code> catches and logs every exception
+(<code>core/vector_db/chroma_adapter.py:279-285</code>), so the flag
+reports an attempt.</p>
+<p><strong>No value-level tombstone, and the learning dedup reopens the
+door.</strong> <code>_LearningBackend.store</code> returns an existing
+id for identical text only among rows that are not deprecated
+(<code>data/memory/learning_store.py:184-192</code>). A superseded
+learning's text, stored again by any <code>store_memory</code> or
+<code>log_episode</code> carrying a signal phrase, becomes a new live
+row. The vector stores keep no record of a deleted text at all. This is
+the near-miss for <code>tombstone</code>: the deprecation is keyed on a
+record id, and re-extraction writes a new record.</p>
+<p><strong>No trust state.</strong> The episodic <code>stale</code> flag
+is written by the file watcher when a file is deleted
+(<code>intelligence/indexer/file_watcher.py:244-245</code>,
+<code>data/memory/episodic_memory.py:545-568</code>), and no reader
+filters or labels on it. <code>deprecated</code> and
+<code>suppressed</code> are deletion markers, not epistemic states.</p>
+<p><strong>Provenance is the caller's word.</strong> <code>source</code>
+on a vector row and <code>source_model</code> and
+<code>session_id</code> on a learning are whatever the call passed; the
+MCP wrapper passes neither of the last two
+(<code>interface/server/mcp_server.py:563</code>). No input filter
+separates a planted instruction from a memory.</p>
+<p><strong>Declared and unwired.</strong>
+<code>start_auto_prune_scheduler</code> and so
+<code>cleanup_suppressed</code> have no caller outside tests, though the
+scheduler's docstring says it is invoked on startup
+(<code>ops/cron/scheduler.py:1-11</code>, <code>:182</code>).
+<code>SemanticMemory.deprecate</code> has no caller, and on Chroma it
+would raise, since the adapter has no <code>metadata</code> list
+(<code>data/memory/semantic_memory.py:73-83</code>).
+<code>BehaviourTracker.record_feedback</code> writes a behaviour score
+back to the vector store only for <code>faiss_rows</code>, which both
+callers pass as <code>None</code>
+(<code>data/graph/behaviour_tracker.py:520-527</code>,
+<code>intelligence/retrieval/hybrid.py:277</code>).</p>
+<p><strong>Concurrency is handled with care in the vector and JSON
+stores.</strong> <code>LocalVectorDB</code> samples the on-disk stamp
+before reading and, on save, reloads and re-applies only its own pending
+adds if another process wrote in between
+(<code>core/vector_db/local_vector_db.py:62-66</code>,
+<code>:137-159</code>). Chroma ids come from a counter file advanced
+under a lock, after count-based ids kept 20 adds when six workers made
+15 each (<code>core/vector_db/chroma_adapter.py:130-153</code>). Two
+places miss it: <code>cleanup_suppressed</code> rewrites the metadata
+with no lock (<code>ops/cron/prune_memory.py:301-316</code>), and
+<code>ProjectMemory</code> locks the repository-local
+<code>cognirepo.lock</code> for a store shared by every repository in
+the project (<code>data/memory/project_memory.py:116-129</code>), where
+the learning store's own comment explains why a repo-local lock does not
+serialise a shared store
+(<code>data/memory/learning_store.py:128-134</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large: 1,966 test functions in 131 files, run by
+<code>pytest</code> in <code>.github/workflows/ci.yml</code>. I ran none
+of it. The memory cases that matter:</p>
+<ul>
+<li><strong>Supersession, asserted both ways.</strong>
+<code>test_supersede_replaces_old_with_new</code> and
+<code>test_composite_supersede_end_to_end</code> store a decision,
+supersede it, and assert the old id absent and the replacement present
+in one result (<code>tests/test_learning_store.py:172-187</code>,
+<code>:205-224</code>). The second runs on
+<code>CompositeLearningStore</code>, the class
+<code>get_learning_store</code> returns. This earns
+<code>negative_eval</code>, scoped to the learning store.</li>
+<li><strong>Deprecation, asserted with a control.</strong>
+<code>test_deprecate_hides_from_retrieve</code> asserts the learning
+visible before and absent after (<code>:115-123</code>). After the
+deprecation the result is empty, so a retriever returning nothing would
+also pass the second assertion.</li>
+<li><strong>Concurrency.</strong> <code>tests/test_locked_rmw.py</code>
+runs subprocess writers against the FAISS store and asserts a
+<code>deprecate_row</code> survives concurrent adds
+(<code>:224-239</code>).</li>
+</ul>
+<p>Three tests that read as coverage cannot fail on the behaviour they
+name. <code>test_auto_store_store_if_novel_duplicate</code> stores a
+text twice and, under the comment <em>"Second store of same text should
+be False"</em>, asserts <code>isinstance(result2, bool)</code>
+(<code>tests/test_misc_coverage_extended.py:27-35</code>); that is the
+dead novelty gate's test. <code>test_auto_store_basic</code> patches
+<code>_is_novel</code> and <code>_suppress_similar</code> out
+(<code>tests/test_coverage_extended.py:68-88</code>).
+<code>test_remove_is_soft_delete</code> removes a row and asserts
+nothing (<code>tests/test_storage_adapter.py:94-100</code>). No
+committed case asserts that a deprecated FAISS row or a deleted Chroma
+row stays out of <code>retrieve_memory</code>.</p>
+<p>The README's benchmark is token reduction and lookup latency for the
+code index on Flask, FastAPI, Celery and Ansible, with its method in
+<code>docs/METRICS.md</code>. It does not measure memory. No paper is
+cited in the README or <code>docs/</code>.</p>
+<p>The pinned head commit changes <code>CONTRIBUTING.md</code> only: an
+issue claim is a place in line, a draft PR is the strongest claim, and a
+maintainer may unassign an idle issue after 7 days. Its message says the
+claim bot is unchanged; the bot's own hold window is
+<code>CLAIM_HOLD_DAYS = 14</code>
+(<code>scripts/community_triage.py:46</code>), and nothing in it
+unassigns. It touches no memory code.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Never return empty for unreadable.</strong> A reader raises;
+a writer quarantines only a file that stays unreadable and unchanged
+across two reads, and keeps the bytes. Ciphertext you cannot decrypt is
+locked, not corrupt.</li>
+<li><strong>Sample the on-disk stamp before reading, and merge on
+save.</strong> Re-applying only your own pending adds on top of newer
+disk state removes the lost update without a long-held lock.</li>
+<li><strong>Allocate ids from a counter advanced under the lock before
+the add.</strong> A crash leaves a gap, never a duplicate.</li>
+<li><strong>Assert the superseded value out and its replacement in, in
+the same result.</strong> The pair cannot pass on an empty
+retriever.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Fanning one write out to several stores without a shared
+identity.</strong> A delete that has to find four copies by four
+different keys will find one.</li>
+<li><strong>Choosing the backend in a factory and then constructing one
+adapter directly.</strong> One <code>LocalVectorDB()</code> in the
+writer split the store from its reader.</li>
+<li><strong>A <code>try/except Exception</code> around a call whose
+failure means "allow".</strong> A wrong keyword became "novel" on every
+call, and a test asserting <code>isinstance(..., bool)</code> kept it
+green.</li>
+<li><strong>A cache invalidated by a path composed apart from the
+writer's.</strong> Derive both from one function.</li>
+<li><strong>An age-based prune over rows that carry no
+age.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who wants a coding agent to keep a few
+decisions and preferences per repository next to a fast code index, on a
+laptop, with no service and no key. The memory half is the thinner half:
+correction is a best-effort delete on one copy, and the automatic
+capture is broken in both configurations. Anyone who needs to retract a
+fact or show where a memory came from should take the storage layer's
+habits and not the memory model.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>AutoStore</code> construct its store through
+<code>get_vector_adapter</code>, and are the <code>k=</code> calls meant
+to be <code>top_k=</code>?</li>
+<li>Should <code>supersede_learning</code> reach the episodic, learning
+and project copies of a text, or should <code>store_memory</code> stop
+making them?</li>
+<li>Is the prune scheduler meant to start in <code>run_server</code>, as
+its docstring says?</li>
+<li>Where does the Claude Code hook's copy land?
+<code>sync_claude_memory.py</code> changes the working directory to the
+package root before resolving the store
+(<code>interface/tools/sync_claude_memory.py:31-34</code>).</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>core/vector_db/factory.py</code>,
+<code>core/vector_db/chroma_adapter.py</code>,
+<code>core/vector_db/local_vector_db.py</code>,
+<code>core/config/paths.py</code>, <code>core/config/lock.py</code>,
+<code>core/config/safe_read.py</code>,
+<code>data/memory/episodic_schema.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>interface/tools/store_memory.py</code>,
+<code>data/memory/semantic_memory.py</code>,
+<code>data/memory/auto_store.py</code>,
+<code>data/memory/learning_store.py</code>,
+<code>interface/server/learning_middleware.py</code>,
+<code>data/memory/project_memory.py</code>,
+<code>data/memory/episodic_memory.py</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>intelligence/retrieval/hybrid.py</code>,
+<code>interface/tools/retrieve_memory.py</code>,
+<code>interface/tools/context_pack.py</code>,
+<code>interface/tools/prime_session.py</code>,
+<code>intelligence/retrieval/cross_repo.py</code>.</li>
+<li><strong>Forgetting and background:</strong>
+<code>ops/cron/prune_memory.py</code>,
+<code>ops/cron/scheduler.py</code>,
+<code>data/memory/cleanup_queue.py</code>,
+<code>intelligence/indexer/file_watcher.py</code>.</li>
+<li><strong>MCP and CLI:</strong>
+<code>interface/server/mcp_server.py</code>,
+<code>interface/cli/main.py</code>,
+<code>interface/tools/sync_claude_memory.py</code>,
+<code>data/graph/behaviour_tracker.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_learning_store.py</code>,
+<code>tests/test_storage_adapter.py</code>,
+<code>tests/test_locked_rmw.py</code>,
+<code>tests/test_misc_coverage_extended.py</code>,
+<code>tests/test_coverage_extended.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each pattern was first run against a term it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -i -E 'tombstone|rejected_value|blocklist|denylist' -- '*.py'</code>
+— no match; control <code>git grep -c -i 'supersede' -- '*.py'</code>
+matches in <code>core/vector_db/local_vector_db.py</code>,
+<code>data/memory/auto_store.py</code> and others.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_until|valid_at|effective_' -- '*.py'</code>
+— only <code>_effective_*</code> helpers in
+<code>intelligence/indexer/ast_indexer.py</code>; no validity
+field.</li>
+<li><code>git grep -n -i -E 'approve|approval|isatty|pending_review' -- '*.py'</code>
+outside <code>tests/</code> — terminal checks in the setup wizard, init
+and <code>main.py:1737</code>, <code>:1804</code>, none gating a
+memory.</li>
+<li><code>git grep -n -E '"(timestamp|created_at|time)"' -- core/vector_db data/memory/semantic_memory.py data/memory/auto_store.py data/memory/project_memory.py</code>
+— no match; control on <code>data/memory/learning_store.py</code> and
+<code>ops/cron/prune_memory.py</code> matches.</li>
+<li><code>git grep -n -E 'start_auto_prune_scheduler'</code> — the
+definition at <code>ops/cron/scheduler.py:182</code> and one test; no
+other caller.</li>
+<li><code>git grep -n -E 'SemanticMemory\(\)\.deprecate|\.deprecate\(' -- '*.py'</code>
+— four calls, all <code>self._backend.deprecate</code> in
+<code>data/memory/learning_store.py</code>; none of
+<code>SemanticMemory.deprecate</code>.</li>
+<li><code>git grep -n -E 'faiss_rows=' -- '*.py'</code> —
+<code>intelligence/retrieval/hybrid.py:277</code> and
+<code>interface/tools/behaviour_hook.py:67</code>, both
+<code>None</code>.</li>
+<li><code>git grep -n -E 'episodic/episodic' -- '*.py'</code> — only
+<code>intelligence/retrieval/hybrid.py:852</code>; every writer uses
+<code>memory/episodic.json</code>.</li>
+<li><code>git grep -n -E 'search_with_scores\(' -- '*.py'</code> outside
+<code>tests/</code> — <code>auto_store.py:158</code>, <code>:173</code>
+pass <code>k=</code>; <code>docs_search.py:136</code> and
+<code>hybrid.py:307</code> pass <code>top_k</code> or a positional.</li>
+<li><code>git grep -n -E 'deprecate_row|suppress_row|"deprecated"' -- tests</code>
+— <code>test_locked_rmw.py</code> and
+<code>test_storage_adapter.py</code>; no case retrieves after a
+deprecation.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-09</strong> — <a
+href="https://github.com/ashlesh-t/cognirepo/commit/77b344c2e02bd9ca07d12e451a0c130f399abccf"><code class="commit-id" title="77b344c2e02bd9ca07d12e451a0c130f399abccf">77b344c2…</code></a>
+— first report, at <code>77b344c</code> (the merge of PR 414, a
+<code>CONTRIBUTING.md</code> claim-policy change, dated 10 December 2026
++0530, 9 December UTC; 11 commits after v2.5.0). One mark,
+<code>negative_eval</code>, on the learning store (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>). Screened before
+reading from a full clone: auto-run surfaces in
+<code>.github/copilot-instructions.md</code>,
+<code>.vscode/settings.json</code> and <code>server.json</code>;
+build-time execution in <code>Makefile</code> and
+<code>tests/conftest.py</code>; <code>pyproject.toml</code> and
+<code>requirements.txt</code> inside the cooldown, with no lockfile.
+Read only, with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

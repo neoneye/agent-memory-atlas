@@ -386,6 +386,8 @@ wired: the row changes status and the losing edge is still served
 
 [HiveDock](../../systems/hivedock/) has a model detect and a person resolve, and the person must write the result. Its refinement pass proposes `conflict` actions over memories that disagree, optionally with a recommended source; the action waits pending and changes nothing. `refinement_apply` refuses a conflict unless the person names one of the originals as the source and supplies the final text, retires every original in the same transaction, and keeps them for undo (`src-tauri/src/telemetry_store/refinement.rs:723-800`). The disposition is a replacement rather than a status, so retrieval needs no filter to stop serving the losing side. Detection runs only when a person starts a refinement run.
 
+[CogniRepo](../../systems/cognirepo/) detects on write and hands the agent a verb that cannot always name what it found. `store_memory` returns each of the top five neighbours with more than 30% word overlap as a conflict, typed `value_contradiction` when only numbers or time units differ, and stores the new text anyway (`interface/tools/store_memory.py:57-82`). The docstring points at `supersede_learning`, which takes the conflict's id; FAISS rows have no id, so on that backend the id is empty and the verb falls through to the learning store. On Chroma it deletes the one row, and the episodic, learning and project-store copies the same write made stay live (`interface/server/mcp_server.py:600-624`).
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 963 reports.**
+**This page covers all 964 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8953,3 +8953,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 1,154,471 lines of TypeScript under `src`, of which `src/memory` is 12,610; 8,513 commits on `main` from 16 February to 8 December 2026 per the GitHub API, largely from agent and bot accounts; 6,421 test files committed, none run here. One mark: `audit_log` (with replay gaps); `scope_enforced` withheld because the opt-in boundary is a folder per audience, and `negative_eval` because the exclusion cases test a threshold filter or unwired per-user filters.
 - Study when: one agent serves several people over chat channels and a leak through a file search or a resumed transcript matters more than recall across them.
 - Do not copy when: memory must be reviewed before use, a correction must outlive re-extraction, or the store's own rows must carry the boundary rather than the session around them.
+
+### [`cognirepo`](../systems/cognirepo/)
+- Best idea: **a store that could not be read is never treated as empty.** Readers raise `StoreUnreadableError`, writers quarantine only a file that is unreadable twice with an unchanged stat and keep its bytes, and undecryptable ciphertext is `locked` and never moved (`core/config/safe_read.py:96-120`, `data/memory/episodic_memory.py:116-153`).
+- Second idea: the FAISS adapter samples the on-disk stamp before reading and, on save, reloads and re-applies only its own pending adds, so a second process's vectors are never overwritten by a stale snapshot (`core/vector_db/local_vector_db.py:62-66`, `:137-159`).
+- Biggest risk: **one write, four copies, one correction.** `store_memory` writes the vector store, an episodic event, a learning when a signal phrase matches, and a project-store mirror; `supersede_learning` deletes the Chroma row or deprecates the learning, and leaves the rest (`interface/tools/store_memory.py:82-117`, `interface/server/mcp_server.py:600-624`).
+- Second risk: the automatic writer after six code tools constructs `LocalVectorDB` whatever the backend, so on the default Chroma install its rows are never retrieved, and its novelty and suppression checks call `search_with_scores(vec, k=1)` against a `top_k` signature and swallow the `TypeError` (`data/memory/auto_store.py:111`, `:158-160`, `:173-175`); `context_pack`'s episodic cache keys on `episodic/episodic.json`, a path no writer uses (`intelligence/retrieval/hybrid.py:852`).
+- Most reusable component: `core/config/safe_read.py` with the writer-side gate in `LocalVectorDB._ensure_writable`, and the lock-allocated id counter in `core/vector_db/chroma_adapter.py:130-153`.
+- Maturity impression: MIT with no rider; 41,967 lines of Python outside tests, most of it a code index; 450 commits from 12 March to 10 December 2026 (+0530) under six author identities, version 2.5.0; 1,966 test functions run by pytest in CI, none run here, three of the auto-store and soft-delete tests unable to fail on what they name. One mark: `negative_eval`.
+- Study when: you want storage habits for JSON and FAISS files shared by several local processes, or a pair of supersede tests to copy.
+- Do not copy when: a correction must reach every copy of a value, a deleted value must stay deleted, or automatic capture must be gated.
