@@ -992,6 +992,21 @@ gets a different answer from now at the same date
 default is the half this page warns about: the now view applies no
 valid-time filter, so an MCP read without <code>validAt</code> returns a
 fact whose interval has already closed.</p>
+<p><a href="../../systems/memless/">Memless</a> keeps both clocks on
+every edge and cuts intervals in write order. <code>valid_from</code> is
+the caller's through the SDK and REST, <code>recorded_at</code> comes
+from the clock on the Python side, and an exclusive write sets the older
+edge's <code>valid_to</code> to the new <code>valid_from</code> and its
+<code>invalidated_at</code> to now
+(<code>memless/ingest/pipeline.py:44</code>, <code>:102-103</code>,
+<code>src/engine.rs:637</code>, <code>:654-656</code>). The cut never
+compares the two starts, so a fact written late with an earlier date
+closes its successor before that successor began, and the successor then
+answers no <code>as_of</code> read. <code>as_of</code> checks the valid
+window alone, and the multi-hop planner's history step resets it to
+<code>None</code> for any question containing <em>changed</em> or
+<em>why</em> (<code>src/engine.rs:400-408</code>,
+<code>memless/query/multihop.py:69-78</code>).</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

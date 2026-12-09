@@ -2302,6 +2302,20 @@ a new line with stored entries on scope alone
 computes the basename with a different separator rule from the readers
 (<code>src/review/extract.ts:1058-1062</code>,
 <code>src/notes/index.ts:103-106</code>).</p>
+<p><a href="../../systems/memless/">Memless</a> applies its scope key on
+every read and uses the same predicate to decide what a write may close.
+<code>matches_scope</code> admits global rows, team rows in the
+context's namespaces and the context's own private rows, and
+<code>node_visible</code> and <code>edge_visible</code> call it on every
+engine read, with a populated test on each side
+(<code>src/engine.rs:379-424</code>,
+<code>tests/test_branching_and_scopes.py:42-64</code>).
+<code>resolve_and_insert_edge</code> gathers the edges a new fact
+competes with through that read and closes them with no owner or branch
+check (<code>src/engine.rs:614-661</code>). A write in one namespace
+therefore closes another namespace's global edge, and a write on a
+forked branch closes <code>main</code>'s. The agent id and namespaces
+are arguments on MCP and REST, neither of which authenticates.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

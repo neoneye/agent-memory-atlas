@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust in-memory graph of facts
+behind a Python SDK, MCP and REST server, persisted as one JSON-lines
+log, with valid-time supersession and branches.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Memless — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust in-memory graph of
+facts behind a Python SDK, MCP and REST server, persisted as one
+JSON-lines log, with valid-time supersession and branches.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Memless — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust in-memory graph of
+facts behind a Python SDK, MCP and REST server, persisted as one
+JSON-lines log, with valid-time supersession and branches.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Memless — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Memless",
+      "description": "A Rust in-memory graph of facts behind a Python SDK, MCP and REST server, persisted as one JSON-lines log, with valid-time supersession and branches.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Rust graph store under a Python SDK, MCP
+and REST server, with valid-time supersession and forkable branches</p>
+          <h1>Memless</h1>
+          <p class="document-deck">A Rust in-memory graph of facts
+behind a Python SDK, MCP and REST server, persisted as one JSON-lines
+log, with valid-time supersession and branches.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/loayabdalslam/memless">
+              <span>Source</span>
+              <strong>loayabdalslam/memless</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/loayabdalslam/memless/commit/80160f74bdb8f00905a2d44470a7562070c41fcd" title="80160f74bdb8f00905a2d44470a7562070c41fcd">
+              <span>Analyzed revision</span>
+              <code>80160f74…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/loayabdalslam--memless" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>loayabdalslam--memless</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE ("Memless Contributors"), agreeing with pyproject.toml;
+Cargo.toml declares no licence; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>4,408
+lines of Rust in nine files under src/, of which engine.rs (1,078) and
+lib.rs (757) carry the memory store; 3,093 lines of Python in
+memless/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>18
+commits by one author between 9 and 10 December 2026, the first four
+sharing one timestamp; version 0.4.2</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>16
+test functions in eight files; the 11 that exercise MemlessDB all open
+it on :memory:, so none reads the log back</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Memless is a Rust graph engine exposed to Python through PyO3, with
+an SDK, an MCP server, a REST server and a CLI on top. A remembered
+sentence becomes entity nodes and a fact edge, and a later fact on an
+exclusive relation closes the earlier edge's validity instead of
+replacing it. Every engine read passes one predicate for branch,
+namespace, visibility and time. The weakness is the write side of that
+predicate. Supersession closes any older edge the writer can see, so a
+write on a forked branch ends the fact on <code>main</code>, and the
+benchmarks the README ranks measure a retrieval module the memory
+surfaces do not call.</p>
+<p>The persistence is a single JSON-lines log. Every mutation appends
+one tagged operation and the engine replays the whole file at open, so
+memory survives a restart when a file path is used, which the CLI does
+by default. The log is buffered and never fsynced, and no committed test
+opens one.</p>
+<p><strong>Licence.</strong> MIT, granted by <em>"Memless
+Contributors"</em>, with no restriction on use. The grant is stated
+once, for the Python package: <code>pyproject.toml</code> declares MIT,
+while <code>Cargo.toml</code> declares no licence for the
+<code>memless_core</code> crate that holds the engine. The package
+metadata names <code>racore-xyz/memless</code> as the repository and
+issue tracker (<code>pyproject.toml:60-61</code>), which returned 404 on
+10 December 2026. A reader of the installed package is pointed at a
+repository other than the one the grant sits in.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is an <strong>edge</strong>: a relation from a subject node
+to an object node, with the source sentence as <code>fact_text</code>, a
+confidence and four timestamps (<code>memless/models.py:72-94</code>).
+Nodes are entities, episodes holding the raw text, or execution records:
+runs, steps, tool calls and decisions
+(<code>memless/models.py:20-30</code>). Nodes have no lifecycle. They
+are created, reused by normalised name, and removed only when a branch
+is discarded.</p>
+<p>An edge has two states. <strong>Active</strong> means
+<code>valid_to</code>, <code>invalidated_at</code> and
+<code>superseded_by</code> are all unset
+(<code>src/engine.rs:412</code>). <strong>Closed</strong> means a later
+write set all three, or an SDK call to <code>invalidate_edge</code> set
+the first two (<code>src/engine.rs:316-329</code>,
+<code>memless/core/db.py:159-160</code>). Nothing reopens a closed
+edge.</p>
+<p>A write closes older edges when the new one is
+<strong>exclusive</strong>. It is exclusive when its relation is one of
+eleven in <code>EXCLUSIVE_RELATIONS</code> (<code>WORKS_AT</code>,
+<code>LIVES_IN</code>, <code>USES_DATABASE</code> and the rest), or the
+extractor flags it. A sentence naming the replaced object, <em>"switched
+from Redis to Dragonfly"</em>, closes only the edge to that object
+(<code>src/engine.rs:87-99</code>, <code>:640-661</code>,
+<code>memless/providers/local.py:96-105</code>, <code>:230-232</code>).
+The closed edge's <code>valid_to</code> becomes the new edge's
+<code>valid_from</code>, and its <code>invalidated_at</code> is the
+clock (<code>src/engine.rs:637</code>, <code>:655-656</code>). The old
+fact stays answerable at an instant inside its interval.</p>
+<p>Nothing is verified. The default extractor is a list of English and
+Arabic regular expressions, and the optional model extractor is trusted
+as returned (<code>memless/providers/local.py:207-254</code>,
+<code>memless/providers/openai_compat.py:89-116</code>). Confidence is a
+float that only ranks (<code>memless/query/semantic.py:74-76</code>).
+Memory is agent-controlled through <code>memless_remember</code> and
+caller-controlled through the SDK; there is no background pass.</p>
+<p><strong>Branches</strong> are a second axis. A fork records its
+parent and a fork instant. A read on the fork sees its own rows and the
+parent's rows stamped at or before that instant
+(<code>src/engine.rs:338-377</code>). Merge relabels the branch's rows
+to the target; discard drops them from memory
+(<code>src/engine.rs:213-262</code>). Neither resolves a conflict, and
+neither undoes what a branch write did to a parent row, which section 9
+shows is the failure.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A write closes every older edge the writer can see, including main's from a fork; every read then filters by branch, scope and time, except multi-hop history, which drops as_of</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A write closes every older edge the writer can see, including main&#39;s from a fork; every read then filters by branch, scope and time, except multi-hop history, which drops as_of
+flowchart TD
+  rem[&quot;remember text&lt;br/&gt;branch, namespace, agent&quot;]
+  rem --&gt; ext[&quot;Regex or model&lt;br/&gt;extracts subject,&lt;br/&gt;relation, object&quot;]
+  ext --&gt; seen[&quot;get_edges: active edges&lt;br/&gt;from the subject&lt;br/&gt;visible to the writer&quot;]
+  seen --&gt; excl{&quot;Exclusive relation&lt;br/&gt;or named old object?&quot;}
+  excl --&gt;|&quot;no&quot;| add[&quot;Append AddEdge&lt;br/&gt;to the log&quot;]
+  excl --&gt;|&quot;yes&quot;| close[&quot;Close each older edge:&lt;br/&gt;valid_to = new valid_from&lt;br/&gt;invalidated_at = now&quot;]
+  close --&gt; leak[&quot;No branch or owner check:&lt;br/&gt;main&#39;s edge closed&lt;br/&gt;from a fork&quot;]
+  leak --&gt; add
+  add ~~~ ask
+  ask[&quot;ask question&lt;br/&gt;as_of, branch, scope&quot;]
+  ask --&gt; pred[&quot;edge_visible on every read:&lt;br/&gt;lineage, scope,&lt;br/&gt;valid time or active&quot;]
+  pred --&gt; route{&quot;Keyword router&quot;}
+  route --&gt;|&quot;hybrid, dsl&quot;| ans[&quot;Answer lists&lt;br/&gt;up to 10 edges&quot;]
+  route --&gt;|&quot;why, changed,&lt;br/&gt;history&quot;| hist[&quot;expand_history:&lt;br/&gt;as_of set to None&quot;]
+  hist --&gt; ans</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><strong>One process holds the whole graph.</strong>
+<code>GraphEngine</code> keeps nodes and edges in vectors, with hash
+maps for ids, normalised names, adjacency and two token indexes
+(<code>src/engine.rs:101-116</code>). <code>RustGraphEngine</code> wraps
+it for Python, and <code>RustGraphStore</code> passes Pydantic models
+across as JSON strings (<code>src/lib.rs:46-296</code>,
+<code>memless/storage/rust_store.py:33-226</code>).
+<code>MemlessDB</code> composes the store with an ingestion pipeline, a
+provenance tracker and three query strategies
+(<code>memless/core/db.py:35-61</code>).</p>
+<p><strong>Persistence is the log.</strong>
+<code>GraphEngine::open</code> replays every line of the file into
+memory, then reopens it for append through a 64 KiB
+<code>BufWriter</code> (<code>src/engine.rs:153-178</code>). Every
+mutation goes through <code>apply_op(op, true)</code>, which writes one
+JSON line before changing memory (<code>src/engine.rs:196-208</code>).
+<code>:memory:</code> skips the file. The CLI defaults to
+<code>memless.wal</code> and <code>create_app</code> to
+<code>memless.db</code> (<code>memless/cli.py:72</code>,
+<code>memless/server/api.py:67</code>).</p>
+<p><strong>The other Rust engines are not memory.</strong>
+<code>src/lib.rs</code> also exports a sharded engine, a compressed CSR
+segment, a 1-bit vector index, a TCP cluster and
+<code>RustMemoryPalace</code> (<code>src/lib.rs:744-756</code>). No
+module under <code>memless/</code> imports any of them; benchmarks,
+examples and tests do (recorded searches). The README's architecture
+diagram routes queries through <code>RustMemoryPalace</code>
+(<code>README.md:135</code>), and the router in the code has no such
+branch (<code>memless/query/router.py:67-78</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Installing is one wheel; the engine needs no server, no database and
+no API key. Fully offline is the default: hashed n-gram embeddings
+computed in Rust and the regex extractor
+(<code>memless/providers/local.py:46-60</code>). Passing
+<code>--openai-model</code> or <code>--embed-model</code> swaps in an
+OpenAI-compatible endpoint for extraction, query compilation, planning
+and embeddings (<code>memless/cli.py:21-28</code>).</p>
+<p>The store is a text file a person can read and edit. It is also the
+only copy, it grows without bound because nothing compacts it, and each
+node and edge line carries its full embedding as a JSON array
+(<code>memless/storage/rust_store.py:91-93</code>,
+<code>:121-123</code>). Opening a large store means replaying all of it.
+Two processes on one file both append and neither sees the other's
+writes until restart; <code>engine.rs</code>, <code>lib.rs</code> and
+<code>memless/</code> take no lock (recorded searches).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>MemlessDB.remember</code> builds an
+<code>AgentContext</code> and calls
+<code>IngestionPipeline.remember</code>
+(<code>memless/core/db.py:195-215</code>). That stores an episode node
+whose <code>created_at</code> is the caller's <code>valid_from</code> or
+now, extracts facts, gets or creates subject and object nodes by name
+within the writer's scope, and inserts each edge
+(<code>memless/ingest/pipeline.py:44-116</code>, <code>:141-168</code>).
+It also adds an episode-to-subject <code>MENTIONS</code> edge
+(<code>:119-132</code>).</p>
+<p><strong>Conflict.</strong> <code>resolve_and_insert_edge</code> reads
+the subject's active edges of the same relation with <code>as_of</code>
+and <code>include_superseded</code> cleared, returns an existing edge
+when target, branch and text all match, appends the new edge, and closes
+the older ones that qualify (<code>src/engine.rs:603-664</code>).</p>
+<p><strong>Retrieval.</strong> <code>QueryRouter.choose_strategy</code>
+picks DSL for counting and path words, multi-hop for <em>why</em>,
+<em>what changed</em> and <em>history</em>, and hybrid otherwise
+(<code>memless/query/router.py:13-65</code>). Hybrid is
+<code>HybridSemanticRetriever.query</code>
+(<code>memless/query/semantic.py:29-121</code>). DSL compiles the
+question to a <code>GraphQueryPlan</code> and runs
+<code>GraphDSLExecutor</code>
+(<code>memless/query/compiler.py:23-53</code>,
+<code>memless/query/dsl.py:60-137</code>). Multi-hop loops up to four
+planner steps (<code>memless/query/multihop.py:34-108</code>).</p>
+<p><strong>Visibility.</strong> <code>node_visible</code> and
+<code>edge_visible</code> are called by every public read in the engine
+(<code>src/engine.rs:415-424</code>).</p>
+<p><strong>Provenance.</strong> <code>start_run</code>,
+<code>record_step</code>, <code>record_tool_call</code> and
+<code>record_decision</code> write typed nodes and edges, and
+<code>trace_provenance</code> expands around them with superseded edges
+included (<code>memless/core/provenance.py:26-234</code>). These are SDK
+calls; REST exposes <code>start_run</code> alone and MCP none
+(<code>memless/server/api.py:192-196</code>).</p>
+<p><strong>Integration.</strong> <code>MemlessMCPServer</code> registers
+<code>memless_remember</code>, <code>memless_ask</code>,
+<code>memless_fork_branch</code>, <code>memless_merge_branch</code> and
+<code>memless_stats</code> (<code>memless/mcp/server.py:12-76</code>).
+<code>create_app</code> adds node and edge listing, DSL, discard and
+runs (<code>memless/server/api.py:84-196</code>).</p>
+<p><strong>Tests.</strong> Eight files under <code>tests/</code>,
+covered in section 10.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>Edge  id, source_id, target_id, relation, fact_text, properties, confidence,
+      embedding, namespace, owner_agent_id, visibility, branch_id,
+      valid_from, valid_to, recorded_at, invalidated_at,
+      superseded_by, source_episode_id
+Node  id, node_type, name, summary, properties, embedding, namespace,
+      owner_agent_id, visibility, branch_id, created_at, updated_at
+Branch id, parent_branch_id, fork_timestamp, status, description, created_by</code></pre>
+<p>(<code>memless/models.py:57-104</code>, mirrored in
+<code>src/engine.rs:20-69</code>.)</p>
+<p><strong>Both clocks are on the edge.</strong> <code>valid_from</code>
+comes from the caller through the SDK and <code>POST /remember</code>
+(<code>memless/server/api.py:23</code>, <code>:107-113</code>); MCP
+<code>memless_remember</code> takes no such argument, so validity there
+is the write clock (<code>memless/mcp/server.py:138-148</code>).
+<code>recorded_at</code> is stamped from the clock by both Python write
+paths (<code>memless/core/db.py:154</code>,
+<code>memless/ingest/pipeline.py:103</code>). The engine accepts
+whatever the JSON holds, so the clock is the SDK's, not the store's
+(<code>src/lib.rs:153-158</code>).</p>
+<p><strong>Timestamps are compared as strings.</strong>
+<code>matches_temporal</code> and <code>matches_branch</code> compare
+ISO text (<code>src/engine.rs:372</code>, <code>:402-405</code>).
+<code>_iso</code> converts <code>as_of</code> and the invalidation
+instants to UTC (<code>memless/storage/rust_store.py:12-17</code>),
+while node and edge bodies cross as <code>model_dump_json()</code> with
+whatever offset the caller gave
+(<code>memless/storage/rust_store.py:92</code>, <code>:122</code>,
+<code>:143-144</code>). A <code>valid_from</code> supplied with a
+non-UTC offset is ordered by its text, not its instant.</p>
+<p><strong>Scope is three fields.</strong> <code>namespace</code>,
+<code>owner_agent_id</code> and <code>visibility</code> are written from
+the context on every node and edge, and the context's namespace list,
+agent id and <code>include_global</code> flag select them
+(<code>memless/models.py:46-54</code>,
+<code>src/engine.rs:379-397</code>).</p>
+<p><strong>Provenance is graph structure.</strong> An edge points at its
+episode through <code>source_episode_id</code>, and decisions link to
+what influenced them with <code>INFLUENCED_BY</code>
+(<code>memless/core/provenance.py:188-200</code>). Nothing records who
+closed an edge beyond <code>superseded_by</code>.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Hybrid.</strong> Node token search, node vector search and
+edge token search are fused by reciprocal rank, episodes excluded unless
+nothing else matched. The top five seeds are expanded two hops,
+<code>MENTIONS</code> edges dropped, and up to 25 edges kept
+(<code>memless/query/semantic.py:39-79</code>).</p>
+<p><strong>The edge ranking is constant in practice.</strong>
+<code>edge_score</code> is <code>(cosine + 0.2) * confidence</code> with
+<code>0.1</code> in place of the cosine when an edge has no embedding
+(<code>memless/query/semantic.py:74-76</code>). The binding strips every
+edge embedding before <code>expand_subgraph</code> returns
+(<code>src/lib.rs:266-269</code>), so edges are ordered by confidence
+alone. The regex extractor gives every fact 0.9
+(<code>memless/providers/local.py:244</code>).</p>
+<p><strong>The token index is not BM25.</strong> The engine comment says
+BM25 (<code>src/engine.rs:743</code>). The score is a sum of IDF over
+matched query tokens, with no term frequency and no length normalisation
+(<code>src/engine.rs:755-762</code>). Vector search is a linear scan
+over all nodes (<code>src/engine.rs:818-851</code>).</p>
+<p><strong>Time travel reads valid time.</strong> With
+<code>as_of</code> set, an edge is visible when
+<code>valid_from &lt;= as_of &lt; valid_to</code>;
+<code>recorded_at</code> and <code>invalidated_at</code> are not
+consulted (<code>src/engine.rs:400-408</code>). Without it, only active
+edges pass unless <code>include_superseded</code> is set
+(<code>:409-412</code>). Nodes carry no validity and pass under any
+<code>as_of</code> (<code>:415-418</code>).</p>
+<p><strong>Multi-hop drops the instant.</strong> A question containing
+<em>changed</em>, <em>before</em>, <em>history</em>, <em>previously</em>
+or <em>why</em> makes the local planner choose
+<code>expand_history</code>, which copies the context with
+<code>as_of</code> set to <code>None</code> and superseded edges
+included (<code>memless/providers/local.py:387-405</code>,
+<code>memless/query/multihop.py:69-78</code>). A <em>"what changed for
+X"</em> question asked <code>as_of</code> a past date receives edges
+recorded after it. The DSL compiler's keyword list sets
+<code>include_superseded</code> the same way, but keeps
+<code>as_of</code> (<code>memless/providers/local.py:262-279</code>,
+<code>memless/query/dsl.py:65-67</code>).</p>
+<p><strong>Context.</strong> The local synthesiser lists up to ten edges
+as <code>subject --[RELATION]--&gt; object</code>, marking closed ones
+historical (<code>memless/providers/local.py:413-450</code>). MCP
+returns that answer with the trace and provenance refs
+(<code>memless/mcp/server.py:171-178</code>). Retrieval is
+tool-mediated; nothing injects memory automatically.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous. <code>remember</code> extracts, embeds and
+inserts in the caller's thread; with the default providers there is no
+network call, and with a model extractor the agent waits on one chat
+completion per text (<code>memless/ingest/pipeline.py:63</code>,
+<code>memless/providers/openai_compat.py:89-97</code>). A write is
+readable in the same process at once. It reaches the file when the 64
+KiB buffer fills, at <code>close</code>, or when the engine is dropped
+(<code>src/engine.rs:177</code>, <code>:183-194</code>). No background
+pass exists.</p>
+<p><strong>Deduplication is exact.</strong> An active edge with the same
+subject, relation, target, branch and text is returned instead of a new
+one (<code>src/engine.rs:627-634</code>). The same fact in different
+words is a second edge.</p>
+<p><strong>Entity resolution is a name match.</strong>
+<code>find_node_by_name</code> normalises the name and returns the
+newest visible node (<code>src/engine.rs:529-554</code>). Two entities
+sharing a name are one node; one entity under two names is two.</p>
+<p><strong>Closing is ordered by write, not by validity.</strong> The
+cutoff is always the new edge's <code>valid_from</code>, with no
+comparison to the old edge's (<code>src/engine.rs:637</code>,
+<code>:654-656</code>). Writing <em>"Alice works at Y"</em> valid from
+January after <em>"Alice works at X"</em> valid from March closes X at
+January, before it began. X then answers no <code>as_of</code> read, and
+Y answers every one after January.</p>
+<p><strong>No delete.</strong> No method deletes or forgets a node or an
+edge (recorded searches). <code>discard_branch(purge_data=True)</code>
+sets the branch's rows to <code>None</code> in memory and appends one
+<code>DiscardBranch</code> line. The rows it purged are still in the
+file and are rebuilt, then dropped, at every open
+(<code>src/engine.rs:237-262</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The agent blocks on extraction only when a model extractor is
+configured. Retrieval is in-process and bounded: 15 hits per index, two
+hops, at most 40 nodes and 25 edges, ten edges in the answer
+(<code>memless/query/semantic.py:40-79</code>). The cost that scales is
+open: replay reads every line ever written, embeddings included.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>MCP exposes five tools over a hand-written JSON-RPC loop on stdio
+(<code>memless/mcp/server.py:12-76</code>, <code>:197-209</code>). The
+agent may write, ask, fork and merge. It may not discard, invalidate, or
+set validity, and it names its own <code>agent_id</code> and
+<code>namespaces</code> on every call (<code>:139-165</code>). REST adds
+discard, DSL and listing, with <code>CORSMiddleware</code> allowing any
+origin and no authentication (<code>memless/server/api.py:76-82</code>;
+recorded searches). It binds 127.0.0.1 by default
+(<code>memless/cli.py:102</code>).</p>
+<p>Branches are offered to the agent as a planning sandbox: the tool
+text calls a fork <em>"isolated"</em>
+(<code>memless/mcp/server.py:47</code>). Section 9 shows when it is not.
+There are no hooks, no session lifecycle and no prompt guidance beyond
+the tool descriptions. Adapting it to another agent means pointing an
+MCP client at <code>memless mcp --db &lt;file&gt;</code>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>A fork's write ends main's fact.</strong>
+<code>resolve_and_insert_edge</code> collects competitors with the
+writer's branch lineage, which on a fork includes the parent's rows from
+before the fork (<code>src/engine.rs:614-625</code>,
+<code>:338-360</code>). The closing loop checks the target and the
+exclusive flag and nothing else, then mutates the parent's edge in place
+(<code>src/engine.rs:640-661</code>, <code>:316-329</code>).
+<code>remember("Alice works at Y", branch_id="exp")</code> therefore
+leaves <code>main</code> with no current employer for Alice. Discarding
+<code>exp</code> removes Y and leaves X closed with
+<code>superseded_by</code> naming a purged edge. The branch test uses
+<code>USES</code>, which is not exclusive, so it never meets this
+(<code>tests/test_branching_and_scopes.py:4-29</code>).</p>
+<p><strong>Visibility, not ownership, decides what a write may
+close.</strong> The same loop closes any competitor the writer can read.
+With <code>include_global</code> on by default, an agent in one
+namespace closes another namespace's global edge on the same subject
+(<code>memless/models.py:54</code>, <code>src/engine.rs:386-388</code>).
+A private edge of another agent is out of reach, because the read that
+gathers competitors applies the scope predicate.</p>
+<p><strong>Scope holds on reads and is asserted by the caller.</strong>
+Every engine read applies <code>matches_scope</code>
+(<code>src/engine.rs:379-397</code>). The identity it checks is an
+argument: MCP's <code>memless_ask</code> takes <code>agent_id</code> and
+a <code>namespaces</code> list, and REST's <code>/dsl</code> takes a
+whole <code>AgentContext</code>
+(<code>memless/mcp/server.py:159-165</code>,
+<code>memless/server/api.py:37-39</code>). Any caller reads any
+namespace by naming it. The SDK's <code>get_node</code> with no context
+returns any node by id (<code>memless/core/db.py:162-163</code>,
+<code>src/engine.rs:517-527</code>).</p>
+<p><strong>Durability rests on a clean exit.</strong> The log is never
+fsynced, and nothing in <code>memless/</code> calls
+<code>RustGraphStore.flush</code> (recorded searches). A process killed
+with up to 64 KiB of writes in the buffer loses them. Replay skips any
+line that fails to parse, so a torn last line, or two writers'
+interleaved bytes, disappear without an error
+(<code>src/engine.rs:167-169</code>).</p>
+<p><strong>Branch cutoffs read the caller's clock.</strong> A parent
+node is visible to a fork when its <code>created_at</code> is at or
+before the fork instant (<code>src/engine.rs:416</code>). For entities
+and episodes <code>created_at</code> is the caller's
+<code>valid_from</code> (<code>memless/ingest/pipeline.py:58</code>,
+<code>:164</code>), so a backdated node written to <code>main</code>
+after the fork appears in it.</p>
+<p><strong>Audit log, earned with limits.</strong> The log is an
+append-only record of named mutations in the store itself:
+<code>CreateBranch</code>, <code>MergeBranch</code>,
+<code>DiscardBranch</code>, <code>UpsertNode</code>,
+<code>AddEdge</code> and <code>InvalidateEdge</code>
+(<code>src/engine.rs:71-85</code>). Nothing truncates or rewrites it,
+and an overwritten node's earlier body stays on an earlier line. It
+records no actor for invalidation, merge or discard; only replay reads
+it.</p>
+<p><strong>Withheld.</strong> <code>tombstone</code>: closing is keyed
+on the edge, and re-remembering a rejected value inserts a fresh active
+edge that closes its replacement. <code>trust_state</code>: confidence
+is a float that ranks; active and closed say whether a fact is current,
+not whether it is believed. <code>human_review</code>: no state holds a
+memory pending, and the agent's tools write directly.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. The suite has 16 test functions; CI runs them on three
+operating systems and three Python versions
+(<code>.github/workflows/ci.yml:10-28</code>). Eleven exercise
+<code>MemlessDB</code>, every one on <code>":memory:"</code>, so the
+log, replay and reopen have no committed test (recorded searches).</p>
+<p><strong>The negative cases are populated.</strong> The scope test
+writes a private, a team and a global fact as agent_a. It requires
+agent_b's listing to contain the team and global ones and not the
+private one, and team_beta's to contain only the global one
+(<code>tests/test_branching_and_scopes.py:42-64</code>). The branch test
+requires <code>main</code>'s answer to name Postgres and not the fork's
+Redis (<code>:13-16</code>). The temporal test requires one active
+<code>WORKS_AT</code> edge, to NovaAI, and one at February 2026, to
+AcmeCorp (<code>tests/test_storage_and_temporal.py:21-33</code>). No
+test combines a fork with an exclusive relation, or <code>as_of</code>
+with a multi-hop question.</p>
+<p><strong>The benchmarks measure another component.</strong> All three
+LongMemEval and HotpotQA scripts build a <code>RustMemoryPalace</code>
+per question; none calls <code>MemlessDB</code>
+(<code>benchmarks/hf_antigravity_e2e_benchmark.py:25</code>,
+<code>:104</code>,
+<code>benchmarks/hf_longmemeval_benchmark.py:17</code>,
+<code>benchmarks/hf_hotpotqa_rag_benchmark.py:17</code>). The FB15k-237
+script measures the CSR, sharded, vector and cluster engines
+(<code>benchmarks/hf_fb15k237_benchmark.py:30-37</code>). No number in
+the README describes the store behind <code>remember</code> and
+<code>ask</code>.</p>
+<p><strong>The end-to-end result recomputes and cannot be
+audited.</strong> The committed JSON's per-category counts sum to 479
+and its accuracies to 441 correct, which is the headline to one decimal
+(<code>benchmarks/hf_antigravity_longmemeval_results.json</code>). The
+haystack is LongMemEval's oracle file, which holds only evidence
+sessions, and the 479 are the questions with an answer-bearing turn
+(<code>benchmarks/hf_antigravity_e2e_benchmark.py:27</code>,
+<code>:92-94</code>). The reader and the judge are the same model, the
+judge sees 48 items per call, and the cache of predictions is deleted
+before the result is written (<code>:205-218</code>, <code>:227</code>).
+No per-question prediction or verdict is committed.</p>
+<p><strong>A defect in the measured component.</strong>
+<code>RustMemoryPalace</code> drops English stopwords with
+<code>binary_search</code> over a list that is not sorted
+(<code>src/palace.rs:22-34</code>, <code>:43</code>), so a stopword is
+dropped only when the search happens to land on it.</p>
+<p>There is no paper; the README and docs carry no citation (recorded
+searches).</p>
+<p>Tests to want first: fork, write an exclusive fact, assert
+<code>main</code> unchanged; write two exclusive facts out of validity
+order and read <code>as_of</code> inside each; ask a <em>what
+changed</em> question <code>as_of</code> a past date; write to a file,
+drop the process without <code>close</code>, reopen.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Close the interval at the successor's validity start, and
+stamp the closing with the clock separately.</strong> Two pairs on one
+edge let one store answer both "what was true then" and "when did we
+learn otherwise".</li>
+<li><strong>One visibility function for every read.</strong> Branch,
+scope and time in one place means a new read path inherits all three by
+calling it.</li>
+<li><strong>A fork as a lineage with a cutoff instant.</strong> Reads on
+the fork see the parent as of the fork without copying a row.</li>
+<li><strong>A scope test with a control on each side.</strong> Assert
+what must appear in the same listing that must exclude the private
+row.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Gathering a write's competitors with the read
+predicate.</strong> Reading and mutating need different boundaries.
+Restrict what a write may close to its own branch and owner, and let a
+merge decide the rest.</li>
+<li><strong>Closing intervals in write order.</strong> Compare the new
+<code>valid_from</code> with the old one before choosing which interval
+to cut.</li>
+<li><strong>Letting a planner action widen the read.</strong> A history
+expansion should keep the instant the caller asked about.</li>
+<li><strong>A log as the only copy, buffered and unsynced, with silent
+skips on replay.</strong> Count and report unparseable lines, and fsync
+on the write path that acknowledges.</li>
+<li><strong>Publishing benchmarks of a module the product does not
+call.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Memless suits one developer who wants an embedded graph of service
+and team facts with valid-time history, offline and without a database,
+and who calls it from one process. It does not suit multiple agents
+sharing a store, because identity is an argument and writes cross scopes
+through supersession. It does not suit anyone relying on branches to
+sandbox an agent's plans, until supersession respects the branch. The
+whole history falls on 9 and 10 December 2026; read it as a design, and
+run the tests listed in section 10 before trusting it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is closing a parent branch's edge from a fork intended, as a way to
+stage a change, or should merge apply it?</li>
+<li>Should <code>as_of</code> also bound <code>recorded_at</code>, so a
+read can ask what the store believed at an instant?</li>
+<li>Is <code>RustMemoryPalace</code> meant to back <code>ask</code>, as
+the README diagram shows?</li>
+<li>Which repository is canonical: this one or
+<code>racore-xyz/memless</code>, named in
+<code>pyproject.toml</code>?</li>
+<li>What does the reader of LongMemEval score on the full
+<code>longmemeval_s</code> haystack, with per-question verdicts
+committed?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>src/engine.rs</code>
+(<code>GraphEngine</code>, <code>WalOp</code>, <code>apply_op</code>,
+<code>matches_scope</code>, <code>matches_temporal</code>,
+<code>matches_branch</code>), <code>src/lib.rs</code>
+(<code>RustGraphEngine</code>),
+<code>memless/storage/rust_store.py</code>,
+<code>memless/models.py</code>.</li>
+<li><strong>Write path:</strong> <code>memless/core/db.py</code>
+(<code>remember</code>, <code>add_edge</code>,
+<code>invalidate_edge</code>), <code>memless/ingest/pipeline.py</code>,
+<code>memless/core/temporal.py</code>,
+<code>memless/providers/local.py</code> (<code>extract_facts</code>),
+<code>memless/providers/openai_compat.py</code>.</li>
+<li><strong>Retrieval:</strong> <code>memless/query/router.py</code>,
+<code>memless/query/semantic.py</code>,
+<code>memless/query/dsl.py</code>,
+<code>memless/query/compiler.py</code>,
+<code>memless/query/multihop.py</code>.</li>
+<li><strong>Provenance:</strong>
+<code>memless/core/provenance.py</code>.</li>
+<li><strong>MCP, API, CLI:</strong> <code>memless/mcp/server.py</code>,
+<code>memless/server/api.py</code>, <code>memless/cli.py</code>.</li>
+<li><strong>Not on the memory path:</strong> <code>src/palace.rs</code>,
+<code>src/sharded.rs</code>, <code>src/compressed_csr.rs</code>,
+<code>src/csr.rs</code>, <code>src/cluster.rs</code>,
+<code>src/quant_vec.rs</code>.</li>
+<li><strong>Tests and benchmarks:</strong> <code>tests/</code>,
+<code>benchmarks/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'RustMemoryPalace|RustShardedEngine|RustCompressedEngine|RustCluster' -- memless</code>
+— no match; control
+<code>git grep -n 'RustGraphEngine' -- memless</code> matches
+<code>memless/storage/rust_store.py:8</code>, <code>:38</code>.</li>
+<li><code>git grep -n -E '\.flush\(\)' -- memless</code> —
+<code>memless/storage/rust_store.py:41</code>, the method's own body,
+and <code>memless/mcp/server.py:209</code>, stdout; no caller of
+<code>RustGraphStore.flush</code>.</li>
+<li><code>git grep -n -E 'fsync|sync_all|sync_data' -- src memless ':!memless/_core.pdb'</code>
+— no match; control
+<code>git grep -c 'BufWriter' -- src/engine.rs</code> returns 3.</li>
+<li><code>git grep -n -i -E 'flock|fcntl|Mutex|RwLock' -- src/engine.rs src/lib.rs memless ':!memless/_core.pdb'</code>
+— no match; control on <code>src/cluster.rs</code> matches
+<code>RwLock</code> at <code>:17</code>.</li>
+<li><code>git grep -n -i -E 'def (delete|forget|remove|purge)|fn (delete|forget|remove|purge)' -- memless src</code>
+— no match; control
+<code>git grep -n -E 'def (remember|ask)' -- memless</code> matches
+<code>memless/core/db.py:195</code>, <code>:221</code>.</li>
+<li><code>git grep -n -E 'recorded_at|invalidated_at' -- src/engine.rs</code>
+— the struct and <code>WalOp</code> fields, the
+<code>InvalidateEdge</code> setter, the active-only check at
+<code>:412</code>, the branch cutoff at <code>:421</code> and a sort at
+<code>:738</code>; no comparison with <code>as_of</code>.</li>
+<li><code>git grep -n -i -E 'auth|api_key|token' -- memless/server/api.py memless/mcp/server.py</code>
+— no match; control
+<code>git grep -c -i 'api_key' -- memless/providers/openai_compat.py</code>
+returns 8.</li>
+<li><code>git grep -n 'MemlessDB(' -- tests</code> — every call passes
+<code>":memory:"</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|citation' -- ':!landing' ':!memless/_core.pdb'</code>
+— no match; control
+<code>git grep -c -i 'longmemeval' -- README.md</code> returns 4.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/loayabdalslam/memless/commit/80160f74bdb8f00905a2d44470a7562070c41fcd"><code class="commit-id" title="80160f74bdb8f00905a2d44470a7562070c41fcd">80160f74…</code></a>
+— first report, at the v0.4.2 release commit dated 10 December 2026
+(22:21 UTC on 9 December). Four marks: <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code> on the log that is
+the store, and <code>negative_eval</code> on the populated scope and
+branch cases; the finding is that supersession crosses branches and
+namespaces (<a href="#9-reliability-safety-and-trust">section 9</a>).
+Screened before reading: no auto-run or build-time execution surface,
+<code>Cargo.toml</code>, <code>Cargo.lock</code>,
+<code>pyproject.toml</code> and <code>uv.lock</code> inside the
+cooldown, lockfiles present. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

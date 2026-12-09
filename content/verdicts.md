@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 964 reports.**
+**This page covers all 965 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8963,3 +8963,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider; 41,967 lines of Python outside tests, most of it a code index; 450 commits from 12 March to 10 December 2026 (+0530) under six author identities, version 2.5.0; 1,966 test functions run by pytest in CI, none run here, three of the auto-store and soft-delete tests unable to fail on what they name. One mark: `negative_eval`.
 - Study when: you want storage habits for JSON and FAISS files shared by several local processes, or a pair of supersede tests to copy.
 - Do not copy when: a correction must reach every copy of a value, a deleted value must stay deleted, or automatic capture must be gated.
+
+### [`memless`](../systems/memless/)
+- Best idea: **one visibility function for every read.** `node_visible` and `edge_visible` combine a branch lineage with a fork-instant cutoff, the namespace, owner and visibility predicate, and a valid-time or active-only filter, and every public read in the engine calls them (`src/engine.rs:338-424`).
+- Second idea: supersession closes rather than overwrites, ending the old edge's validity at the new edge's `valid_from` and stamping `invalidated_at` and `superseded_by` separately, so a past instant still answers (`src/engine.rs:603-664`).
+- Biggest risk: **a write closes whatever the writer can read.** Competitors are gathered with the read predicate and closed with no branch or owner check, so an exclusive fact written on a fork closes `main`'s edge in place, discarding the fork does not reopen it, and one namespace closes another's global edge (`src/engine.rs:614-661`).
+- Second risk: the log is the only copy, held in a 64 KiB buffer, never fsynced, skipped silently on unparseable lines, and never reopened by a test; a multi-hop *what changed* question sets `as_of` to `None` (`src/engine.rs:153-208`, `memless/query/multihop.py:69-78`).
+- Most reusable component: `matches_branch`, `matches_scope` and `matches_temporal` in `src/engine.rs:362-424`.
+- Maturity impression: MIT in `LICENSE` and `pyproject.toml`, none declared in `Cargo.toml`; 4,408 lines of Rust and 3,093 of Python; 18 commits by one author on 9 and 10 December 2026, the first four sharing one timestamp, version 0.4.2. 16 test functions, the 11 on the memory store all in memory; CI runs them on three platforms. The README's LongMemEval and HotpotQA numbers come from `RustMemoryPalace`, which no memory surface calls; the end-to-end JSON recomputes from its per-category counts and commits no per-question output.
+- Study when: you want valid-time supersession on graph edges and one read predicate for branch, scope and time, in an embedded engine with no external service.
+- Do not copy when: several agents share the store, branches are meant to sandbox an agent's plans, or a write must survive a killed process.

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 964 reports.</strong></p>
+<p><strong>This page covers all 965 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40268,6 +40268,50 @@ by several local processes, or a pair of supersede tests to copy.</li>
 <li>Do not copy when: a correction must reach every copy of a value, a
 deleted value must stay deleted, or automatic capture must be
 gated.</li>
+</ul>
+<h3 id="memless"><a
+href="../systems/memless/"><code>memless</code></a></h3>
+<ul>
+<li>Best idea: <strong>one visibility function for every read.</strong>
+<code>node_visible</code> and <code>edge_visible</code> combine a branch
+lineage with a fork-instant cutoff, the namespace, owner and visibility
+predicate, and a valid-time or active-only filter, and every public read
+in the engine calls them (<code>src/engine.rs:338-424</code>).</li>
+<li>Second idea: supersession closes rather than overwrites, ending the
+old edge's validity at the new edge's <code>valid_from</code> and
+stamping <code>invalidated_at</code> and <code>superseded_by</code>
+separately, so a past instant still answers
+(<code>src/engine.rs:603-664</code>).</li>
+<li>Biggest risk: <strong>a write closes whatever the writer can
+read.</strong> Competitors are gathered with the read predicate and
+closed with no branch or owner check, so an exclusive fact written on a
+fork closes <code>main</code>'s edge in place, discarding the fork does
+not reopen it, and one namespace closes another's global edge
+(<code>src/engine.rs:614-661</code>).</li>
+<li>Second risk: the log is the only copy, held in a 64 KiB buffer,
+never fsynced, skipped silently on unparseable lines, and never reopened
+by a test; a multi-hop <em>what changed</em> question sets
+<code>as_of</code> to <code>None</code>
+(<code>src/engine.rs:153-208</code>,
+<code>memless/query/multihop.py:69-78</code>).</li>
+<li>Most reusable component: <code>matches_branch</code>,
+<code>matches_scope</code> and <code>matches_temporal</code> in
+<code>src/engine.rs:362-424</code>.</li>
+<li>Maturity impression: MIT in <code>LICENSE</code> and
+<code>pyproject.toml</code>, none declared in <code>Cargo.toml</code>;
+4,408 lines of Rust and 3,093 of Python; 18 commits by one author on 9
+and 10 December 2026, the first four sharing one timestamp, version
+0.4.2. 16 test functions, the 11 on the memory store all in memory; CI
+runs them on three platforms. The README's LongMemEval and HotpotQA
+numbers come from <code>RustMemoryPalace</code>, which no memory surface
+calls; the end-to-end JSON recomputes from its per-category counts and
+commits no per-question output.</li>
+<li>Study when: you want valid-time supersession on graph edges and one
+read predicate for branch, scope and time, in an embedded engine with no
+external service.</li>
+<li>Do not copy when: several agents share the store, branches are meant
+to sandbox an agent's plans, or a write must survive a killed
+process.</li>
 </ul>
         </article>
       </div>
