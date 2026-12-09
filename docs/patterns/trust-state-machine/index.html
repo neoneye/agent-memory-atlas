@@ -1109,6 +1109,19 @@ which demotes a row only when its replacement is also a candidate, and a
 test asserts the old row stays active
 (<code>tests/supersession-wiring.test.ts:145</code>). <strong>A filter
 with no producer reads as a lifecycle and is a constant.</strong></p>
+<p><a href="../../systems/mergen-os/">Mergen OS</a> assigns the
+withholding state at birth. When a write's key is held by a
+user-confirmed row and the writer is neither the user nor confirming,
+<code>ContextGateway.write</code> inserts the new row as
+<code>stale</code> rather than superseding or discarding it
+(<code>services/core/contextual-mind/context-gateway.js:19-23</code>),
+and <code>retrieve</code> reads <code>active</code> only
+(<code>memory-retriever.js:47-51</code>). The model's dissent is on
+record, never in a prompt. The same <code>stale</code> also means
+"retention expired" and "unused for 120 days", so one value carries a
+belief and two lifecycles, and nothing moves any of them back:
+confirming a stale row sets <code>user_confirmed</code> and leaves the
+status alone (<code>context-gateway.js:33-37</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Prove candidates cannot enter verified-only context.</li>

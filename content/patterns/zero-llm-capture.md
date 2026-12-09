@@ -327,6 +327,8 @@ is the thing a deletion request has to survive.
 
 [Czip](../../systems/czip/) captures at the moment the host discards. Its Hermes context engine runs the native compressor, diffs the message list before and after, and appends every removed message to a per-session JSONL and a lossless pack copy under a file lock before the compaction is accepted; when the write or the count check fails it returns the uncompacted context (`hermes_context_engine/czip/__init__.py:297-363`). No model touches the archive, and ranges page the raw JSONL with a hash per field, so the copy a later session reads is the bytes that left the window, which the same project's pack path does not guarantee: it cleans whitespace in every mode.
 
+[Mergen OS](../../systems/mergen-os/) lets the phrase decide the authority. Every chat turn runs four regular expressions for a name, a reply language, a preference and an always-or-never rule, and stamps the candidates `user` only when the message carries an explicit remember phrase in Turkish or English, `model` otherwise (`services/core/contextual-mind/memory-extractor.js:3-15`). With saving on, only the `user` candidates are written, so an inference without the phrase is discarded rather than stored at lower confidence (`index.js:31-34`). Capture is one insert on the turn, and the secret scan runs before it (`context-gateway.js:13-14`).
+
 ## Implementation checklist
 
 - Assign a stable event ID before acknowledging capture.

@@ -484,6 +484,8 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [Curion](../../systems/curion/) shipped the readers before the writer. `state` holds `active`, `superseded` or `invalidated`, and all three active-list queries filter on it (`src/storage/storage.ts:274-291`, `:695`, `:821`, `:977`), so the consumer exists. The only writer is the insert, with `active`; the type's comment says the MVP writes nothing else. Supersession writes a `supersededBy` pointer into the relationship JSON instead, which demotes a row only when its replacement is also a candidate, and a test asserts the old row stays active (`tests/supersession-wiring.test.ts:145`). **A filter with no producer reads as a lifecycle and is a constant.**
 
+[Mergen OS](../../systems/mergen-os/) assigns the withholding state at birth. When a write's key is held by a user-confirmed row and the writer is neither the user nor confirming, `ContextGateway.write` inserts the new row as `stale` rather than superseding or discarding it (`services/core/contextual-mind/context-gateway.js:19-23`), and `retrieve` reads `active` only (`memory-retriever.js:47-51`). The model's dissent is on record, never in a prompt. The same `stale` also means "retention expired" and "unused for 120 days", so one value carries a belief and two lifecycles, and nothing moves any of them back: confirming a stale row sets `user_confirmed` and leaves the status alone (`context-gateway.js:33-37`).
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.

@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first Windows assistant
+whose agent memory passes one rule-based write gate, keeps contradicted
+claims on record unserved, and quarantines suspect imports for a
+person.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Mergen OS — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first Windows
+assistant whose agent memory passes one rule-based write gate, keeps
+contradicted claims on record unserved, and quarantines suspect imports
+for a person.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mergen OS — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first Windows
+assistant whose agent memory passes one rule-based write gate, keeps
+contradicted claims on record unserved, and quarantines suspect imports
+for a person.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Mergen OS — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Mergen OS",
+      "description": "A local-first Windows assistant whose agent memory passes one rule-based write gate, keeps contradicted claims on record unserved, and quarantines suspect imports for a person.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local-first Windows assistant whose
+memory passes one write gate and waits in quarantine for a person</p>
+          <h1>Mergen OS</h1>
+          <p class="document-deck">A local-first Windows assistant whose
+agent memory passes one rule-based write gate, keeps contradicted claims
+on record unserved, and quarantines suspect imports for a person.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/lupusmagnum1/mergen-os">
+              <span>Source</span>
+              <strong>lupusmagnum1/mergen-os</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/lupusmagnum1/mergen-os/commit/26ec7e1b7e1228c57379522fff580d4c5f08472f" title="26ec7e1b7e1228c57379522fff580d4c5f08472f">
+              <span>Analyzed revision</span>
+              <code>26ec7e1b…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/lupusmagnum1--mergen-os" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>lupusmagnum1--mergen-os</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0-only
+per NOTICE and package.json, LICENSE the stock text with no added terms;
+dual-licensed with a commercial licence, contributions under a CLA; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>125,532
+lines of JavaScript (114,281) and Python (11,251); the memory is
+services/core/contextual-mind (664 lines in 13 modules) and
+services/core/unified-memory.js (711)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>4
+commits on main, 2 and 3 December 2026: one import of the whole tree
+tagged v3.0.0, then CI, a rename of CLAUDE.md to DEVELOPMENT.md, and
+docs; the history says nothing about how long the code
+took</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>411
+*.test.js files under tests/, run by node --test in CI; memory cases in
+d2-contextual-mind, contextual-mind-units, d8-privacy-productization,
+memory-maintenance and faz2-unified-memory-i18n; none run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Mergen OS is a local-first Windows "personal and B2B AI operating
+system": a Node.js HUD, a desktop companion, a meeting companion, CRM
+and studio tools, one agent loop, and an approval queue for side
+effects. Its agent memory is Contextual Mind, a SQLite subsystem whose
+every write passes one gate. The gate refuses secrets and sends external
+sources to a quarantine. It also stores a model claim that contradicts a
+user-confirmed one as <code>stale</code>, kept and never served. The
+weakness is the other direction: forgetting, merging and decay act on
+rows, so a forgotten value is stored afresh the next time the user says
+it, and nothing records that it was rejected.</p>
+<p>The README's headline, "SQLite FTS5 + <code>sqlite-vec</code> unified
+memory", is a second store. <code>unified-memory.js</code> copies active
+memories, meeting transcripts, CRM rows, goals and daily chat excerpts
+into one hybrid index, and the agent appends up to four of its hits to
+every prompt. Its vector arm is not a learned embedding:
+<code>embedText</code> hashes words, prefixes, trigrams and
+synonym-group ids into 128 dimensions
+(<code>services/core/unified-memory.js:66-111</code>).</p>
+<p><strong>Licence.</strong> The contributor agreement takes more than
+the AGPL gives back. Section 2 grants the maintainer an irrevocable
+licence to sublicense a contribution <em>"under any license terms,
+including the AGPL-3.0 and commercial licenses"</em>, so contributed
+code ships in the commercial edition. Section 4's promise in return is
+availability under <em>"an OSI-approved open source license (currently
+AGPL-3.0)"</em>, and the parenthesis leaves the choice of licence to the
+maintainer (<code>CLA.md:19-37</code>). NOTICE carries the dual licence,
+and <code>package.json</code> agrees on <code>AGPL-3.0-only</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a short statement in <code>context_memories</code> with a
+type, a source kind and a status. Source kind decides how far it is
+believed: a <code>user_confirmed</code> row starts at confidence 1.0,
+<code>user</code> at 0.85, <code>tool</code> at 0.7, <code>model</code>
+at 0.5 and <code>external</code> at 0.3. Confirmations and corrections
+per source kind nudge that by up to 0.15
+(<code>services/core/contextual-mind/memory-policy.js:36</code>,
+<code>memory-trust.js:6-10</code>).</p>
+<p>Status is what decides whether it is served. There are four live
+values. <code>active</code> is served. <code>superseded</code> means a
+later row with the same key, a correction or a near-duplicate replaced
+it. <code>stale</code> means retention expired, decay found it unused,
+or it lost a conflict at birth. <code>deleted_tombstone</code> means the
+user said forget. A fifth, <code>quarantined</code>, is declared in
+<code>memory-policy.js:3</code> and written by nothing; held external
+content lives in its own table instead.</p>
+<p>The conflict rule is the epistemic core. When a write carries a key
+whose active row is user-confirmed, and the new write is neither
+confirmed nor from the user, the new row is inserted as
+<code>stale</code> with the note that the user's confirmed value
+outranks a model inference (<code>context-gateway.js:19-23</code>). The
+claim is on record and withheld. Any other contradiction on the same key
+supersedes the old row, setting <code>superseded_by</code> and
+<code>valid_to</code> (<code>:27</code>). Nothing moves a row back to
+<code>active</code>.</p>
+<p>Model writes are trusted by default. <code>memory_save</code> writes
+as <code>model</code>, lands <code>active</code> at 0.5, and clears the
+assembler's 0.25 floor (<code>services/core/tools.js:80-88</code>,
+<code>context-assembler.js:16</code>). The person's part is confirming,
+correcting, forgetting and releasing quarantined imports, all from the
+HUD or through approvals.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every Contextual Mind write passes one gateway; a contradicted model claim is born stale, external text waits in quarantine for the HUD, corrections wait in the approval queue, and only active rows of the workspace are assembled into the prompt</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every Contextual Mind write passes one gateway; a contradicted model claim is born stale, external text waits in quarantine for the HUD, corrections wait in the approval queue, and only active rows of the workspace are assembled into the prompt
+flowchart TD
+  subgraph writers [&quot;Writers&quot;]
+    direction TB
+    w1[&quot;memory_save tool&lt;br/&gt;source: model&quot;]
+    w2[&quot;observe: rule extractor&lt;br/&gt;explicit remember = user&quot;]
+    w3[&quot;HUD, importer,&lt;br/&gt;anti-rule writer&quot;]
+    w1 ~~~ w2 ~~~ w3
+  end
+  writers --&gt; gw{&quot;ContextGateway.write&lt;br/&gt;policy, secret scan,&lt;br/&gt;sensitivity class&quot;}
+  gw --&gt;|&quot;external kind&quot;| q[&quot;context_quarantine&lt;br/&gt;held&quot;]
+  q --&gt;|&quot;local HUD release&quot;| act
+  gw --&gt;|&quot;key held by a&lt;br/&gt;confirmed row&quot;| stale[&quot;stale:&lt;br/&gt;on record, unserved&quot;]
+  gw --&gt;|&quot;otherwise&quot;| act[&quot;active&quot;]
+  act --&gt;|&quot;same key rewritten,&lt;br/&gt;merge, correct&quot;| sup[&quot;superseded&quot;]
+  act --&gt;|&quot;retention, decay&quot;| stale
+  act --&gt;|&quot;forget&quot;| tomb[&quot;deleted_tombstone&quot;]
+  tomb --&gt; purge[&quot;purge step 1 approved;&lt;br/&gt;step 2 never queued&quot;]
+  cor[&quot;context_correct call&quot;] --&gt; ap[&quot;approvals: pending&lt;br/&gt;person decides&quot;]
+  ap --&gt;|&quot;approved&quot;| act
+  act --&gt; asm[&quot;assemble: workspace,&lt;br/&gt;no secret, no sensitive&lt;br/&gt;for cloud, 1,800 chars&quot;]
+  asm --&gt; prompt[&quot;End of system prompt&quot;]
+  act -.-&gt;|&quot;sync every 3 min&quot;| um[&quot;unified_memory&lt;br/&gt;FTS5 + vec0&quot;]
+  um --&gt;|&quot;up to 4 hits&quot;| prompt</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Everything runs in one Node.js 22.5+ process launched from
+<code>app.js</code>, with SQLite through the built-in
+<code>node:sqlite</code> and the optional <code>sqlite-vec</code>
+extension loaded at open and then locked
+(<code>services/core/db.js:16-32</code>). <code>app.js:241</code>
+constructs one <code>ContextualMind</code> per process with the
+workspace active at boot. A six-hour timer runs maintenance when 24
+hours have passed since the last pass (<code>app.js:384</code>,
+<code>memory-maintenance.js:60</code>).</p>
+<p>Contextual Mind is thirteen modules: a store
+(<code>SqliteStore</code>, with an in-memory twin for test mode), the
+gateway, policy, redaction, quarantine, trust, a retriever, an
+assembler, a rule extractor, maintenance, and two adapters for Graphiti
+and mem0 that are interfaces only and fail closed
+(<code>services/core/contextual-mind/README.md:17</code>). Its schema
+adds twelve <code>context_*</code> tables beside the older
+<code>memories</code> table, which it reads as legacy candidates and
+never writes (<code>sqlite-context-store.js:3-22</code>,
+<code>:42</code>).</p>
+<p>The unified index is a separate module the agent, the desktop
+companion and the business "Ask Mergen" route each call
+(<code>services/core/unified-memory.js:1-4</code>). It rebuilds from its
+sources on a search at most every three minutes (<code>:14</code>,
+<code>:505-510</code>). Meeting transcripts reach it as Markdown files
+the meeting companion writes at the end of a session
+(<code>services/operator/meeting-companion.js:493-529</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing beyond the desktop process has to run. Storing a memory needs
+no model and no key: extraction is regular expressions, and the unified
+index's vectors are computed in code. A cloud or local LLM is needed
+only to answer. Install is a Windows script (<code>install.ps1</code>)
+and <code>npm</code>. The store is one SQLite file under
+<code>data/</code>, readable with any SQLite client. A forgotten row
+keeps its text until purge, and a merge or supersession keeps both
+rows.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> The agent's <code>memory_save</code> calls
+<code>mind.remember</code> with <code>sourceKind: 'model'</code>
+(<code>services/core/tools.js:80-88</code>). On each chat turn
+<code>mind.observe(text, { save: true })</code> runs the rule extractor
+and saves only candidates from a message carrying an explicit remember
+phrase, as source <code>user</code>
+(<code>services/core/agent.js:679</code>,
+<code>contextual-mind/index.js:31-34</code>,
+<code>memory-extractor.js:3-15</code>). The local HUD writes a typed
+memory as user-confirmed (<code>services/hud/routes-mind.js:18</code>),
+and has document-ingest routes
+(<code>services/hud/routes-operator.js:381</code>, <code>:415</code>).
+The agent-memory importer reads the user's Claude Code, Codex and other
+assistants' memory files and writes clean items as <code>legacy</code>
+(<code>services/skills/agent-import.js:79-84</code>,
+<code>:120-123</code>).</li>
+<li><strong>Gate.</strong> <code>ContextGateway.write</code> checks type
+and source kind, routes the external kinds to quarantine, refuses on any
+secret finding with a security finding and an event, classifies
+sensitivity, resolves a key conflict, inserts, links a source if one is
+passed, and writes <code>memory:write</code>
+(<code>contextual-mind/context-gateway.js:10-32</code>).</li>
+<li><strong>Retrieval.</strong> <code>retrieve</code> scores active rows
+of the workspace by query token overlap, with prefix matching for
+Turkish suffixes, a synonym fallback at weight 0.55, and terms for
+confidence, confirmation and age
+(<code>memory-retriever.js:31-57</code>). <code>asOf</code> switches to
+rows whose <code>valid_from</code>..<code>valid_to</code> covers the
+instant (<code>:49-50</code>).</li>
+<li><strong>Assembly.</strong> <code>assemble</code> puts every active
+confirmed semantic or procedural row first with score 9, then
+candidates. It skips secret rows, sensitive rows when the model is a
+cloud one, and unconfirmed rows under 0.25, and stops at 1,800
+characters. Each call is logged to <code>context_retrieval_log</code>
+(<code>context-assembler.js:7-33</code>). The agent then appends
+<code>Birlesik Hafiza:</code> with up to four unified hits in 650
+characters (<code>services/core/agent.js:680-687</code>).</li>
+<li><strong>Correction and deletion.</strong> <code>confirm</code>,
+<code>correct</code>, <code>forget</code>, <code>purgeStep1</code> and
+<code>purgeStep2</code> are in
+<code>contextual-mind/index.js:42-57</code>. The agent holds
+<code>memory_forget</code>, <code>context_forget</code> and
+<code>context_correct</code>
+(<code>services/core/tools.js:126-152</code>, <code>:726-729</code>);
+the purge tools are <code>internalOnly</code>, which keeps them off the
+model's tool list (<code>:732-733</code>,
+<code>services/core/agent.js:236</code>).</li>
+<li><strong>Background.</strong> <code>Maint.run</code>: retention,
+merge, decay, legacy dedup, then a <code>memory:maintenance</code> event
+(<code>memory-maintenance.js:63-72</code>).</li>
+<li><strong>Tests.</strong>
+<code>tests/d2-contextual-mind.test.js</code>,
+<code>tests/contextual-mind-units.test.js</code>,
+<code>tests/d8-privacy-productization.test.js</code>,
+<code>tests/memory-maintenance.test.js</code>,
+<code>tests/faz2-unified-memory-i18n.test.js</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>context_memories   id, workspace, type, status, key, content, sensitivity,
+                   source_kind, source_ref, confidence, user_confirmed,
+                   supersedes, superseded_by, valid_from, valid_to, tags,
+                   created, updated, last_used, use_count
+context_events     memory_id, workspace, event, detail, ts
+context_corrections memory_id, kind, detail, status, ts
+context_quarantine workspace, source_kind, source_ref, content, verdict,
+                   signals, status (held|released|rejected), released_memory_id
+context_trust      source_kind, confirmations, corrections
+context_retrieval_log  query_hash, selected, excluded, truncation_reason, ...
+unified_memory     source_type, source_key, title, content, tags,
+                   company_id, sensitivity, content_hash, source_ts</code></pre>
+<p>Sensitivity is one of <code>internal</code>, <code>public</code>,
+<code>sensitive</code> or <code>secret</code>. <code>classify</code>
+marks <code>sensitive</code> on health, personal finance, identity,
+contact, address and family-trouble patterns in Turkish and English
+(<code>memory-policy.js:12-24</code>). Retention defaults by type:
+working 1 day, episodic 180, project 365, connector 90, semantic and
+procedural never (<code>:7</code>).</p>
+<p>Four tables are declared and have no producer.
+<code>context_sources</code> and <code>context_provenance</code> are
+written only when a caller passes <code>source</code> to the gateway,
+and no caller does (<code>context-gateway.js:28</code>).
+<code>context_entities</code> and <code>context_relations</code> appear
+only in the schema (<code>sqlite-context-store.js:21-22</code>).
+<code>memory-trust.js</code>'s <code>wins</code> has no caller.
+<code>valid_from</code> defaults to the insert time and no writer sets
+it, so the <code>asOf</code> view answers what the store held then, not
+when a fact was true.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Contextual Mind retrieval is lexical and deterministic: no embedding
+and no model call. Query terms are folded (Turkish letters to ASCII),
+and a term matches a stored token on equality or a shared prefix of at
+least three letters, so <em>adim</em> finds <em>adi</em> and
+<em>projeler</em> finds <em>proje</em>. Seven concept groups (invoice,
+meeting, contract, revenue, bug, task, report) expand a query that
+otherwise misses (<code>memory-retriever.js:8-45</code>). A row's score
+adds confidence × 0.3, 0.3 for user-confirmed and up to 0.1 for
+recency.</p>
+<p>The ordering of the injected block is fixed by confirmation, not
+relevance. Every user-confirmed semantic or procedural row is placed
+first on every turn whatever the query
+(<code>context-assembler.js:9-10</code>). That makes confirmed
+preferences standing instructions, and it spends the 1,800 character
+budget on them before any query match.</p>
+<p>The unified index is hybrid. FTS5 with
+<code>unicode61 remove_diacritics 2</code> weighs title 2.0, content
+1.0, tags 1.2 and type 0.5 under BM25, sqlite-vec returns k nearest, and
+the two are fused with RRF at k = 60, the lexical arm weighted 1.25
+(<code>unified-memory.js:541-633</code>). With neither available it
+falls back to cosine over the 200 newest rows. The vector is a 128-bin
+signed feature hash, so its "semantic" reach is character trigrams and
+the synonym groups.</p>
+<p>The memory block sits at the end of the system prompt, after
+identity, rules and capabilities, under a comment that the stable part
+goes first for the prompt cache (<code>services/core/agent.js:96</code>,
+<code>:110</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous on the turn, and cheap: a regular-expression
+pass and one SQLite insert, with no model call. A memory is retrievable
+by Contextual Mind on the next turn, and by the unified index after its
+next sync, at most three minutes later.</p>
+<p>Deduplication happens twice. On write, the same key with the same
+text returns the existing row. Nightly, <code>mergeDuplicates</code>
+supersedes the weaker of any two active rows of one type and sensitivity
+whose token Jaccard is at least 0.85, keeping the confirmed, then the
+more confident, then the more used
+(<code>memory-maintenance.js:21-35</code>). <code>decay</code> stales
+unconfirmed <code>model</code> and <code>tool</code> rows untouched for
+120 days and used fewer than three times (<code>:37-44</code>). Both
+scan up to 2,000 active rows of the workspace, so the pass grows with
+the store and needs no model.</p>
+<p>Forgetting is a status change with an event and a correction row
+(<code>contextual-mind/index.js:46-51</code>). Purge is meant to be two
+approvals. The HUD's purge route queues <code>context_purge_step1</code>
+(<code>services/hud/routes-mind.js:22-25</code>), whose run records
+<code>purge-1</code>. Nothing in the tree queues
+<code>context_purge_step2</code>, so the content overwrite in
+<code>purgeStep2</code> runs only in the test that calls it directly
+(<code>tests/d2-contextual-mind.test.js:84</code>).</p>
+<p>Re-assertion is not guarded. The key check reads active rows only
+(<code>context-gateway.js:20</code>), so a forgotten or superseded value
+written again is a fresh active row. The rule extractor's
+<code>profile:name</code> and <code>pref:language</code> keys make that
+concrete: forget the name, say it again with "hatırla", and it is
+back.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Memory is built into one agent rather than offered as a service. Each
+turn the agent observes the message, assembles context and appends
+unified hits before calling the model
+(<code>services/core/agent.js:678-687</code>). The system prompt tells
+it to use <code>memory_save</code> for lasting preferences
+(<code>:103</code>). <code>/hafiza</code> gives a summary, a maintenance
+run or a forget without a model call (<code>:257-263</code>,
+<code>:505</code>).</p>
+<p><code>memory_forget</code> refuses unless the user's message for that
+turn talks about forgetting or memory. The tool's comment cites a live
+trial in which "delete note 8" forgot memory #8 instead
+(<code>services/core/tools.js:131-136</code>). The MCP server exposes
+<code>mergen_ask</code>, <code>mergen_recall</code>,
+<code>mergen_note</code>, <code>mergen_todo</code> and
+<code>mergen_status</code>, and no memory verb
+(<code>services/mcp-server.js:19-25</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The quarantine is drained by a person, and the agent holds no
+verb for it.</strong> Held content cannot authorise tools, change policy
+or become a semantic memory. On release it becomes one
+<code>episodic</code> row at confidence 0.3, and content the injection
+firewall scored <code>quarantine</code> can only be rejected
+(<code>memory-quarantine.js:1-27</code>). Release and reject are HUD
+routes marked <code>local</code>, refused to a paired phone
+(<code>services/hud/routes-mind.js:26-27</code>,
+<code>services/hud/router.js:15</code>). Two producers fill it: the
+importer's <code>suspicious</code> items, which are releasable, and the
+guard's injection findings, which are not
+(<code>services/skills/agent-import.js:82</code>, <code>:122</code>;
+<code>contextual-mind/index.js:25</code>). This is the <a
+href="../engram-provable/">Engram Provable</a> shape, a separate
+endpoint rather than a parameter on the write, and it earns
+<code>human_review</code>.</p>
+<p><strong>A correction waits for a person too.</strong>
+<code>context_correct</code> is risk <code>write</code>, so the agent's
+call becomes a pending approval
+(<code>services/core/agent.js:803-807</code>). It is in
+<code>EXACT_BOUND</code>, which refuses it a standing grant
+(<code>services/core/standing-approvals.js:34</code>,
+<code>:112</code>). Approvals are decided from the HUD, Telegram, Slack,
+voice and the mobile app; the tool list has
+<code>approval_explain</code> and <code>approval_history</code> and
+nothing that decides. The approved correction is written as
+user-confirmed, which is how a model's proposal acquires user authority,
+after the person said yes.</p>
+<p><strong>What a person does not see is the model's own
+writes.</strong> <code>memory_save</code> and
+<code>context_forget</code> are <code>internal</code> risk and run
+without approval. The guard escalates both to the approval queue only in
+a turn that has read untrusted external content
+(<code>services/core/guard.js:28</code>, <code>:99</code>). Otherwise a
+model claim enters at 0.5, the assembler serves it, and it decays only
+if unused for 120 days.</p>
+<p><strong>The audit is complete for this store.</strong> Every path
+that changes a <code>context_memories</code> row writes a
+<code>context_events</code> row, and nothing updates or deletes that
+table. The general <code>audit</code> table carries the legacy
+<code>memories</code> changes, with one exception: the profile writer
+deletes and re-inserts its line with no audit
+(<code>services/operator/profile.js:28</code>).</p>
+<p><strong>Near misses.</strong> The tombstone is keyed on the row, and
+the gateway's conflict check never reads it, so <code>tombstone</code>
+is withheld. <code>valid_from</code> is the insert time, so
+<code>bitemporal</code> is withheld. The receipt's anti-rules and the
+approval queue's rejection rules record a rejected <em>action</em>, a
+tool the user keeps refusing, not a rejected memory value
+(<code>services/operator/receipt.js:152-169</code>,
+<code>services/core/agent.js:423-426</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite runs under <code>node --test</code> over
+<code>tests/**/*.test.js</code> in CI, with a helper that blocks network
+calls and points data at a temp directory (<code>package.json:11</code>,
+<code>tests/helpers/env.js:7-18</code>). I ran none of it.</p>
+<p>The memory cases assert the rules the code states.
+<code>d2-contextual-mind</code> covers schema, secret refusal,
+quarantine and the release refusal for an injection, the
+stale-on-conflict rule, <code>asOf</code>, cloud exclusion in assembly,
+forget and the two purge steps, retention and the agent's
+<code>memory_save</code>. Three must-not cases are non-vacuous. Recall
+must return the corrected project row and not the superseded one
+(<code>:60</code>). Each workspace's recall must contain its own colour
+and not the other's
+(<code>tests/d8-privacy-productization.test.js:35-37</code>). Cloud
+assembly must select the confirmed item and exclude the sensitive,
+secret and low-confidence ones
+(<code>tests/contextual-mind-units.test.js:83-86</code>).</p>
+<p>The forget case is weaker: it asserts the forgotten id is absent from
+a recall that nothing else could match
+(<code>d2-contextual-mind.test.js:82</code>). No test writes a value,
+forgets it and writes it again. No test covers
+<code>context_correct</code> through the approval queue. The
+unified-index test seeds its own in-memory database and checks ranking
+and the secret skip
+(<code>tests/faz2-unified-memory-i18n.test.js:11-66</code>). No paper is
+cited, and no benchmark result is committed.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Store the loser of a conflict instead of dropping
+it.</strong> Insert a contradicting model claim as <code>stale</code>
+beside the user's confirmed value. The disagreement is then queryable
+and nothing serves the wrong one.</li>
+<li><strong>Derive authority from the write path, not from an
+argument.</strong> The agent's save tool hardcodes its source kind, and
+only the HUD and an approved correction write user-confirmed.</li>
+<li><strong>Make external text a separate table a person
+drains.</strong> Released text becomes low-confidence episodic memory;
+injection-scored text can only be rejected.</li>
+<li><strong>Put corrections behind a per-call approval that cannot be
+made standing.</strong> A name list like <code>EXACT_BOUND</code> makes
+it one line.</li>
+<li><strong>Log what each turn's context excluded and why.</strong>
+<code>secret</code>, <code>sensitive-cloud</code>,
+<code>low-confidence</code> and <code>budget</code> per id make a
+missing memory explainable.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A forget keyed on the row in a store that re-extracts by
+phrase.</strong> Check the incoming value against tombstoned rows of the
+same key, or the user's "forget" lasts until they repeat
+themselves.</li>
+<li><strong>A two-step deletion whose second step nothing
+queues.</strong> Test the path from the user's click, not the
+function.</li>
+<li><strong>Columns named for provenance and validity that no writer
+fills.</strong> A reader trusts <code>valid_from</code> and
+<code>context_provenance</code> as much as the columns that work.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person on one Windows machine who wants an assistant
+that remembers preferences and business context without a model in the
+memory loop, and who will look at a HUD page now and then. The memory is
+a small, legible part of a very large product, and most of the 125,000
+lines are not memory. Teams needing several users on one store, a
+correction that survives re-extraction, or memory as a component apart
+from this agent should copy the gateway's rules and leave the
+product.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>context_purge_step2</code> meant to be queued when step 1
+is approved, or from a second HUD control that is not in the tree?</li>
+<li>Should the gateway consult <code>deleted_tombstone</code> rows of
+the same key before writing?</li>
+<li>What will fill <code>context_entities</code>,
+<code>context_relations</code> and <code>context_provenance</code>?</li>
+<li>Is the 128-bin hashed vector intended as the final semantic arm, or
+a placeholder for a learned embedding?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>services/core/contextual-mind/sqlite-context-store.js</code>,
+<code>services/core/unified-memory.js</code>,
+<code>services/core/db.js</code>.</li>
+<li><strong>Write path:</strong>
+<code>services/core/contextual-mind/context-gateway.js</code>,
+<code>memory-policy.js</code>, <code>memory-redaction.js</code>,
+<code>memory-extractor.js</code>, <code>memory-quarantine.js</code>,
+<code>services/skills/agent-import.js</code>,
+<code>services/core/tools.js</code> (<code>memory_save</code>,
+<code>memory_forget</code>, <code>context_*</code>).</li>
+<li><strong>Retrieval and context:</strong>
+<code>memory-retriever.js</code>, <code>context-assembler.js</code>,
+<code>services/core/agent.js</code> (<code>systemPrompt</code>,
+<code>handle</code>).</li>
+<li><strong>Background:</strong> <code>memory-maintenance.js</code>,
+<code>app.js:384</code>.</li>
+<li><strong>Review surfaces:</strong>
+<code>services/hud/routes-mind.js</code>,
+<code>services/core/standing-approvals.js</code>,
+<code>services/core/agent.js</code> (<code>decide</code>).</li>
+<li><strong>Namespaces:</strong>
+<code>services/privacy/workspaces.js</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/d2-contextual-mind.test.js</code>,
+<code>tests/contextual-mind-units.test.js</code>,
+<code>tests/d8-privacy-productization.test.js</code>,
+<code>tests/memory-maintenance.test.js</code>,
+<code>tests/faz2-unified-memory-i18n.test.js</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the checkout root at the pinned revision.</p>
+<ul>
+<li><code>git grep -n -i -E "(delete from|update|drop table)[[:space:]]+(audit|context_events)"</code>
+— no match; control
+<code>git grep -c -i -E "insert into (audit|context_events)" -- services</code>
+matches <code>sqlite-context-store.js</code> and
+<code>db.js</code>.</li>
+<li><code>git grep -n "context_purge_step2" -- ':!tests' ':!docs'</code>
+— <code>standing-approvals.js:34</code>, <code>tools.js:733</code>,
+<code>approval-explainer.js:17</code>; no <code>requestApproval</code>
+of it. <code>git grep -n "purgeStep2"</code> — <code>index.js:53</code>,
+<code>tools.js:733</code> and the d2 test.</li>
+<li><code>git grep -n -E "valid_from|validFrom" -- services/core skills services/hud services/operator services/skills</code>
+— the schema default (<code>sqlite-context-store.js:7</code>),
+<code>COLS</code> (<code>:24</code>), the in-memory store
+(<code>:65</code>) and the <code>asOf</code> read
+(<code>memory-retriever.js:50</code>); no writer passes it.</li>
+<li><code>git grep -n "'quarantined'" -- ':!tests' ':!docs'</code> —
+<code>memory-policy.js:3</code> and a file-retention job in
+<code>retention.js:46</code>; nothing writes it to
+<code>context_memories</code>.</li>
+<li><code>git grep -n -E "\.wins\(|INSERT INTO context_(entities|relations)" -- services</code>
+— no match; control
+<code>git grep -c -E "wins" -- services/core/contextual-mind/memory-trust.js</code>
+— 2.</li>
+<li><code>git grep -n -E "source: ?\{" -- services skills</code> — no
+hit on a <code>remember</code> call; the gateway's <code>source</code>
+branch has no caller.</li>
+<li><code>git grep -n -E "quarantine/[^ ]*release|\.release\(" -- services skills apps/hud</code>
+— the memory release is only <code>routes-mind.js:26</code>.</li>
+<li><code>git grep -n -E "name: '[a-z_]*(approv|decide|confirm)[a-z_]*'" -- services</code>
+— <code>skill_run_approved</code>, <code>approval_explain</code>,
+<code>approval_history</code>, <code>skill_approve</code>
+(<code>internalOnly</code>); none decides an approval.</li>
+<li><code>git grep -n -i -E "arxiv|bibtex|@article|doi\.org" -- README.md README.tr.md PROJECT.md DEVELOPMENT.md docs</code>
+— no match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/lupusmagnum1/mergen-os/commit/26ec7e1b7e1228c57379522fff580d4c5f08472f"><code class="commit-id" title="26ec7e1b7e1228c57379522fff580d4c5f08472f">26ec7e1b…</code></a>
+— first report, at 26ec7e1 (a docs commit adding a demo GIF, dated 3
+December 2026), three commits after the v3.0.0 import that brought in
+the whole tree on 2 December 2026. Five marks: <code>trust_state</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>human_review</code>, <code>negative_eval</code>;
+<code>tombstone</code> and <code>bitemporal</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: no auto-run or build-time execution surface, floating ranges in
+<code>package.json</code> (lockfile present) and two requirements files,
+an inert post-commit hook payload. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

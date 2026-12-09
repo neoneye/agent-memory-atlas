@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 965 reports.</strong></p>
+<p><strong>This page covers all 966 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40312,6 +40312,54 @@ external service.</li>
 <li>Do not copy when: several agents share the store, branches are meant
 to sandbox an agent's plans, or a write must survive a killed
 process.</li>
+</ul>
+<h3 id="mergen-os"><a
+href="../systems/mergen-os/"><code>mergen-os</code></a></h3>
+<ul>
+<li>Best idea: <strong>store the loser of a conflict instead of dropping
+it.</strong> A non-user write whose key is held by a user-confirmed row
+is inserted as <code>stale</code>, kept beside the winner and excluded
+from every Contextual Mind read, so "the model thinks otherwise" is
+queryable and never served
+(<code>services/core/contextual-mind/context-gateway.js:19-23</code>,
+<code>memory-retriever.js:47-51</code>).</li>
+<li>Second idea: external text waits in its own table until a person
+acts on a local-only HUD route; release yields one episodic row at
+confidence 0.3, and injection-scored text can only be rejected
+(<code>services/core/contextual-mind/memory-quarantine.js:9-27</code>,
+<code>services/hud/routes-mind.js:26-27</code>).</li>
+<li>Biggest risk: <strong>forgetting is keyed on the row.</strong>
+<code>forget</code> sets <code>deleted_tombstone</code>, and the
+gateway's key check reads active rows only, so the rule extractor's next
+"remember, my name is X" writes the forgotten value back as a fresh
+active row (<code>services/core/contextual-mind/index.js:46-51</code>,
+<code>context-gateway.js:20</code>,
+<code>memory-extractor.js:3-15</code>).</li>
+<li>Second risk: declared mechanisms with no producer: purge step 2 is
+never queued, <code>context_sources</code>,
+<code>context_provenance</code>, <code>context_entities</code> and
+<code>context_relations</code> have no writer, and
+<code>valid_from</code> is always the insert time, so the
+<code>asOf</code> view is record time
+(<code>services/hud/routes-mind.js:22-25</code>,
+<code>context-gateway.js:28</code>,
+<code>sqlite-context-store.js:7</code>, <code>:21-22</code>).</li>
+<li>Most reusable component: <code>ContextGateway.write</code> with
+<code>memory-policy.js</code>'s <code>writeDecision</code> and
+<code>BASE_CONFIDENCE</code>, in
+<code>services/core/contextual-mind/</code>.</li>
+<li>Maturity impression: AGPL-3.0-only, dual-licensed with a CLA;
+125,532 lines of JavaScript and Python, of which Contextual Mind is 664
+and the unified index 711; four commits on 2 and 3 December 2026, the
+first importing the whole tree as v3.0.0, so the history says nothing
+about development time; 411 test files run by <code>node --test</code>
+in CI, none run here.</li>
+<li>Study when: one person's assistant should remember preferences and
+business context with no model in the memory loop, and a person should
+drain anything that came from outside.</li>
+<li>Do not copy when: a "forget" must survive the user repeating the
+fact, several users share a store, or memory must be a component apart
+from one agent.</li>
 </ul>
         </article>
       </div>

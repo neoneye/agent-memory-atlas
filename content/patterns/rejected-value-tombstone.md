@@ -1163,6 +1163,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 **[CogniRepo](../../systems/cognirepo/) deduplicates against live rows only, so a superseded learning comes back as a new one.** `supersede_learning` marks the old learning `deprecated` and links the replacement with `supersedes`, and retrieval drops deprecated rows (`data/memory/learning_store.py:207-223`, `:280`, `:338-354`). The store's own dedup compares a new text with rows that are not deprecated (`:184-192`), so the superseded text, written again by any `store_memory` or `log_episode` carrying a signal phrase, is a fresh live row. The vector stores keep no record of a deleted text at all.
 
+**[Mergen OS](../../systems/mergen-os/) tombstones the row and re-extracts by phrase.** `forget` sets `deleted_tombstone` and writes an event and a correction (`services/core/contextual-mind/index.js:46-51`), and the gateway's key check reads active rows only (`context-gateway.js:20`). The rule extractor keys a name and a reply language (`memory-extractor.js:3-5`), so "remember, my name is X" after forgetting X writes a fresh active row. Two durable records of a refusal sit beside it, both keyed on a tool name: a rejection rule after repeated approval refusals and an anti-rule from the receipt (`services/core/agent.js:423-426`, `services/operator/receipt.js:152-169`). They stop the agent proposing an action, not a value.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

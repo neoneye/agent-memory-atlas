@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 965 reports.**
+**This page covers all 966 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8973,3 +8973,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT in `LICENSE` and `pyproject.toml`, none declared in `Cargo.toml`; 4,408 lines of Rust and 3,093 of Python; 18 commits by one author on 9 and 10 December 2026, the first four sharing one timestamp, version 0.4.2. 16 test functions, the 11 on the memory store all in memory; CI runs them on three platforms. The README's LongMemEval and HotpotQA numbers come from `RustMemoryPalace`, which no memory surface calls; the end-to-end JSON recomputes from its per-category counts and commits no per-question output.
 - Study when: you want valid-time supersession on graph edges and one read predicate for branch, scope and time, in an embedded engine with no external service.
 - Do not copy when: several agents share the store, branches are meant to sandbox an agent's plans, or a write must survive a killed process.
+
+### [`mergen-os`](../systems/mergen-os/)
+- Best idea: **store the loser of a conflict instead of dropping it.** A non-user write whose key is held by a user-confirmed row is inserted as `stale`, kept beside the winner and excluded from every Contextual Mind read, so "the model thinks otherwise" is queryable and never served (`services/core/contextual-mind/context-gateway.js:19-23`, `memory-retriever.js:47-51`).
+- Second idea: external text waits in its own table until a person acts on a local-only HUD route; release yields one episodic row at confidence 0.3, and injection-scored text can only be rejected (`services/core/contextual-mind/memory-quarantine.js:9-27`, `services/hud/routes-mind.js:26-27`).
+- Biggest risk: **forgetting is keyed on the row.** `forget` sets `deleted_tombstone`, and the gateway's key check reads active rows only, so the rule extractor's next "remember, my name is X" writes the forgotten value back as a fresh active row (`services/core/contextual-mind/index.js:46-51`, `context-gateway.js:20`, `memory-extractor.js:3-15`).
+- Second risk: declared mechanisms with no producer: purge step 2 is never queued, `context_sources`, `context_provenance`, `context_entities` and `context_relations` have no writer, and `valid_from` is always the insert time, so the `asOf` view is record time (`services/hud/routes-mind.js:22-25`, `context-gateway.js:28`, `sqlite-context-store.js:7`, `:21-22`).
+- Most reusable component: `ContextGateway.write` with `memory-policy.js`'s `writeDecision` and `BASE_CONFIDENCE`, in `services/core/contextual-mind/`.
+- Maturity impression: AGPL-3.0-only, dual-licensed with a CLA; 125,532 lines of JavaScript and Python, of which Contextual Mind is 664 and the unified index 711; four commits on 2 and 3 December 2026, the first importing the whole tree as v3.0.0, so the history says nothing about development time; 411 test files run by `node --test` in CI, none run here.
+- Study when: one person's assistant should remember preferences and business context with no model in the memory loop, and a person should drain anything that came from outside.
+- Do not copy when: a "forget" must survive the user repeating the fact, several users share a store, or memory must be a component apart from one agent.
