@@ -16754,6 +16754,88 @@ caller passes on each call, called only by
 <code>examples/local_search.py</code>. <code>tools.py</code> binds the
 model-facing ingest and search tools to a user scope the application
 sets, which the model cannot change.</li>
+<li><strong><code>OpenDKG/Axiom</code> was examined and has no report:
+its "security memory layer" is four MCP tools over the <a
+href="../systems/origintrail-dkg/">OriginTrail DKG</a> node's own
+Working Memory routes, and the one store it keeps with a lifecycle is an
+outbound report queue whose memory lives in someone else's
+graph.</strong> GPL-3.0-or-later with no rider (the plain licence text,
+a <code>NOTICE</code>, and a <code>TRADEMARKS.md</code> that governs
+names, not analysis), about 208,000 lines of C#, 1,360 commits from 3
+November to 7 December 2026, at <a
+href="https://github.com/OpenDKG/Axiom/commit/9f6601e2547eddc52124a865934257fe2f009263"><code class="commit-id" title="9f6601e2547eddc52124a865934257fe2f009263">9f6601e2…</code></a>
+(the 1.8.0 release commit). It is a desktop firewall, DNS filter and
+hook installer for coding agents. <code>DESIGN.md:20</code> calls the
+DKG part <em>"an agent-first, local-first security memory layer"</em>.
+In code it is <code>axiom_record_threat_memory_wm</code>,
+<code>axiom_share_threat_memory_swm</code>,
+<code>axiom_query_threat_memory</code> and a status tool
+(<code>src/Axiom.McpServer/DkgMemoryTools.cs:53-319</code>). Each is a
+call to a DKG route the DKG report reads: create or
+<code>wm/write</code>, <code>wm/finalize</code>, <code>swm/share</code>
+and <code>/api/query</code>
+(<code>src/Axiom.Contracts/Dkg/DkgMemoryClient.cs:299-670</code>).
+<strong>What Axiom adds is a fixed shape, not a mechanism.</strong> A
+finding is eleven or twelve PROV-O quads with closed vocabularies for
+indicator type, severity and action. Home paths, bearer and vendor
+tokens and PEM blocks are redacted first
+(<code>src/Axiom.Contracts/Dkg/DkgThreatQuadBuilder.cs:27-76</code>).
+Recall is one SPARQL template, a <code>CONTAINS</code> on the indicator
+with a <code>LIMIT</code> and no ordering (<code>:99-125</code>).
+Nothing in the tree updates, retracts or deletes a finding. On a 409 the
+client appends the new quads to the existing draft through
+<code>wm/write</code> (<code>DkgMemoryClient.cs:339-346</code>).
+<strong>It would fail <a
+href="../methodology/atlas-rubric/#human-review-surface">human
+review</a> as it stands.</strong> The record and share verbs sit on the
+same stdio server, registered by <code>WithToolsFromAssembly</code>
+(<code>src/Axiom.McpServer/Program.cs:13-16</code>). An agent can
+therefore write a claim about a domain and promote it to shared memory
+with no person involved. The desktop buttons
+(<code>src/Axiom.UI.Avalonia/AiAnalystPageViewModel.Dkg.cs:35-218</code>)
+are a second door. <code>docs/AI_ANALYST.md:103</code> still calls the
+MCP server read-only. Nothing in enforcement reads the findings back:
+the only callers of <code>QueryThreatMemoryAsync</code> are the MCP tool
+and <code>DkgContextAnnotator</code>. <strong>That annotator is the
+near-miss for a <a
+href="../patterns/rejected-value-tombstone/">rejected-value
+tombstone</a>, and it is unwired.</strong>
+<code>MarkLocalFalsePositive</code> keeps a file keyed on the indicator
+value that overrides every later sighting of it, live or cached
+(<code>src/Axiom.Presentation/DkgContextAnnotator.cs:129-140, :266-275, :308-320</code>).
+Its own test file has three cases, and no file under <code>src/</code>
+or <code>tools/</code> constructs the class or calls the method.
+<strong>The better-governed path goes outward.</strong> Indicator
+candidates from the AI analyst and from malware-list blocks queue in the
+service's <code>threat-share.json</code>
+(<code>src/Axiom.Service/ThreatShareStore.cs:10-35</code>). The states
+run <code>Pending</code> through <code>Submitted</code>,
+<code>Dismissed</code>, <code>Unverified</code> and
+<code>Retracted</code>, and the code says of the last that <em>"replicas
+may persist"</em>
+(<code>src/Axiom.Contracts/Threat/ThreatShareModels.cs:181-198</code>).
+The analyst model has no tool API. A candidate is sent only after the
+operator confirms a dialog listing the exact indicators
+(<code>src/Axiom.UI.Avalonia/AgentsPageViewModel.cs:2196-2234</code>).
+On Windows only Axiom's own executables and elevated administrators may
+write to that queue over the service pipe; same-user processes, agents
+included, are read-only
+(<code>src/Axiom.Infrastructure.Windows/Ipc/WindowsPipeCaller.cs:38-57</code>).
+Blackbox's own automatic community sharing, which setup switches on when
+the operator consents there, reports without the dialog
+(<code>src/Axiom.Presentation/BlackboxAutomaticSharingProvisioner.cs:9-12</code>,
+<code>src/Axiom.Setup/SetupDefaults.cs:116-125</code>). It is then
+signed and published by Umanitek's Blackbox reporter, whose community
+graph is the memory and is not in this tree.
+<code>src/Axiom.Persistence</code> holds flows, traffic buckets,
+firewall rules and a rule audit (<code>HistoryStore.cs:25-95</code>):
+configuration and telemetry, not claims. The <code>membridged</code>
+"DKG Edge Lite" daemon the UI saves to first is a bundled binary whose
+source is not in the repository. Screened before reading: no auto-run
+surface, one build-time <code>Makefile</code>, and an npm manifest
+inside the cooldown. The repository has a <code>SECURITY.md</code>
+asking for private advisories. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</li>
 <li><strong><code>WujiangXu/A-mem</code> was examined and has no report
 because the atlas already reviews the same system.</strong> It is the
 A-MEM paper's (<a
