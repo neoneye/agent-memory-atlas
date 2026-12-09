@@ -17063,6 +17063,99 @@ row-skipping decoder makes the same correct trade and reports the loss
 only to an ERROR log, so the caller sees a shorter list and no count;
 this is that gap closed, in 132 lines, in a repository that is not about
 memory at all.</li>
+<li><strong><code>jbrjake/meshwork</code> was examined and has no
+report: it is the <a href="../systems/beads/"><code>beads</code></a>
+boundary drawn from the tracker's own side, routing every lesson into a
+task and deleting its one free-prose field when the task
+closes.</strong> MIT, 46,983 lines of Rust (23,449 under
+<code>src/</code>), 720 commits from 4 August to 7 December 2026, 98
+files under <code>tests/suite/</code>, at <a
+href="https://github.com/jbrjake/meshwork/commit/23c74e657431fbf8082bc00881531d47df6bed51"><code class="commit-id" title="23c74e657431fbf8082bc00881531d47df6bed51">23c74e65…</code></a>
+(the v0.6.0 release commit). Tasks are markdown files in git under
+<code>docs/meshwork/</code>, queried with SQL, and a SessionStart hook
+injects a byte-capped digest, <code>prime</code>. <strong>Every field on
+a task is the state of the work</strong>: status, edges,
+<code>verify:</code>, <code>seq:</code>, claim, blocked reason, held
+question, handoff, log and comments (<code>src/parse.rs:21-89</code>).
+The SQL view called <code>facts</code> holds lifecycle scalars such as
+idle hours and reopen counts (<code>src/facts.rs:1-9</code>), not
+claims. <strong>The near-miss is the <code>handoff:</code>
+block</strong>, the one place a session writes prose for the next.
+<code>set --handoff</code> replaces it whole and stamps author and time
+(<code>src/cli/set.rs:412-439</code>). <code>prime</code> prints it as
+<code>[handoff by &lt;author&gt;, Nd]</code>, or
+<code>[handoff: unstamped]</code> when no stamp exists
+(<code>src/cli/prime_render.rs:210-233</code>), and lint warns when it
+names a closed task (<code>src/lint_views.rs:102-126</code>). A handoff
+can state something false about the world. The longest list of lessons
+in the store at the pin, <em>"Rules sessions dc0fa9eb, 408f420b and
+78ff9b40 paid for"</em>, is the handoff of <code>mw-cvw8</code>, a
+mirror-push task parked at <code>seq: 900</code>
+(<code>docs/meshwork/mw-cvw8-mirror-push-create-path-adopt-or-create-plan-3-1.md:8,13,101</code>).
+A <code>done</code> or <code>dropped</code> transition strips the block
+(<code>src/cli/transition.rs:557-562</code>,
+<code>src/cli/close.rs:87-116</code>), so those rules live exactly as
+long as an unrelated task stays open. Its staleness check asks whether
+the tasks it names are closed, never whether it is true. <strong>The
+project measured the gap and chose not to fill it with a
+memory.</strong> Its case study counts 152 tracker incidents in which
+the agent's correction went to a memory file 47 times, <em>"invisible to
+<code>prime</code>"</em>
+(<code>docs/archive/CASE-STUDY-sessions-on-0.5.md:249-256</code>). The
+answer at this pin is a skill rule: a lesson from the director becomes a
+task, an edge or a config line
+(<code>.claude/skills/meshwork/SKILL.md:88-92</code>). The store that
+would cross the line, an owner-written standing-rules list
+<code>prime</code> prints, is open backlog task <code>mw-60rm0vb</code>.
+Its verify names <code>e2e::prime_prints_standing_rules</code>, which
+exists nowhere else in the tree, and <code>Config</code> has no rules
+key (<code>src/store.rs:45-67</code>). <strong>That task is the re-read
+trigger.</strong> <strong>The director gate is the second near-miss, and
+would fail <a
+href="../methodology/atlas-rubric/#human-review-surface">human
+review</a> if these were memories.</strong> <code>prime</code>'s footer
+says <em>"director-scoped fields raise a conflict, never an edit"</em>
+(<code>src/cli/prime.rs:30-36</code>). No code marks a field
+director-scoped or refuses an edit:
+<code>git grep -l -i "director-scoped"</code> returns only prose, a
+footer-bytes test and <code>prime.rs</code> itself.
+<code>block --director</code> does hold a question as state, and
+<code>reopen</code> refuses to release the task without
+<code>--answer</code> (<code>src/cli/director_question.rs:75-116</code>,
+asserted in <code>tests/suite/e2e_director_question.rs:85-95</code>).
+The answer is a CLI argument, recorded under
+<code>MESHWORK_AUTHOR</code> or the config's <code>default_author</code>
+(<code>src/cli/director_question.rs:109-112</code>), and
+<code>reopen</code> is pre-approved in the skill's
+<code>allowed-tools</code>
+(<code>.claude/skills/meshwork/SKILL.md:23-24</code>). The session types
+the director's words itself. The only check on that is a lexical lint,
+<code>ruling-without-quote</code>, which warns when prose invokes a
+ruling and quotes nothing (<code>src/lint_prose.rs:126-157</code>).
+<strong>What transfers is the verify trust gate</strong>, beside
+<code>tobi/qmd</code>'s and <code>fynnfluegge/agtx</code>'s above. A
+shell <code>verify:</code> runs only after this clone approved its exact
+text, recorded as plaintext keyed on task id in the gitignored
+<code>.cache/</code>, so a merge cannot carry its own approval
+(<code>src/trust.rs:1-11</code>). Plaintext rather than a hash lets lint
+show approved against current text when a verify is weakened after
+approval (<code>src/lint_verify.rs:26-30</code>).
+<code>src/provenance.rs:1-13</code> also gates any task that reached
+mainline in the same commit or merge as non-store code, so a pull
+request carrying a task and the test its verify runs cannot self-verify
+on close. The gate guards against merged content, not the session:
+authoring through <code>add</code> records the approval
+(<code>src/cli/add.rs:154-162</code>), and <code>--approve</code> is a
+flag on the agent's own <code>close</code>
+(<code>src/cli/close.rs:28-55</code>). Read only; nothing installed,
+built or run. Searches: <code>git grep -l -i "director-scoped"</code>
+(seven files, one under <code>src/</code>: the footer string);
+<code>git grep -n -i -E "standing rules|standing-rules|\[rules\]"</code>
+(case study, field study and three task files; nothing under
+<code>src/</code>);
+<code>git grep -n -i -E "fn (remember|recall|forget)"</code> (no match,
+exit 1); <code>git grep -n "prime_prints_standing_rules"</code> (one
+hit, the task's own <code>verify:</code>).</li>
 <li><strong><code>NVIDIA/SkillEvaluator</code> was examined and has no
 report: it grades procedural memory rather than holding any, and two of
 its mechanisms are worth more than that boundary suggests.</strong>
