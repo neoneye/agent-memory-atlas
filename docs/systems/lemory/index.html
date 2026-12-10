@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first Python memory over a
+Markdown vault: hybrid search, typed agent fragments, and an opt-in
+queue that keeps AI-written notes unindexed until approved.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Lemory — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first Python memory
+over a Markdown vault: hybrid search, typed agent fragments, and an
+opt-in queue that keeps AI-written notes unindexed until approved.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Lemory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first Python
+memory over a Markdown vault: hybrid search, typed agent fragments, and
+an opt-in queue that keeps AI-written notes unindexed until approved.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Lemory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Lemory",
+      "description": "A local-first Python memory over a Markdown vault: hybrid search, typed agent fragments, and an opt-in queue that keeps AI-written notes unindexed until approved.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local context database over a Markdown
+vault whose AI-written notes can wait, unindexed, for a person</p>
+          <h1>Lemory</h1>
+          <p class="document-deck">A local-first Python memory over a
+Markdown vault: hybrid search, typed agent fragments, and an opt-in
+queue that keeps AI-written notes unindexed until approved.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/jwgo/lemory">
+              <span>Source</span>
+              <strong>jwgo/lemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/jwgo/lemory/commit/be9297d177895e4dbf0265eb779c3c8d806f6ab1" title="be9297d177895e4dbf0265eb779c3c8d806f6ab1">
+              <span>Analyzed revision</span>
+              <code>be9297d1…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/jwgo--lemory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>jwgo--lemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider. Committed benchmark
+data carries its own terms, the namuwiki-derived sets CC BY-NC-SA 2.0 KR
+as their READMEs state</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>25,486
+lines of Python in 78 modules under src/lemory, plus a React console
+under web/ shipped prebuilt in src/lemory/interfaces/console/dist; the
+memory write path is ingestion/memory.py (582 lines) and
+ingestion/fragments.py (319)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>325
+commits from 8 July to 6 December 2026, 174 of them under the author
+name Claude, 128 ian.work and 22 jwgo; version 0.4.0, pinned at the
+merge of pull request 19</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>694
+pytest functions in 72 files under tests/, run by CI on Ubuntu with
+Python 3.11 to 3.13 and on Windows with 3.13; 186 Vitest cases in
+web/src</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Lemory is a local-first Python memory for AI agents over a folder of
+Markdown notes, usually an Obsidian vault. Agents reach it through 23
+MCP tools, a REST API, a CLI and an OpenAI-compatible proxy. Its notable
+mechanism is an opt-in approval mode: AI-written notes land as files but
+stay out of the index until a person approves them, and the approve verb
+is not on the agent's tool surface. The weakness is coverage. The mode
+is off by default, and the same agent holds tools that write indexed
+notes with no queue at all.</p>
+<p>Everything else is retrieval, and it is the bulk of the code. A
+Korean-aware BM25 arm, a vector arm, a temporal leg and a link graph are
+fused by reciprocal rank with no LLM at index time. The repository
+commits a large benchmark tree, including harnesses run against other
+memory systems. Its December answer-accuracy figures were produced by
+Claude Haiku answering and Haiku grading as subagents, on the split the
+defaults were tuned on, with no per-question output committed.</p>
+<p>The vault is the source of truth and the SQLite index is derived, so
+a person corrects memory by editing a file. Nothing in the store says
+whether a note is true. A contradiction detector and a drift scanner
+report problems and leave them to whoever reads the report.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is a Markdown note.</strong> A person's own notes
+are memory as soon as the watcher indexes them. An agent's notes are new
+files that <code>save_memory</code> creates with
+<code>open(..., "x")</code>, stamped
+<code>lemory_generated: true</code>, and never overwrites
+(<code>src/lemory/ingestion/memory.py:172-273</code>). Typed fragments
+are the same notes with <code>type</code>, <code>case</code>,
+<code>status</code>, <code>topic</code> and <code>anchor</code> in
+frontmatter (<code>src/lemory/ingestion/fragments.py:42-51</code>,
+<code>:80-137</code>).</p>
+<p><strong>Nothing is extracted on write, and nothing is
+resolved.</strong> Before the write, <code>find_related_memories</code>
+compares the content with the index by cosine and token overlap. It adds
+<code>related:</code> wikilinks and, above both thresholds,
+<code>possible_duplicate_of:</code>
+(<code>src/lemory/ingestion/memory.py:116-155</code>). The old note is
+untouched. The README states the policy as <em>"We link, you
+decide"</em>.</p>
+<p><strong>A belief is the one fragment that changes in place.</strong>
+<code>remember</code> with <code>type="belief"</code> and a title
+already on disk rewrites that note. The new statement goes on top, the
+confidence in frontmatter changes, and the old statement, cut to 160
+characters, is appended to a <code>## 변천</code> trail capped at 50
+entries (<code>src/lemory/ingestion/fragments.py:117-122</code>,
+<code>:147-205</code>). Confidence is a float the recall row returns; no
+read path filters on it.</p>
+<p><strong>States, as far as the code has them.</strong></p>
+<ul>
+<li><em>Indexed</em>: the default for any note.</li>
+<li><em>Private</em>: <code>lemory: false</code> in frontmatter. The
+indexer drops the note and every read verb refuses it
+(<code>src/lemory/ingestion/indexer.py:380-393</code>,
+<code>src/lemory/retrieval/grep.py:468-492</code>).</li>
+<li><em>Pending</em>: with <code>memory_approval</code> on,
+<code>save_memory</code> also writes <code>lemory: false</code> and
+<code>lemory_pending: true</code>
+(<code>src/lemory/ingestion/memory.py:223-229</code>). Pending is
+private plus a marker the queue lists.</li>
+<li><em>Trashed</em>: moved to <code>&lt;vault&gt;/.trash</code> and
+dropped from the index; restorable.</li>
+<li><em>Purged</em>: unlinked from <code>.trash</code>.</li>
+</ul>
+<p>An <code>error</code> fragment also carries <code>open</code>,
+<code>resolved</code> or <code>blocked</code>. That is task state, not
+belief state.</p>
+<p><strong>How a memory stops being acted on.</strong> A person edits or
+deletes the file, an undo trashes it, or a newer note outranks it. The
+answer prompt tells the model that <em>"the most recent note states the
+current fact"</em> (<code>src/lemory/retrieval/answer.py:26-38</code>).
+Supersession is a ranking and a prompt instruction, not a record.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Lemory's approval queue holds one family of AI writes out of the index until a person approves; the same agent's other write tools index at once</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Lemory&#39;s approval queue holds one family of AI writes out of the index until a person approves; the same agent&#39;s other write tools index at once
+flowchart TD
+  agent[&quot;Agent&#39;s MCP tools:&lt;br/&gt;save_memory, remember,&lt;br/&gt;reflect; SessionEnd hook&quot;]
+  agent --&gt; sm[&quot;save_memory&lt;br/&gt;new file, never overwrites,&lt;br/&gt;related and duplicate links&quot;]
+  sm --&gt; gate{&quot;memory_approval&lt;br/&gt;default off&quot;}
+  gate --&gt;|&quot;off&quot;| idx[&quot;Index: FTS5, vectors,&lt;br/&gt;links in one SQLite file&quot;]
+  gate --&gt;|&quot;on&quot;| pend[&quot;lemory: false&lt;br/&gt;lemory_pending: true&quot;]
+  pend --&gt; hid[&quot;Indexer skips it;&lt;br/&gt;read_note and grep refuse&quot;]
+  hid --&gt; person{&quot;Person: CLI approve,&lt;br/&gt;console, or&lt;br/&gt;POST /memory/approve&quot;}
+  person --&gt;|&quot;approve&quot;| strip[&quot;Both flags removed,&lt;br/&gt;note re-indexed&quot;]
+  strip --&gt; idx
+  person --&gt;|&quot;reject&quot;| trash[&quot;Moved to .trash&quot;]
+  idx --&gt; read[&quot;search_notes, recall,&lt;br/&gt;vault_context, proxy&quot;]
+  read ~~~ side
+  side[&quot;Same agent, no queue:&lt;br/&gt;append_note new file,&lt;br/&gt;capture, belief revision&quot;]
+  side --&gt;|&quot;indexed at once&quot;| idx</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One process, <code>lemory serve</code> or
+<code>lemory daemon start</code>, runs FastAPI, the prebuilt console,
+MCP over Streamable HTTP at <code>/mcp</code>, the OpenAI-compatible
+proxy at <code>/v1</code>, a file watcher and an optional consolidation
+thread. <code>lemory mcp</code> is a separate stdio process over the
+same vault and SQLite file (<code>docs/ARCHITECTURE.md</code>).
+Interfaces call only the <code>Engine</code> facade, and
+<code>tests/test_architecture.py</code> fails the build on an import
+that skips it.</p>
+<p>The store is the vault plus one SQLite file in WAL mode. Tables hold
+documents with their parsed frontmatter, chunks with float32 vectors, an
+FTS5 table, links, entities, an embedding cache keyed on a hash of
+model, dimension, task and text, usage hits, a 1,000-row
+<code>event_log</code> and <code>meta</code>
+(<code>src/lemory/storage/sqlite_store.py:32-106</code>). Vector search
+is an exact numpy scan below a threshold and an IVF index over int8
+vectors with float32 rescoring above it
+(<code>src/lemory/storage/ann.py:1-20</code>,
+<code>src/lemory/storage/sqlite_store.py:1087-1099</code>).</p>
+<p>Providers are pluggable: a bundled Korean-tuned e5 embedder runs
+locally, and Claude, Gemini, OpenAI-compatible servers or an on-device
+Gemma answer. With no key, search, capture and imports still run and
+<code>ask</code> returns notes instead of an answer.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<ul>
+<li><strong>What runs:</strong> one Python process and one SQLite file
+beside the vault. No service, queue or vector database.</li>
+<li><strong>Offline:</strong> search and indexing are fully local with
+the bundled embedder; lexical search starts before the model finishes
+downloading. Answers, the session hook's summary and LLM consolidation
+need a model, local or remote. Consolidation falls back to a
+deterministic digest without one.</li>
+<li><strong>API key:</strong> not needed to store or search
+anything.</li>
+<li><strong>Install:</strong> <code>pipx install</code> from the
+repository, then <code>lemory up &lt;vault&gt;</code>.</li>
+<li><strong>Repair by hand:</strong> every memory is a Markdown file;
+deleting <code>.lemory/</code> and re-indexing rebuilds the store,
+losing the event log, usage counts, the trash map and the consolidation
+cursor.</li>
+<li><strong>Network:</strong> the HTTP server binds 127.0.0.1, is
+tokenless for local clients, and refuses non-local clients unless
+<code>api_token</code> is set
+(<code>src/lemory/interfaces/http.py:243-258</code>).</li>
+</ul>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> MCP <code>save_memory</code> and
+<code>remember</code> reach <code>Engine.remember_note</code> and
+<code>fragments.remember</code>, both ending in <code>save_memory</code>
+(<code>src/lemory/interfaces/mcp.py:364-430</code>,
+<code>src/lemory/engine.py:669-672</code>, <code>:807-810</code>).
+<code>reflect</code> builds an <code>episode</code> fragment from
+summary, decisions, resolved errors, next steps and touched notes,
+through the same path
+(<code>src/lemory/ingestion/fragments.py:274-313</code>). The SessionEnd
+hook asks the LLM for three to eight bullets and calls
+<code>remember_note</code>
+(<code>src/lemory/interfaces/hooks.py:70-99</code>).
+<code>append_note</code>, <code>capture</code> and the proxy's session
+log write their files directly
+(<code>src/lemory/ingestion/memory.py:276-303</code>,
+<code>src/lemory/brain/inbox.py:177-236</code>,
+<code>src/lemory/interfaces/proxy.py:76-92</code>).</p>
+<p><strong>Indexing.</strong> <code>Engine.index(paths=...)</code>
+re-indexes the written path immediately. The indexer parses frontmatter,
+drops <code>lemory: false</code> notes and deletes any earlier index
+entry for them, chunks, embeds through the cache and writes FTS and
+links (<code>src/lemory/ingestion/indexer.py:370-400</code>).</p>
+<p><strong>Retrieval.</strong> <code>hybrid_search</code> and
+<code>_search_once</code> run the arms, fuse with <code>rrf_fuse</code>,
+add title and recency boosts and expand over the link graph
+(<code>src/lemory/retrieval/search.py:162-190</code>,
+<code>:352-420</code>, <code>:459</code>, <code>:1725</code>).
+<code>recall</code> passes <code>type</code>, <code>case</code>,
+<code>topic</code> and <code>status</code> as frontmatter prefilters and
+returns one row per note
+(<code>src/lemory/retrieval/recall.py:33-102</code>).</p>
+<p><strong>Context assembly.</strong> <code>context_block</code> builds
+the session boot text: stats, persona, scene map, pinned anchors, open
+cases, recent notes, frequently hit notes, hubs and tags, cut to
+<code>max_chars</code>
+(<code>src/lemory/ingestion/memory.py:493-582</code>). The proxy injects
+that block and four search hits as a system message after any client
+system message (<code>src/lemory/interfaces/proxy.py:43-74</code>).</p>
+<p><strong>Approve, undo, delete.</strong> <code>list_pending</code>
+scans the vault reading 512 bytes per file; <code>approve_memory</code>
+refuses a note without the pending marker, strips both flags and
+re-indexes (<code>src/lemory/ingestion/memory.py:442-490</code>).
+<code>trash_ai_note</code> refuses a note without
+<code>lemory_generated: true</code> unless the console's own delete
+passes <code>human=True</code> (<code>:306-348</code>).
+<code>purge_note</code> unlinks only inside <code>.trash</code>
+(<code>:424-435</code>).</p>
+<p><strong>Consolidation.</strong> <code>consolidate</code> collects
+typed fragments and digest bullets newer than a stored cursor from the
+index, folds them into scene notes under a count cap and updates one
+persona note, with an LLM or a deterministic fallback
+(<code>src/lemory/ingestion/pyramid.py:115-155</code>,
+<code>:317-366</code>).</p>
+<p><strong>Tests.</strong> <code>tests/test_agent_memory.py</code>,
+<code>tests/test_ported_features.py</code>,
+<code>tests/test_answer3_grep.py</code> and
+<code>tests/test_memory_write.py</code> cover the write path, approval,
+privacy and fragments.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>note (Markdown file)        index (SQLite)
+  frontmatter                 documents(path, title, content_hash, mtime,
+    date, source, client                tags, frontmatter JSON, wikilinks)
+    lemory_generated          chunks(doc_id, ord, heading, text, vec)
+    lemory: false             chunks_fts, links(src, dst, kind, weight)
+    lemory_pending            entities, entity_mentions
+    type case status topic    embed_cache(key, vec)   note_hits
+    anchor confidence         event_log(ts, kind, client, query, path, detail)
+    related                   meta(trash_map, pyramid_cursor, ...)
+    possible_duplicate_of
+  body (+ ## 변천 trail for beliefs)</code></pre>
+<p><strong>Scope.</strong> There is no user, tenant or agent key. One
+vault serves one process. <code>case</code> groups fragments into a work
+thread and is a filter the caller may pass; <code>search_notes</code>
+without operators sees every case. <code>default_scope</code> applies a
+configured operator string to queries that carry none, and
+<code>scope:all</code> in the query text lifts it
+(<code>src/lemory/retrieval/search.py:76-82</code>,
+<code>:515-523</code>).</p>
+<p><strong>Time.</strong> <code>doc_date</code> picks one date per note:
+frontmatter <code>date</code>, <code>created</code>, <code>day</code>,
+<code>updated</code> or <code>modified</code>, else a date in the
+filename, else mtime
+(<code>src/lemory/retrieval/temporal.py:1-15</code>). Agent notes get
+the write day. <code>indexed_at</code> records the index time. No field
+states when a fact held.</p>
+<p><strong>Provenance.</strong> <code>source</code>, <code>client</code>
+and <code>lemory_generated</code> are writer-owned:
+<code>_RESERVED_FM</code> drops them from caller <code>meta</code>
+(<code>src/lemory/ingestion/memory.py:96-102</code>).
+<code>remembered_at</code> records the fragment's write time. A belief's
+trail records each prior statement and confidence change.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Search is local and LLM-free on the default path. BM25 runs over
+Hangul bigrams with typo repair; vectors come from the configured
+embedder; an optional morphology arm and a temporal leg join the fusion
+when the query asks about time
+(<code>src/lemory/retrieval/search.py:735-790</code>). Fusion is
+reciprocal rank, with title, recency and usage boosts scaled to the
+fusion constant (<code>:854-870</code>). Graph expansion follows
+wikilinks, unlinked mentions and shared entities.</p>
+<p>Query rewriting is rule-based: Korean and English recency words and
+explicit ranges become boosts or windows, <code>after:</code> and
+<code>before:</code> become filters, and a follow-up question carries
+the previous subject without an LLM
+(<code>src/lemory/retrieval/temporal.py</code>,
+<code>src/lemory/retrieval/followup.py</code>). An optional
+cross-encoder reranker ships off.</p>
+<p>Agents choose retrieval through tools. <code>read_note</code> serves
+three tiers derived at read time: one line, a heading skeleton, or the
+raw file (<code>src/lemory/interfaces/mcp.py:248-283</code>). The answer
+path packs up to 40 chunks within a 40,000-character budget for a cloud
+model, and 8 chunks for local models and verbatim questions, per the
+changelog's unreleased entry.</p>
+<p>The failure mode the code addresses most directly is the stale fact
+with more mentions than the new one. Recency and the answer prompt's
+"most recent wins" rule carry it. Nothing on the read path knows that
+one note supersedes another, so an undated human note can outrank a
+dated correction.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Synchronous and cheap.</strong> <code>save_memory</code>
+embeds the content for the related-note pass, writes the file and
+re-indexes the one path before it returns. With no embedder the pass is
+skipped. A memory is searchable when the call returns, or after approval
+with the queue on. Over HTTP the MCP engine's <code>index</code> is a
+no-op and the watcher picks the file up within seconds
+(<code>src/lemory/interfaces/mcp.py:113-120</code>).</p>
+<p><strong>Extraction exists in three opt-in places.</strong> The
+SessionEnd hook summarises a transcript of up to 60,000 characters with
+one LLM call. <code>lemory distill</code> writes fact sheets with
+on-device Gemma. <code>extract_skills</code> asks an LLM to turn a
+finished case into a skill note and expects most cases to fail its
+gate.</p>
+<p><strong>Consolidation is incremental.</strong>
+<code>consolidate</code> reads only fragments newer than the cursor, so
+a pass costs in proportion to new material. Scene notes are rewritten
+whole, capped at <code>scene_cap</code>, with the coldest scene
+absorbing new groups once the cap is reached. The persona is capped at
+2,000 characters. <code>auto_consolidate</code> is off by default.</p>
+<p><strong>Delete and correct.</strong> An agent cannot delete. A person
+deletes through the console, the undo button, or the file system.
+<code>lemory: false</code> removes a note from the index at the next
+sync; <code>grep</code> and the line reader honour it before that,
+reading the live file. The embedding cache is keyed on a hash of the
+text and no code deletes from it, so a vector computed for a note later
+made private or trashed stays in the SQLite file.</p>
+<p><strong>Read-path cost.</strong> <code>vault_context</code> is
+bounded to 2,400 characters by default. The proxy inserts its block
+after the client's system messages and before the conversation, and the
+block includes per-turn search hits, so the prefix after the client's
+system prompt changes every turn.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Twenty-three MCP tools carry read and write annotations. Reads:
+<code>search_notes</code>, <code>grep_notes</code>,
+<code>ask_notes</code>, <code>recent_notes</code>,
+<code>read_note</code>, <code>context_tree</code>,
+<code>list_notes</code>, <code>related_notes</code>,
+<code>vault_status</code>, <code>vault_context</code>,
+<code>recall</code>, <code>resume_case</code>, <code>list_cases</code>,
+<code>suggest_links</code>, <code>today</code>. Writes:
+<code>save_memory</code>, <code>remember</code>, <code>reflect</code>,
+<code>append_note</code>, <code>capture</code>,
+<code>anchor_note</code>, <code>consolidate_memory</code>,
+<code>extract_skills</code>. None approves, trashes, edits or deletes
+(<code>src/lemory/interfaces/mcp.py:139-552</code>).</p>
+<p><code>lemory skill install</code> and an agents onboarding text teach
+a policy: call <code>vault_context</code> once, save decisions with
+<code>save_memory</code>, search before asking, and never read a
+<code>lemory: false</code> note
+(<code>src/lemory/interfaces/agents.py:85-92</code>,
+<code>src/lemory/interfaces/skills.py</code>).
+<code>lemory hooks install claude-code</code> adds the SessionEnd hook
+to <code>~/.claude/settings.json</code>, keeping a
+<code>.bak</code>.</p>
+<p><code>resume_case</code> rebuilds a work thread from frontmatter and
+the sections <code>reflect</code> wrote: timeline, decisions, open
+errors and next steps
+(<code>src/lemory/retrieval/recall.py:117-198</code>). Anchored notes
+enter every <code>vault_context</code>. The <code>--client</code> name
+passed at MCP start is written into each note and event, so the console
+shows which tool wrote what.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The approval queue holds against the agent that fills
+it.</strong> The verb lives on the CLI, the console and an HTTP route,
+and the MCP registry has no tool that reaches it
+(<code>src/lemory/interfaces/cli.py:858-866</code>,
+<code>src/lemory/interfaces/http.py:992-1000</code>).
+<code>save_memory</code> drops a caller's <code>lemory_pending</code>
+and <code>lemory_generated</code> keys, with a test for both
+(<code>tests/test_agent_memory.py:47-57</code>). A pending note is
+private, so the agent cannot read it back through <code>read_note</code>
+or <code>grep_notes</code> either. An agent with a shell can run
+<code>lemory approve</code>; nothing checks the channel.</p>
+<p><strong>It covers one family of writes.</strong>
+<code>memory_approval</code> is <code>False</code> by default, with a
+comment that the visible feed and one-click undo are the standing
+contract (<code>src/lemory/config.py:365-372</code>). With it on,
+<code>append_note</code> to a new path writes a note with
+<code>lemory_generated: true</code> and no pending flag, and indexes it
+(<code>src/lemory/ingestion/memory.py:291-298</code>).
+<code>capture</code> files an indexed inbox note
+(<code>src/lemory/brain/inbox.py:220-236</code>). A belief revision
+rewrites an admitted note and re-indexes it without returning to the
+queue. Consolidation and skill extraction write LLM text into the index,
+drawing only on notes already admitted.</p>
+<p><strong>The trash guard trusts a marker only Lemory writes.</strong>
+Undo refuses any note without <code>lemory_generated: true</code>, and
+the reserved-key filter keeps a caller from forging it. The console's
+own delete skips the check on purpose.</p>
+<p><strong>The event log is a timeline, not a record.</strong> Every
+write, approval, trash, restore and purge appends a row with the client
+name. Searches and asks append to the same table, and each insert
+deletes everything past the newest 1,000 rows
+(<code>src/lemory/storage/sqlite_store.py:1389-1408</code>). On an
+active vault the log of who wrote a note is gone within days.
+<code>git_autocommit</code>, off by default, commits
+<code>save_memory</code>, <code>append_note</code> and console edits to
+the vault's git history, not approvals, belief revisions or anchors.</p>
+<p><strong>Prompt-injected memories.</strong> A note's text enters
+prompts as retrieved context. Nothing classifies it. Only the approval
+queue, when on, stops an agent's own write reaching the next session's
+context; human notes and imported chats are trusted as written.</p>
+<p><strong>Concurrency.</strong> Exclusive-create file names prevent two
+saves of one title from clobbering each other. SQLite WAL with a busy
+timeout lets the CLI and the server share the index. The console editor
+rejects a save when the file's mtime moved since it was opened
+(<code>src/lemory/engine.py:729-763</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The Python suite holds 694 test functions in 72 files.
+Memory-relevant cases: approval keeps a pending note out of search and
+lets it in once approved; a non-pending note cannot be approved; a
+pending note is rejected through the trash
+(<code>tests/test_ported_features.py:109-155</code>). Reserved keys
+cannot be forged. Beliefs revise in place with a capped trail
+(<code>tests/test_agent_memory.py:301-397</code>).</p>
+<p><strong>Negative retrieval assertions.</strong>
+<code>test_grep_skips_a_note_opted_out_after_indexing</code> marks one
+indexed note private and asserts the next grep returns exactly the
+earlier results minus that note, which fails on an empty result
+(<code>tests/test_answer3_grep.py:80-92</code>).
+<code>test_private_and_bad_paths_never_leak</code> scripts a deep-ask
+loop that tries to read a private note and asserts its text reaches
+neither the sources nor any prompt
+(<code>tests/test_answer3_deep.py:147-156</code>). The approval test's
+negative half uses <code>all(...)</code> over search hits, which an
+empty result would pass. Its positive half, the same query ranking the
+note first after approval, is what keeps it honest.</p>
+<p><strong>Benchmarks.</strong> <code>benchmarks/</code> holds harnesses
+for LongMemEval, LoCoMo, DMR, BEIR, KorQuAD, JSQuAD, two Korean sets the
+project published and same-harness runs of mem0, cognee, LlamaIndex,
+LightRAG, MemPalace, Hindsight, qmd and others, with result JSON for
+most under <code>benchmarks/work/</code>. <code>BENCHMARKS.md</code>
+records losses and negative results beside the wins.</p>
+<p>The December 2026 figures in the README differ in kind. LongMemEval-S
+0.90 at n=60, EngramaBench 0.85 and HERB 0.60 are answer accuracies from
+a Haiku answerer graded by Haiku, both run as subagents, on the dev
+split the 0.4.0 defaults were tuned on, except EngramaBench
+(<code>BENCHMARKS.md:1395-1450</code>). Only the harness code and id
+manifests under <code>benchmarks/suite2026/</code> are committed, so the
+numbers cannot be recomputed from the tree. <code>BENCHMARKS.md</code>
+says as much.</p>
+<p><strong>Missing tests I would want:</strong></p>
+<ul>
+<li>a pending-mode test that each agent write tool either queues or is
+documented as exempt;</li>
+<li>an assertion that an opted-out note's text is absent from
+<code>search_notes</code> with other hits present;</li>
+<li>a test that the event log keeps write events when searches are
+frequent.</li>
+</ul>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Hold an agent's write out of the index, not out of the file
+system.</strong> The note is visible and editable in the user's editor
+while unretrievable by any agent, and approval is a frontmatter edit a
+person can also make by hand.</li>
+<li><strong>One privacy flag every read surface checks against the live
+file.</strong> The index may be stale; the grep and line-read verbs
+re-read the frontmatter, and a test pins the stale-index case.</li>
+<li><strong>Writer-owned frontmatter keys.</strong> A reserved set the
+caller's metadata cannot set, covering the trash marker and the queue
+flag together.</li>
+<li><strong>Link a near-duplicate instead of merging it.</strong> A
+<code>possible_duplicate_of</code> flag and a drift report keep both
+notes and put the decision in front of a person.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A review queue on one write tool beside unqueued
+siblings.</strong> If the agent holds <code>append_note</code>, gating
+<code>save_memory</code> reviews only the agent's courtesy. Route every
+agent write through the gate or say which ones skip it.</li>
+<li><strong>One capped table for reads and writes.</strong> A 1,000-row
+ring buffer that searches fill evicts the write history first on a busy
+store. Keep mutations in their own uncapped table.</li>
+<li><strong>Headline accuracy from a model grading a model on the tuning
+split</strong> with no per-question output committed. It is a direction,
+as the project says, and readers will quote it as a score.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Lemory suits one person who keeps notes in Markdown and wants every
+agent on the machine to read and add to them, with Korean as a
+first-class language. The vault-as-truth design makes correction and
+exit cheap, and nothing needs to run but one process. It does not suit a
+shared or multi-tenant store, an agent whose writes must all be
+reviewed, or anyone who needs to know which of two conflicting notes the
+system holds as true.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>memory_approval</code> meant to cover
+<code>append_note</code>, <code>capture</code> and belief revision, or
+is the exemption deliberate?</li>
+<li>Will per-question answers and grades from
+<code>benchmarks/suite2026</code> be committed so the December figures
+recompute?</li>
+<li>Should the embedding cache drop entries when a note is opted out or
+purged?</li>
+<li>Does the event log's 1,000-row cap apply to write events by design,
+given that the console's Activity tab and attribution rely on it?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/lemory/storage/sqlite_store.py</code> (<code>SCHEMA</code>,
+<code>log_event</code>, <code>vector_search</code>),
+<code>src/lemory/storage/ann.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/lemory/ingestion/memory.py</code> (<code>save_memory</code>,
+<code>append_to_note</code>, <code>trash_ai_note</code>,
+<code>approve_memory</code>, <code>list_pending</code>),
+<code>src/lemory/ingestion/fragments.py</code> (<code>remember</code>,
+<code>_revise_belief</code>, <code>set_anchor</code>,
+<code>reflect</code>), <code>src/lemory/brain/inbox.py</code>
+(<code>capture</code>), <code>src/lemory/interfaces/hooks.py</code>,
+<code>src/lemory/interfaces/proxy.py</code>.</li>
+<li><strong>Indexing:</strong>
+<code>src/lemory/ingestion/indexer.py</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>src/lemory/retrieval/search.py</code>, <code>recall.py</code>,
+<code>grep.py</code>, <code>temporal.py</code>,
+<code>answer.py</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>src/lemory/ingestion/memory.py</code>
+(<code>context_block</code>),
+<code>src/lemory/ingestion/pyramid.py</code>.</li>
+<li><strong>MCP, API, CLI:</strong>
+<code>src/lemory/interfaces/mcp.py</code>, <code>http.py</code>,
+<code>cli.py</code>, <code>src/lemory/engine.py</code>,
+<code>src/lemory/config.py</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>tests/test_ported_features.py</code>,
+<code>tests/test_agent_memory.py</code>,
+<code>tests/test_answer3_grep.py</code>,
+<code>tests/test_answer3_deep.py</code>, <code>benchmarks/</code>,
+<code>BENCHMARKS.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'memory_approval' -- '*.py'</code> —
+<code>config.py:372</code> (the default), <code>memory.py:228</code> and
+<code>:265</code>, <code>assistant.py:61</code>, <code>http.py:50</code>
+(settings key), <code>cli.py:840</code> (docstring) and two tests; no
+reference in <code>append_to_note</code>, <code>capture</code> or
+<code>_revise_belief</code>.</li>
+<li><code>git grep -n -E 'approve' -- src/lemory/interfaces/mcp.py</code>
+— no match; control
+<code>git grep -n -E 'save_memory' -- src/lemory/interfaces/mcp.py</code>
+matches.</li>
+<li><code>git grep -n -E '_git_checkpoint\(' -- 'src/*.py'</code> —
+<code>engine.py:758</code>, <code>memory.py:270</code> and
+<code>:302</code>, plus the definition; none in
+<code>approve_memory</code>, <code>_revise_belief</code>,
+<code>set_anchor</code> or <code>trash_ai_note</code>.</li>
+<li><code>git grep -n -E 'DELETE FROM embed_cache|DELETE FROM note_hits|DELETE FROM event_log' -- 'src/*.py'</code>
+— only <code>sqlite_store.py:1405</code>, the event-log cap.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected_values|blocklist|denylist|do_not_remember' -- 'src/*.py'</code>
+— no match; control
+<code>git grep -n -E 'lemory_pending' -- 'src/*.py'</code> matches.</li>
+<li><code>git grep -n -E 'valid_from|valid_to|valid_until|invalid_at|t_valid|bitemporal' -- 'src/*.py' 'tests/*.py'</code>
+— no match.</li>
+<li><code>git grep -n -E 'user_id|tenant|agent_id|namespace' -- 'src/*.py'</code>
+— no match; control
+<code>git grep -n -E 'default_scope' -- 'src/*.py'</code> matches.</li>
+<li><code>git ls-files | grep -i suite2026 | grep -v '\.py$'</code> —
+fifteen <code>manifests/*.json</code> files; no answer or grade
+output.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/jwgo/lemory/commit/be9297d177895e4dbf0265eb779c3c8d806f6ab1"><code class="commit-id" title="be9297d177895e4dbf0265eb779c3c8d806f6ab1">be9297d1…</code></a>
+— first report, at the merge of pull request 19 (a Korean work-material
+benchmark change), dated 6 December 2026. Two marks:
+<code>human_review</code> with its coverage limits (<a
+href="#9-reliability-safety-and-trust">section 9</a>) and
+<code>negative_eval</code>. Screened before reading: no auto-run hooks,
+one build-time execution surface, four unpinned dependency surfaces and
+three dependency files inside the cooldown. Read only; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

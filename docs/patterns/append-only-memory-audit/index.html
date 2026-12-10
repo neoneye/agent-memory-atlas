@@ -1344,6 +1344,20 @@ raw-connection test proves the refusals
 cannot drift from the state because it is the state. What it lacks is an
 actor: who and why are optional statements about the transaction, and
 the MCP server never writes them.</p>
+<p><a href="../../systems/lemory/">Lemory</a> records every write,
+approval, trash, restore and purge with the client's name, in a table
+that searches and asks fill too, and each insert deletes everything past
+the newest 1,000 rows
+(<code>src/lemory/storage/sqlite_store.py:98-106</code>,
+<code>:1389-1408</code>). The comment calls it a ring buffer for a
+dashboard timeline, and that is what it is: on an active vault the write
+that put a note there is evicted by the reads that followed it. Its
+opt-in git autocommit covers <code>save_memory</code>,
+<code>append_note</code> and console edits, not approvals, belief
+revisions or anchors
+(<code>src/lemory/ingestion/memory.py:31-57</code>). Mutations need
+their own uncapped table before a timeline can answer who wrote
+what.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

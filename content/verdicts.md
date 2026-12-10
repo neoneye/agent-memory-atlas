@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 968 reports.**
+**This page covers all 969 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9003,3 +9003,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; a 54,456-line TypeScript engine plus CLI, viewer and Obsidian plugin; 201 commits from 6 April to 9 December 2026, almost all by one author; 68 committed Vitest files with lifecycle tests that pin current behaviour.
 - Study when: You are building a compiler from documents and code into an agent-readable wiki and want a staged-diff review unit.
 - Do not copy when: You need a refusal to hold, a candidate state the read path respects, or review an agent cannot clear itself.
+
+### [`lemory`](../systems/lemory/)
+- Best idea: **hold an agent's write out of the index, not out of the vault.** With `memory_approval` on, the note is written with `lemory: false` and `lemory_pending: true`; the indexer skips it, `read_note` and `grep` refuse it, and only the CLI, the console or `POST /memory/approve` strips the flags, none of them an MCP tool (`src/lemory/ingestion/memory.py:223-229`, `:471-490`, `src/lemory/ingestion/indexer.py:380-393`).
+- Second idea: a privacy flag every read verb re-reads from the live file, so an opt-out holds before the next re-index, pinned by a test that the grep result set loses exactly that note (`src/lemory/retrieval/grep.py:468-492`, `tests/test_answer3_grep.py:80-92`).
+- Biggest risk: **the queue covers one family of writes and is off by default.** `append_note` to a new path, `capture` and belief revision write indexed notes with no pending flag, from the same MCP surface (`src/lemory/config.py:365-372`, `src/lemory/ingestion/memory.py:291-298`, `src/lemory/brain/inbox.py:220-236`, `src/lemory/ingestion/fragments.py:117-122`).
+- Second risk: the event log that attributes every write is a 1,000-row ring buffer shared with search and ask events, so a busy vault loses its write history first (`src/lemory/storage/sqlite_store.py:1389-1408`); the README's December answer accuracies are Haiku graded by Haiku on the tuning split, with no per-question output committed.
+- Most reusable component: `src/lemory/retrieval/grep.py` (`_opted_out`, `note_private`) with the reserved-frontmatter filter `_RESERVED_FM` and the trash guard in `src/lemory/ingestion/memory.py:96-102`, `:306-348`.
+- Maturity impression: MIT with no rider; 25,486 lines of Python in 78 modules plus a prebuilt React console; 325 commits from 8 July to 6 December 2026, 174 under the author name Claude, version 0.4.0; 694 pytest functions in CI on Linux and Windows, none run here, and a large committed benchmark tree. Two marks: `human_review`, `negative_eval`.
+- Study when: you want agent memory a person can read and repair as Markdown, an approval mode that holds writes out of retrieval, or a measured LLM-free hybrid retriever for Korean.
+- Do not copy when: every agent write must be reviewed, more than one user or tenant shares the store, or you need a record of which note the system currently believes.

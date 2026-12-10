@@ -624,6 +624,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [Tiramemsu](../../systems/tiramemsu/) derives its mutation record from the fact table instead of keeping a second one. A statement is inserted once and may be stamped retracted once, with a kind (explicit, cascade, supersede, cardinality), and the `event` view is those two moments for every row; `BEFORE DELETE`, single-retraction and no-replace triggers, plus date guards tying each stamp to the active transaction, hold that for any writer of the SQLite file (`crates/tm-core/src/storage/ddl_v1.sql:72-108`, `crates/tm-core/src/storage/ddl_date_guards.sql:4-19`), and a raw-connection test proves the refusals (`crates/tm-core/tests/never_forget.rs:37-90`). The record cannot drift from the state because it is the state. What it lacks is an actor: who and why are optional statements about the transaction, and the MCP server never writes them.
 
+[Lemory](../../systems/lemory/) records every write, approval, trash, restore and purge with the client's name, in a table that searches and asks fill too, and each insert deletes everything past the newest 1,000 rows (`src/lemory/storage/sqlite_store.py:98-106`, `:1389-1408`). The comment calls it a ring buffer for a dashboard timeline, and that is what it is: on an active vault the write that put a note there is evicted by the reads that followed it. Its opt-in git autocommit covers `save_memory`, `append_note` and console edits, not approvals, belief revisions or anchors (`src/lemory/ingestion/memory.py:31-57`). Mutations need their own uncapped table before a timeline can answer who wrote what.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.
