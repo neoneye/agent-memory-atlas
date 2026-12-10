@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python plugin and CLI that has
+coding agents compile sessions and documents into an Open Knowledge
+Format Markdown vault, with a correction sweep.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Knowledge
+Compiler — Agent Memory Atlas">
+    <meta property="og:description" content="A Python plugin and CLI
+that has coding agents compile sessions and documents into an Open
+Knowledge Format Markdown vault, with a correction sweep.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Knowledge
+Compiler — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python plugin and CLI
+that has coding agents compile sessions and documents into an Open
+Knowledge Format Markdown vault, with a correction sweep.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Knowledge Compiler — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Knowledge Compiler",
+      "description": "A Python plugin and CLI that has coding agents compile sessions and documents into an Open Knowledge Format Markdown vault, with a correction sweep.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Markdown vault an agent compiles from
+sessions, with a correction sweep that leaves the history it
+overrules</p>
+          <h1>Knowledge Compiler</h1>
+          <p class="document-deck">A Python plugin and CLI that has
+coding agents compile sessions and documents into an Open Knowledge
+Format Markdown vault, with a correction sweep.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/GoogleCloudPlatform/knowledge-compiler">
+              <span>Source</span>
+              <strong>GoogleCloudPlatform/knowledge-compiler</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/GoogleCloudPlatform/knowledge-compiler/commit/613f3befeecd828c7a1ce7a98cbb9e4fbd2011b0" title="613f3befeecd828c7a1ce7a98cbb9e4fbd2011b0">
+              <span>Analyzed revision</span>
+              <code>613f3bef…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/GoogleCloudPlatform--knowledge-compiler" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>GoogleCloudPlatform--knowledge-compiler</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml and plugin.json; contributions
+require the Google CLA; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>38,844
+lines of Python outside tests in 29 files, two of them byte-identical
+copies under skills/; the memory is scripts/okf.py (4,010 lines),
+vault_correct.py (1,497), vault_query.py (1,257) and the opt-in server
+in deploy/cloudrun-mcp (4,106 with its worker and auth); vault_graph.py
+(9,863) is the viewer</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>20
+commits from 17 November to 9 December 2026, 18 by Adrian Todorov and
+two Dependabot bumps; version 1.4.2, and the pin is the Dependabot
+commit after it</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>205
+test functions in 15 tests/*.py files (14,989 lines), run by unittest in
+CI with no packages installed; none run for this report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Knowledge Compiler is a plugin and Python CLI from the
+GoogleCloudPlatform organisation, marked not an officially supported
+Google product (<code>CONTRIBUTING.md:35</code>). It has a coding agent
+compile slide decks, PDFs and its own working sessions into a Markdown
+vault in the <a
+href="https://github.com/open-knowledge-format/open-knowledge-format">Open
+Knowledge Format</a>, OKF v0.3. Its notable part is
+<code>vault_correct</code>, a sweep that moves a corrected fact into one
+authoritative note, links every living restatement to it, and refuses to
+touch raw sources, dated notes and retired ones. Its weak part is trust:
+the tier it prints on every hit is derived from frontmatter the
+producing model writes, and nothing filters on it.</p>
+<p>The vault is the memory and the code is a toolkit around it. Writing
+a note, deciding what a session taught and choosing when to correct are
+steps in <code>SKILL.md</code> files the agent follows
+(<code>skills/distill-session/SKILL.md:44-131</code>). Code holds the
+invariants that matter at three points: the correction sweep, the BM25
+search, and an opt-in Cloud Run MCP server that isolates tenants by
+verified token and adds a Gemini compile worker.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a note. It is born when the agent writes a file under
+<code>wiki/</code>, when <code>kc_write_note</code> writes one on the
+server, or when the compile worker turns a <code>raw/</code> drop into
+notes. The skill asks for <code>status</code>, <code>created</code>,
+<code>updated</code>, <code>sources</code> and a
+<code>generated: { by, at }</code> stamp, and to <em>"Omit
+<code>verified:</code> on agent-authored notes until explicit human
+review"</em> (<code>skills/distill-session/SKILL.md:76-91</code>).
+Nothing extracts or embeds; the note the model wrote is the belief.</p>
+<p><strong>Trust tier is computed, not stored.</strong>
+<code>derive_trust_tier</code> reads the <code>verified</code> list and
+returns <code>human-reviewed</code> if any entry newer than
+<code>generated.at</code> has a <code>by</code> starting
+<code>human:</code>, <code>machine-confirmed</code> for any other
+current actor, and <code>unverified</code> otherwise
+(<code>scripts/okf.py:2774-2807</code>). Rewriting a note with a newer
+<code>generated.at</code> drops it back to <code>unverified</code>
+without editing <code>verified</code>. The tier is printed in query,
+read and lint output and consulted by no filter.</p>
+<p><strong>Status is a ranking weight and a write lock.</strong>
+<code>deprecated</code>, <code>archived</code> and
+<code>superseded</code> notes score at 0.4x in search
+(<code>scripts/vault_query.py:61</code>, <code>:69-71</code>,
+<code>:601-603</code>). The same values, with <code>completed</code> and
+<code>done</code>, make a note historical to the correction sweep, which
+then never edits it (<code>scripts/vault_correct.py:103-105</code>,
+<code>:312-314</code>).</p>
+<p><strong>A correction is a phrase swap with three outcomes.</strong>
+The caller names the new fact and the old phrase. Notes containing the
+phrase are classified: historical first (symlinks, <code>log.md</code>,
+anything under <code>raw/</code>, <code>archive/</code>,
+<code>meetings/</code>, <code>1-1/</code>, <code>journal/</code>,
+<code>incidents/</code> or <code>wiki/sources/</code>, dated filenames,
+retired status), then the authoritative note by name, then everything
+else as a restatement (<code>scripts/vault_correct.py:264-316</code>,
+<code>:356-453</code>). The authoritative note has the phrase replaced
+by the fact; each restatement has it replaced by a link to the
+authoritative note (<code>:739-746</code>, <code>:802-854</code>).</p>
+<p>A note stops being acted on when a person or the agent marks it
+retired, and it still ranks. It dies only by file removal. Nothing
+records a rejected value, so the next distillation can write the old
+phrase again.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — notes are written by the agent, the server tool or the worker; the trust label is derived from frontmatter they write; a correction rewrites living notes and leaves historical ones searchable</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: notes are written by the agent, the server tool or the worker; the trust label is derived from frontmatter they write; a correction rewrites living notes and leaves historical ones searchable
+flowchart TD
+  src[&quot;Session transcript,&lt;br/&gt;decks, PDFs, captures&quot;]
+  src --&gt; who[&quot;Agent via SKILL.md,&lt;br/&gt;kc_write_note, or&lt;br/&gt;Gemini compile worker&quot;]
+  who --&gt; note[&quot;wiki note:&lt;br/&gt;status, generated,&lt;br/&gt;verified as written&quot;]
+  approve[&quot;vault-lint --approve-human&lt;br/&gt;actor defaults to USER&quot;] --&gt; note
+  note --&gt; tier{&quot;derive_trust_tier:&lt;br/&gt;human: prefix newer&lt;br/&gt;than generated.at&quot;}
+  tier --&gt; label[&quot;Label on each hit,&lt;br/&gt;no filter reads it&quot;]
+  label --&gt; query[&quot;vault-query BM25:&lt;br/&gt;retired status x0.4,&lt;br/&gt;raw/ off by default&quot;]
+  query ~~~ fix
+  fix[&quot;vault_correct&lt;br/&gt;fact, --stale phrase&quot;]
+  fix --&gt; plan[&quot;Plan and diff;&lt;br/&gt;--apply writes under&lt;br/&gt;SHA-256 CAS&quot;]
+  plan --&gt; auth[&quot;Authoritative note:&lt;br/&gt;phrase becomes fact&quot;]
+  auth --&gt; rest[&quot;Restatements:&lt;br/&gt;phrase becomes a link&quot;]
+  rest --&gt; hist[&quot;Historical: raw/, sources/,&lt;br/&gt;dated or retired notes&lt;br/&gt;left as they were&quot;]
+  hist --&gt;|&quot;still searchable&quot;| query
+  rest --&gt; log[&quot;log.md entry:&lt;br/&gt;new fact only,&lt;br/&gt;old phrase not kept&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package is a set of console scripts over one parsing library,
+<code>scripts/okf.py</code>, which reads frontmatter, validates OKF
+conformance, resolves links and derives trust tier and staleness.
+<code>vault_query.py</code> is the search, <code>vault_correct.py</code>
+the correction sweep, <code>vault_lint.py</code> the validator and fixer
+with the <code>--approve-human</code> stamp,
+<code>extract_source.py</code> the document extractor into
+<code>raw/</code>, and <code>sync_patterns.py</code> the sanitised
+sharing to a team Git repository. <code>vault_graph.py</code> serves a
+WebGL viewer on <code>127.0.0.1:8765</code>.</p>
+<p>Three hooks ship in <code>hooks.json</code>, each
+<code>"enabled": false</code> (<code>hooks.json:3</code>,
+<code>:20</code>, <code>:30</code>). <code>session_sync.py</code> pulls
+the vault from its Git remote before the first turn and injects a notice
+only when a merge collides
+(<code>scripts/hooks/session_sync.py:15-30</code>,
+<code>:403-416</code>). <code>auto_sync_vault.py</code> runs on Stop:
+lint fix, stage, commit with the harness and conversation id, push, and
+an OKF-aware union rebase of <code>log.md</code> and
+<code>index.md</code> when another machine pushed first
+(<code>scripts/hooks/auto_sync_vault.py:15-27</code>,
+<code>:752-762</code>). <code>log_tool_failure.py</code> records failed
+tool calls for the <code>/wikiskill</code> loop, which gates candidate
+<code>SKILL.md</code> edits behind an offline rollback evaluation
+(<code>scripts/hooks/log_tool_failure.py:15-19</code>,
+<code>scripts/wikiskill_eval.py:15</code>).</p>
+<p>The opt-in server in <code>deploy/cloudrun-mcp/</code> is a separate
+runtime. It speaks Streamable HTTP MCP, authenticates by OIDC JWT, IAP
+assertion, Google OAuth token or Cloud Run IAM, and stores each tenant
+under <code>tenants/ID/</code> in a Cloud Storage bucket or on disk
+(<code>deploy/cloudrun-mcp/tenant_auth.py:354-430</code>,
+<code>deploy/cloudrun-mcp/storage_backend.py:275-293</code>,
+<code>:565-567</code>). Writes are off unless
+<code>KC_MCP_ALLOW_WRITES=true</code>
+(<code>deploy/cloudrun-mcp/mcp_server.py:1780</code>).
+<code>compiler_worker.py</code> is a Cloud Run job that calls Gemini on
+Vertex AI.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The local product needs Python 3.10 and PyYAML; nothing runs between
+commands. No API key is needed to store or search. The store is plain
+Markdown an editor or Obsidian repairs, and Git is the backup when the
+user makes the vault a repository. The server needs a Google Cloud
+project, a bucket, an identity provider and the Terraform in
+<code>deploy/cloudrun-mcp/terraform/</code>; the compile worker also
+needs Vertex AI.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture, local.</strong> The agent reads the transcript or
+the conversation and writes notes itself, then prepends a
+<code>log.md</code> entry and updates <code>index.md</code> by hand, per
+<code>skills/distill-session/SKILL.md:44-131</code>.
+<code>vault-extract</code> writes <code>raw/</code> with SHA-256
+caching.</li>
+<li><strong>Capture, server.</strong> <code>kc_write_note</code>
+validates the path is under <code>wiki/</code>, requires
+<code>title</code> and <code>type</code> in the frontmatter, warns on a
+probable duplicate unless <code>force_create</code>, and writes the
+content as given
+(<code>deploy/cloudrun-mcp/mcp_server.py:1185-1273</code>,
+<code>deploy/cloudrun-mcp/storage_backend.py:125-134</code>).
+<code>expected_generation</code> is optional, so an omitted one
+overwrites. <code>kc_capture_raw</code> creates a <code>raw/</code> file
+only if none exists, by generation <code>0</code>
+(<code>mcp_server.py:1275-1363</code>,
+<code>storage_backend.py:699-708</code>).</li>
+<li><strong>Compile, server.</strong>
+<code>apply_synthesized_notes</code> writes each model note under
+<code>wiki/</code> with <code>write_text</code>, existing or not, then
+prepends one <code>compile</code> entry to <code>log.md</code>; the job
+then runs
+<code>vault_lint.py --fix --migrate-v03 --portable-links</code> over the
+tenant and uploads every changed file
+(<code>deploy/cloudrun-mcp/compiler_worker.py:531-611</code>,
+<code>:781-806</code>).</li>
+<li><strong>Retrieval.</strong> <code>search_vault</code> tokenises,
+walks <code>wiki/</code> and root notes, and scores five fields with
+BM25 at the field weights in <code>scripts/vault_query.py:54-62</code>;
+<code>_compute_document_multiplier</code> applies the type boost, the
+0.4x demotion and the 0.7x raw weight (<code>:585-608</code>). Each hit
+carries <code>status</code>, <code>trust_tier</code>,
+<code>is_stale</code> and an <code>untrusted</code> flag
+(<code>:865-882</code>).</li>
+<li><strong>Correction.</strong> <code>execute_vault_correction</code>
+finds candidates, classifies them, plans every write with its SHA-256,
+plans the <code>log.md</code> entry, returns when not applying,
+re-hashes every target before writing any, and writes each by temp file,
+fsync and <code>os.replace</code>
+(<code>scripts/vault_correct.py:969-1326</code>).</li>
+<li><strong>Human stamp.</strong>
+<code>vault-lint --approve-human NOTE</code> calls
+<code>stamp_human_verification</code>, which adds or refreshes a
+<code>human:ID</code> entry (<code>scripts/vault_lint.py:734-822</code>,
+<code>scripts/okf.py:3919-4010</code>).</li>
+<li><strong>Server dispatch.</strong> <code>_call_tool</code> refuses
+any argument named <code>tenant</code>, <code>tenant_id</code>,
+<code>org_id</code>, <code>client_id</code>, <code>bucket</code> or
+<code>vault_root</code>, then roots every call in
+<code>auth.tenant_id</code>
+(<code>deploy/cloudrun-mcp/mcp_server.py:87-89</code>,
+<code>:1012-1023</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The note is the unit, and its frontmatter is the schema
+<code>okf.py</code> validates: <code>title</code>, <code>type</code>,
+<code>status</code>, <code>created</code>, <code>updated</code>,
+<code>tags</code>, <code>sources</code>, <code>generated</code>,
+<code>verified</code>, <code>stale_after</code>,
+<code>superseded_by</code>, and five typed edges
+<code>x-kc-corroborates</code>, <code>-complements</code>,
+<code>-extends</code>, <code>-contradicts</code> and
+<code>-supersedes</code> (<code>STABILITY.md:13</code>). The layers are
+directories: <code>raw/</code> for extracted sources,
+<code>wiki/sources/</code> for source summaries,
+<code>wiki/entities</code>, <code>concepts</code>, <code>patterns</code>
+and <code>synthesis</code> for compiled notes, and root
+<code>index.md</code>, <code>log.md</code> and
+<code>purpose.md</code>.</p>
+<p>Temporal fields are <code>created</code>, <code>updated</code>,
+<code>generated.at</code>, <code>verified[].at</code> and
+<code>stale_after</code>. All are record-side: when the note was
+written, rewritten or checked, and when it should be re-checked. None
+says when the fact held. <code>is_stale</code> treats an unparseable
+<code>stale_after</code> as stale and is printed with each hit
+(<code>scripts/okf.py:2876-2896</code>).</p>
+<p>Scope is the vault path locally. On the server it is the folder
+<code>tenants/ID/</code>, with a shared plane under <code>shared/</code>
+that every tenant reads and none writes through the tools
+(<code>deploy/cloudrun-mcp/storage_backend.py:275-282</code>). No note
+carries a scope key.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is lexical and stateless: every query re-reads the files
+and recomputes BM25, with no index on disk
+(<code>STABILITY.md:20-21</code>). Five fields are weighted, concept and
+pattern notes get 1.2x, retired notes 0.4x, and raw notes 0.7x when
+included. Raw excerpts are escaped and wrapped in
+<code>&lt;untrusted-snippet&gt;</code>
+(<code>scripts/vault_query.py:407-434</code>). Retrieval is
+tool-mediated: a skill, the CLI or an MCP call. Nothing injects vault
+content at session start.</p>
+<p>The failure this produces is a stale hit with a demerit. A note
+marked <code>superseded</code> still returns, at 0.4x, and a source
+summary in <code>wiki/sources/</code> that holds a corrected value
+returns at full weight, because the correction sweep may not edit it and
+search does not demote it. The trust tier rides along as a label.</p>
+<p>On the server, <code>kc_query_vault</code> searches the tenant's
+materialised folder, then the shared plane when
+<code>include_shared</code> is true, which is its default, and merges by
+score (<code>deploy/cloudrun-mcp/mcp_server.py:1041-1086</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Locally, writes are the agent's file edits, made hot-path when the
+user runs <code>/distill-session</code> or <code>/ingest</code>. The
+agent blocks on its own authoring, and a note is searchable the moment
+the file exists. No background pass rewrites notes unless the Stop hook
+is enabled, and then <code>vault-lint --fix</code> runs over the vault
+at each session end.</p>
+<p>Deduplication is advisory: <code>vault-query --check-duplicate</code>
+and the server's duplicate warning report likely matches.
+<code>vault-lint</code> writes a dedup manifest whose proposals start
+<code>"approved": false</code>, and <code>--apply-manifest</code> merges
+only those set true (<code>scripts/vault_lint.py:1380-1390</code>,
+<code>:1630-1660</code>). The manifest is a JSON file the agent can
+edit.</p>
+<p>Correction is the strongest write path and the only one with
+code-held rules. It refuses to run on a guessed phrase;
+<code>--stale</code> is required
+(<code>scripts/vault_correct.py:1009-1011</code>,
+<code>tests/test_p0_correct_and_hooks.py:114-133</code>). It never edits
+reserved files such as <code>AGENTS.md</code>, <code>index.md</code> or
+anything under <code>skills/</code> and <code>rules/</code>
+(<code>scripts/vault_correct.py:69-92</code>, <code>:238-261</code>).
+Those rules live in <code>vault_correct</code> alone.
+<code>kc_write_note</code> accepts any <code>wiki/</code> path,
+<code>wiki/sources/</code> included, and the compile worker overwrites
+notes it is told to write
+(<code>deploy/cloudrun-mcp/storage_backend.py:125-134</code>,
+<code>deploy/cloudrun-mcp/compiler_worker.py:570-573</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Local writes cost the agent's own tokens and nothing else. Search
+reads every note per query; the repository's test asserts 2,000 notes in
+under 1.5 seconds (<code>tests/test_vault_query_bm25.py:400</code>). On
+the server, a compile job sends the tenant's raw drops to Gemini and
+rewrites links across the whole tenant on every run, so its cost grows
+with the vault.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The plugin ships ten skills and <code>rules/AGENTS.md</code>, and
+registers no MCP server by default. The agent has full agency: it
+decides what a session taught, writes the notes, chooses when to call
+<code>vault_correct --apply</code>, and can run
+<code>vault-lint --approve-human</code>. <code>/vault-correct</code> is
+documented as triggered autonomously during ingest and distillation
+(<code>skills/vault-correct/SKILL.md:25-29</code>).</p>
+<p>The server exposes nine tools: five reads
+(<code>kc_list_notes</code>, <code>kc_query_vault</code>,
+<code>kc_read_note</code>, <code>kc_lint_vault</code>,
+<code>kc_get_graph_summary</code>), and with writes on,
+<code>kc_write_note</code>, <code>kc_capture_raw</code>,
+<code>kc_start_compile</code> and <code>kc_get_compile_status</code>
+(<code>deploy/cloudrun-mcp/mcp_server.py:572-845</code>).
+<code>scripts/mcp_stdio.py</code> serves the five reads over stdio for
+one local vault. Adapting to another harness costs copying
+<code>skills/</code> and <code>rules/AGENTS.md</code>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The trust label is writable by its subject.</strong>
+<code>kc_write_note</code> parses the frontmatter for <code>title</code>
+and <code>type</code> and stores the content unchanged, and the worker
+does the same with model output
+(<code>deploy/cloudrun-mcp/mcp_server.py:1194-1244</code>,
+<code>deploy/cloudrun-mcp/compiler_worker.py:563-573</code>). Neither
+removes a <code>verified</code> entry. A note arriving with
+<code>verified: [{by: human:x, at: ...}]</code> reads back as
+<code>human-reviewed</code> from <code>kc_read_note</code> and every
+search. Locally the agent writes frontmatter directly. The skill's
+instruction to omit <code>verified</code> is the only control.</p>
+<p><strong>The human stamp has no human check.</strong>
+<code>--approve-human</code> takes <code>--actor</code> from the caller
+and defaults it to <code>human:</code> plus <code>$USER</code>
+(<code>scripts/vault_lint.py:700-731</code>, <code>:3606-3615</code>).
+An agent running in the user's shell produces the same stamp as the
+user. The repository reads no terminal.</p>
+<p><strong>Raw text is fenced everywhere it is served.</strong> Search
+escapes and wraps raw excerpts; <code>kc_read_note</code> and
+<code>kc_query_vault</code> wrap <code>raw/</code> content in
+<code>&lt;untrusted-source&gt;</code> and say so in a field
+(<code>deploy/cloudrun-mcp/mcp_server.py:130-135</code>,
+<code>:1088-1120</code>). The worker's prompt tells the model to treat
+fenced text as data (<code>compiler_worker.py:430-438</code>).</p>
+<p><strong>Tenant identity comes only from the credential.</strong>
+<code>_resolve_tenant_from_claims</code> maps a verified subject or
+claim to a tenant and checks it against an allow-list; the dispatcher
+rejects tenant-shaped arguments before any tool runs
+(<code>deploy/cloudrun-mcp/tenant_auth.py:354-385</code>,
+<code>deploy/cloudrun-mcp/mcp_server.py:1012-1023</code>). The local
+store resolves the tenant folder and refuses symlinks and escapes, and
+the bucket store builds every object name from the tenant prefix
+(<code>storage_backend.py:288-308</code>, <code>:565-572</code>).</p>
+<p><strong>Concurrency is handled at three levels.</strong> The
+correction sweep is all-or-nothing under SHA-256 compare-and-swap. The
+server writes under Cloud Storage generation preconditions when the
+caller passes one, with a per-tenant compile lock
+(<code>storage_backend.py:642-684</code>,
+<code>compiler_worker.py:23-24</code>). The hooks take a non-blocking
+<code>flock</code> and abort a rebase rather than leave conflict markers
+(<code>scripts/hooks/auto_sync_vault.py:77-80</code>,
+<code>:15-27</code>).</p>
+<p><strong>The audit trail is partial.</strong> The correction entry
+records the fact and the touched notes, not the phrase it replaced
+(<code>scripts/vault_correct.py:1239-1252</code>). On the server,
+<code>log.md</code> is read-modified-written with two compare-and-swap
+attempts, after the note write has landed; a write whose log update
+loses both stands unlogged and reports <code>log_updated: false</code>
+(<code>deploy/cloudrun-mcp/mcp_server.py:987-1008</code>). The worker's
+single entry names the first written path for the whole batch, and the
+lint fix it runs is not logged
+(<code>compiler_worker.py:596-610</code>). Git history, when the Stop
+hook is on, is the fuller record.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>There are 205 test functions under <code>tests/</code>, run by
+<code>python3 -m unittest discover tests -v</code> in CI after a Ruff
+check and a licence gate (<code>.github/workflows/ci.yml:46-56</code>).
+The workflow installs no packages. The end-to-end HTTP isolation class
+is <code>skipUnless(HAS_CRYPTO_JWT)</code>, and
+<code>PyJWT[crypto]</code> is in the server's
+<code>requirements.txt</code> only, so CI runs it only if the runner's
+Python already carries that package
+(<code>tests/test_cloudrun_mcp.py:390-391</code>).</p>
+<p>The memory-relevant coverage is the correction sweep (historical
+detection, dry runs, CAS conflicts, masking of code and links), BM25
+weighting and raw exclusion, OKF conformance, tenant path validation and
+the store's prefix isolation. The negative cases are in the frontmatter
+record. What I would want before trusting it: a test that a note written
+through <code>kc_write_note</code> with a <code>human:</code> entry is
+not reported <code>human-reviewed</code>, and one that a corrected
+phrase no longer appears in a default search.</p>
+<p>No benchmark is claimed. The README's conformance claim, zero errors
+from the upstream OKF validator, is a format claim.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Classify before you rewrite.</strong> A correction that
+sorts every matching note into authoritative, restatement and
+historical, and refuses the third by path, date in the filename and
+status, keeps the record of what was once believed while the living
+notes move.</li>
+<li><strong>Replace the restated claim with a link, not a second copy of
+the fix.</strong> A restatement that points at the authoritative note
+cannot drift from it.</li>
+<li><strong>Plan by default, and hash every target before writing
+any.</strong> The diff is the preview, and the compare-and-swap across
+the whole set makes the apply all-or-nothing.</li>
+<li><strong>Take the tenant from the credential and reject tenant-shaped
+arguments.</strong> A model that types <code>tenant_id</code> gets an
+error, not a different folder.</li>
+<li><strong>Fence raw sources on every read path</strong>, escaped so
+the source cannot close its own fence.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Deriving a trust label from fields the producer
+writes.</strong> Strip verification entries on every write path the
+model reaches, and stamp them only from a path the model cannot.</li>
+<li><strong>A correction log without the old value.</strong> Store the
+replaced phrase beside the new fact, or the record cannot answer what
+was believed before.</li>
+<li><strong>Logging after the write, best effort.</strong> Write the
+entry first or in the same precondition, or report the write as
+failed.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one engineer or a small team who want an agent-maintained
+wiki of project knowledge they can read, diff and fix in an editor, and
+who accept that most rules are the model's instructions. It suits a team
+that needs a hosted, per-tenant read surface over such vaults. It does
+not suit anyone who needs the trust tier to mean a person looked, or a
+corrected value to stay out of retrieval.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>kc_write_note</code> and the compile worker drop or
+reject <code>verified</code> entries, so <code>human-reviewed</code> can
+only come from <code>--approve-human</code>?</li>
+<li>Is the 0.4x demotion meant to keep retired notes as context, or
+would a default filter with an opt-in be closer to the OKF intent?</li>
+<li>Should the server's <code>log.md</code> entry precede the note
+write, or fail the call when it cannot be written?</li>
+<li>Does the CI runner carry PyJWT, so the HTTP isolation tests
+run?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>scripts/okf.py</code>
+(<code>parse_frontmatter</code>, <code>validate_okf_concept</code>,
+<code>derive_trust_tier</code>, <code>is_stale</code>,
+<code>stamp_human_verification</code>), <code>STABILITY.md</code>,
+<code>deploy/cloudrun-mcp/storage_backend.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>skills/distill-session/SKILL.md</code>,
+<code>skills/ingest/</code>, <code>scripts/extract_source.py</code>,
+<code>deploy/cloudrun-mcp/mcp_server.py</code>
+(<code>kc_write_note</code>, <code>kc_capture_raw</code>,
+<code>_bookkeep_index_and_log</code>).</li>
+<li><strong>Correction:</strong> <code>scripts/vault_correct.py</code>,
+<code>skills/vault-correct/SKILL.md</code>.</li>
+<li><strong>Retrieval:</strong> <code>scripts/vault_query.py</code>
+(<code>search_vault</code>, <code>_compute_document_multiplier</code>,
+<code>format_untrusted_raw_snippet</code>).</li>
+<li><strong>Review and lint:</strong> <code>scripts/vault_lint.py</code>
+(<code>approve_human_note</code>,
+<code>apply_dedup_manifest</code>).</li>
+<li><strong>Background:</strong>
+<code>scripts/hooks/session_sync.py</code>,
+<code>scripts/hooks/auto_sync_vault.py</code>,
+<code>deploy/cloudrun-mcp/compiler_worker.py</code>.</li>
+<li><strong>MCP:</strong>
+<code>deploy/cloudrun-mcp/mcp_server.py</code>,
+<code>tenant_auth.py</code>, <code>scripts/mcp_stdio.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_vault_correct.py</code>,
+<code>tests/test_p0_correct_and_hooks.py</code>,
+<code>tests/test_vault_query_bm25.py</code>,
+<code>tests/test_cloudrun_mcp.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each absence was checked against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E "tombstone|rejected_value|rejected_claim" -- "*.py"</code>
+— no match; control
+<code>git grep -c -i -E "superseded" -- scripts/vault_correct.py</code>
+— 3. The <code>denylist</code> hits are in <code>sync_patterns.py</code>
+and <code>federation_provider.py</code>, customer names scrubbed before
+sharing.</li>
+<li><code>git grep -n -i -E "valid_from|valid_until|valid_to|valid_at|as_of" -- "*.py"</code>
+— no match; control
+<code>git grep -c -E "stale_after" -- scripts/okf.py</code> — 18.</li>
+<li><code>git grep -n -E "derive_trust_tier\(" -- "*.py" ":!tests"</code>
+— <code>mcp_server.py:1098</code>, <code>mcp_stdio.py:358</code>,
+<code>okf.py:3183</code>, <code>:3564</code>,
+<code>vault_lint.py:820</code>, <code>vault_query.py:875</code>; each
+puts the tier in a returned dict, none filters.</li>
+<li><code>git grep -n -E "_DEMOTED_STATUSES|HISTORICAL_STATUSES|is_current_status\(" -- "*.py" ":!tests"</code>
+— <code>vault_query.py:602</code> multiplies the score,
+<code>vault_correct.py:313</code> blocks edits, <code>okf.py:3187</code>
+and <code>:3576</code> report; no read excludes.</li>
+<li><code>git grep -n -E "isatty" -- "*.py"</code> — no match; control
+<code>git grep -c "sys.stdin" -- "*.py" ":!tests"</code> — four
+files.</li>
+<li><code>git grep -n -E "\"verified\"|verified:" -- deploy/cloudrun-mcp/mcp_server.py deploy/cloudrun-mcp/compiler_worker.py</code>
+— no match; control
+<code>git grep -c "derive_trust_tier" -- deploy/cloudrun-mcp/mcp_server.py</code>
+— 2.</li>
+<li><code>git grep -n -E "_prepend_log_entry\(" -- "*.py" ":!tests"</code>
+— the definition at <code>mcp_server.py:318</code>, callers at
+<code>:994</code> and <code>compiler_worker.py:602</code>.</li>
+<li><code>grep -n -i -E "pip|PyJWT|requirements" .github/workflows/ci.yml</code>
+— no match; control
+<code>grep -c unittest .github/workflows/ci.yml</code> — 2.</li>
+<li><code>git grep -n -E "def (kc_)?delete|\"kc_delete|unlink\(" -- deploy</code>
+— one temp-file cleanup at <code>storage_backend.py:421</code>; no
+delete tool.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/GoogleCloudPlatform/knowledge-compiler/commit/613f3befeecd828c7a1ce7a98cbb9e4fbd2011b0"><code class="commit-id" title="613f3befeecd828c7a1ce7a98cbb9e4fbd2011b0">613f3bef…</code></a>
+— first report, at a Dependabot bump of <code>astral-sh/setup-uv</code>
+dated 9 December 2026, the commit after the v1.4.2 release. One mark,
+<code>negative_eval</code>; <code>scope_enforced</code> withheld because
+the tenant boundary is a folder, and <code>trust_state</code>,
+<code>audit_log</code> and <code>human_review</code> withheld for the
+reasons in <a href="#9-reliability-safety-and-trust">section 9</a>.
+Screened before reading: no auto-run hooks, one build-time execution
+surface, three unpinned dependency surfaces and three dependency files
+inside the cooldown. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

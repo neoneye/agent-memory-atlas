@@ -990,6 +990,23 @@ verb falls through to the learning store. On Chroma it deletes the one
 row, and the episodic, learning and project-store copies the same write
 made stay live
 (<code>interface/server/mcp_server.py:600-624</code>).</p>
+<p><a href="../../systems/knowledge-compiler/">Knowledge Compiler</a>
+resolves without detecting. Its <code>vault_correct</code> takes the new
+fact and the stale phrase from the caller, refusing to run without the
+phrase, and sorts every note holding it: historical first, by symlink,
+<code>log.md</code>, a record directory such as <code>raw/</code> or
+<code>wiki/sources/</code>, a dated filename or a retired status; then
+the named authoritative note; then the rest as restatements
+(<code>scripts/vault_correct.py:264-316</code>, <code>:356-453</code>,
+<code>:1009-1011</code>). The authoritative note gets the fact, each
+restatement gets a link to it, and the historical notes stay as written,
+which is a disposition <code>keep_both</code> cannot express: the old
+claim kept as record and removed from living text. Everything applies
+under one SHA-256 compare-and-swap after a default dry run
+(<code>:1279-1326</code>). What it does not write is the loser: the
+<code>log.md</code> entry records the fact and the notes touched, not
+the phrase replaced, and no record stops the next distillation from
+writing it again (<code>:1239-1252</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert

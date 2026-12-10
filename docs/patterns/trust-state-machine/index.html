@@ -1122,6 +1122,26 @@ record, never in a prompt. The same <code>stale</code> also means
 belief and two lifecycles, and nothing moves any of them back:
 confirming a stale row sets <code>user_confirmed</code> and leaves the
 status alone (<code>context-gateway.js:33-37</code>).</p>
+<p><a href="../../systems/knowledge-compiler/">Knowledge Compiler</a>
+derives its tier from fields the writer supplies.
+<code>derive_trust_tier</code> returns <code>human-reviewed</code> when
+any <code>verified</code> entry newer than <code>generated.at</code> has
+a <code>by</code> beginning <code>human:</code>,
+<code>machine-confirmed</code> for any other actor, and
+<code>unverified</code> otherwise, so rewriting a note retires its old
+reviews without anyone editing them
+(<code>scripts/okf.py:2774-2807</code>). The input is the note's own
+frontmatter. The server's <code>kc_write_note</code> and its Gemini
+compile worker store model output without removing <code>verified</code>
+(<code>deploy/cloudrun-mcp/mcp_server.py:1194-1244</code>,
+<code>deploy/cloudrun-mcp/compiler_worker.py:563-573</code>), and the
+CLI's <code>--approve-human</code> defaults its actor to
+<code>$USER</code> (<code>scripts/vault_lint.py:700-731</code>). The
+tier then decides nothing: search prints it, and the only status read on
+the path multiplies a retired note's score by 0.4
+(<code>scripts/vault_query.py:601-603</code>, <code>:875</code>).
+<strong>A state derived from the producer's own fields is the producer's
+claim.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Prove candidates cannot enter verified-only context.</li>

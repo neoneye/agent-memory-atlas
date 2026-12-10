@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 966 reports.**
+**This page covers all 967 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8983,3 +8983,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0-only, dual-licensed with a CLA; 125,532 lines of JavaScript and Python, of which Contextual Mind is 664 and the unified index 711; four commits on 2 and 3 December 2026, the first importing the whole tree as v3.0.0, so the history says nothing about development time; 411 test files run by `node --test` in CI, none run here.
 - Study when: one person's assistant should remember preferences and business context with no model in the memory loop, and a person should drain anything that came from outside.
 - Do not copy when: a "forget" must survive the user repeating the fact, several users share a store, or memory must be a component apart from one agent.
+
+### [`knowledge-compiler`](../systems/knowledge-compiler/)
+- Best idea: **correct the living notes and refuse the historical ones by rule.** `vault_correct` classifies each note holding the stale phrase, rewrites the authoritative note, replaces each restatement's phrase with a link to it, and never edits `raw/`, `wiki/sources/`, dated or retired notes; it previews by default and applies all-or-nothing under SHA-256 compare-and-swap (`scripts/vault_correct.py:264-316`, `:356-453`, `:1279-1326`).
+- Second idea: tenant scope taken only from the verified credential, with any tool argument named `tenant_id`, `bucket` or `vault_root` rejected before dispatch (`deploy/cloudrun-mcp/mcp_server.py:87-89`, `:1012-1023`).
+- Biggest risk: **the trust label is computed from fields the producer writes.** `derive_trust_tier` returns `human-reviewed` for any current `verified` entry beginning `human:`, and `kc_write_note` and the compile worker store model frontmatter unchanged, so a model can certify its own note (`scripts/okf.py:2774-2807`, `deploy/cloudrun-mcp/mcp_server.py:1194-1244`, `deploy/cloudrun-mcp/compiler_worker.py:563-573`).
+- Second risk: nothing filters on status or tier: a superseded note ranks at 0.4x, and a source summary still holding a corrected value ranks at full weight (`scripts/vault_query.py:601-603`); the correction log omits the replaced phrase, and the hosted log is written best effort after the note (`scripts/vault_correct.py:1239-1252`, `deploy/cloudrun-mcp/mcp_server.py:987-1008`).
+- Most reusable component: `scripts/vault_correct.py` with its masking of frontmatter, code and links, and the `_reject_tenant_override_args` guard in `deploy/cloudrun-mcp/mcp_server.py`.
+- Maturity impression: Apache-2.0 with no rider and a Google CLA for contributions; 38,844 lines of Python outside tests; 20 commits from 17 November to 9 December 2026, 18 by one author, version 1.4.2; 205 test functions run by unittest in CI with no packages installed, so the PyJWT-gated HTTP isolation class may skip; none run here. One mark: `negative_eval`.
+- Study when: you keep agent memory as human-readable Markdown and need corrections that propagate without erasing the record of what was believed.
+- Do not copy when: a trust label must mean a person looked, or a corrected value must stay out of retrieval.

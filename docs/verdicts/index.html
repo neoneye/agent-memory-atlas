@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 966 reports.</strong></p>
+<p><strong>This page covers all 967 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40360,6 +40360,53 @@ drain anything that came from outside.</li>
 <li>Do not copy when: a "forget" must survive the user repeating the
 fact, several users share a store, or memory must be a component apart
 from one agent.</li>
+</ul>
+<h3 id="knowledge-compiler"><a
+href="../systems/knowledge-compiler/"><code>knowledge-compiler</code></a></h3>
+<ul>
+<li>Best idea: <strong>correct the living notes and refuse the
+historical ones by rule.</strong> <code>vault_correct</code> classifies
+each note holding the stale phrase, rewrites the authoritative note,
+replaces each restatement's phrase with a link to it, and never edits
+<code>raw/</code>, <code>wiki/sources/</code>, dated or retired notes;
+it previews by default and applies all-or-nothing under SHA-256
+compare-and-swap (<code>scripts/vault_correct.py:264-316</code>,
+<code>:356-453</code>, <code>:1279-1326</code>).</li>
+<li>Second idea: tenant scope taken only from the verified credential,
+with any tool argument named <code>tenant_id</code>, <code>bucket</code>
+or <code>vault_root</code> rejected before dispatch
+(<code>deploy/cloudrun-mcp/mcp_server.py:87-89</code>,
+<code>:1012-1023</code>).</li>
+<li>Biggest risk: <strong>the trust label is computed from fields the
+producer writes.</strong> <code>derive_trust_tier</code> returns
+<code>human-reviewed</code> for any current <code>verified</code> entry
+beginning <code>human:</code>, and <code>kc_write_note</code> and the
+compile worker store model frontmatter unchanged, so a model can certify
+its own note (<code>scripts/okf.py:2774-2807</code>,
+<code>deploy/cloudrun-mcp/mcp_server.py:1194-1244</code>,
+<code>deploy/cloudrun-mcp/compiler_worker.py:563-573</code>).</li>
+<li>Second risk: nothing filters on status or tier: a superseded note
+ranks at 0.4x, and a source summary still holding a corrected value
+ranks at full weight (<code>scripts/vault_query.py:601-603</code>); the
+correction log omits the replaced phrase, and the hosted log is written
+best effort after the note
+(<code>scripts/vault_correct.py:1239-1252</code>,
+<code>deploy/cloudrun-mcp/mcp_server.py:987-1008</code>).</li>
+<li>Most reusable component: <code>scripts/vault_correct.py</code> with
+its masking of frontmatter, code and links, and the
+<code>_reject_tenant_override_args</code> guard in
+<code>deploy/cloudrun-mcp/mcp_server.py</code>.</li>
+<li>Maturity impression: Apache-2.0 with no rider and a Google CLA for
+contributions; 38,844 lines of Python outside tests; 20 commits from 17
+November to 9 December 2026, 18 by one author, version 1.4.2; 205 test
+functions run by unittest in CI with no packages installed, so the
+PyJWT-gated HTTP isolation class may skip; none run here. One mark:
+<code>negative_eval</code>.</li>
+<li>Study when: you keep agent memory as human-readable Markdown and
+need corrections that propagate without erasing the record of what was
+believed.</li>
+<li>Do not copy when: a trust label must mean a person looked, or a
+corrected value must stay out of retrieval.</li>
 </ul>
         </article>
       </div>
