@@ -16037,6 +16037,68 @@ atlas applies to every leaderboard boast, and it is why a
 #1-on-two-benchmarks memory layer with an open SDK still earns a list
 entry rather than a report: what reads as reviewable is the client, and
 the thing being ranked is the part that is not there.</li>
+<li><strong><code>maximem-ai/memory_and_context_eval_harness</code> was
+examined and has no report: it is a benchmark harness that drives other
+vendors' memory services and holds no memory of its own.</strong> Read
+on 10 December 2026 at <a
+href="https://github.com/maximem-ai/memory_and_context_eval_harness/commit/08389a227353dc29531e9f09575b70c75c512948"><code class="commit-id" title="08389a227353dc29531e9f09575b70c75c512948">08389a22…</code></a>:
+16 commits by one author from 10 April to 29 October 2026, 11,194 lines
+of Python including two vendored upstream judge files, a Next.js
+dashboard, MIT with no rider and no <code>SECURITY.md</code>. It comes
+from Maximem, which ships <a href="../systems/maximem-synap-core/">Synap
+Core</a> and the <a href="../systems/maximem-synap-sdk/">Synap SDK</a>,
+and every headline in its README is Synap's. The
+<code>maximem-ai/maximem_synap_sdk</code> entry in this section names it
+as the harness behind Synap's published LongMemEval and LoCoMo figures;
+at this pin the README gives 95.7% on the 470 answerable LongMemEval-S
+questions and 93.2% on LoCoMo categories 1 to 4
+(<code>README.md:15-18</code>). The memory under test sits behind a
+five-method <code>Provider</code> ABC — <code>initialize</code>,
+<code>ingest</code>, <code>await_indexing</code>, <code>search</code>,
+<code>clear</code> (<code>runner/types.py:482-513</code>) — with
+adapters for Synap, Mem0, Zep and Supermemory. What the harness persists
+is run state: checkpoints, per-question results and manifests
+(<code>runner/checkpoint.py:4-6</code>,
+<code>benchmarks/runio.py:3</code>). It is recorded because its
+LongMemEval-S runner closes gaps the <a href="../benchmarks/">benchmarks
+page</a> names in the upstream harness, and leaves one open. <strong>The
+split is guarded and named:</strong> the runner refuses a file whose
+question, type, abstention, session or turn counts differ from the S
+split (<code>benchmarks/longmemeval/dataset.py:27-41</code>,
+<code>:152-185</code>;
+<code>benchmarks/longmemeval/run.py:272-275</code>), and the manifest
+records the file's SHA-256 and the vendored judge's pinned upstream
+commit (<code>run.py:380</code>, <code>:386-389</code>). <strong>A
+missing verdict is not a wrong answer:</strong> an empty judge reply
+raises, and errored or unjudged rows leave every denominator and are
+counted under <code>errored</code>
+(<code>benchmarks/longmemeval/judge.py:154-166</code>,
+<code>:176-180</code>), each with a test
+(<code>tests/unit/test_longmemeval_s.py:82</code>, <code>:90</code>).
+The cost is that a run with many retrieval failures reports accuracy
+over the rows that survived, so the <code>errored</code> count has to be
+read beside the headline. <strong>Retrieval is not scored against the
+labels the dataset carries.</strong>
+<code>docs/DEVIATIONS.md:19-21</code> calls the published Recall@20
+<em>"an LLM-judged hit rate, not a labelled one"</em>, and the dashboard
+scorer assigns <code>recall_at_k</code> the same value as
+<code>hit_at_k</code> (<code>scorers/llm_judge.py:526-527</code>). The
+labelled <code>answer_session_ids</code> are loaded
+(<code>dataset.py:98</code>, <code>:139</code>) and read nowhere:
+<code>git grep -n "answer_session_ids"</code> returns those two lines
+and one test fixture. The standalone runner computes no retrieval
+metric; <code>git grep -n -i recall -- benchmarks</code> returns
+comments and judge-prompt text only. The manifest names the judge's
+commit and not the harness's own:
+<code>git grep -n -iE "rev-parse|git_sha|harness_commit|head_commit|git_commit|GIT_SHA"</code>
+returns nothing. One statement about Synap is worth carrying to its
+pages: the runner says Synap caches extraction by content hash and that
+the cache survives server-side deletion of a user's data, so every fresh
+run needs a new user prefix (<code>dataset.py:47-50</code>). The Synap
+adapter's <code>clear</code> empties only the local SDK cache
+(<code>adapters/synap_adapter.py:648-654</code>). That is a claim about
+the hosted service and was not checked against Synap Core's code.
+Nothing was installed, built or run.</li>
 <li><strong><code>SWE-agent/mini-swe-agent</code> was examined and has
 no report: its only state is the trajectory.</strong> MIT (Lieret and
 Jimenez), ~15,000 lines of Python at <a
