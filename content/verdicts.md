@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 975 reports.**
+**This page covers all 976 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9073,3 +9073,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider; 58,808 lines of stdlib-only Python, of which memory is a few hundred plus the link runtime; 662 commits from 4 August to 9 December 2026 by one author, version 1.65.1; 2,258 test functions in 131 files, run in CI on three operating systems.
 - Study when: you want one Markdown memory shared by several coding agents and machines, with the store in Git and the judgement in a skill you can read.
 - Do not copy when: the system rather than the model must decide what is believed, a rejected conclusion must stay rejected, or scope must hold against an agent that can read the whole workspace.
+
+### [`lumina`](../systems/lumina/)
+- Best idea: **make privileged placement a capability the generic writer cannot accept.** `_store_in_conn` and `_store_hall_in_conn` refuse any layer below 2 before writing a row; only `_seed_l0` and the owner-promotion executor present a `PrivilegedAdmission`, and the executor's approval is minted only by the review dialog's click, bound to a digest of the live record, single-use and expiring after 120 seconds (`tools/palace.py:414-424`, `core/palace_promotion.py:391-491`, `ui/palace_promotion_review.py:65-91`).
+- Second idea: deletion settles derived text by law rather than by editing it: a flat memory's linked drawer, Hall row and closet segment go in one transaction, and a shared closet is rebuilt from its surviving drawers only when its stored text still equals their render, otherwise withheld from every read (`tools/memory.py:182-241`, `tools/palace.py:738-829`).
+- Biggest risk: **the review gates placement, not admission.** A model's request for layer 0 or 1 is written at layer 2 first, so the record is searchable and injectable while it waits for the owner (`tools/palace.py:1750-1757`).
+- Second risk: the exits are missing. Nothing clears `withheld_reason` and Settings lists no withheld closet; `core/palace_guard.py`, 1,116 lines built to report them, has no caller outside `tests/`; and a drawer from `palace_remember` or a row from `palace_hall` has no deletion path at all.
+- Most reusable component: `core/palace_promotion.py` with `ui/palace_promotion_review.py`, and `_extract_drawer_in_conn` in `tools/palace.py`.
+- Maturity impression: Apache-2.0; 110,239 lines of Python in 254 non-test modules, 352 commits from 12 June to 9 December 2026, 351 of them under three Bino author names; 7,668 committed test functions run by a GitHub Actions workflow, with a PySide6 job driving the promotion dialog. No paper and no memory benchmark.
+- Study when: one owner should decide by hand which facts are always in front of the model, and the decision must survive a model that writes files and forges queue entries.
+- Do not copy when: memory must wait for review before it is used at all, more than one user shares the store, or records need correction rather than addition.

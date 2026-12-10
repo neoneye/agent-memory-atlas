@@ -126,6 +126,14 @@ because it implies a judgement that is not being made.
 
 ## Seen in the atlas
 
+### Read these first
+
+- [Cambium](../../systems/cambium/) — names the inputs that must not qualify a promotion, which is the half most rules leave out.
+- [Agent Memory Forest](../../systems/agent-memory-forest/) — a rule computed from one input a person can count by hand.
+- [HiveDock](../../systems/hivedock/) — the top tier is gated on a person, and the scheduler holds the key by default.
+- [Turbo Quant Memory](../../systems/turbo-quant-memory/) — promotion by copying, with the correction left behind in the lower tier.
+- [Lumina](../../systems/lumina/) — a person takes the decision, and the record is live in the lower tier while it waits.
+
 ### The computable rule — reported
 
 [MemoryOS](../../systems/memoryos/) writes the rule down, which is the right
@@ -253,6 +261,8 @@ never surfaces. Promotion succeeded; usefulness did not follow.
 [agent-memory (MongoDB partners)](../../systems/mongodb-agent-memory/) has a promotion rule with no input. `_promote_to_ltm` moves short-term documents with importance of at least 0.6, two accesses and an age over an hour (`agent_memory/services/consolidation.py:133-180`); `store_stm` writes every short-term document at 0.5 and nothing in the library rescores one, so the only producer of a qualifying document is the demo seed, which sets importance and access count directly (`examples/memory-ui/demo/seed.py:282-292`). Long-term memory is filled another way: every human message of 31 characters or more is written as a long-term candidate at store time, a length rule standing in for the promotion decision. The test pinning that promotion re-stamps the expiry runs on fixtures with importance 0.9.
 
 [Daemonkey](../../systems/daemonkey-agent/) demotes by age and promotes by use, and every write wipes the use counter. When a core profile cell exceeds its token cap, the write moves the oldest dated entries to a sunk section that is indexed and never injected; undated entries count as principles and never move (`agent_tools/update_bro_note.py:913-960`, `workers/memory_reaper.py:499-561`). Every six hours, sunk entries whose chunk search has returned three times move back into the core (`workers/scheduler.py:445-468`, `workers/memory_reaper.py:633-704`). The count lives on the index chunk, which `incremental_update` deletes and recreates after every profile write (`workers/memory_index.py:954-1027`). It therefore measures recalls since the last write, and an entry inherits the hits of the 2,000-character chunk it shares (`workers/memory_reaper.py:581-619`). The weekly LLM summary enters by the same door: staged as sunk, promoted only once recalled (`workers/state_condenser.py:477-560`).
+
+[Lumina](../../systems/lumina/) records the decision and makes a person take it. A model's request through `palace_remember` or `palace_hall` for layer 0 or 1, the layers injected into every owner turn, is written at layer 2 and staged as a pointer; the generic approval refuses that kind (`tools/palace.py:1715-1757`, `tools/pending_actions.py:93-105`, `:159-166`). The Settings dialog renders the record from a live read, and its Approve click mints a single-use, 120-second approval bound to a digest of every field shown. The executor re-reads inside the write transaction, refuses on any change, moves the record without touching its lower-trust bit, and writes a receipt keyed on the approval (`core/palace_promotion.py:391-491`). The tier rule is a person, and it falls short of a review gate: the record sits in the lower tier, searchable and injectable, while it waits, so the click decides permanence rather than use.
 
 [Aikito](../../systems/aikito/) has the two tiers as directories and the rule as prose. `inbox/` holds notes from Chat Distiller or a person that the docs say agents *"must not treat ... as established project constraints or durable memory"*, and `memory/notes` holds what has *"earned long-term trust"* (`docs/inbox.md:10-11`). No command moves a note between them and no read path consults which directory a note came from. The agent writes `notes/` directly whether or not anything passed through the inbox, so the tier separates material by where it was put rather than by what checked it. The inbox is also absent from the workspace `.gitignore` template that the docs say ignores it (`src/aikito/templates/gitignore:1-8`).
 
