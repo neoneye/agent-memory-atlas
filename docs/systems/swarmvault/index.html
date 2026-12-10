@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first TypeScript CLI that
+compiles sources into a markdown wiki and graph, with candidate pages,
+approval bundles and an agent task ledger.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="SwarmVault — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first TypeScript
+CLI that compiles sources into a markdown wiki and graph, with candidate
+pages, approval bundles and an agent task ledger.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SwarmVault — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first TypeScript
+CLI that compiles sources into a markdown wiki and graph, with candidate
+pages, approval bundles and an agent task ledger.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>SwarmVault — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "SwarmVault",
+      "description": "A local-first TypeScript CLI that compiles sources into a markdown wiki and graph, with candidate pages, approval bundles and an agent task ledger.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local LLM-wiki compiler whose candidate
+state lasts one compile</p>
+          <h1>SwarmVault</h1>
+          <p class="document-deck">A local-first TypeScript CLI that
+compiles sources into a markdown wiki and graph, with candidate pages,
+approval bundles and an agent task ledger.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/swarmclawai/swarmvault">
+              <span>Source</span>
+              <strong>swarmclawai/swarmvault</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/swarmclawai/swarmvault/commit/6fdfbbd757f4c1494842633bd2ca43e5569181f3" title="6fdfbbd757f4c1494842633bd2ca43e5569181f3">
+              <span>Analyzed revision</span>
+              <code>6fdfbbd7…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/swarmclawai--swarmvault" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>swarmclawai--swarmvault</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with all four package manifests; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>54,456
+lines of TypeScript in 82 engine modules, vault.ts alone 6,986; plus a
+4,298-line CLI, a 6,221-line graph viewer and a 1,800-line Obsidian
+plugin</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>201
+commits from 6 April to 9 December 2026, 199 by one author; release
+3.21.0; the pin merges an embedding concurrency fix</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>68
+Vitest files with 471 cases by grep, 55 of them engine files; not
+run</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>SwarmVault is a local-first CLI and library that compiles documents,
+code, transcripts and URLs into a markdown wiki plus a knowledge graph,
+and hands both to coding agents over MCP, rule files and context packs.
+It implements the LLM-wiki pattern: <code>raw/</code> sources, a
+generated <code>wiki/</code>, and a schema file the user edits. Beside
+the wiki sits an agent task ledger whose notes and decisions feed later
+context packs.</p>
+<p>The notable part is how much lifecycle vocabulary it carries:
+candidate and active pages, approval bundles with pending, accepted and
+rejected entries, claim status, edge evidence class, decay and
+supersession. The weakness is that none of it holds. A candidate becomes
+active on the next compile without new evidence, archive and reject are
+re-derived by the next compile, and the agent's MCP surface holds every
+accept and promote verb.</p>
+<p><strong>Licence.</strong> MIT, in <code>LICENSE</code> and all four
+package manifests. No rider, no contributor agreement and no bundled
+component under other terms was found in the tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is a page compiled from sources.</strong>
+<code>compile</code> reads each ingested source's analysis and rebuilds
+every source, module, concept and entity page from the set of analyses
+(<code>syncVaultArtifacts</code>,
+<code>packages/engine/src/vault.ts:3077</code>). A page is never edited
+into its next state; it is regenerated. Two kinds of page are not
+regenerated: <code>output</code> pages, which are saved query answers,
+and <code>insight</code> pages, which default to
+<code>managed_by: human</code>
+(<code>packages/engine/src/pages.ts:269</code>).</p>
+<p><strong>Concepts and entities enter as candidates.</strong> A concept
+or entity first seen lands under <code>wiki/candidates/</code> with
+<code>status: candidate</code>. On the next compile that sees it again,
+<code>shouldPromoteCandidate</code> promotes it when the Jaccard overlap
+between its previous and current source ids is at least 0.5
+(<code>packages/engine/src/vault.ts:884-886</code>,
+<code>:3249-3251</code>). With an unchanged source the overlap is 1.0,
+so the second compile promotes. A pending candidate also forces that
+compile past the no-change early exit
+(<code>pendingCandidatePromotion</code>,
+<code>packages/engine/src/vault.ts:5392</code>). The test asserts
+exactly this: two <code>compileVault</code> calls on one unchanged file,
+and the concept is active
+(<code>packages/engine/test/compounding.test.ts:378-439</code>).</p>
+<p>A second promotion rule exists beside it: five gates on sources,
+confidence, agreement, graph degree and age, default
+<code>minSources: 3</code>
+(<code>packages/engine/src/candidate-promotion.ts:3-12</code>,
+<code>:48-84</code>). It runs inside compile only when
+<code>candidate.autoPromote.enabled</code> is set
+(<code>packages/engine/src/vault.ts:5707</code>). The compile-time rule
+above ignores it.</p>
+<p><strong>A candidate stops being one in three ways, and two of them do
+not stick.</strong> <code>promoteCandidate</code> moves the file and
+sets <code>active</code>. <code>archiveCandidate</code> deletes the file
+and deletes its <code>candidateHistory</code> entry
+(<code>packages/engine/src/vault.ts:4950-4994</code>,
+<code>:4256</code>). The next compile builds pages from the analyses
+again, so the concept comes back as a fresh candidate. Rejecting an
+approval entry sets <code>status: "rejected"</code> in that bundle's
+manifest and nothing else
+(<code>packages/engine/src/vault.ts:4592-4619</code>). No compile path
+reads it. The committed test rejects a promotion, stages a new bundle,
+accepts it, and asserts the rejected concept is now an active page
+(<code>packages/engine/test/compounding.test.ts:498-568</code>).</p>
+<p><strong>Supersession and decay mark, and do not filter.</strong>
+<code>graph supersession</code> sets <code>superseded_by</code>,
+<code>freshness: stale</code> and <code>decay_score: 0</code> on the
+older page (<code>packages/engine/src/vault.ts:4854-4948</code>). The
+search table has no column for either
+(<code>packages/engine/src/search.ts:130-141</code>). The decay pass
+passes every page as confirmed on every compile
+(<code>confirmedPageIds: sync.allPages</code>,
+<code>packages/engine/src/vault.ts:5591-5598</code>).
+<code>resetDecay</code> then sets each score back to 1
+(<code>packages/engine/src/freshness.ts:163-170</code>), so time-based
+decay never accrues on a vault that keeps compiling.</p>
+<p><strong>The agent task ledger is a log, not a belief store.</strong>
+A task holds a goal, a status (<code>active</code>,
+<code>blocked</code>, <code>completed</code>, <code>archived</code>),
+dated notes, decisions, changed paths and follow-ups
+(<code>packages/engine/src/memory.ts:39-71</code>). Notes and decisions
+only append. Nothing in a task can be marked wrong.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — SwarmVault's concept lifecycle: a candidate is promoted by the next compile with no new evidence, and both ways of refusing it are undone by the compile after</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: SwarmVault&#39;s concept lifecycle: a candidate is promoted by the next compile with no new evidence, and both ways of refusing it are undone by the compile after
+flowchart TD
+  src[&quot;Ingested source&lt;br/&gt;raw/ + manifest&quot;]
+  src --&gt; an[&quot;Analysis per source&lt;br/&gt;heuristic or LLM&quot;]
+  an --&gt; agg[&quot;compile rebuilds every&lt;br/&gt;concept and entity&lt;br/&gt;from all analyses&quot;]
+  agg --&gt; cand[&quot;status: candidate&lt;br/&gt;wiki/candidates/&quot;]
+  cand --&gt;|&quot;next compile,&lt;br/&gt;source Jaccard ≥ 0.5&quot;| act[&quot;status: active&lt;br/&gt;wiki/concepts/&quot;]
+  cand --&gt;|&quot;promote_candidate&lt;br/&gt;MCP, CLI, viewer&quot;| act
+  cand --&gt;|&quot;archive_candidate&quot;| gone[&quot;File and history&lt;br/&gt;deleted&quot;]
+  gone --&gt;|&quot;next compile&quot;| agg
+  agg ~~~ stage
+  stage[&quot;compile --approve&lt;br/&gt;bundle entry pending&quot;]
+  stage --&gt;|&quot;review_decision reject&quot;| rej[&quot;Entry rejected&lt;br/&gt;in that manifest only&quot;]
+  rej --&gt;|&quot;next --approve&lt;br/&gt;stages it again&quot;| stage
+  stage --&gt;|&quot;review_decision accept&quot;| act
+  act --&gt; read[&quot;search_pages, query_vault,&lt;br/&gt;context packs: candidate&lt;br/&gt;ranked lower, not excluded&quot;]
+  cand --&gt; read
+  read --&gt; out[&quot;Answer saved as&lt;br/&gt;active output page&quot;]
+  out --&gt; read</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A pnpm monorepo of four packages. <code>@swarmvaultai/engine</code>
+is the library and holds everything that matters here.
+<code>@swarmvaultai/cli</code> is a Commander front end over it
+(<code>packages/cli/src/index.ts</code>).
+<code>@swarmvaultai/viewer</code> is a Vite graph workspace served by
+the engine's HTTP server (<code>packages/engine/src/viewer.ts</code>).
+The Obsidian plugin shells out to the CLI.</p>
+<p>Everything durable lives in one vault directory, or under
+<code>SWARMVAULT_OUT</code> when set. <code>raw/</code> holds copies of
+sources; <code>wiki/</code> holds pages, <code>log.md</code> and
+<code>memory/tasks/</code>; <code>state/</code> holds
+<code>graph.json</code>, <code>compile-state.json</code>,
+<code>embeddings.json</code>, <code>approvals/</code>,
+<code>sessions/</code>, <code>memory/tasks/*.json</code> and
+<code>retrieval/fts-000.sqlite</code>
+(<code>packages/engine/src/config.ts:624-670</code>). The FTS index is
+dropped and rebuilt from the page list on each compile
+(<code>rebuildSearchIndex</code>,
+<code>packages/engine/src/search.ts:117-200</code>).</p>
+<p>Providers are pluggable: a built-in offline <code>heuristic</code>
+provider, OpenAI compatible endpoints, Anthropic, Gemini, local Whisper
+and custom modules (<code>packages/engine/src/providers/</code>).
+Embeddings come from whichever configured provider supports them and are
+cached in one JSON file
+(<code>packages/engine/src/embeddings.ts:195-221</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides Node 24 or newer, which supplies
+<code>node:sqlite</code>
+(<code>packages/engine/src/search.ts:58-66</code>). No API key is needed
+to store anything: the heuristic provider extracts offline, and without
+an embedding provider the semantic arm returns no hits and search is FTS
+only (<code>packages/engine/src/embeddings.ts:324-327</code>). Install
+is <code>npm install -g @swarmvaultai/cli</code> and
+<code>swarmvault quickstart &lt;path&gt;</code>. The store is markdown
+and JSON, readable and repairable by hand, and the search index is a
+derived file. An Obsidian workspace config is written on request.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>ingestInput</code> and
+<code>addInput</code> copy a file, directory, URL or repository into
+<code>raw/</code>, run the extractor for its type, apply secret
+redaction, and write a manifest
+(<code>packages/engine/src/ingest.ts</code>,
+<code>packages/engine/src/redaction.ts:20-26</code>). The viewer's
+<code>/api/clip</code> route and an inbox directory are two more
+entrances (<code>packages/engine/src/viewer.ts:645-685</code>).</p>
+<p><strong>Compile.</strong> <code>compileVault</code>
+(<code>packages/engine/src/vault.ts:5350</code>) marks sources dirty by
+semantic hash, re-analyses those, then <code>syncVaultArtifacts</code>
+builds every page record, the graph, contradiction edges
+(<code>detectContradictions</code>, <code>:2101-2176</code>) and the
+candidate history (<code>:3241-3314</code>). Without
+<code>--approve</code> it writes every record and removes pages whose
+source is gone (<code>:3520-3529</code>, <code>:3556-3562</code>). With
+it, the same diff goes into an approval bundle instead
+(<code>stageApprovalBundle</code>, <code>:3046-3075</code>). Decay and
+consolidation passes follow on the live path only
+(<code>:5587-5622</code>).</p>
+<p><strong>Review.</strong> <code>listApprovals</code>,
+<code>readApproval</code>, <code>acceptApproval</code> and
+<code>rejectApproval</code>
+(<code>packages/engine/src/vault.ts:4426-4619</code>).
+<code>acceptApproval</code> copies staged files into <code>wiki/</code>,
+rewrites the graph and compile state, and rebuilds search. Candidates
+are handled by <code>listCandidates</code>,
+<code>promoteCandidate</code>, <code>archiveCandidate</code> and
+<code>runAutoPromotion</code> (<code>:4621-4994</code>).</p>
+<p><strong>Retrieval.</strong> <code>searchVault</code> runs FTS, then
+the embedding arm, fuses them by reciprocal rank, and reranks with the
+query provider when configured
+(<code>packages/engine/src/vault.ts:6135-6197</code>).
+<code>executeQuery</code> feeds the top five pages and raw excerpts to
+the provider (<code>:4022-4110</code>). <code>buildContextPack</code>
+combines graph traversal, search hits and up to 20 memory tasks into a
+token-budgeted pack
+(<code>packages/engine/src/context-packs.ts:522-600</code>).</p>
+<p><strong>Agent ledger.</strong> <code>startMemoryTask</code>,
+<code>updateMemoryTask</code>, <code>finishMemoryTask</code> and
+<code>resumeMemoryTask</code>
+(<code>packages/engine/src/memory.ts:357-554</code>). A start builds a
+context pack for the goal and links it to the task.</p>
+<p><strong>Consolidation.</strong> <code>runConsolidation</code> groups
+working-tier insight pages by time window and shared nodes into episodic
+digests, then semantic and procedural pages, and writes
+<code>superseded_by</code> into the grouped pages
+(<code>packages/engine/src/consolidate.ts:414-431</code>,
+<code>:439-656</code>).</p>
+<p><strong>Integration.</strong> <code>createMcpServer</code> registers
+the tools on a stdio transport
+(<code>packages/engine/src/mcp.ts:95-850</code>, <code>:1047</code>).
+<code>installAgent</code> writes managed rule blocks, skills and hooks
+(<code>packages/engine/src/agents.ts</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>GraphPage</code> carries <code>kind</code>, <code>status</code>
+(<code>draft | candidate | active | blocked | completed | archived</code>),
+<code>freshness</code>, <code>decayScore</code>,
+<code>lastConfirmedAt</code>, <code>supersededBy</code>,
+<code>tier</code>
+(<code>working | episodic | semantic | procedural</code>),
+<code>managedBy</code>, <code>confidence</code>, <code>sourceIds</code>,
+<code>projectIds</code> and <code>nodeIds</code>
+(<code>packages/engine/src/types.ts:111-139</code>,
+<code>:1014-1080</code>). Claims carry a status of
+<code>extracted | inferred | conflicted | stale</code> and a polarity;
+edges carry an evidence class
+<code>extracted | inferred | ambiguous</code>
+(<code>packages/engine/src/types.ts:112-114</code>).</p>
+<p><strong>Scope.</strong> A page's <code>projectIds</code> come from
+configured project roots matched against source paths
+(<code>resolveSourceProjects</code>,
+<code>packages/engine/src/vault.ts:707-726</code>). The index stores
+them as a <code>|id|</code> key, and <code>searchPages</code> filters on
+it when a caller passes <code>project</code>
+(<code>packages/engine/src/search.ts:270-276</code>). The one caller
+that passes it is the viewer's <code>/api/search</code> route
+(<code>packages/engine/src/viewer.ts:295-318</code>). MCP
+<code>search_pages</code> takes a query and a limit
+(<code>packages/engine/src/mcp.ts:106-119</code>), and
+<code>executeQuery</code> and <code>buildContextPack</code> call
+<code>searchVault</code>, which passes neither. The working boundary is
+the vault directory itself.</p>
+<p><strong>Time.</strong> <code>createdAt</code> and
+<code>updatedAt</code> on every page, <code>lastConfirmedAt</code> for
+decay, and <code>occurred_at</code> on email, calendar and chat sources
+(<code>packages/engine/src/extraction.ts:1502-1512</code>). The last is
+when the source event happened, not when a fact held. No page or claim
+records a validity interval.</p>
+<p><strong>Approval bundle.</strong> A directory under
+<code>state/approvals/&lt;id&gt;/</code> with staged <code>wiki/</code>
+files, a staged <code>graph.json</code> and a <code>manifest.json</code>
+of entries, each with <code>changeType</code>
+(<code>create | update | delete | promote</code>) and
+<code>status</code> (<code>pending | accepted | rejected</code>)
+(<code>packages/engine/src/vault.ts:2976-3044</code>).</p>
+<p><strong>Agent task.</strong> JSON in <code>state/memory/tasks/</code>
+and a rendered page in <code>wiki/memory/tasks/</code>
+(<code>packages/engine/src/memory.ts:41-71</code>,
+<code>:320-332</code>). The <code>agent</code> field is stored and
+displayed; <code>listMemoryTasks</code> returns every task regardless of
+it (<code>:423-438</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>FTS5 with the trigram tokenizer, the query tokens OR-ed
+(<code>packages/engine/src/search.ts:68-72</code>,
+<code>:142-148</code>). Results order by status (<code>active</code>,
+<code>draft</code>, <code>candidate</code>, the rest), then kind, then
+bm25 (<code>:300-318</code>). Kind order puts <code>source</code>,
+<code>module</code> and <code>output</code> before <code>concept</code>
+and <code>entity</code>, so a saved answer outranks a promoted concept
+page on equal status.</p>
+<p>With <code>hybrid: true</code>, the default
+(<code>packages/engine/src/config.ts:466-471</code>),
+<code>searchVault</code> asks FTS for three times the limit, takes
+cosine hits at or above 0.25
+(<code>packages/engine/src/embeddings.ts:348</code>), and fuses by RRF
+with k = 60 (<code>packages/engine/src/search.ts:206-247</code>). The
+vector arm orders by cosine alone, so after fusion a candidate the
+embedding favours can outrank an active page. A configured rerank sends
+the top 20 to the query provider
+(<code>packages/engine/src/vault.ts:6168-6197</code>).</p>
+<p>No read path the agent reaches excludes a row by <code>status</code>,
+<code>freshness</code> or <code>superseded_by</code>. Candidates are
+excluded from the generated section indexes and dashboards
+(<code>packages/engine/src/markdown.ts:737-739</code>,
+<code>packages/engine/src/vault.ts:1062-1063</code>) and from source
+guides (<code>packages/engine/src/sources.ts:1217-1222</code>). Those
+are pages a person or an agent browses, not the search an agent's query
+runs on.</p>
+<p>Context packs are bounded by a token budget, default 8,000 for tasks
+(<code>packages/engine/src/memory.ts:37</code>). Query excerpts are
+truncated to 1,200 characters per page and 800 per raw source
+(<code>packages/engine/src/vault.ts:4058-4103</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Compile writes are synchronous and whole.</strong> A compile
+rebuilds every page record, writes those that changed, rebuilds the FTS
+index from all pages, and runs decay and consolidation
+(<code>packages/engine/src/vault.ts:3530-3607</code>,
+<code>:5587-5622</code>). With an LLM provider, cost scales with dirty
+sources; the rebuild itself scales with the vault. A newly ingested
+source is retrievable after the next compile, not at ingest.</p>
+<p><strong>Every answer becomes a page.</strong> <code>queryVault</code>
+defaults <code>save</code> to true
+(<code>packages/engine/src/vault.ts:5742</code>), and so does MCP
+<code>query_vault</code>
+(<code>packages/engine/src/mcp.ts:379-384</code>). The saved output page
+is written with <code>status: "active"</code> and confidence 0.74
+(<code>packages/engine/src/vault.ts:3844-3854</code>). An answer drawn
+partly from candidate pages is stored active and returned by the next
+search.</p>
+<p><strong>Agents may write the wiki directly.</strong> The managed rule
+block installed into agent instruction files says <em>"Treat
+<code>wiki/</code> as generated markdown owned by the agent and compiler
+workflow"</em> (<code>packages/engine/src/agents.ts:277</code>). A
+direct write passes no bundle and leaves no session record.</p>
+<p><strong>Consolidation rewrites human insight files.</strong>
+<code>persistDecayFrontmatter</code> skips
+<code>managedBy: "human"</code> pages
+(<code>packages/engine/src/freshness.ts:243</code>).
+<code>markSourcePagesSuperseded</code> does not check it, and writes
+<code>superseded_by</code> into the insight pages it groups
+(<code>packages/engine/src/consolidate.ts:414-431</code>,
+<code>:513</code>). Insights default to human-managed
+(<code>packages/engine/src/pages.ts:269</code>).</p>
+<p><strong>Deletion.</strong> Removing a source removes its manifest;
+the next compile drops pages whose path is no longer produced
+(<code>packages/engine/src/vault.ts:3520-3562</code>). Context packs and
+chat sessions have delete commands. Memory tasks do not:
+<code>archived</code> is a status set through
+<code>update_memory_task</code>.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers 51 tools on stdio
+(<code>packages/engine/src/mcp.ts:95-850</code>). Reads:
+<code>search_pages</code>, <code>read_page</code>,
+<code>query_graph</code>, <code>get_node</code>,
+<code>shortest_path</code>, <code>build_context_pack</code>,
+<code>resume_memory_task</code> and others. Writes:
+<code>ingest_input</code>, <code>compile_vault</code>,
+<code>query_vault</code> (which saves), the memory task verbs,
+<code>consolidate</code>, and the review verbs
+<code>promote_candidate</code>, <code>archive_candidate</code>,
+<code>auto_promote_candidates</code> and <code>review_decision</code>
+(<code>:691-760</code>).</p>
+<p><code>installAgent</code> writes a managed rule block into each
+agent's instruction file, skill bundles where the agent supports them,
+and for Claude Code a hook script
+(<code>packages/engine/src/agents.ts</code>,
+<code>packages/engine/src/hooks/claude.ts</code>). The hook injects a
+graph-first note at session start, starts a detached
+<code>swarmvault graph update</code> after edits, and in
+<code>deny</code> mode refuses the first broad Grep or Glob of a session
+with a pointer to the graph report
+(<code>packages/engine/src/hooks/claude.ts:39-109</code>).</p>
+<p>The ledger is the agent-memory surface proper.
+<code>task start</code> builds a context pack for the goal;
+<code>task update</code> appends notes and decisions;
+<code>task resume</code> renders the task with its linked packs
+(<code>packages/engine/src/memory.ts:357-554</code>). Every later
+context pack scores the 20 most recent tasks against its goal
+(<code>packages/engine/src/context-packs.ts:568-585</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The agent clears its own review.</strong>
+<code>review_decision</code> takes an approval id, <code>accept</code>
+or <code>reject</code>, and a free <code>notes</code> string it echoes
+back, and <code>promote_candidate</code> takes a page id
+(<code>packages/engine/src/mcp.ts:744-760</code>,
+<code>:691-703</code>). The same verbs are on the CLI and on the
+viewer's POST routes
+(<code>packages/engine/src/viewer.ts:527-571</code>). Scheduled compiles
+default to staging a bundle
+(<code>packages/engine/src/schedule.ts:184</code>), and the agent that
+reads the bundle can accept it.</p>
+<p><strong>The auto-promote tool skips its own switch.</strong> The MCP
+description says it <em>"Requires candidate.autoPromote.enabled in
+config"</em> (<code>packages/engine/src/mcp.ts:733</code>).
+<code>runAutoPromotion</code> never reads <code>enabled</code>
+(<code>packages/engine/src/vault.ts:4759-4828</code>); only compile's
+call site does (<code>:5707</code>). The five gates still apply.</p>
+<p><strong>A refusal does not persist.</strong> Archive deletes the
+history that would remember it, and reject is stored in a manifest no
+compile reads (section 2). The test at
+<code>packages/engine/test/compounding.test.ts:498-568</code> asserts
+the re-staging as intended behaviour.</p>
+<p><strong>Supersession on a compiled page.</strong> By reading, a
+<code>superseded_by</code> written onto a source, concept or entity page
+does not survive the next compile that rebuilds it. The page builders in
+<code>markdown.ts</code> read no <code>superseded_by</code> (recorded
+search), and the rebuilt content is written over the file
+(<code>packages/engine/src/vault.ts:3556-3559</code>). The decay pass
+then deletes the key from any page object that lacks it
+(<code>packages/engine/src/freshness.ts:220-224</code>). Outputs and
+insights, parsed from disk, keep it
+(<code>packages/engine/src/pages.ts:256</code>).</p>
+<p><strong>The viewer server.</strong> <code>startGraphServer</code>
+calls <code>server.listen(port)</code> with no host
+(<code>packages/engine/src/viewer.ts:741</code>), so Node accepts
+connections on every interface, and no route checks a credential
+(recorded search). Any host that can reach port 4123 can read pages
+through <code>/api/page</code> and <code>/api/search</code> and accept
+bundles through POST <code>/api/review</code>. <code>/api/clip</code>
+answers preflight with <code>access-control-allow-origin: *</code>
+(<code>:687-695</code>), so a web page open in the user's browser can
+write a source into the vault while the viewer runs, subject to the
+browser's own private-network rules. <code>readJsonBody</code> parses
+any body without checking its content type (<code>:153-163</code>).</p>
+<p><strong>Logs are activity notes.</strong> <code>recordSession</code>
+writes one markdown file per operation under
+<code>state/sessions/</code> and appends a line to
+<code>wiki/log.md</code> by reading the whole file and writing it back
+(<code>packages/engine/src/logs.ts:69-143</code>). The log lives in the
+directory agents are told they own. Memory task writes record nothing
+(recorded search), and consolidation swallows logging errors
+(<code>packages/engine/src/consolidate.ts:632-651</code>).</p>
+<p><strong>Privacy.</strong> Built-in redaction patterns for cloud keys,
+tokens and private keys run at ingest
+(<code>packages/engine/src/redaction.ts:20-26</code>), tested on raw and
+extracted text
+(<code>packages/engine/test/ingest-redaction.test.ts:40-53</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The engine has 55 Vitest files and about 415 cases; the four packages
+hold 68 files and 471 cases by grep (<code>it(</code> and
+<code>test(</code> at line start). I ran none. Providers in tests are
+custom modules written into the temp vault, so the lifecycle tests are
+deterministic.</p>
+<p>What is tested: candidate staging and second-compile promotion,
+manual promote and archive, approval staging without touching
+<code>wiki/</code>, per-entry accept and reject with re-staging,
+supersession edges and decay lint, memory task lifecycle, context packs,
+consolidation tiers, redaction, and HTML escaping in exports
+(<code>packages/engine/test/compounding.test.ts</code>,
+<code>supersession.test.ts</code>, <code>memory.test.ts</code>,
+<code>consolidation.test.ts</code>,
+<code>ingest-redaction.test.ts</code>).</p>
+<p><strong>The negative case.</strong>
+<code>filters local search by project, kind, and status</code> searches
+"Alpha" under project <code>alpha</code> over a fixture holding an alpha
+source and an unassigned source titled "Alpha Search Global". It asserts
+the result list is non-empty and that every hit carries project
+<code>alpha</code>
+(<code>packages/engine/test/projects.test.ts:193-224</code>). The
+unassigned page also matches the query, so the case fails if the filter
+leaks. It guards the viewer's filter; no agent path uses it.</p>
+<p>What is missing: a test that an archived candidate stays archived
+across a compile, that a superseded page leaves search or survives a
+recompile, that decay ever marks a compiled page stale, and that the
+viewer refuses a cross-origin or remote write. <code>benchmark.ts</code>
+measures token reduction of graph answers against the corpus, not recall
+(<code>packages/engine/src/benchmark.ts:172-210</code>). No paper or
+citation block was found (recorded search).</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Stage a whole compile as a reviewable bundle.</strong>
+Staged files, a staged graph and a manifest of per-page entries with
+change types, accepted or rejected entry by entry, is a clean unit of
+review for generated knowledge.</li>
+<li><strong>Keep the store in files a person can open.</strong> Markdown
+with frontmatter plus a derived, rebuildable index makes repair an
+editor operation.</li>
+<li><strong>Test the lifecycle as it behaves,</strong> including the
+parts you may later want to change. The re-staging test is what makes
+the missing tombstone legible.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A candidate state promoted by repetition alone.</strong>
+Seeing the same source twice is not corroboration; gate on distinct
+sources or on a person.</li>
+<li><strong>A refusal stored on the record it refused.</strong> Archive
+and reject must leave something keyed on the concept that the next
+extraction consults.</li>
+<li><strong>Review verbs on the tool surface of the agent that produced
+the work.</strong> Put accept and promote where only a person reaches
+them.</li>
+<li><strong>Confirming every page in a decay pass.</strong> A score
+reset by each run measures nothing.</li>
+<li><strong>A local HTTP server bound to every interface with write
+routes and no credential.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fit for one developer who wants a browsable, regenerable wiki and
+graph over a repository or a research folder, and who reads what the
+compiler produced. The lifecycle words are labels on generated pages,
+not commitments the read path keeps. Anyone who needs a refusal to hold,
+memory that separates belief from candidate at query time, or more than
+one person on a vault should treat this as a corpus compiler and put the
+governance in a layer of their own.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the second-compile promotion meant to remain once the five-gate
+scorer exists, or is <code>shouldPromoteCandidate</code> the older rule
+left in place?</li>
+<li>Should <code>archiveCandidate</code> keep a history entry with an
+<code>archived</code> status that compile consults?</li>
+<li>Does a <code>graph supersession</code> on a source page survive the
+next compile? This report says no by reading; running one would settle
+it.</li>
+<li>Is <code>confirmedPageIds: sync.allPages</code> intended, given the
+comment above it speaks of pages produced by this run?</li>
+<li>Should the viewer bind to <code>127.0.0.1</code> and require a token
+for POST routes?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>packages/engine/src/types.ts</code>,
+<code>packages/engine/src/config.ts</code>,
+<code>packages/engine/src/pages.ts</code>,
+<code>packages/engine/src/search.ts</code>.</li>
+<li><strong>Write path:</strong>
+<code>packages/engine/src/ingest.ts</code>,
+<code>packages/engine/src/vault.ts</code> (<code>compileVault</code>,
+<code>syncVaultArtifacts</code>, <code>stageApprovalBundle</code>),
+<code>packages/engine/src/markdown.ts</code>,
+<code>packages/engine/src/redaction.ts</code>.</li>
+<li><strong>Lifecycle:</strong>
+<code>packages/engine/src/vault.ts</code> (<code>acceptApproval</code>,
+<code>rejectApproval</code>, <code>promoteCandidate</code>,
+<code>archiveCandidate</code>, <code>runAutoPromotion</code>,
+<code>createSupersessionEdge</code>),
+<code>packages/engine/src/candidate-promotion.ts</code>,
+<code>packages/engine/src/freshness.ts</code>,
+<code>packages/engine/src/consolidate.ts</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>packages/engine/src/vault.ts</code> (<code>searchVault</code>,
+<code>executeQuery</code>),
+<code>packages/engine/src/embeddings.ts</code>,
+<code>packages/engine/src/context-packs.ts</code>,
+<code>packages/engine/src/graph-query-core.ts</code>.</li>
+<li><strong>Agent ledger:</strong>
+<code>packages/engine/src/memory.ts</code>.</li>
+<li><strong>Logs:</strong>
+<code>packages/engine/src/logs.ts</code>.</li>
+<li><strong>MCP, CLI, viewer, hooks:</strong>
+<code>packages/engine/src/mcp.ts</code>,
+<code>packages/cli/src/index.ts</code>,
+<code>packages/engine/src/viewer.ts</code>,
+<code>packages/engine/src/agents.ts</code>,
+<code>packages/engine/src/hooks/claude.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>packages/engine/test/compounding.test.ts</code>,
+<code>projects.test.ts</code>, <code>supersession.test.ts</code>,
+<code>memory.test.ts</code>, <code>freshness.test.ts</code>,
+<code>consolidation.test.ts</code>,
+<code>ingest-redaction.test.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each pattern was first run against a term it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected_values' -- packages</code>
+— one comment in <code>ingest.ts:534</code> about file extensions; no
+value-level record. Control:
+<code>git grep -c -i 'redact' -- packages/engine/src</code>
+matches.</li>
+<li><code>git grep -n -E '"rejected"' -- packages/engine/src</code> —
+<code>vault.ts:902</code> (a count), <code>:4598</code> (the write),
+<code>:4602</code> (guided session); no compile path reads a rejected
+entry.</li>
+<li><code>git grep -n -E 'recordSession|appendLogEntry' -- packages/engine/src/memory.ts</code>
+— no match; control
+<code>git grep -c -E 'writeJsonFile' -- packages/engine/src/memory.ts</code>
+matches 2.</li>
+<li><code>git grep -n -E 'project' -- packages/engine/src/mcp.ts</code>
+— three <code>target</code> descriptions; no tool passes a project
+filter to search.</li>
+<li><code>git grep -n -E 'valid_from|validFrom|valid_until|validUntil|valid_at|validAt[^a-z]|invalid_at|invalidAt' -- packages</code>
+— no match; control
+<code>git grep -n -E 'occurred_at|lastConfirmedAt' -- packages/engine/src</code>
+matches 38.</li>
+<li><code>git grep -n -E 'decayFrontmatterFragment' -- packages</code> —
+the definition at <code>markdown.ts:61</code> only; no caller.</li>
+<li><code>git grep -n -i 'superseded' -- packages/engine/src/markdown.ts packages/engine/src/search.ts</code>
+— only the uncalled fragment at <code>markdown.ts:54-73</code>; no
+builder or index column reads it.</li>
+<li><code>git grep -n -E 'listen\(' -- packages/engine/src</code> —
+<code>viewer.ts:741</code>, no host argument.</li>
+<li><code>git grep -n -i -E 'authorization|bearer|x-api-key|token ===|checkAuth' -- packages/engine/src/viewer.ts</code>
+— no match; control
+<code>git grep -c -i 'content-type' -- packages/engine/src/viewer.ts</code>
+matches 49.</li>
+<li><code>git grep -n -E 'enabled' -- packages/engine/src/vault.ts | grep -i promot</code>
+— <code>vault.ts:5707</code> only, the compile call site;
+<code>runAutoPromotion</code> does not read it.</li>
+<li><code>git ls-files | grep -i -c security</code> — 0; no SECURITY.md
+in the tree.</li>
+<li><code>git grep -n -i -E 'arxiv\.org/abs/[0-9]|bibtex|@article|@misc|CITATION' -- README.md docs CHANGELOG.md SCALE.md</code>
+— BibTeX as an ingest format and citation handling in answers; no
+paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/swarmclawai/swarmvault/commit/6fdfbbd757f4c1494842633bd2ca43e5569181f3"><code class="commit-id" title="6fdfbbd757f4c1494842633bd2ca43e5569181f3">6fdfbbd7…</code></a>
+— first report, at the merge of pull request #30 (an embedding page-read
+concurrency fix), dated 9 December 2026. One mark,
+<code>negative_eval</code>, on the viewer's project filter (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>). Screened before
+reading: no auto-run hook, four build-time execution surfaces (npm
+lifecycle and lefthook), five unpinned surfaces, lockfile present. Read
+with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

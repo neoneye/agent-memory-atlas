@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 967 reports.**
+**This page covers all 968 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -8993,3 +8993,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 with no rider and a Google CLA for contributions; 38,844 lines of Python outside tests; 20 commits from 17 November to 9 December 2026, 18 by one author, version 1.4.2; 205 test functions run by unittest in CI with no packages installed, so the PyJWT-gated HTTP isolation class may skip; none run here. One mark: `negative_eval`.
 - Study when: you keep agent memory as human-readable Markdown and need corrections that propagate without erasing the record of what was believed.
 - Do not copy when: a trust label must mean a person looked, or a corrected value must stay out of retrieval.
+
+### [`swarmvault`](../systems/swarmvault/)
+- Best idea: Staging a whole compile as an approval bundle — staged files, a staged graph and a per-page manifest of create, update, delete and promote entries, accepted or rejected entry by entry.
+- Second idea: A vault that is markdown and JSON throughout, with the search index a derived file rebuilt from the pages on every compile, so repair is an editor operation.
+- Biggest risk: Refusals do not persist: `archiveCandidate` deletes the candidate history and a rejected bundle entry is read by no compile, so the next compile re-derives what was refused.
+- Second risk: The agent holds every review verb (`review_decision`, `promote_candidate`, `auto_promote_candidates`) on MCP, and the viewer's write routes listen on every interface with no credential.
+- Most reusable component: The approval-bundle staging and accept path in `packages/engine/src/vault.ts` (`stageApprovalBundle`, `buildApprovalEntries`, `acceptApproval`).
+- Maturity impression: MIT; a 54,456-line TypeScript engine plus CLI, viewer and Obsidian plugin; 201 commits from 6 April to 9 December 2026, almost all by one author; 68 committed Vitest files with lifecycle tests that pin current behaviour.
+- Study when: You are building a compiler from documents and code into an agent-readable wiki and want a staged-diff review unit.
+- Do not copy when: You need a refusal to hold, a candidate state the read path respects, or review an agent cannot clear itself.

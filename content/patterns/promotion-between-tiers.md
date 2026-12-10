@@ -193,6 +193,8 @@ rather than moved to a lower tier.
 
 **[HiveDock](../../systems/hivedock/) gates its top tier on a person, and its scheduler holds the key by default.** Extracted records are live in L1, L2 is a map-reduce written published, and L3, the profile injected on every prompt, is written as a draft that only `publish_memory_layer_document` may make current, which its own docstring says (`src-tauri/src/telemetry_store/memory_store.rs:795-843`). The L2/L3 scheduler calls `draft_l3` and then publishes the result in the same function, and its setting defaults to enabled (`src-tauri/src/memory_ingest/layers.rs:584`, `:763-790`). The draft state and its filter are real, and on default settings the review step is a no-op. A promotion gate needs its unattended path to produce the draft and stop.
 
+**[SwarmVault](../../systems/swarmvault/) has two promotion rules, and the one without gates runs first.** A five-gate scorer on distinct sources, confidence, agreement, graph degree and age ships disabled (`packages/engine/src/candidate-promotion.ts:3-12`, `:48-84`). Compile applies its own rule regardless: a candidate whose source ids overlap its previous ones by a Jaccard of 0.5 is promoted, and a pending candidate forces that compile to run (`packages/engine/src/vault.ts:884-886`, `:5392`). One unchanged source seen twice scores 1.0, and the committed test promotes on exactly that (`packages/engine/test/compounding.test.ts:378-439`). Repetition of the same evidence is not corroboration; a promotion rule needs a count of distinct sources at least.
+
 ### Separate inputs, a ceiling, a recorded decision — argued
 
 No system cited here has all three on a storage-tier move; each has part.

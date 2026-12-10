@@ -562,6 +562,8 @@ first row's reason and time.
 
 **[HiveDock](../../systems/hivedock/) keys its tombstone on a position, so it guards the slot and not the value.** Deleting an extracted memory records its id in `l1_deletion_tombstones` and syncs that id to every device. The id is the hash of the session's event key and the record's ordinal in the extraction output, and a native transcript keeps one event key across revisions, each of which re-extracts the session (`src-tauri/src/telemetry_store/memory_store.rs:70-83`, `src-tauri/src/telemetry_store.rs:327-333`, `:566-572`). The check skips whatever the model now puts at the deleted ordinal. If the model reorders its output, the deleted value comes back at another position and an unrelated record is dropped in its place. It is [AtMem](../../systems/atmem/)'s occurrence key with the occurrence reduced to a list index.
 
+**[SwarmVault](../../systems/swarmvault/) has two refusals and its test suite asserts that neither survives a compile.** Archiving a candidate concept deletes its file and its `candidateHistory` entry, and the next compile rebuilds every concept from the stored analyses, so the archived one returns as a fresh candidate (`packages/engine/src/vault.ts:4950-4994`, `:4256`). Rejecting an approval entry sets `rejected` in that bundle's manifest, which no compile reads. `lists review bundles and applies accept or reject decisions per entry` rejects a promotion, stages a new bundle, accepts it and asserts the concept is active (`packages/engine/test/compounding.test.ts:498-568`). The decision is keyed on a bundle entry, so it binds one diff and not the value.
+
 ### Sorted by what actually stops the value
 
 The mark covers four different mechanisms. The table sorts the holders this page
