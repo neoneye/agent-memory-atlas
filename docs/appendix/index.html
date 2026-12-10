@@ -22879,6 +22879,45 @@ fixed corpus, and
 writes a Markdown folder. A store whose correction verbs are reachable
 only from a test is a demonstration of the shape, not a correctable
 memory.</li>
+<li><strong><code>amazon-far/forget-me-not</code> was examined and has
+no report: its memory is a policy's in-episode recurrent state, cleared
+at every episode boundary.</strong> <em>Forget-Me-Not: Long-horizon
+Visual Memory for Humanoid Control with Large-Scale Reinforcement
+Learning</em> (Bohlinger, Peters and Sferrazza, <a
+href="https://arxiv.org/abs/2612.12774">arXiv:2612.12774</a>, v1 8
+December 2026), Apache-2.0, 96,293 lines of Python across 288 files in
+two commits, read at <a
+href="https://github.com/amazon-far/forget-me-not/commit/b67573abc67d362c0c9d98946bd89760e75906ff"><code class="commit-id" title="b67573abc67d362c0c9d98946bd89760e75906ff">b67573ab…</code></a>.
+The paper claims a Transformer-XL policy for a Unitree G1 with one depth
+camera that keeps past observation encodings by decayed attention score
+rather than first-in-first-out, tagged by a learned odometer. The
+repository contains exactly that: JAX and PyTorch PPO training code, the
+memory backbones and their baselines, and configs for stepping stones,
+box carrying and motion tracking, with no committed tests. The selection
+rule is real and small: each camera frame decays every entry's score and
+adds its new attention weight, and a leaving entry replaces the
+lowest-scored long-term one only if it outscores it
+(<code>forget_me_not/algorithms/ppo/jax_memory_backbones/forget_me_not_memory.py:412-417</code>).
+But <code>act</code> zeroes the state of every finished environment
+before each step
+(<code>forget_me_not/algorithms/ppo/jax_ppo.py:513</code>), through
+<code>reset_state</code>
+(<code>forget_me_not/algorithms/ppo/jax_memory.py:162-163</code>); the
+ring variant keeps the cached tensors and zeroes the validity flags
+packed after them
+(<code>forget_me_not/algorithms/ppo/jax_memory_backbones/transformer_xl.py:149-157</code>,
+<code>:159-163</code>). What a checkpoint persists is actor, critic,
+optimizer and normalizer weights
+(<code>forget_me_not/algorithms/ppo/jax_agent.py:265-283</code>), the
+boundary drawn for <a
+href="#weights-as-memory-at-adapter-granularity">weights as memory</a>.
+<code>git grep -c -iE 'sqlite|remember|recall'</code> over the whole
+tree returns nothing. The <code>thirdparty/holosoma</code> submodule,
+pinned at <code class="commit-id" title="bccd4d7451640a2800ddc77e469d911a84f91994">bccd4d74…</code>, was not
+opened; the README names it as the framework this code is built on, and
+every memory backbone sits in this repository. Seconds-to-minutes visual
+recall inside one episode is a control problem, not a store an agent
+writes a claim into and later corrects.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
