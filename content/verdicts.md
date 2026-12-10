@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 977 reports.**
+**This page covers all 978 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9093,3 +9093,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider, extracted from a private source by a committed port manifest; 81,929 lines of Python in 134 modules; 102 commits from 28 August to 26 October 2026 by one author, version 0.1.0 untagged; 216 Python test files with 1,935 test functions, none covering decision heads, scope or `as_of`.
 - Study when: several coding agents on one machine must agree on rulings, see which ruling replaced which, and date a change of policy without a scheduled job.
 - Do not copy when: memory must be reviewed by a person before it is served, corrected facts must stop being retrieved, or the review step is expected to exist because the schema names it.
+
+### [`deeplaw`](../systems/deeplaw/)
+- Best idea: The write capability lives in a separate MCP process started for one owner grant, so the reading model holds no write verb and the writing one holds only the operations granted.
+- Second idea: Task checkpoints are working memory bound to a hashed project, task line, repository and worktree, and resume refuses a checkpoint whose route or snapshot differs.
+- Biggest risk: `forget` writes a terminal revision on one object id while the duplicate check reads active rows only, so the forgotten text written under a new key becomes a new active object.
+- Second risk: Every review gate in the tree accepts the reviewer from the caller: backfill promotion takes `evaluator_type: user` from the proposing grant, and inbox and asset approval take `confirm_reviewed=True` and a `reviewer_id` string.
+- Most reusable component: The admission step in `_knowledge_admission_reasons`, which drops out-of-boundary candidates before they are counted and turns lifecycle, provenance, expiry and both valid-time bounds into named rejection reasons.
+- Maturity impression: Apache-2.0; 110,474 lines of Python under src with a 14,993-line core module; 446 commits from 15 July to 28 August 2026 by one author; 2,006 committed test functions and a CI workflow running pytest; version 0.12.0 with 0.13 unreleased by its own README.
+- Study when: You want agent memory that is append-only, idempotent and auditable without a model in the write path, or coding-agent continuity that refuses to resume on the wrong task.
+- Do not copy when: You need a person to approve memory before it takes effect, or a correction that keeps a rejected value from coming back.

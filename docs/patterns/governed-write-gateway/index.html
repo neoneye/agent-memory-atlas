@@ -575,6 +575,23 @@ adoption is a no-op for entry proposals on the SQLite backend
 sweep updates and supersedes entries without reading the switch
 (<code>src/review/sweep.ts:270-310</code>). <strong>A gate on a write
 path covers every writer, background maintenance included.</strong></p>
+<p><a href="../../systems/deeplaw/">DeepLaw</a> puts the gateway in a
+different process from the read tool. The agent's
+<code>knowledge_support</code> server is annotated read-only and holds
+no write verb. Writes go through a <code>knowledge_sink</code> server
+started for one grant, whose tool enum is the grant's operation list and
+whose handler re-checks the grant, an owner-only token file, scope,
+sensitivity ceiling and rate on every call
+(<code>src/deeplaw/knowledge_sink_mcp_server.py:782-783</code>,
+<code>:1334-1341</code>;
+<code>src/deeplaw/knowledge_autonomy.py:2881-2897</code>). Each write
+needs an idempotency key and the revision it expects. The gateway checks
+a grant and not a person: backfill promotion behind it takes
+<code>evaluator_type: user</code> from the request of the grant that
+proposed the draft
+(<code>src/deeplaw/backfill/service.py:391-440</code>,
+<code>:680-692</code>). Process separation keeps a reading model from
+writing; it does not make a write reviewed.</p>
 <h3 id="gates-on-something-other-than-a-write">Gates on something other
 than a write</h3>
 <p>These are analogies rather than instances. Each puts one gate, or one

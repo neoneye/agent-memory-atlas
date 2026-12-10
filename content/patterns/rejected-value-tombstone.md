@@ -564,6 +564,8 @@ first row's reason and time.
 
 **[SwarmVault](../../systems/swarmvault/) has two refusals and its test suite asserts that neither survives a compile.** Archiving a candidate concept deletes its file and its `candidateHistory` entry, and the next compile rebuilds every concept from the stored analyses, so the archived one returns as a fresh candidate (`packages/engine/src/vault.ts:4950-4994`, `:4256`). Rejecting an approval entry sets `rejected` in that bundle's manifest, which no compile reads. `lists review bundles and applies accept or reject decisions per entry` rejects a promotion, stages a new bundle, accepts it and asserts the concept is active (`packages/engine/test/compounding.test.ts:498-568`). The decision is keyed on a bundle entry, so it binds one diff and not the value.
 
+**[DeepLaw](../../systems/deeplaw/) computes the key a tombstone would need and consults it only for active rows.** Every revision stores a `semantic_digest` of kind, title, body, semantic key and assertion, and the duplicate check matches it against `lifecycle = 'active'` revisions only (`src/deeplaw/knowledge_autonomy.py:5779-5789`, `:5837-5856`). `forget` writes a terminal revision on one object id and refuses later writes to that id, so the same words sent with a new idempotency key become a new active object; the test of resurrection uses the old id (`tests/test_autonomous_knowledge.py:968-980`). Its `content_tombstones_v4` is keyed on the bytes of a purged revision and read by purge recovery and display, never by a write (`src/deeplaw/knowledge_autonomy.py:1291-1296`, `:9528-9530`).
+
 ### Sorted by what actually stops the value
 
 The mark covers four different mechanisms. The table sorts the holders this page
