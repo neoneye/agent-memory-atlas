@@ -1370,6 +1370,22 @@ every logged file whose hash has moved since its last event
 leaving a permanent alarm. Two limits: the actor is whatever the caller
 declares, and the chain is unkeyed, so it shows a careless edit and not
 a deliberate one.</p>
+<p><a href="../../systems/epicode/">Epicode</a> writes its audit entries
+as memories, so the memory pipeline acts on them. Bulk quarantine, bulk
+restore and the dry-run confirm route each create an
+<code>op_audit</code>-labelled memory through the ordinary create path,
+and <code>GET /v1/operations/audit-log</code> lists them
+(<code>backend/src/bin/cloud/memory.rs:1485-1494</code>,
+<code>:1629-1638</code>, <code>:3262-3279</code>,
+<code>:3305-3318</code>). The create path returns the existing id for
+identical text, so a second identical operation leaves no entry, and a
+near-identical one can supersede its predecessor. Entries under 40
+characters are candidates for <code>memory_improve</code>'s LLM rewrite,
+and any entry can be purged
+(<code>backend/src/engine/gateway.rs:232-249</code>,
+<code>backend/src/engine/scheduler/api.rs:925-997</code>). Single-memory
+forget, delete, update and restore, and every background mutation, write
+nothing.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

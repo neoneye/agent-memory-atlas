@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 980 reports.**
+**This page covers all 981 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9123,3 +9123,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider; 3,995 lines of TypeScript in 25 files; 16 commits from 15 October to 2 November 2026, one contributor commit among them; 106 vitest declarations across unit, integration and a 36-query retrieval evaluation with regression floors, run in CI on three operating systems.
 - Study when: you want a deterministic, single-file memory for one developer's coding agent with supersession, an edit history and a hard delete that reaches the search index.
 - Do not copy when: you need a correction to keep its old value from being stored again, review before a note is served, or recall by meaning.
+
+### [`epicode`](../systems/epicode/)
+- Best idea: **supersede by stamping, behind a second similarity test.** A top-1 neighbour above 0.92 cosine (0.985 for dialogue) is superseded only when a sparse random-projection code agrees it is a duplicate rather than a paraphrase, and the old row keeps its id, edges and time stamps (`backend/src/engine/gateway.rs:283-356`, `backend/src/engine/sparse_code.rs`, `backend/src/engine/governor.rs:43-44`).
+- Second idea: one 4D ranking function shared by the service and its benchmark harness, so the shipped ranking cannot drift from the measured one, with tests that pin its label bridge and `as_of` slice to exact lists (`backend/src/domain/space4_search.rs:230-302`).
+- Biggest risk: **four time columns, one clock.** `valid_from`, `valid_to`, `expired_at` and `invalidated_at` are filled from the same value at every production writer, a back-dated write overwrites record time, and `as_of` cannot return a superseded memory because the lifecycle filter runs after it (`backend/src/engine/gateway.rs:253-257`, `:348-350`, `:372-375`, `backend/src/engine/scheduler/api.rs:489`, `:661-664`).
+- Second risk: two read paths skip the lifecycle filter. Hybrid search appends knowledge-graph neighbours after it, so an expired memory returns through its own `Contradicts` edge; `ctx_load` assembles forgotten and quarantined decisions into the session-start context (`backend/src/engine/scheduler/api.rs:682-716`, `backend/src/engine/gateway.rs:1190-1192`).
+- Most reusable component: the write-time reconciliation in `GatewayCenter::create_memory_with_time` with `sparse_code::encode`, in `backend/src/engine/gateway.rs` and `backend/src/engine/sparse_code.rs`.
+- Maturity impression: MIT; 46,421 lines of Rust in the backend, version 3.0.1, 458 commits from 10 June to 10 December 2026, most under the maintainer's accounts beside Dependabot and release-bot commits; 396 Rust test attributes run in CI, none run here. The S1 benchmark harness is in a private repository. One mark: `negative_eval`.
+- Study when: a hosted memory service must isolate many users by directory, reconcile near-duplicates at write time without deleting, and rank by label and era as well as by text.
+- Do not copy when: a corrected fact must stay out of every read path including the session-start context, a past date must be queryable after a correction, or a change to memory must leave a record that cannot itself be deduplicated or rewritten.

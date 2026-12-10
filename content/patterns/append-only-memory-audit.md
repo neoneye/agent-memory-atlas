@@ -628,6 +628,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [wallaby-agent-rules](../../systems/wallaby-agent-rules/) logs every write its CLI makes and treats every other write as a finding. Each event in `.memory/events.jsonl` carries a sequence number, the written file's SHA-256 and a truncated hash of the previous line, and `events verify` reports a broken chain and every logged file whose hash has moved since its last event (`extras/memory-governance/memory_governance.py:2895-2925`, `:2962-2989`). Its store is Markdown people edit by hand, so `events adopt` records such a change as an event rather than leaving a permanent alarm. Two limits: the actor is whatever the caller declares, and the chain is unkeyed, so it shows a careless edit and not a deliberate one.
 
+[Epicode](../../systems/epicode/) writes its audit entries as memories, so the memory pipeline acts on them. Bulk quarantine, bulk restore and the dry-run confirm route each create an `op_audit`-labelled memory through the ordinary create path, and `GET /v1/operations/audit-log` lists them (`backend/src/bin/cloud/memory.rs:1485-1494`, `:1629-1638`, `:3262-3279`, `:3305-3318`). The create path returns the existing id for identical text, so a second identical operation leaves no entry, and a near-identical one can supersede its predecessor. Entries under 40 characters are candidates for `memory_improve`'s LLM rewrite, and any entry can be purged (`backend/src/engine/gateway.rs:232-249`, `backend/src/engine/scheduler/api.rs:925-997`). Single-memory forget, delete, update and restore, and every background mutation, write nothing.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

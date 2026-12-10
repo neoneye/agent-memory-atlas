@@ -2326,6 +2326,24 @@ records cannot crowd an in-view one out of a one-candidate pool
 view. The filter applies only when the caller passes <code>scope</code>,
 and the full profile's <code>memory.search</code> advertises
 <code>galaxy</code> instead, which its handler never reads.</p>
+<p><a href="../../systems/epicode/">Epicode</a> isolates tenants by
+directory and spells its project key two ways. Each request resolves an
+engine on <code>data/users/&lt;user_id&gt;/</code>, with no user key on
+a record (<code>backend/src/engine/user_manager.rs:1116-1119</code>).
+Inside it, the rules route labels <code>project:&lt;name&gt;</code> and
+<code>decision_record</code> labels the bare name
+(<code>backend/src/bin/cloud/memory.rs:2494-2500</code>,
+<code>backend/src/engine/mcp/handlers/records.rs:194-198</code>). Search
+admits either, by equality or by a <code>project:&lt;name&gt;</code>
+prefix that lets <code>app</code> match
+<code>project:application</code>, and only when the caller passes
+<code>project</code>; <code>ctx_load</code> matches the bare label or a
+content substring
+(<code>backend/src/engine/search_engine.rs:1414-1422</code>,
+<code>backend/src/engine/mcp/handlers/io.rs:336-339</code>).
+<code>POST /v1/projects/switch</code> persists a current project that no
+search reads (<code>backend/src/engine/mod.rs:73</code>,
+<code>:302</code>).</p>
 <p><a href="../../systems/devmemory/">DevMemory</a> puts the key in the
 retriever's type. <code>RetrievalFilters</code> declares
 <code>projectId</code> as a required field with the comment <em>"there

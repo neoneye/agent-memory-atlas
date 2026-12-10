@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 980 reports.</strong></p>
+<p><strong>This page covers all 981 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40904,6 +40904,56 @@ delete that reaches the search index.</li>
 <li>Do not copy when: you need a correction to keep its old value from
 being stored again, review before a note is served, or recall by
 meaning.</li>
+</ul>
+<h3 id="epicode"><a
+href="../systems/epicode/"><code>epicode</code></a></h3>
+<ul>
+<li>Best idea: <strong>supersede by stamping, behind a second similarity
+test.</strong> A top-1 neighbour above 0.92 cosine (0.985 for dialogue)
+is superseded only when a sparse random-projection code agrees it is a
+duplicate rather than a paraphrase, and the old row keeps its id, edges
+and time stamps (<code>backend/src/engine/gateway.rs:283-356</code>,
+<code>backend/src/engine/sparse_code.rs</code>,
+<code>backend/src/engine/governor.rs:43-44</code>).</li>
+<li>Second idea: one 4D ranking function shared by the service and its
+benchmark harness, so the shipped ranking cannot drift from the measured
+one, with tests that pin its label bridge and <code>as_of</code> slice
+to exact lists
+(<code>backend/src/domain/space4_search.rs:230-302</code>).</li>
+<li>Biggest risk: <strong>four time columns, one clock.</strong>
+<code>valid_from</code>, <code>valid_to</code>, <code>expired_at</code>
+and <code>invalidated_at</code> are filled from the same value at every
+production writer, a back-dated write overwrites record time, and
+<code>as_of</code> cannot return a superseded memory because the
+lifecycle filter runs after it
+(<code>backend/src/engine/gateway.rs:253-257</code>,
+<code>:348-350</code>, <code>:372-375</code>,
+<code>backend/src/engine/scheduler/api.rs:489</code>,
+<code>:661-664</code>).</li>
+<li>Second risk: two read paths skip the lifecycle filter. Hybrid search
+appends knowledge-graph neighbours after it, so an expired memory
+returns through its own <code>Contradicts</code> edge;
+<code>ctx_load</code> assembles forgotten and quarantined decisions into
+the session-start context
+(<code>backend/src/engine/scheduler/api.rs:682-716</code>,
+<code>backend/src/engine/gateway.rs:1190-1192</code>).</li>
+<li>Most reusable component: the write-time reconciliation in
+<code>GatewayCenter::create_memory_with_time</code> with
+<code>sparse_code::encode</code>, in
+<code>backend/src/engine/gateway.rs</code> and
+<code>backend/src/engine/sparse_code.rs</code>.</li>
+<li>Maturity impression: MIT; 46,421 lines of Rust in the backend,
+version 3.0.1, 458 commits from 10 June to 10 December 2026, most under
+the maintainer's accounts beside Dependabot and release-bot commits; 396
+Rust test attributes run in CI, none run here. The S1 benchmark harness
+is in a private repository. One mark: <code>negative_eval</code>.</li>
+<li>Study when: a hosted memory service must isolate many users by
+directory, reconcile near-duplicates at write time without deleting, and
+rank by label and era as well as by text.</li>
+<li>Do not copy when: a corrected fact must stay out of every read path
+including the session-start context, a past date must be queryable after
+a correction, or a change to memory must leave a record that cannot
+itself be deduplicated or rewritten.</li>
 </ul>
         </article>
       </div>

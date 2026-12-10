@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust multi-tenant memory
+service: SQLite per user, BM25, HNSW and a 4D label-and-era graph
+ranking, with supersede-on-write and validity columns one clock fills.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Epicode — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust multi-tenant memory
+service: SQLite per user, BM25, HNSW and a 4D label-and-era graph
+ranking, with supersede-on-write and validity columns one clock fills.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Epicode — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust multi-tenant memory
+service: SQLite per user, BM25, HNSW and a 4D label-and-era graph
+ranking, with supersede-on-write and validity columns one clock fills.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Epicode — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Epicode",
+      "description": "A Rust multi-tenant memory service: SQLite per user, BM25, HNSW and a 4D label-and-era graph ranking, with supersede-on-write and validity columns one clock fills.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A per-user memory service whose four time
+columns are filled from one clock</p>
+          <h1>Epicode</h1>
+          <p class="document-deck">A Rust multi-tenant memory service:
+SQLite per user, BM25, HNSW and a 4D label-and-era graph ranking, with
+supersede-on-write and validity columns one clock fills.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/sunormesky-max/epicode">
+              <span>Source</span>
+              <strong>sunormesky-max/epicode</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/sunormesky-max/epicode/commit/3aa5faeb5d781d1becb09332b20b3d2419c6f8b4" title="3aa5faeb5d781d1becb09332b20b3d2419c6f8b4">
+              <span>Analyzed revision</span>
+              <code>3aa5faeb…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/sunormesky-max--epicode" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>sunormesky-max--epicode</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with backend/Cargo.toml, guard/Cargo.toml and the
+Python and TypeScript SDK manifests; no rider. The S1 ranking harness
+behind the published 4D verdict was moved to a private
+repository</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>46,421
+lines of Rust in backend/src and backend/tests; the memory path is
+engine/gateway.rs (1,707 lines), engine/scheduler/api.rs (1,235),
+engine/search_engine.rs (2,079), engine/storage.rs (2,672),
+domain/space4.rs (1,515) and the REST handlers in bin/cloud/memory.rs
+(3,576)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>458
+commits from 10 June to 10 December 2026, 252 under the maintainer's two
+accounts, 66 more from a local identity, 85 by Dependabot and 51 release
+commits by github-actions[bot]; version 3.0.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>396
+Rust test attributes in 55 files, run by cargo test --all-targets in CI,
+plus 18 TypeScript, JavaScript and Python test files; none run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Epicode is a self-hostable, multi-tenant memory service in Rust with
+a hosted instance. Agents write short text memories over REST or MCP;
+each is embedded, placed in a geometric space, linked into a knowledge
+graph and searched by BM25, HNSW and a 4D ranking whose fourth axis is
+log-compressed time. Notable: a write is checked against its nearest
+neighbour, and a near-duplicate supersedes the older memory by stamping
+it rather than deleting it. Weak: the time model is declared as two axes
+and filled from one clock, and two read paths skip the filter that hides
+superseded memories.</p>
+<p>The schema carries <code>valid_from</code>, <code>valid_to</code>,
+<code>expired_at</code> and <code>invalidated_at</code>, and the 4D
+index defines a "believed true, actually false" band between the last
+two. Every production writer stamps the pair with the same value, so the
+band has zero width outside tests. Correction is a stamp plus a label;
+the label an agent sets for an incorrect memory demotes it in ranking
+and leaves it in results.</p>
+<p><strong>Licence.</strong> MIT, and what the tree withholds is the
+evidence for its headline ranking claim. <code>docs/benchmarks.md</code>
+reports a 4D-versus-hybrid verdict from 109 real queries and three LLM
+judges. <code>ROADMAP.md:15</code> records that the S1 shadow engine
+that produced it was moved <em>"into a separate private
+repository"</em>. The shipped ranking is one function both sides call
+(<code>backend/src/domain/space4_search.rs</code>), and neither the
+harness nor its query set is committed.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a text string the caller writes, with labels. Nothing is
+extracted from it: the system classifies labels with an LLM when the
+caller gives no domain label, embeds it, and stores it whole. There is
+no separate fact, profile or belief layer.</p>
+<p><strong>How a thing becomes a memory.</strong> A write is admitted
+unless its exact text is already stored, in which case the existing id
+is returned (<code>backend/src/engine/gateway.rs:232-249</code>). It is
+then compared with its single nearest neighbour. Above 0.92 cosine, or
+0.985 for dialogue, and with a sparse-code overlap of at least 0.5, the
+new memory supersedes the neighbour (<code>:286-356</code>). Between
+0.75 and 0.92, a new text containing one of eight phrases such as
+<em>"no longer"</em> or <em>"switched to"</em> expires the neighbour and
+draws a <code>Contradicts</code> edge to it (<code>:357-382</code>,
+<code>:545-557</code>).</p>
+<p><strong>The state machine</strong> is derived, not stored.
+<code>Lifecycle::of</code> reads the labels and <code>valid_to</code>: a
+<code>superseded</code> label or any <code>valid_to</code> is
+<code>Superseded</code>, a <code>quarantine</code> label is
+<code>Quarantined</code>, anything else is <code>Active</code>
+(<code>backend/src/domain/ops.rs:13-31</code>).</p>
+<pre class="text"><code>            write
+              |
+           Active ---- dream cycle: junk, low mass, or unread ~60 days ----&gt; Quarantined
+              |                                                                 |
+   supersede on write, contradiction,                          heal (admin), bulk restore,
+   forget, session/bridge TTL, zombie sweep                    memory_update dropping the label
+              |                                                                 |
+          Superseded  &lt;---- memory_restore clears valid_to ----                 v
+              |                                                              Active
+     90 days past valid_to -&gt; tetrahedrons_archive      explicit delete -&gt; purged</code></pre>
+<p><strong>How it stops being believed.</strong> It mostly does not: the
+design rule is <em>"Memories can be demoted, but not removed from
+retrieval"</em> (<code>docs/architecture.md</code>, Importance Floor).
+Supersession, forgetting and TTL set <code>valid_to</code>, and default
+search hides any row with <code>valid_to</code> or a
+<code>quarantine</code> label
+(<code>backend/src/engine/scheduler/api.rs:1203-1207</code>). A
+correction through <code>feedback_submit</code> with
+<code>incorrect</code>, <code>outdated</code> or <code>superseded</code>
+adds the label <code>outdated</code> and lowers importance, which costs
+the memory 0.3 of score on the hybrid path and nothing else
+(<code>backend/src/engine/mcp/handlers/system.rs:55-100</code>,
+<code>backend/src/engine/scheduler/api.rs:645-652</code>).</p>
+<p><strong>The dream cycle removes from retrieval by disuse.</strong> A
+memory older than 30 days whose derived importance has fallen below 0.3
+is quarantined, at most ten per pass
+(<code>backend/src/engine/dream.rs:104-144</code>). Derived importance
+is <code>(base + ln(access)*0.3) * 0.98^days_since_review</code>, so a
+base-1.0 memory never retrieved crosses 0.3 after about 60 days
+(<code>backend/src/domain/tetra.rs:136-148</code>). Quarantine is then
+hidden by the same governance filter, which the importance floor does
+not reach.</p>
+<p>Memory is agent-controlled and background-managed at once. The agent
+creates, updates, forgets, restores, deletes and LLM-rewrites; the
+scheduler quarantines, expires and merges. No memory waits on a
+person.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A write supersedes or expires its nearest neighbour by stamping one clock value into four columns; default search hides stamped and quarantined rows, and two read paths do not</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A write supersedes or expires its nearest neighbour by stamping one clock value into four columns; default search hides stamped and quarantined rows, and two read paths do not
+flowchart TD
+  w[&quot;remember / memory_create&lt;br/&gt;optional story timestamp&quot;]
+  w --&gt; dup{&quot;same exact text&lt;br/&gt;already stored?&quot;}
+  dup --&gt;|&quot;yes, even if forgotten&quot;| same[&quot;existing id returned&lt;br/&gt;nothing written&quot;]
+  dup --&gt;|&quot;no&quot;| nn[&quot;top-1 HNSW neighbour&quot;]
+  nn --&gt;|&quot;cos above 0.92&lt;br/&gt;sparse overlap 0.5&quot;| sup[&quot;old: superseded label&lt;br/&gt;valid_to = ts&lt;br/&gt;invalidated_at = ts&quot;]
+  nn --&gt;|&quot;0.75 to 0.92 and&lt;br/&gt;a trigger phrase&quot;| con[&quot;old: expired_at = ts&lt;br/&gt;valid_to = ts&lt;br/&gt;Contradicts edge&lt;br/&gt;new to old&quot;]
+  nn --&gt; row[&quot;new row:&lt;br/&gt;timestamp = valid_from = ts&quot;]
+  sup ~~~ dream
+  dream[&quot;dream cycle:&lt;br/&gt;unread about 60 days&quot;] --&gt; q[&quot;quarantine label&quot;]
+  q ~~~ gov
+  gov{&quot;governance_visible:&lt;br/&gt;no valid_to,&lt;br/&gt;no quarantine&quot;}
+  gov --&gt; page[&quot;search page:&lt;br/&gt;space4, hybrid,&lt;br/&gt;exact, semantic&quot;]
+  page --&gt; kg[&quot;hybrid: KG expansion&lt;br/&gt;appended after&lt;br/&gt;the filter&quot;]
+  kg --&gt;|&quot;Contradicts edge&quot;| back[&quot;superseded row&lt;br/&gt;back in results&quot;]
+  back ~~~ ctx
+  ctx[&quot;ctx_load at session start:&lt;br/&gt;list_by_labels,&lt;br/&gt;no lifecycle filter&quot;]
+  ctx --&gt; stale[&quot;forgotten decisions,&lt;br/&gt;quarantined patterns&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The backend is one Rust crate, <code>epicode</code>, with four
+binaries (<code>backend/Cargo.toml:47-61</code>):
+<code>epicode-cloud</code>, the multi-tenant Axum server;
+<code>epicode-mcp</code>, a stdio MCP server over a local data
+directory; <code>epicode-bench</code>; and <code>epicode-migrate</code>
+for re-embedding. A React 19 console sits in <code>frontend/</code>, a
+Python stdio bridge to the hosted service in <code>mcp-bridge/</code>,
+Python and TypeScript SDKs in <code>backend/sdk/</code>, and
+<code>epicode-guard</code>, an nftables intrusion ban daemon, in
+<code>guard/</code>.</p>
+<p>Each user gets an <code>Engine</code> built on
+<code>data/users/&lt;user_id&gt;/</code>, with a validated id
+(<code>backend/src/engine/user_manager.rs:1049-1058</code>,
+<code>:1116-1119</code>). An engine holds the <code>Space</code>
+(tetrahedra and vertices behind <code>RwLock</code>), a
+<code>KnowledgeGraph</code>, the <code>GatewayCenter</code> write path,
+a <code>SearchEngineState</code> with HNSW and cached BM25, the optional
+<code>Space4Mirror</code>, and a <code>SchedulerCenter</code> that runs
+that user's maintenance loop. The ONNX bge-m3 session is shared across
+users; the stores are not.</p>
+<p>SQLite holds <code>tetrahedrons</code> (one row per memory),
+<code>relations</code>, <code>concepts</code>, <code>recall_log</code>,
+<code>outcome_event</code>, <code>health_snapshots</code> and
+<code>tetrahedrons_archive</code>
+(<code>backend/src/engine/storage.rs:21-75</code>,
+<code>:292-325</code>). HNSW, the label index, the content-hash index
+and the 4D mirror are rebuilt in process on load.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>deploy/docker-compose.yml</code> runs nginx, the backend and
+the frontend. The embedding model runs in process on CPU; an LLM API key
+is optional and is used for label classification, rerank and
+<code>memory_improve</code>. Nothing needs an API key to store a memory
+if labels are supplied. The SQLite file is readable with
+<code>sqlite3</code> unless <code>EPICODE_MASTER_KEY</code> is set, in
+which case content is AES-256-GCM per field
+(<code>backend/src/engine/mod.rs:218-228</code>,
+<code>backend/src/engine/storage.rs:477-495</code>). Self-hosted
+instances get the 4D default only with
+<code>EPICODE_SPACE4_LIVE=1</code>.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> REST <code>POST /v1/remember</code>
+(<code>backend/src/bin/cloud/memory.rs:201-288</code>) takes
+<code>content</code>, <code>labels</code> and an optional
+<code>timestamp</code>. With a timestamp it calls
+<code>api_create_memory_at</code>, which skips classification
+(<code>backend/src/engine/scheduler/api.rs:5-17</code>); without one,
+<code>api_create_memory_full</code> classifies with the LLM when no
+domain label is present (<code>:34-208</code>, the call at
+<code>:70-72</code>). Both reach
+<code>GatewayCenter::create_memory_with_time</code>
+(<code>backend/src/engine/gateway.rs:200-598</code>). MCP
+<code>memory_create</code> and the record tools
+(<code>decision_record</code>, <code>bug_memory</code>,
+<code>pattern_learn</code>) reach the same gateway.</li>
+<li><strong>Reconciliation on write.</strong> Content-hash dedup
+(<code>gateway.rs:232-249</code>), the top-1 supersede and contradiction
+branches (<code>:283-414</code>), the payload with
+<code>timestamp: ts</code> and <code>valid_from: ts</code>
+(<code>:424-444</code>), HNSW insert and 4D mirror projection
+(<code>:480-497</code>), a <code>Precedes</code> chain within ten
+minutes per source agent (<code>:499-523</code>),
+<code>auto_link_one</code>, and the <code>Contradicts</code> flush
+(<code>:545-557</code>).</li>
+<li><strong>Retrieval.</strong> <code>api_search_inner</code>
+(<code>backend/src/engine/scheduler/api.rs:465-724</code>) branches on
+mode. Space4 and the account default filter with
+<code>governance_visible</code> and back-fill from hybrid
+(<code>:478-516</code>, <code>:1212-1235</code>); exact and semantic
+filter inline (<code>:538-541</code>, <code>:569-572</code>); hybrid
+reranks, boosts, penalises <code>outdated</code>, filters
+(<code>:656-675</code>), then appends knowledge-graph expansion
+(<code>:682-708</code>) and applies <code>passes_filters_pub</code>
+(<code>:711-716</code>).</li>
+<li><strong>Context assembly.</strong> MCP <code>ctx_load</code>
+(<code>backend/src/engine/mcp/handlers/io.rs:219-470</code>) infers a
+task from recent session summaries, runs <code>api_search</code>, adds
+<code>list_by_labels</code> results for <code>session-summary</code>,
+<code>decision</code> and <code>pattern</code>, and returns an assembled
+narrative from <code>ContextAssembler::assemble</code>. Without a task
+it lists decisions, patterns, bugs, sessions and preferences by label,
+plus <code>api_load_context</code>
+(<code>backend/src/engine/scheduler/api.rs:1005-1047</code>).</li>
+<li><strong>Correction and deletion.</strong>
+<code>api_forget_memory</code> (<code>api.rs:324-364</code>),
+<code>tool_memory_restore</code>
+(<code>backend/src/engine/mcp/handlers/memory.rs:507-541</code>),
+<code>api_delete_memory</code> and <code>purge_tetra</code>
+(<code>api.rs:1076-1115</code>,
+<code>backend/src/engine/scheduler/tasks.rs:86-111</code>),
+<code>feedback_submit</code> corrections
+(<code>backend/src/engine/mcp/handlers/system.rs:55-120</code>), and the
+bulk routes behind a dry-run token
+(<code>backend/src/bin/cloud/memory.rs:1387</code>, <code>:1534</code>,
+<code>:2977</code>, <code>:3138</code>).</li>
+<li><strong>Background.</strong> <code>SchedulerCenter</code> ticks per
+user; <code>LifecycleGovernor</code> handles TTL and zombie tombstones
+(<code>backend/src/engine/governor.rs:100-200</code>),
+<code>auto_dream</code> runs the dream cycle every 50 ticks
+(<code>backend/src/engine/auto_pipeline.rs:178-200</code>), and storage
+archives rows past <code>valid_to</code>
+(<code>backend/src/engine/storage.rs:674-700</code>).</li>
+<li><strong>Tests.</strong>
+<code>backend/src/engine/scheduler/tests.rs</code>,
+<code>backend/src/domain/space4_search.rs:204-342</code>,
+<code>backend/src/engine/dream.rs:396-840</code>,
+<code>backend/src/engine/mcp/tests.rs</code> and
+<code>backend/tests/*.rs</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>tetrahedrons(id, core_x, core_y, core_z, core_w, content, content_hash,
+             labels JSON, mass, timestamp, aliases, vertex_ids, embedding,
+             importance, enforced, rationale, access_count, memory_type,
+             valid_from, valid_to, identity_stamp, source_agent,
+             last_reviewed_ts, expired_at, invalidated_at, memory_class)
+relations(source, target, rel_type, strength)   -- Similar, Contradicts, Precedes, ...
+recall_log(recall_id, ts, user_id, task_id, tool, query_hash, query_text, returned, sources)
+outcome_event(ts, user_id, task_id, kind, recall_ids, surfaced, adopted, payload)
+tetrahedrons_archive  -- same columns, embedding NULL</code></pre>
+<p><strong>Four time fields and one clock.</strong> The struct comment
+states the intent: <code>expired_at</code> is when the fact ceased,
+<code>invalidated_at</code> when the system learned it, with the example
+of a job changed in January and reported in March
+(<code>backend/src/domain/tetra.rs:93-101</code>). The writers do not
+separate them. A write's <code>timestamp</code> and
+<code>valid_from</code> both take the caller's story time when one is
+given and the clock otherwise
+(<code>backend/src/engine/gateway.rs:253-257</code>, <code>:428</code>,
+<code>:438</code>). Supersession stamps <code>valid_to</code> and
+<code>invalidated_at</code> with that same <code>ts</code>
+(<code>:348-350</code>); the contradiction branch stamps
+<code>expired_at</code> and <code>valid_to</code> with it
+(<code>:372-375</code>); forget stamps <code>valid_to</code> and
+<code>invalidated_at</code> with <code>now</code>
+(<code>backend/src/engine/scheduler/api.rs:338-342</code>). The
+scheduler comment on the story-time path says
+<em>"系统时间由gateway内部记录"</em>, that the gateway records system
+time internally (<code>api.rs:4</code>); it does not, because the row
+has no other time column.</p>
+<p><strong>The project key has two spellings and three readers.</strong>
+<code>POST /v1/rules/learn</code> adds a
+<code>project:&lt;name&gt;</code> label
+(<code>backend/src/bin/cloud/memory.rs:2494-2500</code>).
+<code>decision_record</code> adds the bare name
+(<code>backend/src/engine/mcp/handlers/records.rs:194-198</code>).
+Search admits a label equal to the name or starting with
+<code>project:&lt;name&gt;</code>, so <code>app</code> matches
+<code>project:application</code>
+(<code>backend/src/engine/search_engine.rs:1414-1422</code>).
+<code>ctx_load</code> admits a bare label equal to the name or content
+containing it
+(<code>backend/src/engine/mcp/handlers/io.rs:336-339</code>).
+<code>POST /v1/projects/switch</code> persists
+<code>current_project</code> (<code>memory.rs:2354-2397</code>), and
+nothing on the search path reads it.</p>
+<p>The tenant boundary is the directory. Every request resolves the
+engine from the authenticated user id, and no record carries a user key.
+That is a physical partition, and it is the boundary that matters for a
+hosted service; it is not a scope key on a record.</p>
+<p><code>enforced</code> is a column, set only through
+<code>pattern_learn</code> and the rules route, and refuses forget,
+delete and automatic demotion. <code>identity</code> is a label that
+refuses purge. <code>memory_class</code> is <code>permanent</code> by
+default; the MCP create path sets <code>session</code> for session
+summaries, saved context and observations, which the governor expires
+after 7 days, and <code>bridge</code> expires after 1 day
+(<code>backend/src/engine/mcp/mod.rs:327-350</code>,
+<code>backend/src/engine/governor.rs:171-183</code>). An expired session
+summary still feeds <code>ctx_load</code>'s task inference, which reads
+summaries by label.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated: <code>memory_search</code>,
+<code>memory_recall</code> and <code>ctx_load</code> on MCP;
+<code>/v1/search</code> and <code>/v1/recall</code> on REST. The REST
+limit is 200.</p>
+<p><strong>Space4</strong> maps the query to the account's labels by
+whole-word match, takes the cells valid at <code>as_of</code> (now by
+default), seeds by era proximity, runs personalised PageRank over cells
+that share a vertex, and scores <code>0.6*ppr + 0.4*seed</code>; only
+label seeds are hits (<code>backend/src/domain/space4_search.rs</code>,
+<code>docs/architecture.md</code>). The service then drops cells with
+<code>valid_to</code> at or before now or a <code>superseded</code>
+label (<code>backend/src/engine/search_engine.rs:866-876</code>) and
+applies <code>governance_visible</code>.</p>
+<p><strong>Hybrid</strong> expands the query with synonyms, fuses BM25
+and HNSW, reranks by intent, adds 0.08 for the best-matching cluster,
+0.06 for importance at least 2.5 and 0.04 for more than five accesses,
+subtracts 0.3 for <code>outdated</code> or <code>superseded</code>, and
+drops quarantined and <code>valid_to</code> rows
+(<code>backend/src/engine/scheduler/api.rs:582-675</code>). It then
+walks the knowledge graph one to three hops, by average degree, from the
+top ten and appends each neighbour at <code>strength*0.7</code>
+(<code>:682-708</code>,
+<code>backend/src/engine/knowledge.rs:834-870</code>). The only later
+filter is <code>passes_filters_pub</code>, which checks labels,
+importance, project and <code>since</code> and neither
+<code>valid_to</code> nor <code>quarantine</code>
+(<code>backend/src/engine/search_engine.rs:1428-1460</code>). A memory
+expired by the contradiction branch has a <code>Contradicts</code> edge
+from its replacement of strength 0.35 to 0.85, so a query that hits the
+replacement appends the expired memory one hop later.</p>
+<p><strong><code>as_of</code> cannot reach a superseded memory.</strong>
+The predicate <code>valid_from &lt;= as_of &lt; valid_to</code> is
+implemented
+(<code>backend/src/engine/search_engine.rs:1398-1412</code>). Every mode
+of <code>api_search_inner</code> then removes any row with
+<code>valid_to</code>, whatever the <code>as_of</code>
+(<code>api.rs:489</code>, <code>:538-541</code>, <code>:569-572</code>,
+<code>:661-664</code>). The tool description offers it for asking where
+someone lived at a past date
+(<code>backend/src/engine/mcp/registry.rs:163</code>); the read answers
+it only for memories nothing has superseded. The as_of test in the
+gateway seeds three notes, none superseded
+(<code>backend/src/engine/gateway.rs:1609-1668</code>).</p>
+<p><strong>Session-start context does not filter lifecycle.</strong>
+<code>ctx_load</code> and <code>api_load_context</code> read through
+<code>list_by_labels</code>, whose include predicate is
+<code>|_, _| true</code>
+(<code>backend/src/engine/gateway.rs:1190-1192</code>), and
+<code>ContextAssembler</code> checks neither field. A forgotten decision
+or a quarantined pattern is assembled into the session-start narrative
+the tool description tells the agent to load <em>"at the START of every
+new session"</em>
+(<code>backend/src/engine/mcp/registry.rs:329</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous. REST <code>remember</code> runs the whole
+gateway in <code>spawn_blocking</code> and returns after it: LLM
+classification when no domain label is given, which the source comments
+put at 5 to 11 seconds a memory
+(<code>backend/src/bin/cloud/memory.rs:88</code>), and a bge-m3
+embedding at 0.1 to 4 seconds by length
+(<code>docs/architecture.md</code>, Embedding budget). The memory is in
+HNSW and searchable when the call returns.
+<code>POST /v1/ingest/batch</code> takes 64 items and pre-warms
+embeddings in one batch.</p>
+<p>Updates are in place. <code>memory_update</code> replaces content,
+labels or aliases and recomputes the embedding and hash.
+<code>memory_improve</code> asks the LLM to rewrite up to ten memories
+under 40 characters, or with no labels, into a longer text, and writes
+it over the original with a 60-character
+<code>[improved from: ...]</code> suffix
+(<code>backend/src/engine/scheduler/api.rs:925-997</code>). Both are on
+the agent's tool surface.</p>
+<p>The maintenance loop scans each user's whole space per pass: the
+governor's TTL and zombie sweeps, duplicate and contradiction scans over
+the first 100 and 80 rows, and the dream cycle's mass decay and
+quarantine. A test pins that maintenance calls no model and keeps every
+memory (<code>backend/src/engine/scheduler/tests.rs:924-968</code>). The
+archive sweep moves rows more than 90 days past
+<code>valid_to</code>.</p>
+<p>Prompt injection reaches the store as content. A
+<code>LayerPipeline</code> screens creates and records denials as
+memories (<code>backend/src/engine/layer_pipeline.rs:247-258</code>).
+Provenance is <code>source_agent</code> and <code>identity_stamp</code>;
+no ranking or filter in <code>search_engine.rs</code> or
+<code>scheduler/api.rs</code> reads either.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Under the default compact catalog, MCP exposes seven family tools,
+<code>memory</code>, <code>identity</code>, <code>context</code>,
+<code>pattern</code>, <code>workspace</code>, <code>space</code> and
+<code>system</code>, each selecting an operation;
+<code>EPICODE_MCP_CATALOG=full</code> lists the thirty flat tools
+(<code>backend/src/engine/mcp/catalog.rs:1-30</code>,
+<code>backend/src/engine/mcp/registry.rs</code>). The agent holds
+<code>create</code>, <code>update</code>, <code>delete</code>,
+<code>forget</code>, <code>restore</code>, <code>improve</code>,
+<code>feedback</code> with corrections and manual graph edges, and the
+record tools. Sub-accounts carry roles, and the MCP handler takes a role
+gate per account
+(<code>backend/src/engine/mcp/mod.rs:450-454</code>).</p>
+<p>No context is injected automatically; the host must call
+<code>ctx_load</code>. The Python bridge in <code>mcp-bridge/</code>
+exposes four tools over REST, pointed at the hosted service unless
+<code>EPICODE_BASE_URL</code> says otherwise. Adapting the service to
+another agent means pointing an MCP client at <code>/mcp</code> with an
+API key.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>One clock, four columns.</strong> The 4D index is designed
+around the gap between <code>expired_at</code> and
+<code>valid_to</code>: a cell in that band is
+<code>BelievedStale</code>, ranked at half weight
+(<code>backend/src/domain/space4.rs:60-72</code>, <code>:119-127</code>,
+<code>:880-888</code>). The only production writer of
+<code>expired_at</code> sets <code>valid_to</code> to the same value in
+the next line (<code>backend/src/engine/gateway.rs:372-375</code>), and
+the only tests that open the band set <code>expired_at</code> by hand
+(<code>backend/src/domain/space4_search.rs:304-325</code>). With a
+back-dated write, the row keeps the story time and loses the write
+time.</p>
+<p><strong>Exact restatement after forgetting is absorbed.</strong> The
+content-hash index covers every row including forgotten and superseded
+ones, and only a purge removes an entry
+(<code>backend/src/engine/index_manager.rs:72-90</code>,
+<code>backend/src/engine/gateway.rs:56-67</code>). A user who forgets "I
+live in Paris" and later says the same words again gets
+<code>status: exists</code> and the old, invisible id. That blocks
+re-assertion of the identical text, by accident and by record id; a
+paraphrase walks past, and the user cannot reinstate the fact by
+repeating it.</p>
+<p><strong>The audit trail is made of memories.</strong> Bulk
+quarantine, bulk restore and the confirm route write an
+<code>op_audit</code> memory through the ordinary create path
+(<code>backend/src/bin/cloud/memory.rs:1485-1494</code>,
+<code>:1629-1638</code>, <code>:3262-3279</code>).
+<code>[op_audit] delete on 2 target(s) (risk=low): 2 affected</code>
+written twice is deduplicated by hash, so the second operation leaves no
+entry. Near-identical entries can supersede each other on the 0.92 rule.
+Entries under 40 characters are candidates for
+<code>memory_improve</code>'s LLM rewrite, and any entry can be purged
+by <code>memory_delete</code>. Single-memory forget, delete, update,
+restore and every background mutation write none.</p>
+<p><strong>Bulk operations need a token the same caller
+receives.</strong> <code>dry-run</code> returns a confirmation token and
+<code>confirm</code> consumes it only for the user who created it
+(<code>memory.rs:3150-3161</code>). That guards a slip, not a decision;
+it is not a review surface, and single-memory delete and forget need no
+token.</p>
+<p><strong>Quarantine is a quality status, not a belief.</strong> It is
+set for <code>junk</code> labels, mass at the floor, or 30-plus days
+with derived importance under 0.3, and it hides the memory from every
+search mode. <code>memory_update</code> replaces the label list, so the
+agent can add or strip <code>quarantine</code> and <code>outdated</code>
+directly.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The Rust suite has 396 test attributes. The memory-relevant ones pin
+the lifecycle operations (<code>backend/src/domain/ops.rs</code>),
+governor TTL and tombstone importance
+(<code>backend/src/engine/governor.rs:570-665</code>), the dream cycle's
+quarantine and merge rules
+(<code>backend/src/engine/dream.rs:396-840</code>), concurrency of
+governor, dream and payload write-back (<code>backend/tests/</code>),
+the MCP catalog and role gate
+(<code>backend/src/engine/mcp/tests.rs</code>), and the 4D ranking.</p>
+<p><strong>Negative cases that can fail.</strong>
+<code>backfill_default_respects_governance_dedup_and_the_limit</code>
+passes a quarantined, an expired and a below-threshold payload among
+seven candidates and asserts the page is exactly <code>[7, 3, 9]</code>
+(<code>backend/src/engine/scheduler/tests.rs:682-746</code>).
+<code>diffusion_never_promotes_an_off_label_cell</code> docks an
+off-label cell onto a seed and asserts the hits are exactly
+<code>[kg]</code>, and <code>as_of_slices_before_ranking</code> asserts
+a query before the late cell returns exactly <code>[early]</code>
+(<code>backend/src/domain/space4_search.rs:230-302</code>). These earn
+<code>negative_eval</code>. The live-default test's quarantine case
+asserts an empty result (<code>scheduler/tests.rs:668-679</code>), which
+an empty retriever also passes.</p>
+<p>No test covers the knowledge-graph expansion against an expired
+neighbour, <code>ctx_load</code> against forgotten or quarantined
+memories, or <code>as_of</code> against a superseded memory. The
+<code>as_of</code> MCP test checks only that the filter parses
+(<code>backend/src/engine/mcp/tests.rs:53-65</code>).</p>
+<p><code>docs/benchmarks.md</code> carries latency tables from May 2026
+under a model since replaced, and the S1 verdict of 1 December 2026: a
+mean +0.10 nDCG for 4D over hybrid on time-anchored synthetic queries
+across five seeds, and 74 to 28 from three LLM judges on 109 real
+queries. Neither the harness nor the queries are committed.
+<code>backend/src/bin/bench_real.rs</code> is a throughput benchmark. No
+paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Supersede by stamping, gated by a second similarity
+test.</strong> Cosine alone cannot tell a paraphrase from a duplicate at
+0.92 to 0.95; a sparse random-projection code with a winner-take-all
+overlap threshold can, and a failed gate downgrades to a label merge
+instead of a supersede.</li>
+<li><strong>A dialogue-specific supersede threshold.</strong> One
+threshold for knowledge and chat turns collapsed a 628-write pilot to
+86, per the governor's comment.</li>
+<li><strong>One ranking function for the service and the
+benchmark.</strong> A ported copy of a ranking drifts; a shared function
+cannot.</li>
+<li><strong>A dry-run that returns the affected set and a token bound to
+the caller</strong> before any bulk delete or quarantine.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Declaring two time axes and writing one value into
+both.</strong> If the write path has only one clock, store one column,
+or the as-of read promises what the data cannot hold.</li>
+<li><strong>A lifecycle filter applied per mode rather than at the
+result boundary.</strong> Here every mode filters, and the
+knowledge-graph expansion appended after the filter and the
+session-start context do not.</li>
+<li><strong>Audit entries written through the memory write
+path.</strong> Dedup, supersede, quality quarantine and LLM rewrite all
+apply to them.</li>
+<li><strong>Retrieval removal by disuse under a rule that promises
+otherwise.</strong> Either keep unread memories retrievable or say they
+leave.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Epicode suits an operator who wants a hosted or self-hosted memory
+service in one Rust binary with an embedding model in process, many
+users isolated by directory, and an agent that writes short notes and
+searches them. It assumes the agent's notes are true as written and that
+correcting one means writing a newer, similar one. Anyone who needs to
+ask what was true at a past date after a correction, to audit who
+changed a memory, or to keep a corrected value out of the session-start
+context should choose another design, or patch the two read paths
+first.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the zero-width shadow band intended until an extractor can date
+when a fact ceased, or should the contradiction branch leave
+<code>valid_to</code> open?</li>
+<li>Should <code>as_of</code> bypass <code>governance_visible</code> for
+rows whose <code>valid_to</code> lies after the requested moment?</li>
+<li>Is the 60-day quarantine of unread memories intended, given the
+importance floor's wording?</li>
+<li>Is <code>current_project</code> meant to scope search, and which
+project spelling is canonical?</li>
+<li>Will the S1 harness and query set be published with the
+verdict?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>backend/src/engine/storage.rs</code>,
+<code>backend/src/domain/tetra.rs</code>,
+<code>backend/src/domain/ops.rs</code>,
+<code>backend/src/engine/index_manager.rs</code>.</li>
+<li><strong>Write path:</strong>
+<code>backend/src/bin/cloud/memory.rs</code> (<code>remember</code>,
+<code>ingest_batch</code>),
+<code>backend/src/engine/scheduler/api.rs</code>
+(<code>api_create_memory_at</code>,
+<code>api_create_memory_full</code>),
+<code>backend/src/engine/gateway.rs</code>
+(<code>create_memory_with_time</code>),
+<code>backend/src/engine/sparse_code.rs</code>,
+<code>backend/src/engine/governor.rs</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>backend/src/engine/scheduler/api.rs</code>
+(<code>api_search_inner</code>, <code>governance_visible</code>,
+<code>backfill_default</code>),
+<code>backend/src/engine/search_engine.rs</code>,
+<code>backend/src/domain/space4.rs</code>,
+<code>backend/src/domain/space4_search.rs</code>,
+<code>backend/src/engine/space4_mirror.rs</code>,
+<code>backend/src/engine/knowledge.rs</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>backend/src/engine/mcp/handlers/io.rs</code>
+(<code>tool_ctx_load</code>),
+<code>backend/src/engine/assembler.rs</code>.</li>
+<li><strong>Correction and deletion:</strong>
+<code>backend/src/engine/mcp/handlers/memory.rs</code>,
+<code>backend/src/engine/mcp/handlers/system.rs</code>,
+<code>backend/src/bin/cloud/memory.rs</code> (bulk, dry-run, confirm,
+audit-log, projects, rules).</li>
+<li><strong>Background:</strong>
+<code>backend/src/engine/scheduler/tick.rs</code>,
+<code>backend/src/engine/auto_pipeline.rs</code>,
+<code>backend/src/engine/dream.rs</code>.</li>
+<li><strong>MCP and API:</strong>
+<code>backend/src/engine/mcp/registry.rs</code>,
+<code>backend/src/engine/mcp/catalog.rs</code>,
+<code>backend/src/engine/mcp/mod.rs</code>,
+<code>backend/src/bin/cloud.rs</code>,
+<code>backend/src/bin/mcp_server.rs</code>,
+<code>mcp-bridge/epicode_mcp_server.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>backend/src/engine/scheduler/tests.rs</code>,
+<code>backend/src/domain/space4_search.rs</code>,
+<code>backend/src/engine/dream.rs</code>,
+<code>backend/src/engine/gateway.rs</code>,
+<code>backend/tests/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the checkout root at the pinned revision with
+<code>git grep</code>. Each pattern was first run against a term it
+ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'current_project' -- backend/src</code> — the
+struct field and its load (<code>engine/mod.rs:73</code>,
+<code>:302</code>, <code>:314</code>), the switch and current routes and
+a test in <code>bin/cloud/memory.rs</code>; no hit in
+<code>search_engine.rs</code>, <code>scheduler/api.rs</code> or
+<code>mcp/</code>.</li>
+<li><code>git grep -n -E 'invalidated_at = Some' -- backend/src</code> —
+five writers: <code>ops.rs:146</code>, <code>:167</code>,
+<code>space.rs:734</code>, <code>gateway.rs:350</code>,
+<code>scheduler/api.rs:342</code>; each assigns the same value as
+<code>valid_to</code> beside it or <code>now</code>.</li>
+<li><code>git grep -n -E 'expired_at = Some' -- backend/src</code> —
+<code>gateway.rs:372</code> and two tests (<code>space4.rs:1325</code>,
+<code>space4_search.rs:309</code>).</li>
+<li><code>git grep -n -E 'MemoryOp::(Supersede|Tombstone)' -- backend/src</code>
+— producers in <code>dream.rs:249</code> and
+<code>governor.rs:161</code>, <code>:304</code>, <code>:416</code>;
+every <code>at:</code> is the clock.</li>
+<li><code>git grep -n '"op_audit"' -- backend/src</code> — three writers
+in <code>bin/cloud/memory.rs</code> (<code>:1494</code>,
+<code>:1638</code>, <code>:3277</code>), the list route and an
+<code>EXP_LABELS</code> entry in <code>engine/smrp.rs:23</code>.</li>
+<li><code>git grep -n -E 'valid_to|quarantine|superseded' -- backend/src/engine/assembler.rs</code>
+— no match; control
+<code>git grep -c 'valid_to' -- backend/src/engine/scheduler/api.rs</code>
+matches.</li>
+<li><code>git grep -n -i -E 'rejected_value|blocklist|deny_list' -- backend/src</code>
+— no match; control
+<code>git grep -c -i 'tombstone' -- backend/src/engine/governor.rs</code>
+returns 11, every one a <code>valid_to</code> stamp.</li>
+<li><code>git grep -n 'as_of' -- backend/src/engine/mcp/tests.rs backend/tests</code>
+— the filter-parsing test only.</li>
+<li><code>git ls-files | grep -i -E 'hyperspace|judge|ndcg'</code> — no
+match; control <code>git grep -n -i 'hyperspace' -- ROADMAP.md</code>
+matches line 15.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/sunormesky-max/epicode/commit/3aa5faeb5d781d1becb09332b20b3d2419c6f8b4"><code class="commit-id" title="3aa5faeb5d781d1becb09332b20b3d2419c6f8b4">3aa5faeb…</code></a>
+— first report, at 3aa5fae (the v3.0.1 release commit, dated 10 December
+2026). One mark, <code>negative_eval</code>; <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code> and
+<code>trust_state</code> are withheld with the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading from a full clone: two editor auto-run surfaces
+(<code>.vscode/settings.json</code>, <code>.vscode/tasks.json</code>),
+one build-time execution point, nine dependency files inside the
+cooldown and four unpinned surfaces, all read as data. The project was
+named Tetramem before; no report existed under either name. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -1050,6 +1050,26 @@ leaves its parent in force until then (<code>:11532-11660</code>).
 what is valid by the log as it stands and not what was believed then.
 The <code>stale_if</code> fences that would end a ruling early are
 stored and passed by no caller.</p>
+<p><a href="../../systems/epicode/">Epicode</a> declares both axes and
+the shadow band between them, and fills them from one value. Its payload
+carries <code>valid_from</code>, <code>valid_to</code>,
+<code>expired_at</code> for when a fact ceased and
+<code>invalidated_at</code> for when the system learned it, and its 4D
+index ranks a memory between the last two at half weight as believed but
+stale (<code>backend/src/domain/tetra.rs:89-101</code>,
+<code>backend/src/domain/space4.rs:119-127</code>). A write sets
+<code>timestamp</code> and <code>valid_from</code> to the caller's story
+time when given, so a back-dated memory keeps no record time;
+supersession stamps <code>valid_to</code> and
+<code>invalidated_at</code> with the new memory's time, and the
+contradiction branch stamps <code>expired_at</code> and
+<code>valid_to</code> with it
+(<code>backend/src/engine/gateway.rs:253-257</code>,
+<code>:348-350</code>, <code>:372-375</code>). Only tests open the band.
+<code>as_of</code> is applied, then every search mode drops any row with
+<code>valid_to</code>, so a past date never returns what was later
+superseded (<code>backend/src/engine/scheduler/api.rs:489</code>,
+<code>:661-664</code>).</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision
