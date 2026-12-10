@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 979 reports.**
+**This page covers all 980 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9113,3 +9113,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with an updatable terms-of-service file, no rider; about 170,000 lines of Rust in a seven-crate workspace, version 11.3.0 described as open alpha; 1,018 commits from 6 September to 9 December 2026, most by an account named WhiteMagic AI; 936 test attributes run in CI, and a README temporal score with no committed suite.
 - Study when: you need "what did we believe about X on date T, as known on date K" for explicitly recorded facts, and want a ledger design with its tests.
 - Do not copy when: you need recall itself to exclude replaced or erased values, or erasure to reach every copy the system made.
+
+### [`devmemory`](../systems/devmemory/)
+- Best idea: the project id is a required field of the retriever's filter type, and `filterSql` opens every WHERE with it, so neither retriever, the context bundle nor the similarity check can be written without the scope (`src/search/retriever.ts:5-13`, `:32-54`).
+- Second idea: an in-place update records each changed field's previous value in an audit row in the same transaction, and a hard delete nulls only that memory's event payloads, appends a `deleted` receipt, then optimises the FTS segments and checkpoints the WAL (`src/core/engine.ts:798-799`, `:824-851`).
+- Biggest risk: the duplicate check skips superseded rows, so re-saving a corrected note's exact text stores it again as active, while an archived note's text is refused (`src/core/engine.ts:563-576`).
+- Second risk: `forget` archives a superseded note without a status guard and `memory_update` sets it back to active, so two agent calls revive a corrected value beside its replacement (`src/core/engine.ts:815-821`, `:729-734`).
+- Most reusable component: `src/core/context.ts` with `src/security/injection.ts`, a token-budgeted envelope that declares its contents untrusted, escapes stored closing tags and flags instruction-like text per item.
+- Maturity impression: MIT, no rider; 3,995 lines of TypeScript in 25 files; 16 commits from 15 October to 2 November 2026, one contributor commit among them; 106 vitest declarations across unit, integration and a 36-query retrieval evaluation with regression floors, run in CI on three operating systems.
+- Study when: you want a deterministic, single-file memory for one developer's coding agent with supersession, an edit history and a hard delete that reaches the search index.
+- Do not copy when: you need a correction to keep its old value from being stored again, review before a note is served, or recall by meaning.

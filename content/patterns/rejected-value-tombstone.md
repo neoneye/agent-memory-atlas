@@ -566,6 +566,8 @@ first row's reason and time.
 
 **[DeepLaw](../../systems/deeplaw/) computes the key a tombstone would need and consults it only for active rows.** Every revision stores a `semantic_digest` of kind, title, body, semantic key and assertion, and the duplicate check matches it against `lifecycle = 'active'` revisions only (`src/deeplaw/knowledge_autonomy.py:5779-5789`, `:5837-5856`). `forget` writes a terminal revision on one object id and refuses later writes to that id, so the same words sent with a new idempotency key become a new active object; the test of resurrection uses the old id (`tests/test_autonomous_knowledge.py:968-980`). Its `content_tombstones_v4` is keyed on the bytes of a purged revision and read by purge recovery and display, never by a write (`src/deeplaw/knowledge_autonomy.py:1291-1296`, `:9528-9530`).
 
+**[DevMemory](../../systems/devmemory/) consults a value hash before admission, for the state that does not mean "wrong".** Its duplicate check matches a whitespace-insensitive SHA-256 of type, title and content against `active` and `archived` rows, so an archived note's exact text is refused as a duplicate (`src/core/engine.ts:563-576`). Superseded rows, where corrections put the old value, are skipped, so the corrected text saved again lands active beside its replacement. A changed character passes either way, which `test/unit/duplicates.test.ts:26-32` asserts. The repair is one word in the status list, and it would still be archival keyed on exact text.
+
 ### Sorted by what actually stops the value
 
 The mark covers four different mechanisms. The table sorts the holders this page

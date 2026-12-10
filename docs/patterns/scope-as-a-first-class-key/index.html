@@ -2326,6 +2326,18 @@ records cannot crowd an in-view one out of a one-candidate pool
 view. The filter applies only when the caller passes <code>scope</code>,
 and the full profile's <code>memory.search</code> advertises
 <code>galaxy</code> instead, which its handler never reads.</p>
+<p><a href="../../systems/devmemory/">DevMemory</a> puts the key in the
+retriever's type. <code>RetrievalFilters</code> declares
+<code>projectId</code> as a required field with the comment <em>"there
+is no cross-project path"</em>, <code>filterSql</code> opens every WHERE
+with <code>m.project_id = ?</code>, and id lookups add the same
+predicate, returning one <code>NOT_FOUND</code> for a foreign id and an
+unknown one (<code>src/search/retriever.ts:5-13</code>,
+<code>:32-54</code>, <code>src/core/engine.ts:400-408</code>). The MCP
+server fixes the project when it starts, and no tool takes one. Its
+isolation tests query a second project that holds nothing, so they would
+pass against a retriever that returned nothing
+(<code>test/unit/isolation.test.ts:8-44</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

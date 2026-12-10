@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local MCP server and CLI that
+keeps typed coding-agent memories per project in SQLite with FTS5
+search, supersession, an audit trail and secret redaction.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="DevMemory — Agent Memory Atlas">
+    <meta property="og:description" content="A local MCP server and CLI
+that keeps typed coding-agent memories per project in SQLite with FTS5
+search, supersession, an audit trail and secret redaction.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DevMemory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local MCP server and CLI
+that keeps typed coding-agent memories per project in SQLite with FTS5
+search, supersession, an audit trail and secret redaction.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>DevMemory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "DevMemory",
+      "description": "A local MCP server and CLI that keeps typed coding-agent memories per project in SQLite with FTS5 search, supersession, an audit trail and secret redaction.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A per-project SQLite memory over MCP whose
+duplicate check blocks the archived value and admits the corrected
+one</p>
+          <h1>DevMemory</h1>
+          <p class="document-deck">A local MCP server and CLI that keeps
+typed coding-agent memories per project in SQLite with FTS5 search,
+supersession, an audit trail and secret redaction.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/vasikmansuri/devmemory">
+              <span>Source</span>
+              <strong>vasikmansuri/devmemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/vasikmansuri/devmemory/commit/52f0416fc6c5e1df2e7133dee61b34fc9c92d0fb" title="52f0416fc6c5e1df2e7133dee61b34fc9c92d0fb">
+              <span>Analyzed revision</span>
+              <code>52f0416f…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/vasikmansuri--devmemory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>vasikmansuri--devmemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>3,995
+lines of TypeScript in 25 files under src; the memory is core/engine.ts
+(1,259 lines), db/migrations.ts (176), search/retriever.ts (115),
+core/context.ts (101) and mcp/tools.ts (542)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>16
+commits from 15 October to 2 November 2026, 15 by the author under two
+spellings and one README commit merged from a contributor; package
+version 0.1.2</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>106
+vitest declarations, two of them it.each, in 14 files (2,600 lines with
+the eval corpus), run by ci.yml on three operating systems and three
+Node versions</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>DevMemory is a TypeScript MCP server and CLI that gives a coding
+agent a typed, per-project memory in one local SQLite file, searched by
+FTS5 BM25. The notable part is how much correction machinery a
+4,000-line codebase carries: supersession with a pointer, an audit row
+holding every in-place edit's previous values, a project predicate the
+retriever interface cannot omit, and a context envelope built to survive
+injected text. The weak part is that the duplicate check consults
+archived rows and not superseded ones. A corrected value re-saved word
+for word comes back as active, while an archived one is refused.</p>
+<p>Everything is deterministic: no LLM is called, nothing runs in the
+background, and the agent decides what to save, what to supersede and
+what to forget. The repository commits 106 test declarations, including
+a 36-query retrieval evaluation with regression floors, and paired
+must-not-return cases on default search. No paper is cited in the
+tree.</p>
+<p><strong>Licence.</strong> MIT, with the file in the tree and
+<code>package.json</code> agreeing. The copyright line names "DevMemory
+contributors". No rider, no contributor agreement, and
+<code>CONTRIBUTING.md</code> sets coding rules only.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a note the agent or a person chose to save: a type such
+as <code>decision</code>, <code>debugging</code> or
+<code>constraint</code>, a title, content, tags, and two caller-set
+numbers, importance and confidence (<code>src/core/types.ts:4-23</code>,
+<code>:81-91</code>). Nothing is extracted from a conversation, and
+nothing is summarised. The note is believed from the moment it is
+written: every save lands <code>active</code>
+(<code>src/core/engine.ts:600-604</code>), and an import keeps the
+status the file carries (<code>:1219</code>).</p>
+<p>Three statuses exist, and all are lifecycle values, not epistemic
+ones (<code>src/db/migrations.ts:37</code>). <code>active</code> is
+served. <code>superseded</code> means a newer note named this one in
+<code>supersedes</code>, which sets the status and a
+<code>superseded_by</code> pointer and adds a <code>supersedes</code>
+link (<code>src/core/engine.ts:578-590</code>, <code>:632-640</code>).
+<code>archived</code> is the default <code>forget</code>, and
+<code>memory_update</code> with <code>status: "active"</code> reverses
+it (<code>src/core/engine.ts:815-823</code>,
+<code>src/core/types.ts:104</code>). Every read defaults to
+<code>active</code> only (<code>src/core/engine.ts:311</code>,
+<code>:882-896</code>).</p>
+<p>Two softer exits sit beside the statuses. An <code>expires_at</code>
+set by the caller hides a note from search, list and context once
+passed, and never deletes it
+(<code>src/search/retriever.ts:49-52</code>). A hard delete removes the
+row, its tags, links and FTS entry
+(<code>src/core/engine.ts:824-838</code>).</p>
+<p>Contradiction is detected, not resolved. A new note with the same
+normalised title as an active one of the same type gets a
+<code>conflicts_with</code> link both ways, and a Jaccard overlap of 0.6
+or more is reported in <code>possibleConflicts</code> without a link
+(<code>src/core/engine.ts:511-542</code>, <code>:641-644</code>). The
+save response tells the agent to <em>"supersede if outdated"</em>
+(<code>src/mcp/tools.ts:230-232</code>), and nothing supersedes on its
+own.</p>
+<p>The diagram is the lifecycle as the code permits it, including the
+two transitions that return a corrected value to
+<code>active</code>.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every write lands active; archive and supersede leave it, and two paths bring a superseded value back</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every write lands active; archive and supersede leave it, and two paths bring a superseded value back
+flowchart TD
+  save[&quot;memory_save&lt;br/&gt;type, title, content&quot;]
+  save --&gt; red[&quot;Redact secrets&lt;br/&gt;normalise text&quot;]
+  red --&gt; dup{&quot;Same hash among&lt;br/&gt;active or archived?&quot;}
+  dup --&gt;|&quot;yes&quot;| dupe[&quot;Return existing row&lt;br/&gt;status duplicate&quot;]
+  dup --&gt;|&quot;no&quot;| act[&quot;active&lt;br/&gt;served by search,&lt;br/&gt;list, context&quot;]
+  act --&gt;|&quot;save with supersedes&quot;| sup[&quot;superseded&lt;br/&gt;pointer to newer row&quot;]
+  act --&gt;|&quot;forget, archive&quot;| arc[&quot;archived&lt;br/&gt;hidden, kept&quot;]
+  arc --&gt;|&quot;update status active&quot;| act
+  sup --&gt;|&quot;forget, archive&lt;br/&gt;no status guard&quot;| arc
+  sup -.-&gt;|&quot;same text saved again:&lt;br/&gt;hash check skips it&quot;| act
+  act ~~~ del
+  del[&quot;forget delete&lt;br/&gt;confirm true&quot;]
+  del --&gt; gone[&quot;Row, tags, links,&lt;br/&gt;FTS entry removed&quot;]
+  gone --&gt; ev[&quot;Event details nulled,&lt;br/&gt;deleted event appended&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Node process per MCP client, started by the client as
+<code>devmemory mcp</code> over stdio, and the same engine behind the
+CLI (<code>src/mcp/server.ts:14-50</code>,
+<code>src/cli/program.ts:460-470</code>). <code>DevMemory</code> owns
+the database handle and <code>ProjectMemory</code> is a handle confined
+to one project, through which every operation runs
+(<code>src/core/engine.ts:237-305</code>, <code>:313-323</code>).</p>
+<p>Storage is one SQLite file through <code>better-sqlite3</code>,
+opened in WAL mode with foreign keys, <code>secure_delete=ON</code> and
+<code>trusted_schema=OFF</code>, and chmodded to 0600 inside a 0700
+directory (<code>src/db/connection.ts:74-89</code>). Two migrations
+create the schema and the FTS5 table; before migrating a non-empty
+database the code writes a <code>VACUUM INTO</code> backup beside it
+(<code>src/db/migrations.ts:14-125</code>,
+<code>src/db/connection.ts:92-104</code>).</p>
+<p>Retrieval is a pluggable <code>Retriever</code> with two
+implementations: FTS5 BM25, and a LIKE scan when the SQLite build lacks
+FTS5 (<code>src/search/retriever.ts:25-29</code>, <code>:56-115</code>).
+An embedding provider registry exists and nothing registers a provider;
+configuring one only adds a warning
+(<code>src/search/embeddings.ts:15-42</code>,
+<code>src/core/engine.ts:267-269</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<ul>
+<li><strong>What has to run:</strong> nothing but the MCP client's child
+process and a SQLite file. No network listener, and the source imports
+no network module.</li>
+<li><strong>Offline:</strong> fully. No API key is needed for
+anything.</li>
+<li><strong>Install:</strong>
+<code>npm install -g @vasikmansuri/devmemory</code>, then
+<code>devmemory init</code> in the repository and the client's MCP
+config. Node 22.12 or later and a <code>better-sqlite3</code> prebuild
+are required; CI skips Windows on Node 22 for lack of one
+(<code>.github/workflows/ci.yml:12-18</code>).</li>
+<li><strong>Repair by hand:</strong> the store is a normal SQLite file.
+<code>devmemory doctor --repair</code> checks integrity and rebuilds the
+FTS index (<code>src/diagnostics.ts:18-116</code>). JSON export and
+import round-trip a project, with path-traversal and symlink refusal
+(<code>src/io/transfer.ts</code>,
+<code>src/security/paths.ts</code>).</li>
+</ul>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>memory_save</code> →
+<code>ProjectMemory.save</code> (<code>src/mcp/tools.ts:161-237</code>,
+<code>src/core/engine.ts:546-654</code>). Zod validation,
+<code>sanitize</code> redacts secrets or refuses under the
+<code>reject</code> policy (<code>:479-509</code>), then one IMMEDIATE
+transaction runs the duplicate lookup (<code>:563-576</code>), the
+predecessor check (<code>:578-590</code>), <code>findSimilar</code>
+(<code>:592-597</code>), the insert, tags, a <code>created</code> event,
+the supersession and the conflict links (<code>:599-644</code>).</li>
+<li><strong>Extraction and consolidation.</strong> None. The agent
+writes the note it means.</li>
+<li><strong>Retrieval.</strong> <code>memory_search</code> →
+<code>ProjectMemory.search</code>: query terms with stopwords removed,
+up to 32 (<code>src/search/query.ts:15-20</code>), a quoted OR MATCH
+with prefix matching for terms of three characters or more
+(<code>:26-34</code>), candidates at five times the limit or 50, then
+reranking and <code>attachConflicts</code>
+(<code>src/core/engine.ts:898-957</code>).</li>
+<li><strong>Context assembly.</strong> <code>memory_context</code> →
+<code>ProjectMemory.context</code>: search hits as <code>match</code>,
+then up to ten <code>essential</code> notes, then <code>recent</code> if
+there was no query, packed by <code>packContext</code> into a token
+budget (<code>src/core/engine.ts:959-1025</code>,
+<code>src/core/context.ts:56-101</code>).</li>
+<li><strong>Update, delete, conflict.</strong> <code>update</code>
+(<code>src/core/engine.ts:717-802</code>), <code>forget</code>
+(<code>:804-839</code>), <code>link</code> (<code>:1027-1040</code>).
+Conflicts are links, and nothing reads them except
+<code>attachConflicts</code> on search results.</li>
+<li><strong>Schema.</strong>
+<code>src/db/migrations.ts:19-122</code>.</li>
+<li><strong>Background.</strong> None.</li>
+<li><strong>Integration.</strong> Nine MCP tools
+(<code>src/mcp/tools.ts:161-539</code>) and the CLI
+(<code>src/cli/program.ts</code>).</li>
+<li><strong>Tests.</strong> <code>test/unit</code> (ten files),
+<code>test/integration</code> (CLI, MCP over the built binary,
+multi-process concurrency) and
+<code>test/eval/retrieval.test.ts</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>projects(id, name, root_path UNIQUE, created_at, updated_at)
+memories(seq PK, id UNIQUE, project_id FK cascade, type, title, content,
+         importance 1-5, confidence 0-1, status CHECK active|superseded|archived,
+         source cli|mcp|import|api, client, source_ref,
+         created_at, updated_at, last_accessed_at, access_count,
+         expires_at, content_hash, superseded_by, redactions)
+tags(project_id, name)   memory_tags(memory_seq, tag_id)
+memory_links(project_id, from_id, to_id, relation)   -- 5 relations
+memory_events(project_id, memory_id, event, actor, detail JSON, created_at)
+memories_fts(title, content, tags)   -- rowid = memories.seq</code></pre>
+<p><code>project_id</code> is on every row of <code>memories</code>,
+<code>tags</code>, <code>memory_links</code> and
+<code>memory_events</code>, and is the first index column on
+<code>memories</code> (<code>src/db/migrations.ts:50-53</code>). A
+project is its canonical root path, with symlinks resolved, and a
+working directory resolves to its nearest registered ancestor
+(<code>src/core/projects.ts:24-34</code>, <code>:80-92</code>). Nothing
+is written into the repository, so a cloned repository cannot claim
+another project's identity
+(<code>src/core/projects.ts:36-40</code>).</p>
+<p>Time is three write clocks and one caller-set expiry:
+<code>created_at</code>, <code>updated_at</code> (overwritten),
+<code>last_accessed_at</code>, and <code>expires_at</code>. There is no
+time at which a note became true, and supersession records when the old
+row was retired only by overwriting its <code>updated_at</code>
+(<code>src/core/engine.ts:633-637</code>).</p>
+<p>Provenance is the channel (<code>source</code>), the client's
+self-reported name and version, and an optional free-text
+<code>source_ref</code> such as a commit or PR
+(<code>src/core/types.ts:148-157</code>,
+<code>src/mcp/tools.ts:144-151</code>).</p>
+<p><code>content_hash</code> is SHA-256 over type, title and content,
+with NFC normalisation and whitespace runs collapsed and case kept
+(<code>src/util/text.ts:19-27</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Lexical only, and the tool descriptions say so: <em>"not
+semantic"</em> (<code>src/mcp/tools.ts:244</code>). FTS5 uses the porter
+tokenizer with diacritics removed and column weights of 3 for title, 1
+for content and 2 for tags (<code>src/db/migrations.ts:102-105</code>,
+<code>src/search/retriever.ts:65-74</code>). Every term is double-quoted
+before MATCH, so a query cannot inject FTS5 operators
+(<code>src/search/query.ts:22-34</code>).</p>
+<p>BM25 is normalised to the best hit in the candidate set, then
+combined as
+<code>0.7·text + 0.15·importance + 0.1·confidence + recency</code>, with
+recency <code>0.05·exp(-age/90 days)</code> by default
+(<code>src/core/engine.ts:915-922</code>). Each result carries the
+breakdown and the matched terms, and <code>conflictsWith</code> lists
+its <code>conflicts_with</code> neighbours
+(<code>src/core/engine.ts:923-957</code>).</p>
+<p>The context bundle is where a session starts, because the server
+instructions tell the agent to call it first
+(<code>src/mcp/tools.ts:120-125</code>). It applies the same status and
+project predicates as search, since it calls <code>search</code> and
+<code>list</code> (<code>src/core/engine.ts:974-994</code>). It does not
+carry the conflict links: <code>ContextItem</code> has no field for them
+and <code>header</code> writes id, type, importance, confidence, status,
+reason, provenance and tags (<code>src/core/context.ts:5-10</code>,
+<code>:27-45</code>). Two contradicting notes reach the model at session
+start as two unrelated memories, while a search for the same words would
+have marked them.</p>
+<p>The essentials pass lists the top ten notes by importance and then
+keeps those at importance 5, or 4 when the type is
+<code>constraint</code> or <code>convention</code>
+(<code>src/core/engine.ts:978-989</code>). The cap applies before the
+type filter, so ten importance-4 decisions with later
+<code>updated_at</code> values can push an importance-4 constraint
+out.</p>
+<p>Token counting is a character heuristic, a quarter token per
+character below U+2E80 and one above
+(<code>src/util/text.ts:29-36</code>). The default budget is 2,000 and
+the cap 16,000 (<code>src/core/types.ts:50-51</code>). The bundle opens
+with <code>retrieved_at</code> set to the current time, so its prefix
+differs on every call.</p>
+<p>The repository's own evaluation reports Recall@5 of 0.944 and MRR of
+0.922 over 36 queries, and names its two misses: paraphrases with no
+shared word (<code>docs/retrieval-evaluation.md</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous, inside one IMMEDIATE transaction, and the FTS
+row is written by trigger in the same transaction
+(<code>src/core/engine.ts:329-336</code>,
+<code>src/db/migrations.ts:107-115</code>). A saved note is searchable
+on return. Nothing re-reads or rewrites the store afterwards;
+<code>context</code> bumps access counters on the notes it included
+(<code>src/core/engine.ts:997-1005</code>).</p>
+<p>Secrets are redacted before anything is stored, in title, content,
+source reference, tags and, on import, the client field, by 17 patterns
+(<code>src/security/secrets.ts</code>,
+<code>src/core/engine.ts:479-509</code>, <code>:1190-1195</code>).
+<code>DEVMEMORY_SECRET_POLICY=reject</code> refuses the write instead
+(<code>src/config.ts:40</code>). MCP output is redacted a second time
+(<code>src/mcp/tools.ts:76-96</code>).</p>
+<p><strong>Duplicates.</strong> An exact duplicate is refused with
+<code>status: "duplicate"</code> and the existing note returned. The
+lookup reads rows whose status is <code>active</code> or
+<code>archived</code> (<code>src/core/engine.ts:563-576</code>);
+<code>update</code> applies the same pair when an edit would collide
+(<code>:765-777</code>). Import checks every status
+(<code>:1202-1209</code>). The consequence for correction is in section
+9.</p>
+<p><strong>In-place edits.</strong> <code>update</code> rejects a
+superseded row, diffs every field, and records the changed fields' old
+values in an <code>updated</code> event
+(<code>src/core/engine.ts:727-734</code>, <code>:745-761</code>,
+<code>:798-799</code>). The tool description steers knowledge that
+changed to <code>supersedes</code> instead
+(<code>src/mcp/tools.ts:333-336</code>).</p>
+<p><strong>Delete.</strong> A hard delete clears
+<code>superseded_by</code> on predecessors (which stay
+<code>superseded</code>), deletes the row, sets <code>detail</code> to
+NULL on every event of that memory, appends a <code>deleted</code>
+event, prunes orphan tags, then runs FTS <code>optimize</code> and a WAL
+checkpoint (<code>src/core/engine.ts:824-851</code>). The migration
+backups written by <code>VACUUM INTO</code> are outside that path and
+keep whatever they captured
+(<code>src/db/connection.ts:96-102</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Nine MCP tools: <code>memory_save</code>, <code>memory_search</code>,
+<code>memory_get</code>, <code>memory_update</code>,
+<code>memory_forget</code>, <code>memory_list</code>,
+<code>memory_context</code>, <code>memory_link</code> and
+<code>memory_stats</code> (<code>src/mcp/tools.ts:161-539</code>). The
+agent holds every verb, including hard delete, which needs
+<code>confirm: true</code> in the same call (<code>:387-393</code>). The
+CLI mirrors them for a person
+(<code>src/cli/program.ts:163-470</code>).</p>
+<p>Injection is the agent's job: nothing hooks the session start, and
+the server's instructions ask the model to call
+<code>memory_context</code> at the start of a task
+(<code>src/mcp/tools.ts:120-125</code>). The project is fixed when the
+server starts, from <code>--project</code>,
+<code>DEVMEMORY_PROJECT</code> or the working directory
+(<code>src/cli/program.ts:108</code>), and <code>--init</code> registers
+it on first use (<code>src/mcp/tools.ts:129-138</code>).</p>
+<p>Adapting it to another agent means speaking MCP over stdio, or
+importing <code>DevMemory</code> from the package
+(<code>src/index.ts</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>A corrected value can be stored again as current, and an
+archived one cannot.</strong> The duplicate lookup reads
+<code>active</code> and <code>archived</code> rows and skips
+<code>superseded</code> ones (<code>src/core/engine.ts:565</code>).
+After a note is superseded, the same type, title and content saved again
+is inserted as a new <code>active</code> row. <code>findSimilar</code>
+reads active rows only, so the conflict check matches the replacement
+only if its title is the same or its overlap reaches 0.6
+(<code>src/core/engine.ts:511-542</code>). An archived note, by
+contrast, blocks its own exact text. The block that exists sits on the
+state a person uses to tidy, and the state used to correct has none.</p>
+<p><strong>Archiving a superseded note and then unarchiving it revives
+it.</strong> <code>forget</code> in archive mode has no status guard and
+sets <code>archived</code> over <code>superseded</code>
+(<code>src/core/engine.ts:815-821</code>). <code>update</code> rejects
+only a row whose status is <code>superseded</code> and accepts
+<code>status: "active"</code> (<code>:729-734</code>,
+<code>src/core/types.ts:104</code>). Two calls return the corrected note
+to default search beside its replacement, with
+<code>superseded_by</code> still set and read by no predicate.</p>
+<p><strong>Prompt injection is handled at the read boundary.</strong>
+Every bundle opens with a preamble declaring the memories untrusted
+reference data (<code>src/security/injection.ts:25-28</code>). A stored
+<code>&lt;/memory&gt;</code> or <code>&lt;/devmemory-context&gt;</code>
+is rewritten with lookalike angle brackets so it cannot close the
+envelope (<code>:31-35</code>, <code>src/core/context.ts:47-50</code>).
+Nine patterns flag instruction-like text with a warning attribute on the
+item (<code>src/security/injection.ts:9-23</code>). Nothing blocks such
+a note at write time, by design, and
+<code>test/unit/context.test.ts:68-81</code> asserts the escape.</p>
+<p><strong>Scope holds for the read paths and is set by whoever starts
+the process.</strong> Every read goes through <code>filterSql</code> or
+<code>row()</code>, and a foreign id returns the same
+<code>NOT_FOUND</code> as an unknown one
+(<code>src/core/engine.ts:400-408</code>). The boundary is a directory,
+and a nested directory with no registration of its own reads its
+ancestor's project (<code>src/core/projects.ts:80-92</code>).</p>
+<p><strong>Concurrency.</strong> WAL, a busy timeout, and IMMEDIATE
+transactions for every write.
+<code>test/integration/concurrency.test.ts:37-58</code> runs six
+processes saving 30 notes each plus one shared note and asserts 181 rows
+and one copy.</p>
+<p><strong>Uncertainty.</strong> A note's confidence is set by the
+caller, defaults to 0.8 and contributes at most 0.1 to the score
+(<code>src/core/engine.ts:919</code>). No state says "recorded, not
+believed".</p>
+<p><strong>Marks withheld.</strong></p>
+<ul>
+<li><strong><code>trust_state</code>: withheld.</strong> The three
+statuses filter every read, and they are lifecycle values: live,
+replaced, put away. Every save lands <code>active</code>, and confidence
+ranks.</li>
+<li><strong><code>tombstone</code>: withheld.</strong> The archived-row
+duplicate check is keyed on a hash of the value and consulted before
+admission, which is the shape. It is archival, which the rubric excludes
+by name; it skips the superseded rows that hold corrected values; the
+key is exact, so a changed character passes, as
+<code>test/unit/duplicates.test.ts:26-32</code> asserts; and
+<code>update</code> may edit an archived row's content, which moves its
+hash.</li>
+<li><strong><code>bitemporal</code>: withheld.</strong>
+<code>created_at</code> and <code>updated_at</code> are write clocks and
+<code>expires_at</code> is a caller-set end of serving. No field holds
+when a fact became or stopped being true.</li>
+<li><strong><code>human_review</code>: withheld.</strong> Nothing waits.
+The agent holds every verb, and <code>confirm: true</code> on delete is
+a flag the caller sets.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite covers CRUD, duplicates and conflicts, supersession, search
+ranking and filters, FTS sync after update and delete, secrets,
+isolation, expiry, transfer, migrations, corruption, concurrency, the
+CLI and the MCP server over the built binary. I ran none of it.</p>
+<p><strong>Must-not-return cases, populated.</strong>
+<code>test/unit/duplicates.test.ts:69-89</code> asserts a search for
+<code>REST API</code> returns exactly the replacing note, then that a
+search restricted to <code>superseded</code> returns the old one, so the
+exclusion is checked against a result set that is not empty.
+<code>test/unit/crud.test.ts:92-103</code> and
+<code>test/unit/search.test.ts:69-82</code> pair an empty default search
+after archiving with one hit when <code>archived</code> is requested.
+<code>test/unit/edge-cases.test.ts:95-116</code> does the same for
+expiry, before and after the clock moves.</p>
+<p><strong>Scope cases, unpopulated.</strong>
+<code>test/unit/isolation.test.ts:8-44</code> and
+<code>test/integration/mcp.test.ts:215-241</code> assert that project
+B's search, list, context and export are empty. B holds nothing at that
+point, and A is checked by <code>get</code> and not by search, so these
+lines would pass against a retriever that returned nothing. The unit
+test does assert that <code>get</code>, <code>update</code>,
+<code>forget</code>, <code>supersede</code> and <code>link</code> refuse
+A's id from B.</p>
+<p><strong>Retrieval evaluation.</strong>
+<code>test/eval/retrieval.test.ts</code> saves a 46-note corpus and
+scores 36 labelled queries, failing below direct Recall@5 0.9, overall
+Recall@5 0.75 or MRR 0.7 (<code>:63-89</code>). The doc states that one
+author wrote corpus and queries.</p>
+<p><strong>Missing.</strong> No test re-saves a superseded note's text,
+and none archives a superseded note and reactivates it. No test covers
+the context bundle with two conflicting notes.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li>Put the scope key in the retriever's filter type as a required
+field, so a new backend cannot be written without receiving it.</li>
+<li>Record the previous values of every field an in-place edit changes,
+in the same transaction, and point the agent at supersession for changes
+of fact.</li>
+<li>Wrap injected memory in an envelope, escape the envelope's own
+closing tags inside stored text, and flag instruction-like content
+rather than refusing it.</li>
+<li>After a hard delete, optimise the FTS segments and checkpoint the
+WAL, and null the deleted note's event payloads while keeping the
+rows.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li>A duplicate check that reads some retired states and not others.
+Decide which states mean "do not store this again", and let the
+correction state be one of them.</li>
+<li>A status transition with no guard on its source state. Archive
+should refuse a superseded row, or unarchive should restore the prior
+status.</li>
+<li>Surfacing a contradiction on the search path and not on the context
+path the session starts from.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>For one developer who wants an agent to keep project decisions and
+debugging lessons across sessions, with no service and no model call,
+this is a small, well-tested store whose failure modes are visible in a
+few hundred lines. It assumes a careful agent: nothing extracts or
+consolidates, so the memory is as good as the agent's own
+<code>memory_save</code> and <code>supersedes</code> habits. Teams that
+need shared memory, review before a note is served, or recall by meaning
+should not adopt it; embeddings are a registry with nothing in it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Do agents in practice pass <code>supersedes</code>, or do they save
+a second same-title note and leave the <code>conflicts_with</code> link
+as the only record?</li>
+<li>How often does a client re-save a superseded note's exact text, for
+example from a stale context window?</li>
+<li>Is the archive-over-superseded transition intended, given that
+<code>orphanedPredecessors</code> shows care for the reverse case?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/db/migrations.ts</code>, <code>src/db/connection.ts</code>,
+<code>src/core/types.ts</code>, <code>src/util/text.ts</code>
+(<code>contentHash</code>).</li>
+<li><strong>Write path:</strong> <code>src/core/engine.ts</code>
+(<code>save</code>, <code>sanitize</code>, <code>findSimilar</code>,
+<code>update</code>, <code>forget</code>, <code>event</code>,
+<code>importAll</code>), <code>src/security/secrets.ts</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/search/retriever.ts</code>
+(<code>filterSql</code>, <code>Fts5Retriever</code>,
+<code>LikeRetriever</code>), <code>src/search/query.ts</code>,
+<code>src/search/embeddings.ts</code>.</li>
+<li><strong>Context assembly:</strong> <code>src/core/engine.ts</code>
+(<code>context</code>), <code>src/core/context.ts</code>
+(<code>packContext</code>), <code>src/security/injection.ts</code>.</li>
+<li><strong>Projects:</strong> <code>src/core/projects.ts</code>.</li>
+<li><strong>MCP and CLI:</strong> <code>src/mcp/tools.ts</code>,
+<code>src/mcp/server.ts</code>, <code>src/cli/program.ts</code>,
+<code>src/diagnostics.ts</code>, <code>src/io/transfer.ts</code>.</li>
+<li><strong>Tests:</strong> <code>test/unit/*.test.ts</code>,
+<code>test/integration/*.test.ts</code>,
+<code>test/eval/retrieval.test.ts</code>,
+<code>test/eval/corpus.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the root of the checkout at the pinned revision.</p>
+<ul>
+<li><code>git grep -n -E 'memory_events'</code> — the schema,
+<code>event()</code> at <code>src/core/engine.ts:457</code>, the history
+read at <code>:693</code>, the delete's
+<code>UPDATE ... SET detail = NULL</code> at <code>:830</code>, and two
+tests; no <code>DELETE FROM memory_events</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|validfrom|valid_at|valid_to|valid_until'</code>
+— no match; control <code>git grep -c -E 'expires_at' -- src</code> — 12
+across three files.</li>
+<li><code>git grep -n -E 'conflictsWith' -- src</code> — the search
+result type, <code>search</code>, <code>attachConflicts</code>, the MCP
+output schema and the CLI printer; nothing in
+<code>context.ts</code>.</li>
+<li><code>git grep -n -i -E 'pending|approv|review' -- src</code> —
+import's local <code>pending</code> array, migrations, and the save
+message <em>"Review ... similar existing memories"</em>; no state or
+queue.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected' -- src</code> — one
+memory-type description; no record.</li>
+<li><code>git grep -n -E "from 'node:(http|https|net|dgram|child_process)'" -- src</code>
+— no match; control <code>git grep -n -E "from 'node:" -- src</code>
+lists fs, path, os and crypto.</li>
+<li><code>git grep -n -E "\.remove\(" -- src test</code> — no match;
+<code>ProjectRegistry.remove</code> at
+<code>src/core/projects.ts:95</code> has no caller.</li>
+<li><code>git grep -n -E 'registerEmbeddingProvider\(' -- src</code> —
+the definition only.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/vasikmansuri/devmemory/commit/52f0416fc6c5e1df2e7133dee61b34fc9c92d0fb"><code class="commit-id" title="52f0416fc6c5e1df2e7133dee61b34fc9c92d0fb">52f0416f…</code></a>
+— first report, at 52f0416 (a funding-link commit on top of the 0.1.1
+release, dated 2 November 2026). Three marks:
+<code>scope_enforced</code>, <code>audit_log</code> and
+<code>negative_eval</code>; the tombstone near-miss and the two paths
+back to <code>active</code> are in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: no auto-run surface, no build-time execution, no unpinned
+dependency surface. Read only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

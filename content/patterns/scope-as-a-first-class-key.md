@@ -1062,6 +1062,8 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [WhiteMagic](../../systems/whitemagic/) applies its galaxy label as a population filter before scoring and tests that out-of-view records cannot crowd an in-view one out of a one-candidate pool (`crates/wm-gen3-core/src/ops.rs:3369-3375`, `:10546-10559`). The key lives inside the free-text `source` string, so session turns stored as `session:<id>` carry no label and fall outside every view. The filter applies only when the caller passes `scope`, and the full profile's `memory.search` advertises `galaxy` instead, which its handler never reads.
 
+[DevMemory](../../systems/devmemory/) puts the key in the retriever's type. `RetrievalFilters` declares `projectId` as a required field with the comment *"there is no cross-project path"*, `filterSql` opens every WHERE with `m.project_id = ?`, and id lookups add the same predicate, returning one `NOT_FOUND` for a foreign id and an unknown one (`src/search/retriever.ts:5-13`, `:32-54`, `src/core/engine.ts:400-408`). The MCP server fixes the project when it starts, and no tool takes one. Its isolation tests query a second project that holds nothing, so they would pass against a retriever that returned nothing (`test/unit/isolation.test.ts:8-44`).
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)

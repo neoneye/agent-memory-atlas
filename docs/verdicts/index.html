@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 979 reports.</strong></p>
+<p><strong>This page covers all 980 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40866,6 +40866,44 @@ known on date K" for explicitly recorded facts, and want a ledger design
 with its tests.</li>
 <li>Do not copy when: you need recall itself to exclude replaced or
 erased values, or erasure to reach every copy the system made.</li>
+</ul>
+<h3 id="devmemory"><a
+href="../systems/devmemory/"><code>devmemory</code></a></h3>
+<ul>
+<li>Best idea: the project id is a required field of the retriever's
+filter type, and <code>filterSql</code> opens every WHERE with it, so
+neither retriever, the context bundle nor the similarity check can be
+written without the scope (<code>src/search/retriever.ts:5-13</code>,
+<code>:32-54</code>).</li>
+<li>Second idea: an in-place update records each changed field's
+previous value in an audit row in the same transaction, and a hard
+delete nulls only that memory's event payloads, appends a
+<code>deleted</code> receipt, then optimises the FTS segments and
+checkpoints the WAL (<code>src/core/engine.ts:798-799</code>,
+<code>:824-851</code>).</li>
+<li>Biggest risk: the duplicate check skips superseded rows, so
+re-saving a corrected note's exact text stores it again as active, while
+an archived note's text is refused
+(<code>src/core/engine.ts:563-576</code>).</li>
+<li>Second risk: <code>forget</code> archives a superseded note without
+a status guard and <code>memory_update</code> sets it back to active, so
+two agent calls revive a corrected value beside its replacement
+(<code>src/core/engine.ts:815-821</code>, <code>:729-734</code>).</li>
+<li>Most reusable component: <code>src/core/context.ts</code> with
+<code>src/security/injection.ts</code>, a token-budgeted envelope that
+declares its contents untrusted, escapes stored closing tags and flags
+instruction-like text per item.</li>
+<li>Maturity impression: MIT, no rider; 3,995 lines of TypeScript in 25
+files; 16 commits from 15 October to 2 November 2026, one contributor
+commit among them; 106 vitest declarations across unit, integration and
+a 36-query retrieval evaluation with regression floors, run in CI on
+three operating systems.</li>
+<li>Study when: you want a deterministic, single-file memory for one
+developer's coding agent with supersession, an edit history and a hard
+delete that reaches the search index.</li>
+<li>Do not copy when: you need a correction to keep its old value from
+being stored again, review before a note is served, or recall by
+meaning.</li>
 </ul>
         </article>
       </div>
