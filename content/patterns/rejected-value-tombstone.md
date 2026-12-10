@@ -713,6 +713,7 @@ mechanisms that remove a value from view without recording that it was *judged w
   [Hermes Agent](../../systems/hermes-agent/), and
   [LlamaIndex](../../systems/llamaindex/) have supersession, archival, or exact
   deletion and no value-level negative memory at all.
+- [claude-mem-sync](../../systems/claude-mem-sync/) is the replica form of the same gap. Its import inserts every row of a team's merged file whose `memory_session_id|title|created_at_epoch` key the local claude-mem lacks (`src/commands/import.ts:115-134`, `src/core/mem-db.ts:72-84`), and neither claude-mem's deletion nor the tool's own `maintain` prune leaves anything the import consults, so a removed row returns at the next import whose merged file changed. The merged file itself only grows until a cap evicts, and eviction there does not reach any database the row already reached.
 
 The absence matters most where it co-occurs with **automatic re-derivation**,
 which is now the common case. CowAgent re-distils `MEMORY.md` nightly from

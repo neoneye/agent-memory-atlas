@@ -445,6 +445,8 @@ permanent."*
 
 **[CogniRepo](../../systems/cognirepo/) decays on an age no writer records.** `cognirepo prune` scores each FAISS row as `importance * exp(-0.1 * days)` and reads the age from `timestamp`, `created_at` or `time`, counting zero days when all are absent (`ops/cron/prune_memory.py:83-106`). The vector writers store `text`, `importance`, `source` and `behaviour_score` and nothing else (`core/vector_db/local_vector_db.py:293-298`), so the decay factor is always 1 and prune is an importance floor of 0.15. The scheduler that would run it, with a cleanup of suppressed rows, has no caller outside tests (`ops/cron/scheduler.py:182`).
 
+**[claude-mem-sync](../../systems/claude-mem-sync/) logs reinforcement it never uses and sets its prune below its own floor.** A PostToolUse hook appends an `access_log` row for every id in a claude-mem search response, and the README calls access-weighted eviction recommended; the only `mode: "hook"` scoring computes what the dashboard shows, while the CI merge and `maintain` both score in passive mode (`src/core/dashboard-server.ts:228-236`, `src/commands/ci-merge.ts:62-82`, `src/commands/maintain.ts:68-73`). With no diffusion term `calculateScore` substitutes 0.5, so at the default weights of 0.3, 0.2 and 0.5 and the lowest type weight of 0.3 no row scores under 0.34, and the prune threshold is 0.3 (`src/core/scoring.ts:43-45`, `src/core/constants.ts:32`). **A reinforcement signal needs a consumer that deletes, and a threshold needs a test that it can fire.**
+
 ## Implementation checklist
 
 - Store retrieval strength separately from confidence and trust.

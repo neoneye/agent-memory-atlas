@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 983 reports.**
+**This page covers all 984 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9153,3 +9153,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, 101,274 lines of Go and a 41,762-line React console, 706 commits by one author from 10 March to 9 November 2026, 343 Go test files committed with CI configured; no benchmark or paper.
 - Study when: you are building a multi-tenant memory server and want namespace scope carried into every storage primitive, or a background consolidation loop with a per-operation before-and-after log.
 - Do not copy when: memory must be correctable and defensible, since model verdicts change what users stored without review and the rollback does not cover them.
+
+### [`claude-mem-sync`](../systems/claude-mem-sync/)
+- Best idea: **retention by spread.** In `snapshot` mode every developer re-exports the whole filtered set, so the CI merge can score an observation by the share of developers who hold it, beside type and recency, and keep `#keep` rows unconditionally.
+- Second idea: **one identity across machines.** `memory_session_id|title|created_at_epoch` is the single dedup key for export, merge, delta selection and import, chosen because claude-mem's local `id` differs per machine, and an empty export filter exports nothing.
+- Biggest risk: **no deletion travels.** Import inserts any merged row whose key is absent locally, and nothing records a removal, so a row deleted in claude-mem or by `maintain` returns at the next import whose merged file changed; the cap shrinks only the shared file.
+- Second risk: **eviction and pruning decide on the wrong inputs.** `computeDiffusion` keys developer counts on the local `id`; access-weighted scoring runs only in the dashboard; and with diffusion absent the score floor at the default weights is 0.34 against a 0.3 prune threshold. The dashboard also serves the whole claude-mem database on every interface with `Access-Control-Allow-Origin: *`.
+- Most reusable component: `export-delta.ts` with `merger.ts` — the snapshot-or-delta selection that skips an unchanged export, and the cap that scores type, recency and diffusion around an unconditional keep tag.
+- Maturity impression: MIT with no rider, 153 commits from 18 March to 4 December 2026 under six author identities, version 1.3.0, 8,011 lines of TypeScript and 173 test cases in 15 files run in CI; the command bodies for merge and maintain are not exercised by any test. No capability mark.
+- Study when: you are sharing a per-developer memory store across a team through git and want a retention score that measures how widely an item has spread.
+- Do not copy when: a correction or deletion must stick across machines, imported memory must keep who contributed it, or the review gate must be the consumer's rather than the producer's choice.

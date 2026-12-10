@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 982 of 983 screened at the report's current pin.**
+**Progress: 983 of 984 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 477 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 449 |
-| Repositories with build-time execution (`EXEC`) | 704 |
+| Repositories with an auto-run surface (`RUNS`) | 478 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 450 |
+| Repositories with build-time execution (`EXEC`) | 705 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -103,6 +103,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`claude-engram-mlapeter`](../../content/systems/claude-engram-mlapeter.md) | `hooks/` |
 | [`claude-mem`](../../content/systems/claude-mem.md) | `.claude-plugin/`, `.claude/settings.json`, `.github/copilot-instructions.md`, `cowork/.claude-plugin/plugin.json`, `cowork/hooks/`, `cowork/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json` |
 | [`claude-mem-lite`](../../content/systems/claude-mem-lite.md) | `.claude-plugin/`, `.githooks/`, `.mcp.json`, `hooks/`, `hooks/hooks.json` |
+| [`claude-mem-sync`](../../content/systems/claude-mem-sync.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
 | [`claude-self-reflect`](../../content/systems/claude-self-reflect.md) | `.claude-plugin/`, `.githooks/`, `.mcp.json` |
 | [`claude-total-memory`](../../content/systems/claude-total-memory.md) | `.claude-plugin/`, `.mcp.json`, `hooks/`, `hooks/hooks.json`, `server.json` |
 | [`claudest`](../../content/systems/claudest.md) | `.claude-plugin/`, `plugins/claude-claw/.claude-plugin/plugin.json`, `plugins/claude-coding/.claude-plugin/plugin.json`, `plugins/claude-content/.claude-plugin/plugin.json`, `plugins/claude-memory/.claude-plugin/plugin.json`, `plugins/claude-memory/hooks/`, `plugins/claude-memory/hooks/hooks.json`, `plugins/claude-research/.claude-plugin/plugin.json` |

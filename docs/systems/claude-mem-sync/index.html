@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A CLI that shares claude-mem
+observations across a team through a git repository: filtered export, a
+capped CI merge, and import.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="claude-mem-sync — Agent Memory Atlas">
+    <meta property="og:description" content="A CLI that shares
+claude-mem observations across a team through a git repository: filtered
+export, a capped CI merge, and import.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="claude-mem-sync — Agent Memory Atlas">
+    <meta name="twitter:description" content="A CLI that shares
+claude-mem observations across a team through a git repository: filtered
+export, a capped CI merge, and import.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>claude-mem-sync — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "claude-mem-sync",
+      "description": "A CLI that shares claude-mem observations across a team through a git repository: filtered export, a capped CI merge, and import.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Team sync for claude-mem through a shared
+git repository</p>
+          <h1>claude-mem-sync</h1>
+          <p class="document-deck">A CLI that shares claude-mem
+observations across a team through a git repository: filtered export, a
+capped CI merge, and import.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/lopadova/claude-mem-sync">
+              <span>Source</span>
+              <strong>lopadova/claude-mem-sync</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/lopadova/claude-mem-sync/commit/99a126ffe42f0b929614008c2482a24beaee33e2" title="99a126ffe42f0b929614008c2482a24beaee33e2">
+              <span>Analyzed revision</span>
+              <code>99a126ff…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/lopadova--claude-mem-sync" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>lopadova--claude-mem-sync</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>8,011
+lines of TypeScript in src and the hook; the memory path is export.ts
+(264), ci-merge.ts (370), import.ts (155), maintain.ts (166), merger.ts
+(136) and mem-db.ts (167); version 1.3.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>153
+commits from 18 March to 4 December 2026 under six author identities,
+nine of them copilot-swe-agent[bot]</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>173
+bun test cases in 15 files, 2,494 lines with a helper; the repository's
+CI runs them on pull requests and pushes to main; none run for this
+reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>claude-mem-sync is a CLI and Claude Code plugin that shares <a
+href="../claude-mem/">claude-mem</a> observations across a team through
+a git repository. Each developer exports a filtered snapshot of one
+project's rows, a CI job merges and caps them into one file, and each
+developer imports that file back into their own claude-mem database. The
+notable part is the merge: it measures how many developers hold an
+observation and evicts on it. The weak part is everything after the
+merge. No deletion travels, so an import puts back what a developer or
+the tool's own prune removed.</p>
+<p>It owns real memory semantics rather than only moving bytes. It
+chooses what leaves a machine, decides identity across machines, decides
+what the team keeps when the file is full, and writes rows into another
+system's database. The agent never calls it. What it changes reaches the
+model through claude-mem's own retrieval.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a claude-mem observation, copied whole. The system
+extracts nothing and adds no field to the row
+(<code>src/types/observation.ts:2-20</code>). Its identity across
+machines is <code>memory_session_id|title|created_at_epoch</code>, never
+the local <code>id</code> (<code>src/core/merger.ts:33-40</code>).</p>
+<p>An observation has four places to be, and no status in any of
+them:</p>
+<ul>
+<li><strong>Local only.</strong> In one developer's claude-mem. It
+leaves when it matches the project's export filter, a union of type,
+keyword and tag substring; an empty filter exports nothing
+(<code>src/core/filter.ts:9-19</code>).</li>
+<li><strong>Contributed.</strong> In
+<code>contributions/&lt;project&gt;/&lt;dev&gt;/&lt;timestamp&gt;.json</code>
+on the shared branch, or on a pull request branch when that developer's
+<code>autoMerge</code> is false
+(<code>src/commands/export.ts:128-166</code>, <code>:220</code>).</li>
+<li><strong>Merged.</strong> In
+<code>merged/&lt;project&gt;/latest.json</code>. The CI merge adds new
+contributions to what is already there and deduplicates; above the cap
+of 500 it scores and keeps the top
+(<code>src/commands/ci-merge.ts:55-96</code>).</li>
+<li><strong>Imported.</strong> Inserted into every other developer's
+claude-mem under their configured project, where it is as live as a
+local row (<code>src/commands/import.ts:115-134</code>).</li>
+</ul>
+<p>How it stops being a belief is the finding. Eviction from the merged
+file does not remove the row from any database it already reached,
+because import only inserts. A delete in claude-mem, or by this tool's
+<code>maintain</code>, leaves no record. The next import whose merged
+file changed finds the key absent and inserts the row again
+(<code>src/commands/import.ts:117-129</code>,
+<code>src/core/mem-db.ts:72-84</code>). Under union-by-identity across
+replicas, a removal that is an absence does not survive the next
+union.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — claude-mem-sync carries observations through a shared repository and back into every developer's claude-mem; a local delete leaves nothing, so the next import puts the row back</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: claude-mem-sync carries observations through a shared repository and back into every developer&#39;s claude-mem; a local delete leaves nothing, so the next import puts the row back
+flowchart TD
+  cap[&quot;claude-mem session&lt;br/&gt;writes observations&lt;br/&gt;to local SQLite&quot;]
+  cap --&gt; exp[&quot;mem-sync export&lt;br/&gt;WHERE project = ?&lt;br/&gt;type, keyword or tag&quot;]
+  exp --&gt; mode{&quot;autoMerge in the&lt;br/&gt;exporter&#39;s config&quot;}
+  mode --&gt;|&quot;true, the default&quot;| contrib[&quot;contributions/project/&lt;br/&gt;dev/timestamp.json&quot;]
+  mode --&gt;|&quot;false&quot;| pr[&quot;Pull request from&lt;br/&gt;mem-sync/dev/date&quot;]
+  pr --&gt;|&quot;merged by a person&quot;| contrib
+  contrib --&gt; ci[&quot;CI ci-merge:&lt;br/&gt;existing plus new,&lt;br/&gt;dedup on session,&lt;br/&gt;title and epoch&quot;]
+  ci --&gt; over{&quot;More than&lt;br/&gt;cap 500?&quot;}
+  over --&gt;|&quot;yes&quot;| ev[&quot;Score type, recency,&lt;br/&gt;diffusion keyed on&lt;br/&gt;local id; keep top&quot;]
+  over --&gt;|&quot;no&quot;| merged
+  ev --&gt; merged[&quot;merged/project/&lt;br/&gt;latest.json&quot;]
+  merged --&gt; imp[&quot;mem-sync import&lt;br/&gt;when file hash is new&quot;]
+  imp --&gt; dup{&quot;Key already in&lt;br/&gt;local observations?&quot;}
+  dup --&gt;|&quot;yes&quot;| skip[&quot;Skipped&quot;]
+  dup --&gt;|&quot;no&quot;| ins[&quot;INSERT into claude-mem&lt;br/&gt;under memProject&quot;]
+  ins --&gt; recall[&quot;claude-mem&#39;s own&lt;br/&gt;search and injection&quot;]
+  recall ~~~ del
+  del[&quot;Local delete:&lt;br/&gt;claude-mem, or&lt;br/&gt;mem-sync maintain&quot;]
+  del --&gt;|&quot;leaves no record&quot;| dup</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A TypeScript CLI, <code>mem-sync</code>, run by Bun or Node 18
+(<code>package.json:6-9</code>, <code>:56-59</code>). Fifteen commands,
+<code>schedule</code> with two subcommands, are registered in
+<code>src/cli.ts:36-55</code>. Three processes matter:</p>
+<ul>
+<li><strong>On each developer machine</strong>, schedules installed by
+<code>schedule install</code> run <code>export --all</code>,
+<code>import --all</code> and <code>maintain</code>
+(<code>src/core/scheduler.ts:144-158</code>). Each export and import
+makes a shallow clone in a temporary directory and removes it afterwards
+(<code>src/commands/export.ts:110</code>, <code>:173</code>).</li>
+<li><strong>In the shared repository</strong>, a CI workflow from
+<code>templates/</code> runs <code>ci-merge</code> on every push
+touching <code>contributions/**/*.json</code>, commits
+<code>merged/</code>, <code>profiles/</code> and
+<code>.merge-state.json</code>, and pushes
+(<code>templates/github-action/merge-memories.yml:2-6</code>,
+<code>:33-40</code>, <code>:68-75</code>). A second workflow can run
+<code>distill</code> after it.</li>
+<li><strong>Optionally</strong>, a dashboard on port 3737 reads the
+local claude-mem database and <code>access.db</code>
+(<code>src/commands/dashboard.ts:5</code>).</li>
+</ul>
+<p>State lives in four places: claude-mem's SQLite, which this tool
+reads and writes; <code>~/.claude-mem-sync/access.db</code>, its own
+(<code>src/core/access-db.ts:9-40</code>); the shared repository's JSON
+files; and <code>.merge-state.json</code>, a rewritten map of processed
+contribution files and their hashes
+(<code>src/commands/ci-merge.ts:116-139</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run continuously. An operator needs claude-mem
+installed, a private git repository, the host's CLI (<code>gh</code>,
+<code>glab</code> or <code>bb</code>) if pull requests are wanted, and a
+CI runner with Bun. Storage needs no API key; only distillation calls a
+model, behind two opt-in flags (<code>src/types/config.ts:57-67</code>).
+The shared store is pretty-printed JSON in git, readable and repairable
+by hand, and git history records every export and merge commit.</p>
+<p>The CI templates install the tool from the upstream repository's
+<code>main</code> with <code>git clone --depth 1</code> and
+<code>bun-version: latest</code>
+(<code>templates/github-action/merge-memories.yml:22-31</code>). A
+team's merge job therefore runs whatever the upstream branch holds on
+the day it runs.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> Not this system's. claude-mem writes
+observations. The plugin's PostToolUse hook, matched on
+<code>mcp__plugin_claude-mem_mcp-search__.*</code>
+(<code>hooks/hooks.json</code>), pulls numeric ids out of each search
+response by JSON walk and three regular expressions,
+<code>"id": N</code>, <code>id=N</code> and <code>#N</code>, and appends
+one <code>access_log</code> row per id
+(<code>hooks/post-tool-use.ts:55-83</code>, <code>:251-258</code>).</li>
+<li><strong>Export.</strong> <code>loadFiltered</code> runs
+<code>queryObservations</code> with <code>WHERE project = ?</code> and
+applies <code>matchesFilter</code>
+(<code>src/commands/export.ts:68-86</code>,
+<code>src/core/mem-db.ts:30-38</code>). <code>selectForExport</code>
+returns the full set in <code>snapshot</code> mode unless it equals the
+newest contribution file, or only unseen keys in <code>delta</code> mode
+(<code>src/core/export-delta.ts:62-70</code>). <code>stageProject</code>
+writes and commits one file per project; projects sharing a remote share
+one clone and one push (<code>src/commands/export.ts:41-51</code>,
+<code>:178-232</code>).</li>
+<li><strong>Merge.</strong> <code>ci-merge</code> finds contribution
+files not in <code>.merge-state.json</code> by path or hash,
+concatenates the existing merged set with them, and runs
+<code>deduplicateObservations</code>, which keeps the first occurrence
+of a key (<code>src/commands/ci-merge.ts:207-244</code>,
+<code>:55-56</code>, <code>src/core/merger.ts:46-59</code>). Above the
+cap it calls <code>applyEvictionCap</code> in passive mode with weights
+0.4, 0.3 and 0.3 (<code>src/commands/ci-merge.ts:65-96</code>).</li>
+<li><strong>Eviction.</strong> <code>applyEvictionCap</code> gives any
+row containing <code>#keep</code> an infinite score, sorts the rest, and
+keeps the top up to the cap (<code>src/core/merger.ts:69-136</code>).
+The third term is diffusion, the share of developers whose new
+contribution files held the key, plus one if the old merged file did
+(<code>src/commands/ci-merge.ts:293-331</code>).</li>
+<li><strong>Import.</strong> <code>importProject</code> clones, hashes
+<code>merged/&lt;project&gt;/latest.json</code>, skips a hash already in
+<code>import_log</code>, refuses a newer format version, and in one
+transaction inserts each observation whose key
+<code>checkDuplicate</code> does not find, stubbing its parent
+<code>sdk_sessions</code> row; then it rebuilds three FTS5 tables and
+runs <code>PRAGMA integrity_check</code>
+(<code>src/commands/import.ts:71-147</code>,
+<code>src/core/mem-db.ts:86-136</code>).</li>
+<li><strong>Forget.</strong> <code>maintain</code> copies the database
+to <code>&lt;db&gt;.backup</code>, scores rows older than 90 days in
+enrolled projects and in every other project, deletes those under 0.3,
+rebuilds FTS, and runs <code>ANALYZE</code> and <code>VACUUM</code>
+(<code>src/commands/maintain.ts:41-133</code>). In the merged file, only
+the cap removes anything.</li>
+<li><strong>Distillation.</strong> <code>distill</code> sends the merged
+set to GitHub Models or the Anthropic API, validates the reply with zod,
+and writes <code>rules.md</code>, <code>knowledge-base.md</code>, a
+report and a <code>feedback.json</code> seeded <code>proposed</code>
+(<code>src/commands/distill.ts:58-124</code>,
+<code>src/core/distiller.ts:293-329</code>).</li>
+<li><strong>Tests.</strong> Fifteen files; the merge and import paths
+are covered through their library functions (section 10).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The memory row is claude-mem's. The export file wraps rows with
+<code>exportedBy</code>, timestamps, the package version and the filters
+used (<code>src/types/observation.ts:28-42</code>). The merged file has
+the same shape with <code>exportedBy: "ci-merge"</code> and empty
+filters (<code>src/commands/ci-merge.ts:99-109</code>).</p>
+<p><strong>Provenance stops at the merged file.</strong> The developer
+who exported a row is recorded only in the contribution file. The merged
+rows carry no exporter. <code>insertObservation</code> writes the
+claude-mem columns and the target project, and
+<code>ensureSession</code> stubs a session named
+<code>imported-&lt;memory_session_id&gt;</code>
+(<code>src/core/mem-db.ts:86-116</code>).
+<code>import_log.source_dev</code> gets the merged file's
+<code>exportedBy</code>, which is always <code>ci-merge</code>
+(<code>src/commands/import.ts:150</code>). In a developer's claude-mem,
+a teammate's observation is a row like their own.</p>
+<p><strong>Scope</strong> is the project name, applied three ways: the
+export query filters on claude-mem's <code>project</code> column, the
+shared repository partitions by directory, and import writes every row
+under the importer's configured <code>memProject</code>
+(<code>src/core/config.ts:32</code>). The mapping from the team's
+project name to each developer's local project name is per machine.</p>
+<p><strong>Time</strong> is <code>created_at_epoch</code>, which
+claude-mem stores in milliseconds and older rows in seconds;
+<code>epoch.ts</code> normalizes by magnitude at 1e12
+(<code>src/core/epoch.ts:20-30</code>). There is no validity time and no
+correction chain. An observation whose title changes in claude-mem gets
+a new key, and the merged file keeps both versions.</p>
+<p><code>access.db</code> holds <code>access_log</code>,
+<code>import_log</code> and <code>export_log</code>
+(<code>src/core/access-db.ts:9-40</code>). Only <code>access_log</code>
+is ever pruned, by age (<code>:142-148</code>). <code>import_log</code>
+and <code>export_log</code> are insert-only and record a project, a file
+hash or path, a time and a count, not which rows changed.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The system does not retrieve for the agent. Imported rows reach the
+model through claude-mem's own search and context injection, which this
+tool supports only by rebuilding claude-mem's FTS5 tables after an
+insert (<code>src/core/mem-db.ts:118-136</code>). It touches no vector
+index.</p>
+<p>Its own read paths are the export query and the dashboard. The
+dashboard's <code>/api/observations</code> filters by project only when
+the caller passes one, and <code>/api/search</code> runs
+<code>observations_fts MATCH</code> over the whole database
+(<code>src/core/dashboard-server.ts:151-187</code>,
+<code>:376-406</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Selection.</strong> The filter is a union: a row leaves if
+its type is listed, or any keyword is a case-insensitive substring of
+title, narrative or text, or any tag is a case-sensitive substring of
+the same (<code>src/core/filter.ts:15-42</code>). A tag is text the row
+happens to contain, since claude-mem rows carry no tags. Nothing
+redacts; the README tells the operator to review filters because rows
+can hold secrets (<code>README.md:1072</code>).</p>
+<p><strong>Deduplication.</strong> The key
+<code>memory_session_id|title|created_at_epoch</code> is the single
+definition across export, merge and import
+(<code>src/core/merger.ts:33-40</code>,
+<code>src/core/mem-db.ts:72-84</code>). Two developers holding the same
+row collapse to one; one developer's edited row does not.</p>
+<p><strong>Eviction is keyed on the wrong identifier.</strong>
+<code>computeDiffusion</code> stores each row's developer count under
+<code>obs.id</code>, and <code>applyEvictionCap</code> reads it back by
+<code>obs.id</code> (<code>src/commands/ci-merge.ts:327</code>,
+<code>src/core/merger.ts:103</code>). That <code>id</code> is
+claude-mem's local auto-increment, which the dedup key's own comment
+says <em>"differs across machines"</em>. Two different rows from two
+developers with the same local id share one entry, the later overwriting
+the earlier, so one row can be kept or evicted on another's diffusion.
+The integration test supplies a hand-built <code>devCounts</code> map
+with distinct ids and never calls <code>computeDiffusion</code>
+(<code>tests/integration/ci-merge.test.ts:82-118</code>).</p>
+<p><strong>Hook-mode eviction is display-only.</strong> The README calls
+access-based scoring <em>"recommended"</em>
+(<code>README.md:979</code>). The CI merge passes
+<code>mode: "passive"</code> because CI has no <code>access.db</code>
+(<code>src/commands/ci-merge.ts:62-82</code>), and <code>maintain</code>
+scores in passive mode with no diffusion
+(<code>src/commands/maintain.ts:68-73</code>). The only
+<code>mode: "hook"</code> calls compute the scores the dashboard and
+analytics show (<code>src/core/dashboard-server.ts:228-236</code>,
+<code>src/core/analytics.ts:328-335</code>). The access log is produced
+on every claude-mem search and decides nothing. <code>maintain</code>
+reads <code>evictionStrategy</code> only to pick the same constant in
+both branches (<code>src/commands/maintain.ts:145-147</code>).</p>
+<p><strong>The prune threshold sits below the score floor.</strong> With
+diffusion absent, <code>calculateScore</code> substitutes 0.5
+(<code>src/core/scoring.ts:43-45</code>). At the default weights, 0.3,
+0.2 and 0.5 (<code>src/core/config.ts:38</code>,
+<code>src/types/config.ts:16-20</code>), the lowest type weight 0.3
+(<code>src/core/constants.ts:40-47</code>) and any age, a row scores at
+least 0.09 + 0.25 = 0.34. The threshold is 0.3
+(<code>src/core/constants.ts:32</code>). So at the defaults
+<code>maintain</code> deletes nothing. At the README's passive weights a
+row would need to be about 3,300 years old.</p>
+<p><strong>Operational cost.</strong> Nothing blocks the agent: the hook
+opens <code>access.db</code>, inserts and exits 0 on any error
+(<code>hooks/post-tool-use.ts:261-271</code>). The lag before a
+teammate's observation is retrievable is one export schedule, the CI
+merge, and one import schedule. The default export is weekly,
+<code>friday:16:00</code> (<code>src/core/constants.ts:34</code>), and
+hourly is available. Each export in snapshot mode re-serializes the
+developer's whole filtered set, and each merge reads the whole merged
+file. Distillation sends the whole merged set in one call, refused above
+a 100,000-token estimate
+(<code>src/core/distiller.ts:201-208</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent holds no tool from this system. The plugin manifest
+registers two hooks: <code>Setup</code>, which builds <code>dist/</code>
+with <code>bun install</code> or <code>npm install</code> and links the
+CLI (<code>hooks/hooks.json</code>,
+<code>scripts/setup.js:70-85</code>), and the PostToolUse access logger.
+Everything else is the CLI, run by a person or a schedule.</p>
+<p>Distilled rules are meant for <code>CLAUDE.md</code>, and no code
+puts them there. <code>rules.md</code> ends <em>"Rules are suggestions
+requiring human review before adoption into CLAUDE.md"</em>
+(<code>src/core/distiller.ts:396</code>), and the distillation workflow
+opens a pull request asking for review
+(<code>templates/github-action/distill-knowledge.yml:71-90</code>).
+Adoption is a person copying text.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Deletion does not hold.</strong> A row removed from a
+developer's claude-mem, whether by claude-mem or by
+<code>maintain</code>, is inserted again by the next import whose merged
+file changed, because <code>checkDuplicate</code> reads only the
+<code>observations</code> table (<code>src/core/mem-db.ts:72-84</code>).
+The tree reads no deletion record of claude-mem's and writes none of its
+own. The cap bounds the shared file and no developer's database.</p>
+<p><strong>The review gate belongs to the producer.</strong>
+<code>autoMerge: false</code> sends an export through a pull request,
+and import reads only the configured branch, so an unmerged contribution
+reaches no teammate. But <code>autoMerge</code> is each exporter's own
+setting, <code>true</code> by default
+(<code>src/types/config.ts:39</code>), so the producing side decides
+whether review happens. A team that wants it has to enforce it with
+branch protection on the host. The merge workflow runs on pushes to any
+branch (<code>templates/github-action/merge-memories.yml:2-6</code>),
+which keeps review intact only because import reads one branch.</p>
+<p><strong>Distilled rules carry figures the model could not
+know.</strong> The prompt asks for <code>devDiversity</code>,
+<em>"number of unique developers who contributed evidence"</em>, and
+ties confidence above 0.9 to evidence <em>"across 2+ developers"</em>
+(<code>src/core/prompts/distillation-system.ts:26</code>,
+<code>:47</code>). The observations sent have no developer field
+(<code>:82-89</code>), and the merged rows carry none. The zod schema
+checks only that the numbers are integers in range
+(<code>src/types/distillation.ts:5-14</code>), and <code>rules.md</code>
+prints them as evidence
+(<code>src/core/distiller.ts:379-381</code>).</p>
+<p><strong>Rule review has a status and nowhere durable to keep
+it.</strong> The dashboard's <code>POST /api/distilled/feedback</code>
+sets <code>accepted</code>, <code>rejected</code> or
+<code>modified</code> with an optional <code>reviewedBy</code> string
+(<code>src/core/dashboard-distilled.ts:106-178</code>). When the project
+has a remote, the file is written into a cached clone under the system
+temp directory that nothing commits
+(<code>src/core/dashboard-profiles.ts:96-103</code>), and a failed
+<code>git pull</code> deletes that clone
+(<code>src/core/git.ts:96-106</code>). No code reads the status to admit
+or exclude a rule.</p>
+<p><strong>The dashboard serves the whole database to any
+origin.</strong> <code>server.listen</code> passes no host, so Node
+binds every interface (<code>src/core/dashboard-server.ts:608</code>).
+Every JSON response sends <code>Access-Control-Allow-Origin: *</code>,
+preflight allows <code>POST</code>, and no route checks a token
+(<code>:58-67</code>, <code>:509-517</code>). While it runs, any host
+that can reach the port, and any page in the developer's browser that
+the browser lets through, can read every project's observations,
+enrolled or not. The feedback handler also joins the posted
+<code>project</code> into a write path with no check for <code>..</code>
+(<code>src/core/dashboard-distilled.ts:142-143</code>,
+<code>:175-176</code>).</p>
+<p><strong>Concurrency</strong> is git's. An export that loses a push
+race fails and is logged, and the next snapshot export carries the same
+rows (<code>src/core/git.ts:136-139</code>,
+<code>src/commands/export.ts:55-60</code>). The CI workflow serializes
+merges with a concurrency group and rebases before pushing
+(<code>templates/github-action/merge-memories.yml:8-10</code>,
+<code>:74-75</code>).</p>
+<p><strong>The README overstates maintain.</strong> It says an integrity
+failure <em>"restores from backup"</em> (<code>README.md:1053</code>).
+<code>maintain</code> prints the result
+(<code>src/commands/maintain.ts:136</code>, <code>:157-162</code>), and
+nothing in <code>src</code> restores. Each run overwrites the single
+<code>.backup</code> copy (<code>:41-42</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>173 <code>bun test</code> cases in 15 files, run by
+<code>.github/workflows/ci.yml</code> on pull requests and pushes to
+<code>main</code>. I ran none of them. Coverage is good on the pure
+functions: scoring, epoch normalization across seconds and milliseconds,
+the filter, the dedup key, the delta selection, and import against a
+schema helper modelled on claude-mem's, including the foreign-key stub
+and FTS rebuild
+(<code>tests/integration/import.test.ts:189-350</code>).</p>
+<p>The command bodies are not exercised. The CI merge integration tests
+rebuild the pipeline from <code>deduplicateObservations</code> and
+<code>applyEvictionCap</code> with hand-built inputs
+(<code>tests/integration/ci-merge.test.ts:1-8</code>), so
+<code>computeDiffusion</code>, <code>discoverNewFiles</code> and the
+retention cleanup run in no test. <code>maintain</code> has no test,
+which is how a threshold under the score floor went unseen. No test
+imports into a database from which a row was deleted.</p>
+<p>Negative cases exist and none is a retrieval assertion. The export
+test seeds one <code>other-project</code> row beside three and asserts a
+count of three (<code>tests/integration/export.test.ts:35-44</code>);
+the distillation test asserts an excluded type's title is absent from
+the prompt (<code>tests/distiller.test.ts:45-55</code>). No paper or
+benchmark is cited in the README or docs.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Measure spread before evicting.</strong> Re-exporting full
+snapshots lets the merge count how many people hold an item, which is a
+better retention signal for team memory than recency alone. The README
+says plainly that <code>delta</code> mode weakens it.</li>
+<li><strong>Key cross-machine identity on content and origin, never a
+local row id.</strong> Then use that key everywhere, eviction
+included.</li>
+<li><strong>Make the empty filter export nothing.</strong> An
+unconfigured share should share nothing, and a test should pin it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Sync by union with no removal record.</strong> Any replica
+that still holds an item puts it back. A delete that must travel needs a
+durable record that the import consults.</li>
+<li><strong>A score threshold chosen apart from the score's
+range.</strong> Compute the floor at the defaults and test that the
+prune can fire.</li>
+<li><strong>Model-written evidence counts.</strong> If a figure such as
+source count or developer diversity can be computed, compute it, and
+refuse it when the input lacks the field.</li>
+<li><strong>A review flag owned by the producer.</strong> Put the gate
+where the consumer reads.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>It suits a small team already on claude-mem that wants discoveries to
+spread and can live with memory that only accumulates. It does not suit
+anyone who needs a correction or a deletion to stick, or who keeps
+unrelated or sensitive projects in the same claude-mem database and runs
+the dashboard. A team that adopts it should turn on pull-request mode
+with branch protection, pin the CI install to a commit, and run the
+dashboard only from a firewalled machine.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>computeDiffusion</code> meant to key on the dedup key, as
+<code>devExportMap</code> already does?</li>
+<li>Should import consult claude-mem's own deletion records, or should
+the system write its own removal list into the shared repository?</li>
+<li>Is access-based eviction planned for <code>maintain</code>, where
+<code>access.db</code> exists?</li>
+<li>Should rule feedback be committed to the shared repository, and
+should distillation skip rules marked <code>rejected</code>?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Schema and storage:</strong>
+<code>src/types/observation.ts</code>, <code>src/core/mem-db.ts</code>,
+<code>src/core/access-db.ts</code>,
+<code>src/types/merge-state.ts</code>,
+<code>src/types/config.ts</code>.</li>
+<li><strong>Export:</strong> <code>src/commands/export.ts</code>,
+<code>src/core/filter.ts</code>, <code>src/core/export-delta.ts</code>,
+<code>src/core/git.ts</code>.</li>
+<li><strong>Merge and eviction:</strong>
+<code>src/commands/ci-merge.ts</code>, <code>src/core/merger.ts</code>,
+<code>src/core/scoring.ts</code>, <code>src/core/constants.ts</code>,
+<code>templates/github-action/merge-memories.yml</code>.</li>
+<li><strong>Import and forget:</strong>
+<code>src/commands/import.ts</code>,
+<code>src/commands/maintain.ts</code>,
+<code>src/core/epoch.ts</code>.</li>
+<li><strong>Hook and plugin:</strong> <code>hooks/hooks.json</code>,
+<code>hooks/post-tool-use.ts</code>, <code>scripts/setup.js</code>,
+<code>.claude-plugin/plugin.json</code>.</li>
+<li><strong>Distillation and dashboard:</strong>
+<code>src/core/distiller.ts</code>,
+<code>src/core/prompts/distillation-system.ts</code>,
+<code>src/types/distillation.ts</code>,
+<code>src/core/dashboard-server.ts</code>,
+<code>src/core/dashboard-distilled.ts</code>,
+<code>src/core/dashboard-profiles.ts</code>.</li>
+<li><strong>Tests:</strong> <code>tests/merger.test.ts</code>,
+<code>tests/scoring.test.ts</code>, <code>tests/filter.test.ts</code>,
+<code>tests/export-delta.test.ts</code>,
+<code>tests/integration/*.test.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'tombstone|deleted_at|forget' -- . ':!bun.lock'</code>
+— no match; control
+<code>git grep -c -i 'observations_fts' -- src</code> matches in two
+files.</li>
+<li><code>git grep -n -E 'DELETE FROM|UPDATE ' -- src hooks scripts</code>
+— <code>src/commands/maintain.ts:120</code> and
+<code>src/core/access-db.ts:145</code> only; nothing updates or deletes
+<code>import_log</code> or <code>export_log</code>.</li>
+<li><code>git grep -n -E 'getAccessCount|getMaxAccessCount' -- src hooks scripts tests</code>
+— the two definitions in <code>src/core/access-db.ts</code>; no
+caller.</li>
+<li><code>git grep -n -E 'mode: "hook"' -- src</code> —
+<code>src/core/analytics.ts:334</code> and
+<code>src/core/dashboard-server.ts:235</code>, both display scoring; the
+two type declarations.</li>
+<li><code>git grep -n -E 'feedback\.json|loadFeedback|status ===? "(accepted|rejected)"' -- src hooks scripts templates</code>
+— writers in <code>distiller.ts</code> and
+<code>dashboard-distilled.ts</code> and one display read at
+<code>dashboard-distilled.ts:92</code>; no comparison on a status.</li>
+<li><code>git grep -n -i -E 'restore|backup' -- src</code> — the copy at
+<code>src/commands/maintain.ts:40-43</code> and the help text; no
+restore.</li>
+<li><code>git grep -n -i -E 'chroma|embedding' -- src hooks scripts</code>
+— no match; control
+<code>git grep -c -i 'sqlite' -- src/core/compat.ts</code> matches.</li>
+<li><code>git grep -n -E 'rules\.md|CLAUDE\.md' -- src hooks scripts templates</code>
+— the writer, the dashboard reader, the disclaimer and two prompt lines;
+nothing writes a <code>CLAUDE.md</code>.</li>
+<li><code>git grep -n -E 'listen\(' -- src</code> —
+<code>src/core/dashboard-server.ts:608</code>, with a port and no
+host.</li>
+<li><code>git grep -n -E 'computeDiffusion|maintain' -- tests</code> —
+no match.</li>
+<li><code>git ls-files | grep -i -E 'security'</code> —
+<code>docs-site/docs/best-practices/security-privacy.md</code> only; no
+<code>SECURITY.md</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/lopadova/claude-mem-sync/commit/99a126ffe42f0b929614008c2482a24beaee33e2"><code class="commit-id" title="99a126ffe42f0b929614008c2482a24beaee33e2">99a126ff…</code></a>
+— first report, at 99a126f (the merge of the v1.3.0 README pull request,
+dated 4 December 2026). No mark; the near-misses are in <a
+href="#7-write-mechanics">section 7</a> and <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: three auto-run surfaces, a Claude Code plugin manifest and
+<code>hooks/hooks.json</code> with a Setup build and a PostToolUse
+logger, and a root <code>CLAUDE.md</code>, read as data. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
