@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 970 reports.</strong></p>
+<p><strong>This page covers all 971 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40516,6 +40516,42 @@ that leave the live value untouched, or three time axes kept apart with
 a historical text index.</li>
 <li>Do not copy when: your review must bind an actor the agent cannot
 be, or "forget" must stop the same text coming back.</li>
+</ul>
+<h3 id="cc-memory"><a
+href="../systems/cc-memory/"><code>cc-memory</code></a></h3>
+<ul>
+<li>Best idea: the whole reconcile decision, hash check, candidate scan
+and branch write, runs in one <code>BEGIN IMMEDIATE</code>, and both
+rewriting branches archive the old row before inserting the new one with
+a lineage link, so concurrent savers cannot stack a sentence and no
+rewrite loses the text it replaced.</li>
+<li>Second idea: the extractor is shown the active rows its input is
+about and may return <code>supersedes</code> or <code>archive</code>
+operations, which are dropped unless they name an id the prompt showed
+and the row is still this project's and live.</li>
+<li>Biggest risk: every hash lookup and the partial unique index read
+active rows only, and the extractor is shown active rows only, so a
+memory a person archived as wrong is inserted again, active and
+injectable, when extraction next produces the same sentence.</li>
+<li>Second risk: trigram similarity decides between conflicting values,
+and the code's own comment says it cannot tell "120s" from "45s"; topic
+summaries, the largest SessionStart layer, are written before the
+obsolescence stage archives and are never removed when a topic falls
+below three rows.</li>
+<li>Most reusable component: <code>MemoryDB.reconcile_upsert</code> with
+<code>archive_obsolete</code>'s snapshot guards, which re-assert the
+predicate a model verdict was computed on in the archiving
+<code>UPDATE</code> (<code>cc_memory/core/db.py</code>).</li>
+<li>Maturity impression: MIT with no rider; 31,716 lines of
+standard-library Python; 176 commits from 10 March to 9 December 2026,
+nearly all by one author; five script suites totalling 16,896 lines plus
+documentation gates, run on Windows and Linux in CI, and a register that
+reverts fixes to prove their gates fail.</li>
+<li>Study when: you want a write path that holds under concurrent hooks,
+an extractor that edits the store it can see, or a handoff file the next
+session is made to read.</li>
+<li>Do not copy when: a correction must survive the next extraction, or
+a reviewer must decide which of two close values is true.</li>
 </ul>
         </article>
       </div>

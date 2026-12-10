@@ -1169,6 +1169,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 **[MemVault](../../systems/dreamor-memvault/) computes the value key on every erasure and checks only the id.** `forget` writes a SHA-256 of the content into `forgotten_log` before purging the row and its history, and the Markdown backend refuses to recreate a forgotten id (`crates/memvault-core/src/forget.rs:348-380`, `crates/memvault-core/src/storage/markdown.rs:948-956`). No write path reads the hash back, and extraction mints a new id per candidate, so the forgotten text extracted again is a new pending draft. Rejecting a draft deletes it and records nothing. The hash is already the right key; one lookup in `MemoryWriter::save` would make it a refusal.
 
+[cc-memory](../../systems/cc-memory/) keeps the value key on the retired row and filters it out of every lookup. Archiving sets `is_active = 0` and leaves the row's case-folded SHA-256 prefix in `content_hash`, and nothing deletes a memory row (`cc_memory/core/db.py:183-190`). The reconcile transaction's duplicate check, `find_by_hash` and the partial unique index all read `is_active = 1` only (`cc_memory/core/db.py:1890-1897`, `:2693-2702`, `:1313-1316`), and the extractor is shown active rows only. A sentence a person archived through `/cc-mem archive`, whose docstring names the wrong-memory case it exists for, is inserted again as an active row the next time extraction produces it (`cc_memory/cli/mem.py:1581-1592`). One more lookup, over archived rows a person retired, would make the archive a refusal; the row records no actor, so that needs a column first.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

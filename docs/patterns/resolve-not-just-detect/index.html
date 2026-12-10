@@ -1007,6 +1007,22 @@ under one SHA-256 compare-and-swap after a default dry run
 <code>log.md</code> entry records the fact and the notes touched, not
 the phrase replaced, and no record stops the next distillation from
 writing it again (<code>:1239-1252</code>).</p>
+<p><a href="../../systems/cc-memory/">cc-memory</a> resolves at three
+points and records the loser at none. On write, trigram similarity to
+the active rows chooses merge at 0.80 or more, supersede from 0.50, else
+insert, inside one <code>BEGIN IMMEDIATE</code>, and both rewriting
+branches archive the old row and link the new one to it
+(<code>cc_memory/core/db.py:1846-2040</code>). The extractor is shown
+the stored rows and may return <code>supersedes</code> or
+<code>archive</code> for an id it was shown
+(<code>cc_memory/llm/parse.py:128-142</code>,
+<code>cc_memory/llm/memory_writer.py:450-512</code>). Consolidation asks
+Haiku for stale-and-current pairs and archives only in favour of the
+higher id (<code>cc_memory/core/consolidate.py:1007-1083</code>). Each
+disposition is a row going inactive; the archive reason goes to the log,
+and every later duplicate check reads active rows only, so the next
+extraction can recreate what was decided against. The merge branch's own
+comment says the similarity cannot tell "120s" from "45s".</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert

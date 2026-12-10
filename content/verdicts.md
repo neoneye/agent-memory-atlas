@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 970 reports.**
+**This page covers all 971 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9023,3 +9023,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider; 133,172 lines of Rust in four crates; 925 commits from 7 August to 10 December 2026, nearly all by one author; 2,313 Rust test functions committed, CI on Linux, macOS and Windows, and an end-to-end check against built binaries.
 - Study when: you want an injection gate and an agent-proposal queue that leave the live value untouched, or three time axes kept apart with a historical text index.
 - Do not copy when: your review must bind an actor the agent cannot be, or "forget" must stop the same text coming back.
+
+### [`cc-memory`](../systems/cc-memory/)
+- Best idea: the whole reconcile decision, hash check, candidate scan and branch write, runs in one `BEGIN IMMEDIATE`, and both rewriting branches archive the old row before inserting the new one with a lineage link, so concurrent savers cannot stack a sentence and no rewrite loses the text it replaced.
+- Second idea: the extractor is shown the active rows its input is about and may return `supersedes` or `archive` operations, which are dropped unless they name an id the prompt showed and the row is still this project's and live.
+- Biggest risk: every hash lookup and the partial unique index read active rows only, and the extractor is shown active rows only, so a memory a person archived as wrong is inserted again, active and injectable, when extraction next produces the same sentence.
+- Second risk: trigram similarity decides between conflicting values, and the code's own comment says it cannot tell "120s" from "45s"; topic summaries, the largest SessionStart layer, are written before the obsolescence stage archives and are never removed when a topic falls below three rows.
+- Most reusable component: `MemoryDB.reconcile_upsert` with `archive_obsolete`'s snapshot guards, which re-assert the predicate a model verdict was computed on in the archiving `UPDATE` (`cc_memory/core/db.py`).
+- Maturity impression: MIT with no rider; 31,716 lines of standard-library Python; 176 commits from 10 March to 9 December 2026, nearly all by one author; five script suites totalling 16,896 lines plus documentation gates, run on Windows and Linux in CI, and a register that reverts fixes to prove their gates fail.
+- Study when: you want a write path that holds under concurrent hooks, an extractor that edits the store it can see, or a handoff file the next session is made to read.
+- Do not copy when: a correction must survive the next extraction, or a reviewer must decide which of two close values is true.

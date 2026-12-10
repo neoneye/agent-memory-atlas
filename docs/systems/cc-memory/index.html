@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Claude Code plugin that
+reconciles each extracted memory against a project-local SQLite store
+and forces the next session to read a handoff file.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="cc-memory — Agent Memory Atlas">
+    <meta property="og:description" content="A Claude Code plugin that
+reconciles each extracted memory against a project-local SQLite store
+and forces the next session to read a handoff file.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="cc-memory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Claude Code plugin that
+reconciles each extracted memory against a project-local SQLite store
+and forces the next session to read a handoff file.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>cc-memory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "cc-memory",
+      "description": "A Claude Code plugin that reconciles each extracted memory against a project-local SQLite store and forces the next session to read a handoff file.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Claude Code plugin that reconciles every
+write and forgets by row, so an archived fact can be extracted again</p>
+          <h1>cc-memory</h1>
+          <p class="document-deck">A Claude Code plugin that reconciles
+each extracted memory against a project-local SQLite store and forces
+the next session to read a handoff file.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/skymanbp/cc-memory">
+              <span>Source</span>
+              <strong>skymanbp/cc-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/skymanbp/cc-memory/commit/27d94246219567ac9db71c32d2bfe8a91efea159" title="27d94246219567ac9db71c32d2bfe8a91efea159">
+              <span>Analyzed revision</span>
+              <code>27d94246…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/skymanbp--cc-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>skymanbp--cc-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml and .claude-plugin/plugin.json;
+no rider. SECURITY.md asks for private disclosure through GitHub's
+advisory form</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>31,716
+lines of Python in 44 modules under cc_memory, standard library only;
+the memory is core/db.py (3,878 lines), llm/memory_writer.py (750),
+core/consolidate.py (1,382), core/recall.py (402) and six hook entry
+points (5,238)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>176
+commits from 10 March to 9 December 2026, 156 by skymanbp, 15 authored
+as Claude, two by Zhe Zhang and three by dependabot[bot]; version
+2.19.0, released 9 December 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>Five
+script suites under tests/ (16,896 lines) run by tests/run_gates.py with
+four documentation gates in tools/, on Windows and Linux in CI;
+tools/falsify_fixes.py reverts registered fixes on a temporary copy and
+expects a gate to fail</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>cc-memory is a Claude Code plugin that keeps one project-local SQLite
+store of one-sentence memories. Haiku extracts them from each turn's
+tool calls and from the transcript at compaction, every write is
+reconciled in one transaction, and the next session is told in a
+<code>&lt;system-reminder&gt;</code> to read a handoff file before
+answering. The write path is the notable part: atomic reconciliation,
+archive instead of delete on every path, and stored text escaped on
+write and again on render. The weakness is that correction is per row.
+Every hash lookup reads active rows only, so a fact a person archived as
+wrong is inserted again the next time extraction produces it.</p>
+<p>Beside the memories sit two stores that are not beliefs: a directive
+ledger of what the user asked for, closed only with an evidence string,
+and a live plan whose staleness lets the Stop hook refuse to end a turn.
+The README's before-and-after runs are two tasks, one run each, with the
+raw <code>stream-json</code> committed under
+<code>demo/captures/</code>; they demonstrate rather than measure. No
+paper is cited in the tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a row in <code>memories</code>: one sentence, a category
+from seven, an importance from 1 to 5, a topic, tags, and
+<code>is_active</code> (<code>cc_memory/core/db.py:66-78</code>,
+<code>:519</code>). There is no candidate state. An extracted row is
+active on write and is injected or recalled from then on. The README
+frames the injection as context the next session should verify; the
+store has no field that records doubt.</p>
+<p>A row leaves the active set in one way: <code>is_active = 0</code>.
+Four kinds of writer set it. The reconcile transaction archives the row
+it merges into or supersedes and links the new row back to it
+(<code>cc_memory/core/db.py:1942-2005</code>). The extractor may return
+<code>supersedes: &lt;id&gt;</code> or
+<code>{"archive": &lt;id&gt;}</code>, limited to ids the prompt showed
+it (<code>cc_memory/llm/parse.py:128-142</code>, <code>:209-227</code>).
+A person archives by id from the CLI or the dashboard
+(<code>cc_memory/cli/mem.py:1581-1660</code>,
+<code>cc_memory/ui/dashboard.py:1618</code>). Consolidation archives
+garbage, duplicates, old never-injected low-importance rows, and rows
+Haiku names as contradicted by a newer one
+(<code>cc_memory/core/consolidate.py:937-981</code>,
+<code>:1007-1101</code>). Nothing reactivates a row and nothing
+hard-deletes one (<code>cc_memory/core/db.py:183-190</code>).</p>
+<pre class="text"><code>extracted / added ──reconcile──▶ active ──merge, supersede──▶ archived, linked
+                                   │    ──archive op, CLI,──▶ archived
+                                   │      consolidation
+same text extracted later ─────────┴──▶ new active row
+                                         (archived hash never consulted)</code></pre>
+<p>The archived row keeps its text and its hash, and no reader consults
+it. The hash check inside the write transaction asks only for an active
+row with the same hash (<code>cc_memory/core/db.py:1890-1897</code>); so
+does <code>find_by_hash</code> (<code>:2693-2702</code>), and the unique
+index on <code>(project_id, content_hash)</code> is partial,
+<code>WHERE is_active = 1</code> (<code>:1313-1316</code>). The
+extractor is shown only active rows
+(<code>cc_memory/llm/memory_writer.py:365-436</code>), so it cannot know
+a value was rejected either. The <code>archive</code> command's own
+docstring names the case it was written for, a stored memory that
+<em>"turns out to be WRONG"</em>
+(<code>cc_memory/cli/mem.py:1584-1592</code>); that archive holds only
+until the same sentence is extracted again.</p>
+<p>Which of two conflicting values survives is decided by trigram
+similarity, not by meaning. A restatement at 0.80 or more merges,
+archiving the old row and keeping its <code>created_at</code>; 0.50 to
+0.80 supersedes (<code>cc_memory/core/textsim.py:60-61</code>). The
+merge branch's comment states the consequence: <code>shingle_set</code>
+<em>"cannot tell "三十秒" from "六十秒", or "120s" from "45s""</em>
+(<code>cc_memory/core/db.py:1954-1956</code>). The newest write wins,
+and a later restatement of the old value wins back. Both steps are
+recoverable through <code>supersedes_id</code>; neither records which
+value a person chose.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every write is reconciled against active rows only; an archived fact has no standing when the same text is extracted again</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every write is reconciled against active rows only; an archived fact has no standing when the same text is extracted again
+flowchart TD
+  src[&quot;Turn observations,&lt;br/&gt;compaction transcript,&lt;br/&gt;memory_add, CLI, viewer&quot;]
+  src --&gt; llm[&quot;Haiku extractor,&lt;br/&gt;shown up to 24&lt;br/&gt;active rows&quot;]
+  llm --&gt; op{&quot;Item returned&quot;}
+  op --&gt;|&quot;plain fact&quot;| hash{&quot;Active row with&lt;br/&gt;the same hash?&quot;}
+  op --&gt;|&quot;supersedes id&quot;| sup[&quot;Archive that id,&lt;br/&gt;insert linked row&quot;]
+  op --&gt;|&quot;archive id&quot;| gone[&quot;is_active = 0&quot;]
+  hash --&gt;|&quot;yes&quot;| skip[&quot;Skip, or fold&lt;br/&gt;importance and tags&quot;]
+  hash --&gt;|&quot;no&quot;| sim{&quot;Trigram similarity&lt;br/&gt;to active rows&quot;}
+  sim --&gt;|&quot;0.80 or more&quot;| merge[&quot;Merge: archive old,&lt;br/&gt;insert, keep created_at&quot;]
+  sim --&gt;|&quot;0.50 to 0.80&quot;| ss[&quot;Supersede: archive old,&lt;br/&gt;insert linked row&quot;]
+  sim --&gt;|&quot;below 0.50&quot;| ins[&quot;Insert new&lt;br/&gt;active row&quot;]
+  merge --&gt; active[&quot;Active rows: search,&lt;br/&gt;recall, SessionStart&quot;]
+  ss --&gt; active
+  ins --&gt; active
+  sup --&gt; active
+  person[&quot;Person: /cc-mem archive,&lt;br/&gt;dashboard; consolidation&quot;] --&gt; gone
+  gone --&gt; kept[&quot;Archived row kept,&lt;br/&gt;hash never read again&quot;]
+  kept -.-&gt;|&quot;same sentence&lt;br/&gt;extracted later&quot;| ins</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The plugin manifest registers six hook commands and one MCP server
+(<code>hooks/hooks.json</code>,
+<code>.claude-plugin/plugin.json</code>). <code>UserPromptSubmit</code>
+creates <code>.ccm/</code> on first contact and runs query-time recall.
+<code>PostToolUse</code> writes one observation row per tool call and
+keeps the plan anchor. <code>Stop</code> spawns a detached observer,
+runs an idle reorg every five turns, patches the handoff, kicks
+consolidation when the backlog is due, and enforces the plan
+(<code>cc_memory/hooks/stop.py:1-35</code>). <code>PreCompact</code>
+extracts synchronously within a 120-second timeout and spawns
+consolidation as an <code>async</code> hook. <code>SessionStart</code>
+injects the layered context and the forced-read reminder, and spawns a
+retroactive save for transcripts never saved.</p>
+<p>Everything lives in <code>&lt;project&gt;/.ccm/</code>:
+<code>memory.db</code> (SQLite, WAL, FTS5 with the <code>trigram</code>
+tokenizer), <code>PROGRESS.md</code>, <code>PLAN.md</code>,
+<code>MEMORY.md</code>, per-session transcript archives, and a
+<code>.gitignore</code> the plugin writes itself. The MCP server is
+stdio JSON-RPC with eight tools
+(<code>cc_memory/mcp/server.py:201-313</code>). The <code>/cc-mem</code>
+command fronts a CLI (<code>cc_memory/cli/mem.py</code>), and there is a
+loopback web viewer and a Tkinter dashboard.</p>
+<p>The model calls go to the Anthropic Messages API with
+<code>claude-haiku-4-5-20251001</code>, and a local Ollama model is an
+opt-in fallback (<code>cc_memory/llm/ccl_backend.py:30-35</code>). The
+credential is <code>ANTHROPIC_API_KEY</code> or, failing that, the
+Claude Code OAuth token read from
+<code>~/.claude/.credentials.json</code>
+(<code>cc_memory/core/auth.py:42-60</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<ul>
+<li><strong>What has to run:</strong> Python 3.8 or later and nothing
+else; <code>pyproject.toml</code> declares no runtime dependency.</li>
+<li><strong>Offline:</strong> without a credential, LLM extraction is
+skipped and logged
+(<code>cc_memory/hooks/pre_compact.py:213-218</code>), and so are
+semantic dedup, topic summaries by model and obsolescence. The store
+then fills only from manual saves; the handoff still updates from
+heuristics.</li>
+<li><strong>Install:</strong> a Claude Code marketplace install, a local
+checkout, or a standalone installer that copies a flat layout.</li>
+<li><strong>Repair by hand:</strong> the store is one SQLite file with a
+read-only <code>/cc-mem sql</code>. The Markdown files are regenerated
+from it, so an edit there is overwritten.</li>
+</ul>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Turn capture.</strong>
+<code>cc_memory/hooks/post_tool_use.py</code> inserts observations
+(<code>MemoryDB.insert_observation</code>,
+<code>cc_memory/core/db.py:2705</code>). At <code>Stop</code>,
+<code>_maybe_spawn_observer</code> launches
+<code>stop.py --observe</code> detached
+(<code>cc_memory/hooks/stop.py:338</code>), and
+<code>_observer_evaluate</code> sends the rows above a durable
+per-project watermark to Haiku and writes the result through
+<code>upsert_batch</code> (<code>:415</code>, <code>:556</code>).</li>
+<li><strong>Compaction capture.</strong>
+<code>cc_memory/hooks/pre_compact.py</code> loads a bounded transcript
+window, extracts in <code>_extract_via_llm</code>
+(<code>:197-275</code>), writes through <code>upsert_batch</code>
+(<code>:715</code>), then rewrites <code>PROGRESS.md</code> whole from
+the <code>progress</code> row.</li>
+<li><strong>Retroactive save.</strong> <code>retroactive_save</code> at
+SessionStart extracts transcripts with no complete <code>sessions</code>
+row (<code>cc_memory/hooks/session_start.py:1685</code>,
+<code>:1797</code>).</li>
+<li><strong>Manual writes.</strong> MCP <code>memory_add</code>
+(<code>cc_memory/mcp/server.py:615-648</code>), CLI <code>add</code>
+(<code>cc_memory/cli/mem.py:1263</code>), viewer
+<code>POST /api/memory</code>
+(<code>cc_memory/ui/web_viewer.py:987-1020</code>) and the dashboard all
+call <code>upsert_smart</code>.</li>
+<li><strong>Reconcile.</strong> <code>upsert_smart</code> cleans the
+text and topic and passes policy into
+<code>MemoryDB.reconcile_upsert</code>, which runs hash check, candidate
+scan (topic first, then category, then other categories at the high band
+only), and the branch write in one <code>BEGIN IMMEDIATE</code>
+(<code>cc_memory/llm/memory_writer.py:247-332</code>,
+<code>cc_memory/core/db.py:1846-2040</code>).</li>
+<li><strong>Extractor operations.</strong> <code>existing_for</code>
+chooses up to 24 active rows and 3,000 characters to show the model
+(<code>cc_memory/llm/memory_writer.py:358-436</code>);
+<code>normalize_memories</code> drops any operation naming an id not
+shown (<code>cc_memory/llm/parse.py:209-227</code>);
+<code>_apply_archive</code> and <code>_apply_supersede</code> re-check
+the target is still this project's and active
+(<code>cc_memory/llm/memory_writer.py:439-512</code>).</li>
+<li><strong>Consolidation.</strong> <code>run_consolidation</code> runs
+garbage cleanup, lexical and LLM dedup, topic assignment, topic
+summaries, the staleness net, LLM obsolescence and a final archive pass,
+in that order
+(<code>cc_memory/core/consolidate.py:1333-1370</code>).</li>
+<li><strong>Retrieval.</strong> <code>search_fts</code> and
+<code>_match_fts</code> (<code>cc_memory/core/db.py:3613-3730</code>);
+<code>select_recalls</code>
+(<code>cc_memory/core/recall.py:328-371</code>), called from
+<code>cc_memory/hooks/user_prompt.py:271-306</code>;
+<code>build_context</code> for SessionStart
+(<code>cc_memory/hooks/session_start.py:896</code>).</li>
+<li><strong>Archive surfaces.</strong> <code>archive_obsolete</code> and
+<code>archive_if_unchanged</code>
+(<code>cc_memory/core/db.py:2520-2650</code>, <code>:2262</code>).</li>
+<li><strong>Tests.</strong> <code>tests/smoke_test.py</code>,
+<code>tests/test_surfaces.py</code>, <code>tests/test_recall.py</code>,
+<code>tests/test_directive_enforcement.py</code>,
+<code>tests/test_plan_carryover.py</code>, run by
+<code>tests/run_gates.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>memories</code> carries <code>project_id</code>,
+<code>session_id</code>, <code>category</code>, <code>content</code>,
+<code>importance</code>, <code>tags</code>, <code>topic</code>,
+<code>created_at</code>, <code>updated_at</code>,
+<code>is_active</code>, and from migrations <code>content_hash</code>,
+<code>supersedes_id</code>, <code>last_referenced_at</code> and
+<code>recall_count</code> (<code>cc_memory/core/db.py:66-78</code>,
+<code>:130-336</code>). The hash is the first 16 hex digits of a SHA-256
+over the stripped, lower-cased text (<code>:2680-2682</code>), so it
+folds case and surrounding whitespace and nothing else.</p>
+<p><code>supersedes_id</code> holds links in both directions. A
+supersede or merge writes it on the new row, pointing back at the row
+replaced (<code>:1805-1844</code>). <code>archive_obsolete</code> with a
+canonical id writes it on the archived row, pointing forward to its
+replacement, under <code>COALESCE</code> so an existing link wins
+(<code>:2524-2531</code>, <code>:2583-2589</code>). A walk from any row
+therefore mixes "replaces" and "replaced by". A cycle guard archives
+without a link any row already on the canonical's chain
+(<code>:2610-2631</code>), and a forward fact lost to
+<code>COALESCE</code> is recorded only in the log
+(<code>:2632-2645</code>).</p>
+<p>Time is record time only: <code>created_at</code>,
+<code>updated_at</code>, and <code>last_referenced_at</code> for the
+last injection. A merge carries the archived row's
+<code>created_at</code> forward so restating a fact does not reset its
+decay clock (<code>:1985-1992</code>). Nothing records when a fact was
+true.</p>
+<p>Four other stores sit beside it. <code>topics</code> holds one
+derived summary per topic. <code>progress</code> is one row per project,
+overwritten, behind <code>PROGRESS.md</code>, and
+<code>plan_active</code> is the live plan with a revision counter
+(<code>:198-233</code>). <code>directives</code> is the user-intent
+ledger, keyed by slug, with <code>times_stated</code>,
+<code>source</code> and a status of <code>active</code>,
+<code>blocked</code>, <code>done</code>, <code>superseded</code> or
+<code>dropped</code> (<code>:358-381</code>, <code>:3569-3586</code>).
+<code>adopted_rows</code> records where each row imported from a stray
+database came from (<code>:466-480</code>).</p>
+<p><code>memories.id</code> is global to the file and one file can hold
+several projects, so every id lookup on a user-facing surface checks
+<code>project_id</code> as well
+(<code>cc_memory/mcp/server.py:598-603</code>,
+<code>cc_memory/cli/mem.py:1606-1622</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Three channels reach the model, all lexical and all filtered on
+<code>project_id</code> and <code>is_active = 1</code>.</p>
+<p><strong>SessionStart injection.</strong> <code>build_context</code>
+assembles six layers under one 16,000-character allocation: directives
+0.10, topic summaries 0.25, importance-5 rows 0.20, recent rows 0.20, a
+PROGRESS digest 0.15 and a footer 0.10
+(<code>cc_memory/hooks/session_start.py:89-110</code>). A separate
+ceiling on the final string keeps it under Claude Code's cap on a hook's
+<code>additionalContext</code>, so the forced reminder, appended last,
+survives (<code>:110-130</code>). A resume or fork injects the ledger
+only. Injected rows get <code>last_referenced_at</code>.</p>
+<p><strong>Query-time recall.</strong> On each prompt,
+<code>is_query_like</code> refuses short or content-free prompts,
+<code>build_query</code> quotes up to eight terms and ORs them, and
+<code>search_fts</code> returns 20 bm25-ranked candidates.
+<code>select_recalls</code> keeps rows whose overlap coefficient with
+the prompt's content words is at least 0.45, up to three rows and 1,200
+characters, and skips rows already shown this session
+(<code>cc_memory/core/recall.py:105-143</code>, <code>:294-371</code>).
+The coefficient divides by the smaller shingle set, so a short memory
+wholly inside a long prompt scores high; the docstring gives the
+calibration, 9 of 12 on-topic prompts fired and 0 of 10 off-topic.</p>
+<p><strong>MCP search.</strong> <code>memory_search</code> returns
+80-character snippets and <code>memory_get_details</code> the full
+active rows by id (<code>cc_memory/mcp/server.py:570-612</code>).</p>
+<p>The FTS index uses <code>trigram</code>, so a one- or two-character
+query matches nothing in the index; every empty match falls through to a
+<code>LIKE</code> scan instead of reporting no result
+(<code>cc_memory/core/db.py:3639-3664</code>). A query that strips to
+empty returns nothing rather than every row (<code>:3693-3705</code>).
+There is no vector arm and no reranker.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes happen in four places: after every turn (observer), at
+compaction, at session start for unsaved transcripts, and by hand. The
+model writes directly through <code>memory_add</code>, with an
+importance it chooses; an importance of 5 puts the row in the critical
+layer of every later SessionStart
+(<code>cc_memory/core/db.py:527</code>, <code>:2176-2186</code>).</p>
+<p>Every write passes <code>clean_for_storage</code>, which strips
+<code>&lt;private&gt;</code> spans, failing closed on an unterminated
+tag, and neutralises authority markers such as
+<code>&lt;system-reminder&gt;</code>
+(<code>cc_memory/core/privacy.py:526</code>). Rows under 10 characters
+are dropped. Reconciliation then decides skip, reinforce, merge,
+supersede or insert as in section 2. An exact-hash restatement folds new
+importance or tags into the existing row through
+<code>update_memory</code>, outside the reconcile transaction
+(<code>cc_memory/llm/memory_writer.py:185-245</code>); the README lists
+that as an open item.</p>
+<p>Since v2.18.0 the extractor sees the stored rows its input is about
+and may correct them: <code>supersedes</code> archives the named row and
+inserts a linked one, <code>archive</code> retires a row with a reason
+that goes to the log only
+(<code>cc_memory/llm/memory_writer.py:450-465</code>). The reason is not
+stored on the row.</p>
+<p>Consolidation is the background rewrite. Its LLM obsolescence stage
+shows Haiku the oldest and newest eight rows of each category and
+archives a named stale row only when its replacement has the higher id
+(<code>cc_memory/core/consolidate.py:1007-1083</code>). Every archiving
+write re-asserts the predicate its verdict was computed on: content
+unchanged, still never-injected, importance still at or below 2
+(<code>cc_memory/core/db.py:2533-2550</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<ul>
+<li><strong>Blocking:</strong> the Stop hook pays one cursor read and a
+<code>Popen</code>; the Haiku call runs in the detached worker.
+PreCompact extraction blocks compaction, bounded by the 120-second
+timeout. Consolidation runs as an async hook or a detached process.</li>
+<li><strong>Lag:</strong> a fact from a turn is retrievable after that
+turn's detached observer call returns, an estimate of seconds after the
+turn ends; facts from the transcript alone wait for compaction or the
+next SessionStart.</li>
+<li><strong>Whole-store passes:</strong> consolidation reads every
+active row for lexical dedup (capped at 1,500 rows pairwise), LLM dedup,
+topic summaries (one call per topic with three or more rows) and the
+staleness net. It runs when 50 rows are written since the last run, or
+seven days pass with ten new rows
+(<code>cc_memory/core/consolidate.py:262</code>,
+<code>:1154-1175</code>).</li>
+<li><strong>Per turn:</strong> at most 1,200 characters of recall per
+prompt, and one SessionStart block under the hook cap. The recall block
+arrives as that prompt's <code>UserPromptSubmit</code> context, so it
+does not alter the session's opening injection.</li>
+</ul>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Capture, injection and consolidation run from hooks with no agent
+action. The agent holds eight MCP tools: search, details, add, stats,
+topics, recent, and read or regenerate the handoff
+(<code>cc_memory/mcp/server.py:201-313</code>). <code>memory_add</code>
+is the only memory write on that surface; no tool archives. The
+<code>/cc-mem</code> command runs the CLI, including
+<code>archive</code>, <code>directive-add</code> and
+<code>directive-close</code>, through the agent's shell.</p>
+<p>The handoff is the integration's centre.
+<code>_build_forced_reminder</code> emits a
+<code>&lt;system-reminder&gt;</code> that demands a Read of
+<code>.ccm/PROGRESS.md</code> and an acknowledgement sentence
+(<code>cc_memory/hooks/session_start.py:733-791</code>), and
+<code>/cc-mem inject-usage</code> checks the transcript for that
+sentence. The plugin writes the same authority marker it strips from
+stored text as a forgery
+(<code>cc_memory/core/privacy.py:384</code>).</p>
+<p>The Stop hook can return <code>{"decision": "block"}</code> when a
+captured plan sits unrefined, edits pile up without a drift check, or an
+active directive goes untouched for its idle threshold, with an escape
+budget and a kill switch, <code>CC_MEMORY_PLAN_ENFORCE=0</code>
+(<code>cc_memory/hooks/stop.py:20-23</code>).</p>
+<p>Porting to another agent means replacing six Claude Code hook
+contracts and the transcript reader; the store, the writer and the
+recall core are plain Python with no host dependency.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Correction does not survive re-extraction.</strong> A person
+archives a wrong memory by id. The row keeps its hash, and the next
+extraction of the same sentence finds no active match and inserts it,
+active and injectable (<code>cc_memory/core/db.py:1890-1897</code>,
+<code>:2012-2023</code>). A paraphrase fares the same through the
+similarity scan, which reads active rows only. The extractor cannot
+help: it is shown active rows only, and the archived row records no
+reason (<code>cc_memory/llm/memory_writer.py:365-436</code>,
+<code>:450-465</code>).</p>
+<p><strong>Similarity decides conflicts.</strong> Two values for one
+attribute in near-equal wording merge, and the newer replaces the older,
+whichever is right (<code>cc_memory/core/db.py:1942-1992</code>). The
+old row is archived and linked, so the history is recoverable through
+<code>/cc-mem supersedes</code>; the decision is not reviewable, because
+nothing marks it as one.</p>
+<p><strong>Derived layers lag the rows.</strong> Topic summaries are
+written at stage 5 of consolidation and obsolescence archives at stage
+7, so a fact archived as contradicted stays in its topic's summary until
+the next run (<code>cc_memory/core/consolidate.py:1349-1361</code>). A
+topic whose active rows fall below three is skipped and keeps its last
+summary; <code>merge_topic_variant</code>'s docstring says consolidation
+<em>"never removes vanished ones"</em>
+(<code>cc_memory/core/db.py:2410-2413</code>). Topic summaries take the
+largest share of the SessionStart injection.</p>
+<p><strong>Untrusted input becomes active memory.</strong> The observer
+reads tool inputs and outputs, and the <code>PostToolUse</code> matcher
+includes <code>WebFetch</code> and <code>WebSearch</code>
+(<code>hooks/hooks.json</code>). A fetched page's claim can be extracted
+and injected next session as an ordinary memory. Marker neutralisation
+stops a forged <code>&lt;system-reminder&gt;</code>; it does not stop a
+false sentence.</p>
+<p><strong>Boundaries that hold.</strong> <code>excluded_projects</code>
+is checked before the project path is anchored, on every hook and MCP
+tool, and an unreadable <code>config.json</code> excludes everything
+(<code>cc_memory/mcp/server.py:440-462</code>,
+<code>cc_memory/core/modes.py:180-201</code>). The MCP server refuses a
+<code>project</code> argument outside its own root, so a model prompted
+from project A cannot plant a row in B (<code>:463-491</code>).</p>
+<p><strong>Deletion.</strong> Nothing removes a memory row. An archived
+fact stays in <code>memory.db</code> as plaintext with its hash; the
+only ways to keep text out of the store are <code>&lt;private&gt;</code>
+tags and project exclusion.</p>
+<p><strong>Concurrency.</strong> Reconcile, directive upserts and plan
+updates each take <code>BEGIN IMMEDIATE</code> or a revision check; the
+comments record the races each closed, with measured before-and-after
+counts.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the suites; I ran none of them. The five suites are scripts
+with their own assertion helpers, run as subprocesses by
+<code>tests/run_gates.py</code> alongside compile, version, citation,
+claim-count and coverage gates. CI runs them on Windows with Python 3.13
+and on Linux with 3.11 and 3.13
+(<code>.github/workflows/gates.yml:32-69</code>).
+<code>tools/falsify_fixes.py</code> reverts each registered fix on a
+temporary copy and expects its gate to fail.</p>
+<p>Negative assertions that hold on a populated result:</p>
+<ul>
+<li><code>tests/test_surfaces.py:411-424</code>, <code>:524-535</code>:
+a superseded row, an archived row, a live row and the superseding row
+are requested by id over real MCP stdio; the result must be exactly the
+live and superseding rows, with the other two reported missing.</li>
+<li><code>tests/test_recall.py:205-219</code>: a sibling project's row
+containing the query term must not appear in this project's search,
+which returns this project's own matching rows, and the sibling still
+finds it.</li>
+<li><code>tests/test_surfaces.py:4104-4116</code>:
+<code>memory_add</code> naming another project is refused and that
+project's database ends with no active row.</li>
+</ul>
+<p><code>tests/test_recall.py:221-228</code> asserts an archived row's
+id is absent from a search and does not assert the search still returns
+anything, so it would pass on an empty result.</p>
+<p>Missing: no test archives a memory and then feeds the same sentence
+back through extraction or <code>upsert_smart</code>, which is the case
+section 9 opens with. No retrieval-quality benchmark is committed; the
+README's measured numbers are before-and-after figures from the
+CHANGELOG's fixes. No paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Read, decide and write in one transaction.</strong> Take the
+write lock before the duplicate check, so two savers of one sentence
+cannot both insert.</li>
+<li><strong>Archive before insert, and link.</strong> With a partial
+unique index on active hashes, archiving first keeps every interleaving
+legal and leaves the replaced text walkable.</li>
+<li><strong>Show the extractor the stored rows, and bound what it may
+name.</strong> An update or archive operation that cites an id the
+prompt did not show is dropped before it reaches the writer.</li>
+<li><strong>Re-assert the verdict's predicate in the write.</strong> A
+judgement computed before a network round-trip archives only rows still
+matching what was judged.</li>
+<li><strong>Obsolescence flows forward by id.</strong> A model may
+archive a row only in favour of a newer one, compared on insertion order
+rather than a clock.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A dedup key scoped to live rows.</strong> It makes archiving
+temporary for anything the pipeline extracts again. The hash already
+exists; one lookup over archived rows a person retired would turn it
+into a refusal.</li>
+<li><strong>Lexical similarity as the arbiter between values.</strong>
+Near-equal wording is where a wrong correction looks most like a
+restatement.</li>
+<li><strong>A derived summary refreshed before the stage that retires
+its sources.</strong></li>
+<li><strong>One link column for both directions.</strong> A lineage walk
+should not need to know which writer set each hop.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer working in Claude Code on one repository who
+wants a session to resume where the last one stopped, accepts Haiku
+calls on their own credential, and will rarely correct a memory. The
+engineering budget went into integrity under concurrency, escaping and a
+handoff that is read. Walk away if corrections must hold, if several
+people share the store, or if memories must be deletable: archive by id
+is the only verb, and extraction can bring the text back.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How often an archived sentence is extracted again in real use; the
+<code>inject-usage</code> and <code>supersedes</code> commands could
+show it on a live store.</li>
+<li>Whether Claude follows the forced Read in practice beyond the
+committed demo; <code>/cc-mem inject-usage</code> measures it, and no
+result is committed.</li>
+<li>Whether the 15 commits authored as Claude were agent sessions
+directed by the maintainer, and how review of them worked.</li>
+<li>How the overlap-coefficient floor of 0.45 behaves on stores of
+thousands of rows; the calibration in the docstring uses 22
+prompts.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>cc_memory/core/db.py</code> (<code>SCHEMA_SQL</code>,
+<code>_MIGRATIONS</code>, <code>MemoryDB</code>,
+<code>reconcile_upsert</code>, <code>supersede_memory</code>,
+<code>archive_obsolete</code>, <code>archive_if_unchanged</code>,
+<code>search_fts</code>, <code>compute_content_hash</code>,
+<code>_ensure_active_hash_unique</code>).</li>
+<li><strong>Write path:</strong>
+<code>cc_memory/llm/memory_writer.py</code> (<code>upsert_smart</code>,
+<code>upsert_batch</code>, <code>existing_for</code>,
+<code>_apply_archive</code>, <code>_apply_supersede</code>),
+<code>cc_memory/llm/parse.py</code>
+(<code>build_extraction_prompt</code>, <code>normalize_memories</code>),
+<code>cc_memory/core/textsim.py</code>,
+<code>cc_memory/core/privacy.py</code>,
+<code>cc_memory/llm/ccl_backend.py</code>,
+<code>cc_memory/core/auth.py</code>.</li>
+<li><strong>Hooks:</strong> <code>hooks/hooks.json</code>,
+<code>cc_memory/hooks/stop.py</code>,
+<code>cc_memory/hooks/pre_compact.py</code>,
+<code>cc_memory/hooks/session_start.py</code>,
+<code>cc_memory/hooks/user_prompt.py</code>,
+<code>cc_memory/hooks/post_tool_use.py</code>,
+<code>cc_memory/hooks/consolidate_async.py</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>cc_memory/core/recall.py</code>.</li>
+<li><strong>Background:</strong>
+<code>cc_memory/core/consolidate.py</code>,
+<code>cc_memory/core/idle.py</code>.</li>
+<li><strong>Surfaces:</strong> <code>cc_memory/mcp/server.py</code>,
+<code>cc_memory/cli/mem.py</code>,
+<code>cc_memory/ui/web_viewer.py</code>,
+<code>cc_memory/ui/dashboard.py</code>,
+<code>commands/cc-mem.md</code>.</li>
+<li><strong>Tests:</strong> <code>tests/run_gates.py</code>,
+<code>tests/test_recall.py</code>, <code>tests/test_surfaces.py</code>,
+<code>tests/smoke_test.py</code>,
+<code>tools/falsify_fixes.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision with
+<code>git grep</code>. Each pattern was first checked against a term it
+ought to match.</p>
+<ul>
+<li><code>git grep -n 'content_hash' -- cc_memory</code> — every read of
+the column filters <code>is_active = 1</code>:
+<code>core/db.py:1894</code>, <code>:2698</code>,
+<code>:1284-1294</code> and the partial index at
+<code>:1313-1316</code>, and <code>core/adopt.py:482</code>,
+<code>:804</code>.</li>
+<li><code>git grep -n -i -E 'tombstone|reject|blocklist|denylist|forbidden' -- cc_memory</code>
+— the plan slot's tombstone row, the obsolescence guard's log line and
+unrelated parser text; nothing keyed on a memory's value.</li>
+<li><code>git grep -n -E 'DELETE FROM' -- cc_memory</code> —
+<code>topics</code> (<code>core/db.py:2426</code>),
+<code>sessions</code> (<code>:2461</code>) and <code>observations</code>
+(<code>:2863</code>, <code>:2888</code>); the only
+<code>DELETE FROM memories</code> text is in two comments in
+<code>ui/dashboard.py</code>.</li>
+<li><code>git grep -n -E 'SET is_active *= *1|is_active=1' -- cc_memory</code>
+— SELECT predicates and the dashboard's default query; no UPDATE
+reactivates a row.</li>
+<li><code>git grep -n -E 'DELETE FROM topics|upsert_topic\(|UPDATE topics' -- cc_memory</code>
+— one writer, <code>core/consolidate.py:908</code>, one deleter for
+renamed variants, <code>core/db.py:2426</code>, and the adopt path's
+version bump.</li>
+<li><code>git grep -n -E 'valid_from|valid_to|valid_until|event_time|occurred_at|valid_at'</code>
+— no match; control
+<code>git grep -c 'created_at' cc_memory/core/db.py</code> returns
+32.</li>
+<li><code>git grep -n -i -E 'audit|event_log' -- cc_memory</code> —
+comments and the obsolescence prompt; no mutation log table.</li>
+<li><code>git grep -n -i -E 'pending|approve' -- cc_memory</code> — the
+adopt command's pending exit and the plan's pending refinement; no
+memory review state.</li>
+<li><code>git grep -n -E '\.update_memory\(' -- cc_memory</code> — one
+caller, <code>llm/memory_writer.py:241</code>, folding importance and
+tags.</li>
+<li><code>git grep -c -i 'arxiv'</code> — no match;
+<code>git ls-files | grep -i citation</code> returns only
+<code>tools/citation_check.py</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/skymanbp/cc-memory/commit/27d94246219567ac9db71c32d2bfe8a91efea159"><code class="commit-id" title="27d94246219567ac9db71c32d2bfe8a91efea159">27d94246…</code></a>
+— first report, at the v2.19.0 release commit dated 9 December 2026. Two
+marks, <code>scope_enforced</code> and <code>negative_eval</code>;
+<code>tombstone</code> withheld because every hash lookup reads active
+rows only (<a href="#9-reliability-safety-and-trust">section 9</a>).
+Screened before reading: four auto-run surfaces, the Claude Code plugin
+manifest and <code>hooks/hooks.json</code>, and one dependency file
+inside the cooldown; the hooks were read as data. Read only; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
