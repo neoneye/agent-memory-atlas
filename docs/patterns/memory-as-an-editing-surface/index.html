@@ -200,6 +200,22 @@ not hold.</p>
 other. A shared memory with an unauthenticated editor is worse than no
 editor.</p>
 <h2 id="in-the-analyzed-systems">In the analyzed systems</h2>
+<h3 id="read-these-first">Read these first</h3>
+<ul>
+<li><a href="../../systems/sillytavern/">SillyTavern</a> — the editor is
+the only write path, so the memory is exactly what the person
+decided.</li>
+<li><a href="../../systems/binder/">Binder</a> — the person's edit
+becomes the same typed transaction the agent's tool writes.</li>
+<li><a href="../../systems/luna-local-agent/">Luna</a> — the page's
+delete is the model's forget, every edit is logged, and restore is blind
+to what replaced the row.</li>
+<li><a href="../../systems/remindb/">remindb</a> — two editing surfaces,
+and the agent's loses at every session start.</li>
+<li><a href="../../systems/cof/">COF</a> — the editor sits in front of
+the write rather than after it.</li>
+</ul>
+<h3 id="every-instance">Every instance</h3>
 <p><strong><a href="../../systems/sillytavern/">SillyTavern</a></strong>
 is the extreme case: the editor is the <em>only</em> write path. Nothing
 extracts, so there is no automatic path to correct — a person authors
@@ -517,6 +533,21 @@ retrievable. In Hindsight, <code>forget</code> deletes the
 (<code>src/dictator/memory/deep.py:500-510</code>). An editing surface
 over a derived layer has to reach the layer it was derived from, or
 recall has to stop reading it.</p>
+<p><strong><a href="../../systems/aikito/">Aikito</a> has no automatic
+path, so the person's editor and the agent's file tools are the same
+surface.</strong> Notes are Markdown in a Git workspace;
+<code>aikito edit memory</code> opens <code>$EDITOR</code>,
+<code>rename</code> rewrites wikilinks and <code>rm</code> unlinks and
+lists what still links in. Both repair only the note's own scope, while
+the doctor resolves a bare link into Global too, so a renamed global
+note leaves project links dangling until <code>aikito doctor</code>
+reports them (<code>src/aikito/memory.py:324-338</code>,
+<code>src/aikito/doctor.py:685-716</code>). With nothing re-extracting,
+a deletion holds locally. It loses across machines: in a sync conflict
+the side still holding the file wins
+(<code>src/aikito/workspace/auto_sync.py:513-518</code>). <strong>A
+deletion that sync treats as absence is undone by any concurrent
+edit.</strong></p>
 <h2 id="tests-to-write-first">Tests to write first</h2>
 <ul>
 <li>Edit a unit, then run the automatic pass, and assert the edit

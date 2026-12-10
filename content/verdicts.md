@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 974 reports.**
+**This page covers all 975 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9063,3 +9063,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0, no rider, with three WebView2 DLLs and a compiled launcher shipped without a notice; 135,787 lines of Python in 484 files; 283 commits from 7 June to 7 October 2026 under one author name; 276 pytest functions, the real-file tier tests skipping on the shipped templates and none querying the memory index. The README's ATM-Bench harness is excluded by `.gitignore`. No mark.
 - Study when: a single-user agent's memory has to fit a prompt budget and keep a provider's prefix cache warm.
 - Do not copy when: corrections must be auditable, more than one person shares the store, or the agent must not be able to rewrite what it believes about the user.
+
+### [`aikito`](../systems/aikito/)
+- Best idea: a link-only memory runtime that proves ownership by the exact symlink target and treats every other file or link at the target as a conflict to preserve, so sync never overwrites memory it did not create (`docs/architecture/invariants-memory.md`, `src/aikito/memory_runtime.py`).
+- Second idea: storage, capability and behaviour as three separate files (the notes directories, the skill selection, the `AGENTS.md` rule), so memory is switched off for an agent without touching the store; and staleness read from Git commit time rather than mtime (`src/aikito/doctor.py`, `check_memory_integrity`).
+- Biggest risk: every epistemic rule is skill prose; no status, provenance or tombstone exists in code, so an unverified or injected conclusion is stored exactly like a verified one and a retired one can be written again.
+- Second risk: `aikito maintain memory` tells the agent not to modify files before the user confirms, and launches it with `--permission-mode auto` or `--approve-for-me`; rename and remove repair or report wikilinks only within the note's own scope, though bare links resolve into Global.
+- Most reusable component: `memory_runtime.py`'s plan-then-execute link engine with exact-ownership checks, offline-checkout skipping and stale-plan invalidation, and doctor's cross-scope wikilink resolver.
+- Maturity impression: MIT with no rider; 58,808 lines of stdlib-only Python, of which memory is a few hundred plus the link runtime; 662 commits from 4 August to 9 December 2026 by one author, version 1.65.1; 2,258 test functions in 131 files, run in CI on three operating systems.
+- Study when: you want one Markdown memory shared by several coding agents and machines, with the store in Git and the judgement in a skill you can read.
+- Do not copy when: the system rather than the model must decide what is believed, a rejected conclusion must stay rejected, or scope must hold against an agent that can read the whole workspace.

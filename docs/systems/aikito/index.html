@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python CLI that keeps
+coding-agent memory as Markdown notes in a personal Git workspace,
+written by the agent under a bundled skill.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Aikito — Agent Memory Atlas">
+    <meta property="og:description" content="A Python CLI that keeps
+coding-agent memory as Markdown notes in a personal Git workspace,
+written by the agent under a bundled skill.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Aikito — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python CLI that keeps
+coding-agent memory as Markdown notes in a personal Git workspace,
+written by the agent under a bundled skill.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Aikito — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Aikito",
+      "description": "A Python CLI that keeps coding-agent memory as Markdown notes in a personal Git workspace, written by the agent under a bundled skill.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Git workspace that links one
+skill-governed folder of Markdown memory into every coding agent and
+project</p>
+          <h1>Aikito</h1>
+          <p class="document-deck">A Python CLI that keeps coding-agent
+memory as Markdown notes in a personal Git workspace, written by the
+agent under a bundled skill.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/lsaint/aikito">
+              <span>Source</span>
+              <strong>lsaint/aikito</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/lsaint/aikito/commit/c13f9b0b2dd8658de585b3fb7f13da3d737e891c" title="c13f9b0b2dd8658de585b3fb7f13da3d737e891c">
+              <span>Analyzed revision</span>
+              <code>c13f9b0b…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/lsaint--aikito" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>lsaint--aikito</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider. The hosted Aikito
+Cloud and its MCP endpoint are not in the tree</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>58,808
+lines of Python in 129 modules under src/aikito; the memory is memory.py
+(392 lines), memory_runtime.py (1,434), maintain.py (201), inbox.py
+(186) and the bundled durable-memory SKILL.md (76)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>662
+commits from 4 August to 9 December 2026, all by one author under two
+names; version 1.65.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>2,258
+test functions in 131 test files under tests/, smoke and benchmark
+suites opt-in; memory cases in test_memory_characterization.py,
+test_memory_runtime.py, test_inbox.py and test_cli.py</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Aikito is a Python CLI that keeps a coding agent's instructions,
+skills, MCP servers, subagents and memory in one personal Git workspace
+and links them into each agent and project. Its memory is a folder of
+Markdown notes per scope that the agent reads, writes, retires and
+commits itself, following a bundled <code>durable-memory</code> skill.
+The notable part is the restraint: no index, no extractor, no injection,
+and a link-only runtime that refuses to overwrite anything it does not
+own. The weak part is that every epistemic rule lives in that skill.
+Nothing in code distinguishes a verified note from a guess, holds one
+for review, or keeps a retired one from being written again.</p>
+<p>The memory is one of six resource kinds Aikito manages, and the
+smallest in code; most of the 58,808 lines are synchronisation, adoption
+and conflict handling across eight agent tools and several machines.
+There is no paper. The essay
+<code>docs/programming-agent-memory.md</code> argues that memory needs a
+person as governor while an agent does the maintenance
+(<code>docs/programming-agent-memory.md:5-13</code>).</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, matching
+<code>pyproject.toml</code>'s <code>license = { text = "MIT" }</code>,
+with no rider. The one gap is outside the grant: the hosted Aikito
+Cloud, whose MCP endpoint is how ChatGPT reads and writes the same
+notes, is not in the tree (<code>docs/remote-sync.md:181-188</code>).
+The remote protocol it speaks is documented with committed test vectors,
+so a self-hosted service can be built against it.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is a note: one Markdown file holding one durable
+conclusion.</strong> Its identity is its filename stem, kebab-case and
+at most 50 characters (<code>src/aikito/memory.py:12</code>,
+<code>:64-86</code>). The first <code>#</code> heading is its title
+(<code>src/aikito/memory.py:89-107</code>). Notes link to each other
+with <code>[[wikilinks]]</code>. There is no other record: <em>"These
+files are the complete source of truth; no separate index is
+required"</em>
+(<code>src/aikito/templates/skills/durable-memory/SKILL.md:27</code>).</p>
+<p><strong>How a thing becomes a memory: the agent decides.</strong> The
+skill says to persist what <em>"is likely to matter again, changes
+future judgment, and is not trivial to recover"</em>, and to prefer
+verified knowledge. It lists what not to record: progress, unverified
+hypotheses, facts readable from the repository, secrets
+(<code>SKILL.md:33-41</code>). The documentation says plainly that this
+judgement is the model's and is not deterministic
+(<code>docs/durable-memory.md:10-14</code>). No code sits between the
+agent's file write and the note.</p>
+<p><strong>There is one state, present.</strong> A note carries no
+status, confidence or validity time; the only frontmatter key the docs
+describe is an optional <code>category</code> for display
+(<code>SKILL.md:58</code>). A note stops being believed in three ways,
+all by rewriting the file. The agent rewrites it when current code
+contradicts it (<code>SKILL.md:47</code>), merges it into another, or
+deletes it with <code>aikito rm memory</code> and <em>"keep[s] no
+tombstones or deprecation stubs"</em> (<code>SKILL.md:66-72</code>). Git
+history is the only record of what was removed
+(<code>docs/memory-workflow.md:85-88</code>).</p>
+<p><strong>The inbox is a second tier in prose only.</strong>
+<code>inbox/</code> holds notes from Chat Distiller or a person that
+<em>"Agents must not treat ... as established project constraints or
+durable memory"</em> (<code>docs/inbox.md:10-11</code>). Nothing in code
+moves an inbox note into memory, and no read path consults which
+directory a note came from. A note is curated by an agent or a person
+copying what holds.</p>
+<p><strong>Scope is a directory the agent chooses.</strong> Global notes
+live in <code>memory/notes</code>, project notes in
+<code>projects/&lt;name&gt;/memory/notes</code>
+(<code>SKILL.md:22-27</code>). The skill forbids putting project
+knowledge in global memory and tells the agent to ask about registering
+an unregistered project first (<code>SKILL.md:51-53</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Aikito's memory is written, retired and committed by the agent under a skill, with no code between the agent and the note; a cloud client's write arrives through sync and is committed for it</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Aikito&#39;s memory is written, retired and committed by the agent under a skill, with no code between the agent and the note; a cloud client&#39;s write arrives through sync and is committed for it
+flowchart TD
+  task[&quot;Agent task in a&lt;br/&gt;registered project&quot;]
+  task --&gt; rule[&quot;Global AGENTS.md rule:&lt;br/&gt;follow durable-memory&quot;]
+  rule --&gt; search[&quot;Agent searches notes/&lt;br/&gt;with its own file tools&quot;]
+  search --&gt; work[&quot;Conclusion verified&lt;br/&gt;against current code&quot;]
+  work --&gt; write[&quot;Agent writes or edits&lt;br/&gt;one note directly&quot;]
+  write --&gt; notes[&quot;memory/notes/*.md&lt;br/&gt;projects/P/memory/notes&quot;]
+  notes --&gt; commit[&quot;Agent commits,&lt;br/&gt;as the skill asks&quot;]
+  inbox[&quot;inbox/: Chat Distiller&lt;br/&gt;or manual notes&quot;]
+  inbox --&gt;|&quot;copied by hand,&lt;br/&gt;no command&quot;| write
+  maint[&quot;aikito maintain memory:&lt;br/&gt;agent run with its&lt;br/&gt;auto-approve flags&quot;]
+  maint --&gt;|&quot;prompt asks for&lt;br/&gt;a proposal first&quot;| write
+  commit ~~~ rm
+  rm[&quot;aikito rm memory:&lt;br/&gt;unlink, list links&lt;br/&gt;in the same scope&quot;]
+  rm --&gt; gone[&quot;No tombstone;&lt;br/&gt;Git history only&quot;]
+  gone ~~~ cloud
+  cloud[&quot;ChatGPT via hosted MCP&lt;br/&gt;under a Write grant&quot;]
+  cloud --&gt; sync[&quot;Sync service applies&lt;br/&gt;and commits the change&quot;]
+  sync --&gt; conflict{&quot;Edit on one side,&lt;br/&gt;delete on the other&quot;}
+  conflict --&gt;|&quot;side holding&lt;br/&gt;the file wins&quot;| notes</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Aikito is a stdlib-only Python 3.12 package with one console script,
+<code>aikito</code> (<code>pyproject.toml</code>). The optional
+<code>encrypted</code> extra pulls in <code>cryptography</code> for
+end-to-end encrypted remote sync. The workspace is a Git repository
+created by <code>aikito init workspace</code>, holding
+<code>memory/</code>, <code>projects/</code>, <code>inbox/</code>,
+<code>global/</code>, <code>agents/</code>, <code>subagents/</code>,
+<code>mcps/</code> and <code>skills/</code>
+(<code>src/aikito/workspace/remote.py:263-273</code>).</p>
+<p>The memory needs no process. <code>aikito sync</code> links each
+registered checkout's <code>.agents/memory/notes</code> to the project's
+canonical notes and records the entry in Git's <code>info/exclude</code>
+(<code>CHANGELOG.md:64</code>). The memory runtime is link-only: no copy
+mode, no content store, and ownership is proven by the exact symlink
+target (<code>docs/architecture/invariants-memory.md:4-6</code>,
+<code>:20-22</code>). A pre-existing file or foreign symlink at the
+target is a <code>CONFLICT</code> and is preserved, never overwritten
+(<code>docs/architecture/invariants-memory.md:28-32</code>,
+<code>src/aikito/memory_runtime.py:644</code>, <code>:1044</code>).</p>
+<p>The global <code>AGENTS.md</code> template is one rule pointing at
+the skill (<code>src/aikito/templates/global/AGENTS.md:1-3</code>). Sync
+writes it to each agent's instruction path, such as
+<code>.claude/CLAUDE.md</code>, and the bundled <code>aikito</code> and
+<code>durable-memory</code> skills to its skills path
+(<code>src/aikito/templates/agents/claude-code.toml:6-8</code>,
+<code>src/aikito/templates/skills.toml:1-4</code>).</p>
+<p>Two optional pieces run in the background. <code>aikito web</code>
+serves a local console whose only POST routes are cloud access grants
+and remote sync (<code>src/aikito/web_console.py:488-530</code>). A
+remote connection installs a per-workspace sync service under launchd,
+systemd or Task Scheduler
+(<code>src/aikito/workspace/service.py:1-6</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run for memory to work, and no key is needed to store
+anything. Install is <code>uv tool install aikito</code> or Homebrew,
+then <code>aikito init workspace</code>, <code>aikito adopt</code> and
+<code>aikito sync</code>. The store is plain Markdown under Git,
+readable in any editor or Obsidian, whose folder is ignored by the
+workspace's <code>.gitignore</code> template
+(<code>src/aikito/templates/gitignore:8</code>). A bad change is a
+<code>git revert</code>. Windows needs Developer Mode
+(<code>README.md:60</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture/write.</strong> No Aikito code. The agent writes the
+file with its own tools under <code>SKILL.md:43-64</code> and commits
+under <code>SKILL.md:74-76</code>.</li>
+<li><strong>Retrieval.</strong> No Aikito code on the agent's path:
+<em>"Search the relevant global or project <code>notes/</code> directory
+directly"</em> (<code>SKILL.md:45-47</code>). The person's path is
+<code>aikito show memory</code>
+(<code>src/aikito/cli_show.py:559-619</code>), which lists notes through
+<code>collect_memory_notes_rows</code>
+(<code>src/aikito/status.py:865</code>) or prints one note resolved by
+<code>resolve_memory_target</code>
+(<code>src/aikito/memory.py:180-238</code>).</li>
+<li><strong>Runtime exposure.</strong>
+<code>build_project_memory_batch</code> and
+<code>plan_project_memory</code> in
+<code>src/aikito/memory_runtime.py:507</code>, <code>:644</code>,
+executed by <code>execute_memory_plan</code> (<code>:1044</code>).
+Project notes take precedence over a legacy
+<code>memory/&lt;project&gt;/notes</code> fallback
+(<code>resolve_project_notes_source</code>, <code>:175-186</code>).</li>
+<li><strong>Update/delete.</strong> <code>cmd_edit_memory</code> opens
+<code>$VISUAL</code> or <code>$EDITOR</code>
+(<code>src/aikito/cli.py:1082-1087</code>).
+<code>cmd_rename_memory</code> and <code>rename_memory_note</code>
+rename and rewrite wikilinks (<code>src/aikito/cli.py:1090-1126</code>,
+<code>src/aikito/memory.py:295-347</code>). <code>cmd_rm_memory</code>
+and <code>remove_memory_note</code> unlink and report inbound links
+(<code>src/aikito/cli.py:1129-1159</code>,
+<code>src/aikito/memory.py:350-392</code>).</li>
+<li><strong>Maintenance.</strong> <code>cmd_maintain_memory</code> calls
+<code>run_memory_maintenance</code>, which resolves a scope, builds a
+prompt and launches the configured agent
+(<code>src/aikito/cli.py:1336-1345</code>,
+<code>src/aikito/maintain.py:151-201</code>).</li>
+<li><strong>Integrity.</strong> <code>check_memory_integrity</code>
+validates names, wikilinks and staleness
+(<code>src/aikito/doctor.py:642-782</code>).</li>
+<li><strong>Remote.</strong> <code>auto_commit_synced_paths</code>
+commits remote-applied paths
+(<code>src/aikito/git_ops.py:543-657</code>), called from the reconcile
+round (<code>src/aikito/workspace/reconcile.py:1251</code>);
+<code>plan_conflict_resolutions</code> picks conflict winners
+(<code>src/aikito/workspace/auto_sync.py:489-545</code>).</li>
+<li><strong>Tests.</strong> Listed in section 10.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A note is a file. <code>MemoryFileItem</code> carries a scope, a path
+relative to the scope and an absolute path, and derives
+<code>scope/stem</code> and <code>scope/notes/stem</code> identifiers
+(<code>src/aikito/memory.py:15-32</code>).
+<code>find_memory_files</code> builds the collection by globbing
+<code>*.md</code> directly under each <code>notes/</code>;
+subdirectories are not part of it, and doctor warns about them
+(<code>src/aikito/memory.py:110-150</code>,
+<code>src/aikito/doctor.py:661-672</code>).</p>
+<p>Scopes are <code>global</code> and one per directory under
+<code>projects/</code>. No key is stored on a note; the scope is where
+the file sits. A project may also select workspace memory paths in its
+<code>agent.toml</code> <code>memory = [...]</code>, each linked into
+the checkout under its own name and refused if it escapes the memory
+root (<code>docs/architecture/invariants-memory.md:8-10</code>).</p>
+<p>Temporal fields: none in the note. Doctor reads a note's age from
+<code>git log -1 --format=%ct</code> rather than mtime, because sync and
+checkout change mtime (<code>src/aikito/doctor.py:607-625</code>,
+<code>:728-733</code>). The threshold is
+<code>[memory] stale_days = 30</code>, overridable per project
+(<code>src/aikito/templates/config.toml:3-5</code>).</p>
+<p>Versioning, correction and deletion are Git's. No field records who
+wrote a note, from what, or whether it was checked. Inbox notes are a
+separate directory configured by <code>[inbox] path</code>, listed
+newest first by mtime
+(<code>src/aikito/templates/config.toml:7-9</code>,
+<code>src/aikito/inbox.py:31-46</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The system retrieves nothing for the agent. The skill asks it to
+retrieve <em>"proactively when historical knowledge could materially
+affect judgment"</em>, to read only what is relevant, and to <em>"Prefer
+one targeted search over reading every note"</em>
+(<code>SKILL.md:31</code>, <code>:47</code>). The search is the agent's
+own grep over filenames, headings, bodies and wikilinks. Ranking,
+budgeting and recall quality are the host agent's.</p>
+<p>What reaches the prompt unasked is the one-line rule and the skill's
+description; <em>"This does not inject every note into every
+prompt"</em> (<code>docs/durable-memory.md:54-57</code>). The cost per
+turn is therefore bounded by the agent's own reads, and nothing is
+placed where it would invalidate a provider's prompt-prefix cache beyond
+the instruction file itself.</p>
+<p><code>aikito show memory</code> is the person's lookup. Inside a
+registered project it lists that project's notes and the global ones;
+<code>--project</code> narrows to one scope, <code>--all</code> widens
+(<code>src/aikito/cli_show.py:579-605</code>). A named note resolves by
+exact stem first, then by unique prefix, across every scope unless
+<code>--project</code> is given; an ambiguous match lists candidates and
+exits (<code>src/aikito/memory.py:204-222</code>,
+<code>:241-259</code>).</p>
+<p>The failure modes are the host agent's: a note it does not think to
+look for is not recalled, and a stale note is found as readily as a
+current one, since nothing distinguishes them.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path file writes by the agent, retrievable
+immediately. There is no extraction prompt, no LLM call in Aikito, no
+deduplication and no queue. The skill asks the agent to check related
+notes before adding one and to prefer updating or merging
+(<code>SKILL.md:64</code>), and to persist <em>"at natural work
+milestones"</em> rather than every response
+(<code>SKILL.md:43</code>).</p>
+<p><strong>Rename and remove repair one scope.</strong>
+<code>rename_memory_note</code> rewrites <code>[[old-stem</code> links
+only in the renamed note's own <code>notes/</code> directory
+(<code>src/aikito/memory.py:324-338</code>).
+<code>remove_memory_note</code> reports inbound links from that
+directory alone before unlinking (<code>:361-385</code>). The doctor
+resolves a bare <code>[[x]]</code> in the note's own scope and then in
+Global, and reads explicit <code>[[global/x]]</code> and
+<code>[[project/x]]</code> links
+(<code>src/aikito/doctor.py:685-716</code>). So renaming or removing a
+global note that a project note links leaves the link dangling with no
+warning from the command; the next <code>aikito doctor</code> reports
+it. The scope isolation is deliberate and tested in
+<code>test_rename_memory_isolated_to_same_scope</code>
+(<code>tests/test_cli.py:3503-3529</code>).</p>
+<p><strong>Deletion holds locally and can lose in sync.</strong> No
+automatic pass re-extracts a deleted note, so a deletion holds until an
+agent writes the same conclusion again, which nothing would prevent.
+With remote sync on, a conflicted resource present on one side only is
+won by the side that holds it
+(<code>src/aikito/workspace/auto_sync.py:513-518</code>). The worker
+logs the case as <em>"loser was deleted, nothing to archive"</em>
+(<code>:873-876</code>). A note deleted on one machine while edited on
+another comes back. Losing versions of edit conflicts are copied to
+<code>.local/sync-conflicts</code>, which keeps the latest 50 archives
+and is outside Git (<code>:472-486</code>,
+<code>src/aikito/workspace/resource_state.py:58</code>,
+<code>src/aikito/templates/gitignore:7</code>).</p>
+<p><strong>Remote writes are committed for the writer.</strong> Since
+1.65.0 (<code>CHANGELOG.md:19</code>), paths a sync round applies are
+committed with <code>sync: apply N remote change(s)</code> and an
+<code>Aikito-Sync-Revision</code> trailer, never pushed
+(<code>src/aikito/git_ops.py:543-549</code>, <code>:624-639</code>). A
+ChatGPT edit under a Write grant therefore lands in the local history
+without a person's hand on it. The docs ask the user to have the client
+show proposed changes first
+(<code>docs/remote-sync.md:247-249</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Nothing blocks on a model in Aikito. The agent pays its own tokens to
+search and write. No background pass rewrites the store;
+<code>aikito maintain memory</code> is a full-scope review a person
+starts, costing one agent session over the scope. The sync service runs
+only when a remote is connected.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Integration is three layers, each a file: storage (the directories),
+capability (the skill in <code>skills.toml</code> or a project's
+<code>agent.toml</code>) and behaviour (the <code>AGENTS.md</code> rule)
+(<code>docs/durable-memory.md:164-176</code>). Removing the rule
+disables the behaviour without touching the store. The agent's verbs are
+its own file tools plus the CLI the <code>aikito</code> skill lists:
+<code>aikito show|edit|rename|rm memory</code> and the inbox equivalents
+(<code>src/aikito/templates/skills/aikito/SKILL.md:99-102</code>).</p>
+<p>There is no MCP server in the tree. <code>src/aikito/mcp/</code>
+manages other MCP servers' configuration and probes them as a client
+(<code>src/aikito/mcp/probe.py:337-381</code>). ChatGPT reaches the
+notes through the hosted Aikito Cloud, after a person grants a
+collection Read or Write in the account page and confirms it in the
+local console (<code>docs/remote-sync.md:200-212</code>,
+<code>src/aikito/console_access.py:104-110</code>).</p>
+<p>Adapting it to another agent means adding an agent TOML with an
+instruction path and a skills path; the eight shipped definitions are
+under <code>src/aikito/templates/agents/</code>. Compaction and session
+boundaries are not handled, because nothing is session-bound.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance.</strong> None in the note. Git records the
+committer, which for an agent's commit is the workspace's configured
+identity; the skill asks for <em>"narrowly scoped, reviewable"</em>
+commits (<code>SKILL.md:76</code>) and nothing enforces it. A
+remote-applied change carries the sync revision and no client
+identity.</p>
+<p><strong>Trust.</strong> The skill's <em>"prefer omission over
+low-confidence memory"</em> (<code>SKILL.md:16</code>) is the whole
+trust model. A prompt-injected instruction to remember something is
+written the same way as a verified conclusion.</p>
+<p><strong>The maintenance review is a request to the model.</strong>
+The prompt says <em>"Do not modify files, stage changes, or create
+commits until the user confirms the proposal. Tool auto-approval does
+not count as proposal confirmation"</em>
+(<code>src/aikito/maintain.py:165</code>).
+<code>run_memory_maintenance</code> inserts the runner's
+<code>auto_approve_args</code> after the executable
+(<code>src/aikito/maintain.py:186</code>). For Claude Code these are
+<code>--permission-mode auto</code>; for Codex,
+<code>--approve-for-me</code>
+(<code>src/aikito/templates/agents/claude-code.toml:17</code>,
+<code>src/aikito/templates/agents/codex.toml:16</code>). The
+confirmation is whatever the agent asks in its own session.</p>
+<p><strong>Scope is organisational.</strong> The project link exposes
+only that project's notes, and the docs say <em>"These connections
+organize context; they do not prevent filesystem access to other
+projects' files"</em> (<code>docs/memory-workflow.md:28-29</code>). The
+skill tells the agent where the global store is through
+<code>aikito path workspace</code> (<code>SKILL.md:22</code>).</p>
+<p><strong>Path safety is careful.</strong> Note names reject
+separators, <code>..</code> and NUL
+(<code>src/aikito/memory.py:70-76</code>). Every resolved target is
+checked against the memory and projects roots
+(<code>src/aikito/memory.py:153-177</code>, <code>:193-198</code>).
+Stale link cleanup unlinks only a symlink that proves exact ownership
+(<code>docs/architecture/invariants-memory.md:24-26</code>).</p>
+<p><strong>Inbox and Git.</strong> <code>docs/inbox.md:18</code> says
+the inbox <em>"Is ignored by Git by default"</em>; the workspace
+<code>.gitignore</code> template lists <code>.DS_Store</code>, Python
+caches, <code>.venv</code>, <code>.local</code> and
+<code>.obsidian</code> and not the inbox
+(<code>src/aikito/templates/gitignore:1-8</code>). Unreviewed notes,
+possibly distilled from browser chats, are therefore committed with
+everything else unless the person ignores them.</p>
+<p><strong>Data loss.</strong> Low for the store itself, since every
+change a commit captures is recoverable. Uncommitted agent edits are
+not, and nothing commits for the agent except on the remote path.</p>
+<h3 id="marks">Marks</h3>
+<p><strong><code>negative_eval</code> — awarded, on the listing's
+project filter.</strong>
+<code>test_show_memory_project_filter_table</code> writes a global note
+and a project note, then asserts the project note is listed and the
+global one is not under
+<code>aikito show memory --project doxturbo</code>, and the reverse
+under <code>--project global</code>
+(<code>tests/test_cli.py:1579-1621</code>). A second case gives both
+scopes a note named <code>conflict</code> and asserts a lookup prints
+only the selected scope's text
+(<code>tests/test_cli.py:1623-1660</code>). Both fixtures hold the
+excluded note, so neither can pass on an empty result. What they guard
+is narrow: a filter the caller chooses over directories. The agent's
+documented read path is a direct search of <code>notes/</code>, which no
+test bounds, and the cwd-scoping case mocks the collector and asserts
+only its arguments (<code>tests/test_cli.py:4523-4573</code>).</p>
+<p>Withheld, with the near-misses:</p>
+<ul>
+<li><strong><code>human_review</code>.</strong>
+<code>aikito maintain memory</code> asks the agent to propose and wait,
+and runs it under the auto-approve flags above, so the producing agent
+clears its own proposal. The inbox holds unreviewed notes and nothing
+gates the move out of it, and the agent writes <code>notes/</code>
+directly anyway. The local console's confirmation is of a cloud access
+grant, which is authorisation.</li>
+<li><strong><code>scope_enforced</code>.</strong> Scope is a physical
+partition: a directory per project, no key on a note, and
+<code>find_memory_files</code> selects by directory name
+(<code>src/aikito/memory.py:128-148</code>). The agent's read path is
+its own search, which the docs say the link does not confine.</li>
+<li><strong><code>audit_log</code>.</strong> Git history, the agent's
+own commits under the skill and the sync's
+<code>Aikito-Sync-Revision</code> commits are the record. That is
+version control, not an event record of mutations in the system's own
+store.</li>
+</ul>
+<p><code>tombstone</code> is refused by design
+(<code>SKILL.md:72</code>), and there is no status field for
+<code>trust_state</code> and no validity time for
+<code>bitemporal</code>.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large: 2,258 test functions in 131 files, run in CI on
+macOS, Ubuntu and Windows (<code>.github/workflows/</code>). I ran none
+of them. Memory-specific coverage:</p>
+<ul>
+<li><code>tests/test_memory_characterization.py</code> and
+<code>tests/test_memory_runtime.py</code> hold the link runtime to its
+invariants: precedence, non-notes files not exposed, deselected links
+cleaned, conflicts preserved, multi-checkout and offline, idempotent
+no-op (<code>tests/test_memory_characterization.py:63-292</code>).</li>
+<li><code>tests/test_cli.py</code> covers <code>show</code>,
+<code>rename</code> and <code>rm memory</code>: exact-before- prefix
+resolution, ambiguity, scope filters, wikilink rewriting, same-scope
+isolation, and inbound-link warnings
+(<code>tests/test_cli.py:1356-1699</code>,
+<code>:3283-3529</code>).</li>
+<li><code>tests/test_inbox.py</code> covers inbox listing, resolution
+and removal.</li>
+<li><code>tests/workspace_memory_remote*.py</code> exercise memory over
+the remote protocol; the smoke variant is opt-in.</li>
+</ul>
+<p>What no test can cover is the memory's behaviour, because the
+behaviour is a model following a skill. No evaluation of retrieval or
+write quality is committed, and none is claimed. The test I would want
+first is the cross-scope link gap in section 7: rename a global note
+linked bare from a project note and assert the command reports it.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Prove ownership by exact symlink target before touching a
+runtime path.</strong> Everything else, matching content included, is a
+conflict to preserve and report.</li>
+<li><strong>Read a note's age from version control, not mtime,</strong>
+when sync and checkout rewrite mtime.</li>
+<li><strong>Separate storage, capability and behaviour</strong> so
+memory can be switched off for an agent by removing one rule, with the
+store untouched.</li>
+<li><strong>Commit remote-applied changes with a machine
+trailer</strong> naming the sync revision, so they are distinguishable
+in history from local edits.</li>
+<li><strong>Write the retention policy as when to delete, not only what
+to keep:</strong> rewrite if the topic still matters, merge if notes
+overlap, delete only when the topic stopped mattering.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A link repair scoped narrower than link resolution.</strong>
+If a bare link can resolve to another scope, rename and remove must scan
+that scope too.</li>
+<li><strong>A review gate in a prompt run with the agent's auto-approve
+flags.</strong> Either run the proposal read-only and apply from a
+second, person-started command, or say the gate is advisory.</li>
+<li><strong>Conflict resolution where presence beats absence.</strong>
+It turns every concurrent edit into an undelete.</li>
+<li><strong>An unreviewed tier the docs call ignored and the template
+commits.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer running several coding agents across a few
+machines who wants their durable lessons in files they own and is
+prepared to read the diffs. It assumes a capable model that follows a
+skill, and a person who reviews commits; with neither, it is a folder an
+agent appends to. It does not suit a team, a multi-tenant deployment, or
+anyone who needs the system rather than the model to decide what is
+believed.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the global-to-project link gap in rename and remove intended,
+given that doctor already resolves bare links into Global?</li>
+<li>Should the inbox be in the workspace <code>.gitignore</code>
+template, as <code>docs/inbox.md</code> states?</li>
+<li>How does the hosted Aikito Cloud MCP endpoint scope a ChatGPT write,
+and does it record the client in anything the local history can
+see?</li>
+<li>Does <code>aikito maintain memory</code> intend the auto-approve
+flags for the review phase only, and how does a user confirm the
+proposal under them?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/aikito/memory.py</code> (<code>MemoryFileItem</code>,
+<code>find_memory_files</code>, <code>validate_memory_name</code>),
+<code>src/aikito/templates/config.toml</code>,
+<code>src/aikito/templates/gitignore</code>.</li>
+<li><strong>Policy:</strong>
+<code>src/aikito/templates/skills/durable-memory/SKILL.md</code>,
+<code>src/aikito/templates/global/AGENTS.md</code>,
+<code>docs/memory-workflow.md</code>,
+<code>docs/durable-memory.md</code>, <code>docs/inbox.md</code>.</li>
+<li><strong>Runtime exposure:</strong>
+<code>src/aikito/memory_runtime.py</code>,
+<code>docs/architecture/invariants-memory.md</code>.</li>
+<li><strong>Edit, rename, remove:</strong>
+<code>src/aikito/cli.py</code>, <code>src/aikito/cli_show.py</code>,
+<code>src/aikito/memory.py</code>.</li>
+<li><strong>Maintenance and integrity:</strong>
+<code>src/aikito/maintain.py</code>, <code>src/aikito/doctor.py</code>
+(<code>check_memory_integrity</code>),
+<code>src/aikito/templates/agents/*.toml</code>.</li>
+<li><strong>Remote:</strong> <code>src/aikito/git_ops.py</code>
+(<code>auto_commit_synced_paths</code>),
+<code>src/aikito/workspace/auto_sync.py</code>,
+<code>src/aikito/workspace/reconcile.py</code>,
+<code>src/aikito/workspace/remote.py</code>,
+<code>src/aikito/console_access.py</code>,
+<code>src/aikito/web_console.py</code>,
+<code>docs/remote-sync.md</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/test_memory_characterization.py</code>,
+<code>tests/test_memory_runtime.py</code>,
+<code>tests/test_inbox.py</code>, <code>tests/test_cli.py</code>,
+<code>tests/test_workspace_memory_remote.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision with
+<code>git grep</code>. Each pattern was first run against a term it
+ought to match.</p>
+<ul>
+<li><code>git grep -n -i 'tombstone' -- src</code> — one line,
+<code>SKILL.md:72</code>, <em>"keep no tombstones"</em>; control
+<code>git grep -c -i 'tombstone' -- docs</code> matches
+<code>docs/memory-workflow.md</code>.</li>
+<li><code>git grep -n -i -E 'embedding|vector|sqlite|bm25|fts5' -- src</code>
+— one comment in <code>render.py</code> using "embedding" in another
+sense; no index or store. Control
+<code>git grep -c -i 'tomllib' -- src</code> matches.</li>
+<li><code>git grep -n -i -E 'audit' -- src</code> — no match. Control
+<code>git grep -n -E '"commit"' -- src</code> matches
+<code>git_ops.py:633</code>.</li>
+<li><code>git grep -n -E 'protocolVersion|serverInfo' -- src</code> —
+only the MCP client probe in <code>src/aikito/mcp/probe.py</code>; no
+MCP server.</li>
+<li><code>git grep -n -i -E 'inbox' -- src/aikito/memory.py src/aikito/memory_runtime.py src/aikito/maintain.py</code>
+— no match; <code>git grep -n -E 'memory' -- src/aikito/inbox.py</code>
+matches only the <code>ensure_safe_path</code> import. No code moves an
+inbox note into memory.</li>
+<li><code>git grep -n -E 'inbox' -- src/aikito/templates/gitignore</code>
+— no match; control
+<code>git grep -n -E '^/\.local/' -- src/aikito/templates/gitignore</code>
+matches line 7.</li>
+<li><code>git grep -n 'plan_conflict_resolutions' -- src</code> — the
+definition and one caller,
+<code>src/aikito/workspace/auto_sync.py:866</code>.</li>
+<li><code>git grep -n 'auto_approve_args' -- src</code> — parsed in
+<code>agents.py:333-465</code> and used once, in
+<code>maintain.py:186</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/lsaint/aikito/commit/c13f9b0b2dd8658de585b3fb7f13da3d737e891c"><code class="commit-id" title="c13f9b0b2dd8658de585b3fb7f13da3d737e891c">c13f9b0b…</code></a>
+— first report, at the v1.65.1 release commit dated 9 December 2026. One
+mark, <code>negative_eval</code>, on the <code>show memory</code>
+project filter; the evidence and the withheld near-misses are in <a
+href="#marks">section 9</a>. Screened before reading: no auto-run
+surface, one build-time execution surface and one unpinned dependency
+surface. Read with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

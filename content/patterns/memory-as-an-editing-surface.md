@@ -96,6 +96,16 @@ shared memory with an unauthenticated editor is worse than no editor.
 
 ## In the analyzed systems
 
+### Read these first
+
+- [SillyTavern](../../systems/sillytavern/) — the editor is the only write path, so the memory is exactly what the person decided.
+- [Binder](../../systems/binder/) — the person's edit becomes the same typed transaction the agent's tool writes.
+- [Luna](../../systems/luna-local-agent/) — the page's delete is the model's forget, every edit is logged, and restore is blind to what replaced the row.
+- [remindb](../../systems/remindb/) — two editing surfaces, and the agent's loses at every session start.
+- [COF](../../systems/cof/) — the editor sits in front of the write rather than after it.
+
+### Every instance
+
 **[SillyTavern](../../systems/sillytavern/)** is the extreme case: the editor is
 the *only* write path. Nothing extracts, so there is no automatic path to
 correct — a person authors entries, keys and activation settings directly. It
@@ -242,6 +252,8 @@ In [marm-memory](../../systems/marm-memory/) the bundled console is not the seco
 **[Notarium](../../systems/notarium/) puts the agent's memory in the person's own editor and gives the person one switch over it that is not a correction.** Each memory category is a Markdown note in a reserved mount of the same space as the person's notes, written through the same store and the same revision journal, so the Memory explorer lists each category with the token that wrote it and a person edits or trashes it (`packages/core/src/semanticOps/memory/memory.ts:151-271`, `test/fake-server/projectMemory.test.ts:136-163`). The memory-specific verb is `muted`, set over REST: it drops the category from the session profile and from recall and leaves it in `search` and `get_note` with no label (`packages/core/src/semanticOps/recall/recall.ts:276-284`). Because the append finds the category note without reading the flag and carries it forward, every later observation in a muted category is stored, reported `appended` and never recalled (`packages/core/src/semanticOps/memory/memory.ts:107-128`, `packages/core/src/knowledgeStore/knowledgeStore.ts:903-905`). A fact removed with `edit_note` lands again on the next remember.
 
 **[Dictator for Windows](../../systems/dictator-win/) gives the person a full editor over the notes and none over their sources.** The Memory page adds, edits, forgets and clears notes in `memory.json`, and its graph only displays (`src/dictator/app/pages/memory.py:547-583`). The store also keeps 1,500 raw turns, and `recall` returns matching ones as `conversations` from any chat (`src/dictator/tools/memory_service.py:89-91`). Forgetting a note therefore removes the summary while the sentence it came from stays retrievable. In Hindsight, `forget` deletes the `fact-<id>` document and never a conversation document (`src/dictator/memory/deep.py:500-510`). An editing surface over a derived layer has to reach the layer it was derived from, or recall has to stop reading it.
+
+**[Aikito](../../systems/aikito/) has no automatic path, so the person's editor and the agent's file tools are the same surface.** Notes are Markdown in a Git workspace; `aikito edit memory` opens `$EDITOR`, `rename` rewrites wikilinks and `rm` unlinks and lists what still links in. Both repair only the note's own scope, while the doctor resolves a bare link into Global too, so a renamed global note leaves project links dangling until `aikito doctor` reports them (`src/aikito/memory.py:324-338`, `src/aikito/doctor.py:685-716`). With nothing re-extracting, a deletion holds locally. It loses across machines: in a sync conflict the side still holding the file wins (`src/aikito/workspace/auto_sync.py:513-518`). **A deletion that sync treats as absence is undone by any concurrent edit.**
 
 ## Tests to write first
 
