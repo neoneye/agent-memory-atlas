@@ -1167,6 +1167,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 **[Mergen OS](../../systems/mergen-os/) tombstones the row and re-extracts by phrase.** `forget` sets `deleted_tombstone` and writes an event and a correction (`services/core/contextual-mind/index.js:46-51`), and the gateway's key check reads active rows only (`context-gateway.js:20`). The rule extractor keys a name and a reply language (`memory-extractor.js:3-5`), so "remember, my name is X" after forgetting X writes a fresh active row. Two durable records of a refusal sit beside it, both keyed on a tool name: a rejection rule after repeated approval refusals and an anti-rule from the receipt (`services/core/agent.js:423-426`, `services/operator/receipt.js:152-169`). They stop the agent proposing an action, not a value.
 
+**[MemVault](../../systems/dreamor-memvault/) computes the value key on every erasure and checks only the id.** `forget` writes a SHA-256 of the content into `forgotten_log` before purging the row and its history, and the Markdown backend refuses to recreate a forgotten id (`crates/memvault-core/src/forget.rs:348-380`, `crates/memvault-core/src/storage/markdown.rs:948-956`). No write path reads the hash back, and extraction mints a new id per candidate, so the forgotten text extracted again is a new pending draft. Rejecting a draft deletes it and records nothing. The hash is already the right key; one lookup in `MemoryWriter::save` would make it a refusal.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 969 reports.**
+**This page covers all 970 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9013,3 +9013,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider; 25,486 lines of Python in 78 modules plus a prebuilt React console; 325 commits from 8 July to 6 December 2026, 174 under the author name Claude, version 0.4.0; 694 pytest functions in CI on Linux and Windows, none run here, and a large committed benchmark tree. Two marks: `human_review`, `negative_eval`.
 - Study when: you want agent memory a person can read and repair as Markdown, an approval mode that holds writes out of retrieval, or a measured LLM-free hybrid retriever for Korean.
 - Do not copy when: every agent write must be reviewed, more than one user or tenant shares the store, or you need a record of which note the system currently believes.
+
+### [`dreamor-memvault`](../systems/dreamor-memvault/)
+- Best idea: an agent's edit to an existing memory is a separate pending row excluded from retrieval, so the old value keeps injecting until a decision, and approval supersedes the target in one transaction with a frozen snapshot for revert.
+- Second idea: one function, `apply_unreviewed_gate`, guards every injection channel, session start, the proxy and the generated CLAUDE.md and AGENTS.md files, and is on by default.
+- Biggest risk: the approve, edit and revert verbs are MCP tools on the agent's own surface, "admin" means any registered agent with its own key, and the shipped review skill has the agent approve its drafts.
+- Second risk: erasure is keyed on the id; the content hash it stores is never consulted on write, so a forgotten or rejected text re-extracted becomes a new pending draft.
+- Most reusable component: the `as_of` search that reconstructs each hit from pre-image snapshots and recalls a memory by its old wording through a second FTS5 index (`crates/memvault-core/src/storage/sqlite.rs`).
+- Maturity impression: MIT with no rider; 133,172 lines of Rust in four crates; 925 commits from 7 August to 10 December 2026, nearly all by one author; 2,313 Rust test functions committed, CI on Linux, macOS and Windows, and an end-to-end check against built binaries.
+- Study when: you want an injection gate and an agent-proposal queue that leave the live value untouched, or three time axes kept apart with a historical text index.
+- Do not copy when: your review must bind an actor the agent cannot be, or "forget" must stop the same text coming back.

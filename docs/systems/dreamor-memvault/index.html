@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust MCP server and CLI that
+injects one shared SQLite memory into many coding agents, holding
+AI-extracted memories out of injection until approved.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="MemVault — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust MCP server and CLI
+that injects one shared SQLite memory into many coding agents, holding
+AI-extracted memories out of injection until approved.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MemVault — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust MCP server and CLI
+that injects one shared SQLite memory into many coding agents, holding
+AI-extracted memories out of injection until approved.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>MemVault — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "MemVault",
+      "description": "A Rust MCP server and CLI that injects one shared SQLite memory into many coding agents, holding AI-extracted memories out of injection until approved.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">One memory for every MCP agent, behind a
+review gate the agents hold the key to</p>
+          <h1>MemVault</h1>
+          <p class="document-deck">A Rust MCP server and CLI that
+injects one shared SQLite memory into many coding agents, holding
+AI-extracted memories out of injection until approved.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/dreamor/MemVault">
+              <span>Source</span>
+              <strong>dreamor/MemVault</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/dreamor/MemVault/commit/087a18aecfb80eab3bb6b6fbc9e685010e0e423c" title="087a18aecfb80eab3bb6b6fbc9e685010e0e423c">
+              <span>Analyzed revision</span>
+              <code>087a18ae…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/dreamor--MemVault" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>dreamor--MemVault</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, copyright MemVault Contributors, agreeing with Cargo.toml
+and the dashboard's package.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>133,172
+lines of Rust in 107 files across four crates: memvault-core 86,750,
+memvault-mcp 23,799, memvault-cli 15,625, memvault-proxy 6,998; plus a
+React dashboard, an Obsidian plugin and host plugins for Claude Code,
+Codex, Qwen and others</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>925
+commits on master from 7 August to 10 December 2026, 783 by Scott, 110
+by dependabot[bot], six authored as Codex; version 0.8.0 tagged 9
+December 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>2,313
+Rust test functions, most inline beside the code, plus five integration
+files under crates/memvault-core/tests and a CLI smoke test; Vitest for
+the dashboard; a Python experiments directory with dated historical
+results</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>MemVault is a self-hosted memory server for coding agents, written in
+Rust. One SQLite file is shared by every MCP client a user runs, and a
+session-start hook injects the relevant memories into each new session
+as priority-tagged lines. The notable part is the injection gate: an
+AI-extracted memory is held out of every injection channel until it is
+approved, and an agent's correction to an existing memory is a separate
+pending row that leaves the original injecting. The weak part is who
+approves. <code>review_memory</code> with <code>action=approve</code> is
+one of the agent's own MCP tools, "admin" means any registered agent
+holding its key, and the shipped review skill tells the agent to approve
+the drafts itself.</p>
+<p>Around that gate sits a large amount of machinery: a delta-write that
+merges near-duplicates on save, decay and three-layer promotion,
+episodic outcomes with LLM-reflected lessons, procedural skills with
+success counts, evidence relations, an LLM judge that scores whether a
+session followed the injected MUST rules, and an <code>as_of</code>
+search that recalls a memory by the words it had then. No paper
+accompanies the repository. The design document
+<code>docs/DESIGN.md</code> and a dated experiments directory carry the
+project's own hypotheses and results. The project is unrelated to the
+Python package once published as <code>memvault</code>, which is <a
+href="../mnemostack/">mnemostack</a>.</p>
+<p><strong>Licence.</strong> MIT, with no rider, and the tree ships a
+build artifact whose third-party notices it does not carry. The
+dashboard's compiled bundle,
+<code>crates/memvault-mcp/assets/web/assets/index-CONjEZa0.js</code>
+(335 KB, minified), is embedded into the server binary at compile time
+(<code>crates/memvault-mcp/src/rest_api.rs:3710-3716</code>).
+<code>deny.toml</code> checks the licences of the Rust dependency tree;
+nothing in the tree lists the licences of the npm packages inside that
+bundle.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a typed row whose <code>content</code> is what search
+matches and whose optional <code>instruction</code> is the line
+injection renders
+(<code>crates/memvault-core/src/models.rs:47-169</code>). Priority
+decides how it is presented: a MUST is a standing directive, a REFERENCE
+is context, a BACKGROUND is filler. Nothing in the row is a belief about
+the world beyond the text. What the system tracks is whether a person
+has vouched for it.</p>
+<p><strong>Trusted or not.</strong> Two booleans decide it:
+<code>ai_generated</code> and <code>human_reviewed</code>
+(<code>models.rs:60-61</code>). <code>is_trusted</code> passes a memory
+a person wrote or a person approved, and, behind a flag that is off by
+default, a MUST corroborated by enough distinct key-verified agents
+(<code>crates/memvault-core/src/router/format.rs:143-176</code>). Every
+agent write enters untrusted: <code>Memory::new</code> sets
+<code>ai_generated=true, human_reviewed=false</code>
+(<code>models.rs:240-279</code>). <code>memvault-cli save</code> enters
+trusted, as an explicit human write, and an agent with a shell reaches
+it too (<code>crates/memvault-cli/src/lib.rs:2225-2231</code>).</p>
+<p><strong>Untrusted means not injected.</strong>
+<code>MEMVAULT_INJECT_REQUIRE_REVIEW</code> defaults to on
+(<code>format.rs:193-208</code>), and <code>apply_unreviewed_gate</code>
+removes every untrusted memory from a session before quotas and budgets
+run, recording <code>UnreviewedGated</code> as the skip reason
+(<code>format.rs:222-243</code>,
+<code>crates/memvault-core/src/router.rs:1241</code>). The generated
+instruction files use the same function
+(<code>crates/memvault-core/src/sync.rs:273-277</code>). An untrusted
+memory is still returned by <code>search_memory</code>, with
+<code>human_reviewed: false</code> in the result
+(<code>crates/memvault-mcp/src/server.rs:1688</code>).</p>
+<p><strong>A correction is a proposal.</strong>
+<code>propose_memory_edit</code> saves a new untrusted memory carrying
+<code>proposes_supersede_of</code>, and leaves the target unchanged and
+injecting (<code>crates/memvault-core/src/proposal.rs:1-30</code>).
+Retrieval excludes pending proposals
+(<code>crates/memvault-core/src/storage/sqlite.rs:79-85</code>).
+Approving one supersedes the target in one transaction; a reviewer can
+revert the approval from a frozen snapshot in
+<code>memory_approvals</code> (<code>proposal.rs:395-480</code>,
+<code>sqlite.rs:862-878</code>).</p>
+<p><strong>How a memory stops being acted on.</strong> It is superseded
+(<code>superseded_by</code> set, row kept), its <code>expires_at</code>
+passes, it decays into an <code>archived:</code> namespace, it is
+deleted (row removed, pre-image kept in <code>memory_history</code> and
+restorable), or it is forgotten (row and history purged, a content-hash
+row left in <code>forgotten_log</code>). Reject on a pending draft is a
+delete (<code>crates/memvault-mcp/src/server.rs:2051-2075</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every agent write enters untrusted and the default gate keeps it out of injection; the gate opens through review_memory, a verb on the same MCP surface, and a rejected or forgotten text extracted again starts over as a new draft</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every agent write enters untrusted and the default gate keeps it out of injection; the gate opens through review_memory, a verb on the same MCP surface, and a rejected or forgotten text extracted again starts over as a new draft
+flowchart TD
+  w[&quot;MCP save_memory,&lt;br/&gt;extract_memories,&lt;br/&gt;Stop-hook extract&quot;]
+  w --&gt; pend[&quot;human_reviewed false&lt;br/&gt;ai_generated true&quot;]
+  p[&quot;propose_memory_edit&quot;]
+  p --&gt;|&quot;target untouched,&lt;br/&gt;still injecting&quot;| pend
+  human[&quot;memvault-cli save,&lt;br/&gt;a person&#39;s own write&quot;]
+  human --&gt; trusted
+  pend --&gt; inbox[&quot;list_inbox&lt;br/&gt;review queue&quot;]
+  inbox --&gt; rev{&quot;review_memory&lt;br/&gt;MCP tool&quot;}
+  rev --&gt;|&quot;approve: any keyed&lt;br/&gt;agent, or anyone&lt;br/&gt;when keyless&quot;| trusted[&quot;human_reviewed true&lt;br/&gt;target superseded&quot;]
+  rev --&gt;|&quot;reject&quot;| del[&quot;row deleted,&lt;br/&gt;pre-image kept&quot;]
+  del -.-&gt;|&quot;same text&lt;br/&gt;extracted again&quot;| pend
+  pend --&gt;|&quot;default gate on&quot;| skip[&quot;UnreviewedGated&lt;br/&gt;never injected&quot;]
+  trusted --&gt; sel[&quot;session_start:&lt;br/&gt;project namespace,&lt;br/&gt;drop superseded,&lt;br/&gt;pending, expired&quot;]
+  sel --&gt; inj[&quot;MUST / REF lines&lt;br/&gt;under the reviewed&lt;br/&gt;header&quot;]
+  trusted ~~~ fg
+  fg[&quot;forget: purge row,&lt;br/&gt;history, approvals&quot;]
+  fg --&gt; fl[&quot;forgotten_log:&lt;br/&gt;id and content hash,&lt;br/&gt;refusal keyed on id&quot;]
+  fl -.-&gt;|&quot;new id, same text&quot;| pend</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Cargo workspace of four crates. <code>memvault-core</code> holds
+the model, both storage backends, the router that selects and formats
+injections, extraction, decay, promotion, dedup, forget, compliance and
+the evidence relations. <code>memvault-mcp</code> is an rmcp server over
+stdio, SSE or HTTP with 23 tools, and the same crate serves a REST API
+and the embedded React dashboard on <code>127.0.0.1:3777</code>.
+<code>memvault-cli</code> is the CLI the hooks call.
+<code>memvault-proxy</code> is an MCP proxy in front of upstream MCP
+servers, with its own injection and extraction modules on the same
+router.</p>
+<p>The default store is one SQLite file in WAL mode
+(<code>crates/memvault-core/src/storage/backend.rs:37-44</code>). It
+holds <code>memories</code>, <code>memory_history</code>,
+<code>forgotten_log</code>, <code>memory_approvals</code>,
+<code>episodes</code>, <code>skill_stats</code>,
+<code>memory_relations</code>, <code>trace_watermark</code>, two FTS5
+tables and 36 numbered migrations with stored checksums
+(<code>sqlite.rs:307-380</code>, <code>:640-878</code>). Embeddings live
+on the row as int8 BLOBs, and vector search is a scan over every row
+with an embedding (<code>sqlite.rs:3134</code>). Embeddings come from a
+bundled fastembed ONNX model, Ollama or OpenAI. The Markdown backend
+writes one file per memory into a vault directory and keeps a disposable
+SQLite cache for search; its forget record is a JSON file in the vault
+so it survives the cache
+(<code>crates/memvault-core/src/storage/markdown.rs:866-874</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing besides the binaries has to run for keyword memory; no API
+key is needed to store or recall. Semantic search needs an embedding
+provider, and LLM extraction, reflection and the compliance judge need a
+model, Ollama by default. Install is a script that verifies SHA-256,
+Homebrew, crates.io or a Docker image. The README's first instruction is
+a prompt that has the agent fetch <code>docs/AGENT-INSTALL.md</code>
+from <code>master</code> and follow it. The SQLite store is inspectable
+with any SQLite client; the Markdown backend is editable by hand and
+reindexed.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> MCP <code>save_memory</code>
+(<code>crates/memvault-mcp/src/server.rs:1001</code>) authenticates
+under <code>MEMVAULT_AUTH_SCOPE</code> and calls
+<code>WriteService::save</code>
+(<code>crates/memvault-mcp/src/write_service.rs:278</code>), which runs
+<code>MemoryWriter</code>. The writer refuses credential-shaped text and
+blank content, then either inserts, skips a near-exact duplicate, or
+merges the residual into an existing row above a similarity threshold of
+0.7 (<code>crates/memvault-core/src/writer.rs:1-17</code>,
+<code>:141-240</code>). A merge that pulls unreviewed text into a
+reviewed row revokes its review (<code>writer.rs:456-470</code>).</li>
+<li><strong>Extraction.</strong> <code>extract_memories</code> and
+<code>memvault-cli extract</code> run a rule extractor and, when
+configured, an LLM extractor; every candidate is saved untrusted. The
+Stop hook <code>session-extract.sh</code> hands the transcript to the
+CLI and is off unless <code>MEMVAULT_HOOK_EXTRACT=1</code>
+(<code>plugins/memvault/hooks/session-extract.sh:6-7</code>,
+<code>:25</code>). Trace ingestion stores each signalling transcript
+turn as an L0 evidence row and links each distilled candidate to it
+(<code>crates/memvault-core/src/trace.rs:5-18</code>).</li>
+<li><strong>Retrieval.</strong> <code>SqliteStore::search</code> runs
+FTS5 BM25 over pre-tokenised text, CJK unigrams and bigrams included
+(<code>sqlite.rs:1585-1586</code>). <code>push_filters</code> adds the
+namespace, type and priority predicates and drops superseded, pending
+and expired rows (<code>sqlite.rs:44-128</code>).
+<code>HybridMerger</code> fuses keyword and vector lists by RRF with
+k=60 (<code>crates/memvault-core/src/hybrid.rs:79-81</code>).</li>
+<li><strong>Context assembly.</strong> <code>select_session</code>
+resolves the namespace, takes a recency pool and a context-keyword pool,
+adds vector hits, reranks, applies type and intent penalties, pulls in
+matching lessons and skills, adds up to 20 shared memories, unions every
+MUST, then applies the review gate, quotas and the token budget
+(<code>crates/memvault-core/src/router.rs:841-1411</code>). The defaults
+are 8 memories and 1,500 tokens per agent profile
+(<code>crates/memvault-core/src/models.rs:521-531</code>).</li>
+<li><strong>Correction.</strong> <code>propose_memory_edit</code>,
+<code>withdraw_memory_edit</code>, <code>review_memory</code> and
+<code>revert_approval</code> (<code>server.rs:1855-2136</code>) over
+<code>proposal.rs</code>. <code>ApproveSupersede</code> commits the
+approval and the supersede in one IMMEDIATE transaction on SQLite and
+through a journal on Markdown (<code>proposal.rs:414-470</code>).</li>
+<li><strong>Forget.</strong> <code>ForgetManager::erase_one</code>
+writes the <code>forgotten_log</code> row, then calls
+<code>purge</code>, which deletes the memory's history, its history FTS
+rows, its approval snapshots and the row
+(<code>crates/memvault-core/src/forget.rs:348-380</code>,
+<code>sqlite.rs:2789-2845</code>).</li>
+<li><strong>Background.</strong> None on a timer for memory content:
+<code>run_decay</code>, <code>run_dedup</code> and
+<code>run_promote</code> run when the CLI, MCP or REST asks. The REST
+server runs a worker that judges queued SessionEnd compliance jobs with
+an LLM
+(<code>crates/memvault-mcp/src/compliance_worker.rs:1-7</code>).</li>
+<li><strong>Tests.</strong> Inline in each module; integration files in
+<code>crates/memvault-core/tests/</code>;
+<code>scripts/e2e-release-check.sh</code> against built binaries.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>memories: id, memory_type, content, instruction, priority, layer,
+  source_agent_id/type/session_id, namespace, visibility (scoped|shared),
+  confidence, tags, decay_score, access_count, last_read_at,
+  ai_generated, human_reviewed, identity_verified, corroborating_agents,
+  created_at, updated_at, occurred_at, expires_at, archived_at,
+  superseded_by, proposes_supersede_of, source_trace_ids, friction_evidence,
+  fact_assertion, fact_management, fact_key ..., embedding
+memory_history: history_id, memory_id, operation (update|delete), snapshot, changed_at
+memory_approvals: replacement_id, target_id, target_snapshot, approved_revision, approved_at, reverted_at
+forgotten_log: memory_id, content_hash, namespace, priority, visibility, scope, reason, requested_by, must_override, erased_at
+episodes, skill_stats, memory_relations (supports | contradicts | sourced_from | ...), trace_watermark</code></pre>
+<p>Three time axes are kept apart on purpose, and the struct says why
+(<code>models.rs:119-138</code>). <code>occurred_at</code> is when the
+event happened, supplied by the caller and <code>None</code> otherwise
+(<code>models.rs:65-71</code>); <code>created_at</code> is ingestion;
+<code>expires_at</code> is when the memory stops being true. A fourth
+clock is <code>memory_history.changed_at</code>, which is what
+<code>as_of</code> selects by.</p>
+<p>Scope is a namespace string, canonicalised for project names on both
+write and read (<code>sqlite.rs:48-56</code>).
+<code>visibility = shared</code> puts a memory into every session
+regardless of namespace. Provenance is the source agent, whether its key
+was checked, the L0 evidence rows a memory was distilled from, and
+<code>supports</code>, <code>contradicts</code> and
+<code>sourced_from</code> relations; an active contradiction accelerates
+decay.</p>
+<p>Explicit facts are a second, narrower model: a caller-keyed assertion
+with a source order and a cardinality, which a producer holding a
+registered key may resolve against earlier values of the same key
+(<code>crates/memvault-core/src/facts.rs:1-7</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is automatic at session start and tool-mediated after it.
+The hook calls
+<code>memvault-cli session-start --format hook-json</code>, which runs
+the selection in section 4 and prints the formatted block as the
+session's additional context
+(<code>plugins/memvault/hooks/session-start.sh:45-48</code>). Trusted
+memories appear under a header marking them as human-confirmed, ordered
+MUST, REF, BG; with the gate off, untrusted ones appear in a separate
+block that tells the model to treat them as data
+(<code>format.rs:18-19</code>, <code>:299-330</code>). Overflow beyond
+the budget is summarised as one-line pointers in the default layered
+disclosure.</p>
+<p><code>search_memory</code> exposes keyword, semantic and hybrid
+modes, <code>min_score</code>, <code>expand_relations</code> for one-hop
+relation context, <code>as_of</code>, and an event-time window.
+<code>as_of</code> walks a memory's snapshots and returns the first
+whose <code>changed_at</code> postdates T, else the live row, provided
+it was in effect (<code>sqlite.rs:1409-1490</code>); a second FTS5 index
+over snapshot text lets a memory be found by wording it no longer has
+(<code>sqlite.rs:813-833</code>).</p>
+<p>The likely failure is over-recall on the agent's own search: without
+a <code>namespace</code> argument it spans every project. The vector leg
+is a full scan, which bounds the practical store size more than any
+index would.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous on the calling tool. A save returns
+<code>saved</code>, <code>merged</code> or <code>skipped</code> with the
+row id, and the row is keyword-searchable at once. The embedding is
+computed inline when the provider is ready and otherwise backfilled,
+with <code>vector_pending</code> in the response. A trusted write is
+injectable at the next session start. An untrusted one, which is every
+agent or hook write, is injectable only after someone approves it, so
+the lag is the review queue's.</p>
+<p>The delta-write replaces an append-only log with in-place merging: a
+save similar to an existing memory in the same namespace appends only
+its non-overlapping residual to that row (<code>writer.rs:9-17</code>).
+Each merge snapshots the pre-image into <code>memory_history</code>, so
+the merge is reversible from a checkpoint. Credential-shaped text is
+refused at the writer and again at the store.</p>
+<p>No pass rewrites the whole store on a schedule. <code>decay</code>
+lowers <code>decay_score</code> and archives below a threshold, faster
+for memories with an active contradiction or a harmful verdict from the
+compliance judge. <code>promote</code> consolidates groups of L1
+memories into L2 and L2 into L3; its products are untrusted until
+reviewed. Auto-forget of long-archived memories is off by default
+(<code>forget.rs:53-60</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface carries 23 tools: save, search, session start,
+extract, evidence, outcomes, inference, dedup, decay, promote, forget,
+compliance reports and the review set, <code>list_inbox</code>,
+<code>review_memory</code>, <code>propose_memory_edit</code>,
+<code>withdraw_memory_edit</code> and <code>revert_approval</code>
+(<code>server.rs:985-3053</code>). The Claude Code plugin registers four
+hooks: SessionStart for recall and starting the server, Stop for
+extraction and outcome inference, both off by default, and SessionEnd
+for queueing a compliance job, on by default
+(<code>plugins/memvault/hooks/hooks.json</code>,
+<code>plugins/memvault/hooks/session-outcome.sh:7-8</code>,
+<code>plugins/memvault/hooks/session-compliance-end.sh:24</code>). The
+Qwen plugin registers the same scripts. <code>memvault-cli sync</code>
+writes reviewed memories into CLAUDE.md, AGENTS.md and other hosts'
+instruction files.</p>
+<p>The agent's agency is wide. It can save, merge, propose, forget by id
+or by criteria with <code>dry_run=false</code>, approve and revert
+approvals. The skills and slash commands shipped for Claude Code, Codex,
+Qwen and opencode tell it how: <code>memvault-review</code> lists the
+inbox and has the agent approve, edit or reject each draft
+(<code>plugins/memvault/skills/memvault-review/SKILL.md:8-19</code>);
+its premise is that <em>"the human (aided by you) decides"</em>
+(<code>:9</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The review gate does not survive the actor test.</strong>
+<code>review_memory</code> is registered on the same MCP server as
+<code>save_memory</code>. Its handler calls
+<code>authenticate_admin_tool</code> (<code>server.rs:2023</code>), and
+the comment above it says the review workflow is <em>"a human's
+tool"</em> (<code>server.rs:2016-2022</code>).
+<code>authenticate_admin</code> accepts any registered agent that
+presents its own key, and anyone at all on an install with no keys
+(<code>router.rs:723-744</code>). The auth module defines no admin
+identity apart from the agents. A stdio server launched for an agent
+resolves that agent's key from its environment for every tool, approval
+included (<code>server.rs:173-200</code>). The shipped review skill then
+instructs the agent to approve accurate drafts
+(<code>SKILL.md:17</code>). So the agent that wrote a memory can clear
+its review, and the shipped workflow has it do so.
+<code>human_review</code> is withheld on that.</p>
+<p>The proposal module states the threat it exists for: write access is
+injection authority, and an edit that landed at once <em>"would let one
+compromised or spoofed agent rewrite a binding MUST"</em>
+(<code>proposal.rs:11-16</code>). The same agent can approve its own
+proposal. The design is right about which door to guard and puts the key
+on the agent's side of it. Moving <code>approve</code>,
+<code>edit</code> and <code>revert_approval</code> off the MCP surface
+to the dashboard or an interactive CLI would close it without changing
+the data model.</p>
+<p><strong>The erasure receipt is keyed on the id.</strong> Forget
+writes a SHA-256 of the content to <code>forgotten_log</code> and never
+reads it back: no write path compares a new memory's content with the
+stored hashes. The Markdown backend's refusal,
+<code>is_forgotten_id</code>, keeps a forgotten id from being recreated
+(<code>markdown.rs:948-956</code>). Extraction mints a new id for every
+candidate, so the same text, forgotten and then extracted again, is a
+new pending draft. A rejected draft leaves no record either.
+<code>tombstone</code> is withheld; the hash is already computed and
+stored, and a lookup in <code>MemoryWriter::save</code> would make it
+one.</p>
+<p><strong>The history is append-only until a forget.</strong> Updates
+and deletes snapshot the pre-image into <code>memory_history</code>
+(<code>sqlite.rs:1068-1090</code>), and only <code>purge</code> deletes
+from it (<code>sqlite.rs:2804</code>). Purge removes every snapshot of
+the erased memory and its approval records, deliberately, so nothing
+restorable remains; the receipt keeps id, hash, scope, reason and
+<code>requested_by</code>. Rows carry no actor for the update itself,
+and creation is not an event. Whole history rows dropped on erasure is
+why <code>audit_log</code> is withheld.</p>
+<p><strong>The scope boundary holds on injection and not on the agent's
+search.</strong> Session start filters on the resolved project namespace
+in SQL. The shared pool and global memories join every session by
+design. <code>search_memory</code> filters only when the caller passes a
+namespace (<code>server.rs:407-408</code>), so an agent in project A
+searching without one reads project B.</p>
+<p><strong>Writes are serialised by SQLite.</strong> Approvals use
+IMMEDIATE transactions and refuse a second approval for an
+already-superseded target. Crash recovery on the Markdown backend
+replays a frozen approval intent rather than inferring one from
+links.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. I counted 2,313 <code>#[test]</code> and
+<code>#[tokio::test]</code> attributes in the Rust tree. The README
+claims about 2,300 and a CI coverage gate of 92% of lines. Many tests
+carry a comment naming the defect they guard, by audit number.</p>
+<p>The exclusion cases are the strongest part. The cross-project case
+seeds a shared memory and a project-beta memory, starts a project-alpha
+session, and asserts the shared memory is present and the beta memory
+absent (<code>router.rs:5506-5565</code>). The proposal case asserts the
+target is present and the pending proposal absent from one search
+(<code>proposal.rs:628-656</code>). Both keep a control in the same
+result, so neither passes on an empty retriever. The expiry cases seed
+only the expired row and assert an empty result
+(<code>sqlite.rs:5639-5662</code>); they alone would pass on a search
+that returned nothing. The review-gate case asserts exactly one injected
+memory, the reviewed one, and both unreviewed ids in the skip list
+(<code>router.rs:2773-2826</code>).</p>
+<p>No test asserts that an agent cannot approve its own draft; the auth
+tests cover invented agent ids, not the producer's own key.</p>
+<p><code>docs/experiments/</code> holds dated, self-labelled results:
+hypotheses H1 to H7 run with local models, a BEAM adherence harness with
+historical scores, and a MemoryAgentBench run whose multi-hop keyword
+result the README there marks as negative. The directory's own status
+table says which numbers are historical and which are not claimed. I did
+not rerun any of them.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Queue an agent's correction as its own row.</strong> A
+proposal saved beside its target, excluded from retrieval, keeps the old
+value live until a decision, and approval and supersede commit
+together.</li>
+<li><strong>Gate every injection channel through one function.</strong>
+Session start, the proxy and generated instruction files all call
+<code>apply_unreviewed_gate</code>, so a new channel cannot forget the
+review state.</li>
+<li><strong>Recall by the words a memory had.</strong> Index snapshot
+text in a second FTS table and let an as-of search find a memory
+reworded since.</li>
+<li><strong>Revoke review on absorption.</strong> A merge that pulls
+unreviewed text into a reviewed memory drops it back to the inbox.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An approve verb in the producer's tool registry.</strong>
+Authentication that checks a key the producer holds is not a second
+actor.</li>
+<li><strong>An erasure record nobody reads on write.</strong> A content
+hash written and never consulted proves an erasure happened and does not
+stop it recurring.</li>
+<li><strong>Optional scope on the agent's search.</strong> If injection
+is project-scoped and search is not, the boundary is a default the model
+can step past.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>MemVault suits one developer running several agents on one machine
+who wants a single memory with an inbox to curate, and who will review
+the inbox personally rather than delegate it to an agent. It is a large
+codebase for one maintainer, written fast, with a habit of documenting
+each fixed defect beside the fix. A team that needs a gate an agent
+cannot open should move the approval verbs off the MCP surface before
+relying on the inbox.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How large a store the full-scan vector leg stays usable at.</li>
+<li>Whether the compliance judge's verdicts track real adherence on a
+held-out set; <code>JUDGE-PROMPT-V5.md</code> describes the calibration
+but nothing was rerun.</li>
+<li>Whether hosts other than Claude Code and Codex pass the working
+directory the namespace resolution depends on.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Model and storage:</strong>
+<code>crates/memvault-core/src/models.rs</code>,
+<code>src/storage/sqlite.rs</code>,
+<code>src/storage/markdown.rs</code>,
+<code>src/storage/approval_journal.rs</code>,
+<code>src/storage/backend.rs</code>, <code>src/facts.rs</code>.</li>
+<li><strong>Write path:</strong> <code>src/writer.rs</code>,
+<code>src/dedup.rs</code>, <code>src/extractor.rs</code>,
+<code>src/llm_extractor.rs</code>, <code>src/trace.rs</code>,
+<code>crates/memvault-mcp/src/write_service.rs</code>.</li>
+<li><strong>Selection and injection:</strong>
+<code>src/router.rs</code>, <code>src/router/format.rs</code>,
+<code>src/hybrid.rs</code>, <code>src/rerank.rs</code>,
+<code>src/sync.rs</code>.</li>
+<li><strong>Correction and erasure:</strong>
+<code>src/proposal.rs</code>, <code>src/forget.rs</code>,
+<code>src/decay.rs</code>, <code>src/promote.rs</code>.</li>
+<li><strong>Auth:</strong> <code>src/auth.rs</code>,
+<code>router.rs</code> (<code>authenticate_*</code>),
+<code>crates/memvault-mcp/src/server.rs</code>
+(<code>resolve_agent_api_key</code>).</li>
+<li><strong>MCP, REST, CLI, hooks:</strong>
+<code>crates/memvault-mcp/src/server.rs</code>,
+<code>rest_api.rs</code>, <code>compliance_worker.rs</code>,
+<code>crates/memvault-cli/src/lib.rs</code>,
+<code>plugins/memvault/hooks/</code>,
+<code>plugins/memvault/skills/</code>.</li>
+<li><strong>Tests:</strong> inline modules,
+<code>crates/memvault-core/tests/</code>,
+<code>crates/memvault-cli/tests/smoke.rs</code>,
+<code>docs/experiments/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i 'admin' -- crates/memvault-core/src/auth.rs</code>
+— no match; control
+<code>git grep -c -i 'api_key' -- crates/memvault-core/src/auth.rs</code>
+— 19.</li>
+<li><code>git grep -n 'content_hash' -- crates</code> — writers, row
+parsing, the Markdown forgotten-log merge and CLI display; no comparison
+against a new memory's content.</li>
+<li><code>git grep -n 'DELETE FROM memory_history ' -- crates</code> —
+<code>sqlite.rs:2804</code>, inside <code>purge</code>, only.</li>
+<li><code>git grep -n -E 'run_decay|run_promote|run_dedup|DecayManager' -- crates/memvault-mcp/src/main.rs crates/memvault-mcp/src/lib.rs crates/memvault-cli/src/server.rs scripts</code>
+— no match; control
+<code>git grep -c -E 'run_decay' -- crates/memvault-cli/src/lib.rs</code>
+— 1.</li>
+<li><code>sed -n 40,130p crates/memvault-mcp/src/server.rs | grep -c -E 'human_reviewed|ai_generated'</code>
+— 0, so MCP <code>save_memory</code> takes no review flag; control
+<code>grep -c 'human_reviewed' crates/memvault-mcp/src/rest_api.rs</code>
+— 35.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|CITATION|doi\.org' -- README.md docs</code>
+— only the BEAM citation in <code>docs/experiments/</code>; no paper for
+MemVault itself.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/dreamor/MemVault/commit/087a18aecfb80eab3bb6b6fbc9e685010e0e423c"><code class="commit-id" title="087a18aecfb80eab3bb6b6fbc9e685010e0e423c">087a18ae…</code></a>
+— first report, at the merge of pull request 270 dated 10 December 2026,
+18 commits after the 0.8.0 tag. Four marks: <code>trust_state</code>,
+<code>bitemporal</code>, <code>scope_enforced</code>,
+<code>negative_eval</code>; <code>human_review</code>,
+<code>tombstone</code> and <code>audit_log</code> withheld with the
+reasons in <a href="#9-reliability-safety-and-trust">section 9</a>.
+Screened before reading: eight auto-run surfaces, all host-plugin hook
+registrations (SessionStart, Stop, SessionEnd) that run only if the
+plugin is installed, 15 dependency files inside the cooldown window and
+three unpinned surfaces. The hook scripts were read as data. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

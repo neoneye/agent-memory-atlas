@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 969 reports.</strong></p>
+<p><strong>This page covers all 970 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40486,6 +40486,36 @@ measured LLM-free hybrid retriever for Korean.</li>
 <li>Do not copy when: every agent write must be reviewed, more than one
 user or tenant shares the store, or you need a record of which note the
 system currently believes.</li>
+</ul>
+<h3 id="dreamor-memvault"><a
+href="../systems/dreamor-memvault/"><code>dreamor-memvault</code></a></h3>
+<ul>
+<li>Best idea: an agent's edit to an existing memory is a separate
+pending row excluded from retrieval, so the old value keeps injecting
+until a decision, and approval supersedes the target in one transaction
+with a frozen snapshot for revert.</li>
+<li>Second idea: one function, <code>apply_unreviewed_gate</code>,
+guards every injection channel, session start, the proxy and the
+generated CLAUDE.md and AGENTS.md files, and is on by default.</li>
+<li>Biggest risk: the approve, edit and revert verbs are MCP tools on
+the agent's own surface, "admin" means any registered agent with its own
+key, and the shipped review skill has the agent approve its drafts.</li>
+<li>Second risk: erasure is keyed on the id; the content hash it stores
+is never consulted on write, so a forgotten or rejected text
+re-extracted becomes a new pending draft.</li>
+<li>Most reusable component: the <code>as_of</code> search that
+reconstructs each hit from pre-image snapshots and recalls a memory by
+its old wording through a second FTS5 index
+(<code>crates/memvault-core/src/storage/sqlite.rs</code>).</li>
+<li>Maturity impression: MIT with no rider; 133,172 lines of Rust in
+four crates; 925 commits from 7 August to 10 December 2026, nearly all
+by one author; 2,313 Rust test functions committed, CI on Linux, macOS
+and Windows, and an end-to-end check against built binaries.</li>
+<li>Study when: you want an injection gate and an agent-proposal queue
+that leave the live value untouched, or three time axes kept apart with
+a historical text index.</li>
+<li>Do not copy when: your review must bind an actor the agent cannot
+be, or "forget" must stop the same text coming back.</li>
 </ul>
         </article>
       </div>

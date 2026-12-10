@@ -329,6 +329,8 @@ date *"never decides which of two contradicting edges the graph retires"*
 
 [Memless](../../systems/memless/) keeps both clocks on every edge and cuts intervals in write order. `valid_from` is the caller's through the SDK and REST, `recorded_at` comes from the clock on the Python side, and an exclusive write sets the older edge's `valid_to` to the new `valid_from` and its `invalidated_at` to now (`memless/ingest/pipeline.py:44`, `:102-103`, `src/engine.rs:637`, `:654-656`). The cut never compares the two starts, so a fact written late with an earlier date closes its successor before that successor began, and the successor then answers no `as_of` read. `as_of` checks the valid window alone, and the multi-hop planner's history step resets it to `None` for any question containing *changed* or *why* (`src/engine.rs:400-408`, `memless/query/multihop.py:69-78`).
 
+[MemVault](../../systems/dreamor-memvault/) keeps three clocks on the row and selects its as-of read by a fourth. `occurred_at` is the caller's event time, `expires_at` bounds validity and `created_at` is ingestion; search filters event time with an inclusive window that never matches an undated memory (`crates/memvault-core/src/models.rs:65-71`, `:119-138`, `crates/memvault-core/src/storage/sqlite.rs:100-128`). `as_of` returns the snapshot `memory_history` held at T and searches a second FTS5 index over snapshot text, so a memory reworded since is found by its old words (`sqlite.rs:1409-1490`, `:813-833`). The code names that axis valid time while it selects by record time, and validity starts at `created_at`, so a back-dated fact is absent from an as-of read before its save.
+
 ## A third clock
 
 Two clocks answer *what was true* and *what did we believe*. The temporal

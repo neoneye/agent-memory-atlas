@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 968 of 969 screened at the report's current pin.**
+**Progress: 969 of 970 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,8 +17,8 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 470 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 442 |
+| Repositories with an auto-run surface (`RUNS`) | 471 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 443 |
 | Repositories with build-time execution (`EXEC`) | 696 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -159,6 +159,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`distillery`](../../content/systems/distillery.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `.claude/settings.json`, `.claude/settings.local.json`, `server.json` |
 | [`dovsg`](../../content/systems/dovsg.md) | `.gitmodules` |
 | [`dreamgraph`](../../content/systems/dreamgraph.md) | `.github/copilot-instructions.md` |
+| [`dreamor-memvault`](../../content/systems/dreamor-memvault.md) | `.claude-plugin/`, `integrations/qwenwork/plugin/.claude-plugin/plugin.json`, `integrations/qwenwork/plugin/.mcp.json`, `integrations/qwenwork/plugin/hooks/`, `integrations/qwenwork/plugin/hooks/hooks.json`, `plugins/memvault/.claude-plugin/plugin.json`, `plugins/memvault/hooks/`, `plugins/memvault/hooks/hooks.json` |
 | [`dynamics-memory`](../../content/systems/dynamics-memory.md) | `.opencode/` |
 | [`ecc`](../../content/systems/ecc.md) | `.claude-plugin/`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.mcp.json`, `.opencode/`, `.vscode/settings.json`, `hooks/`, `hooks/hooks.json` |
 | [`egc`](../../content/systems/egc.md) | `.codex/config.toml`, `.cursor/rules/`, `.githooks/`, `.github/copilot-instructions.md`, `.mcp.json`, `.opencode/`, `hooks/`, `hooks/hooks.json` |

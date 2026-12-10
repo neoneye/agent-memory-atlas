@@ -1007,6 +1007,22 @@ window alone, and the multi-hop planner's history step resets it to
 <code>None</code> for any question containing <em>changed</em> or
 <em>why</em> (<code>src/engine.rs:400-408</code>,
 <code>memless/query/multihop.py:69-78</code>).</p>
+<p><a href="../../systems/dreamor-memvault/">MemVault</a> keeps three
+clocks on the row and selects its as-of read by a fourth.
+<code>occurred_at</code> is the caller's event time,
+<code>expires_at</code> bounds validity and <code>created_at</code> is
+ingestion; search filters event time with an inclusive window that never
+matches an undated memory
+(<code>crates/memvault-core/src/models.rs:65-71</code>,
+<code>:119-138</code>,
+<code>crates/memvault-core/src/storage/sqlite.rs:100-128</code>).
+<code>as_of</code> returns the snapshot <code>memory_history</code> held
+at T and searches a second FTS5 index over snapshot text, so a memory
+reworded since is found by its old words
+(<code>sqlite.rs:1409-1490</code>, <code>:813-833</code>). The code
+names that axis valid time while it selects by record time, and validity
+starts at <code>created_at</code>, so a back-dated fact is absent from
+an as-of read before its save.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision
