@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-973, generated from each report's frontmatter —
+974, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-973, generated from each report's frontmatter —
+974, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-973, generated from each report's frontmatter —
+974, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 973, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 974, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-973, generated from each report's frontmatter —
+974, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 973 systems by the seven mechanisms
+filters all 974 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -9729,6 +9729,61 @@ nothing reads</td>
 stating which it uses</td>
 <td>The covenant HMAC key has a committed default, and the bypass log
 has no writer</td>
+</tr>
+<tr>
+<td><a
+href="../systems/daemonkey-agent/"><code>daemonkey-agent</code></a></td>
+<td>A Markdown entry in one of thirteen cells of the owner's profile,
+one file per cell under soul/notebook; a state-card row with a value, an
+as_of date and evidence; a self-journal entry; a playbook file with an
+index record carrying a four-step stale state; session turns and
+summaries as index chunks</td>
+<td>Markdown under soul/ and data/playbooks, a JSON playbook index,
+session JSONL under sessions/, and a derived SQLite file
+data/memory_index.db holding memory_chunks, a standalone FTS5 table over
+jieba-segmented text, an optional embedding BLOB and a hit_count per
+chunk</td>
+<td>FTS5 BM25 over jieba tokens with stop-words, a small synonym table
+and an agent-chosen source filter; an LLM rerank on by default for
+recall_memory; embeddings fused only in recall_memory's agent mode or by
+environment flag; per turn, the top owner-profile chunk at BM25 of -9 or
+better and up to two playbook titles are injected</td>
+<td>The agent calls update_owner_note, tier AUTO, which reroutes dated
+text to the stories cell, refuses to-do leads and entries over 420
+characters, auto-demotes the oldest dated entries when a core cell
+exceeds its token cap, appends a changelog row and reindexes; per-turn
+hints tell the agent when to call it</td>
+<td>replace_section, edit_text and delete_state_field on the same tool;
+edit_text reaches the protected changelog and understanding cells; a
+deleted session is purged from the index; playbooks retire by state and
+leave the index only when the weekly curator retires them</td>
+<td>One owner per installation, no user or tenant key; recall_memory's
+scope argument is a source-type filter the agent chooses, and the
+auto-injection reads only the owner-profile source</td>
+<td>In-process tools in the daemon's own tool loop: update_owner_note,
+recall_memory, update_self_evolution, extract_playbook,
+manage_hygiene_rules, reap_memory; the four core cells, the state card
+and recall hints are assembled into the system prompt of the workbench,
+room, desktop pet and WeChat or Feishu turns</td>
+<td>A 6-hour tick runs a weekly LLM condensation of the state history,
+staged into the demoted cell, and promotes demoted entries recalled
+three times; a weekly curator merges near-duplicate playbooks by LLM and
+retires the rest; hygiene rules purge the index at the first prompt load
+after they change</td>
+<td>Playbooks carry normal, suspected, confirmed-stale and retired,
+moved by failure feedback and the curator, and shown to the model as
+labels; the profile has no status, and a state-card value older than
+seven days is shown as awaiting update</td>
+<td>A prompt-prefix budget enforced per cell at write time, with
+overflow moved rather than refused; the every-turn prefix ordered cold
+to hot and the archive index stripped of character counts so the cache
+holds; a single write gateway that routes, caps and logs; reasons for
+each change written beside the code</td>
+<td>The write guard's path regex names the pre-split single files, so
+write_file and edit_file reach every soul/notebook cell at a tier the
+default policy auto-approves; the changelog is editable by the tool it
+logs; recall counts reset at every notebook write; playbook stale states
+label and never filter; no retrieval test</td>
 </tr>
 <tr>
 <td><a href="../systems/daimon/"><code>daimon</code></a></td>
@@ -44463,7 +44518,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>94 of 973:</em> <a
+<p><em>94 of 974:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -44561,7 +44616,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>251 of 973:</em> <a
+<p><em>251 of 974:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -44822,7 +44877,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>176 of 973:</em> <a
+<p><em>176 of 974:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -45009,7 +45064,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>435 of 973:</em> <a
+<p><em>435 of 974:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -45464,7 +45519,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>339 of 973:</em> <a
+<p><em>339 of 974:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -45816,7 +45871,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>124 of 973:</em> <a
+<p><em>124 of 974:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -45944,7 +45999,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>650 of 973:</em> <a
+<p><em>650 of 974:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -46634,7 +46689,7 @@ href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
 650 repositories of
-973 assert that particular material must
+974 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -46707,7 +46762,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 973 is the real figure for the second kind, and
+of 974 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

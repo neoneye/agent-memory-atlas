@@ -534,6 +534,21 @@ sent again only when the text changes or a compaction has taken the copy
 out (<code>:1595-1654</code>). What remains is the cost of change
 itself: each edit to the index appends another full copy, up to the
 25,600-byte cap, and the earlier ones stay until a compaction.</p>
+<p><strong><a href="../../systems/daemonkey-agent/">Daemonkey</a>
+budgets the stable prefix per region and orders the regions by how often
+they change.</strong> Four profile cells inject every turn in a fixed
+order, from the weekly-condensed layer to the cell rewritten most, so a
+change invalidates as little as possible
+(<code>workers/notebook_store.py:24-42</code>). Each cell has a token
+cap and the four share a 5,000-token ceiling, enforced when the agent
+writes; overflow moves the oldest dated entries to an indexed section
+instead of refusing (<code>workers/notebook_tiers.py:312-346</code>,
+<code>agent_tools/update_bro_note.py:913-960</code>). The list of
+archived sections omits their character counts because those change on
+every append (<code>workers/notebook_tiers.py:289-306</code>). The state
+card, which changes most, goes in the uncached tail with the recalled
+snippet (<code>daemon_api.py:713-774</code>,
+<code>workers/closure_check.py:782-836</code>).</p>
 <h2 id="the-same-constraint-one-layer-down">The same constraint, one
 layer down</h2>
 <p>Everything above is about where a <em>memory system</em> puts its

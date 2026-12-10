@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 973 reports.**
+**This page covers all 974 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9053,3 +9053,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with the Commons Clause, which withholds selling including hosting and support, and a commercial layer reserving team memory; about 12,700 lines of Python with no dependencies; 58 commits from 13 September to 21 November 2026 by one author account; 164 unittest methods and two MCP smoke scripts, run in CI on three operating systems.
 - Study when: you keep agent memory as Markdown people edit too and want a write path and an audit trail that tolerate hand edits without hiding them.
 - Do not copy when: approval must bind an actor the agent cannot be, a rejected fact must stay rejected, or memory spans more than one project or user.
+
+### [`daemonkey-agent`](../systems/daemonkey-agent/)
+- Best idea: **budget the prompt prefix per region at write time, and move the overflow instead of refusing it.** Each core profile cell has a token cap and the four share a 5,000-token ceiling; a write over either moves the oldest dated entries to an indexed section that is never injected, treats undated entries as principles that never move, and protects the line being written (`workers/notebook_tiers.py:312-346`, `agent_tools/update_bro_note.py:913-960`, `workers/memory_reaper.py:499-561`).
+- Second idea: the stable prefix is ordered from the cell that changes least to the one that changes most, the archive list omits character counts because they change on every append, and the state card goes in the uncached tail (`workers/notebook_store.py:24-42`, `workers/notebook_tiers.py:289-306`, `daemon_api.py:713-774`).
+- Biggest risk: **the write guard names files that no longer hold the profile.** `notebook_guard` matches `soul/OWNER-NOTEBOOK.md` and three other single files; the profile has lived in `soul/notebook/<cell>.md` since 30 September 2026, so `write_file` and `edit_file` write any cell past the routing, budget and changelog, at a `CONFIRM` tier the default policy approves (`workers/notebook_guard.py:30-34`, `agent_tools/write_file.py:112-133`, `daemon_api.py:1752`).
+- Second risk: the changelog is a section the same tool can edit and four writers skip; promotion counts recalls on index chunks that every profile write recreates; playbook stale states are labels no read filters on; no test queries the memory index.
+- Most reusable component: the cell table with `validate_entry`, `route_write_section` and the budgets in `workers/notebook_tiers.py`, and `demote_to_fit` in `workers/memory_reaper.py`.
+- Maturity impression: AGPL-3.0, no rider, with three WebView2 DLLs and a compiled launcher shipped without a notice; 135,787 lines of Python in 484 files; 283 commits from 7 June to 7 October 2026 under one author name; 276 pytest functions, the real-file tier tests skipping on the shipped templates and none querying the memory index. The README's ATM-Bench harness is excluded by `.gitignore`. No mark.
+- Study when: a single-user agent's memory has to fit a prompt budget and keep a provider's prefix cache warm.
+- Do not copy when: corrections must be auditable, more than one person shares the store, or the agent must not be able to rewrite what it believes about the user.

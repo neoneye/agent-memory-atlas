@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 973 reports.</strong></p>
+<p><strong>This page covers all 974 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40623,6 +40623,55 @@ hiding them.</li>
 <li>Do not copy when: approval must bind an actor the agent cannot be, a
 rejected fact must stay rejected, or memory spans more than one project
 or user.</li>
+</ul>
+<h3 id="daemonkey-agent"><a
+href="../systems/daemonkey-agent/"><code>daemonkey-agent</code></a></h3>
+<ul>
+<li>Best idea: <strong>budget the prompt prefix per region at write
+time, and move the overflow instead of refusing it.</strong> Each core
+profile cell has a token cap and the four share a 5,000-token ceiling; a
+write over either moves the oldest dated entries to an indexed section
+that is never injected, treats undated entries as principles that never
+move, and protects the line being written
+(<code>workers/notebook_tiers.py:312-346</code>,
+<code>agent_tools/update_bro_note.py:913-960</code>,
+<code>workers/memory_reaper.py:499-561</code>).</li>
+<li>Second idea: the stable prefix is ordered from the cell that changes
+least to the one that changes most, the archive list omits character
+counts because they change on every append, and the state card goes in
+the uncached tail (<code>workers/notebook_store.py:24-42</code>,
+<code>workers/notebook_tiers.py:289-306</code>,
+<code>daemon_api.py:713-774</code>).</li>
+<li>Biggest risk: <strong>the write guard names files that no longer
+hold the profile.</strong> <code>notebook_guard</code> matches
+<code>soul/OWNER-NOTEBOOK.md</code> and three other single files; the
+profile has lived in <code>soul/notebook/&lt;cell&gt;.md</code> since 30
+September 2026, so <code>write_file</code> and <code>edit_file</code>
+write any cell past the routing, budget and changelog, at a
+<code>CONFIRM</code> tier the default policy approves
+(<code>workers/notebook_guard.py:30-34</code>,
+<code>agent_tools/write_file.py:112-133</code>,
+<code>daemon_api.py:1752</code>).</li>
+<li>Second risk: the changelog is a section the same tool can edit and
+four writers skip; promotion counts recalls on index chunks that every
+profile write recreates; playbook stale states are labels no read
+filters on; no test queries the memory index.</li>
+<li>Most reusable component: the cell table with
+<code>validate_entry</code>, <code>route_write_section</code> and the
+budgets in <code>workers/notebook_tiers.py</code>, and
+<code>demote_to_fit</code> in
+<code>workers/memory_reaper.py</code>.</li>
+<li>Maturity impression: AGPL-3.0, no rider, with three WebView2 DLLs
+and a compiled launcher shipped without a notice; 135,787 lines of
+Python in 484 files; 283 commits from 7 June to 7 October 2026 under one
+author name; 276 pytest functions, the real-file tier tests skipping on
+the shipped templates and none querying the memory index. The README's
+ATM-Bench harness is excluded by <code>.gitignore</code>. No mark.</li>
+<li>Study when: a single-user agent's memory has to fit a prompt budget
+and keep a provider's prefix cache warm.</li>
+<li>Do not copy when: corrections must be auditable, more than one
+person shares the store, or the agent must not be able to rewrite what
+it believes about the user.</li>
 </ul>
         </article>
       </div>

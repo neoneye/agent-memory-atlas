@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Python companion agent
+keeping a user profile, a self-journal and playbooks as Markdown files,
+injected through a token-budgeted tier split and FTS5.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Daemonkey — Agent Memory Atlas">
+    <meta property="og:description" content="A local Python companion
+agent keeping a user profile, a self-journal and playbooks as Markdown
+files, injected through a token-budgeted tier split and FTS5.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Daemonkey — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Python companion
+agent keeping a user profile, a self-journal and playbooks as Markdown
+files, injected through a token-budgeted tier split and FTS5.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Daemonkey — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Daemonkey",
+      "description": "A local Python companion agent keeping a user profile, a self-journal and playbooks as Markdown files, injected through a token-budgeted tier split and FTS5.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local companion agent that budgets its
+owner's profile into the prompt prefix, behind a write gateway with a
+side door</p>
+          <h1>Daemonkey</h1>
+          <p class="document-deck">A local Python companion agent
+keeping a user profile, a self-journal and playbooks as Markdown files,
+injected through a token-budgeted tier split and FTS5.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Vaan21th/daemonkey-agent">
+              <span>Source</span>
+              <strong>Vaan21th/daemonkey-agent</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Vaan21th/daemonkey-agent/commit/159e26b8b282c03ee141aebe52f7474338c6221a" title="159e26b8b282c03ee141aebe52f7474338c6221a">
+              <span>Analyzed revision</span>
+              <code>159e26b8…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Vaan21th--daemonkey-agent" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Vaan21th--daemonkey-agent</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0
+in LICENSE, the standard FSF text, agreeing with the README; no rider.
+Three Microsoft WebView2 DLLs and a compiled launcher ship in the tree
+with no licence of their own stated</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>135,787
+lines of Python in 484 files; the memory is about 7,050 lines in
+workers/memory_<em>.py and workers/notebook_</em>.py, 2,256 in
+workers/playbook*.py, and the 1,243-line profile tool
+agent_tools/update_bro_note.py</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>283
+commits on master from 7 June to 7 October 2026, 282 authored as
+Daemonkey and one as OPUS; the pin merges the Gitee mirror two commits
+past the v1.1.0 tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>276
+pytest functions in 38 files under tests/; the memory tests cover the
+tier split, the write guard, playbook growth and compression, and none
+runs a query against the FTS5 index</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Daemonkey is a local Python companion agent whose memory is Markdown
+on disk: a profile of its one owner split into one file per cell under
+<code>soul/notebook/</code>, a self-journal, an autobiography and a
+folder of playbooks, with a derived SQLite FTS5 index over them and the
+session transcripts. The notable part is that the prompt-prefix budget
+organises everything: four cells inject every turn under per-cell token
+caps, and a write over budget demotes the oldest dated entry instead of
+failing. The weak part is enforcement. The write guard's path pattern
+names the files the profile was split out of, so <code>write_file</code>
+reaches every cell, and the default policy approves it.</p>
+<p>Around the memory sit a browser workbench, a room, a desktop pet and
+WeChat and Feishu bridges, all reading the same files. Everything
+outside the four core cells folds to a list of titles the model can
+recall by search.</p>
+<p>Corrections exist without identity. An entry is a line of Markdown,
+edited in place by a substring replacement, and the changelog that
+records the edit is a section the same tool can edit. Playbooks carry a
+four-step stale state that the injection prints as a warning and no read
+filters on. No mark is awarded; the near-misses are named in sections 5,
+7, 9 and 10.</p>
+<p><strong>Licence.</strong> AGPL-3.0, the standard FSF text with
+nothing added, and the tree ships binaries the grant does not describe.
+<code>assets/webview2/</code> holds three Microsoft WebView2 DLLs and
+the root holds a compiled <code>Daemonkey.exe</code>, with no licence
+file or notice for either; the launcher is built from
+<code>tools/DaemonkeyBoot.cs</code> by
+<code>tools/build-boot-exe.ps1:4-16</code>, and the DLLs have no source
+here. The README's ATM-Bench scores are attributed to
+<code>data/atm-bench/agent_loop.py</code> and
+<code>eval_agent_mode.py</code>
+(<code>workers/memory_agent.py:11-20</code>), and
+<code>.gitignore</code> excludes everything under <code>data/</code>
+except two folders (<code>.gitignore:20-35</code>), so the harness
+behind the published numbers is not in the tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a line in a Markdown cell, and what makes it a belief is
+where it sits. Eleven cells are declared in one table, each with a
+purpose, whether it enters the prefix, whether dated text belongs in it,
+and whether the tool may write it (<code>SECTIONS</code>,
+<code>workers/notebook_tiers.py:48-114</code>); the store adds three
+more files, for speaking rules, the state history and demoted entries
+(<code>workers/notebook_store.py:24-40</code>). Four reach every turn:
+<code>understanding</code>, <code>about-user</code>,
+<code>how-we-work</code> and <code>speech-discipline</code>
+(<code>INJECT_SECTIONS</code>,
+<code>workers/notebook_store.py:42</code>). The rest are listed by title
+under a heading telling the model the full text is in the index
+(<code>soul_loader.py:453-500</code>).</p>
+<p><strong>Entry into the prefix.</strong> The agent writes.
+<code>update_owner_note</code> moves text starting with a date into
+<code>stories</code>, refuses an entry that opens like a to-do or runs
+past 420 characters, and accepts <code>force=true</code> to skip both
+(<code>workers/notebook_tiers.py:189-227</code>,
+<code>agent_tools/update_bro_note.py:775-797</code>). The model-written
+weekly summary does not write the prefix: the condenser stages its
+entries in the demoted cell and writes a proposal file nothing reads
+(<code>workers/state_condenser.py:477-560</code>).</p>
+<p><strong>Leaving the prefix.</strong> When a core cell exceeds its
+cap, or the four together exceed 5,000 tokens, the write moves the
+oldest dated entries to a <code>## 已下沉</code> ("sunk") section, still
+indexed and never injected
+(<code>agent_tools/update_bro_note.py:913-960</code>,
+<code>workers/memory_reaper.py:418</code>, <code>:499-561</code>). An
+undated entry is treated as a standing principle and is never moved.
+Every six hours, entries in that section recalled three or more times
+are moved back into <code>understanding</code>
+(<code>workers/scheduler.py:445-468</code>,
+<code>workers/memory_reaper.py:633-704</code>).</p>
+<p><strong>Death.</strong> An entry dies when the agent removes it with
+<code>edit_text</code> or <code>replace_section</code>, or a person
+edits the file. Nothing marks it rejected, superseded or doubted, and
+nothing prevents it being written again.</p>
+<p><strong>The state card is the one dated structure.</strong> Eight
+fixed fields (<code>soul_loader.py:78-81</code>) and up to five emergent
+ones carry a value, an <code>as_of</code> the model must give as an ISO
+date, and evidence; a change appends <code>old → new</code> to a history
+table (<code>agent_tools/update_bro_note.py:396-438</code>,
+<code>:530-580</code>). At read time a value older than seven days is
+rendered as awaiting update, and an emergent field older than 30 days is
+dropped from injection and kept in the file
+(<code>daemon_api.py:713-774</code>,
+<code>workers/cognition_loader.py:265-350</code>).</p>
+<p><strong>Playbooks have a ladder.</strong>
+<code>正常 → 疑似 → 确认 → 退休</code> (normal, suspected, confirmed
+stale, retired), advanced by failure feedback and set directly by the
+curator (<code>workers/playbooks.py:377-410</code>,
+<code>:463-479</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Daemonkey's profile write path: one gateway with routing, a budget and a changelog, a side door the path guard does not name, and a recall counter that every write resets</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Daemonkey&#39;s profile write path: one gateway with routing, a budget and a changelog, a side door the path guard does not name, and a recall counter that every write resets
+flowchart TD
+  turn[&quot;Agent turn,&lt;br/&gt;nudged by write hints&quot;]
+  turn --&gt; gw[&quot;update_owner_note&lt;br/&gt;tier AUTO&quot;]
+  gw --&gt; route[&quot;Dated text rerouted&lt;br/&gt;to stories&quot;]
+  route --&gt; val{&quot;To-do lead or&lt;br/&gt;over 420 chars?&quot;}
+  val --&gt;|&quot;yes, no force&quot;| refuse[&quot;Refused,&lt;br/&gt;nothing written&quot;]
+  val --&gt;|&quot;no&quot;| cap{&quot;Core cell over&lt;br/&gt;its token cap?&quot;}
+  cap --&gt;|&quot;yes&quot;| sink[&quot;Oldest dated entries&lt;br/&gt;moved to sunk section&quot;]
+  cap --&gt;|&quot;no&quot;| log
+  sink --&gt; log[&quot;Changelog row&lt;br/&gt;appended in same file&quot;]
+  log --&gt; cells[&quot;soul/notebook/&lt;br/&gt;one file per cell&quot;]
+  side[&quot;write_file, edit_file:&lt;br/&gt;guard regex names only&lt;br/&gt;pre-split file names&quot;]
+  side --&gt;|&quot;confirm tier,&lt;br/&gt;auto by default&quot;| cells
+  cells --&gt; core[&quot;Four core cells in&lt;br/&gt;every turn&#39;s prefix&quot;]
+  core ~~~ reidx
+  cells --&gt; reidx[&quot;Reindex: delete and&lt;br/&gt;reinsert every chunk,&lt;br/&gt;hit_count back to 0&quot;]
+  reidx --&gt; fts[&quot;memory_chunks + FTS5,&lt;br/&gt;hygiene rules applied&quot;]
+  fts --&gt; recall[&quot;recall_memory and&lt;br/&gt;top-1 auto-injection&quot;]
+  recall --&gt;|&quot;hit_count + 1&quot;| fts
+  fts --&gt; up{&quot;Sunk entry with&lt;br/&gt;3 hits, 6-hour tick&quot;}
+  up --&gt;|&quot;promote&quot;| cells</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python process, <code>opus_daemon.py</code>, hosts a FastAPI
+daemon (<code>daemon_api.py</code> and <code>api_routes/</code>), the
+tool loop (<code>tool_loop.py</code>), over a hundred agent tools under
+<code>agent_tools/</code>, and background threads from
+<code>workers/scheduler.py</code>. The model is any OpenAI-compatible
+endpoint the owner configures.</p>
+<p>The memory has four layers on disk. The <strong>soul layer</strong>
+under <code>soul/</code> holds the identity files, the profile cells,
+<code>SELF-EVOLUTION.md</code> and <code>OPUS-MEMORIES.md</code>. An
+optional global directory set by <code>OPUS_GLOBAL_SOUL_DIR</code>
+receives a copy of each single-file write for other containers to share;
+it is off unless that variable is set
+(<code>soul_loader.py:191-275</code>). <strong>Playbooks</strong> are
+one Markdown file each under <code>data/playbooks/</code> with an
+<code>_index.json</code> of metadata. <strong>Sessions</strong> are
+JSONL with a <code>.summary.json</code> per compacted session under
+<code>sessions/</code>. The <strong>index</strong>,
+<code>data/memory_index.db</code>, is rebuilt from all three
+(<code>workers/memory_index.py:673-952</code>).</p>
+<p>Retrieval is FTS5 with jieba segmentation, because the default
+tokenizer finds nothing in unspaced Chinese
+(<code>workers/memory_index.py:35-66</code>). Embeddings are optional,
+fetched from Zhipu's <code>embedding-3</code> by default or a configured
+endpoint and stored as a BLOB on the chunk row
+(<code>workers/memory_embed.py:1-40</code>). An LLM rerank of a 30-chunk
+pool is on by default for <code>recall_memory</code>
+(<code>workers/memory_rerank.py:28-38</code>).</p>
+<p>Background work runs on three schedules. A 6-hour tick runs the state
+condenser when seven days or 30 history rows have passed, then the
+promotion pass (<code>workers/scheduler.py:397-468</code>,
+<code>workers/state_condenser.py:63</code>). A weekly tick runs the
+playbook curator (<code>workers/scheduler.py:484-516</code>). Hygiene
+runs once per process, at the first prompt load, when the built-in rule
+version or the local rule file has changed
+(<code>soul_loader.py:1087-1113</code>,
+<code>workers/memory_hygiene.py:266-291</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Python 3.10 and a model API key are the requirements; there is no
+database server. Windows starts from <code>Daemonkey.exe</code>, macOS
+and Linux from <code>start.sh</code>. Everything stays on the machine
+except model calls, the optional embedding endpoint and the rerank
+judge. The store is the selling point and is true to it: every memory is
+Markdown a person can open, edit and copy, and the index can be deleted
+and rebuilt. Before a state-field delete, a heading repair or an entry
+normalisation, the tool copies the whole profile to
+<code>data/runtime/BRO-NOTEBOOK.bak-&lt;timestamp&gt;.md</code>, with no
+retention limit; an ordinary append or edit is not backed up
+(<code>agent_tools/update_bro_note.py:130-135</code>, <code>:159</code>,
+<code>:190</code>, <code>:522</code>, <code>:622</code>,
+<code>:810</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Profile write.</strong> <code>update_owner_note</code>
+(alias <code>update_bro_note</code>,
+<code>agent_tools/update_bro_note.py:1153-1243</code>), tier
+<code>AUTO</code>. <code>_run</code> (<code>:743</code>) routes the
+section, validates, appends or edits, checks the cell and core budgets
+and demotes (<code>:913-960</code>), appends the changelog row
+(<code>:981</code>), writes through <code>write_global_then_sync</code>
+(<code>soul_loader.py:230-275</code>), which in the split layout calls
+<code>notebook_store.write_full</code>
+(<code>workers/notebook_store.py:398</code>), and reindexes
+(<code>:994</code>).</li>
+<li><strong>State card.</strong> <code>_run_state</code>
+(<code>agent_tools/update_bro_note.py:530</code>) replaces one table row
+and appends to the history (<code>:396-438</code>);
+<code>_delete_state_field</code> (<code>:489-527</code>) removes a row
+with a backup and no history or changelog line.</li>
+<li><strong>Write nudges.</strong> <code>memory_write_hint</code> and
+<code>casual_profile_hint</code> add per-turn reminders to call the tool
+when a message looks like "remember this" or casual personal news
+(<code>workers/closure_check.py:930</code>, <code>:1061</code>), wired
+at <code>daemon_api.py:2149-2163</code>.</li>
+<li><strong>Recall.</strong> <code>recall_memory</code>
+(<code>agent_tools/recall_memory.py:96-240</code>) calls
+<code>search</code> (<code>workers/memory_index.py:1352-1586</code>)
+with a pool, then the rerank; <code>mode='agent'</code> runs a 15-round
+tool loop over search, date and location filters
+(<code>workers/memory_agent.py:245-465</code>).</li>
+<li><strong>Automatic injection.</strong> <code>relevant_memories</code>
+(<code>workers/closure_check.py:788-836</code>) injects one profile
+chunk's first 180 characters when BM25 is -9 or better;
+<code>relevant_playbooks</code> (<code>:569-769</code>) lists up to two
+playbook titles with stale-state labels; <code>relevant_docs</code>
+lists the knowledge base.</li>
+<li><strong>Prefix assembly.</strong> <code>_load_bro_notebook</code>
+(<code>soul_loader.py:453-500</code>) reads the four inject cells and an
+archive title list; <code>notebook_tiers.render_tiered</code> does the
+same for the single-file layout
+(<code>workers/notebook_tiers.py:289-306</code>).</li>
+<li><strong>Hygiene.</strong> <code>is_noise</code>
+(<code>workers/memory_hygiene.py:109-151</code>) runs inside
+<code>_insert_chunk_with_fts</code> for every insert
+(<code>workers/memory_index.py:487-491</code>); <code>purge_noise</code>
+and <code>migrate</code> clean what is already indexed
+(<code>:169-291</code>).</li>
+<li><strong>Playbooks.</strong> <code>extract_playbook</code>
+(<code>agent_tools/extract_playbook.py</code>, tier
+<code>CONFIRM</code>) with <code>extract</code>, <code>revise</code>,
+<code>feedback</code>, <code>distill</code> and
+<code>distill_confirm</code>; <code>record_playbook_result</code>
+advances the ladder (<code>workers/playbooks.py:411-461</code>);
+<code>curate</code> merges and retires
+(<code>workers/playbook_curator.py:160-254</code>).</li>
+<li><strong>Tests.</strong> <code>tests/test_notebook_tiers.py</code>,
+<code>tests/test_memory_tiers.py</code>,
+<code>tests/test_notebook_guard.py</code>,
+<code>tests/test_playbook_guard.py</code>,
+<code>tests/test_playbook_growth.py</code>,
+<code>tests/test_memory_compression.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>soul/notebook/&lt;cell&gt;.md      header: section, label, inject, budget_tok
+  understanding  about-user  how-we-work  speech-discipline   -&gt; every turn
+  state (table: field | value | as_of | evidence)              -&gt; own channel
+  background stories moments archive watch next-mate           -&gt; titles only
+  changelog (| time | who | what |)  state-history  demoted    -&gt; titles only
+data/playbooks/&lt;slug&gt;.md + _index.json
+  stale_state  normal | suspected | confirmed | retired
+  stale_hits  use_success  use_fail  verified_at  used_count
+data/memory_index.db
+  memory_chunks(id, source, section, chunk_index, content, token_count,
+                updated_at, embedding BLOB, hit_count, last_hit)
+  memory_fts(content_tok, source, section)   standalone FTS5, rowid = id</code></pre>
+<p>The cell budgets are 1,200 tokens for the state card, 1,000 for
+<code>understanding</code>, 2,800 for <code>about-user</code>, 1,700 for
+<code>how-we-work</code> and 2,000 for the rest, under a 5,000-token
+ceiling on the core (<code>workers/notebook_tiers.py:312</code>,
+<code>:340-346</code>).</p>
+<p><strong>Provenance.</strong> A changelog row records the time, a
+fixed writer string <code>OPUS · update_owner_note</code>, the cell, the
+operation and a 46-character preview
+(<code>agent_tools/update_bro_note.py:304-341</code>). A state-card row
+records free-text evidence. A profile entry records nothing about the
+conversation it came from.</p>
+<p><strong>Temporal fields.</strong> The state card's <code>as_of</code>
+is the model's "last confirmed" date for the value
+(<code>agent_tools/update_bro_note.py:1194-1200</code>). The history row
+records the old value, the new value, that <code>as_of</code> and the
+evidence, and no time of recording (<code>:405-411</code>); the
+changelog row in another cell does carry a timestamp. Chunk
+<code>updated_at</code> is the time of the last reindex, so every
+profile chunk carries the same time, and <code>filter_by_date</code> in
+agent mode filters on it (<code>workers/memory_agent.py:270-289</code>).
+<code>bitemporal</code> is withheld: the history keeps superseded values
+with the date they were confirmed, but recording time sits in another
+table with no key back to the row.</p>
+<p><strong>Scoping.</strong> One owner per installation. Client notes
+(<code>client:&lt;id&gt;</code>) and knowledge documents
+(<code>doc:&lt;id&gt;</code>) are sources in the same index, and the
+<code>scope</code> argument chooses among source types
+(<code>workers/memory_index.py:1412-1430</code>).
+<code>scope_enforced</code> is withheld because no stored user, project
+or tenant key exists to apply.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The query is segmented with jieba, stripped of stop-words and single
+characters, expanded through a short Chinese-to-English synonym table,
+and joined with <code>OR</code>
+(<code>workers/memory_index.py:69-185</code>). A query with explicit
+FTS5 syntax passes through, and <code>NOT x</code> becomes a
+<code>NOT LIKE</code> predicate (<code>:1432-1458</code>).
+<code>MATCH</code> is limited to the content column so source and
+section names do not match. BM25 ranks; an optional term-overlap gate
+drops chunks sharing fewer than two real terms with the query
+(<code>:1515-1530</code>).</p>
+<p>Every chunk returned increments <code>hit_count</code>
+(<code>workers/memory_index.py:1569-1583</code>). This includes the
+per-turn auto-injection, which searches with
+<code>top_k=max(3, limit)</code> and uses one hit, so three chunks count
+for one injection (<code>workers/closure_check.py:800-803</code>).
+<code>incremental_update</code> deletes every chunk of the source and
+inserts new ones, and <code>update_owner_note</code> calls it after each
+write (<code>workers/memory_index.py:954-1027</code>,
+<code>agent_tools/update_bro_note.py:994</code>). The counter promotion
+depends on therefore counts only the hits since the last profile write.
+A 2,000-character chunk usually holds several entries, and
+<code>_chunk_hits</code> takes the maximum count of any chunk containing
+the entry's first 36 characters, so an entry inherits its neighbours'
+recalls (<code>workers/memory_reaper.py:581-619</code>).</p>
+<p>Per turn the injection is small and placed after the cached prefix:
+one 180-character profile snippet, at most 1,200 characters of playbook
+titles, a document catalogue and the state card line, all in the dynamic
+tail (<code>workers/closure_check.py:292</code>, <code>:782-784</code>).
+The stable part is ordered cold to hot so a change in the busiest cell
+invalidates the least (<code>workers/notebook_store.py:24-42</code>),
+and the archive list omits character counts because they change on every
+append (<code>workers/notebook_tiers.py:289-306</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous tool calls in the agent's turn. A profile
+write is a file rewrite plus a full reindex of the profile, with no LLM
+call; it is retrievable at once and in the prefix on the next turn
+through <code>reload_soul_into_runtime</code>. Session turns are indexed
+as they are appended
+(<code>workers/memory_index.py:1029-1062</code>).</p>
+<p>The background passes are bounded. The condenser makes one LLM call
+over the state card, its history, recent events and the current
+<code>understanding</code>, at most weekly. The curator merges at most
+one cluster of playbooks above 0.86 similarity per week, backing up the
+originals (<code>workers/playbook_curator.py:39-40</code>).</p>
+<p><strong>Overflow is moved, not refused.</strong>
+<code>demote_to_fit</code> picks the oldest dated entries in the focus
+cell, then in the fullest core cell, and protects the line being
+written, which it once demoted while reporting success
+(<code>agent_tools/update_bro_note.py:944-960</code>). The module that
+implements it still states, as its second hard constraint,
+<em>"只出建议，不自动删 —— 满了不自动挪"</em> ("suggestions only, no
+automatic removal — no automatic move when full",
+<code>workers/memory_reaper.py:15-16</code>). The write path has moved
+entries automatically since 29 September 2026, and the docstring was not
+changed.</p>
+<p><strong>Hygiene rules are value-keyed and index-only.</strong>
+<code>manage_hygiene_rules</code> adds a literal substring of at least
+six characters to <code>data/my_hygiene_rules.json</code>, and
+<code>is_noise</code> drops any chunk containing it at every later
+insert, for every source unless the rule names one
+(<code>agent_tools/manage_hygiene_rules.py:65-97</code>,
+<code>workers/memory_hygiene.py:141-149</code>). This is the nearest
+thing to a tombstone: a durable record keyed on content that stops it
+re-entering. It is withheld because it guards the derived index and not
+the memory. <code>update_owner_note</code> never consults it, a matching
+entry in a core cell is still injected every turn, and a rule that
+matches one line of a profile section removes the whole section's chunk
+from recall.</p>
+<p><strong>Agent-generated facts</strong> are the only kind. The tool
+description asks the model to write only what the owner said, and
+<code>validate_entry</code> checks shape, not source
+(<code>agent_tools/update_bro_note.py:1155-1162</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent holds every verb: write, edit, delete a state field,
+recall, propose a journal change, add a hygiene rule, extract and
+confirm a playbook. Tiers decide whether a person sees the call.
+<code>AUTO</code> runs; <code>CONFIRM</code> asks unless the policy
+allows it; <code>GUARD</code> asks unless the policy is
+<code>guard</code> (<code>daemon_api.py:798-820</code>). The workbench
+sends <code>auto_confirm</code> from local storage with
+<code>confirm</code> as the default, under which <code>AUTO</code> and
+<code>CONFIRM</code> both run without a question
+(<code>static/chat.js:430</code>, <code>:4838</code>,
+<code>daemon_api.py:1752</code>).</p>
+<p>The same memory serves every surface. WeChat and Feishu turns run in
+background sessions, with a typed confirmation word for tools that do
+ask (<code>workers/wechat_listener.py:28-30</code>). Adapting this to
+another agent means taking the tool loop with it: the tools register
+into the daemon's own registry and none is exposed over MCP for
+memory.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The write gateway has a side door.</strong>
+<code>notebook_guard</code> exists so that every profile write passes
+the routing, budget and changelog of <code>update_owner_note</code>, and
+its docstring says why: a second entry point had let the profile grow
+(<code>workers/notebook_guard.py:1-21</code>). Its path pattern names
+<code>soul/OWNER-NOTEBOOK.md</code>, <code>soul/BRO-NOTEBOOK.md</code>,
+<code>SELF-EVOLUTION.md</code> and <code>OPUS-MEMORIES.md</code>
+(<code>:30-34</code>). Since 30 September 2026 the profile lives in
+<code>soul/notebook/&lt;cell&gt;.md</code>, and the pattern does not
+match those paths. <code>write_file</code> and <code>edit_file</code>
+call the guard and then write
+(<code>agent_tools/write_file.py:387-394</code>). Both classify
+<code>soul/</code> as <code>CONFIRM</code> after a decision to downgrade
+it from <code>GUARD</code>
+(<code>agent_tools/write_file.py:112-133</code>,
+<code>agent_tools/edit_file.py:29</code>), and the default policy
+approves <code>CONFIRM</code>. The description the model reads still
+says <code>soul</code> is <code>GUARD</code>
+(<code>agent_tools/write_file.py:573</code>). The guard's test checks
+the four single-file names and no cell file
+(<code>tests/test_notebook_guard.py:18-30</code>).</p>
+<p><strong>The changelog is not append-only.</strong>
+<code>edit_text</code> and <code>rename_section</code> are allowed on
+every cell, the protected <code>changelog</code> and
+<code>understanding</code> included, by design
+(<code>agent_tools/update_bro_note.py:755-767</code>). The edit is
+itself logged as a new row, but the old row's text is gone. Writes that
+skip the row: <code>delete_state_field</code> (<code>:489-527</code>),
+promotion (<code>workers/scheduler.py:462-464</code>), the condenser's
+staging (<code>workers/state_condenser.py:555-560</code>) and any
+<code>write_file</code> to a cell. <code>audit_log</code> is
+withheld.</p>
+<p><strong>The trust ladder labels.</strong> A playbook at
+<code>退休</code> or <code>确认</code> is listed in the injection with
+"invalid, index only, do not execute"; at <code>疑似</code>, "verify
+before use" (<code>workers/closure_check.py:721-740</code>). No read
+excludes it: <code>relevant_playbooks</code> does not filter on the
+state, and <code>extract_playbook</code>'s <code>load</code> returns it.
+Only the curator's retirement also removes the file's chunk from the
+index (<code>workers/playbook_curator.py:239-249</code>); a playbook
+that reaches <code>确认</code> through failure feedback stays
+searchable. <code>trust_state</code> is withheld because the one state
+that should withhold a playbook is a label.</p>
+<p><strong>Review exists in prose.</strong> A journal proposal to change
+the autobiography is written with <code>⏳ pending review</code> and the
+instruction that a person change it to <code>✅</code> and edit the file
+by hand (<code>agent_tools/update_self_evolution.py:152-161</code>,
+<code>:344-345</code>). No code reads either mark, and the tool's
+<code>replace</code> operation can rewrite a pending entry, although its
+docstring says the journal is append-only (<code>:30</code>,
+<code>:170-173</code>). <code>distill_confirm</code>, which admits a
+distilled playbook, is an action on the agent's own
+<code>extract_playbook</code>
+(<code>agent_tools/extract_playbook.py:294-295</code>). The condenser
+writes <code>understanding_proposal.md</code> "for people to see" and
+then promotes by recall count instead
+(<code>workers/state_condenser.py:477-482</code>,
+<code>:530-541</code>). <code>human_review</code> is withheld.</p>
+<p><strong>Deletion.</strong> Deleting a session removes the JSONL, the
+summary and every session chunk (<code>daemon_session.py:188-223</code>,
+<code>workers/memory_index.py:1065-1104</code>). What the agent wrote
+into the profile from that session stays, and so do the profile backups
+in <code>data/runtime/</code>.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite tests mechanics closely, often with the incident that
+motivated the test in its docstring. Tier tests feed a fixture profile
+to <code>split_tiers</code> and assert that core text is in and archived
+text is out, with a control on each side
+(<code>tests/test_notebook_tiers.py:16-50</code>). That is the nearest
+case to <code>negative_eval</code>. It is withheld because it asserts
+which cells form the assembled prefix, a budget placement, and not that
+some material must not be retrieved; the archived text is meant to stay
+retrievable.</p>
+<p>The tests that check the owner's real files skip in the published
+tree, because the shipped files are empty templates
+(<code>tests/test_memory_tiers.py:11-15</code>, <code>:40-48</code>,
+<code>tests/test_notebook_tiers.py:190-198</code>). No test calls
+<code>search</code> on a real index:
+<code>tests/test_playbook_growth.py:146-151</code> monkeypatches it.</p>
+<p>The README reports ATM-Bench, 31 questions, with an agent-mode score
+of 51.6% after reranking and 41.9% without, judged by
+<code>deepseek-v4-flash</code>. The benchmark paper is <a
+href="https://arxiv.org/abs/2603.01990">arXiv:2603.01990</a>; Daemonkey
+has no paper of its own. The harness files the engine names are excluded
+from the tree by <code>.gitignore</code>, and no result file is
+committed, so the figures cannot be recomputed from this repository.</p>
+<p>Missing before trusting it: a test that a hygiene rule keeps a chunk
+out of a populated search, a test that a retired or confirmed-stale
+playbook is absent from injection, and a test that
+<code>write_file</code> to a cell is refused.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Give each prefix region a token budget and enforce it at
+write time.</strong> A cell that is full moves its oldest dated entry
+out of the prefix and into the index, and says so in the tool
+result.</li>
+<li><strong>Treat undated entries as standing principles</strong> that
+overflow never moves, and dated ones as events that age out.</li>
+<li><strong>Order the stable prefix by how often each part
+changes,</strong> coldest first, and keep counters and timestamps out of
+it.</li>
+<li><strong>Declare every memory region once, with its purpose, in one
+table</strong> the writer, the reader and the tool's error messages all
+read.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A path guard written against file names.</strong> When the
+layout changes, the guard keeps passing its test and stops guarding.
+Guard the directory, or route all writes through one function the file
+tools cannot reach.</li>
+<li><strong>A usage counter on a derived row that every write
+recreates.</strong> Put the count on the entry's own identity, or it
+measures time since the last write.</li>
+<li><strong>A trust ladder spent as prose to the model.</strong> If a
+state means "do not use", the read should exclude it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is a single-owner companion whose memory is engineered for
+prompt economy, by someone who wrote down every defect it found. Read it
+for the prefix budget and the cache discipline. Do not adopt it where
+corrections must be auditable, where more than one person's memory
+shares an installation, or where the agent must not be able to rewrite
+its own record of what it believes about the user.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>soul/notebook/</code> meant to be covered by
+<code>notebook_guard</code>, and should <code>write_file</code> treat a
+cell as <code>GUARD</code>?</li>
+<li>Should promotion count recalls on the entry rather than on a chunk
+that every write recreates?</li>
+<li>Is <code>understanding_proposal.md</code> read by anything outside
+this tree?</li>
+<li>Will the ATM-Bench harness and result files be committed?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>workers/memory_index.py</code> (<code>_ensure_tables</code>,
+<code>_insert_chunk_with_fts</code>, <code>incremental_update</code>,
+<code>rebuild</code>), <code>workers/notebook_store.py</code>,
+<code>workers/notebook_tiers.py</code>,
+<code>workers/playbooks.py</code>, <code>soul_loader.py</code>
+(<code>write_global_then_sync</code>,
+<code>read_global_soul_file</code>), <code>identity.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>agent_tools/update_bro_note.py</code>,
+<code>agent_tools/update_self_evolution.py</code>,
+<code>agent_tools/extract_playbook.py</code>,
+<code>agent_tools/manage_hygiene_rules.py</code>,
+<code>workers/notebook_guard.py</code>,
+<code>workers/playbook_guard.py</code>,
+<code>agent_tools/write_file.py</code>.</li>
+<li><strong>Retrieval:</strong> <code>workers/memory_index.py</code>
+(<code>search</code>, <code>_tokenize_for_query</code>),
+<code>agent_tools/recall_memory.py</code>,
+<code>workers/memory_agent.py</code>,
+<code>workers/memory_rerank.py</code>,
+<code>workers/memory_embed.py</code>.</li>
+<li><strong>Context assembly:</strong> <code>soul_loader.py</code>
+(<code>_load_bro_notebook</code>, <code>load_soul</code>),
+<code>workers/closure_check.py</code>,
+<code>workers/cognition_loader.py</code>,
+<code>daemon_api.py</code>.</li>
+<li><strong>Background:</strong> <code>workers/scheduler.py</code>,
+<code>workers/state_condenser.py</code>,
+<code>workers/memory_reaper.py</code>,
+<code>workers/playbook_curator.py</code>,
+<code>workers/memory_hygiene.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_notebook_tiers.py</code>,
+<code>tests/test_memory_tiers.py</code>,
+<code>tests/test_notebook_guard.py</code>,
+<code>tests/test_playbook_guard.py</code>,
+<code>tests/test_playbook_growth.py</code>,
+<code>tests/test_memory_compression.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'tombstone|rejected_value|denylist|blocklist' -- '*.py'</code>
+— no match; control
+<code>git grep -c -i -E 'rejected' -- agent_tools/wish_update.py</code>
+— 9.</li>
+<li><code>git grep -n -i -E 'create (virtual )?table' -- '*.py' '*.sql'</code>
+outside <code>tests/</code> — <code>workers/memory_index.py:425</code>
+and <code>:454</code> only; no event table.</li>
+<li><code>git grep -n -E 'notebook/' -- workers/notebook_guard.py tests/test_notebook_guard.py</code>
+— no match; control
+<code>git grep -c -E 'OWNER-NOTEBOOK' -- workers/notebook_guard.py</code>
+— 4.</li>
+<li><code>git grep -n -E 'stale_state' -- '*.py'</code> outside
+<code>tests/</code> — writers in <code>workers/playbooks.py</code> and
+<code>workers/playbook_curator.py</code>, readers in
+<code>workers/closure_check.py:727-738</code>,
+<code>workers/playbook_case.py:283</code> and
+<code>agent_tools/extract_playbook.py:265-270</code>, all formatting;
+none in a query or a filter.</li>
+<li><code>git grep -n -E 'OPUS-MEMORIES|Daemonkey-MEMORIES' -- '*.py'</code>
+— loaders, the index, the guard, tests and tool text; no writer.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_until|valid_at|effective_at|occurred_at' -- '*.py'</code>
+— no match; control
+<code>git grep -c -E 'as_of' -- agent_tools/update_bro_note.py</code> —
+23.</li>
+<li><code>git grep -n -E 'memory_index|search\(|recall_memory|relevant_memories|is_noise|stale_state' -- tests</code>
+— <code>tests/test_playbook_growth.py</code>, which monkeypatches
+<code>search</code>;
+<code>tests/test_radar_html_fts_translator.py</code>, which imports the
+query tokenizer; <code>tests/test_tool_catalog.py</code>, the tool
+catalogue's own search. No test queries the memory index or calls
+<code>is_noise</code>.</li>
+<li><code>git grep -n -E 'promote_by_hits\(' -- '*.py'</code> — one
+caller, <code>workers/scheduler.py:462</code>.</li>
+<li><code>git ls-files | grep -c -i 'atm'</code> — 0; control
+<code>git ls-files | grep -c -E '^tests/'</code> — 38.</li>
+<li><code>git grep -n 'understanding_proposal' -- .</code> — only
+<code>workers/state_condenser.py</code>, which writes it; no
+reader.</li>
+<li><code>git grep -l -i -E 'FastMCP|mcp\.server|@mcp\.tool|stdio_server' -- '*.py'</code>
+— no match; control
+<code>git grep -c -i 'mcp' -- agent_tools/mcp_call.py</code> — 52, a
+client.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/Vaan21th/daemonkey-agent/commit/159e26b8b282c03ee141aebe52f7474338c6221a"><code class="commit-id" title="159e26b8b282c03ee141aebe52f7474338c6221a">159e26b8…</code></a>
+— first report, at the merge of the Gitee mirror two commits past the
+v1.1.0 release, dated 7 October 2026. No mark; the near-misses for
+<code>trust_state</code>, <code>audit_log</code>,
+<code>human_review</code>, <code>tombstone</code> and
+<code>negative_eval</code> are in <a
+href="#9-reliability-safety-and-trust">section 9</a>, <a
+href="#7-write-mechanics">section 7</a> and <a
+href="#10-tests-evals-and-benchmarks">section 10</a>. Screened before
+reading: no auto-run surface, no build-time execution, two unpinned
+dependency surfaces. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

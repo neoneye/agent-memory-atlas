@@ -543,6 +543,24 @@ characters or more is written as a long-term candidate at store time, a
 length rule standing in for the promotion decision. The test pinning
 that promotion re-stamps the expiry runs on fixtures with importance
 0.9.</p>
+<p><a href="../../systems/daemonkey-agent/">Daemonkey</a> demotes by age
+and promotes by use, and every write wipes the use counter. When a core
+profile cell exceeds its token cap, the write moves the oldest dated
+entries to a sunk section that is indexed and never injected; undated
+entries count as principles and never move
+(<code>agent_tools/update_bro_note.py:913-960</code>,
+<code>workers/memory_reaper.py:499-561</code>). Every six hours, sunk
+entries whose chunk search has returned three times move back into the
+core (<code>workers/scheduler.py:445-468</code>,
+<code>workers/memory_reaper.py:633-704</code>). The count lives on the
+index chunk, which <code>incremental_update</code> deletes and recreates
+after every profile write
+(<code>workers/memory_index.py:954-1027</code>). It therefore measures
+recalls since the last write, and an entry inherits the hits of the
+2,000-character chunk it shares
+(<code>workers/memory_reaper.py:581-619</code>). The weekly LLM summary
+enters by the same door: staged as sunk, promoted only once recalled
+(<code>workers/state_condenser.py:477-560</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>State the rule, then compute it by hand for ten promoted records and
