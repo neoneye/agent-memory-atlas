@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 971 reports.**
+**This page covers all 972 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9033,3 +9033,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider; 31,716 lines of standard-library Python; 176 commits from 10 March to 9 December 2026, nearly all by one author; five script suites totalling 16,896 lines plus documentation gates, run on Windows and Linux in CI, and a register that reverts fixes to prove their gates fail.
 - Study when: you want a write path that holds under concurrent hooks, an extractor that edits the store it can see, or a handoff file the next session is made to read.
 - Do not copy when: a correction must survive the next extraction, or a reviewer must decide which of two close values is true.
+
+### [`geniuz`](../systems/geniuz/)
+- Best idea: immutability enforced by the database file, not the library — three triggers on `memories`, the third closing the `INSERT OR REPLACE` path that deletes without firing a delete trigger, re-applied on every open, and every foreign trigger dropped on import.
+- Second idea: a write must name its folder on both the MCP and CLI paths, and an absent, blank or misspelt one is refused with nothing kept, while reads alone fall back and every answer ends with a line saying what was searched.
+- Biggest risk: a correction is a threaded reply that recall ranks independently and the parent's result line never mentions, so an out-of-date note with a strong match outranks the note correcting it.
+- Second risk: a note's text cannot be withdrawn by any path in the product, so a secret, a personal detail or a prompt-injected instruction kept once is served to every later recall.
+- Most reusable component: `change_image` and its test — one named row admitted past the trigger through a `_meta` key for one transaction, `secure_delete`, a WAL truncate, and an assertion that searches the raw database and WAL bytes for a slice of what was erased (`src/db.rs`).
+- Maturity impression: MIT with no rider; 16,399 lines of Rust plus a Tauri dashboard and a SwiftUI menu-bar app; 480 commits from 19 March to 7 December 2026, nearly all by one author, renamed twice; 271 Rust test functions committed, none run by the CI workflows.
+- Study when: you want an append-only personal store that resists its own tools, a write path that cannot misroute, or a hybrid meaning-and-words score with no mode to choose.
+- Do not copy when: memory must be retractable, a wrong belief must stop being served, or several principals on one machine must not read each other's notes.

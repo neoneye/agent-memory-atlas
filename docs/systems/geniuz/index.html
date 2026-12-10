@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust CLI and MCP server keeping
+agent notes in insert-only SQLite folders, searched locally by meaning
+and words, with corrections as threaded replies.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Geniuz — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust CLI and MCP server
+keeping agent notes in insert-only SQLite folders, searched locally by
+meaning and words, with corrections as threaded replies.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Geniuz — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust CLI and MCP server
+keeping agent notes in insert-only SQLite folders, searched locally by
+meaning and words, with corrections as threaded replies.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Geniuz — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Geniuz",
+      "description": "A Rust CLI and MCP server keeping agent notes in insert-only SQLite folders, searched locally by meaning and words, with corrections as threaded replies.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Insert-only notes in one SQLite file per
+folder, where a correction is a reply and nothing is ever taken back</p>
+          <h1>Geniuz</h1>
+          <p class="document-deck">A Rust CLI and MCP server keeping
+agent notes in insert-only SQLite folders, searched locally by meaning
+and words, with corrections as threaded replies.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/jackccrawford/Geniuz">
+              <span>Source</span>
+              <strong>jackccrawford/Geniuz</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/jackccrawford/Geniuz/commit/b9c7d4f84d0c16e7ea85566b6cf93d9e698ad79c" title="b9c7d4f84d0c16e7ea85566b6cf93d9e698ad79c">
+              <span>Analyzed revision</span>
+              <code>b9c7d4f8…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/jackccrawford--Geniuz" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>jackccrawford--Geniuz</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, copyright 2026 Jack C. Crawford, agreeing with Cargo.toml;
+no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>16,399
+lines of Rust in 27 files under src: db.rs 2,997, folders/ 3,975
+(tests.rs 1,806 of them), mcp.rs 1,760, main.rs 1,450; plus a Tauri
+dashboard (1,730 lines of Rust, 4,393 of JavaScript) and a SwiftUI
+menu-bar app</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>480
+commits from 19 March to 7 December 2026, 468 by Jack C Crawford and 12
+by LIMEN; renamed from relay-for-claw to clawmark on 19 March and to
+Geniuz on 12 April 2026; version 5.2.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>271
+Rust test functions, 99 in src/folders/tests.rs and 64 in src/db.rs; the
+Xcode test targets are template stubs; no workflow runs cargo test, only
+cargo audit and release packaging</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Geniuz is a local memory for AI agents and the people using them: a
+Rust CLI and MCP stdio server over SQLite files, one per folder. An
+agent keeps a note with a gist and finds it later by a local embedding
+search blended with word matching. The notable part is how hard the
+store refuses change. Triggers abort update, delete and
+<code>INSERT OR REPLACE</code> on every note, a write must name its
+folder, and an imported file's own triggers are dropped unrun. A
+correction is a new note threaded to the wrong one. The weakness follows
+from the same choice: nothing retracts, suppresses or even flags the
+wrong note at recall, and a note's text can never be taken back.</p>
+<p>It is a single-user tool. There is no account and no model call on
+the write path, and the MCP server speaks over stdio. Folders are
+separate files, so a project, a person's notes and an agent's "home" are
+partitions rather than keys. Search runs on
+<code>paraphrase-multilingual-MiniLM-L12-v2</code> through ONNX Runtime,
+pinned to one Hugging Face revision and checked by SHA-256
+(<code>src/embedding.rs:3</code>, <code>:19</code>,
+<code>:48</code>).</p>
+<p>The repository was named relay-for-claw and then clawmark before it
+became Geniuz, and it still opens stores those names wrote
+(<code>OWN_PRODUCTS</code>, <code>src/db.rs:55</code>). No paper is
+cited in the tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is a note a writer chose to keep, and it is never
+anything else.</strong> The payload is two fields, <code>content</code>
+and a required <code>gist</code> (<code>src/db.rs:263-268</code>,
+<code>:281-284</code>). There is no extraction, no summary, no profile
+and no derived fact. The agent decides what to keep, guided by the MCP
+server's instructions: ask the person once, and in an unattended run
+keep what the next run will need (<code>src/mcp.rs:81-89</code>).</p>
+<p><strong>A note has one state, kept.</strong> It has no status,
+confidence, author or source field. The database stamps the time and no
+caller may set it; the library's one way to choose a time is compiled
+into test builds alone (<code>src/db.rs:210-220</code>). The wiki says
+it plainly: <em>"A memory is dated the moment it's kept, and nobody
+chooses that time"</em> (<code>wiki/how-it-works.md:58</code>). When
+something happened goes in the words.</p>
+<p><strong>Correction is a reply.</strong> A note may name a parent in
+the same folder, which builds a thread (<code>src/db.rs:288-331</code>).
+The skill shipped to agents says there is no edit and no delete, and a
+wrong memory gets its correction threaded to it with <code>-p</code>
+(<code>skills/SKILL.md:207-209</code>). The thread is the record of the
+wrong turn and the fix. Nothing changes the standing of the original.
+Search scores both independently, and the result line shows
+<code>&lt;- PARENT</code> on the reply and nothing on the parent
+(<code>src/mcp.rs:903-913</code>). An agent that recalls the wrong note
+sees no sign that a correction exists. The dashboard's Recent view shows
+a reply count
+(<code>desktop/dashboard/frontend/src/surfaces/recent.js:178</code>);
+the MCP and CLI result lines do not.</p>
+<p><strong>How a note dies: it does not.</strong> The one exception is
+an image. Its owner may withdraw it, which erases its bytes, hash and
+size and keeps the row, or replace it under the same ID
+(<code>src/db.rs:1747-1818</code>). The memories that showed it say an
+image is unavailable. A whole folder can be archived, which moves the
+file and deletes nothing (<code>src/folders/archive.rs:8</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a note is written once into the folder its writer names and is never changed; a correction is a second note threaded to the first, and recall ranks the two independently; only an image can be taken back, and taking it back erases the hash with the bytes</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a note is written once into the folder its writer names and is never changed; a correction is a second note threaded to the first, and recall ranks the two independently; only an image can be taken back, and taking it back erases the hash with the bytes
+flowchart TD
+  w[&quot;keep over MCP, CLI&lt;br/&gt;or dashboard&quot;]
+  w --&gt; named{&quot;Folder named&lt;br/&gt;and found?&quot;}
+  named --&gt;|&quot;no, or a typo&quot;| refused[&quot;Refused,&lt;br/&gt;nothing written&quot;]
+  named --&gt;|&quot;yes&quot;| file[&quot;That folder&#39;s&lt;br/&gt;memory.db&quot;]
+  file --&gt; row[&quot;memories row:&lt;br/&gt;content, gist, parent,&lt;br/&gt;created_at by SQLite&quot;]
+  row --&gt; trig[&quot;Triggers abort UPDATE,&lt;br/&gt;DELETE and REPLACE&quot;]
+  trig ~~~ wrong
+  wrong[&quot;Note later found wrong&quot;]
+  wrong --&gt; reply[&quot;New note threaded&lt;br/&gt;to it as a reply&quot;]
+  reply --&gt; row
+  row --&gt; recall[&quot;recall: meaning, words&lt;br/&gt;and names, one folder&quot;]
+  recall --&gt; hits[&quot;Wrong note and reply&lt;br/&gt;ranked independently;&lt;br/&gt;arrow on the reply only&quot;]
+  hits ~~~ admin
+  admin[&quot;Owner: image admin&lt;br/&gt;withdraw, --confirm id&quot;]
+  admin --&gt; erase[&quot;Bytes, hash, size erased;&lt;br/&gt;row kept as unavailable&quot;]
+  erase --&gt; again[&quot;Same bytes kept again&lt;br/&gt;become a new image&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><strong>One binary, one file per folder.</strong> <code>geniuz</code>
+is a CLI, an MCP stdio server (<code>geniuz mcp serve</code>), a
+terminal UI and an updater in one Rust crate. A second binary,
+<code>geniuz-embed</code>, can hold the model warm over a Unix socket or
+named pipe and exits after five idle minutes; it is off unless
+<code>GENIUZ_EMBED_SPAWN=1</code>
+(<code>wiki/how-it-works.md:91</code>). The Tauri dashboard
+(<code>desktop/dashboard/</code>) and a SwiftUI menu-bar app
+(<code>desktop/Geniuz/</code>) are front ends over the same library.</p>
+<p><strong>A folder is a directory holding
+<code>memory.db</code>.</strong> Its identity, name, description, face
+and creation time live in the file's <code>_meta</code> table
+(<code>src/folders/identity.rs:57-77</code>). The registry reads the
+data directory and any directory the user added, one level down, and
+never searches the disk (<code>src/folders/mod.rs:190</code>). A copy of
+a folder blocks every copy until one is moved, because two files with
+one UUID would split a history. Moves across drives are fenced,
+token-stamped and resumable (<code>src/folders/moving.rs:12</code>).</p>
+<p><strong>Schema.</strong>
+<code>memories(memory_uuid, payload, created_at, parent_uuid)</code>, a
+root being its own parent; <code>memory_embeddings</code> and
+<code>memory_gist_embeddings</code> as BLOBs; <code>images</code> and
+<code>memory_images</code>; and convenience views for anyone reading the
+file with SQL (<code>schema/schema.sql:6-59</code>,
+<code>:89-209</code>). The schema is re-applied on every open,
+idempotently, so a trigger dropped by hand returns the next time Geniuz
+opens the file (<code>src/db.rs:124-166</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the process. Storing needs no key and no
+network after the model download, about 130 MB, fetched once from
+Hugging Face. If the model cannot load, embedding falls back to Ollama
+on localhost, and if that fails the note is kept for word search
+(<code>src/db.rs:333-351</code>). Install is a DMG, a signed Windows
+installer, or a <code>curl … | bash</code> on Linux. The store is SQLite
+and readable with the shipped views, but repairable by hand only by
+dropping a trigger. Files in the default data directory are created
+owner-only on Unix (<code>src/private.rs:1-3</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> MCP <code>tools/call</code> routes to
+<code>call_tool</code>, which refuses <code>keep</code> (and its alias
+<code>remember</code>) without a non-empty <code>folder</code> before
+opening anything (<code>src/mcp.rs:727-808</code>,
+<code>:747-752</code>). <code>execute_keep</code> reads up to five
+images, each a file path or an existing image ID
+(<code>src/mcp.rs:228-305</code>). The CLI's <code>keep</code> resolves
+<code>-c @file</code> or <code>-c -</code> and calls
+<code>get_db_to_keep</code>, which takes <code>-f</code> only and never
+the dotfile, <code>GENIUZ_DB</code> or the default
+(<code>src/main.rs:643-727</code>, <code>:205-210</code>). Both end in
+<code>DatabaseManager::keep_inner</code>, which validates the gist,
+resolves the parent in this folder, embeds body and gist, and inserts
+the note, both vectors and the image links in one transaction
+(<code>src/db.rs:222-429</code>). <code>capture</code> keeps prose files
+(<code>md</code>, <code>txt</code>, <code>rst</code>, <code>org</code>)
+from a directory one level deep, refusing other extensions without
+<code>--force</code> (<code>src/main.rs:481-560</code>).</p>
+<p><strong>Extraction and consolidation.</strong> None. No model is
+called on any path. A gist the dashboard drafts for a person is the
+note's own sentence nearest the whole in meaning
+(<code>src/gist.rs:1-7</code>).</p>
+<p><strong>Retrieval.</strong> <code>execute_recall</code> dispatches to
+grep, thread, recent or search (<code>src/mcp.rs:307-373</code>). Search
+is <code>semantic_search_with</code> (<code>src/db.rs:703-853</code>).
+It narrows the embedding cache to the time window before ranking
+(<code>:716</code>). Each note scores the closer of its body and gist
+vectors, and the word cover lifts it by
+<code>1 - (1 - meaning) * (1 - 0.5 * words)</code> (<code>:730</code>,
+<code>:763</code>). Notes with no vector get a bounded share of the page
+by keyword (<code>:819-825</code>, <code>:1058</code>), and notes
+holding a capitalised or quoted name in the query go first
+(<code>:831-850</code>, <code>:1005</code>). <code>search_across</code>
+repeats this per folder and merges
+(<code>src/folders/across.rs:43</code>).</p>
+<p><strong>Context injection.</strong> None automatic. The server
+instructions ask the client to recall with no query at the start of a
+conversation, which lists the newest gists
+(<code>src/mcp.rs:81-89</code>, <code>:375-399</code>).</p>
+<p><strong>Update, delete, conflict.</strong> None for notes
+(<code>schema/schema.sql:61-87</code>). Images change only through
+<code>geniuz image -f &lt;folder&gt; admin withdraw|replace</code>, a
+hidden command that prints what would change and then requires
+<code>--confirm</code> with the image's full ID
+(<code>src/main.rs:729-789</code>). <code>change_image</code> turns on
+<code>secure_delete</code>, admits one named image past the trigger
+through an <code>image_change_allowed</code> key in <code>_meta</code>
+for its own transaction, and truncates the WAL afterwards
+(<code>src/db.rs:1757-1818</code>,
+<code>schema/schema.sql:154-160</code>).</p>
+<p><strong>Folder lifecycle.</strong> Create, describe, rename, pin,
+move, archive, restore and import live under <code>src/folders/</code>.
+A description edit keeps every earlier wording as a dated
+<code>_meta</code> key (<code>src/folders/identity.rs:34-55</code>).
+Import copies the file as bytes, checks it in a hidden directory, opens
+it with <code>TRUSTED_SCHEMA</code> off, and drops every trigger and
+view it carried before applying Geniuz's own
+(<code>src/folders/import.rs:395-425</code>).</p>
+<p><strong>Background.</strong> <code>watch</code> polls a folder and,
+with <code>--exec</code>, runs a shell command per new note
+(<code>src/main.rs:1144-1260</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The row is deliberately minimal, and the README states the rule:
+<em>"Rows are added and never changed"</em> (<code>README.md:64</code>).
+The <code>memories</code> table has a 36-character UUID, a non-empty
+payload, a text timestamp defaulting to now, and a parent constrained
+only by length (<code>schema/schema.sql:6-11</code>). Every time in the
+store has one shape, UTC <code>YYYY-MM-DD HH:MM:SS</code>
+(<code>src/db.rs:269-278</code>).</p>
+<p><strong>Scoping</strong> is by file. No row carries a folder key;
+<code>folder_uuid</code> is read from <code>_meta</code> to check a
+parent's address and to build addresses (<code>src/db.rs:306</code>,
+<code>:1843</code>). A read names its folder by <code>-f</code>, the MCP
+<code>folder</code> argument, <code>GENIUZ_DB</code>, a
+<code>.geniuz-folder</code> file in this or a parent directory, or else
+"My memory" (<code>wiki/how-it-works.md:25</code>). A wrong name is an
+error at every step, including a dotfile naming a folder that does not
+exist (<code>src/folders/tests.rs:947-955</code>). An agent's home is a
+folder whose directory sits under one named <code>agents</code>, which
+changes only how folders are listed and grouped
+(<code>src/mcp.rs:524-527</code>).</p>
+<p><strong>Provenance</strong> is absent. The payload holds content and
+gist; no field records which client, agent or person wrote a note
+(<code>src/db.rs:281-284</code>).</p>
+<p><strong>Temporal fields</strong> are <code>created_at</code> alone,
+set by SQLite. Images add <code>withdrawn_at</code> and
+<code>replaced_at</code> (<code>schema/schema.sql:119-135</code>). There
+is no validity time.</p>
+<p><strong>Images</strong> are stored once per distinct hash and linked
+to notes by position. CHECK constraints tie bytes, hash and size
+together and require all three to be absent once withdrawn
+(<code>schema/schema.sql:119-135</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated: the agent calls <code>recall</code>. One
+query is read two ways, with no mode to pick, and the comment records
+the reason: <em>"don't make the user (nor the agent) choose between
+semantic and key word"</em> (<code>src/db.rs:718-728</code>).</p>
+<ul>
+<li><strong>Meaning.</strong> Brute-force cosine over every cached
+vector in the folder, loaded on each search
+(<code>src/db.rs:1447-1476</code>). The cost is linear in the folder's
+size, which suits a personal store.</li>
+<li><strong>Words.</strong> A word counts by its rarity in the folder; a
+word in more than half of at least ten notes is dropped, which removes
+stop words in any language without a list
+(<code>src/db.rs:861-907</code>).</li>
+<li><strong>Names.</strong> Capitalised words after the first, and
+quoted terms, must match verbatim and lead the page
+(<code>src/dig.rs:97</code>, <code>src/db.rs:831-850</code>).</li>
+<li><strong>Windows.</strong> <code>since</code> and <code>until</code>
+narrow before ranking. The tool description is candid about the default:
+<em>"Without it, older memories outrank recent ones"</em>
+(<code>src/mcp.rs:182</code>).</li>
+<li><strong>Grep, thread, random.</strong> Exact lines from full
+content, a whole thread from any member, or one note at random.</li>
+</ul>
+<p>There is no threshold, no recency weight and no supersession filter.
+Ties on score break by newest. Results return gists unless
+<code>full</code> is set, ten by default and at most a hundred, with a
+closing <code>searched:</code> line saying what was searched and a
+harvest of recurring names and addresses
+(<code>src/mcp.rs:335-372</code>, <code>src/dig.rs:201-315</code>).</p>
+<p>The failure this ranking invites is the one the mental model names:
+an out-of-date note with a strong match outranks the reply that corrects
+it.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and explicit. Every note comes from a
+<code>keep</code> call or a <code>capture</code> of files, made by an
+agent or a person; nothing is inferred. No deduplication runs on text:
+the same words kept twice are two notes. Images are deduplicated by
+SHA-256 of the stored WebP (<code>src/db.rs:392-411</code>).</p>
+<p>A parent must exist in the same folder. A missing parent, or an
+address naming another folder, is refused with the reason rather than
+dropped into a new thread (<code>src/db.rs:288-331</code>, tested at
+<code>:2124-2148</code>).</p>
+<p><strong>Malicious input.</strong> Nothing filters content. A database
+file of unknown origin is a different matter: import drops the triggers
+and views it brought. A test plants a trigger that would steal another
+folder's UUID and one that would silently discard inserts, and asserts
+neither survives (<code>src/folders/tests.rs:1355-1394</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The write blocks on two embeddings, body and gist, in process.
+Loading the model takes a second or two on each CLI call unless the
+helper is running. A note is retrievable when the transaction commits;
+there is no lag. No background pass rewrites notes. A search may spend
+up to 1.5 seconds filling gist vectors that notes kept before 5.1.6 lack
+(<code>src/db.rs:41</code>, <code>:914-935</code>). Nothing is injected
+per turn unless the client calls <code>recall</code>.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server lists three tools: <code>keep</code>,
+<code>recall</code> and <code>folders</code>
+(<code>src/mcp.rs:114-222</code>, tested at <code>:1105</code>).
+<code>remember</code> and <code>recall_recent</code> are accepted as
+unlisted aliases (<code>src/mcp.rs:736</code>). <code>folders</code>
+lists, filters, reads and creates folders and sets a folder's emoji; it
+cannot rename, archive or edit a description. No MCP verb touches an
+image after it is kept.</p>
+<p><code>geniuz mcp install</code> writes the server into Claude
+Desktop's config (<code>src/mcp.rs:1540</code>).
+<code>geniuz skill</code> prints a guide for agents that use the CLI
+instead (<code>skills/SKILL.md</code>). The server instructions do the
+work a hook does elsewhere: recall at the start, keep before finishing,
+and keep without asking in an unattended run
+(<code>src/mcp.rs:81-89</code>). The wiki says tool descriptions alone
+were not enough, and agents <em>"ignored them until they had this
+guidance"</em> (<code>wiki/how-it-works.md:7</code>).</p>
+<p>Adapting it to another agent is cheap: any process that can run
+<code>geniuz keep</code> and <code>geniuz recall</code> has the whole
+surface. <code>watch --exec</code> lets one agent react to another's
+notes in a shared folder.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Immutability is enforced in the file, not the
+library.</strong> Three triggers abort update, delete and replace on
+<code>memories</code> (<code>schema/schema.sql:61-87</code>). The third
+closes a hole most append-only designs miss.
+<code>INSERT OR REPLACE</code> deletes the conflicting row without
+firing delete triggers, and the schema comment says so. A test asserts
+the replace is refused (<code>src/db.rs:2802</code>). Images carry the
+same guards, with one door for the owner. The door is a
+<code>_meta</code> key naming one image, and a test asserts another
+image cannot ride through it (<code>src/db.rs:2097-2101</code>).</p>
+<p><strong>The guard binds tools that follow it, not the file's
+owner.</strong> Any process running as the user can drop a trigger, and
+the wiki says changing the past <em>"takes a deliberate step: dropping
+the trigger"</em> (<code>wiki/how-it-works.md:13</code>). The image
+admin help is equally direct about its two-run <code>--confirm</code>:
+it guards <em>"against a slip, not against intent"</em>
+(<code>src/cli.rs:52</code>). On an ordinary open the schema is
+re-applied with <code>IF NOT EXISTS</code>, so a dropped trigger
+returns, while a same-named trigger that does nothing stays
+(<code>src/db.rs:124-166</code>). Only import replaces triggers by
+name.</p>
+<p><strong>Nothing can be forgotten.</strong> A secret, a personal
+detail or a prompt-injected instruction kept once is served to every
+later recall. The only remedy is outside the product: drop the trigger
+and delete the row, or archive the whole folder. For images the remedy
+exists and is careful: <code>secure_delete</code>, a WAL checkpoint, and
+a test that searches the database and WAL bytes for a slice of the image
+after withdrawal (<code>src/db.rs:1786</code>, <code>:1808-1811</code>,
+<code>:2018-2054</code>). The help text notes it reaches no backup,
+export or earlier conversation.</p>
+<p><strong>No uncertainty can be expressed.</strong> A note has no
+status. "I have this on record but do not believe it" is a reply in
+prose, read only by someone who opens the thread.</p>
+<p><strong>Writes cannot land in the wrong folder by default.</strong>
+Keep refuses an absent, blank or unknown folder on both the MCP and CLI
+paths, and tests assert that nothing was kept by fallback
+(<code>src/mcp.rs:1091-1102</code>, <code>:1114-1139</code>). Reads do
+fall back, and the scope line on every answer says what was
+searched.</p>
+<p><strong>Shell input stays data.</strong> <code>watch --exec</code>
+substitutes <code>{gist}</code>, <code>{content}</code> and
+<code>{json}</code> as <code>${GENIUZ_*}</code> references and passes
+the text as environment variables, so shell syntax in a note never
+parses; it warns when a template single-quotes them
+(<code>src/main.rs:12-41</code>, <code>:1161-1163</code>).</p>
+<p><strong>Folders are visible to every agent of the user.</strong> File
+permissions decide who can read, and <code>recall --all</code> and any
+address open any folder the registry finds. Separation between an
+agent's home and a shared room is a convention.</p>
+<p><strong>Concurrency.</strong> WAL mode with a 30-second busy timeout
+(<code>src/db.rs:129-133</code>). Moves fence writers and resume after
+an interruption; ten folder tests are named after the review rounds that
+found those cases (<code>src/folders/tests.rs:464-665</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The Rust sources hold 271 test functions in <code>#[cfg(test)]</code>
+modules beside the code, with deterministic embedding backends so
+ranking is asserted without the model
+(<code>src/db.rs:2564-2591</code>). The heaviest coverage is folder
+identity, moving and import, and the immutability triggers. No workflow
+under <code>.github/workflows/</code> runs <code>cargo test</code>; they
+run <code>cargo audit</code> and build releases.
+<code>CONTRIBUTING.md</code> asks for <code>cargo test</code> to pass
+before a pull request.</p>
+<p><strong>Negative assertions on read paths</strong>, which carry the
+mark:</p>
+<ul>
+<li><code>the_owner_can_withdraw_an_image_and_its_bytes_leave_the_file</code>
+(<code>src/db.rs:2018-2077</code>) asserts the image's bytes are present
+first. After withdrawal it asserts the folder's image list is empty,
+list lines carry no image, the bytes are absent from the database file
+and WAL, and a new note cannot attach it. It also asserts the same bytes
+kept again become a new image, which is the tombstone near-miss below,
+tested on purpose.</li>
+<li><code>a_window_narrows_before_ranking_so_last_weeks_answer_comes_first</code>
+(<code>src/db.rs:2623-2637</code>) seeds thirty notes outside a 7-day
+window and one inside, and asserts exactly that one comes back from the
+semantic, keyword, recent and random readers.</li>
+<li><code>recall_with_thread_reads_the_whole_conversation</code>
+(<code>src/mcp.rs:1017-1032</code>) asserts an unrelated note is absent
+from a thread read and present in a recent read of the same folder.</li>
+</ul>
+<p><strong>Missing tests.</strong> No test asserts what recall returns
+when a note and its correction both match, because the design takes no
+position on it. No search test crosses two folders to assert that a note
+in one is absent from a search of the other, though the partition is a
+separate file. No benchmark or retrieval-quality set is committed.</p>
+<p><strong>Marks withheld.</strong></p>
+<ul>
+<li><code>tombstone</code>: image withdrawal keeps the row and erases
+the hash with the bytes, so nothing is keyed on the value, and a test
+asserts the same image returns as a new one
+(<code>src/db.rs:2070-2072</code>). Notes have no rejection at all.</li>
+<li><code>trust_state</code>: no status on a note.
+<code>withdrawn_at</code> is an image's lifecycle, not a belief about a
+memory.</li>
+<li><code>bitemporal</code>: <code>created_at</code> alone, by design;
+event time lives in the text.</li>
+<li><code>scope_enforced</code>: a folder is a separate database file
+with no key on a row and no predicate on a query, a physical
+partition.</li>
+<li><code>audit_log</code>: the <code>memories</code> table is
+insert-only, but it is the memory, not a record of mutations to it. The
+two mutations that exist are recorded in place: an image's
+<code>withdrawn_at</code> and <code>replaced_at</code>, and a folder
+description's earlier wordings as dated <code>_meta</code> keys with no
+trigger.</li>
+<li><code>human_review</code>: no note waits in a state. The image
+admin's <code>--confirm</code> is a value any caller with a shell can
+supply, as its own help says.</li>
+</ul>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put immutability in the store's own triggers</strong>, and
+close <code>INSERT OR REPLACE</code> explicitly: it deletes the old row
+without firing a delete trigger.</li>
+<li><strong>Make a write name its destination,</strong> refuse a blank
+or unknown one, and let only reads fall back. Assert in a test that the
+default stayed empty.</li>
+<li><strong>Drop every trigger and view an imported database
+brings,</strong> unread, with <code>TRUSTED_SCHEMA</code> off, and apply
+your own. A SQLite file is code as well as data.</li>
+<li><strong>Pass stored text to a shell as environment
+variables,</strong> never by substitution into the command string.</li>
+<li><strong>Erase with <code>secure_delete</code> and a WAL
+checkpoint,</strong> then test by searching the raw file bytes for a
+slice of what was erased.</li>
+<li><strong>Read the query by meaning and by words in one
+score,</strong> and treat proper names as exact matches that lead.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Append-only without a retraction.</strong> Corrections as
+replies keep history and leave the wrong note fully live in recall. Give
+the reply a type that the ranker or a filter reads, or show "corrected
+by" on the parent's result line.</li>
+<li><strong>A store with no erasure at all.</strong> Personal notes will
+hold something that must go. Make the exception deliberate, logged and
+owner-only, as this design already does for images.</li>
+<li><strong>A tombstone that erases its own key.</strong> If a withdrawn
+item should stay withdrawn, keep a digest of it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person, or one person's agents on one machine, who
+want a durable, inspectable notebook every MCP client can reach, and who
+value never losing a note over ever correcting one. It runs offline and
+needs nothing to administer. Walk away if memory must be correctable in
+the strong sense: retracting a wrong belief, forgetting on request, or
+telling a caller which of two notes is current. Walk away too if several
+principals share a machine and must not read each other's folders; the
+boundary is the operating system's.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is a reply that corrects its parent meant to gain a type, such as a
+<code>corrects</code> link, that recall could read, or is the thread the
+whole answer?</li>
+<li>Should a note's text gain an owner-only withdrawal like the image's,
+for a secret kept by mistake?</li>
+<li>Is the absence of <code>cargo test</code> from CI deliberate, given
+271 tests and a contributing guide that asks for them?</li>
+<li>Would the MCP result line mark a parent that has replies, as the
+dashboard does?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>schema/schema.sql</code>,
+<code>schema/migrate-before-4.0.sql</code>, <code>src/db.rs</code>
+(<code>prepare</code>, <code>keep_inner</code>,
+<code>change_image</code>).</li>
+<li><strong>Write path:</strong> <code>src/mcp.rs</code>
+(<code>call_tool</code>, <code>execute_keep</code>),
+<code>src/main.rs</code> (<code>Command::Keep</code>,
+<code>Command::Capture</code>, <code>get_db_to_keep</code>),
+<code>src/pictures.rs</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/db.rs</code>
+(<code>semantic_search_with</code>, <code>word_cover</code>,
+<code>name_hits</code>, <code>keyword_search_in</code>,
+<code>thread_in</code>, <code>grep_in</code>), <code>src/dig.rs</code>,
+<code>src/embedding.rs</code>, <code>src/window.rs</code>,
+<code>src/folders/across.rs</code>.</li>
+<li><strong>Folders:</strong> <code>src/folders/mod.rs</code>,
+<code>identity.rs</code>, <code>moving.rs</code>,
+<code>import.rs</code>, <code>archive.rs</code>.</li>
+<li><strong>MCP, CLI, front ends:</strong> <code>src/mcp.rs</code>,
+<code>src/cli.rs</code>, <code>skills/SKILL.md</code>,
+<code>desktop/dashboard/src/lib.rs</code>,
+<code>desktop/dashboard/frontend/src/</code>.</li>
+<li><strong>Tests:</strong> <code>src/db.rs</code>,
+<code>src/mcp.rs</code>, <code>src/folders/tests.rs</code> (inline
+<code>#[cfg(test)]</code> modules).</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each pattern was first checked against a term it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -E "DELETE FROM memories|UPDATE memories" -- src desktop schema</code>
+— one hit, <code>src/folders/tests.rs:1386</code>, a test asserting the
+delete fails.</li>
+<li><code>git grep -n -i -E "supersed" -- src schema desktop/dashboard/src</code>
+— no match; control
+<code>git grep -c -i "parent_uuid" -- src/db.rs</code> — 49.</li>
+<li><code>git grep -n -i -E "openai|anthropic|chat/completions|api/generate|api/chat" -- src desktop/dashboard/src</code>
+— no match; control
+<code>git grep -c -i "ollama" -- src/embedding.rs</code> — 23.</li>
+<li><code>git grep -n "cargo test" -- .github</code> — no match; control
+<code>git grep -n "cargo audit" -- .github</code> —
+<code>audit.yml:26</code>, <code>:29</code>.</li>
+<li><code>git grep -n -i -E "valid_from|valid_at|valid_to|occurred_at|event_time" -- src schema</code>
+— no match; control
+<code>git grep -c "created_at" -- schema/schema.sql</code> — 10.</li>
+<li><code>git grep -n -E "withdraw|replace_image|admin" -- src/mcp.rs</code>
+— no match; control
+<code>git grep -c -E "withdraw_image" -- src/main.rs</code> — 1.</li>
+<li><code>git grep -n -E "folder_uuid" -- schema src/db.rs</code> — four
+<code>_meta</code> reads in <code>src/db.rs</code> outside tests; no
+column on <code>memories</code>.</li>
+<li><code>git grep -n -i -E "tombstone|rejected_|forgotten|blocklist|denylist" -- src schema</code>
+— no match; control
+<code>git grep -c -i "withdrawn_at" -- schema/schema.sql</code> —
+6.</li>
+<li><code>git grep -n -i -E "replies|children|has_child|reply_count" -- src desktop/dashboard/src desktop/dashboard/frontend/src</code>
+— hits in the dashboard's <code>recent.js</code> and
+<code>find.js</code>, and one comment in each of <code>src/db.rs</code>
+and <code>src/pictures.rs</code>; no reply count on a search result
+outside the dashboard.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/jackccrawford/Geniuz/commit/b9c7d4f84d0c16e7ea85566b6cf93d9e698ad79c"><code class="commit-id" title="b9c7d4f84d0c16e7ea85566b6cf93d9e698ad79c">b9c7d4f8…</code></a>
+— first report, at b9c7d4f (the merge of pull request #72, serde_json
+advisories, at version 5.2.0, dated 7 December 2026). One mark,
+<code>negative_eval</code>. Screened before reading: no auto-run
+surface, two build-time execution surfaces and four dependency files
+inside the cooldown window. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

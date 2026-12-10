@@ -860,6 +860,8 @@ never assert anything is still returned.
 
 [Renor Engine](../../systems/renor-engine/) keeps a digest of the event rather than of the value. Its erase rewrites the ledger so that a retired fact's event becomes `original_digest`, the SHA-256 of the whole event, beside the ids it had closed, and its retire and restore events are dropped (`src/memory/lifecycle.ts:1907-1912`). That proves an erasure happened without keeping the value, and it cannot match anything: a new event saying the same thing has a different id and time, and `rememberCritical` never consults `retired_facts` or `erased_facts` before storing. Retirement, the reversible step, is keyed on the event too, so the same statement saved after a retire is a new current fact.
 
+[Geniuz](../../systems/geniuz/) takes the same branch for images and tests it as intended. Its owner-only withdrawal keeps the image's row so the memories that showed it can say an image is unavailable, and erases the bytes, the SHA-256 and the size together. A CHECK constraint requires all three to be absent once `withdrawn_at` is set (`schema/schema.sql:119-135`, `src/db.rs:1757-1818`). The hash was also the deduplication key, so nothing remains to match. The withdrawal test asserts that the same bytes kept again come back as a new image with a new ID: *"the hash went with the bytes"* (`src/db.rs:2070-2072`). Note text has no withdrawal at all.
+
 ### The refusal that reaches the inference
 
 [RCK](../../systems/rck/) is the instance that closes the loop this page has

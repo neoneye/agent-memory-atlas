@@ -245,6 +245,24 @@ write target for the agent at all: it holds migrated legacy rows and
 reaches no recall
 (<code>crates/alexandria-mcp/src/scope_service.rs:305-340</code>,
 <code>crates/alexandria-storage/src/access.rs:729-757</code>).</p>
+<p><a href="../../systems/geniuz/">Geniuz</a> refuses a missing
+destination on both doors and lets only reads default. MCP
+<code>call_tool</code> rejects <code>keep</code>, and its alias
+<code>remember</code>, when <code>folder</code> is absent or blank,
+before any file is opened, and the tool schema lists <code>folder</code>
+as required (<code>src/mcp.rs:747-752</code>, <code>:101-108</code>).
+The CLI's <code>get_db_to_keep</code> takes <code>-f</code> alone and
+never the <code>.geniuz-folder</code> dotfile, <code>GENIUZ_DB</code> or
+the default folder that a read would use
+(<code>src/main.rs:205-210</code>). A misspelt name is an error, never a
+near match, and a reply whose parent lives in another folder is refused
+rather than started as a new thread (<code>src/db.rs:288-331</code>).
+The tests check the default too:
+<code>keep_needs_a_named_folder_and_never_falls_back</code> asserts that
+"My memory" still holds no note after both refusals
+(<code>src/mcp.rs:1091-1102</code>). The destination is a separate
+SQLite file, so a misrouted write would be a misfiled one, not a leaked
+key.</p>
 <p>The counterexamples show what the rule replaces. <a
 href="../../systems/mateclaw/">MateClaw</a> carries the destination on
 its provider contract as an <code>ownerKey</code>, beside unscoped
