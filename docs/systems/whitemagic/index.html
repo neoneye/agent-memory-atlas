@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust MCP memory server over
+LMDB: lexical recall with galaxy views, a revision log, and a
+hash-chained ledger answering as-of questions on two clocks.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="WhiteMagic — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust MCP memory server
+over LMDB: lexical recall with galaxy views, a revision log, and a
+hash-chained ledger answering as-of questions on two clocks.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="WhiteMagic — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust MCP memory server
+over LMDB: lexical recall with galaxy views, a revision log, and a
+hash-chained ledger answering as-of questions on two clocks.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>WhiteMagic — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "WhiteMagic",
+      "description": "A Rust MCP memory server over LMDB: lexical recall with galaxy views, a revision log, and a hash-chained ledger answering as-of questions on two clocks.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Rust MCP memory server whose temporal
+ledger keeps two clocks beside a recall path that keeps one</p>
+          <h1>WhiteMagic</h1>
+          <p class="document-deck">A Rust MCP memory server over LMDB:
+lexical recall with galaxy views, a revision log, and a hash-chained
+ledger answering as-of questions on two clocks.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/lbailey94/whitemagic">
+              <span>Source</span>
+              <strong>lbailey94/whitemagic</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/lbailey94/whitemagic/commit/1cb2313744d3e584043daedcc56238eb4b65c542" title="1cb2313744d3e584043daedcc56238eb4b65c542">
+              <span>Analyzed revision</span>
+              <code>1cb23137…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/lbailey94--whitemagic" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>lbailey94--whitemagic</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with Cargo.toml, CITATION.cff and the npm wrapper;
+no rider. TERMS_OF_SERVICE.md says use is acceptance of terms the
+authors may update. Vendored candle-core is MIT OR
+Apache-2.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>169,833
+lines of Rust in 170 files under crates/, vendored candle-core excluded;
+the memory path is wm-gen3-core's ops.rs (14,553 lines), store.rs
+(4,388) and temporal.rs (914), and the MCP bridge.rs
+(14,632)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>1,018
+commits from 6 September to 9 December 2026, 954 of them by the
+WhiteMagic AI account and 42 by lucas!; version 11.3.0, open
+alpha</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>936
+Rust test attributes in 139 files under crates/, run by ci.yml; the
+README's 256-query temporal suite has no committed generator or
+result</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>WhiteMagic is a local MCP memory server written in Rust. One
+<code>wm</code> binary keeps an agent's notes, session turns and
+checkpoints in an LMDB store and recalls them by BM25, with an optional
+dense projection. The notable part sits beside recall: a temporal ledger
+that records when a fact held apart from when the store learned it, and
+answers as-of questions with a knowledge cutoff. The weakness is that
+<code>memory.search</code> never consults that ledger, and returns
+superseded records, demoted but present.</p>
+<p>The rest of the tree is much larger than the memory path. It holds a
+"sovereign cognitive kernel" vocabulary of galaxies, sutras, mandalas,
+dream cycles, a belief ledger, a P2P mesh and a hosted Memory Crystal
+client. This report reads the record store, the recall path, the update
+and erase paths, the temporal ledger and the MCP bridge. Most commits
+are by an account named <em>WhiteMagic AI</em>, and the code comments
+cite papers and internal specification ids for nearly every
+mechanism.</p>
+<p><strong>Licence.</strong> MIT, with a
+<code>TERMS_OF_SERVICE.md</code> that says <em>"By using the software,
+you agree to these terms"</em> and that the terms <em>"may be updated as
+the project evolves"</em> (§2, §6). The added terms are lawful-use
+clauses. The README's scorecard rests on hosted services
+(<code>mcp.whitemagic.dev</code>, <code>api.whitemagic.dev</code>) whose
+server code is not in this tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is an evidence record. Its content and source are fixed when
+it is written, and nothing edits it in place. The source string carries
+the galaxy: <code>memory.create</code> turns <code>galaxy</code> and
+<code>tags</code> into <code>corpus:&lt;galaxy&gt;:&lt;tags&gt;</code>
+(<code>crates/wm-gen3-harness/src/bridge.rs:3021-3030</code>). A record
+also carries a domain (<code>reported</code> unless the caller says
+<code>system</code> or <code>simulated</code>), a class and a
+<code>RecordStatus</code>. The status has four values and every writer
+sets <code>Persistent</code>
+(<code>crates/wm-gen3-core/src/evidence.rs:39-46</code>).</p>
+<p><strong>A record stops being current in one way: a later record
+supersedes it.</strong> <code>memory.update</code> writes the new
+content as a new record, appends a revision entry, and writes a
+<code>Supersedes</code> relation from new to old
+(<code>crates/wm-gen3-core/src/ops.rs:7867-7943</code>). Recall then
+marks the old record with its successor and ranks it below current ones.
+It does not drop it. A committed test asserts that a superseded record
+comes back from a default recall, marked
+(<code>crates/wm-gen3-core/src/ops.rs:12526-12542</code>).</p>
+<p><strong>A record dies in one way: certified erasure.</strong>
+<code>memory.erase_certified</code> purges the record and every LMDB
+index that names it
+(<code>crates/wm-gen3-core/src/ops.rs:8465-8535</code>). Nothing
+remembers the value as rejected. The erasure log holds its hash and no
+code reads it, so storing the same text again makes a new live
+record.</p>
+<p><strong>Time of truth lives in a second store.</strong> A temporal
+assertion attaches a namespace, subject, predicate, value and a valid
+interval to an existing record. The store stamps
+<code>recorded_at</code>. A correction names the assertion it supersedes
+and must point at a record that the revision log already connects to the
+old one. The query answers "what held at T, as known at K" with one of
+four statuses, and the module states that the result is evidence, not
+verified fact
+(<code>crates/wm-gen3-core/src/temporal.rs:1-4</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — WhiteMagic's recall path keeps one clock and demotes a superseded record; the temporal ledger beside it keeps two and is not read by recall</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: WhiteMagic&#39;s recall path keeps one clock and demotes a superseded record; the temporal ledger beside it keeps two and is not read by recall
+flowchart TD
+  subgraph writers [Writers]
+    direction TB
+    create[&quot;memory.create&lt;br/&gt;source corpus:galaxy:tags&quot;]
+    turn[&quot;session.record&lt;br/&gt;source session:id&quot;]
+    create ~~~ turn
+  end
+  writers --&gt; lmdb[&quot;LMDB record,&lt;br/&gt;BM25 postings,&lt;br/&gt;intake receipt&quot;]
+  lmdb --&gt; update[&quot;memory.update&lt;br/&gt;writes a new record&quot;]
+  update --&gt; revs[&quot;revisions.jsonl&lt;br/&gt;both hashes, reason&quot;]
+  update --&gt; rel[&quot;Supersedes relation&quot;]
+  rel --&gt; recall{&quot;memory.search&lt;br/&gt;scope passed?&quot;}
+  recall --&gt;|&quot;yes&quot;| view[&quot;Label match only;&lt;br/&gt;session turns never match&quot;]
+  recall --&gt;|&quot;no&quot;| all[&quot;Whole store&quot;]
+  view --&gt; rank[&quot;Superseded: stratum 2,&lt;br/&gt;key x 0.4, still returned&quot;]
+  all --&gt; rank
+  rank --&gt; hist[&quot;&#39;was&#39;, &#39;old&#39;, &#39;previous&#39;&lt;br/&gt;in the query:&lt;br/&gt;penalty lifted&quot;]
+  hist ~~~ assert
+  assert[&quot;memory.temporal_assert&lt;br/&gt;valid_from, valid_until&quot;]
+  assert --&gt; ledger[&quot;temporal-assertions-v1.jsonl&lt;br/&gt;recorded_at, hash chain&quot;]
+  ledger --&gt; asof[&quot;temporal_query as_of&lt;br/&gt;valid_at, known_at&quot;]
+  asof --&gt; status[&quot;resolved, conflict,&lt;br/&gt;time_unknown,&lt;br/&gt;no_evidence&quot;]
+  status ~~~ erase
+  erase[&quot;memory.erase_certified&quot;]
+  erase --&gt; purge[&quot;LMDB rows purged,&lt;br/&gt;zero residue certified&quot;]
+  purge --&gt; eras[&quot;erasures.jsonl hash,&lt;br/&gt;read by nothing&quot;]
+  eras --&gt; again[&quot;Same text accepted&lt;br/&gt;by memory.create&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Cargo workspace of seven crates. <code>wm-gen3-core</code> holds
+the store (<code>store.rs</code>), the <code>Substrate</code> that owns
+recall, intake, revisions, erasure, beliefs and the temporal ledger
+(<code>ops.rs</code>), and dozens of modules outside the memory path.
+<code>wm-gen3-harness</code> holds the <code>wm</code> CLI
+(<code>src/bin/wm.rs</code>), the MCP server
+(<code>src/mcp_server.rs</code>) and the bridge that maps tool names to
+substrate calls (<code>src/bridge.rs</code>).
+<code>wm-gen3-vault</code>, <code>wm-gen3-shm</code> and
+<code>wm-sandbox</code> are cold storage, shared memory and Landlock
+confinement.</p>
+<p>Everything durable sits under the <code>--store</code> directory.
+LMDB holds records, postings, embeddings, an embedding cache, relations,
+intake receipts and capability nullifiers
+(<code>crates/wm-gen3-core/src/store.rs:43-49</code>). JSONL sidecars
+beside it hold <code>revisions.jsonl</code>,
+<code>erasures.jsonl</code>, <code>pins.jsonl</code>,
+<code>beliefs.jsonl</code>, <code>revision_intents.jsonl</code>,
+<code>compensations.jsonl</code>, <code>session_log.jsonl</code>,
+<code>journal.jsonl</code> and
+<code>temporal-assertions-v1.jsonl</code>.</p>
+<p>The harness depends on the core with the <code>operator</code>
+feature on (<code>crates/wm-gen3-harness/Cargo.toml:40</code>). The
+core's manifest describes that feature as operator-side construction
+<em>"Never enabled by the adaptive layer"</em>
+(<code>crates/wm-gen3-core/Cargo.toml:17-19</code>). In the shipped
+binary, every MCP write mints the <code>RatifiedChannel</code> it is
+then checked against. <code>memory.create</code> mints
+<code>wm-hybrid-bridge</code>
+(<code>crates/wm-gen3-harness/src/bridge.rs:3038</code>).
+<code>memory.temporal_assert</code> installs one channel and passes a
+second of the same name, and a name comparison is all
+<code>assert_temporal</code>'s authority check does
+(<code>crates/wm-gen3-harness/src/bridge.rs:1958-1959</code>,
+<code>crates/wm-gen3-core/src/ops.rs:1185-1194</code>). The capability
+is a type-level marker, not a boundary between the agent and the
+operator.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing else has to run. The store is LMDB plus JSONL, local, and
+needs no API key to store or recall. Lexical recall is the default. The
+dense projection loads a local model only when <code>serve</code> gets
+<code>--projection</code> or <code>WM_GEN3_PROJECTION=1</code> with an
+embedding cache directory
+(<code>crates/wm-gen3-harness/src/bin/wm.rs:4369-4380</code>). Install
+is a release binary from a <code>curl | sh</code> script or
+<code>cargo build --release</code>; the 11.x line ships for Linux and
+Apple Silicon only. The sidecars are readable by hand; LMDB needs
+<code>wm</code> or the <code>mdb_*</code> tools. <code>wm backup</code>
+and <code>wm restore</code> copy the store with a SHA-256 manifest. A
+temporal ledger is refused on an encrypted store, with the reason in the
+error (<code>crates/wm-gen3-core/src/ops.rs:1145-1155</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>handle_memory_create</code> builds
+the source, mints the intake channel and calls
+<code>remember_batch</code>
+(<code>crates/wm-gen3-harness/src/bridge.rs:2972-3099</code>).
+<code>remember_batch</code> wraps each item in an
+<code>IntakeRequest</code>
+(<code>crates/wm-gen3-core/src/ops.rs:2823-2910</code>).
+<code>remember_authorized</code> refuses noise classes and exact
+duplicates of live records, then <code>commit_intake</code> writes the
+record, its postings and a receipt in one LMDB transaction
+(<code>:2917-3070</code>,
+<code>crates/wm-gen3-core/src/store.rs:1126</code>).
+<code>session.record</code> appends the turn to
+<code>session_log.jsonl</code> and, when novel, copies it into the store
+under <code>session:&lt;id&gt;</code>
+(<code>crates/wm-gen3-harness/src/bridge.rs:5081-5135</code>).</p>
+<p><strong>Recall.</strong> <code>handle_memory_search</code> reads
+<code>query</code>, <code>limit</code>, <code>historical</code>,
+<code>scope</code>, <code>resonance</code>, <code>branch</code> and
+<code>commit</code> into a <code>RecallQuery</code> and calls
+<code>Substrate::recall</code>
+(<code>crates/wm-gen3-harness/src/bridge.rs:3101-3233</code>). Recall
+tokenises, scores BM25 from postings, applies the scope view, adds the
+dense arm when enabled, demotes superseded records, sorts by stratum
+then score, and builds hits
+(<code>crates/wm-gen3-core/src/ops.rs:3264-5713</code>; the filter at
+<code>:3369-3375</code>, demotion at <code>:4522-4547</code>, sort at
+<code>:5286-5298</code>).</p>
+<p><strong>Update.</strong> <code>handle_memory_update</code> checks the
+prior is not already superseded, writes an intent line, ingests the new
+content under <code>&lt;prior source&gt;:revision:&lt;uuid&gt;</code>,
+and calls <code>record_revision_with_tags</code>
+(<code>crates/wm-gen3-harness/src/bridge.rs:3736-3935</code>). A failure
+after ingest removes the candidate and logs it in
+<code>compensations.jsonl</code>
+(<code>crates/wm-gen3-core/src/ops.rs:7829-7865</code>).</p>
+<p><strong>Erase.</strong> <code>erase_record_certified</code> removes
+the record, postings, vector, incident relations and the cache entry if
+no other record shares the text. It then cascades belief invalidation,
+audits residue and appends to <code>erasures.jsonl</code>
+(<code>crates/wm-gen3-core/src/ops.rs:8465-8535</code>,
+<code>:8545-8622</code>).</p>
+<p><strong>Temporal.</strong> <code>assert_temporal</code> validates
+bounds and takes a file lock. It rebinds every retained assertion to
+live record content, validates a correction against the revision graph,
+appends, then rereads and verifies the new row
+(<code>crates/wm-gen3-core/src/ops.rs:1177-1409</code>).
+<code>query_temporal_unix</code> resolves (<code>:1431-1668</code>).</p>
+<p><strong>Continuity.</strong> <code>handle_session_continuity</code>
+assembles recent turns, the newest checkpoint, its next queue, related
+crystals and a byte-capped <code>agent_context</code> block
+(<code>crates/wm-gen3-harness/src/bridge.rs:5323-5576</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>EvidenceRecord</code> has private fields: <code>id</code>,
+<code>domain</code>, <code>class</code>, <code>content</code>,
+<code>source</code>, <code>confidence</code>, <code>status</code>,
+<code>created_at</code>
+(<code>crates/wm-gen3-core/src/evidence.rs:57-66</code>).
+<code>created_at</code> is the monotonic id, not a clock
+(<code>:104-108</code>). Records are keyed by <code>u64</code>; the
+bridge keeps a UUID mapping for clients.</p>
+<p><code>RevisionEntry</code> holds <code>revision</code>,
+<code>record_id</code>, <code>new_record_id</code>,
+<code>prior_content_hash</code>, <code>new_content_hash</code>,
+<code>timestamp</code>, <code>reason</code> and <code>tags</code>
+(<code>crates/wm-gen3-core/src/ops.rs:7907-7919</code>). A prior may be
+superseded once; a second supersession of the same record and any cycle
+are refused (<code>:7867-7900</code>).</p>
+<p><code>LedgerEntry</code> holds the assertion id, an idempotency
+<code>operation_id</code>, <code>recorded_at</code>,
+<code>record_id</code>, <code>namespace</code>, <code>subject</code>,
+<code>predicate</code>, <code>source_id</code>, <code>value</code>,
+<code>valid_from</code>, <code>valid_until</code> and
+<code>supersedes</code>. It also binds the record's content hash and
+source, the store realm id, and <code>prev_digest</code> and
+<code>entry_digest</code>
+(<code>crates/wm-gen3-core/src/temporal.rs:222-243</code>). The ledger
+is capped at 4,096 assertions and 8 MiB (<code>:99-104</code>).</p>
+<p><code>BeliefClaim</code> carries a statement,
+<code>domain_scope</code>, raw confidence, falsification criteria,
+supporting record ids, an epoch window and a
+<code>BeliefValidityState</code>: active hypothesis, verified present
+fact, falsified, stale by cascade or expired
+(<code>crates/wm-gen3-core/src/belief.rs:21-75</code>).</p>
+<p>Scope is the galaxy label inside <code>source</code>; no other key
+sits on a record. The store belongs to one user.
+<code>session_id</code>, <code>track</code> and <code>agent_id</code>
+live on session-log lines and in a session turn's source, which carries
+no galaxy label.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>BM25 over LMDB postings is the default arm. A dense projection joins
+when enabled at startup, and env switches change scoring
+(<code>WM_GEN3_STAGE4A</code>, <code>WM_GEN3_HYBRID_RRF</code>,
+<code>WM_GEN3_ARBITRATION</code>)
+(<code>crates/wm-gen3-harness/src/bin/wm.rs:4369-4410</code>). The full
+profile's <code>memory.search</code> describes itself as <em>"hybrid
+BM25 + vector fusion"</em>
+(<code>crates/wm-gen3-harness/src/bridge.rs:1118</code>); without the
+projection flag it is BM25.</p>
+<p>The scope view is a population filter before scoring. Candidates
+whose source does not parse to exactly the requested label are dropped,
+and label-less sources never enter a view
+(<code>crates/wm-gen3-core/src/ops.rs:975-983</code>,
+<code>:3369-3375</code>). The cyberbrain <code>memory_recall</code> tool
+advertises <code>scope</code>
+(<code>crates/wm-gen3-harness/src/bridge.rs:919-931</code>).</p>
+<p>The full profile's <code>memory.search</code> advertises
+<code>galaxy</code>, <code>since</code>, <code>until</code>,
+<code>min_score</code>, <code>min_score_ratio</code>,
+<code>min_trust</code>, <code>min_importance</code>,
+<code>time_basis</code>, <code>include_cold</code> and
+<code>cold_scan_limit</code> (<code>:1116-1139</code>). The handler
+reads none of them (<code>:3101-3233</code>). An agent passing
+<code>galaxy</code> gets every galaxy.</p>
+<p>Supersession is a demotion. A record gets stratum 2 when it has a
+successor, or when its text contains <code>superseded</code>,
+<code>deprecated</code> or <code>obsolete</code>. Its key is also
+multiplied by <code>1 - supersede_penalty</code>, 0.4 at the default
+(<code>crates/wm-gen3-core/src/ops.rs:4522-4547</code>,
+<code>:411</code>). Hits sort by stratum first
+(<code>:5286-5298</code>), so a superseded record appears after the
+current ones when fewer than <code>limit</code> current ones match.</p>
+<p>The penalty and the strata switch off when <code>historical</code> is
+set. They also switch off when the query holds a date or a word such as
+<code>was</code>, <code>were</code>, <code>previous</code>,
+<code>prior</code>, <code>past</code>, <code>former</code>,
+<code>old</code>, <code>earlier</code>, <code>initial</code> or
+<code>original</code>
+(<code>crates/wm-gen3-core/src/engram.rs:62-87</code>,
+<code>ops.rs:3271</code>). "What was the deploy target" ranks the
+replaced value beside its successor.</p>
+<p>Per-result content is capped at 1,024 bytes by default and the
+response at about 7,200 bytes
+(<code>crates/wm-gen3-harness/src/bridge.rs:3124-3136</code>).
+<code>session.continuity</code> budgets its <code>agent_context</code>
+block by bytes and reserves the newest checkpoint and next queue
+first.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit tool calls. No model extracts, summarises or
+merges anything on the write path. Each call is one synchronous LMDB
+commit, so a memory is recallable lexically as soon as the call returns.
+A vector, when the projection is on, can be pending and is repaired by
+<code>memory.repair_vectors</code>
+(<code>crates/wm-gen3-core/src/ops.rs:3100-3135</code>).</p>
+<p>Deduplication is exact. Content, source and kind matching a live
+record is refused as <code>duplicate_exact</code> and journalled.
+<code>memory.update</code> with content identical to an existing live
+record consolidates into it. It refuses superseded content as a target,
+so restating a replaced value creates a new active record
+(<code>crates/wm-gen3-core/src/ops.rs:7762-7792</code>).</p>
+<p><code>memory.ingest</code> harvests inline items or a JSONL or text
+file, dry-run by default, scrubbing credential-shaped tokens unless told
+not to. The caller chooses <code>source</code> and <code>kind</code>. A
+caller may declare its content <code>system</code>, the domain the code
+reserves for <em>"The system's own logs and state"</em>
+(<code>crates/wm-gen3-core/src/evidence.rs:20</code>,
+<code>crates/wm-gen3-harness/src/bridge.rs:2993-3001</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The agent blocks on one LMDB write and an fsync per sidecar line.
+Nothing rewrites the store in the background; dreaming, sweep and
+compaction run only when invoked. Recall reads postings per query term
+and, with the projection on, embeds the query locally. Injection is only
+what the agent asks for, and <code>session.continuity</code> caps its
+compact block at <code>token_budget × 4</code> bytes.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>wm serve</code> speaks MCP over stdio, and over HTTP with a
+connection cap. The default profile, <code>cyberbrain</code>, advertises
+<code>memory_recall</code>, <code>memory_remember</code>,
+<code>memory_get</code>, <code>memory_stats</code>, the session tools,
+<code>mesh_sync</code>, the <code>wm</code> meta-tool and two galaxy
+tools (<code>crates/wm-gen3-harness/src/bridge.rs:910-1071</code>).
+<code>full</code> adds <code>memory.update</code>,
+<code>memory.revisions</code>, the temporal pair, ingest, receipts and
+more. The <code>wm</code> meta-tool dispatches by explicit
+<code>route</code>, by a Hanzi route code, by an <code>action</code>
+name, or by a route predicted from a natural-language
+<code>thought</code> (<code>:2283-2435</code>).</p>
+<p>The agent writes everything and is told to. <code>skill.md</code>
+maps "remember", "correct an earlier belief" and "finish the session" to
+routes. It tells the agent to pass <code>galaxy</code> to
+<code>memory.update</code> for non-default galaxies
+(<code>skill.md:99</code>); the handler ignores it and says so in
+<code>deprecated_args</code>
+(<code>crates/wm-gen3-harness/src/bridge.rs:3782-3786</code>). Nothing
+is injected automatically; continuity is a tool the next session
+calls.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Crash safety is the most careful part.</strong> Sidecar
+appends are one <code>write_all</code> and an fsync, with a directory
+fsync on first creation
+(<code>crates/wm-gen3-core/src/ops.rs:7028-7051</code>). Updates write
+an intent before ingest and a resolution after, and recovery reconciles
+them at open (<code>:7315-7420</code>). The temporal append rereads and
+verifies its own row before acknowledging (<code>:1386-1396</code>). The
+session log is the exception: its append discards the write error
+(<code>crates/wm-gen3-harness/src/bridge.rs:5110-5116</code>).</p>
+<p><strong>Provenance is a label the caller writes.</strong>
+<code>source</code> and <code>kind</code> come from the tool arguments,
+and every MCP intake mints its own ratified channel. The domain
+distinction therefore cannot separate what the agent was told from what
+it decided.</p>
+<p><strong>Erasure certifies less than it removes.</strong> The residue
+audit checks LMDB records, vectors, postings, relations, the embedding
+cache and the process-local identity map
+(<code>crates/wm-gen3-core/src/ops.rs:8545-8603</code>). It does not
+read <code>session_log.jsonl</code>, which keeps a session turn's text
+verbatim. Nor does it read the temporal ledger, which keeps an
+assertion's value, or <code>beliefs.jsonl</code>. A turn recorded
+through <code>session.record</code> and then erased is reported
+<code>zero_residue_certified</code> while
+<code>session.continuity</code> can still return it.</p>
+<p><strong>Erasing a temporally asserted record ends temporal writes for
+the store.</strong> <code>assert_temporal</code> rebinds every retained
+assertion to live content before any append, and refuses when one is
+erased (<code>crates/wm-gen3-core/src/ops.rs:1210-1232</code>). Queries
+check only the assertions they select, so reads continue and appends do
+not.</p>
+<p><strong>Uncertainty is representable in the temporal ledger and the
+belief ledger, and nowhere in recall.</strong> The four temporal
+statuses are computed at query time. The belief ledger's falsified,
+stale and expired states are filtered by <code>active_beliefs</code>
+(<code>crates/wm-gen3-core/src/ops.rs:8248-8259</code>). The routes that
+reach it, <code>belief.register</code>, <code>belief.resolve</code> and
+<code>belief.list</code>, are dispatched
+(<code>crates/wm-gen3-harness/src/bridge.rs:2183-2185</code>). They
+appear in no tools list and in no document outside the source.</p>
+<p><strong>Marks withheld.</strong> <code>trust_state</code> came
+closest. The belief ledger has a discrete state with three withholding
+values and a reader that filters on them, but only an unadvertised route
+reaches it, and the records that recall returns carry no such state:
+<code>RecordStatus</code> is written <code>Persistent</code> by every
+writer. The session <code>qualifier</code> (<code>verified</code>,
+<code>hypothesis</code>, <code>speculative</code>,
+<code>conditional</code>) is stored on the log line and read by no
+continuity filter. <code>tombstone</code> fails because
+<code>erasures.jsonl</code> is keyed on the value's hash and has no
+reader. <code>human_review</code> has nothing to attach to: the
+quarantine review command prints a log, and
+<code>QuarantineManager</code> is constructed only inside its own
+module.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The crates carry 936 test attributes in 139 files, and
+<code>ci.yml</code> runs them; I read them and ran none. The memory path
+is well covered. There are scope-view tests
+(<code>crates/wm-gen3-core/src/ops.rs:10511-10610</code>), revision
+chain, fork, cycle and crash-recovery tests (<code>:12513-13009</code>),
+and eight temporal tests (<code>:9612-10337</code>). The temporal ones
+cover announcement before effect, known-time cutoffs, conflicts and
+unknown bounds, A-B-A corrections, torn appends, lock timeouts and file
+modes.</p>
+<p><code>temporal_announcement_is_not_effective_until_valid_from_and_known_cutoff_is_honored</code>
+is the one to read. It records Boston, then on 16 June a correction to
+Portland effective 1 July. It asserts as-of 20 June reads Boston at both
+known times, as-of 2 July reads Portland, and an expired correction does
+not revive Boston
+(<code>crates/wm-gen3-core/src/ops.rs:9612-9753</code>).</p>
+<p><code>scope_view_selects_only_label_records</code> is a populated
+negative case: five records match, a scoped recall must return the one
+in view, and the unscoped control must return all five
+(<code>:10527-10541</code>).</p>
+<p>The suite also pins a behaviour the tool description contradicts. The
+description says <code>historical</code> will <em>"Include superseded or
+archived records (default: false)"</em>
+(<code>crates/wm-gen3-harness/src/bridge.rs:1125</code>). The test
+asserts the superseded record is returned with <code>historical</code>
+false (<code>crates/wm-gen3-core/src/ops.rs:12526-12542</code>).</p>
+<p>The README's Temporal As-Of suite reports all 256 queries correct,
+against 192 for a latest-write control.
+<code>git grep -n -i -E 'Temporal As-Of|project stream|32 project'</code>
+finds the README row and a label string in
+<code>zodiac_arcana.rs:238</code>, and no generator, fixture or result
+for the suite. The AGMI rows concern the hosted Memory Crystal client,
+outside this report. No paper describes WhiteMagic; comments cite
+external arXiv ids per mechanism, which I did not read.</p>
+<p>Missing tests I would want: a past-tense query that must not return a
+superseded record, an erase followed by <code>session.continuity</code>,
+an erase followed by <code>memory.create</code> of the same text, and
+<code>memory.search</code> with <code>galaxy</code>.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>A temporal ledger keyed on namespace, subject and predicate,
+separate from the text store.</strong> Caller-supplied valid bounds that
+can be <code>unknown</code>, a store-assigned <code>recorded_at</code>,
+and a query that takes both <code>valid_at</code> and
+<code>known_at</code>.</li>
+<li><strong>A correction that ends its predecessor at its own
+<code>valid_from</code>, only once known.</strong> Announcements before
+their effective date then read correctly.</li>
+<li><strong>Bind each derived row to the content hash of the record it
+rests on</strong>, and refuse to answer when the binding breaks rather
+than answer from orphaned metadata.</li>
+<li><strong>Apply scope before scoring</strong>, and test that
+out-of-view records cannot crowd an in-view one out of a small candidate
+pool.</li>
+<li><strong>Write an intent line before a two-step mutation</strong> and
+a resolution after, so recovery never guesses by content.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A search schema the handler does not read.</strong> Test
+that every advertised argument is consumed; this repository does it for
+its listed tools and not for <code>memory.search</code>.</li>
+<li><strong>A historical-query heuristic over ordinary words.</strong>
+"Was" and "old" are everywhere; an explicit flag is enough.</li>
+<li><strong>Demoting instead of excluding superseded values on the
+default read.</strong> If the replaced value must stay reachable, put it
+behind the flag.</li>
+<li><strong>An erasure certificate scoped narrower than the copies the
+system made.</strong> Enumerate every sidecar that holds content before
+calling residue zero.</li>
+<li><strong>A capability token the serving process mints for every
+caller.</strong> It documents intent and constrains nothing.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>The temporal ledger and the revision log are a sound core for a
+single user who records decisions explicitly and wants "what did we
+believe on date X". Adopting the whole binary means adopting a very
+large surface of unrelated subsystems. It also means an MCP schema that
+promises more than the search handler does, and a recall path that has
+not absorbed the temporal model. A builder who wants as-of answers
+should take the ledger design and put it on the read path.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the temporal ledger meant to feed <code>memory.search</code>, or
+to stay a separate query surface?</li>
+<li>Should erasure scrub or tombstone the session log and temporal
+ledger, and should <code>erasures.jsonl</code> block re-creation of the
+same text?</li>
+<li>Is the belief ledger meant to be on an advertised tool surface?</li>
+<li>What does <code>wm dream --crystallize</code> write into the store,
+and under which domain and source? I did not trace it.</li>
+<li>Where is the 256-query temporal suite, and which commit produced its
+result?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>crates/wm-gen3-core/src/store.rs</code> (<code>Store</code>,
+<code>commit_intake</code>, <code>remove_record_and_indexes</code>),
+<code>crates/wm-gen3-core/src/evidence.rs</code>
+(<code>EvidenceRecord</code>, <code>RecordStatus</code>,
+<code>RatifiedChannel</code>),
+<code>crates/wm-gen3-core/src/temporal.rs</code>
+(<code>LedgerEntry</code>, <code>load_ledger</code>),
+<code>crates/wm-gen3-core/src/belief.rs</code>.</li>
+<li><strong>Write path:</strong>
+<code>crates/wm-gen3-core/src/ops.rs</code>
+(<code>remember_batch</code>, <code>remember_authorized</code>,
+<code>record_revision_with_tags</code>,
+<code>begin_revision_intent</code>, <code>erase_record_certified</code>,
+<code>assert_temporal</code>).</li>
+<li><strong>Retrieval:</strong>
+<code>crates/wm-gen3-core/src/ops.rs</code> (<code>recall</code>,
+<code>record_in_view</code>, <code>source_label</code>,
+<code>query_temporal_unix</code>),
+<code>crates/wm-gen3-core/src/engram.rs</code>
+(<code>is_historical_query</code>).</li>
+<li><strong>MCP and CLI:</strong>
+<code>crates/wm-gen3-harness/src/bridge.rs</code>
+(<code>get_cyberbrain_tools_list</code>,
+<code>get_full_curated_tools_list</code>,
+<code>execute_hybrid_tool_call</code>, <code>handle_memory_*</code>,
+<code>handle_session_*</code>),
+<code>crates/wm-gen3-harness/src/mcp_server.rs</code>,
+<code>crates/wm-gen3-harness/src/bin/wm.rs</code>.</li>
+<li><strong>Tests:</strong> <code>crates/wm-gen3-core/src/ops.rs</code>
+test modules, <code>crates/wm-gen3-harness/tests/temporal_cli.rs</code>,
+<code>crates/wm-gen3-core/tests/gen3_v10_6_research_synthesis_battery.rs</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n 'erasures' -- crates</code> — one hit, the writer
+at <code>crates/wm-gen3-core/src/ops.rs:8527</code>; control
+<code>git grep -c 'revisions.jsonl' -- crates/wm-gen3-core/src/ops.rs</code>
+— 11.</li>
+<li><code>git grep -n -E 'RecordStatus::(Candidate|Transient|Cold)' -- crates</code>
+— only the encode and decode arms in <code>store.rs:293-304</code>;
+control <code>RecordStatus::Persistent</code> matches in
+<code>evidence.rs</code> and <code>ops.rs</code>.</li>
+<li><code>git grep -n -i -E 'belief\.(register|resolve|list)|erase_certified' -- README.md skill.md llms.txt docs CHANGELOG.md SECURITY.md</code>
+— no match; control <code>git grep -c 'memory.update' -- skill.md</code>
+— 1.</li>
+<li><code>git grep -n -i -E 'Temporal As-Of|project stream|32 project'</code>
+— <code>README.md:43</code>,
+<code>crates/wm-gen3-core/src/zodiac_arcana.rs:238</code>, plus prose in
+<code>ops.rs</code>, <code>bridge.rs</code> and
+<code>docs/ANSWER_CONTRACT.md</code>; no test, generator or result file;
+control <code>git ls-files | grep -i temporal</code> —
+<code>temporal.rs</code> and the 23-line
+<code>tests/temporal_cli.rs</code>.</li>
+<li><code>git grep -n 'QuarantineManager::new' -- crates</code> outside
+<code>src/quarantine.rs</code> — no match; inside it, 2.</li>
+<li><code>sed -n 3101,3242p crates/wm-gen3-harness/src/bridge.rs | grep -c 'get("galaxy")'</code>
+— 0, and 0 for <code>since</code>, <code>until</code>,
+<code>min_trust</code> and <code>include_cold</code>; control
+<code>get("scope")</code> — 1.</li>
+<li><code>sed -n 5323,5794p crates/wm-gen3-harness/src/bridge.rs | grep -c qualifier</code>
+— 0; control <code>checkpoint</code> — 21.</li>
+<li><code>git grep -n -E 'fs::write\(.*revisions' -- crates</code> —
+five hits at <code>ops.rs:12772-13000</code>, all inside the test module
+that opens at <code>ops.rs:9531</code>.</li>
+<li><code>git grep -l -E '256/256|192/256'</code> —
+<code>README.md</code> only.</li>
+<li><code>sed -n 8545,8622p crates/wm-gen3-core/src/ops.rs | grep -c -E 'session_log|LEDGER_NAME|temporal|beliefs'</code>
+— 0; control <code>postings</code> — 6.</li>
+<li><code>git grep -n 'active_beliefs(' -- crates</code> — the
+<code>belief.list</code> handler at <code>bridge.rs:9184</code> and
+three test lines; no context or recall caller.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/lbailey94/whitemagic/commit/1cb2313744d3e584043daedcc56238eb4b65c542"><code class="commit-id" title="1cb2313744d3e584043daedcc56238eb4b65c542">1cb23137…</code></a>
+— first report, at the README badge commit dated 9 December 2026,
+version 11.3.0. Four marks: <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>; <code>trust_state</code>,
+<code>tombstone</code> and <code>human_review</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: one auto-run surface (<code>.mcp.json</code>), one build-time
+execution and four dependency files inside the cooldown, read as data.
+Read with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

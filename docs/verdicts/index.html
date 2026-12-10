@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 978 reports.</strong></p>
+<p><strong>This page covers all 979 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40830,6 +40830,42 @@ continuity that refuses to resume on the wrong task.</li>
 <li>Do not copy when: You need a person to approve memory before it
 takes effect, or a correction that keeps a rejected value from coming
 back.</li>
+</ul>
+<h3 id="whitemagic"><a
+href="../systems/whitemagic/"><code>whitemagic</code></a></h3>
+<ul>
+<li>Best idea: a temporal ledger keyed on namespace, subject and
+predicate that takes valid_at and known_at, and ends a corrected
+assertion at the correction's valid_from only once the correction was
+recorded, so an announcement before its effective date reads correctly
+at every cutoff (<code>crates/wm-gen3-core/src/ops.rs</code>,
+<code>query_temporal_unix</code>).</li>
+<li>Second idea: each ledger row binds the content hash of the record it
+rests on, and the append rereads its own row before acknowledging, so
+metadata never outlives or misdescribes its evidence silently.</li>
+<li>Biggest risk: the default search returns superseded records, demoted
+to a third stratum, and a past-tense word or a date in the query
+switches the demotion off; the temporal ledger that knows better is not
+on the read path.</li>
+<li>Second risk: certified erasure checks LMDB only, so a session turn's
+verbatim copy in <code>session_log.jsonl</code> and an assertion's value
+in the temporal ledger survive a <code>zero_residue_certified</code>
+receipt, and the logged hash blocks nothing.</li>
+<li>Most reusable component: <code>assert_temporal</code> and
+<code>query_temporal_unix</code> with <code>temporal.rs</code>'s
+<code>LedgerEntry</code>, a self-contained bitemporal sidecar with
+bounded size, owner-only files and torn-append handling.</li>
+<li>Maturity impression: MIT with an updatable terms-of-service file, no
+rider; about 170,000 lines of Rust in a seven-crate workspace, version
+11.3.0 described as open alpha; 1,018 commits from 6 September to 9
+December 2026, most by an account named WhiteMagic AI; 936 test
+attributes run in CI, and a README temporal score with no committed
+suite.</li>
+<li>Study when: you need "what did we believe about X on date T, as
+known on date K" for explicitly recorded facts, and want a ledger design
+with its tests.</li>
+<li>Do not copy when: you need recall itself to exclude replaced or
+erased values, or erasure to reach every copy the system made.</li>
 </ul>
         </article>
       </div>

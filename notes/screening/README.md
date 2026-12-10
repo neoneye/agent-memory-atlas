@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 977 of 978 screened at the report's current pin.**
+**Progress: 978 of 979 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 474 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 446 |
-| Repositories with build-time execution (`EXEC`) | 700 |
+| Repositories with an auto-run surface (`RUNS`) | 475 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 447 |
+| Repositories with build-time execution (`EXEC`) | 701 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -487,6 +487,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`walrus-memory`](../../content/systems/walrus-memory.md) | `.claude-plugin/`, `packages/mcp/plugin/.claude-plugin/plugin.json`, `packages/mcp/plugin/.mcp.json`, `packages/mcp/plugin/hooks/`, `packages/mcp/plugin/hooks/hooks.json` |
 | [`web4-node-starter-kit`](../../content/systems/web4-node-starter-kit.md) | `.claude/hooks/`, `.claude/settings.json`, `.githooks/`, `.mcp.json` |
 | [`wenlan`](../../content/systems/wenlan.md) | `.claude-plugin/`, `.claude/hooks/`, `.claude/settings.json`, `.githooks/`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |
+| [`whitemagic`](../../content/systems/whitemagic.md) | `.mcp.json` |
 | [`willder`](../../content/systems/willder.md) | `hooks/` |
 | [`windie-sandbox`](../../content/systems/windie-sandbox.md) | `.gitmodules` |
 | [`windieos`](../../content/systems/windieos.md) | `.vscode/settings.json` |

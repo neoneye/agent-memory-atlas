@@ -1060,6 +1060,8 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [Memless](../../systems/memless/) applies its scope key on every read and uses the same predicate to decide what a write may close. `matches_scope` admits global rows, team rows in the context's namespaces and the context's own private rows, and `node_visible` and `edge_visible` call it on every engine read, with a populated test on each side (`src/engine.rs:379-424`, `tests/test_branching_and_scopes.py:42-64`). `resolve_and_insert_edge` gathers the edges a new fact competes with through that read and closes them with no owner or branch check (`src/engine.rs:614-661`). A write in one namespace therefore closes another namespace's global edge, and a write on a forked branch closes `main`'s. The agent id and namespaces are arguments on MCP and REST, neither of which authenticates.
 
+[WhiteMagic](../../systems/whitemagic/) applies its galaxy label as a population filter before scoring and tests that out-of-view records cannot crowd an in-view one out of a one-candidate pool (`crates/wm-gen3-core/src/ops.rs:3369-3375`, `:10546-10559`). The key lives inside the free-text `source` string, so session turns stored as `session:<id>` carry no label and fall outside every view. The filter applies only when the caller passes `scope`, and the full profile's `memory.search` advertises `galaxy` instead, which its handler never reads.
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 978 reports.**
+**This page covers all 979 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9103,3 +9103,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 110,474 lines of Python under src with a 14,993-line core module; 446 commits from 15 July to 28 August 2026 by one author; 2,006 committed test functions and a CI workflow running pytest; version 0.12.0 with 0.13 unreleased by its own README.
 - Study when: You want agent memory that is append-only, idempotent and auditable without a model in the write path, or coding-agent continuity that refuses to resume on the wrong task.
 - Do not copy when: You need a person to approve memory before it takes effect, or a correction that keeps a rejected value from coming back.
+
+### [`whitemagic`](../systems/whitemagic/)
+- Best idea: a temporal ledger keyed on namespace, subject and predicate that takes valid_at and known_at, and ends a corrected assertion at the correction's valid_from only once the correction was recorded, so an announcement before its effective date reads correctly at every cutoff (`crates/wm-gen3-core/src/ops.rs`, `query_temporal_unix`).
+- Second idea: each ledger row binds the content hash of the record it rests on, and the append rereads its own row before acknowledging, so metadata never outlives or misdescribes its evidence silently.
+- Biggest risk: the default search returns superseded records, demoted to a third stratum, and a past-tense word or a date in the query switches the demotion off; the temporal ledger that knows better is not on the read path.
+- Second risk: certified erasure checks LMDB only, so a session turn's verbatim copy in `session_log.jsonl` and an assertion's value in the temporal ledger survive a `zero_residue_certified` receipt, and the logged hash blocks nothing.
+- Most reusable component: `assert_temporal` and `query_temporal_unix` with `temporal.rs`'s `LedgerEntry`, a self-contained bitemporal sidecar with bounded size, owner-only files and torn-append handling.
+- Maturity impression: MIT with an updatable terms-of-service file, no rider; about 170,000 lines of Rust in a seven-crate workspace, version 11.3.0 described as open alpha; 1,018 commits from 6 September to 9 December 2026, most by an account named WhiteMagic AI; 936 test attributes run in CI, and a README temporal score with no committed suite.
+- Study when: you need "what did we believe about X on date T, as known on date K" for explicitly recorded facts, and want a ledger design with its tests.
+- Do not copy when: you need recall itself to exclude replaced or erased values, or erasure to reach every copy the system made.
