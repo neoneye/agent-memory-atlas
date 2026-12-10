@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 982 reports.**
+**This page covers all 983 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9143,3 +9143,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 with NOTICE and THIRD-PARTY scoping, no rider; 7,653 lines of Python in 38 modules plus optional Rust; 210 commits from 26 April to 6 December 2026, 199 by one maintainer, 41 tags to v0.17.0; 841 pytest functions in 78 files run in CI on Linux and macOS, with fuzzing.
 - Study when: you want an agent's completion claims checked offline against what actually ran on the current code.
 - Do not copy when: you need remembered facts with provenance, a correction record, or a curation you can undo.
+
+### [`nram`](../systems/nram/)
+- Best idea: supersede by insert inside one transaction guarded on `superseded_by IS NULL`, with the previous content in the lineage row, so an edit never overwrites text and two writers cannot both extend a chain.
+- Second idea: the recall aperture is passed into the storage call for graph traversal and vector search, and the leak test is paired with a counter-test that the owner's legitimate cross-tier edge still appears.
+- Biggest risk: a model's contradiction verdict supersedes a user's memory on first detection, because every user memory is born at confidence 1.0 and the supersede threshold is 0.85; recall hides it at once and no person sees it first.
+- Second risk: the dream rollback returns nil for `contradiction_detected`, errors on `paraphrase_superseded`, `memory_demoted`, `relationship_expired` and `phase_summary`, and marks the cycle rolled back anyway; after 30 days it reverses nothing.
+- Most reusable component: `MemoryRepo.SupersedeReplacing` with `MarkSupersededBy`'s compare-and-set on the old pointer (`internal/storage/memory_repo.go:1842-1872`, `:2304-2400`).
+- Maturity impression: MIT, 101,274 lines of Go and a 41,762-line React console, 706 commits by one author from 10 March to 9 November 2026, 343 Go test files committed with CI configured; no benchmark or paper.
+- Study when: you are building a multi-tenant memory server and want namespace scope carried into every storage primitive, or a background consolidation loop with a per-operation before-and-after log.
+- Do not copy when: memory must be correctable and defensible, since model verdicts change what users stored without review and the rollback does not cover them.

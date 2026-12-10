@@ -599,6 +599,26 @@ The gap is retention: <code>removeOlderPrecisionBackups</code> keeps
 only the newest snapshot
 (<code>packages/memory/src/store/backup.ts:217-230</code>), so a wrong
 deletion is recoverable for one night.</p>
+<p><strong><a href="../../systems/nram/">Neural Ram</a> logs every dream
+operation with its before state, and its rollback reverses only some of
+them.</strong> Each phase writes through
+<code>DreamLogWriter.LogOperation</code>, one <code>dream_logs</code>
+row per change with phase, target and before and after JSON
+(<code>internal/dreaming/log_writer.go:31-79</code>), and an admin route
+reverses a cycle from that log in reverse order
+(<code>internal/dreaming/rollback.go:50-128</code>). The reverse switch
+covers created, deleted, superseded and confidence-adjusted memories and
+entity and relationship changes. It returns nil for
+<code>contradiction_detected</code>, whose phase haircuts both memories
+and may supersede the loser, and returns an unknown-operation error for
+paraphrase, demotion, expiry and summary rows, after which the cycle is
+marked rolled back anyway (<code>:84-161</code>). The retention sweep
+replaces a cycle's rows with counts after 30 days, and a rollback then
+marks the cycle rolled back having reversed nothing
+(<code>:62-68</code>,
+<code>internal/dreaming/retention.go:44-104</code>). <strong>A rollback
+is only as wide as the switch that reads the log; test it against every
+operation the writer can emit.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>

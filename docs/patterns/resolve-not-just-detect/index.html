@@ -1023,6 +1023,22 @@ disposition is a row going inactive; the archive reason goes to the log,
 and every later duplicate check reads active rows only, so the next
 extraction can recreate what was decided against. The merge branch's own
 comment says the similarity cannot tell "120s" from "45s".</p>
+<p><a href="../../systems/nram/">Neural Ram</a> resolves every detected
+contradiction by model verdict, and the threshold it checks is one a new
+memory already passes. The dream cycle's contradiction phase asks an LLM
+which of a pair wins, haircuts both sides by a factor that diminishes
+with repeated detection, and supersedes the loser when the winner's
+confidence before the haircut exceeds 0.85
+(<code>internal/dreaming/phase_contradictions.go:337-418</code>). User
+memories are stored at 1.0 by default
+(<code>internal/service/settings.go:1467</code>), so the first verdict
+between two of them hides the loser from recall at once. A
+<code>conflicts_with</code> lineage row records the pair; the dream log
+records the factors with a null before state, and the cycle rollback
+treats the row as informational
+(<code>internal/dreaming/rollback.go:151-154</code>). A second detector
+in enrichment, <code>NewConflictDetector</code>, is constructed only in
+its tests.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert
