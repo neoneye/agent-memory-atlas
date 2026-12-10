@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 972 reports.**
+**This page covers all 973 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9043,3 +9043,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider; 16,399 lines of Rust plus a Tauri dashboard and a SwiftUI menu-bar app; 480 commits from 19 March to 7 December 2026, nearly all by one author, renamed twice; 271 Rust test functions committed, none run by the CI workflows.
 - Study when: you want an append-only personal store that resists its own tools, a write path that cannot misroute, or a hybrid meaning-and-words score with no mode to choose.
 - Do not copy when: memory must be retractable, a wrong belief must stop being served, or several principals on one machine must not read each other's notes.
+
+### [`wallaby-agent-rules`](../systems/wallaby-agent-rules/)
+- Best idea: a write command that rebuilds the old file from the new one and refuses unless every existing line survives byte for byte, so an append tool is safe on files people also edit by hand (`extras/memory-governance/memory_governance.py`, `Edit.check`).
+- Second idea: each event records the written file's SHA-256 and chains to the previous line, so `events verify` reports edits made outside the CLI and `events adopt` turns them into attributed events.
+- Biggest risk: the approval queue is cleared by the agent it guards: `write promote` is a face of the agent's own write CLI, the README has the agent run it on a yes, and `write fact` skips the queue.
+- Second risk: a rejected proposal is recorded in `LOG.md` and read only by `harvest`, so `write propose` and `memory_propose` accept the rejected text again; the event log's actor is self-declared and its chain unkeyed.
+- Most reusable component: `Edit` with `check()` and `write_entry`'s all-or-nothing multi-file write with undo (`extras/memory-governance/memory_governance.py`).
+- Maturity impression: MIT with the Commons Clause, which withholds selling including hosting and support, and a commercial layer reserving team memory; about 12,700 lines of Python with no dependencies; 58 commits from 13 September to 21 November 2026 by one author account; 164 unittest methods and two MCP smoke scripts, run in CI on three operating systems.
+- Study when: you keep agent memory as Markdown people edit too and want a write path and an audit trail that tolerate hand edits without hiding them.
+- Do not copy when: approval must bind an actor the agent cannot be, a rejected fact must stay rejected, or memory spans more than one project or user.

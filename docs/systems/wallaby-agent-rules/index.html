@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="Plain Markdown memory files for
+coding agents, with a zero-dependency Python CLI that writes checked
+lines and logs each write to a hash-chained event file.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="wallaby-agent-rules — Agent Memory Atlas">
+    <meta property="og:description" content="Plain Markdown memory files
+for coding agents, with a zero-dependency Python CLI that writes checked
+lines and logs each write to a hash-chained event file.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="wallaby-agent-rules — Agent Memory Atlas">
+    <meta name="twitter:description" content="Plain Markdown memory
+files for coding agents, with a zero-dependency Python CLI that writes
+checked lines and logs each write to a hash-chained event file.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>wallaby-agent-rules — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "wallaby-agent-rules",
+      "description": "Plain Markdown memory files for coding agents, with a zero-dependency Python CLI that writes checked lines and logs each write to a hash-chained event file.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Markdown memory files, a checked write CLI
+with a hash-chained event log, and an approval queue the agent drains
+itself</p>
+          <h1>wallaby-agent-rules</h1>
+          <p class="document-deck">Plain Markdown memory files for
+coding agents, with a zero-dependency Python CLI that writes checked
+lines and logs each write to a hash-chained event file.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Dawncoral/wallaby-agent-rules">
+              <span>Source</span>
+              <strong>Dawncoral/wallaby-agent-rules</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Dawncoral/wallaby-agent-rules/commit/d72eec05110dfbc23142dca61b29e3ffc57f0264" title="d72eec05110dfbc23142dca61b29e3ffc57f0264">
+              <span>Analyzed revision</span>
+              <code>d72eec05…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Dawncoral--wallaby-agent-rules" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Dawncoral--wallaby-agent-rules</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+with the Commons Clause appended in LICENSE: no right to Sell, defined
+to include fees for hosting, consulting or support; the README says
+releases before v4.0.1 stay plain MIT; no rider on
+analysis</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>About
+12,700 lines of Python: the governance CLI memory_governance.py (4,562),
+its quickstart (862), the memory MCP server (903), the Skill Forge MCP
+server (1,261), two weekly check scripts shipped twice (602 and 234),
+and 3,236 lines of tests and smoke scripts; about 4,300 lines of
+Markdown prompts, templates and docs</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>58
+commits on main from 13 September to 21 November 2026, all by one author
+account, Dawncoral; the pin is the v1.4.6 tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>164
+unittest methods in 10 files under extras/memory-governance/tests, plus
+MCP smoke scripts for the memory server and Skill Forge; one GitHub
+Actions workflow runs them on Ubuntu, macOS and Windows under Python 3.9
+and 3.12</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>wallaby-agent-rules is a set of Markdown memory files for coding
+agents and a zero-dependency Python CLI that maintains them. An entry
+file tells the agent to read <code>MEMORY.md</code> and
+<code>NOW.md</code> at session start, log what happened to
+<code>LOG.md</code>, and keep <code>INDEX.md</code> as a map of the
+project. The notable part is the CLI's <code>write</code> command. It
+inserts one dated, sourced line and refuses any edit that would alter an
+existing byte. It then appends an event to a hash-chained log that also
+catches hand edits. The weak part is the approval story. New facts wait
+in <code>PROPOSALS.md</code>, but the agent runs <code>promote</code>
+itself on the person's yes, and a <code>fact</code> face writes
+<code>MEMORY.md</code> with no queue at all.</p>
+<p>The system is from Wallaby Token, an inference provider. The README's
+cost section prices its prefix-cache example against the provider's own
+rates and gives the API base URL to switch to (<code>README.md</code>,
+<em>What this costs to run</em>). The README also quotes 96.0% on
+LongMemEval-S from a blog post. No harness or result for it is committed
+to this repository.</p>
+<p><strong>Licence.</strong> The Commons Clause appended to MIT
+withholds <em>"the right to Sell the Software"</em>, and its definition
+of Sell includes <em>"fees for hosting or consulting/support services
+related to the Software"</em> (<code>LICENSE</code>). A consultancy that
+installs this for a client, or a platform that hosts it, needs the
+commercial licence. The licensor also states that the open release is a
+subset: <code>COMMERCIAL.md</code> reserves <em>"multi-agent and team
+memory discipline"</em> and <em>"the advanced governance and audit
+suites"</em> for the commercial layer. The README says releases before
+v4.0.1 remain plain MIT.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a line of Markdown: a dash, a bracketed date, the text,
+and <code>— source: …</code>. Its meaning comes from the file it sits
+in. <code>MEMORY.md</code> holds facts, decisions and rules under
+<em>Active</em>, <em>Standby</em> and <em>Dormant</em>.
+<code>NOW.md</code> holds work in flight. <code>LOG.md</code> is a dated
+log, newest first. <code>PROFILE.md</code> holds the user's preferences
+in the user's own words. Nothing is extracted, embedded or summarised by
+code; the agent writes every line, by hand or through the CLI.</p>
+<p><strong>A line becomes a fact in one of three ways.</strong> The
+agent writes it into <code>MEMORY.md</code> with its file tools, as the
+entry file instructs. It runs <code>write fact</code>, which requires a
+source and refuses an exact duplicate
+(<code>extras/memory-governance/memory_governance.py:3594-3603</code>).
+Or it runs <code>write propose</code>, which appends the line to
+<code>PROPOSALS.md</code> with a <code>(proposed)</code> suffix
+(<code>:3564-3576</code>). A proposal becomes a fact when
+<code>write promote</code> moves it into <code>MEMORY.md</code> under
+its original date (<code>:3577-3591</code>).</p>
+<p><strong>Who promotes is the agent.</strong> The governance README
+states the procedure: <em>"the agent runs
+<code>write promote --match …</code> … on a yes"</em>
+(<code>extras/memory-governance/README.md:402</code>). The
+trust-building mode that routes facts through the queue is an entry-file
+section, active for two weeks from install or until the user says
+<em>"trust mode off"</em> (<code>PROMPT.md:57-59</code>). No code reads
+the install date or the mode.</p>
+<p><strong>A line stops being a fact by being edited out.</strong> No
+CLI face removes or rewrites a <code>MEMORY.md</code> line. The only
+removals are a NOW item on <code>close</code>, a proposal on
+<code>promote</code> or <code>reject</code>, a PROFILE line re-dated on
+<code>confirm</code>, and an INDEX row updated in place
+(<code>:3531</code>, <code>:3557</code>, <code>:3589</code>,
+<code>:3624</code>). Aging is an instruction: past about 150 dated lines
+or 8k estimated tokens, the agent moves facts idle 30 days to
+<code>LOG.md</code> at closeout (<code>PROMPT.md:69</code>). A rejected
+proposal leaves <code>Rejected proposal: &lt;text&gt;</code> in
+<code>LOG.md</code> (<code>:3592-3593</code>). The conflict rule served
+with every read is that the files outrank what the model remembers or
+infers (<code>extras/memory-mcp/wallaby_memory_mcp.py:80-81</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every path into MEMORY.md is one the agent can take; the event log records the CLI's writes and flags the rest as hash changes, and the rejection record is read only by harvest</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every path into MEMORY.md is one the agent can take; the event log records the CLI&#39;s writes and flags the rest as hash changes, and the rejection record is read only by harvest
+flowchart TD
+  agent[&quot;Agent: entry file,&lt;br/&gt;shell, optional MCP&quot;]
+  agent --&gt; face{&quot;Which path&quot;}
+  face --&gt;|&quot;write propose or&lt;br/&gt;memory_propose&quot;| queue[&quot;PROPOSALS.md&lt;br/&gt;line marked proposed&quot;]
+  face --&gt;|&quot;write fact,&lt;br/&gt;CLI only&quot;| mem
+  face --&gt;|&quot;file tools,&lt;br/&gt;no CLI&quot;| mem
+  queue --&gt;|&quot;write promote, run by&lt;br/&gt;the agent on a yes&quot;| mem[&quot;MEMORY.md&lt;br/&gt;dated, sourced line&quot;]
+  queue --&gt;|&quot;write reject&quot;| rej[&quot;LOG.md line:&lt;br/&gt;Rejected proposal&quot;]
+  rej --&gt; harvest[&quot;profile harvest&lt;br/&gt;skips that quote&quot;]
+  harvest ~~~ readpath
+  mem --&gt; readpath[&quot;memory_read: MEMORY.md&lt;br/&gt;and NOW.md, whole&quot;]
+  queue --&gt;|&quot;labelled not a fact&quot;| locate[&quot;memory_locate:&lt;br/&gt;substring match&quot;]
+  readpath ~~~ events
+  events[&quot;.memory/events.jsonl&lt;br/&gt;seq, actor, sha256, prev&quot;]
+  face --&gt;|&quot;every CLI write&quot;| events
+  events --&gt; verify{&quot;events verify&quot;}
+  verify --&gt;|&quot;hash differs&quot;| outside[&quot;changed outside&lt;br/&gt;the CLI: report only&quot;]
+  verify --&gt;|&quot;chain breaks&quot;| broken[&quot;EVENTS BROKEN&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The repository ships four things that share one file layout.</p>
+<ul>
+<li><strong>The rules pack.</strong> <code>PROMPT.md</code> is a prompt
+the user pastes to an agent; the agent then writes the entry file and
+the memory files from <code>templates/</code>. <code>AGENTS.md</code>
+and <code>MEMORY.md</code> at the root are the v1 starter
+templates.</li>
+<li><strong>The weekly checks.</strong>
+<code>templates/health_check.py</code> (602 lines, ten scans: stray
+files, index drift, stale NOW entries, entry-file size, undated facts,
+the MEMORY budget, secrets, commit silence) and
+<code>templates/reconcile.py</code> (234 lines, LOG closures against
+open NOW items). Both are copied into the project's
+<code>scripts/</code>, and identical copies ship in
+<code>skills/agent-memory-rules/scripts/</code>.</li>
+<li><strong>The governance CLI</strong>,
+<code>extras/memory-governance/memory_governance.py</code>, 4,562 lines.
+<code>init</code> creates <code>.memory/</code> with
+<code>impact.json</code>, <code>premises.json</code> and
+<code>contradictions.json</code> (<code>:251-290</code>). It adds
+<code>write</code>, <code>events</code>, <code>id</code>,
+<code>route</code>, <code>verify</code>, <code>audit</code>,
+<code>map sync</code>, <code>rules sync</code>, <code>split</code>,
+<code>profile</code> and <code>doctor</code>, which runs everything and
+the weekly scripts (<code>:656-705</code>).</li>
+<li><strong>Two MCP servers.</strong>
+<code>extras/memory-mcp/wallaby_memory_mcp.py</code> serves the same
+files over stdio with ten tools (<code>:622-661</code>). Skill Forge
+(<code>extras/skill-forge/</code>) is a separate toolkit for generating
+and optimising skills, with an append-only failure ledger at
+<code>~/.skill-forge/ledger.jsonl</code>.</li>
+</ul>
+<p>The MCP server's three write tools shell out to the governance CLI
+when the project has <code>.memory/</code>, passing the MCP client's
+name as <code>--actor</code>
+(<code>extras/memory-mcp/wallaby_memory_mcp.py:311-325</code>). Without
+<code>.memory/</code> they write the file directly and no event is
+recorded (<code>:461-465</code>). Both MCP servers reload changed code
+on macOS and Linux (<code>HotReload</code>, <code>:673</code>).</p>
+<p>Concurrency is one writer per machine. <code>FileLock</code> creates
+a lock file <code>O_EXCL</code> and removes one older than 120 seconds
+as left by a dead run (<code>memory_governance.py:132-164</code>). Every
+file write is atomic through a temp file and <code>os.replace</code>
+(<code>:730-747</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs. The memory is Markdown in the project, the CLI needs
+only the Python standard library, and no API key or network is needed to
+store or read anything. <code>quickstart.py demo</code> runs a fictional
+project offline. The store is readable and repairable in any editor, and
+the README treats hand edits as normal. The cost of that is the one
+<code>events verify</code> reports: a hand edit is a changed hash with
+no event behind it.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> The agent writes. Through the CLI,
+<code>cmd_write</code> maps arguments to a face and calls
+<code>write_entry</code> (<code>memory_governance.py:3808-3838</code>).
+<code>write_entry</code> takes <code>.memory/write.lock</code>, builds
+every edit with <code>_build</code>, takes an ID if the face needs one,
+runs <code>Edit.check</code> on each file, writes them all, and undoes
+the ones written if a later one fails (<code>:3734-3772</code>). The
+event is appended after the lock is released (<code>:3773-3775</code>).
+<code>write batch</code> reads JSON Lines and stops at the first bad
+line (<code>:3810-3828</code>).</p>
+<p><strong>The byte-preservation check.</strong> <code>Edit</code>
+tracks, for each line, its index in the old file. <code>check()</code>
+rebuilds the old file minus the lines deliberately removed and compares
+it with the surviving old lines of the new text, byte for byte. Any
+difference raises and nothing is written (<code>:3283-3327</code>). The
+one allowance is a missing final newline.</p>
+<p><strong>Proposal queue.</strong> <code>propose</code> requires a
+source, refuses text already in <code>MEMORY.md</code> or
+<code>PROPOSALS.md</code>, and appends the line
+(<code>:3564-3576</code>). <code>promote</code> and <code>reject</code>
+need <code>--match</code> words that hit exactly one queued line
+(<code>_one_match</code>, <code>:3497-3505</code>). <code>reject</code>
+writes the rejection into <code>LOG.md</code>
+(<code>:3577-3593</code>).</p>
+<p><strong>Retrieval.</strong> There is no ranker.
+<code>memory_read</code> returns <code>MEMORY.md</code> and
+<code>NOW.md</code> whole, the conflict rule, and a status block of at
+most 600 bytes that counts waiting proposals without showing them
+(<code>wallaby_memory_mcp.py:214-277</code>). <code>memory_locate</code>
+splits the query on whitespace and keeps INDEX rows containing every
+word. It adds the newest five dated lines containing every word from
+NOW, MEMORY, PROPOSALS and LOG and its volumes, under 1,536 bytes
+(<code>:340-439</code>). It flags <code>NOW.md</code> still listing work
+that <code>LOG.md</code> calls done (<code>:405-409</code>).</p>
+<p><strong>Correction and drift.</strong> <code>reconcile.py</code> and
+<code>doctor</code> report contradictions between LOG and NOW.
+<code>contradict add | resolve</code> keeps a JSON list of
+old-versus-new statements with an appended history per entry
+(<code>memory_governance.py:594-632</code>). <code>premise check</code>
+evaluates hand-written assumptions against file signals and returns
+nonzero for a failing P0 or P1 (<code>:520-584</code>).
+<code>route</code> and <code>verify</code> open an impact receipt before
+a change and refuse to close it while old terms remain
+(<code>:1191-1229</code>, <code>:439-508</code>).</p>
+<p><strong>Preferences.</strong> <code>profile harvest</code> scans
+<code>LOG.md</code>, <code>FAILURES.md</code> and their month volumes
+for quotes attributed to the user, drops short approvals and replies
+marked as answering the agent's question, and drops quotes already
+proposed, kept or rejected (<code>:4193-4255</code>). It writes nothing.
+<code>profile check</code> lists PROFILE lines past a per-section review
+age: 60, 90 or 180 days, or never for <em>Always ask me first</em>
+(<code>:3998-4056</code>).</p>
+<p><strong>Integration.</strong> <code>PROMPT.md</code> generates the
+entry file. The MCP tool registry is <code>TOOLS</code>
+(<code>wallaby_memory_mcp.py:622-661</code>).</p>
+<p><strong>Tests.</strong> <code>extras/memory-governance/tests/</code>
+and the two smoke scripts; see section 10.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The data model is a line grammar,
+<code>DATED_LINE = ^- \[(\d{4}-\d{2}-\d{2})\]\s+(.*)$</code>
+(<code>memory_governance.py:3248</code>), plus file and section
+placement. A proposal is a line in <code>PROPOSALS.md</code> ending
+<code>(proposed)</code> or
+<code>(proposed · from &lt;origin&gt;)</code>. A failure is a
+<code>### F-NNN · date · kind</code> block with trigger, observed,
+expected, root cause, fix, regression check and
+<code>Status: open</code> (<code>:3713-3731</code>). INDEX, MAP and
+CAPABILITIES are Markdown tables matched by header words in English or
+Chinese (<code>:716-719</code>). A capability row has a free-text state;
+<code>route</code> sorts <code>active</code> first and annotates
+<code>retired</code> rows <em>"do not build on it"</em>
+(<code>:1048-1055</code>).</p>
+<p><strong>Identity.</strong> IDs come from one counter per series in
+<code>.memory/ids.json</code>, starting above the highest number already
+written in any memory file, so two agents on one machine never take the
+same <code>F-</code>, <code>C-</code> or receipt number
+(<code>take_id</code>, <code>:3141-3157</code>). Ordinary fact lines
+carry no ID.</p>
+<p><strong>Time.</strong> A line carries one date. It defaults to the
+local date, honours <code>WALLABY_MEMORY_TZ_OFFSET</code>, and can be
+set by <code>--date</code> (<code>:3269-3280</code>).
+<code>promote</code> keeps the proposal's date, so the promotion date
+exists only in the event log (<code>:3591</code>). A PROFILE line's date
+is when the user last confirmed it, and <code>confirm</code> replaces it
+in place (<code>:3515-3535</code>). Nothing separates when a fact held
+from when it was written.</p>
+<p><strong>Scope.</strong> One project root per install. No line carries
+a user, agent or project key, and the MCP server serves one
+<code>--root</code>.</p>
+<p><strong>Redaction.</strong> Every written text passes
+<code>redact</code>, which replaces <code>sk-</code> keys, Bearer
+tokens, <code>token=</code>-style assignments, email addresses, IPv4
+addresses and <code>/Users/&lt;name&gt;/</code> or
+<code>/home/&lt;name&gt;/</code> prefixes (<code>:3240-3262</code>). The
+MCP server carries its own copy of the rules
+(<code>wallaby_memory_mcp.py:83-99</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is the agent reading files. The entry file sets two modes.
+For open-ended work the agent reads <code>MEMORY.md</code> and
+<code>NOW.md</code> whole, a stable prefix the README argues is
+cache-friendly. For one explicit read-only fact, added at the pin, it
+locates the owning section through <code>INDEX.md</code> or
+<code>memory_locate</code> and reads only that, at most two reads, and
+falls back on a miss, a conflict or a broader question
+(<code>PROMPT.md:45</code>).</p>
+<p><code>memory_locate</code> is a conjunction of substrings with no
+stemming, synonyms or widening. A query with one word absent from every
+row returns <em>Nothing in INDEX.md matches</em> and tells the agent not
+to guess a path (<code>wallaby_memory_mcp.py:434-437</code>). That is
+the designed behaviour: the README's first-lookup test asks for <em>"an
+honest miss, not a widened search"</em>. Over-recall is bounded by the
+1.5 KB state budget and five lines per source. Under-recall is the price
+of exact substrings.</p>
+<p>Proposals reach the agent by one path and not the other.
+<code>memory_read</code> shows only their count.
+<code>memory_locate</code> returns matching proposal lines beside facts,
+under a header saying <em>"PROPOSALS.md is not a fact yet"</em>
+(<code>:343-344</code>, <code>:380-393</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes happen in the agent's turn, through its file tools or the CLI.
+The closeout ritual triages a session's output into MEMORY, LOG, NOW or
+the bin when the user says <em>"wrap up"</em>
+(<code>PROMPT.md:196-226</code>). No code runs it.</p>
+<p><strong>Deduplication</strong> is exact, case-insensitive text
+equality on the part before <code>— source:</code>, against
+<code>MEMORY.md</code> for <code>fact</code> and against
+<code>MEMORY.md</code> and <code>PROPOSALS.md</code> for
+<code>propose</code> (<code>memory_governance.py:3570-3572</code>,
+<code>:3600-3602</code>). A paraphrase is a new line.
+<strong>Conflict</strong> is left to the agent and the weekly
+checks.</p>
+<p><strong>Rejected values come back through
+<code>propose</code>.</strong> <code>reject</code> records the rejected
+text in <code>LOG.md</code>. <code>harvest</code> reads that record and
+stops nominating the quote (<code>:4236-4244</code>). The
+<code>propose</code> face and the MCP <code>memory_propose</code> tool
+check only <code>MEMORY.md</code> and <code>PROPOSALS.md</code>
+(<code>:3570</code>; <code>wallaby_memory_mcp.py:449-452</code>). An
+agent that proposes a rejected fact again gets a new queue line.
+<code>test_stream.py:300</code> asserts the duplicate check against
+<code>MEMORY.md</code>, and no case covers the rejection.</p>
+<p><strong>Malicious input</strong> is not filtered beyond redaction. A
+line's source is required but is free text the writer supplies.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Writes are synchronous file edits with no model call, and a line is
+readable by the next read. Nothing rewrites the whole store in the
+background. Per session, the open-ended path injects
+<code>MEMORY.md</code> and <code>NOW.md</code> whole; the health check
+warns past 150 dated lines or about 8,192 estimated tokens, CJK-weighted
+(<code>templates/health_check.py:94-97</code>, <code>:316-350</code>).
+That prefix changes only when a fact does, which is the README's case
+for prompt caching.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The integration is the entry file. <code>PROMPT.md</code> has an L0
+one-click install, an L1 nine-question interview, an L2 upgrade check
+and the L3 closeout. The generated entry file carries the memory
+protocol, ritual words, red lines and, optionally, <em>Code &amp;
+releases</em> and <em>Trust-building mode</em> sections
+(<code>PROMPT.md:121</code>). <code>templates/integrations/</code> has
+one card per tool. The agent's agency is total: it holds file tools over
+every memory file.</p>
+<p>The MCP server is for agents that never load an entry file. Its tools
+are <code>memory_read</code>, <code>memory_locate</code>,
+<code>memory_propose</code>, <code>memory_note</code>,
+<code>memory_now</code>, <code>memory_check</code>,
+<code>memory_status</code>, <code>memory_lookup</code>,
+<code>memory_route</code> and <code>memory_changes</code>
+(<code>wallaby_memory_mcp.py:622-661</code>). None promotes, rejects or
+writes a fact. <code>memory_changes</code> takes the files and
+fingerprints an agent read and reports which changed since, so an agent
+can check its view is current before it delivers
+(<code>:586-619</code>). <code>--tools</code> limits the registry
+(<code>:864-868</code>, <code>:897</code>).</p>
+<p>Adapting it to another agent is cheap: it is a prompt and files.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance</strong> is a required <code>--source</code>
+string on <code>fact</code> and <code>propose</code>, which the writer
+chooses. The event log records the writer's declared name:
+<code>--actor</code>, else <code>WALLABY_MEMORY_ACTOR</code>, else
+<code>cli</code>, stripped of characters outside a small set
+(<code>memory_governance.py:2864-2867</code>). The MCP server passes the
+client's <code>initialize</code> name. Neither is verified.</p>
+<p><strong>The event log is the strongest mechanism here.</strong> Each
+line carries <code>seq</code>, the file's SHA-256 after the write and
+<code>prev</code>, a truncated SHA-256 of the previous line
+(<code>:2895-2925</code>). <code>events verify</code> reports a sequence
+gap, an edited or removed line, and every logged file whose current hash
+differs from its last event (<code>:2962-2989</code>).
+<code>events adopt</code> records such a change so the log matches
+again, and refuses while the chain is broken (<code>:3019-3028</code>).
+The chain is unkeyed, so it shows an edit made by a careless tool, not
+one made by anyone who recomputes it. It records what was added, not
+what was removed from a hand-edited file.</p>
+<p><strong>The approval queue does not bind the agent.</strong> Three
+paths reach <code>MEMORY.md</code> without a person:
+<code>write fact</code>, the agent's file tools, and
+<code>write promote</code>, which the documented procedure has the agent
+run. The MCP surface alone has no reach, but the MCP server is the
+optional integration. The trust-building mode that makes the queue the
+default is entry-file prose that expires after two weeks.</p>
+<p><strong>Data loss.</strong> Writes are atomic per file and undone
+across files on an <code>OSError</code> (<code>:3759-3769</code>).
+<code>split</code> keeps a manifest and backups and can roll back
+(<code>:2388-2515</code>). Git is the history of everything else, and
+the README relies on it for aged-out facts.</p>
+<p><strong>Privacy and deletion.</strong> Redaction runs at write time
+on the CLI and MCP paths, not on hand edits.
+<code>health_check.py</code> scans tracked files for credential paths
+and key patterns (<code>templates/health_check.py:369-409</code>). A
+fact deleted from <code>MEMORY.md</code> survives in git, in
+<code>LOG.md</code> if it was rejected, and in the event log's
+200-character <code>summary</code> of the line that added it
+(<code>:2919-2920</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. By reading: 164 unittest methods across ten files, the
+memory MCP smoke script (310 lines) and the Skill Forge smoke script
+(307 lines), all run by <code>.github/workflows/quickstart.yml</code> on
+three operating systems and two Python versions.</p>
+<p>What is tested and can fail:</p>
+<ul>
+<li><strong>The event log.</strong> Three writes give <code>seq</code> 1
+to 3, the declared actors, the file hash and the <code>prev</code>
+chain, and <code>events verify</code> prints <code>EVENTS OK</code>
+(<code>test_stream.py:95-107</code>). Removing a middle line makes
+verify and doctor report broken, and <code>adopt</code> refuses
+(<code>:132-142</code>). A hand edit appears as changed and is adopted
+under a named actor (<code>:118-130</code>).</li>
+<li><strong>The queue.</strong> Propose, promote and reject, with
+redaction of a key in the queue and the rejection line in
+<code>LOG.md</code> (<code>:281-300</code>).</li>
+<li><strong>Exclusion from a nomination list and a lookup.</strong>
+<code>test_harvest.py:70-85</code> proposes one quote, proposes and
+rejects another, and asserts neither is returned by <code>harvest</code>
+while <code>known == 2</code>, so the filter fired on a populated set.
+The memory smoke script asserts that a pricing lookup returns the
+pricing row and not the deploy row of the same two-row index
+(<code>smoke_test.py:60-74</code>). Neither earns
+<code>negative_eval</code>. Harvest's exclusion keeps a rejected quote
+out of a list the agent turns into proposals, which is a write decision
+rather than a retrieval result. The lookup case is an ordinary
+term-matching recall test, not an assertion that particular material
+stays out of what the agent reads.</li>
+<li><strong>Byte preservation</strong> across CRLF files and a missing
+final newline (<code>test_stream.py:379-388</code>), and
+published-release upgrades read from old tags
+(<code>:606-639</code>).</li>
+</ul>
+<p>Missing: no case asserts that <code>memory_read</code> leaves
+proposal text out, no case covers re-proposing a rejected fact, and
+nothing tests that a promote cannot be run without a person. The
+LongMemEval-S result is a blog claim; no harness, configuration or
+output for it is in the tree. No paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Prove the edit preserves every existing byte before writing
+it.</strong> Track each line's origin and compare the surviving old
+lines with the old file minus deliberate removals. It costs forty lines
+and makes an append command safe on files people also edit.</li>
+<li><strong>Record a hash of the file after each write in the
+event.</strong> A later check then finds edits made outside the tool,
+and an <code>adopt</code> verb turns each into an attributed event
+instead of a permanent alarm.</li>
+<li><strong>Require a source on every fact and refuse an empty
+one</strong> at the command layer, not in the prompt.</li>
+<li><strong>Give the agent an honest miss.</strong> A lookup that
+answers <em>nothing matches, do not guess a path</em> beats a fuzzy one
+that returns something.</li>
+<li><strong>Take IDs above the highest number already written,</strong>
+so counters survive hand-numbered entries.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An approve verb on the producer's own CLI.</strong> If the
+agent runs <code>promote</code> when it believes the person said yes,
+the queue records the agent's belief. Read the yes from a channel the
+agent cannot write, or have the person run the command.</li>
+<li><strong>A second write face that skips the queue.</strong> A queue
+the default path routes around is a suggestion.</li>
+<li><strong>A rejection record that only one reader consults.</strong>
+Check it on every path that can propose or write, or the value returns
+by the path you did not check.</li>
+<li><strong>A self-declared actor in an audit log.</strong> Label it as
+declared, or derive it from something the writer cannot choose.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer, or a small team on one machine, who wants
+project memory they can read and diff, and is willing to run a weekly
+check and keep the closeout habit. It assumes the agent follows
+instructions, since every safeguard except the byte check and the event
+log is prose. Anyone who needs memory the agent cannot write unreviewed,
+memory per user or tenant, or recall over a large corpus should look
+elsewhere. A commercial installer must read the Commons Clause
+first.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the trust-building queue meant to bind the agent, or to show the
+person what the agent chooses to remember? The README says <em>"Nothing
+reaches memory without the person's yes"</em> and the procedure has the
+agent run <code>promote</code>.</li>
+<li>Should <code>propose</code> and <code>fact</code> read the
+<code>Rejected proposal</code> lines that <code>harvest</code> already
+reads?</li>
+<li>Is there a plan to key the event chain or record the removed text of
+an adopted hand edit?</li>
+<li>Does the LongMemEval-S setup in the blog post use these files and
+this CLI, and at which commit?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>templates/*.md</code>,
+root <code>MEMORY.md</code> and <code>AGENTS.md</code>,
+<code>memory_governance.py</code> (<code>DATED_LINE</code>,
+<code>PROPOSALS_HEADER</code>, <code>DEFAULT_*</code>,
+<code>ids.json</code> and <code>events.jsonl</code> paths).</li>
+<li><strong>Write path:</strong> <code>memory_governance.py</code>
+(<code>Edit</code>, <code>_build</code>, <code>write_entry</code>,
+<code>cmd_write</code>, <code>FileLock</code>,
+<code>redact</code>).</li>
+<li><strong>Event log:</strong> <code>memory_governance.py</code>
+(<code>record_event</code>, <code>record_files</code>,
+<code>events_status</code>, <code>cmd_events</code>).</li>
+<li><strong>Retrieval:</strong>
+<code>extras/memory-mcp/wallaby_memory_mcp.py</code>
+(<code>t_read</code>, <code>t_locate</code>, <code>state_hits</code>,
+<code>status_block</code>), <code>PROMPT.md</code> (entry-file memory
+protocol).</li>
+<li><strong>Review and preferences:</strong>
+<code>memory_governance.py</code> (<code>harvest</code>,
+<code>profile_check</code>, <code>cmd_contradict</code>,
+<code>premise_rows</code>),
+<code>extras/memory-governance/README.md</code>.</li>
+<li><strong>Weekly checks:</strong>
+<code>templates/health_check.py</code>,
+<code>templates/reconcile.py</code>.</li>
+<li><strong>MCP:</strong>
+<code>extras/memory-mcp/wallaby_memory_mcp.py</code>
+(<code>TOOLS</code>, <code>cli_write</code>, <code>HotReload</code>),
+<code>extras/skill-forge/mcp/wallaby_skill_forge_mcp.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>extras/memory-governance/tests/test_stream.py</code>,
+<code>test_harvest.py</code>,
+<code>extras/memory-mcp/smoke_test.py</code>,
+<code>.github/workflows/quickstart.yml</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pin. Each pattern was first run against
+a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E '"memory_[a-z]+": \(' -- extras/memory-mcp/wallaby_memory_mcp.py | wc -l</code>
+— 10, the whole registry.</li>
+<li><code>git grep -n -E 'promote|reject' -- extras/memory-mcp/wallaby_memory_mcp.py</code>
+— one docstring line, <code>:17</code>; no tool.</li>
+<li><code>git grep -n 'Rejected proposal' -- '*.py'</code> — the writer
+at <code>memory_governance.py:3593</code>, the two harvest reads at
+<code>:4217</code> and <code>:4238</code>, and
+<code>test_stream.py:299</code>; no read in <code>propose</code> or
+<code>fact</code>.</li>
+<li><code>git grep -n -E '\.remove\(' -- extras/memory-governance/memory_governance.py</code>
+— <code>:3531</code> confirm, <code>:3557</code> close,
+<code>:3589</code> promote and reject, <code>:3624</code> index update;
+none on a <code>MEMORY.md</code> fact.</li>
+<li><code>git grep -n -i -E 'embedding|vector|sqlite|bm25' -- '*.py'</code>
+— no match; control
+<code>git grep -c -i -E 'sha256|redact' -- '*.py'</code> matches 45
+lines in <code>memory_governance.py</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_until|expires_at|effective' -- '*.py'</code>
+— no match.</li>
+<li><code>git grep -n -i -E 'user_id|tenant|namespace' -- '*.py'</code>
+— no match.</li>
+<li><code>git grep -n -E 'isatty' -- '*.py'</code> — no match; control
+<code>git grep -c -E 'sys\.stdin' -- '*.py'</code> matches in three
+files.</li>
+<li><code>git grep -l -i 'longmemeval'</code> —
+<code>CHANGELOG.md</code>, <code>README.md</code>,
+<code>README.zh-CN.md</code>; none in code, data or workflow files.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|citation|doi\.org'</code> — no
+match.</li>
+<li><code>git ls-files | grep -i -E 'security|notice|contributing'</code>
+— no match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/Dawncoral/wallaby-agent-rules/commit/d72eec05110dfbc23142dca61b29e3ffc57f0264"><code class="commit-id" title="d72eec05110dfbc23142dca61b29e3ffc57f0264">d72eec05…</code></a>
+— first report, at the v1.4.6 tag (<em>Add targeted read-only fast
+path</em>, dated 21 November 2026). One mark, <code>audit_log</code>;
+<code>negative_eval</code>, <code>human_review</code> and
+<code>tombstone</code> withheld for the reasons in <a
+href="#10-tests-evals-and-benchmarks">section 10</a>, <a
+href="#9-reliability-safety-and-trust">section 9</a> and <a
+href="#7-write-mechanics">section 7</a>. Screened before reading: one
+root <code>AGENTS.md</code> addressed to agents, read as data, and no
+other auto-run surface. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -1358,6 +1358,18 @@ revisions or anchors
 (<code>src/lemory/ingestion/memory.py:31-57</code>). Mutations need
 their own uncapped table before a timeline can answer who wrote
 what.</p>
+<p><a href="../../systems/wallaby-agent-rules/">wallaby-agent-rules</a>
+logs every write its CLI makes and treats every other write as a
+finding. Each event in <code>.memory/events.jsonl</code> carries a
+sequence number, the written file's SHA-256 and a truncated hash of the
+previous line, and <code>events verify</code> reports a broken chain and
+every logged file whose hash has moved since its last event
+(<code>extras/memory-governance/memory_governance.py:2895-2925</code>,
+<code>:2962-2989</code>). Its store is Markdown people edit by hand, so
+<code>events adopt</code> records such a change as an event rather than
+leaving a permanent alarm. Two limits: the actor is whatever the caller
+declares, and the chain is unkeyed, so it shows a careless edit and not
+a deliberate one.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

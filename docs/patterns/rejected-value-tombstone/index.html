@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 94 systems of
-972 carry the mark, and <a
+973 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -292,7 +292,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>94 systems of
-972 in the atlas carry the mark.</strong> The
+973 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2546,6 +2546,21 @@ candidate, so the forgotten text extracted again is a new pending draft.
 Rejecting a draft deletes it and records nothing. The hash is already
 the right key; one lookup in <code>MemoryWriter::save</code> would make
 it a refusal.</p>
+<p><strong><a
+href="../../systems/wallaby-agent-rules/">wallaby-agent-rules</a> keeps
+the rejected text and consults it from the one reader that writes
+nothing.</strong> <code>write reject</code> removes a proposal and logs
+<code>Rejected proposal: &lt;text&gt;</code> in <code>LOG.md</code>, and
+<code>profile harvest</code> folds those lines into the texts it will
+not nominate again
+(<code>extras/memory-governance/memory_governance.py:3592-3593</code>,
+<code>:4236-4244</code>). The write faces check only
+<code>MEMORY.md</code> and <code>PROPOSALS.md</code>, so
+<code>write propose</code> and the MCP <code>memory_propose</code>
+accept the rejected text as a new proposal (<code>:3570</code>,
+<code>extras/memory-mcp/wallaby_memory_mcp.py:449-452</code>). The
+record is value-keyed and durable; the check sits on the nomination list
+instead of the write.</p>
 <p><a href="../../systems/cc-memory/">cc-memory</a> keeps the value key
 on the retired row and filters it out of every lookup. Archiving sets
 <code>is_active = 0</code> and leaves the row's case-folded SHA-256

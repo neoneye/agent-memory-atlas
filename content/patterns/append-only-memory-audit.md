@@ -626,6 +626,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [Lemory](../../systems/lemory/) records every write, approval, trash, restore and purge with the client's name, in a table that searches and asks fill too, and each insert deletes everything past the newest 1,000 rows (`src/lemory/storage/sqlite_store.py:98-106`, `:1389-1408`). The comment calls it a ring buffer for a dashboard timeline, and that is what it is: on an active vault the write that put a note there is evicted by the reads that followed it. Its opt-in git autocommit covers `save_memory`, `append_note` and console edits, not approvals, belief revisions or anchors (`src/lemory/ingestion/memory.py:31-57`). Mutations need their own uncapped table before a timeline can answer who wrote what.
 
+[wallaby-agent-rules](../../systems/wallaby-agent-rules/) logs every write its CLI makes and treats every other write as a finding. Each event in `.memory/events.jsonl` carries a sequence number, the written file's SHA-256 and a truncated hash of the previous line, and `events verify` reports a broken chain and every logged file whose hash has moved since its last event (`extras/memory-governance/memory_governance.py:2895-2925`, `:2962-2989`). Its store is Markdown people edit by hand, so `events adopt` records such a change as an event rather than leaving a permanent alarm. Two limits: the actor is whatever the caller declares, and the chain is unkeyed, so it shows a careless edit and not a deliberate one.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

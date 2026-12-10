@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 972 reports.</strong></p>
+<p><strong>This page covers all 973 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40587,6 +40587,42 @@ meaning-and-words score with no mode to choose.</li>
 <li>Do not copy when: memory must be retractable, a wrong belief must
 stop being served, or several principals on one machine must not read
 each other's notes.</li>
+</ul>
+<h3 id="wallaby-agent-rules"><a
+href="../systems/wallaby-agent-rules/"><code>wallaby-agent-rules</code></a></h3>
+<ul>
+<li>Best idea: a write command that rebuilds the old file from the new
+one and refuses unless every existing line survives byte for byte, so an
+append tool is safe on files people also edit by hand
+(<code>extras/memory-governance/memory_governance.py</code>,
+<code>Edit.check</code>).</li>
+<li>Second idea: each event records the written file's SHA-256 and
+chains to the previous line, so <code>events verify</code> reports edits
+made outside the CLI and <code>events adopt</code> turns them into
+attributed events.</li>
+<li>Biggest risk: the approval queue is cleared by the agent it guards:
+<code>write promote</code> is a face of the agent's own write CLI, the
+README has the agent run it on a yes, and <code>write fact</code> skips
+the queue.</li>
+<li>Second risk: a rejected proposal is recorded in <code>LOG.md</code>
+and read only by <code>harvest</code>, so <code>write propose</code> and
+<code>memory_propose</code> accept the rejected text again; the event
+log's actor is self-declared and its chain unkeyed.</li>
+<li>Most reusable component: <code>Edit</code> with <code>check()</code>
+and <code>write_entry</code>'s all-or-nothing multi-file write with undo
+(<code>extras/memory-governance/memory_governance.py</code>).</li>
+<li>Maturity impression: MIT with the Commons Clause, which withholds
+selling including hosting and support, and a commercial layer reserving
+team memory; about 12,700 lines of Python with no dependencies; 58
+commits from 13 September to 21 November 2026 by one author account; 164
+unittest methods and two MCP smoke scripts, run in CI on three operating
+systems.</li>
+<li>Study when: you keep agent memory as Markdown people edit too and
+want a write path and an audit trail that tolerate hand edits without
+hiding them.</li>
+<li>Do not copy when: approval must bind an actor the agent cannot be, a
+rejected fact must stay rejected, or memory spans more than one project
+or user.</li>
 </ul>
         </article>
       </div>
