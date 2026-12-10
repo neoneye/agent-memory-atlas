@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **976 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **977 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -210,6 +210,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/contextstream-mcp/"><span class="az-id">ContextStream MCP Server</span><span class="az-what">A path is not an identity</span><code class="az-repo">contextstream/mcp-server</code><span class="az-caps"><span class="az-cap">Scope enforced</span></span></a></li>
 <li><a class="az-row" href="../systems/continuity-v2/"><span class="az-id">continuity v2</span><span class="az-what">The third answer to a transcript already on disk</span><code class="az-repo">Haustorium12/continuity-v2</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/continuous-claude/"><span class="az-id">Continuous Claude</span><span class="az-what">A daemon mines the thinking blocks</span><code class="az-repo">parcadei/Continuous-Claude-v3</code><span class="az-caps"></span></a></li>
+<li><a class="az-row" href="../systems/coord-harness/"><span class="az-id">COORD-Harness</span><span class="az-what">A coordination database whose decisions are the memory, and whose review queue has no reviewer</span><code class="az-repo">0marm0/COORD-Harness</code><span class="az-caps"><span class="az-cap">Bi-temporal</span><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span></span></a></li>
 <li><a class="az-row" href="../systems/corbell/"><span class="az-id">Corbell</span><span class="az-what">Architecture graph as team memory</span><code class="az-repo">Corbell-AI/Corbell</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/core-redplanet/"><span class="az-id">CORE</span><span class="az-what">Reified temporal knowledge graph</span><code class="az-repo">RedPlanetHQ/core</code><span class="az-caps"><span class="az-cap">Bi-temporal</span><span class="az-cap">Scope enforced</span></span></a></li>
 <li><a class="az-row" href="../systems/core-memory/"><span class="az-id">Core Memory</span><span class="az-what">Judged arrows, read twice</span><code class="az-repo">JohnnyFiv3r/Core-Memory</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>

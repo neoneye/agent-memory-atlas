@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 975 of 976 screened at the report's current pin.**
+**Progress: 976 of 977 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 472 |
+| Repositories with an auto-run surface (`RUNS`) | 473 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 446 |
 | Repositories with build-time execution (`EXEC`) | 699 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -130,6 +130,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`contextstream-mcp`](../../content/systems/contextstream-mcp.md) | `server.json` |
 | [`continuity-v2`](../../content/systems/continuity-v2.md) | `hooks/` |
 | [`continuous-claude`](../../content/systems/continuous-claude.md) | `.claude/hooks/`, `.claude/settings.json` |
+| [`coord-harness`](../../content/systems/coord-harness.md) | `.claude-plugin/`, `.codex/config.toml`, `.devcontainer/devcontainer.json`, `.mcp.json` |
 | [`core-redplanet`](../../content/systems/core-redplanet.md) | `.claude-plugin/`, `plugin/.mcp.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |
 | [`cortana`](../../content/systems/cortana.md) | `.githooks/` |
 | [`cortex`](../../content/systems/cortex.md) | `.github/copilot-instructions.md` |

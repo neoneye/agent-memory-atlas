@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 976 reports.**
+**This page covers all 977 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9083,3 +9083,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 110,239 lines of Python in 254 non-test modules, 352 commits from 12 June to 9 December 2026, 351 of them under three Bino author names; 7,668 committed test functions run by a GitHub Actions workflow, with a PySide6 job driving the promotion dialog. No paper and no memory benchmark.
 - Study when: one owner should decide by hand which facts are always in front of the model, and the decision must survive a model that writes files and forges queue entries.
 - Do not copy when: memory must wait for review before it is used at all, more than one user shares the store, or records need correction rather than addition.
+
+### [`coord-harness`](../systems/coord-harness/)
+- Best idea: a ruling is an append-only event, supersession is a pointer to an earlier event, and heads are computed at an `as_of` that reads an agent-supplied `valid_from`, so a successor dated later leaves its parent in force until then and two successors of one parent come back as a named conflict.
+- Second idea: a memory proposal's evidence hashes the source event together with the exact `coord.db` file's path, device and inode, and a failed proposal write leaves a receipt that the next close-out replays only after recomputing heads, so a ruling superseded in between cannot resurface.
+- Biggest risk: `review_proposal` and `promote_proposal_to_fact` have no CLI, MCP or board caller, so the queue fills at every close-out, nothing drains it, and the fact ledger has no product writer; the self-review refusal compares two caller-supplied strings.
+- Second risk: `knowledge_search` serves `proposed` rows beside reviewed material, and builds the accepted-memory provider with no lifecycle filter, so superseded and historical notes are retrieved; the only test of that filter constructs a configuration no caller uses.
+- Most reusable component: `_resolve_decision_heads_and_conflicts` in `src/coordharness/coord/coord_db.py` — cycle exclusion, a depth bound, a higher-id winner with the loser reported, and a walk back to the first version valid at `as_of`, in about 130 lines.
+- Maturity impression: MIT with no rider, extracted from a private source by a committed port manifest; 81,929 lines of Python in 134 modules; 102 commits from 28 August to 26 October 2026 by one author, version 0.1.0 untagged; 216 Python test files with 1,935 test functions, none covering decision heads, scope or `as_of`.
+- Study when: several coding agents on one machine must agree on rulings, see which ruling replaced which, and date a change of policy without a scheduled job.
+- Do not copy when: memory must be reviewed by a person before it is served, corrected facts must stop being retrieved, or the review step is expected to exist because the schema names it.

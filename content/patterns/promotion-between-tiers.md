@@ -266,6 +266,8 @@ never surfaces. Promotion succeeded; usefulness did not follow.
 
 [Aikito](../../systems/aikito/) has the two tiers as directories and the rule as prose. `inbox/` holds notes from Chat Distiller or a person that the docs say agents *"must not treat ... as established project constraints or durable memory"*, and `memory/notes` holds what has *"earned long-term trust"* (`docs/inbox.md:10-11`). No command moves a note between them and no read path consults which directory a note came from. The agent writes `notes/` directly whether or not anything passed through the inbox, so the tier separates material by where it was put rather than by what checked it. The inbox is also absent from the workspace `.gitignore` template that the docs say ignores it (`src/aikito/templates/gitignore:1-8`).
 
+[COORD-Harness](../../systems/coord-harness/) fills the lower tier on a fenced schedule and has no move out of it. At session close-out, each current ruling the agent marked `memory_candidate` becomes a `proposed` row in `memory_proposals`, after a near-duplicate check against the accepted-memory mirror (`src/coordharness/coord/coord_db.py:12196-12250`, `src/coordharness/knowledge/proposal_producer.py:88-137`, `:180-196`). `review_proposal` and `promote_proposal_to_fact` hold the move to the fact ledger, and neither has a caller on the CLI, the MCP server or the board (`src/coordharness/knowledge/memory_proposals.py:343-427`). Meanwhile `knowledge_search` serves the `proposed` rows, so the unreviewed tier is the one agents read (`src/coordharness/knowledge/context_federator.py:745-756`).
+
 ## Tests to require
 
 - State the rule, then compute it by hand for ten promoted records and ten that

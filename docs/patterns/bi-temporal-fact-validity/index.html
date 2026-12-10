@@ -1023,6 +1023,20 @@ reworded since is found by its old words
 names that axis valid time while it selects by record time, and validity
 starts at <code>created_at</code>, so a back-dated fact is absent from
 an as-of read before its save.</p>
+<p><a href="../../systems/coord-harness/">COORD-Harness</a> puts the
+start of validity on a ruling and derives the end from the chain. A
+decision event carries the agent's optional <code>valid_from</code>
+beside the <code>ts</code> its insert stamps, and a later decision names
+the one it replaces
+(<code>src/coordharness/coord/coord_db.py:11381-11470</code>,
+<code>:6926-6931</code>). Head resolution at <code>as_of</code> walks
+back from each chain's newest version to the first one already valid, so
+a successor whose <code>valid_from</code> is later than its insert
+leaves its parent in force until then (<code>:11532-11660</code>).
+<code>as_of</code> never consults <code>ts</code>, so the store answers
+what is valid by the log as it stands and not what was believed then.
+The <code>stale_if</code> fences that would end a ruling early are
+stored and passed by no caller.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

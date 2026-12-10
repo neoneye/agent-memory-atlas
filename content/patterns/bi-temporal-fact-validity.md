@@ -331,6 +331,8 @@ date *"never decides which of two contradicting edges the graph retires"*
 
 [MemVault](../../systems/dreamor-memvault/) keeps three clocks on the row and selects its as-of read by a fourth. `occurred_at` is the caller's event time, `expires_at` bounds validity and `created_at` is ingestion; search filters event time with an inclusive window that never matches an undated memory (`crates/memvault-core/src/models.rs:65-71`, `:119-138`, `crates/memvault-core/src/storage/sqlite.rs:100-128`). `as_of` returns the snapshot `memory_history` held at T and searches a second FTS5 index over snapshot text, so a memory reworded since is found by its old words (`sqlite.rs:1409-1490`, `:813-833`). The code names that axis valid time while it selects by record time, and validity starts at `created_at`, so a back-dated fact is absent from an as-of read before its save.
 
+[COORD-Harness](../../systems/coord-harness/) puts the start of validity on a ruling and derives the end from the chain. A decision event carries the agent's optional `valid_from` beside the `ts` its insert stamps, and a later decision names the one it replaces (`src/coordharness/coord/coord_db.py:11381-11470`, `:6926-6931`). Head resolution at `as_of` walks back from each chain's newest version to the first one already valid, so a successor whose `valid_from` is later than its insert leaves its parent in force until then (`:11532-11660`). `as_of` never consults `ts`, so the store answers what is valid by the log as it stands and not what was believed then. The `stale_if` fences that would end a ruling early are stored and passed by no caller.
+
 ## A third clock
 
 Two clocks answer *what was true* and *what did we believe*. The temporal

@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local SQLite coordination
+harness for Claude Code and Codex whose decision log dates and
+supersedes rulings and feeds a review queue nothing drains.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="COORD-Harness — Agent Memory Atlas">
+    <meta property="og:description" content="A local SQLite coordination
+harness for Claude Code and Codex whose decision log dates and
+supersedes rulings and feeds a review queue nothing drains.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="COORD-Harness — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local SQLite
+coordination harness for Claude Code and Codex whose decision log dates
+and supersedes rulings and feeds a review queue nothing drains.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>COORD-Harness — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "COORD-Harness",
+      "description": "A local SQLite coordination harness for Claude Code and Codex whose decision log dates and supersedes rulings and feeds a review queue nothing drains.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A coordination database whose decisions are
+the memory, and whose review queue has no reviewer</p>
+          <h1>COORD-Harness</h1>
+          <p class="document-deck">A local SQLite coordination harness
+for Claude Code and Codex whose decision log dates and supersedes
+rulings and feeds a review queue nothing drains.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/0marm0/COORD-Harness">
+              <span>Source</span>
+              <strong>0marm0/COORD-Harness</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/0marm0/COORD-Harness/commit/1d8512b022fa9d7a87225a90541a69b570e36f02" title="1d8512b022fa9d7a87225a90541a69b570e36f02">
+              <span>Analyzed revision</span>
+              <code>1d8512b0…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/0marm0--COORD-Harness" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>0marm0--COORD-Harness</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider. The tree is an
+extraction from a private source, and the accepted-memory store's inputs
+are produced outside it</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>81,929
+lines of Python in 134 modules under src/coordharness; the memory is
+coord/coord_db.py (12,436 lines, decisions and closeout),
+coord/mcp_coord_server.py (5,979) and knowledge/ (7,262 over ten
+modules)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>102
+commits from 28 August to 26 October 2026, all by one author, the first
+an initial standalone release; version 0.1.0, untagged</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>216
+Python test files with 1,935 test functions, plus Swift tests for the
+native apps; seven test files under tests/knowledge</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>COORD-Harness is a local coordination layer that lets a Claude Code
+session and a Codex session work one repository through one SQLite file,
+with claims, leases, handoffs and proof-gated completion. Its working
+memory is the decision log: an agent posts a ruling as an append-only
+event that can be dated with <code>valid_from</code>, scoped to a module
+or initiative, and superseded by a later ruling, and the next session
+boots from the current heads. The weakness is everything downstream of
+that log. A ruling marked as a memory candidate becomes a proposal in a
+review queue that no CLI verb or MCP tool can review, so the fact ledger
+the README leads with has no product writer.</p>
+<p>The coordination half is the more carefully built half. Completion
+requires a declared artifact in Git's index, a verdict from the
+authoring lane does not count, and the one human override,
+<code>coord sign-off</code>, reads its answer from the controlling
+terminal and refuses when that is not a TTY
+(<code>src/coordharness/coord/cli.py:168-240</code>). None of that
+machinery reaches memory. <code>review_proposal</code> refuses only a
+reviewer string equal to the proposal's <code>source_actor</code>
+string, and has no caller outside tests
+(<code>src/coordharness/knowledge/memory_proposals.py:343-388</code>).</p>
+<p>The README is candid about the boundary: its maturity table marks
+facts and full-text retrieval as Preview and says <em>"knowledge
+indexing and accepted-memory bootstrap remain library workflows"</em>
+(<code>README.md:1090</code>). The same row says the MCP server does not
+create the fact ledger; <code>build_server</code> does, and a test
+asserts it
+(<code>src/coordharness/coord/mcp_coord_server.py:5168-5171</code>,
+<code>tests/test_mcp_preflight_fact_store.py:136</code>).</p>
+<p><strong>Licence.</strong> MIT, and the grant covers an extraction
+rather than the system it came from.
+<code>tools/extract/manifest.json</code> lists 112 <em>"Ported files
+with private source paths and edit text omitted"</em>. The
+accepted-memory builder consumes a
+<code>coordharness.accepted-memory-generation.v4</code> source, a G1
+acceptance file whose status must be <code>PASS_FROZEN_LIVE</code>, and
+a declarations file, and nothing in the tree writes any of the three
+(<code>src/coordharness/knowledge/accepted_memory_r4.py:108-117</code>,
+<code>:575</code>). A reader can read that store's reader and cannot
+produce its input.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>There are four things that look like memory, and only the first is
+fed by a path an agent can reach.</p>
+<p><strong>A decision is a ruling with identity.</strong> The
+<code>decision</code> MCP tool takes a <code>ruling</code>, an optional
+<code>work_id</code>, a <code>scope</code> of <code>global</code>,
+<code>initiative:&lt;id&gt;</code> or <code>module:&lt;key&gt;</code>,
+<code>refs</code>, <code>binds</code>, an optional
+<code>valid_from</code> timestamp, optional <code>stale_if</code> fence
+names, an optional <code>supersedes_event_id</code>, and a
+<code>memory_candidate</code> boolean
+(<code>src/coordharness/coord/mcp_coord_server.py:5606-5632</code>). It
+is stored as one <code>events</code> row of kind <code>decision</code>
+(<code>src/coordharness/coord/coord_db.py:11381-11470</code>). It stops
+being believed when a later decision names it in
+<code>supersedes_event_id</code>, or, at a given <code>as_of</code>,
+when its own <code>valid_from</code> has not yet arrived. It is never
+deleted.</p>
+<p><strong>A head is computed, not stored.</strong>
+<code>_resolve_decision_heads_and_conflicts</code> reads every decision,
+builds the supersession graph, drops closed cycles with a warning, and
+walks back from each chain's newest version to the first one valid at
+<code>as_of</code>
+(<code>src/coordharness/coord/coord_db.py:11532-11660</code>). When two
+decisions supersede the same parent, the higher event id wins and the
+other is returned under <code>conflicts</code> rather than silently
+dropped (<code>:11594-11610</code>). The boot capsule and the per-claim
+capsule show heads only; a superseded ruling listed in a closeout is
+rendered with <code>[SUPERSEDED by event N]</code>
+(<code>src/coordharness/coord/board_context.py:257-297</code>,
+<code>:1565-1600</code>).</p>
+<p><strong>A proposal is a candidate fact waiting for a reviewer who
+never comes.</strong> At <code>session_closeout</code>, after its
+blockers pass, every current head posted by the closing session family
+with <code>memory_candidate=true</code> is offered to
+<code>memory_proposals</code>
+(<code>src/coordharness/coord/coord_db.py:12196-12220</code>,
+<code>src/coordharness/knowledge/proposal_producer.py:88-137</code>). It
+enters as <code>proposed</code>. The schema allows
+<code>accepted</code>, <code>rejected</code>, <code>parked</code> and
+<code>superseded</code>
+(<code>src/coordharness/knowledge/memory_proposals.py:17</code>), and
+the only writer of those is <code>review_proposal</code>, which nothing
+in <code>src</code>, <code>scripts</code> or <code>tools</code>
+calls.</p>
+<p><strong>A fact and an accepted note are read-side stores.</strong>
+<code>facts</code> is a supersession-chained ledger with
+<code>valid_from</code> and <code>valid_to</code>
+(<code>src/coordharness/knowledge/facts.py:38-63</code>); its only
+in-package writer is <code>promote_proposal_to_fact</code>, which
+requires an accepted proposal and has no caller
+(<code>memory_proposals.py:414-427</code>). The accepted-memory store is
+a generation directory built by <code>build_generation</code> from
+inputs nothing in the tree produces. Both are searched on every
+<code>knowledge_search</code>.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Decisions are the live memory; the proposal queue they feed is never drained by a product path, so the fact ledger behind it stays empty, and accepted memory is filled from outside the tree</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Decisions are the live memory; the proposal queue they feed is never drained by a product path, so the fact ledger behind it stays empty, and accepted memory is filled from outside the tree
+flowchart TD
+  agent[&quot;Agent over MCP:&lt;br/&gt;decision tool&quot;]
+  agent --&gt; ev[&quot;events row, kind decision&lt;br/&gt;ts, actor, scope,&lt;br/&gt;valid_from, supersedes&quot;]
+  ev --&gt; heads{&quot;Head resolution&lt;br/&gt;at as_of&quot;}
+  heads --&gt;|&quot;superseded or&lt;br/&gt;not yet valid&quot;| kept[&quot;Kept in the log,&lt;br/&gt;not a head&quot;]
+  heads --&gt; caps[&quot;Boot and claim capsules,&lt;br/&gt;get_decision_context&quot;]
+  caps ~~~ mark
+  mark[&quot;Current head with&lt;br/&gt;memory_candidate=true&quot;]
+  mark --&gt; close[&quot;session_closeout,&lt;br/&gt;after its blockers&quot;]
+  close --&gt; gate{&quot;Near-duplicate in&lt;br/&gt;.agents/accepted-memory?&quot;}
+  gate --&gt;|&quot;yes&quot;| drop[&quot;Not proposed&quot;]
+  gate --&gt;|&quot;no&quot;| prop[&quot;memory_proposals&lt;br/&gt;status proposed&quot;]
+  prop --&gt; ks[&quot;knowledge_search:&lt;br/&gt;proposed rows only&quot;]
+  prop --&gt; review[&quot;review_proposal:&lt;br/&gt;no CLI or MCP caller&quot;]
+  review -.-&gt; facts[&quot;facts ledger:&lt;br/&gt;no other writer&quot;]
+  facts --&gt; ks
+  ks ~~~ ext
+  ext[&quot;Accepted-memory inputs:&lt;br/&gt;written by nothing&lt;br/&gt;in the tree&quot;]
+  ext --&gt; gen[&quot;build_generation,&lt;br/&gt;library call only&quot;]
+  gen --&gt;|&quot;no lifecycle filter&quot;| ks</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>coordharness</code> is a Python package with six console
+scripts: <code>coord</code>, <code>coord-mcp</code>,
+<code>coord-board</code>, <code>coord-jobs</code>,
+<code>coord-models</code> and <code>coord-reaper</code>
+(<code>pyproject.toml</code>). Its only runtime dependency is
+<code>zstandard</code> on Python below 3.14; the MCP server needs the
+<code>[mcp]</code> extra.</p>
+<p>Memory lives in two SQLite files and one directory under the
+project's <code>.coordharness</code> state directory
+(<code>src/coordharness/config.py:156-166</code>). <code>coord.db</code>
+holds the coordination schema
+(<code>src/coordharness/coord/schema.sql</code>) and three migrations;
+decisions are rows in its <code>events</code> table
+(<code>schema.sql:118-136</code>). <code>knowledge.db</code> holds
+<code>facts</code>, the FTS5 table <code>knowledge_fts</code> over
+project Markdown under <code>docs</code>, <code>src</code>,
+<code>tests</code>, <code>.agents</code>, <code>.claude</code>,
+<code>AGENTS.md</code> and <code>CLAUDE.md</code>
+(<code>src/coordharness/knowledge/kfts.py:66-78</code>), and
+<code>memory_proposals</code>. The accepted-memory store is a directory
+of immutable generations with <code>objects/&lt;sha256&gt;.md</code>,
+<code>note_versions.jsonl</code>, <code>atoms.jsonl</code> and a
+<code>CURRENT</code> pointer moved under compare-and-swap.</p>
+<p>Around the files sit read-only surfaces: a loopback web board, a
+terminal board, macOS and iOS clients. The board's public
+<code>ContextV1</code> and <code>TimelineV1</code> documents select only
+structural columns and never fetch event prose
+(<code>tests/test_board.py:519</code>, <code>:681</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides the process; no API key is needed to store
+anything. <code>pip install</code> and <code>coord demo</code> seed a
+synthetic board. The MCP server creates <code>coord.db</code> and the
+empty fact ledger on start
+(<code>src/coordharness/coord/mcp_coord_server.py:5165-5171</code>). The
+FTS index is built by <code>kfts.rebuild_index</code>, which every
+<code>knowledge_search</code> reply names under
+<code>index_refresh</code> with <code>automatic: false</code>
+(<code>:4786-4795</code>). Both databases are plain SQLite, inspectable
+with any client. The trust model is one user on one machine, stated in
+<code>SECURITY.md</code> and <code>docs/threat-model.md</code>.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Decision write.</strong> <code>decision</code> (MCP,
+<code>mcp_coord_server.py:5606-5632</code>) →
+<code>_tool_decision</code> resolves the caller-declared
+<code>actor</code> and <code>session_id</code>, registers the session
+and calls <code>post_decision_event</code>
+(<code>mcp_coord_server.py:3482-3546</code>). That validates the scope
+(<code>coord_db.py:11364-11376</code>), refuses a
+<code>supersedes_event_id</code> that is not an existing decision
+(<code>:11419-11434</code>), builds the payload and calls
+<code>post_event</code>, which inserts with
+<code>ts = db_now(conn)</code> (<code>:6926-6931</code>). There is no
+CLI verb for decisions.</p>
+<p><strong>Decision read.</strong>
+<code>get_decision_context(work_id, scope, as_of)</code> returns heads
+and conflicts (<code>mcp_coord_server.py:4423-4442</code>). The claim
+capsule reads the claimed row's decisions and keeps heads only
+(<code>coord_db.py:11300-11314</code>). The boot capsule's
+<code>recent_decisions</code> reads decisions and other event kinds
+across all rows and drops non-head decisions
+(<code>board_context.py:257-297</code>). The MCP <code>preflight</code>
+tool is a separate orientation path that does not call
+<code>build_capsule</code>, as the project's own
+<code>docs/context-and-memory.md</code> §4 states.</p>
+<p><strong>Proposal production.</strong> <code>session_closeout</code>
+(MCP, <code>:5635-5655</code>) → <code>coord_db.session_closeout</code>
+posts the closeout event, ends the session, replays earlier failure
+receipts and calls <code>produce_session_memory_proposals</code>
+(<code>coord_db.py:12083</code>, <code>:12196-12250</code>). Candidates
+are current heads from the session family carrying the exact
+<code>memory_candidate</code> payload
+(<code>proposal_producer.py:81-137</code>). Scope maps work-bound
+rulings to <code>work</code>, global to <code>global</code>, and module
+or initiative to <code>project</code>, with the original kept as
+<code>authoritative_scope</code> in provenance (<code>:140-145</code>,
+<code>:199-209</code>).</p>
+<p><strong>Dedup gate.</strong> <code>kfts.find_similar_memory</code>
+searches FTS5 rows whose <code>source_path</code> is under
+<code>.agents/accepted-memory</code> and rejects a candidate whose term
+coverage reaches 0.5 (<code>kfts.py:665-711</code>;
+<code>proposal_producer.py:180-196</code>). It does not consult
+<code>memory_proposals</code> or <code>facts</code>.</p>
+<p><strong>Proposal store.</strong> <code>propose_memory</code>
+normalises, requires an <code>evidence_pointer</code> or provenance,
+applies the per-thread cap and upserts on <code>content_hash</code>
+(<code>memory_proposals.py:194-297</code>).</p>
+<p><strong>Review and promotion.</strong> <code>review_proposal</code>
+and <code>promote_proposal_to_fact</code>
+(<code>memory_proposals.py:343-427</code>). No caller in the
+product.</p>
+<p><strong>Federated retrieval.</strong> <code>knowledge_search</code>
+builds <code>default_context_providers</code> and runs
+<code>ContextFederator.search</code> under a named profile's budget
+(<code>mcp_coord_server.py:4636-4700</code>,
+<code>src/coordharness/knowledge/context_federator.py:1036-1062</code>).</p>
+<p><strong>Tests.</strong>
+<code>tests/knowledge/test_memory_proposal_producer.py</code>
+(eligibility, scope mapping, dedup, failure replay, stale resolution),
+<code>tests/knowledge/test_knowledge_read_surface.py</code>,
+<code>tests/knowledge/test_accepted_memory_r4.py</code>,
+<code>tests/test_public_generalization.py:65-87</code> (self-review
+refusal).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Decision payload</strong>
+(<code>coord_db.py:11441-11457</code>): <code>ruling</code>,
+<code>binds</code>, <code>scope</code>, <code>schema_version</code>,
+<code>source</code>, optional <code>memory_candidate</code>
+<code>{schema: coordharness.memory-candidate.v1, kind: fact}</code>,
+<code>supersedes_event_id</code>, <code>valid_from</code> (float
+seconds) and <code>stale_if</code> (up to 16 strings). The row adds
+<code>event_id</code>, <code>ts</code>, <code>actor</code>,
+<code>session_id</code>, <code>work_id</code>, <code>trust</code>
+(<code>agent</code> or <code>external</code> on the public path) and
+<code>refs_json</code>.</p>
+<p><strong>Proposal row</strong>
+(<code>memory_proposals.py:21-47</code>): <code>kind</code> in
+correction, preference, fact, procedure, context;
+<code>confidence</code> defaulted by kind; <code>scope</code> in
+project, agent, global, work; <code>status</code>;
+<code>evidence_pointer</code>; <code>provenance_json</code>;
+<code>source_actor</code>, <code>source_thread_id</code>,
+<code>source_work_id</code>; <code>seen_count</code>;
+<code>reviewed_by</code>, <code>reviewed_at</code>,
+<code>review_note</code>. <code>content_hash</code> is UNIQUE over kind,
+scope, source work id, and lower-cased whitespace-normalised statement
+and value (<code>:110-125</code>). The producer's provenance carries an
+evidence contract hashing the event receipt together with a binding of
+the exact <code>coord.db</code> file by path, device and inode
+(<code>proposal_producer.py:35-57</code>, <code>:148-167</code>).</p>
+<p><strong>Fact row</strong> (<code>facts.py:38-63</code>):
+<code>status</code> in live, superseded, closed, dark, parked,
+corrected; <code>supersedes</code> and <code>superseded_by</code>;
+<code>updated_at</code> as transaction time; <code>valid_from</code> and
+<code>valid_to</code> as validity time. <code>upsert_fact</code>
+defaults <code>valid_from</code> to now and overwrites in place
+(<code>:201-259</code>); <code>supersede</code> stamps
+<code>valid_to</code> with the moment it runs
+(<code>:262-298</code>).</p>
+<p><strong>Accepted-memory note version</strong>
+(<code>accepted_memory_r4.py:563-640</code>): logical path under
+<code>claude-project-memory/</code>, <code>subject_plane</code> in
+product, harness, infrastructure, shared; <code>authority_state</code>
+exact or quarantined_unknown; <code>lifecycle</code> in current,
+historical, superseded, quarantined; <code>boot_eligible</code>; and a
+<code>version_id</code> hashing content with its predecessor.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Decisions are not ranked; heads are listed newest first and filtered
+by <code>work_id</code>, <code>scope</code> and <code>as_of</code> when
+the caller names them (<code>coord_db.py:11652-11658</code>). Head
+resolution reads every decision in the database on every call
+(<code>:11547-11550</code>), which is linear in the log.</p>
+<p><code>knowledge_search</code> is lexical. Each provider scores its
+own hits; <code>kfts</code> and <code>facts</code> share the
+tokenisation in <code>query_scoring.py</code>. The federator
+deduplicates and cuts to the profile's hit and byte budget
+(<code>context_federator.py:158-161</code>), from <code>orient</code> at
+6 hits and 5,000 bytes to <code>forensic</code> at 40 and 40,000, the
+last refused without <code>manual=true</code>. Hits are pointers and
+snippets; full text comes from <code>read_note</code>.</p>
+<p>Three provider behaviours decide what an agent sees:</p>
+<ul>
+<li><strong>Proposals are retrieved before review.</strong>
+<code>MemoryProposalProvider</code> selects <code>WHERE status=?</code>
+with <code>proposed</code>, so an unreviewed candidate matching the
+query is a hit, labelled <code>memory_proposal</code>, and nothing else
+in the queue is (<code>context_federator.py:745-756</code>,
+<code>:891-903</code>).</li>
+<li><strong>Facts exclude superseded and corrected rows by
+default</strong> (<code>facts.py:494-500</code>), over a table no
+product path writes.</li>
+<li><strong>Accepted memory filters on authority only.</strong> The
+provider's default keeps <code>authority_state</code> exact, and leaves
+<code>subject_planes</code> and <code>lifecycles</code> unset unless
+given (<code>context_federator.py:571-592</code>,
+<code>:528-542</code>). <code>default_context_providers</code> forwards
+both as <code>None</code>, and <code>knowledge_search</code> never
+passes them, so historical and superseded notes are returned, with
+current ones scored 8 points higher (<code>:1041-1058</code>,
+<code>mcp_coord_server.py:4697</code>).</li>
+</ul>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Decisions are written on the hot path by an explicit tool call,
+synchronously, one insert; a decision is a head as soon as the call
+returns unless its <code>valid_from</code> is in the future. No model
+extracts anything.</p>
+<p>Proposals are written at <code>session_closeout</code>, after the
+closeout fence, and only for rulings the agent marked; unmarked
+decisions, notes, heartbeats and summaries never become proposals
+(<code>tests/knowledge/test_memory_proposal_producer.py:154-171</code>).
+A re-proposal of the same content hash increments
+<code>seen_count</code> and leaves <code>status</code>,
+<code>reviewed_by</code> and <code>statement</code> untouched
+(<code>memory_proposals.py:254-271</code>). That is the shape of a
+value-keyed rejection record, and section 9 says why it is not one. A
+failed write leaves a typed <code>memory_proposal_failure</code> receipt
+in <code>coord.db</code>; the next closeout replays it, first
+recomputing heads so a ruling superseded meanwhile resolves as stale
+(<code>coord_db.py:11729-11778</code>, <code>:11822-11969</code>,
+<code>test_memory_proposal_producer.py:268-318</code>).</p>
+<p>The per-thread cap compares <code>created_at</code>, written as
+<code>%Y-%m-%dT%H:%M:%SZ</code>, against SQLite's
+<code>datetime('now','-1 day')</code>, which renders with a space
+(<code>memory_proposals.py:51</code>, <code>:244-248</code>). Every row
+dated on the cutoff's calendar day therefore counts, so the window is
+between 24 and 48 hours, not 24. No test exercises the cap.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Nothing calls a model. A decision is one insert; reading heads
+re-reads every decision event. Closeout runs one FTS query per
+candidate. Nothing rewrites a store in the background. Injection is
+bounded by the capsule's <code>MAX_CAPSULE_BYTES = 6_144</code> and the
+profile budgets.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server declares 37 tools, 36 exposed by default
+(<code>mcp_coord_server.py:64-71</code>). Memory-relevant ones:
+<code>decision</code>, <code>get_decision_context</code>,
+<code>session_closeout</code>, <code>knowledge_search</code>,
+<code>read_note</code>, <code>facts_lookup</code>,
+<code>facts_query</code>, <code>knowledge_index_status</code>,
+<code>memory_proposals_list</code> and
+<code>memory_proposals_get</code>. No tool reviews, accepts, rejects or
+promotes a proposal, and none writes a fact.</p>
+<p>Writer calls must pass <code>actor</code> and
+<code>session_id</code>; the server refuses to treat its own environment
+as caller identity, and refuses a session id whose prefix names another
+lane (<code>mcp_coord_server.py:658-700</code>). The actor is still a
+name the caller declares. Byte-identical skill packages under
+<code>.agents/skills</code> and <code>.claude/skills</code> tell a
+client to run <code>coord preflight</code> first, and
+<code>.claude/commands/coord-close.md</code> ships a close-out command;
+they were read as data.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The review gate is a string comparison with no door.</strong>
+The README's claim that proposals <em>"cannot be accepted by their own
+author"</em> (<code>README.md:191</code>) holds inside
+<code>review_proposal</code>: it refuses when
+<code>reviewer.lower()</code> equals the stored
+<code>source_actor</code> (<code>memory_proposals.py:367-371</code>).
+Both are names a caller supplies, and the test that proves the refusal
+accepts the same proposal under <code>reviewer="reviewer-b"</code> in
+its next call (<code>tests/test_public_generalization.py:65-87</code>).
+In the product the question does not arise, because no surface calls the
+function.</p>
+<p><strong><code>human_review</code> — withheld.</strong> The rubric
+asks for a state an actor the producer cannot be resolves. The queue
+state exists and fills; the resolving verb is a library call taking a
+free-text reviewer, with no CLI, MCP, board or native-client route. The
+terminal-bound <code>coord sign-off</code> is the shape this mark asks
+for, and it is spent on work review, not memory.</p>
+<p><strong><code>trust_state</code> — withheld, three
+near-misses.</strong> Proposals carry five statuses, and retrieval keeps
+only <code>proposed</code>, but no product path writes any other. Facts
+carry six statuses and search excludes two, over a table nothing in the
+product writes. Accepted-memory notes carry
+<code>quarantined_unknown</code>, which the default read filters out
+(<code>context_federator.py:571-592</code>), but the declarations that
+set it are produced by nothing in the tree. Decisions have supersession
+and nothing else; <code>stale_if</code> would withhold a ruling while a
+named fence is active, and no caller passes a fence
+(<code>coord_db.py:11644</code>, <code>:11697-11706</code>).</p>
+<p><strong><code>tombstone</code> — withheld.</strong> Because the
+upsert never touches <code>status</code>, a rejected proposal proposed
+again stays rejected and counts the repeat. The key includes
+<code>scope</code> and <code>source_work_id</code>, so the same ruling
+closed out from another work row hashes differently and enters as
+<code>proposed</code>. The dedup gate consults the accepted-memory
+mirror, not rejected proposals. And no product path rejects
+anything.</p>
+<p><strong><code>negative_eval</code> — withheld.</strong>
+<code>test_federator_filters_accepted_memory_before_ranking_and_preserves_compact_metadata</code>
+seeds two notes, retrieves one, and asserts the
+<code>harness</code>-plane <code>historical</code> note is not returned
+(<code>tests/knowledge/test_accepted_memory_r4.py:227-254</code>). It is
+a well-formed negative assertion against a configuration no product
+caller builds: <code>knowledge_search</code> passes no planes or
+lifecycles, so the note the test excludes would be returned. The board's
+prose-redaction tests guard a projection, and the producer's
+stale-resolution test guards a write.</p>
+<p><strong>Correction paths do not meet.</strong> Superseding a decision
+does not touch a proposal made from it once written; only a failed
+write's replay re-checks heads. Superseding a fact does not touch the
+proposal it came from. The accepted-memory store is rebuilt from
+external inputs, not from either.</p>
+<p><strong>Concurrency.</strong> Decisions are single inserts in WAL
+mode. The accepted-memory pointer moves under a lock and an
+<code>expected_current</code> compare-and-swap. Proposal upserts rely on
+the UNIQUE constraint.</p>
+<p><strong>Privacy.</strong> Decision rulings are prose in
+<code>events.title</code> and the payload. The public board documents
+never select those columns. Nothing deletes a decision, so a ruling
+posted with a secret in it stays in <code>coord.db</code>.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing from the repository. The tree commits 216 Python test
+files with 1,935 test functions; the share touching memory is small.</p>
+<p>Covered: proposal production end to end against real
+<code>coord.db</code> and <code>knowledge.db</code> files, including
+scope mapping, unmarked decisions, blocked and empty closeouts, dedup
+rejection, failure receipts and replay, and stale resolution of a
+superseded ruling
+(<code>tests/knowledge/test_memory_proposal_producer.py</code>). The
+read surface is covered with a byte fingerprint asserting reads write
+nothing, hostile filter inputs, and limit bounds
+(<code>tests/knowledge/test_knowledge_read_surface.py</code>).
+Accepted-memory builds, atomisation, CAS publish and rollback are the
+best-covered module
+(<code>tests/knowledge/test_accepted_memory_r4.py</code>).</p>
+<p>Not covered: head resolution, <code>valid_from</code>,
+<code>as_of</code>, scope filtering, conflict reporting and
+<code>get_decision_context</code> have no test; decisions enter the
+suite only as fixtures for the producer. The proposal cap has no test.
+<code>current_value</code>, <code>supersession_chain</code> and the fact
+conflict resolver are named by no test, which the project's own
+<code>docs/context-and-memory.md</code> §6 states. No benchmark harness,
+retrieval-quality eval or paper citation is committed; the searches are
+in the appendix.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make a ruling an event and supersession a pointer.</strong>
+The old ruling stays readable, the head is computed, and a fork is
+reported as a conflict with both ids rather than resolved silently.</li>
+<li><strong>Put validity time on the ruling, not the row.</strong> A
+successor recorded now with a future <code>valid_from</code> leaves its
+parent in force until then, with no scheduled job.</li>
+<li><strong>Bind a proposal's evidence to the exact source database and
+event.</strong> Hash the event receipt with the file's path, device and
+inode, so a proposal copied to another project cannot cite the wrong
+<code>coord.db</code>.</li>
+<li><strong>Receipt a failed memory write and replay it against current
+heads.</strong> The replay cannot resurrect a ruling superseded since
+the failure.</li>
+<li><strong>Never fetch the prose columns on a public read.</strong>
+Selecting four columns and serving three is harder to regress than
+selecting all and dropping some.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A review queue whose reviewer is a library
+function.</strong> If no surface a person uses can drain it, the queue
+is a log of what the agent wanted remembered, and the store behind it
+stays empty.</li>
+<li><strong>A self-review check that compares two caller-supplied
+names.</strong> It stops a slip, not a decision.</li>
+<li><strong>Optional read filters that every caller omits.</strong> A
+lifecycle filter that only a test sets is a test of a configuration
+nobody runs.</li>
+<li><strong>Surfacing unreviewed candidates in the same search as
+reviewed memory.</strong> A label in metadata is weaker than not serving
+them.</li>
+<li><strong>Lexicographic time windows across two timestamp
+formats.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Adopt this for what it is: a coordination harness for two or more
+coding agents on one machine, with a decision log that is the useful
+memory. A team that wants agents to agree on rulings, see which
+superseded which, and date a change of policy gets that at this commit
+over MCP. A team that wants reviewed, correctable facts gets a schema, a
+queue and a reader, and would have to write the reviewer surface and the
+fact writer itself. Anyone who needs multiple users or a hosted
+deployment is outside the stated trust model.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is a reviewer surface for <code>memory_proposals</code> planned for
+the CLI or the native clients, and would it be terminal-bound like
+<code>coord sign-off</code>?</li>
+<li>What produces the accepted-memory v4 source generation, the G1
+acceptance file and the declarations in the private source, and will any
+of it be published?</li>
+<li>Should <code>knowledge_search</code> pass
+<code>lifecycles={"current"}</code> to the accepted-memory provider, and
+should it serve <code>proposed</code> rows at all?</li>
+<li>Is <code>stale_if</code> meant to be read by the capsule or by
+<code>get_decision_context</code>, and who names the fences?</li>
+<li>Should the README row stating that the MCP server does not create
+the fact ledger follow <code>build_server</code>, which does?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage/schema:</strong>
+<code>src/coordharness/coord/schema.sql</code>,
+<code>src/coordharness/coord/migrations/</code>,
+<code>src/coordharness/knowledge/facts.py</code>,
+<code>src/coordharness/knowledge/memory_proposals.py</code>,
+<code>src/coordharness/knowledge/accepted_memory_r4.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/coordharness/coord/coord_db.py</code>
+(<code>post_decision_event</code>, <code>post_event</code>,
+<code>session_closeout</code>,
+<code>_record_memory_proposal_failures</code>),
+<code>src/coordharness/knowledge/proposal_producer.py</code>.</li>
+<li><strong>Retrieval:</strong> <code>coord_db.py</code>
+(<code>_resolve_decision_heads_and_conflicts</code>),
+<code>src/coordharness/knowledge/context_federator.py</code>,
+<code>src/coordharness/knowledge/kfts.py</code>,
+<code>src/coordharness/knowledge/read_surface.py</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>src/coordharness/coord/board_context.py</code>,
+<code>coord_db.py</code> (claim capsule).</li>
+<li><strong>MCP/CLI:</strong>
+<code>src/coordharness/coord/mcp_coord_server.py</code>,
+<code>src/coordharness/coord/cli.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/knowledge/</code>,
+<code>tests/test_public_generalization.py</code>,
+<code>tests/test_mcp_preflight_fact_store.py</code>,
+<code>tests/test_board.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each absence was paired with a control that matches.</p>
+<ul>
+<li><code>git grep -n -E 'review_proposal\(|promote_proposal_to_fact\(' -- src scripts tools</code>
+— the two definitions only; control
+<code>git grep -n -E 'propose_memory\(' -- src</code> matches
+<code>proposal_producer.py:211</code>.</li>
+<li><code>git grep -n -E 'upsert_fact\(|facts\.supersede\(' -- src scripts tools</code>
+— the definition and <code>memory_proposals.py:427</code>, inside the
+uncalled promotion.</li>
+<li><code>git grep -n -E 'build_generation\(|publish_current\(|rollback_current\(' -- src scripts tools</code>
+— definitions and <code>rollback_current</code>'s internal call
+only.</li>
+<li><code>git grep -n -E 'accepted-memory-generation\.v4|PASS_FROZEN_LIVE' -- src scripts tools</code>
+— the two validators in <code>accepted_memory_r4.py</code>; no
+writer.</li>
+<li><code>git grep -n -E 'accepted_memory_(lifecycles|subject_planes)=' -- src scripts tools</code>
+— no match; control
+<code>git grep -n -E 'accepted_memory_store' -- src</code> matches
+<code>context_federator.py:1041</code>.</li>
+<li><code>git grep -n -E 'stale_fences=' -- src</code> — three internal
+forwards in <code>coord_db.py</code>; no caller supplies a fence.</li>
+<li><code>git grep -n -i -E '(UPDATE|DELETE FROM)[[:space:]]+events' -- src scripts tools</code>
+— no match; control
+<code>git grep -c -i -E 'INSERT INTO events' -- src/coordharness/coord/coord_db.py</code>
+— 33.</li>
+<li><code>git grep -n -E 'get_decision_context|resolve_decision_heads|valid_from|stale_if' -- tests</code>,
+excluding <code>tests/usage</code> and <code>tests/lints</code> — no
+match; control <code>git grep -c 'post_decision_event' -- tests</code> —
+3, in the producer test.</li>
+<li><code>git grep -n -E 'proposal cap|5/24h' -- tests</code> — no
+match.</li>
+<li><code>git grep -n -i -E 'renamed|formerly|previously known' -- README.md CHANGELOG.md</code>
+— no match.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org|locomo|longmemeval' -- .</code>
+— no match; <code>git ls-files | grep -i -E 'bench|eval|CITATION'</code>
+— <code>docs/assets/context-retrieval.svg</code> and
+<code>tests/test_prose_citations.py</code>, neither a benchmark; control
+<code>git grep -c -i 'mermaid' -- README.md</code> — 5.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/0marm0/COORD-Harness/commit/1d8512b022fa9d7a87225a90541a69b570e36f02"><code class="commit-id" title="1d8512b022fa9d7a87225a90541a69b570e36f02">1d8512b0…</code></a>
+— first report, at the usage-reconciliation fix merged as #9, dated 26
+October 2026. Three marks, <code>audit_log</code>,
+<code>bitemporal</code> and <code>scope_enforced</code>, all on the
+decision log; <code>human_review</code>, <code>trust_state</code>,
+<code>tombstone</code> and <code>negative_eval</code> withheld with
+reasons in <a href="#9-reliability-safety-and-trust">section 9</a>.
+Screened before reading: four auto-run surfaces
+(<code>.claude-plugin/</code>, <code>.codex/config.toml</code>,
+<code>.devcontainer/devcontainer.json</code>, <code>.mcp.json</code>),
+read as data. Read only with <code>git grep</code> and <code>sed</code>;
+nothing installed, built or run. One <code>sqlite3</code> comparison of
+two literal strings checked the cap's timestamp formats.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
