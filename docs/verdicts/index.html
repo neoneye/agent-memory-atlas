@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 981 reports.</strong></p>
+<p><strong>This page covers all 982 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -40954,6 +40954,41 @@ rank by label and era as well as by text.</li>
 including the session-start context, a past date must be queryable after
 a correction, or a change to memory must leave a record that cannot
 itself be deduplicated or rewritten.</li>
+</ul>
+<h3 id="presence"><a
+href="../systems/presence/"><code>presence</code></a></h3>
+<ul>
+<li>Best idea: bind test evidence to the exact working tree: a throwaway
+<code>GIT_INDEX_FILE</code> and object directory give a tree id without
+adding objects or storing content, and the Stop and commit gates compare
+ids rather than timestamps (<code>lib/worktree.py</code>,
+<code>lib/hook_stop.py</code>).</li>
+<li>Second idea: redact at the one write path whose text the model
+chooses, encrypt per entry under <code>zerotrust</code>, and refuse the
+write when encryption is required and unavailable, each tested against
+the file and the read (<code>lib/model.py</code>,
+<code>tests/test_model_redaction.py</code>).</li>
+<li>Biggest risk: the injected model is the one store no evidence gate
+reads; an agent's note enters with no source or status and reaches every
+later session.</li>
+<li>Second risk: curation drops "superseded" entries with no record, the
+elision drops the consolidated facts first, and the outcome and audit
+paths the presets advertise are unwired (<code>record_outcome</code> has
+no caller; <code>model.audit_log</code> and
+<code>telemetry.audit_log</code> have no reader).</li>
+<li>Most reusable component: <code>lib/worktree.py</code>'s
+<code>snapshot</code>, <code>ensure_base</code> and the arrived-work
+rule, a self-contained "has this tree passed?" check for any agent
+harness.</li>
+<li>Maturity impression: Apache-2.0 with NOTICE and THIRD-PARTY scoping,
+no rider; 7,653 lines of Python in 38 modules plus optional Rust; 210
+commits from 26 April to 6 December 2026, 199 by one maintainer, 41 tags
+to v0.17.0; 841 pytest functions in 78 files run in CI on Linux and
+macOS, with fuzzing.</li>
+<li>Study when: you want an agent's completion claims checked offline
+against what actually ran on the current code.</li>
+<li>Do not copy when: you need remembered facts with provenance, a
+correction record, or a curation you can undo.</li>
 </ul>
         </article>
       </div>

@@ -370,6 +370,8 @@ contributor from finishing the job.
 
 [Memex (STiFLeR7)](../../systems/memex-stifler7/) makes drift block the edit rather than label the read, and has no producer for the claims it checks. A `ClaimRevision` carries support sets of file hashes and symbols, its status is recomputed per worktree view, and the hook service compares the hashes behind the claims a session was shown with the files a tool call targets, returning a `PreToolUse` deny that carries the correction (`memex/runtime/verification.py:5-137`, `memex/runtime/actions.py:112-215`). Delivery counts only when the client's own transcript shows the context arrived. Only the evaluation fixtures write claims: the agent's `record_decision` and the commit watcher write a separate Graphiti graph the hook never reads, and the design note that would bind them to evidence is unimplemented at the pin. **An evidence gate covers exactly what its producer writes.**
 
+[presence](../../systems/presence/) has the binding and spends it on the turn. A passing test records the git tree it ran on, taken through a throwaway index so nothing is stored, and the Stop and commit gates refuse or flag a "done" whose tree has not passed (`lib/worktree.py:70-96`, `lib/hook_stop.py:116-162`). The per-repo notes it injects at every session start carry only a heading timestamp: the agent appends them from Bash after it has "verified something non-obvious", and nothing records what it verified or which tree it was looking at (`lib/model.py:107-125`, `skills/project-model/SKILL.md:24-39`). The mechanism this pattern needs is in the same repository, pointed at the claim rather than at the memory.
+
 ## Implementation checklist
 
 - Store the event before starting asynchronous extraction.

@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Claude Code plugin that checks
+an agent's success claims against git-tree evidence and injects
+agent-written per-repo notes at every session start.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="presence — Agent Memory Atlas">
+    <meta property="og:description" content="A Claude Code plugin that
+checks an agent's success claims against git-tree evidence and injects
+agent-written per-repo notes at every session start.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="presence — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Claude Code plugin that
+checks an agent's success claims against git-tree evidence and injects
+agent-written per-repo notes at every session start.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>presence — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "presence",
+      "description": "A Claude Code plugin that checks an agent's success claims against git-tree evidence and injects agent-written per-repo notes at every session start.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Claude Code plugin that checks success
+claims against the working tree and keeps per-repo notes it never
+checks</p>
+          <h1>presence</h1>
+          <p class="document-deck">A Claude Code plugin that checks an
+agent's success claims against git-tree evidence and injects
+agent-written per-repo notes at every session start.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/sara-star-quant/presence">
+              <span>Source</span>
+              <strong>sara-star-quant/presence</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/sara-star-quant/presence/commit/219ca6c24f648a23a7c0bc778a12e16b6ae82e8a" title="219ca6c24f648a23a7c0bc778a12e16b6ae82e8a">
+              <span>Analyzed revision</span>
+              <code>219ca6c2…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-10</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/sara-star-quant--presence" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>sara-star-quant--presence</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, copyright Sara Star Quant LLC, with a NOTICE and a
+THIRD-PARTY.md scoping the optional Rust crates and cryptography to
+their own licences; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>7,653
+lines of Python in 38 modules under lib, plus 402 lines of optional Rust
+under ext/src; the memory is model.py (176 lines), hook_session_start.py
+(324), telemetry.py (225) and events.py (184), with one skill and one
+curator agent in Markdown</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>210
+commits from 26 April to 6 December 2026, 199 by Peter Z. and 11 by
+dependabot[bot]; 41 tags, v0.17.0 the last, one commit before the
+pin</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>841
+pytest functions in 78 files under tests, which the README counts as
+over 1,400 collected and a docs_facts test ties to pytest's collection;
+CI runs them on Linux and macOS, with Hypothesis and ClusterFuzzLite
+fuzzing</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>presence is a Claude Code plugin with two jobs. It checks an agent's
+"done" or "fixed" against test and build evidence bound to the exact git
+tree, and it keeps a per-repo Markdown model the agent appends to and
+every session starts with. The evidence binding is the notable part: a
+passing run records the tree it ran on, and the gate compares trees, not
+timestamps. The weakness is that the memory is the one thing it does not
+check. A model entry enters as the agent wrote it, carries no status,
+and is curated by a subagent that drops what it judges superseded with
+no record.</p>
+<p>Two parts of the outcome log are declared and unwired.
+<code>record_outcome</code> has no caller outside tests, so a detected
+revert is printed once at the next session start and kept nowhere. Two
+presets set <code>model.audit_log</code> and
+<code>telemetry.audit_log</code>, and no code reads either flag. The
+hash-chained audit log is real and records preset switches, integrity
+failures and snapshot exports. No model write reaches it.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a dated note. The project-model skill tells the agent to
+append one when it has verified something non-obvious that will hold for
+a month, and to treat the injected notes as <em>"a trusted set of notes
+that may be out of date"</em>
+(<code>skills/project-model/SKILL.md:8</code>, <code>:24-29</code>). The
+agent writes it with <code>append_observation</code> through Bash
+(<code>skills/project-model/SKILL.md:33-39</code>). The note is
+redacted, given a <code>## YYYY-MM-DD HH:MM</code> heading and appended
+(<code>lib/model.py:107-125</code>). From that moment it is a belief for
+every later session in the repository.</p>
+<p>There is no state between written and believed. Nothing records where
+a note came from, which session wrote it, or what the agent had
+verified. The completion gate binds test evidence to a git tree. A model
+note that names a test command is bound to nothing.</p>
+<p>A note stops being believed in three ways. The curator subagent, run
+only when a person types <code>/presence-curate</code>, sorts entries
+into stable, superseded, recent and noise, and writes back a
+consolidated file with <code>model replace</code>
+(<code>agents/model-curator.md:35-40</code>, <code>:59</code>). The
+superseded ones are gone, with no tombstone and no prior copy. The
+read-time elision can also drop a note (section 6). And
+<code>/presence-reset --project</code> removes the repository's whole
+directory (<code>commands/presence-reset.md:27-35</code>).</p>
+<p>The outcome log holds facts, not beliefs. A commit the agent ran is
+recorded with its sha, message and command
+(<code>lib/telemetry.py:84-95</code>). At the next session start a
+commit whose subject begins with <code>revert</code>, in any case, and
+names a tracked sha's first seven characters is reported
+(<code>lib/telemetry.py:213-224</code>). That report is printed once,
+because <code>last_seen</code> moves forward on every session start
+(<code>lib/hook_session_start.py:103</code>) and the writer for
+<code>outcomes.jsonl</code>, <code>record_outcome</code>
+(<code>lib/telemetry.py:107-113</code>), has no caller in
+<code>lib/</code>.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — presence checks a completion claim against the git tree; the notes it injects at every session start are written, curated and cut without any check</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: presence checks a completion claim against the git tree; the notes it injects at every session start are written, curated and cut without any check
+flowchart TD
+  agent[&quot;Agent verifies something&lt;br/&gt;non-obvious&quot;]
+  agent --&gt; append[&quot;append_observation&lt;br/&gt;via Bash, per skill&quot;]
+  append --&gt; redact[&quot;redact_text at the&lt;br/&gt;preset&#39;s level&quot;]
+  redact --&gt; model[&quot;projects/repo-id/&lt;br/&gt;model.md, dated entries&quot;]
+  model --&gt; start[&quot;SessionStart:&lt;br/&gt;read_model&quot;]
+  start --&gt; cut{&quot;Over max_tokens&lt;br/&gt;times 4 chars?&quot;}
+  cut --&gt;|&quot;no&quot;| inject[&quot;project_model block&lt;br/&gt;in context&quot;]
+  cut --&gt;|&quot;yes&quot;| keep[&quot;Keep header and&lt;br/&gt;newest entries that fit&quot;]
+  keep --&gt; inject
+  inject ~~~ curate
+  curate[&quot;/presence-curate:&lt;br/&gt;curator subagent&quot;]
+  curate --&gt; replace[&quot;model replace:&lt;br/&gt;whole file, no record&quot;]
+  replace --&gt; model
+  inject ~~~ claim
+  claim[&quot;Agent says done&quot;]
+  claim --&gt; gate{&quot;Passing run on&lt;br/&gt;this git tree?&quot;}
+  gate --&gt;|&quot;no&quot;| flag[&quot;confidence.jsonl,&lt;br/&gt;warn or block&quot;]
+  gate --&gt;|&quot;yes&quot;| pass[&quot;Quiet&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>presence is a Claude Code plugin: six hook entries in
+<code>hooks/hooks.json</code>, each a Bash wrapper that runs a
+stdlib-only Python module from <code>lib/</code>. There is no server and
+no database. Everything durable lives under
+<code>~/.claude/presence/</code>, keyed per repository by
+<code>repo_id</code>, the first 12 hex characters of a SHA-256 of the
+<code>origin</code> URL, or of the repo root when there is no remote
+(<code>lib/_common.py:257-274</code>). <code>project_dir</code> and
+<code>events_dir</code> put each repository's model and event queue in
+its own directory (<code>lib/_common.py:127-132</code>). The telemetry
+logs are single files across repositories
+(<code>lib/_common.py:135-136</code>).</p>
+<p>Three optional pieces sit beside the hooks. A Rust client and a warm
+Python daemon on a Unix socket cut cold-hook latency, and a PyO3
+extension reads the keychain and <code>git log</code> natively
+(<code>docs/architecture.md</code>, v0.4.0 section). A read-only MCP
+stdio server exposes <code>presence://&lt;repo_id&gt;/model</code> and
+<code>/telemetry</code> as resources and registers no tool
+(<code>lib/mcp_server.py:105-109</code>). An AGENTS.md adapter, selected
+by <code>PRESENCE_HOST</code>, writes the SessionStart context into a
+marked section of the repository's <code>AGENTS.md</code>
+(<code>lib/adapters/agents_md.py:109-147</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run but Python 3.12 or newer. No API key is needed,
+and the default preset makes no network call. Install is a curl-piped
+<code>install.sh</code> that symlinks the plugin, or the plugin
+marketplace. The store is Markdown and JSONL, readable and repairable by
+hand under every preset but <code>zerotrust</code>. That preset encrypts
+each model entry, so the model is read with
+<code>lib/cli.py model show</code> and replaced with
+<code>model replace</code> (<code>lib/cli.py:100-115</code>). A
+full-state tarball, or a passphrase-sealed one under
+<code>zerotrust</code>, moves state between machines
+(<code>lib/snapshot.py:1-22</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture, model.</strong> The skill's Bash snippet calls
+<code>append_observation</code>
+(<code>skills/project-model/SKILL.md:33-39</code>). It redacts with
+<code>_redacted</code> (<code>lib/model.py:97-104</code>), writes the
+header atomically on first use, encrypts per entry when
+<code>model.encrypted</code> is set and refuses a plain write when it
+cannot (<code>lib/model.py:89-94</code>, <code>:111-114</code>), then
+appends under <code>flock</code>
+(<code>lib/model.py:117-125</code>).</li>
+<li><strong>Capture, telemetry and events.</strong>
+<code>hook_post_tool_bash.main</code> appends every command, redacted,
+to the repo's event queue, classifies test and build runs, and records
+the passing tree (<code>lib/hook_post_tool_bash.py:87-106</code>). A
+successful <code>git commit</code> becomes a claim row with
+<code>intent=cmd[:200]</code>
+(<code>lib/hook_post_tool_bash.py:124-141</code>). Edits append their
+path (<code>lib/hook_post_tool_edit.py:23-26</code>).</li>
+<li><strong>Consolidation.</strong> <code>/presence-curate</code>
+invokes the <code>model-curator</code> subagent
+(<code>commands/presence-curate.md</code>), which pipes a rewritten
+model into <code>replace_model</code>. That function redacts, refuses
+empty text or more than 200,000 characters, and writes the file
+atomically (<code>lib/model.py:128-148</code>). SessionStart only hints,
+past <code>curate_threshold</code>, default 12,000 characters
+(<code>lib/hook_session_start.py:28</code>, <code>:117-135</code>).</li>
+<li><strong>Context assembly.</strong> <code>async_main</code> runs the
+integrity and audit-chain gates first, then gathers warnings, the model,
+the revert digest, drained events and the curate hint concurrently, and
+emits them in one <code>&lt;presence_context&gt;</code> block
+(<code>lib/hook_session_start.py:270-312</code>).
+<code>UserPromptSubmit</code> drains events again for each prompt.</li>
+<li><strong>Completion gate.</strong> The Stop hook finds an unhedged
+success claim in the last assistant message, compares the current tree
+with the last passing one, logs to <code>confidence.jsonl</code> and
+blocks only under <code>stop_action: block</code>
+(<code>lib/hook_stop.py:116-162</code>). The commit gate does the same
+before <code>git commit</code> and <code>git push</code>
+(<code>lib/hook_pre_tool_bash.py:43-56</code>).</li>
+<li><strong>Delete.</strong> <code>/presence-reset</code> removes the
+current repo's directories, the telemetry directory, or all state, each
+behind an <code>AskUserQuestion</code> confirmation the command text
+asks for (<code>commands/presence-reset.md:13-35</code>).
+<code>drop_encrypted_entries</code> removes every encrypted model entry
+after a key rotation (<code>lib/model.py:151-166</code>).</li>
+<li><strong>Tests.</strong> <code>tests/test_model.py</code>,
+<code>test_model_encryption.py</code>,
+<code>test_model_redaction.py</code>, <code>test_telemetry.py</code>,
+<code>test_mcp_server.py</code>,
+<code>test_agents_md_zerotrust.py</code> and <code>test_audit.py</code>
+cover the memory paths.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>~/.claude/presence/
+  projects/&lt;repo_id&gt;/model.md       header + &quot;## YYYY-MM-DD HH:MM&quot; entries
+  projects/&lt;repo_id&gt;/last_seen      unix ts of the last SessionStart
+  projects/&lt;repo_id&gt;/worktree.json  tree hashes, no content
+  events/&lt;repo_id&gt;/pending.jsonl    {ts, kind: edit|bash|test_pass|..., cmd|path}
+  telemetry/claims.jsonl            {ts, kind, repo, root, sha, message, intent}
+  telemetry/confidence.jsonl        {ts, claim, verified: true|false|null, ...}
+  audit.jsonl, audit.head           {ts, event, preset, details, prev_hash, hash}</code></pre>
+<p>A model entry has one field, its heading timestamp, written as local
+time to the minute (<code>lib/model.py:109-110</code>). There is no id,
+author, session, source, status or validity time. Under
+<code>zerotrust</code> each entry is one AES-GCM envelope line and the
+header stays plain (<code>lib/model.py:31-52</code>). Entries that
+another key wrote become one placeholder line on read.</p>
+<p>The scope is the directory. Two clones with the same
+<code>origin</code> share one model, and a repository without a remote
+is keyed by its path, so moving it starts an empty one
+(<code>lib/_common.py:265-272</code>). Claims carry <code>repo</code>
+and the absolute <code>root</code>
+(<code>lib/telemetry.py:87-95</code>); confidence rows carry neither
+(<code>lib/telemetry.py:116-122</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There is no search. <code>gather_model</code> reads the whole model
+and passes <code>max_chars=max_tokens * 4</code>, 16,000 characters
+under the default preset (<code>lib/hook_session_start.py:61-69</code>).
+Over the cap, <code>read_model</code> splits on <code>\n## </code>,
+keeps the header, and walks backward from the newest entry, keeping each
+that fits and stopping at the first that does not
+(<code>lib/model.py:71-85</code>).</p>
+<p>Two consequences follow from that loop. The curator writes its
+consolidated <code>## Stable facts</code> section first, directly after
+the header (<code>agents/model-curator.md:41-57</code>). Once later
+entries fill the budget, the consolidated facts are the first thing
+elided. And one entry larger than the budget stops the walk, so
+everything older is dropped with it. The elision marker tells the model
+to run <code>/presence-doctor</code> to compress
+(<code>lib/model.py:85</code>); compression is
+<code>/presence-curate</code>, and <code>lib/doctor.py</code> contains
+no curate or compress path.</p>
+<p>The agent can re-read the model mid-session through the skill's
+snippet (<code>skills/project-model/SKILL.md:14-20</code>). The MCP
+server returns the model of the repository at the server's working
+directory, as its documentation states
+(<code>lib/mcp_server.py:88-92</code>,
+<code>docs/mcp.md:145-150</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The agent decides when to write, and the only filter is the skill's
+four conditions plus redaction. Redaction runs on every model write, at
+<code>standard</code> by default and <code>aggressive</code> under
+<code>zerotrust</code> and <code>enterprise-strict</code>, with optional
+PII and PCI profiles (<code>lib/model.py:97-104</code>,
+<code>lib/redact.py:1-12</code>). Nothing deduplicates, merges or checks
+a new note against an older one.</p>
+<p>A write is synchronous and costs a file append, with no model call.
+It is not visible to the current session's injected context. The next
+SessionStart injects it, and the skill's read snippet or the MCP
+resource shows it at once. No background pass rewrites the store.
+Curation rewrites it whole when a person runs the command, with whatever
+model the session uses.</p>
+<p>Per turn, the SessionStart block is bounded by
+<code>max_tokens</code> (4,000 to 8,000 tokens by preset) and sits at
+the session's start. The per-prompt event digest is capped at 20 lines
+(<code>lib/events.py:132-155</code>) and arrives with each prompt.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent's memory surface is prose and Bash. The project-model skill
+gives it read and append snippets that import <code>lib/model.py</code>
+directly. The curator uses <code>lib/cli.py model show</code> and
+<code>model replace</code>, which any session can run, since neither
+checks who calls it (<code>lib/cli.py:100-115</code>). The outcome-check
+skill tells the agent to read the claims log filtered to its repo id and
+mark reverted shas from <code>outcomes.jsonl</code>
+(<code>skills/outcome-check/SKILL.md:20-31</code>).</p>
+<p>Injection is automatic at SessionStart and on each prompt. The
+context is wrapped in named XML-style tags that
+<code>docs/architecture.md</code> calls part of the public contract.
+Another tool reads the same state through the MCP resources or, with
+<code>PRESENCE_HOST=agents_md</code>, through a section of
+<code>AGENTS.md</code>, which <code>zerotrust</code> refuses to write
+into the repository
+(<code>lib/adapters/agents_md.py:113-122</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The evidence gate stops at the memory.</strong> The tree
+snapshot uses a throwaway <code>GIT_INDEX_FILE</code> and
+<code>GIT_OBJECT_DIRECTORY</code>, so the repository gains no objects
+and no content is stored (<code>lib/worktree.py:70-96</code>).
+Completion claims are judged against it. A model note saying "test
+command: <code>make test-auth</code>" is written without any of that and
+injected into every later session.</p>
+<p><strong>The outcome log forgets its findings.</strong> A revert is
+reported in the first session after it and in no other.
+<code>outcomes.jsonl</code> has no writer outside <code>tests/</code>
+and <code>tests/fixtures/make_state_fixture.py</code>. So the
+outcome-check skill's <code>REVERTED</code> mark cannot appear, and the
+README's "your last 3 changes here were reverted within 24h" is a
+once-only line. The <code>gh_pr_check</code> flag, on in
+<code>team-oss</code> and <code>enterprise-strict</code>, has no reader
+in <code>lib/</code> or <code>ext/src</code> either, so no PR close is
+detected.</p>
+<p><strong>The audit chain does not cover memory.</strong>
+<code>audit.append</code> writes a SHA-256 chained line with a sidecar
+head that detects tail truncation (<code>lib/audit.py:89-127</code>).
+Its producers are an integrity failure
+(<code>lib/hook_session_start.py:226-233</code>), a preset switch
+(<code>lib/presets.py:104-109</code>), a sealed snapshot's export or
+restore (<code>lib/snapshot.py:208-213</code>, <code>:282</code>,
+<code>:488</code>) and a rotation (<code>lib/audit.py:228</code>). The
+preset-switch record assigns the new name before reading
+<code>previous</code>, so <code>previous</code> always equals the new
+preset (<code>lib/presets.py:101</code>, <code>:107</code>).
+<code>zerotrust.json</code> and <code>enterprise-strict.json</code> set
+<code>model.audit_log</code> and <code>telemetry.audit_log</code> to
+true (<code>presets/zerotrust.json:8</code>, <code>:13</code>), and no
+code reads them. <code>tests/test_readme_presets.py:40</code> and
+<code>:51</code> assert the README table says "audit" exactly where the
+flags are set.</p>
+<p><strong>Fail-closed integrity covers the plugin, not the
+notes.</strong> Under a preset with <code>integrity.fail_closed</code>,
+a changed, missing or extra plugin file, or a broken audit chain, makes
+every hook inert for the session
+(<code>lib/hook_session_start.py:181-267</code>, <code>:283-288</code>).
+The state directory is re-tightened to
+<code>0700</code>/<code>0600</code> first
+(<code>lib/hook_session_start.py:277</code>). The manifest covers files
+under the plugin root (<code>lib/integrity.py:21-26</code>), not
+<code>model.md</code>, and a plain model is editable by any process
+running as the user.</p>
+<p><strong>Prompt-injected notes.</strong> A note is whatever the agent
+appends. Text the agent read in the repository can reach the model and
+then every later session, past everything but secret redaction. Under
+<code>zerotrust</code>, the settings-immutability unlock gates
+<code>settings.json</code> and preset writes only
+(<code>lib/unlock.py:1-12</code>).</p>
+<p><strong>Marks.</strong> None is awarded.</p>
+<ul>
+<li><code>audit_log</code> is withheld: the chain is append-only and
+real, but no model or telemetry mutation is one of its events, and the
+flags that name it are unread.</li>
+<li><code>scope_enforced</code> is withheld: the model and events are
+separated by directory, a physical partition. The one shared file with a
+scope key, <code>claims.jsonl</code>, is filtered on <code>repo</code>
+in the revert scan (<code>lib/telemetry.py:186</code>). It holds a
+record of commits that happened, which cannot turn out false, so it
+fails the mechanism test.</li>
+<li><code>trust_state</code> is withheld: <code>confidence.jsonl</code>
+carries <code>verified: true|false|null</code>, but it is a verdict on a
+turn's completion claim, and no model entry has a status.</li>
+<li><code>human_review</code> is withheld: curation is started by a
+person's slash command and run by a subagent with no pending state.
+<code>model replace</code> and the append are open to any session.</li>
+<li><code>negative_eval</code> is withheld:
+<code>test_model_redaction.py</code> asserts a secret never reaches the
+file or <code>read_model</code>
+(<code>tests/test_model_redaction.py:39-43</code>, <code>:95-98</code>).
+That is a write-time redaction decision, not retrieval excluding a
+stored record, and the assertion at <code>:95-98</code> would pass on an
+empty read.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and aimed at the gate, the hooks, encryption and
+redaction. For the memory: <code>tests/test_model.py</code> checks
+appending, accumulation, elision under a cap and Unicode;
+<code>test_model_encryption.py</code> checks per-entry envelopes,
+refusal without a key and mixed files;
+<code>test_model_redaction.py</code> checks five secret shapes, the
+levels and profiles. <code>test_mcp_server.py</code> covers the
+resources' shape. The elision test asserts the length and that
+<code>"elided"</code> or the header appears
+(<code>tests/test_model.py:20-25</code>). It does not assert which
+entries survive.</p>
+<p>Nothing tests curation: there is no fixture of a model before and
+after the curator, and no check that a consolidated section survives
+elision. Nothing tests a revert surfacing in a second session.
+<code>bench/</code> measures hook latency with a seeded 10 KB model
+(<code>bench/session_start_populated.py</code>), not memory quality.
+There is no paper; <code>docs/architecture.md</code> cites four 2026
+arXiv papers as related work on checking claims against evidence.</p>
+<p>Tests I would want first: a model with a consolidated section and
+16,000 characters of later entries, asserting what the session receives;
+a second SessionStart after a revert; and a write from one repository's
+session read from another repository's working directory.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li>Bind evidence to a git tree, not a timestamp. Snapshot the working
+copy into a throwaway index and object directory, store only the tree
+id, and compare ids at the moment a claim is judged.</li>
+<li>Redact at the one write path where the model chooses the text, and
+test each secret shape against the file and the read, not only the
+function.</li>
+<li>Encrypt per entry and refuse the write when encryption is required
+and unavailable, rather than falling back to plain text.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li>A consolidation pass that drops "superseded" entries without keeping
+what it dropped or why. The next reader cannot tell a pruned fact from
+one never written.</li>
+<li>A newest-first truncation over a file whose consolidated summary
+sits at the top. Order the elision by what the summary is for, or pin
+it.</li>
+<li>Preset flags whose only consumer is a test that keeps the README in
+step with them. A table can then promise an audit log the code never
+writes.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Use presence for what it checks: whether an agent ran the tests on
+the code it is calling done. That gate is careful and offline. The
+memory beside it suits a single developer who reads
+<code>model.md</code> now and then and runs the curator by hand. Someone
+who needs to know where a remembered fact came from, or to undo a
+curation, should keep these notes in the repository under git
+instead.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How large do real models grow before curation, and does the
+consolidated section survive elision in practice? Running the system
+would show it.</li>
+<li>Is <code>record_outcome</code> meant to be called from the revert
+scan, and was the <code>gh</code> PR check implemented in an earlier
+version and removed? The changelog and issue history would say.</li>
+<li>Does any user run <code>/presence-curate</code> routinely, given
+that SessionStart only hints?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>lib/_common.py</code>
+(<code>repo_id</code>, <code>project_dir</code>,
+<code>events_dir</code>, <code>telemetry_dir</code>,
+<code>atomic_write</code>, <code>append_jsonl</code>),
+<code>presets/*.json</code>, <code>presets/_schema.json</code>.</li>
+<li><strong>Model write and read:</strong> <code>lib/model.py</code>,
+<code>lib/cli.py</code> (<code>run_model</code>),
+<code>lib/redact.py</code>,
+<code>skills/project-model/SKILL.md</code>.</li>
+<li><strong>Curation:</strong> <code>agents/model-curator.md</code>,
+<code>commands/presence-curate.md</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>lib/hook_session_start.py</code>,
+<code>lib/hook_user_prompt_submit.py</code>,
+<code>lib/events.py</code>.</li>
+<li><strong>Telemetry and gate:</strong> <code>lib/telemetry.py</code>,
+<code>lib/hook_post_tool_bash.py</code>, <code>lib/hook_stop.py</code>,
+<code>lib/hook_pre_tool_bash.py</code>, <code>lib/worktree.py</code>,
+<code>skills/outcome-check/SKILL.md</code>.</li>
+<li><strong>Audit and integrity:</strong> <code>lib/audit.py</code>,
+<code>lib/integrity.py</code>, <code>lib/presets.py</code>,
+<code>lib/unlock.py</code>, <code>lib/snapshot.py</code>.</li>
+<li><strong>Projections:</strong> <code>lib/mcp_server.py</code>,
+<code>lib/adapters/agents_md.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_model.py</code>,
+<code>tests/test_model_encryption.py</code>,
+<code>tests/test_model_redaction.py</code>,
+<code>tests/test_readme_presets.py</code>,
+<code>tests/test_mcp_server.py</code>,
+<code>tests/test_agents_md_zerotrust.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root of the clone at the pinned revision. Each
+pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -I -E "record_outcome|outcomes_path|outcomes.jsonl"</code>
+— <code>lib/telemetry.py:26-27</code>, <code>:107-108</code>,
+<code>lib/doctor.py:18</code>, <code>:285</code> (a file size),
+<code>skills/outcome-check/SKILL.md</code>,
+<code>docs/architecture.md:28</code>, and tests and fixtures; no call to
+<code>record_outcome</code> in <code>lib/</code> or
+<code>ext/</code>.</li>
+<li><code>git grep -n -I 'audit_log' -- lib ext hooks commands install.sh</code>
+— no match. Control: <code>git grep -c -I 'audit_log' -- presets</code>
+matches three files.</li>
+<li><code>git grep -n -I "gh_pr_check"</code> — docs, presets,
+<code>tests/contract_snapshot.json</code> and
+<code>tests/test_readme_presets.py</code>; no reader in
+<code>lib/</code> or <code>ext/src</code>. Control:
+<code>git grep -n -I -E '"gh"' -- lib</code> matches
+<code>lib/ci_evidence.py:49</code>.</li>
+<li><code>git grep -n -I -E "audit_append|audit\.append|from audit import" -- lib hooks commands skills agents install.sh</code>
+— <code>lib/hook_session_start.py</code>, <code>lib/presets.py</code>,
+<code>lib/snapshot.py</code>, <code>lib/doctor.py</code>,
+<code>lib/integrity.py</code>; plus <code>append(</code> inside
+<code>lib/audit.py:228</code>. None in <code>lib/model.py</code> or
+<code>lib/telemetry.py</code>.</li>
+<li><code>git grep -n -I -i -E "curate|compress" -- lib/doctor.py commands/presence-doctor.md</code>
+— no match. Control:
+<code>git grep -c -I -i -E "curate|compress" -- commands/presence-curate.md</code>
+returns 3.</li>
+<li><code>git grep -n -I "append_observation"</code> —
+<code>lib/model.py:107</code>, a docstring in
+<code>lib/snapshot.py</code>,
+<code>skills/project-model/SKILL.md:36-37</code>, and tests and
+fixtures; the skill's snippet is the only product writer.</li>
+<li><code>git grep -n -I -E "is_unlocked|require_unlock|from unlock import" -- lib</code>
+— <code>lib/doctor.py</code>, <code>lib/presets.py</code> and
+<code>lib/unlock.py</code>; <code>lib/model.py</code> does not consult
+it.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-10</strong> — <a
+href="https://github.com/sara-star-quant/presence/commit/219ca6c24f648a23a7c0bc778a12e16b6ae82e8a"><code class="commit-id" title="219ca6c24f648a23a7c0bc778a12e16b6ae82e8a">219ca6c2…</code></a>
+— first report, at the commit adding the v0.17.0 state fixture, one
+after the v0.17.0 release, dated 6 December 2026. No mark; the
+near-misses are in <a href="#9-reliability-safety-and-trust">section
+9</a>. Screened before reading: three auto-run surfaces, a Claude Code
+plugin manifest and <code>hooks/hooks.json</code>, read as data and
+never installed. Read with <code>git grep</code> and <code>sed</code>;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

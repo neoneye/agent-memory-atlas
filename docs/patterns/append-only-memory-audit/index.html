@@ -1370,6 +1370,20 @@ every logged file whose hash has moved since its last event
 leaving a permanent alarm. Two limits: the actor is whatever the caller
 declares, and the chain is unkeyed, so it shows a careless edit and not
 a deliberate one.</p>
+<p><a href="../../systems/presence/">presence</a> builds the chain and
+points it away from the memory. <code>audit.append</code> writes
+SHA-256-chained lines with a sidecar head that detects a truncated tail,
+and its producers are an integrity failure, a preset switch, a sealed
+snapshot's export or restore, and a rotation
+(<code>lib/audit.py:89-127</code>, <code>lib/presets.py:104-109</code>).
+No model or telemetry write is among them. The <code>zerotrust</code>
+and <code>enterprise-strict</code> presets set
+<code>model.audit_log</code> and <code>telemetry.audit_log</code> to
+true, no code reads either flag, and the one test that mentions them
+keeps the README's preset table saying "audit" wherever they are set
+(<code>presets/zerotrust.json:8</code>, <code>:13</code>,
+<code>tests/test_readme_presets.py:40</code>, <code>:51</code>). A
+whole-file <code>model replace</code> leaves no trace.</p>
 <p><a href="../../systems/epicode/">Epicode</a> writes its audit entries
 as memories, so the memory pipeline acts on them. Bulk quarantine, bulk
 restore and the dry-run confirm route each create an

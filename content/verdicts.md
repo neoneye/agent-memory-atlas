@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 981 reports.**
+**This page covers all 982 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9133,3 +9133,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 46,421 lines of Rust in the backend, version 3.0.1, 458 commits from 10 June to 10 December 2026, most under the maintainer's accounts beside Dependabot and release-bot commits; 396 Rust test attributes run in CI, none run here. The S1 benchmark harness is in a private repository. One mark: `negative_eval`.
 - Study when: a hosted memory service must isolate many users by directory, reconcile near-duplicates at write time without deleting, and rank by label and era as well as by text.
 - Do not copy when: a corrected fact must stay out of every read path including the session-start context, a past date must be queryable after a correction, or a change to memory must leave a record that cannot itself be deduplicated or rewritten.
+
+### [`presence`](../systems/presence/)
+- Best idea: bind test evidence to the exact working tree: a throwaway `GIT_INDEX_FILE` and object directory give a tree id without adding objects or storing content, and the Stop and commit gates compare ids rather than timestamps (`lib/worktree.py`, `lib/hook_stop.py`).
+- Second idea: redact at the one write path whose text the model chooses, encrypt per entry under `zerotrust`, and refuse the write when encryption is required and unavailable, each tested against the file and the read (`lib/model.py`, `tests/test_model_redaction.py`).
+- Biggest risk: the injected model is the one store no evidence gate reads; an agent's note enters with no source or status and reaches every later session.
+- Second risk: curation drops "superseded" entries with no record, the elision drops the consolidated facts first, and the outcome and audit paths the presets advertise are unwired (`record_outcome` has no caller; `model.audit_log` and `telemetry.audit_log` have no reader).
+- Most reusable component: `lib/worktree.py`'s `snapshot`, `ensure_base` and the arrived-work rule, a self-contained "has this tree passed?" check for any agent harness.
+- Maturity impression: Apache-2.0 with NOTICE and THIRD-PARTY scoping, no rider; 7,653 lines of Python in 38 modules plus optional Rust; 210 commits from 26 April to 6 December 2026, 199 by one maintainer, 41 tags to v0.17.0; 841 pytest functions in 78 files run in CI on Linux and macOS, with fuzzing.
+- Study when: you want an agent's completion claims checked offline against what actually ran on the current code.
+- Do not copy when: you need remembered facts with provenance, a correction record, or a curation you can undo.
