@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A TypeScript governance CLI for
+AI-assisted repositories that turns saved agent sessions into recallable
+procedure units and keeps skill knowledge entries with lifecycle
+status.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Forge — Agent Memory Atlas">
+    <meta property="og:description" content="A TypeScript governance CLI
+for AI-assisted repositories that turns saved agent sessions into
+recallable procedure units and keeps skill knowledge entries with
+lifecycle status.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Forge — Agent Memory Atlas">
+    <meta name="twitter:description" content="A TypeScript governance
+CLI for AI-assisted repositories that turns saved agent sessions into
+recallable procedure units and keeps skill knowledge entries with
+lifecycle status.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Forge — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Forge",
+      "description": "A TypeScript governance CLI for AI-assisted repositories that turns saved agent sessions into recallable procedure units and keeps skill knowledge entries with lifecycle status.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A repository governance CLI that turns
+saved agent sessions into procedure units and keeps skill knowledge with
+a lifecycle</p>
+          <h1>Forge</h1>
+          <p class="document-deck">A TypeScript governance CLI for
+AI-assisted repositories that turns saved agent sessions into recallable
+procedure units and keeps skill knowledge entries with lifecycle
+status.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/syrokomskyi/forge">
+              <span>Source</span>
+              <strong>syrokomskyi/forge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/syrokomskyi/forge/commit/e75d8e20a35532426cbe2bb8184c13e9f14dd764" title="e75d8e20a35532426cbe2bb8184c13e9f14dd764">
+              <span>Analyzed revision</span>
+              <code>e75d8e20…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-12</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/syrokomskyi--forge" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>syrokomskyi--forge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with package.json; no rider. The repository is an
+export that gitignores .agents/, docs/rfcs/ and docs/adrs/, so the
+design records every module header cites are absent</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>143,067
+lines of TypeScript in 480 non-test modules under src, os and bin; the
+memory paths are os/trajectory (1,301 lines of handlers), os/context
+index and assemble (644), src/knowledge (1,807) and
+src/onboarding/memory-*.ts (378)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>4,013
+commits on main from 27 July to 11 December 2026, 3,996 by Andrii
+Syrokomskyi and 17 by Devin; version 11.2.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>562
+committed *.test.ts files, 21 of them on the trajectory, context and
+knowledge paths; a committed vitest result dated 28 November 2026
+reports 5,362 tests from the upstream monorepo, which this reading did
+not run</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Forge is a TypeScript CLI that installs a governance layer into a
+repository worked on by coding agents, and its memory is files in that
+repository. The notable part is the procedure store: saved sessions
+become units admitted at extraction against a recorded verdict binding,
+outcome labels live in append-only journals replayed on every rebuild,
+and recall refuses a stale index. The weak part is what that rests on.
+The default admission signal is a commit hash the transcript mentions
+plus an empty list the agent writes, and the knowledge lifecycle is
+enforced in skill prose while the code path that serves knowledge to a
+task ignores it.</p>
+<p>Beside the procedure units sit three other stores. Skills keep
+layered knowledge entries with typed lifecycle fields. A curated
+<code>MEMORY.md</code> and daily logs are read at session start because
+the generated <code>AGENTS.md</code> says so. And the saved sessions
+themselves, annotated by the agent, feed a budgeted context slate. The
+rest of the product — RFC and ADR workflows, validators and the
+<code>forge.yaml</code> contract — governs how agents work rather than
+what they remember.</p>
+<p><strong>Licence.</strong> Apache-2.0, and the repository withholds
+the design record its code is written against. <code>.gitignore</code>
+excludes <code>.agents/</code>, <code>docs/rfcs/</code> and
+<code>docs/adrs/</code>. Module headers cite RFC numbers — the
+trajectory store alone cites RFC-1470, -1472, -1475, -1480 and -1485
+(<code>os/trajectory/trajectory.module.ts:8-15</code>) — and none of
+those files is in the tree. The latest commit's message calls this tree
+an <em>"authoritative export"</em>, and the committed vitest result
+names a path inside a <code>packages/forge</code> monorepo
+(<code>.vitest/json/output.json:1</code>). The code and its tests are
+here; the decisions behind them are not.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Four kinds of memory outlive a session. None holds a claim about the
+world; each holds a procedure, a principle or a note about how to work
+in this repository.</p>
+<p><strong>A procedure unit is a session that worked, reduced to a
+situation and a continuation.</strong> <code>trajectory.index</code>
+reads every saved session under <code>docs/sessions/</code> and its
+<code>archive/</code>, admits the ones it judges green, and writes one
+unit per admitted session: a situation key of task kind, touched path
+classes and the last three commands, and a continuation of up to eight
+commands, five decisions and a hash
+(<code>os/trajectory/handlers/trajectory-index.ts:43-63</code>,
+<code>:342-379</code>). A unit's id is
+<code>trajectory:&lt;session id&gt;</code>. Units are rebuilt from
+sessions on every run; the outcome labels are not, and live in two
+append-only journals that the rebuild replays
+(<code>:452-485</code>).</p>
+<p><strong>Admission is the only gate, and it has three
+sources.</strong> A session that names a mission whose
+<code>missions/&lt;id&gt;/evidence/validation-report.json</code> holds a
+green verdict binds that path. Otherwise a frontmatter
+<code>verdict</code> binds <code>verdict:&lt;value&gt;</code>. Otherwise
+the session is admitted when it lists at least one commit and no
+<code>remainingIssues</code> or <code>blockers</code>, and binds
+<code>signal:commits</code> (<code>:281-331</code>).
+<code>GREEN_RE</code> accepts <code>green</code>, <code>pass</code>,
+<code>passed</code>, <code>success</code>, <code>successful</code>,
+<code>verified</code>, <code>ok</code> and <code>clean</code>
+(<code>:79</code>). On every rebuild each unit's binding is re-resolved
+and a unit whose binding no longer resolves green is dropped
+(<code>:487-496</code>). The re-check bites only the evidence-file
+binding: <code>signal:commits</code> is exempt and
+<code>verdict:&lt;value&gt;</code> re-tests the string it carries
+(<code>:113-114</code>).</p>
+<p><strong>What the default path admits is decided by the transcript and
+the agent.</strong> <code>session.save</code> writes a session's
+<code>commits</code> from every 7-to-40-character hex token in the
+transcript that resolves to a commit object in the repository, and
+writes <code>decisions: []</code> and no <code>remainingIssues</code> or
+<code>verdict</code> (<code>os/session/handlers/save.ts:121-146</code>,
+<code>:210-222</code>). Those last fields are filled by the agent
+following the <code>fo-session-save</code> skill. No file in this tree
+writes a mission <code>validation-report.json</code>. In a consumer
+workspace, then, a session that quotes any existing commit hash and
+whose agent lists no remaining issue is "green".</p>
+<p><strong>A unit dies by being dropped at rebuild, and never by its
+labels.</strong> A <code>--hurt</code> label lowers a unit's
+<code>utilityScore</code> and its producer bucket's trust; nothing
+excludes a hurt unit from recall
+(<code>os/trajectory/handlers/trajectory-recall.ts:166-226</code>).</p>
+<p><strong>A knowledge entry is a principle with a lifecycle.</strong>
+Each skill declares knowledge files: <code>qa-log/</code> shards of raw
+question-and-answer pairs (L0), <code>fix-patterns.md</code> (L1) and
+<code>learned-principles.md</code> (L2). An entry is a
+<code>### K-NNNN</code> heading with a fenced
+<code>knowledge-entry</code> YAML block validated against a schema:
+<code>id</code>, <code>layer</code>, <code>created</code>,
+<code>status</code> of <code>active</code>, <code>stale</code>,
+<code>superseded</code> or <code>archived</code>, and optional
+<code>supersedes</code>, <code>expiresAt</code>,
+<code>confirmations</code>, <code>lastConfirmedAt</code>,
+<code>promotedFrom</code>, <code>class</code> and
+<code>authorityRefs</code> (<code>src/knowledge/schema.ts:20-41</code>).
+L2 entries must carry <code>confirmations</code> and
+<code>lastConfirmedAt</code> (<code>:61-76</code>). The skills tell the
+agent to apply only <code>active</code> entries and to apply an entry
+with three or more confirmations without asking
+(<code>skills/shared/grilling/SKILL.md:51</code>,
+<code>skills/fo/fo-memory-sync/SKILL.md:84</code>,
+<code>:92</code>).</p>
+<p><strong>An entry leaves the live file through compaction.</strong> An
+operator command moves expired entries, superseded entries and L0
+entries older than 90 days to a <code>&lt;file&gt;.archive.md</code>
+companion, keeps <code>superseded</code> as the status of the moved
+entry, and marks L2 entries <code>stale</code> in place when
+<code>lastConfirmedAt</code> is older than 90 days
+(<code>src/knowledge/compact.ts:105-187</code>, <code>:235-240</code>,
+<code>:317-326</code>). The shipped <code>grilling</code> skill shows
+the cycle run: its live <code>learned-principles.md</code> holds no
+entry and its archive holds 16 superseded ones, promoted into the shared
+skill's file.</p>
+<p><strong><code>MEMORY.md</code> is a note file with a size
+cap.</strong> The scaffold creates it with three sections, <em>Current
+focus</em>, <em>Decisions in flight</em> and <em>Environment notes</em>,
+and a git-ignored <code>daily/</code> directory
+(<code>src/onboarding/memory-scaffold.ts:33-47</code>). No code writes
+either; the generated <code>AGENTS.md</code> tells the agent to read
+<code>MEMORY.md</code> and the current and previous day's daily logs at
+session start
+(<code>src/onboarding/agents-generate.ts:472-477</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Forge's procedure memory admits a session on a verdict string, an evidence file or a commits signal, and a single label moves every unit a recall returned; knowledge status is honoured by skill prose and ignored by the context index</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Forge&#39;s procedure memory admits a session on a verdict string, an evidence file or a commits signal, and a single label moves every unit a recall returned; knowledge status is honoured by skill prose and ignored by the context index
+flowchart TD
+  raw[&quot;Raw session transcript&lt;br/&gt;docs/sessions/.raw&quot;]
+  raw --&gt; save[&quot;session.save&lt;br/&gt;commits = hex tokens&lt;br/&gt;that resolve in git&quot;]
+  save --&gt; annot[&quot;Agent annotates:&lt;br/&gt;summary, decisions,&lt;br/&gt;remainingIssues, verdict?&quot;]
+  annot --&gt; adm{&quot;trajectory.index&lt;br/&gt;admission&quot;}
+  adm --&gt;|&quot;evidence file green&lt;br/&gt;(no writer in tree)&quot;| unit
+  adm --&gt;|&quot;verdict string&lt;br/&gt;matches GREEN_RE&quot;| unit
+  adm --&gt;|&quot;commits listed,&lt;br/&gt;no remainingIssues&quot;| unit
+  adm --&gt;|&quot;none of these&quot;| rej[&quot;Rejected:&lt;br/&gt;no unit&quot;]
+  unit[&quot;units.yaml&lt;br/&gt;id trajectory:session&quot;]
+  unit --&gt; stale{&quot;Watermark older than&lt;br/&gt;newest session file?&quot;}
+  stale --&gt;|&quot;yes&quot;| refuse[&quot;TRAJ-02:&lt;br/&gt;recall refused&quot;]
+  stale --&gt;|&quot;no&quot;| rank[&quot;Score: tokens, path,&lt;br/&gt;bucket trust, utility,&lt;br/&gt;recency; top k, no floor&quot;]
+  rank --&gt; rj[&quot;recalls.jsonl&lt;br/&gt;appended&quot;]
+  rj --&gt; lab[&quot;outcome.record&lt;br/&gt;helped or hurt&quot;]
+  lab --&gt; all[&quot;Every unit in that&lt;br/&gt;recall labelled&quot;]
+  all --&gt; oj[&quot;outcomes.jsonl&lt;br/&gt;replayed on rebuild&quot;]
+  oj --&gt; rank
+  rank ~~~ ke
+  ke[&quot;Knowledge entry&lt;br/&gt;status: active, stale,&lt;br/&gt;superseded, archived&quot;]
+  ke --&gt; skill[&quot;Skill prose:&lt;br/&gt;apply active only&quot;]
+  ke --&gt; ctx[&quot;context.index.build&lt;br/&gt;status not read&quot;]
+  ctx --&gt; slate[&quot;context.assemble&lt;br/&gt;budgeted slate&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Forge is an npm package, <code>@warpgogol/forge</code>, for Node 24
+and pnpm. <code>src/</code> is the portable core — config, registry,
+validators, onboarding and the knowledge library — and <code>os/</code>
+holds command modules, each registering commands with declared reads and
+writes (<code>os/trajectory/trajectory.module.ts:23-131</code>).
+<code>bin/</code> is the <code>forge</code> CLI. <code>skills/</code>
+ships 41 <code>SKILL.md</code> files that <code>forge init</code> and
+<code>forge upgrade</code> copy into a consumer's
+<code>.agents/skills/</code>.</p>
+<p>Every store is a file under the workspace root. Sessions are Markdown
+with YAML frontmatter in <code>docs/sessions/</code>. The trajectory
+store is <code>docs/.index/trajectory/units.yaml</code>, rewritten
+whole, and two append-only journals beside it. The context store is
+<code>docs/.index/context/index.yaml</code>, which its module contract
+calls a pure projection to drop and rebuild
+(<code>os/context/handlers/index-build.ts:3-13</code>). Knowledge files
+sit beside each skill's <code>SKILL.md</code>. There is no database,
+embedding or model call on any of these paths; a committed test asserts
+the assemble path imports no model or embedding provider
+(<code>os/context/handlers/no-model-deps.test.ts:24-41</code>).</p>
+<p>An MCP server, <code>forge agent-tools serve</code>, exposes three
+meta tools and a configurable front set. <code>command_run</code>
+validates arguments against a command's manifest schema and runs it
+(<code>os/agent-tools/server.ts:100-122</code>, <code>:354-384</code>).
+The only refusal is <code>forge.yaml</code>'s
+<code>agentTools.deny</code>, which is empty when unset
+(<code>os/agent-tools/manifest.ts:89-93</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides the CLI. No key is needed to store or recall
+anything, and nothing on the memory paths calls a model. Install is
+<code>pnpm dlx @warpgogol/forge@latest create</code>, which scaffolds a
+whole project around the memory rather than adding memory to one. Every
+store is human-readable YAML, JSONL or Markdown and repairable by hand;
+the trajectory and context indexes are meant to be deleted and rebuilt.
+The cost is adoption of the whole governance layer: the memory paths
+assume Forge's session format, skill layout and
+<code>forge.yaml</code>.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Session capture.</strong> <code>runSessionSave</code>
+converts raw ATIF transcripts into
+<code>docs/sessions/&lt;timestamp&gt;-&lt;hash&gt;.md</code>, routing
+the write to the owning checkout
+(<code>os/session/handlers/save.ts:228-240</code>). Metadata is
+extracted by regex: RFC ids, file paths, command names, and commit
+hashes verified against git (<code>:121-146</code>,
+<code>:361-363</code>). Semantic fields are left for the
+<code>fo-session-save</code> skill
+(<code>skills/fo/fo-session-save/SKILL.md:55-73</code>).</li>
+<li><strong>Procedure extraction.</strong>
+<code>runTrajectoryIndex</code> lists live and archived sessions,
+applies <code>--session</code> and <code>--since</code>, admits by the
+three sources, builds units, merges a vendored shard with
+<code>--import</code>, replays journals, re-resolves bindings, and
+writes <code>units.yaml</code> with a <code>sourceWatermark</code> of
+the newest session filename
+(<code>os/trajectory/handlers/trajectory-index.ts:233-504</code>).</li>
+<li><strong>Procedure recall.</strong> <code>runTrajectoryRecall</code>
+refuses with TRAJ-01 when the index is missing and TRAJ-02 when it is
+malformed, empty, unwatermarked or older than the newest session file
+(<code>os/trajectory/handlers/trajectory-recall.ts:93-164</code>). It
+scores every well-formed unit, sorts, slices to <code>k</code>, and
+appends a recall record with a derived id (<code>:183-245</code>).</li>
+<li><strong>Outcome feedback.</strong> <code>runOutcomeRecord</code>
+finds the recall in the journal, increments <code>helped</code> or
+<code>hurt</code> on every unit that recall returned, appends to
+<code>outcomes.jsonl</code>, and rewrites <code>units.yaml</code> so
+trust is current without a rebuild
+(<code>os/trajectory/handlers/outcome-record.ts:168-198</code>).</li>
+<li><strong>Context assembly.</strong> <code>runIndexBuild</code>
+catalogues session fields, knowledge entries, frictions, remediation
+rows, RFC and ADR headers, skill manifests, handoffs, queue decisions
+and trajectory units
+(<code>os/context/handlers/index-build.ts:83-339</code>).
+<code>runContextAssemble</code> scores and fills a token budget,
+charging a source's header once
+(<code>os/context/handlers/context-assemble.ts:133-245</code>).</li>
+<li><strong>Knowledge lifecycle.</strong> <code>planCompaction</code>
+and <code>executeCompaction</code>
+(<code>src/knowledge/compact.ts:105-367</code>), run by
+<code>forge.skill.knowledge.compact</code> over the skill sources under
+the forge root
+(<code>os/core/handlers/knowledge-compact.ts:39-108</code>).
+<code>planKnowledgeSync</code> and <code>syncKnowledgeFile</code> merge
+package knowledge into a consumer's copies on <code>init</code> and
+<code>upgrade</code> (<code>src/knowledge/sync.ts:342-472</code>,
+<code>src/onboarding/upgrade.ts:355-370</code>).</li>
+<li><strong>Hot memory.</strong> <code>scaffoldMemoryLayer</code> and
+<code>runMemoryCompact</code>
+(<code>src/onboarding/memory-scaffold.ts:88-135</code>,
+<code>src/onboarding/memory-compact.ts:62-189</code>).
+<code>knowledge.rebuild</code> rewrites marker-delimited regions of
+<code>MEMORY.md</code> or any declared target from authoritative rows,
+and refuses to blank-fill a region whose source produced none
+(<code>os/knowledge/handlers/knowledge-rebuild.ts:88-190</code>,
+<code>:118-126</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>ProcedureUnit</code> carries <code>situation</code>,
+<code>continuation</code>, a <code>producer</code> of
+<code>workshopId</code>, <code>sessionId</code>,
+<code>completedAt</code>, <code>verdictRef</code>,
+<code>sessionClass</code> and <code>origin</code>, plus
+<code>source</code>, <code>tokens</code>, <code>text</code>,
+<code>usedBy</code> counters and <code>utilityScore</code>
+(<code>os/trajectory/handlers/trajectory-index.ts:43-63</code>).
+<code>workshopId</code> is <code>forge.yaml</code>'s
+<code>project.name</code>, falling back to the workspace directory name
+(<code>:140-150</code>). <code>origin</code> is <code>local</code>, or
+<code>vendored</code> for a unit merged from another workspace's shard
+(<code>:436-443</code>).</p>
+<p>The journals are JSONL. A recall record holds <code>id</code>,
+<code>task</code>, <code>unitsReturned</code> and <code>at</code>; an
+outcome record holds <code>recallId</code>, <code>helped</code>,
+<code>hurt</code>, <code>note</code> and <code>at</code>
+(<code>os/trajectory/handlers/journal-io.ts:31-44</code>). Writes are
+<code>appendFile</code> only, and a crash-truncated last line is dropped
+on read without losing the file (<code>:73-107</code>). A one-time
+migration appends older YAML journals into JSONL, deduplicated
+(<code>:177-243</code>).</p>
+<p>Knowledge entries are the richest record: a stable id, a layer, a
+four-value status, a <code>supersedes</code> list, an expiry date, a
+confirmation count, promotion links in both directions, and, for
+<code>class: authz-relevant</code>, required <code>authorityRefs</code>
+(<code>src/knowledge/schema.ts:26-41</code>).
+<code>knowledge.authz.probe</code> fails an authorization-relevant entry
+with no authority reference as KAUTHZ-01
+(<code>os/knowledge/knowledge.module.ts:64-87</code>). Consumer-authored
+entries take <code>L-K-NNNN</code> ids so they cannot collide with the
+package's <code>K-NNNN</code>.</p>
+<p>There is no scope key on any record. A store is the repository it
+sits in. Time is <code>created</code>, <code>lastConfirmedAt</code> and
+<code>expiresAt</code> on knowledge entries and <code>completedAt</code>
+on units; none records when something became true.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Trajectory recall is lexical, weighted and always
+full.</strong> A task token of three or more characters scores 2 per hit
+against the task kind, recent actions and text; a <code>--paths</code>
+term scores 3 per matching path class; producer trust adds up to 2,
+<code>utilityScore</code> adds half its value, and a unit under six
+months old adds up to 1
+(<code>os/trajectory/handlers/trajectory-recall.ts:183-224</code>).
+Trust is <code>helped / (helped + hurt)</code> per
+<code>{workshopId, sessionClass}</code> bucket, 0.5 when unlabelled
+(<code>:166-181</code>). Every unit receives the trust term, so a unit
+with no lexical or path overlap still scores, and the slice to
+<code>k</code> returns up to <code>k</code> units whatever they match
+(<code>:225-226</code>). Ties sort by id.</p>
+<p><strong>Recall refuses rather than serving a stale index.</strong> If
+a session file newer than the index's watermark exists, recall returns
+TRAJ-02 and no units (<code>:157-164</code>). The context path only
+warns in the same situation
+(<code>os/context/handlers/context-assemble.ts:196-214</code>).</p>
+<p><strong>Context assembly is a budgeted slate over many
+kinds.</strong> Score is lexical hits with prefix tolerance times a kind
+weight, recency over a year, path hits, and small bonuses for knowledge
+confirmations and friction recurrences
+(<code>os/context/handlers/context-assemble.ts:72-131</code>). Knowledge
+entries weigh most at 1.2. The default budget is 4,000 tokens, estimated
+at four characters per token (<code>:140</code>,
+<code>os/context/handlers/index-build.ts:64-66</code>). Every slate unit
+carries its source anchor and the reasons it ranked.</p>
+<p><strong>Neither ranked path is reached by an agent
+instruction.</strong> No skill and no generated <code>AGENTS.md</code>
+line names <code>trajectory.recall</code> or
+<code>context.assemble</code>; the only guidance is a human-facing guide
+(<code>docs/guides/verification-and-evidence.md:13-24</code>). An agent
+reaches them by running the CLI or through <code>command_run</code>.
+What an agent reads by instruction is whole files:
+<code>MEMORY.md</code>, two daily logs, and each skill's knowledge files
+at that skill's start.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit commands or agent edits.
+<code>session.save</code> is deterministic; the agent fills the semantic
+fields. Knowledge entries and <code>MEMORY.md</code> bullets are written
+by the agent under skill instructions, some of which ask the operator
+first (<code>skills/fo/fo-memory-sync/SKILL.md:151</code>) and none of
+which is enforced by code. <code>trajectory.index</code> rewrites
+<code>units.yaml</code> whole on each run; the journals are the durable
+part.</p>
+<p><strong>One label credits every unit in a recall.</strong>
+<code>outcome.record</code> takes a recall id and <code>--helped</code>
+or <code>--hurt</code> and applies it to each unit the recall returned
+(<code>os/trajectory/handlers/outcome-record.ts:170-180</code>). With
+the default <code>k</code> of 5, a task that used one procedure and
+ignored four labels all five. The <code>recalled</code> counter is
+incremented once per recall however many labels it receives
+(<code>:168-170</code>).</p>
+<p><strong>Correction of knowledge is status, archival and a size
+cap.</strong> Compaction is operator-invoked and mechanical; semantic
+merging is the <code>fo-knowledge-distill</code> skill's job
+(<code>src/knowledge/compact.ts:3-9</code>). <code>memory.compact</code>
+removes whole bullets from the top of <em>Environment notes</em> until
+<code>MEMORY.md</code> fits its 4,096-character default budget, never
+touches the two protected sections, and leaves git as the only record of
+what went (<code>src/onboarding/memory-compact.ts:1-11</code>,
+<code>:62-96</code>,
+<code>src/onboarding/memory-scaffold.ts:26</code>).</p>
+<p><strong>Upgrade merges by id and never removes.</strong>
+<code>planFileSync</code> appends every package entry whose id the
+consumer's file lacks, keeps the consumer's version of a shared id, and
+reports it as a conflict (<code>src/knowledge/sync.ts:362-372</code>).
+Its contract says deletions are never propagated (<code>:7</code>). Two
+consequences follow. An entry the package later marks superseded stays
+as the consumer last received it. And an upstream entry a consumer
+deletes from its copy is appended again at the next
+<code>forge upgrade</code>; marking it superseded instead keeps the id
+and survives.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No write blocks on a model. A new session is recallable only after
+<code>trajectory.index</code> runs, and recall refuses until then, so
+the lag is whatever the operator's habit is. Every index run re-reads
+every session and both journals, so its cost grows with the session
+archive rather than with the day's work. The context index takes the
+last 200 live sessions
+(<code>os/context/handlers/index-build.ts:95</code>). Nothing is
+injected per turn by code; the context slate is bounded by its budget,
+and what the agent reads by instruction is bounded by the
+4,096-character <code>MEMORY.md</code> cap and the knowledge budgets
+<code>forge doctor</code> reports.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The integration is instructions plus a CLI. <code>forge init</code>
+and <code>forge upgrade</code> copy the skills, and
+<code>forge.agents.generate</code> writes an <code>AGENTS.md</code>
+whose memory section tells the agent what to read at session start; the
+section is advisory by its own wording
+(<code>src/onboarding/agents-generate.ts:472-477</code>). Skills tell
+the agent when to read and append knowledge files. Agents with shell
+access run <code>forge</code> commands; MCP clients get
+<code>command_search</code>, <code>command_describe</code> and
+<code>command_run</code>, which together reach every command, including
+<code>trajectory.outcome.record</code>,
+<code>knowledge.conflicts.resolve</code> and
+<code>memory.compact</code>, unless a deny list names them.</p>
+<p>Adapting the trajectory store to another agent means producing
+Forge's session frontmatter: <code>commits</code>,
+<code>commands</code>, <code>files</code>, <code>types</code>,
+<code>date</code>, and a <code>verdict</code> or an evidence file if the
+admission is to mean more than a commit signal.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance is recorded on procedure units and not checked on
+the default path.</strong> <code>verdictRef</code> names what admitted a
+unit, and the rebuild drop is a real mechanism for evidence files
+(<code>os/trajectory/handlers/verdict-binding.test.ts:275-294</code>).
+Nothing in this tree writes those files, so a consumer's units bind
+<code>verdict:&lt;value&gt;</code>, which an agent writes, or
+<code>signal:commits</code>, which a transcript quoting any existing
+commit satisfies.</p>
+<p><strong>Vendored units are confined and shape-checked.</strong> A
+shard must declare <code>forge/trajectory-shard@1</code>; malformed
+units are skipped and counted, numeric fields must be finite, and a
+binding path outside the workspace root is unresolvable
+(<code>os/trajectory/handlers/trajectory-index.ts:98-101</code>,
+<code>:188-220</code>, <code>:390-450</code>). On export a path binding
+is rewritten to the verdict string it resolved, so the consumer trusts
+the origin's word, weighted by the origin's bucket
+(<code>:153-181</code>). The comment at <code>:382-385</code> says
+vendored units are merged at trust <em>review</em>; no field or filter
+carries that.</p>
+<p><strong>The knowledge lifecycle has no reader in code that
+excludes.</strong> The status field is read to count budgets, to skip
+stale and archived entries in duplicate detection, and to choose what
+compaction archives (<code>src/knowledge/budgets.ts:97</code>,
+<code>src/knowledge/promote.ts:41-45</code>,
+<code>src/knowledge/compact.ts:135</code>).
+<code>context.index.build</code> parses each entry's fence and keeps
+<code>layer</code>, <code>confirmations</code> and <code>created</code>,
+not <code>status</code>
+(<code>os/context/handlers/index-build.ts:121-156</code>). A stale
+principle therefore competes in the context slate at the highest kind
+weight, boosted by the confirmations it earned before going stale.</p>
+<p><strong>Compaction and the copies agents read are in different
+places.</strong> <code>forge.skill.knowledge.compact</code> finds
+Forge's own skills under the forge root — <code>packages/forge</code>,
+<code>node_modules/@warpgogol/forge</code>, or the source tree
+(<code>os/core/handlers/knowledge-compact.ts:47-72</code>,
+<code>src/config/forge-config.ts:873-894</code>). A consumer's agents
+read the copies in <code>.agents/skills/</code>, which compaction does
+not visit for those skills.</p>
+<p><strong>The memory files are under the agent's write access.</strong>
+<code>AGENTS.md</code>, <code>MEMORY.md</code>, knowledge files and
+session frontmatter are files the agent edits as part of its work. The
+trust-boundary controls in the README — a frozen policy surface and
+CODEOWNERS on <code>forge.yaml</code>, <code>.forge/</code>,
+<code>hooks/</code> and workflows — do not name them.</p>
+<p><strong>No mark, and four came close.</strong>
+<code>trust_state</code> is withheld because the withholding states
+exist as a field and are honoured only by skill prose: the one code path
+that serves knowledge to a task, the context index, does not read the
+field. <code>negative_eval</code> is withheld because the must-not cases
+assert on <code>units.yaml</code>, the store, rather than on a recall
+result (<a href="#10-tests-evals-and-benchmarks">section 10</a>).
+<code>audit_log</code> is withheld because <code>recalls.jsonl</code>
+and <code>outcomes.jsonl</code> record retrievals and feedback, not
+mutations; <code>units.yaml</code>, knowledge files and
+<code>MEMORY.md</code> are rewritten in place, and git history is the
+only record of what changed.</p>
+<p><code>human_review</code> is withheld because the operator questions
+in <code>fo-memory-sync</code> and the grilling skill are instructions
+to the model, and every writing command is reachable through
+<code>command_run</code>. <code>scope_enforced</code> does not apply:
+each repository is its own store, and the producer buckets weight trust
+without filtering. <code>expiresAt</code> is a record expiry, not a
+validity interval, so <code>bitemporal</code> does not apply either.
+Sync by id union is the opposite of a <code>tombstone</code>.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The trajectory path has seven test files covering admission, binding,
+confinement, journal truncation and migration, trust buckets and
+staleness (<code>os/trajectory/handlers/*.test.ts</code>). They are
+specific: one flips a green evidence file to red and asserts the next
+rebuild rejects the session
+(<code>os/trajectory/handlers/verdict-binding.test.ts:275-294</code>);
+another asserts a vendored unit with an unresolvable binding is absent
+from <code>units.yaml</code> beside an admitted local unit
+(<code>:176-203</code>). The context path has five, including a
+recall-at-budget evaluator, <code>context.slate.eval</code>, whose dev
+set directory <code>docs/context-devset/</code> is not in this tree. The
+knowledge library has tests for schema, compaction, promotion,
+serialisation and sync (<code>src/knowledge/*.test.ts</code>,
+<code>src/knowledge/__tests__/</code>).</p>
+<p>The negative assertions are about the index file, not about a recall
+result: the red session's test checks counts, and the drop tests check
+<code>units.yaml</code> with <code>not.toContain</code>
+(<code>os/trajectory/handlers/trajectory-index.test.ts:85-90</code>,
+<code>verdict-binding.test.ts:202</code>). No case asserts that a recall
+leaves out a hurt or unrelated unit, or that the context slate leaves
+out a superseded entry. That is why <code>negative_eval</code> is
+withheld.</p>
+<p>No benchmark of retrieval quality is committed and no paper is cited.
+The README's fleet table is the project's own line-count instrument, and
+the README says so.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Bind each admitted memory to the evidence that admitted it,
+and re-resolve it on rebuild.</strong> A path, a recorded value or a
+named signal, written on the record, makes "why is this here" answerable
+and lets evidence turning red retire the memory.</li>
+<li><strong>Keep labels in append-only journals and the index as a
+projection.</strong> A rebuilt index replays the journals, so feedback
+outlives every schema change.</li>
+<li><strong>Refuse to serve an index older than its sources.</strong> A
+watermark of the newest source and a hard error costs one
+comparison.</li>
+<li><strong>Require an authority reference on authorization-shaped
+knowledge.</strong> A class marker plus a blocking check stops a
+remembered permission from standing on recollection alone.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An admission gate whose evidence the producer
+writes.</strong> If the agent fills <code>remainingIssues</code> and
+<code>verdict</code>, admission measures the agent's account of
+itself.</li>
+<li><strong>Labelling a result set instead of the item used.</strong>
+Credit every recalled unit and the units that were ignored learn as fast
+as the one that helped.</li>
+<li><strong>A lifecycle enforced in prose beside a code path that serves
+the same records.</strong> Put the status filter in the indexer the
+slate reads.</li>
+<li><strong>Sync by id union without a removal record.</strong> A
+deletion downstream comes back, and a supersession upstream never
+arrives.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Forge is a governance framework with memory inside it, and the memory
+only makes sense if the whole framework is adopted: its session format
+feeds the trajectory store, its skills write the knowledge files, and
+its <code>AGENTS.md</code> tells the agent what to read. A team already
+running Forge gets procedure recall and a principle lifecycle at no
+infrastructure cost. A team that wants memory for an existing agent
+should read the trajectory module for its admission and journal design
+and build the rest itself.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>What writes
+<code>missions/&lt;id&gt;/evidence/validation-report.json</code>
+upstream, and does a consumer workspace ever have one?</li>
+<li>Is the trust <em>review</em> the shard-merge comment names meant to
+become a field that recall filters on?</li>
+<li>Should <code>outcome.record</code> take the unit ids that were used
+rather than the recall?</li>
+<li>Should <code>context.index.build</code> drop non-active knowledge
+entries, and should compaction visit <code>.agents/skills/</code>
+copies?</li>
+<li>Is <code>forge.skill.knowledge.compact</code> meant to run against
+<code>node_modules/@warpgogol/forge</code> in a consumer workspace?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Trajectory store:</strong>
+<code>os/trajectory/trajectory.module.ts</code>,
+<code>os/trajectory/handlers/trajectory-index.ts</code>
+(<code>runTrajectoryIndex</code>, <code>ProcedureUnit</code>,
+<code>verdictRefResolvesGreen</code>, <code>isShardUnit</code>),
+<code>trajectory-recall.ts</code> (<code>runTrajectoryRecall</code>),
+<code>outcome-record.ts</code> (<code>runOutcomeRecord</code>),
+<code>journal-io.ts</code> (<code>appendJsonl</code>,
+<code>readJsonl</code>, <code>nextRecallSeq</code>).</li>
+<li><strong>Sessions:</strong> <code>os/session/handlers/save.ts</code>
+(<code>runSessionSave</code>, <code>buildSessionMarkdown</code>,
+<code>extractCommitHashes</code>),
+<code>os/session/frontmatter-io.ts</code>.</li>
+<li><strong>Context:</strong>
+<code>os/context/handlers/index-build.ts</code>
+(<code>runIndexBuild</code>), <code>context-assemble.ts</code>
+(<code>scoreUnit</code>, <code>runContextAssemble</code>),
+<code>context-slate-eval.ts</code>.</li>
+<li><strong>Knowledge:</strong> <code>src/knowledge/schema.ts</code>,
+<code>parse.ts</code>, <code>serialize.ts</code>,
+<code>compact.ts</code>, <code>sync.ts</code>, <code>promote.ts</code>,
+<code>budgets.ts</code>;
+<code>os/core/handlers/knowledge-compact.ts</code>;
+<code>os/knowledge/knowledge.module.ts</code> and its three
+handlers.</li>
+<li><strong>Hot memory:</strong>
+<code>src/onboarding/memory-scaffold.ts</code>,
+<code>src/onboarding/memory-compact.ts</code>,
+<code>src/onboarding/agents-generate.ts</code>.</li>
+<li><strong>Agent surface:</strong>
+<code>os/agent-tools/server.ts</code>, <code>manifest.ts</code>,
+<code>serve.ts</code>; skills <code>fo-session-save</code>,
+<code>fo-memory-sync</code>, <code>fo-knowledge-distill</code>,
+<code>shared/grilling</code>, <code>shared/knowledge</code>.</li>
+<li><strong>Tests:</strong>
+<code>os/trajectory/handlers/*.test.ts</code>,
+<code>os/context/handlers/*.test.ts</code>,
+<code>src/knowledge/*.test.ts</code>,
+<code>src/knowledge/__tests__/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> and <code>grep</code> from the tree
+root at the pinned revision. Each pattern was first run against a term
+it ought to match.</p>
+<ul>
+<li><code>git grep -l 'validation-report' -- ':!.vitest'</code> — four
+files, all under <code>os/trajectory/</code>: the reader, its module
+declaration and two tests. No writer.</li>
+<li><code>git grep -n -E 'trajectory\.recall|context\.assemble' -- skills src/onboarding</code>
+— no match; control
+<code>git grep -c -E 'trajectory\.recall' -- docs</code> matches three
+files.</li>
+<li><code>grep -n 'status' os/context/handlers/index-build.ts</code> —
+lines 58, 130 (a comment), 203, 224, 228 and 345; only the RFC and ADR
+header reads <code>fm.status</code>, and no line reads a knowledge
+entry's status.</li>
+<li><code>git grep -n -E 'meta\.status' -- src os ':!*.test.ts' ':!**/__tests__/**'</code>
+— <code>budgets.ts:97</code>, <code>:200</code>,
+<code>compact.ts:135</code>, <code>:146</code>, <code>:162</code>,
+<code>promote.ts:42</code>; no retrieval path.</li>
+<li><code>grep -n -E '\.filter\(|hurt' os/trajectory/handlers/trajectory-recall.ts</code>
+— token filters, the <code>isShardUnit</code> shape filter and the trust
+bucket sums; no filter on <code>hurt</code>, <code>utilityScore</code>
+or score.</li>
+<li><code>grep -n -E 'remainingIssues|verdict:' os/session/handlers/save.ts</code>
+— no match; control
+<code>grep -c 'commits' os/session/handlers/save.ts</code> returns
+8.</li>
+<li><code>git grep -n -E 'unlink|rmSync|rm\(|trashPath' -- os/trajectory os/context src/knowledge ':!*.test.ts' ':!**/__tests__/**'</code>
+— no match; control
+<code>git grep -c -E 'trashPath' -- os/session/handlers/save.ts</code>
+returns 3.</li>
+<li><code>git grep -n -E 'create_memory|memory/daily' -- src os bin</code>
+— the generated <code>AGENTS.md</code> text and the scaffold; no code
+writes a daily log.</li>
+<li><code>git ls-files | grep -i -E 'RFC-1472'</code> — no match; the
+RFC the trajectory store cites is not in the tree.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-12</strong> — <a
+href="https://github.com/syrokomskyi/forge/commit/e75d8e20a35532426cbe2bb8184c13e9f14dd764"><code class="commit-id" title="e75d8e20a35532426cbe2bb8184c13e9f14dd764">e75d8e20…</code></a>
+— first report, at e75d8e2 (the tip of <code>main</code>, a merge
+reconciling the export history, dated 11 December 2026). GitHub's
+default branch <code>develop</code> stands at 8f82fb3, 1 December 2026,
+a smaller tree that <code>main</code> is 2,145 commits ahead of, and the
+README says changes merge to <code>main</code>, so <code>main</code> was
+pinned. No mark. Screened before reading: one <code>AGENTS.md</code>,
+read as data; one build-time execution; two dependency files inside the
+cooldown window; one unpinned surface. <code>SECURITY.md</code> asks for
+private disclosure. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

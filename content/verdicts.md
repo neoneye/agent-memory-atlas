@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 984 reports.**
+**This page covers all 985 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9163,3 +9163,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider, 153 commits from 18 March to 4 December 2026 under six author identities, version 1.3.0, 8,011 lines of TypeScript and 173 test cases in 15 files run in CI; the command bodies for merge and maintain are not exercised by any test. No capability mark.
 - Study when: you are sharing a per-developer memory store across a team through git and want a retention score that measures how widely an item has spread.
 - Do not copy when: a correction or deletion must stick across machines, imported memory must keep who contributed it, or the review gate must be the consumer's rather than the producer's choice.
+
+### [`syrokomskyi-forge`](../systems/syrokomskyi-forge/)
+- Best idea: **a recorded admission binding, re-checked on rebuild.** Each procedure unit names what admitted it — an evidence path, `verdict:<value>` or `signal:commits` — and `trajectory.index` drops any unit whose evidence file stops resolving green, with a test that flips the file to red.
+- Second idea: **labels outlive the index.** Recalls and helped/hurt outcomes are appended to JSONL journals that tolerate a torn last line, and every rebuild replays them, so `units.yaml` stays a projection that can be deleted; recall refuses an index whose watermark predates the newest session file.
+- Biggest risk: **the producer writes the admission evidence.** No file in the tree writes the mission evidence the strong binding reads, so admission falls to a frontmatter verdict or to any resolvable commit hash in the transcript plus an empty `remainingIssues`, both filled by the agent.
+- Second risk: **lifecycle in prose, serving in code.** Knowledge entries carry `stale`, `superseded` and `archived`, the skills say to apply only `active`, and `context.index.build` indexes every entry without reading the status; upgrade sync never propagates a supersession to a consumer copy and re-appends an upstream entry the consumer deleted.
+- Most reusable component: `os/trajectory/handlers/journal-io.ts` with the replay loop in `trajectory-index.ts` — append-only JSONL with torn-tail handling, deduplicated migration, and label replay onto a rebuilt projection.
+- Maturity impression: Apache-2.0 with no rider, an export of a private monorepo that gitignores the RFCs its code cites; 4,013 commits from 27 July to 11 December 2026, nearly all by one author, version 11.2.1; 143,067 lines of TypeScript and 562 committed test files, seven of them on the trajectory store. No capability mark.
+- Study when: you want procedure memory distilled deterministically from agent sessions with a recorded reason for admission and a durable feedback journal.
+- Do not copy when: admission must rest on evidence the agent cannot write, feedback must credit the procedure actually used, or a status change must keep a record out of what a task is served.
