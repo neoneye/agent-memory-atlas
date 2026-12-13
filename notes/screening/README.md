@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 478 |
+| Repositories with an auto-run surface (`RUNS`) | 479 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 451 |
 | Repositories with build-time execution (`EXEC`) | 706 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -456,6 +456,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`swafra`](../../content/systems/swafra.md) | `.claude/hooks/` |
 | [`swarmai`](../../content/systems/swarmai.md) | `.claude/hooks/`, `.claude/settings.json` |
 | [`synapse-layer`](../../content/systems/synapse-layer.md) | `server.json`, `smithery.yaml` |
+| [`taku-os`](../../content/systems/taku-os.md) | `.githooks/` |
 | [`tanglies-agentos`](../../content/systems/tanglies-agentos.md) | `.vscode/settings.json`, `.vscode/tasks.json` |
 | [`team-agent-memory`](../../content/systems/team-agent-memory.md) | `.claude-plugin/`, `clients/claude-code/.claude-plugin/plugin.json`, `clients/claude-code/.mcp.json`, `clients/claude-code/hooks/`, `clients/claude-code/hooks/hooks.json` |
 | [`telemem`](../../content/systems/telemem.md) | `server.json` |

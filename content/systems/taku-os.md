@@ -1,38 +1,38 @@
 ---
 title: "Taku OS"
 eyebrow: "A phone that remembers what it saw, where an entry the user deleted stays deleted when the organizer rewords it"
-description: "An Android OS for agents whose memory app captures screens and notifications on-device and organizes them nightly into a graph, board and user card."
+description: "An Android OS for agents whose memory app captures screens, notifications and chats on-device and organizes them nightly into a graph, board and user card."
 root: ../..
 page_kind: system
 source_name: "Taku-OS/taku-os"
 source_url: https://github.com/Taku-OS/taku-os
 archive_name: "Taku-OS--taku-os"
-revision: 1b2fdbf002d5f2f43157cec102f2d5926b09ff59
-revision_url: https://github.com/Taku-OS/taku-os/commit/1b2fdbf002d5f2f43157cec102f2d5926b09ff59
-analyzed_at: 2026-12-03
+revision: a53742f8b624f72a8a830ed13bbbf2215771a0c3
+revision_url: https://github.com/Taku-OS/taku-os/commit/a53742f8b624f72a8a830ed13bbbf2215771a0c3
+analyzed_at: 2026-12-13
 licence: "Apache-2.0 in LICENSE, LICENSES/ and the package manifests, with REUSE annotations; the MIT and internal terms that preceded it kept under docs/license-history"
-size: "3,332 lines of Java in 26 files in system/memory/src, 616 in the assistant broker's memory and context classes, and 797 lines of memory tests, in a 4,072-file repository; the memory is MemoryStore.java (589 lines, about 74 KB), Recall.java (468), Privacy.java (137) and Organizer.java (155)"
-activity: "228 public commits from 18 November to 2 December 2026 by about ten names, nine of them under system/memory; the module's own notes describe versions 0.4 to 0.16 from October that predate the public history"
-tests: "about 320 `check` assertions in instrumented memory fixtures that run on an Android device or emulator, with committed outputs in docs/reviews; CI runs none of them; none run for this reading"
+size: "3,822 lines of Java in 29 files in system/memory/src, 794 in the assistant broker's memory classes (MemoryGen, MemoryBridge, MemoryDecisionJson, HarnessContext, TakuChatMemory), and 880 lines of memory tests, in a 5,169-file repository; the memory is MemoryStore.java (681 lines, about 83 KB), Recall.java (603), Privacy.java (153) and Organizer.java (156)"
+activity: "522 public commits from 18 November to 11 December 2026 under 18 author names, 13 of them under system/memory; the module's own notes describe versions 0.4 to 0.18, the earliest from October, before the public history"
+tests: "about 367 `check` assertions in instrumented memory fixtures that run on an Android device or emulator; the newest committed run output is from 0.15.1, and the 0.17 and 0.18 records say their new cases were not run; CI runs none of them; LongMemEval and LoCoMo harnesses that run a Python mirror of search are committed with their results; none run for this reading"
 capabilities: "tombstone, negative_eval"
 capability_evidence:
-  tombstone: "board and user-card entries the user deletes — the item name, the habit text, the person, or a person's note | system/memory/src/org/agentos/memory/MemoryStore.java:361-382, :322-330, system/memory/src/org/agentos/memory/Privacy.java:86-123, system/memory/src/org/agentos/memory/Organizer.java:132-139 | a delete appends the deleted value to `suppress_board` or `suppress_profile`; every later board or card version passes through `suppressBoard`/`suppressProfile` before it is saved and again before it is shown or handed to the assistant, which drop an entry equal to a deleted one after dates and filler words are removed, contained in it, or sharing half its character bigrams; the organizer's prompt also lists them under *Deleted by the user; do not restore*; clearing and rebuilding the board and card keeps the list | system/memory/tests/fixture/StoreTests.java:36-48. Limits: at most 60 entries per kind, the oldest dropped first; graph nodes are not covered, and a deleted page is blocked only by an exact digest of its source and text for 30 days (MemoryStore.java:500-503, :192)"
-  negative_eval: "the user card handed to the assistant, and the board — deleted, private and past material absent from populated results | system/memory/tests/fixture/StoreTests.java:36-48, :99-152 | the organizer is made to write back a person the user removed beside one they kept, and the card must hold exactly the kept one; a reworded board item the user removed must stay out; the per-message card built for the assistant from a graph holding due items, past items, other people's medical events and ten routine notices must contain the due items and must not contain another person's hospital stay, another person's check-up with nothing for the user to do, a payment already past, or the routine notices that lose to a penalty deadline | the same file. Limits: instrumented cases that need a device or emulator and run in no CI workflow; the board case asserts an empty list; no case asserts that a forgotten record stays out of `memory_search` beside a record that remains"
+  tombstone: "board and user-card entries the user deletes — the item name, the habit text, the person, or a person's note | system/memory/src/org/agentos/memory/MemoryStore.java:453-474, :414-422, system/memory/src/org/agentos/memory/Privacy.java:102-137, system/memory/src/org/agentos/memory/Organizer.java:133-140 | a delete appends the deleted value to `suppress_board` or `suppress_profile`; every later board or card version passes through `suppressBoard`/`suppressProfile` before it is saved and again before it is shown or handed to the assistant, which drop an entry equal to a deleted one after dates and filler words are removed, contained in it, or sharing half its character bigrams; the organizer's prompt also lists them under *Deleted by the user; do not restore*; clearing and rebuilding the board and card keeps the list | system/memory/tests/fixture/StoreTests.java:36-48. Limits: at most 60 entries per kind, the oldest dropped first; graph nodes are not covered, and a deleted page is blocked only by an exact digest of its source and text for 30 days (MemoryStore.java:592-595, :203)"
+  negative_eval: "the user card handed to the assistant, the board, and memory_search — deleted, private, past and assistant-said material absent from populated results | system/memory/tests/fixture/StoreTests.java:36-48, :99-152, :245-284 | the organizer is made to write back a person the user removed beside one they kept, and the card must hold exactly the kept one; a reworded board item the user removed must stay out; the per-message card built for the assistant from a graph holding due items, past items, other people's medical events and ten routine notices must contain the due items and must not contain another person's hospital stay, another person's check-up with nothing for the user to do, a payment already past, or the routine notices that lose to a penalty deadline; an ordinary search must not return the assistant's own earlier reply, which the same search returns when it asks what Taku recommended, and a date window outside the record's day must return nothing while the record's own day returns it | the same file. Limits: instrumented cases that need a device or emulator and run in no CI workflow; the 0.18 record says the conversation cases were compiled and not run; the board case asserts an empty list; no case asserts that a forgotten record stays out of `memory_search` beside a record that remains"
 stack_storage: "sqlite"
 stack_retrieval: "lexical, vector, graph"
 stack_source: "reviewed"
 matrix:
-  memory_unit: "An evidence record: the new lines of one captured screen or notification from a selected app, with source, title, first and last seen, revision and an on-device category; above it, versioned graph nodes (person, event, task, preference, item, place, fact) that cite evidence, a nightly board of current matters and a user card of habits and important people"
-  storage: "One app-private SQLite database: records, a deduplicated line store, vectors as blobs, append-versioned graph nodes, board and card versions, a key-value table holding the deletion suppressions, and an analysis queue"
-  retrieval: "Keyword scan over evidence, bge-small-zh vectors over evidence and nodes on-device, node keyword match, fused by reciprocal rank, then one hop along node relations; the board and a per-message user card are added to every assistant turn"
-  write: "Accessibility and notification capture, debounced 900 ms, from apps the user selects; only lines new against the last 60 pages of the same title are kept; an on-device model classifies batches of five; a nightly organizer sends new evidence through the assistant broker to the user's model account and writes graph, board and card"
+  memory_unit: "An evidence record: the new lines of one captured screen or notification from a selected app, or one turn of a conversation with the assistant, with source, title, speaker, first and last seen, revision and an on-device category; above it, versioned graph nodes (person, event, task, preference, item, place, fact) that cite evidence, a nightly board of current matters and a user card of habits and important people"
+  storage: "One app-private SQLite database: records with a speaker column, a deduplicated line store, vectors as blobs, append-versioned graph nodes, board and card versions, a key-value table holding the deletion suppressions, and an analysis queue"
+  retrieval: "Keyword scan over evidence, reduced to a question's content words when it reads as a question; multilingual bekko-embedding-v1-a8m vectors over evidence and nodes on-device; node keyword match; fused by reciprocal rank, then one hop along node relations; optional date window over first-seen time; the assistant's own replies searched only on request; up to 50 results; the board and a per-message user card are added to every assistant turn"
+  write: "Accessibility and notification capture, debounced 900 ms, from apps the user selects; only lines new against the last 60 pages of the same title are kept; with an opt-in switch, each chat turn with the assistant; an on-device model classifies captured batches of five; a nightly organizer sends new evidence, never the assistant's replies, through the assistant broker to the user's model account and writes graph, board and card"
   update_delete: "The user, or a caller of the open-access provider, edits a record (five prior versions kept) or forgets it; a forget drops the record, its vector, every node version citing it and every board and card version since it was seen, blocks the same page for 30 days, and rewinds the organizer; a deleted board or card entry is suppressed by value"
   scoping: "One device, one store; the database is private to the app's Android UID; agents read through a signature-protected provider or an open-access provider gated by caller UID and an app-permission centre; no scope key on a record"
-  integration: "Two native tools, memory_search and memory_get, in the on-device assistant; the board and user card injected each turn; proactive reminders to notifications and a home feed; a shell skill that reads and changes memory through content calls"
+  integration: "Two native tools, memory_search (limit, date window, assistant replies on request) and memory_get, in the on-device assistant; the board and user card injected each turn; proactive reminders to notifications, a home feed and the assistant's event bus; a shell skill that reads and changes memory through content calls"
   background: "Analysis batches every 15 seconds at most; nightly organizing at 23:00 or the next chance after; a 15-minute maintenance job for retention, vectors and indexes; a rebuild right after a deletion or correction"
-  trust: "Evidence is labelled untrusted reference data in every prompt; rule-based privacy filters run before saving and before showing; node status (active, done, cancelled, superseded) is written by the organizer model and filters the agenda, not search; a deletion voids what the assistant was told earlier"
-  strengths: "Deletion that reaches every derived layer and discards an organize run that overlapped it; a deleted card entry blocked by wording rather than by row; capture that stores only new lines; vectors and model on the phone"
-  risks: "The value block covers board and card only, so a graph node can come back from a new capture of the same fact; superseded and cancelled nodes are returned by search; the agent's shell skill can forget and edit records; the memory tests run in no CI workflow"
+  trust: "Evidence is labelled untrusted reference data in every prompt; rule-based privacy filters run before saving and before showing, and text in a language they cannot read is treated as sensitive; the assistant's own replies are kept out of the organizer and the card; node status (active, done, cancelled, superseded) is written by the organizer model and filters the agenda, not search; a deletion voids what the assistant was told earlier"
+  strengths: "Deletion that reaches every derived layer and discards an organize run that overlapped it; a deleted card entry blocked by wording rather than by row; the assistant's replies kept out of what memory organizes; capture that stores only new lines; vectors and model on the phone"
+  risks: "The value block covers board and card only, so a graph node can come back from a new capture of the same fact; superseded and cancelled nodes are returned by search; the agent's shell skill can forget and edit records; the memory tests run in no CI workflow, and one asserts a search cap the code has raised"
 ---
 
 ## 1. Executive Summary
@@ -40,7 +40,8 @@ matrix:
 Taku OS is an Android system built around an on-device agent, and its memory is
 one app, `org.agentos.memory`, with its own Android UID and a private SQLite
 database. It records what the user's selected apps put on screen and in
-notifications. A small on-device model classifies each record, and a nightly
+notifications and, when the user turns it on, what the user says to the
+assistant. A small on-device model classifies captured records, and a nightly
 organizer, running on the user's own model account through the assistant's
 broker, turns new records into a versioned memory graph, a "current work"
 board and a short user card. The assistant gets the board and the card on every
@@ -52,7 +53,8 @@ every board and card version written since it was seen, and an organize run
 that started before the deletion discards its result. The assistant is told on
 its next turn that what memory said before the deletion may be void. A board or card entry
 the user deletes is kept as a value and filtered out of every later version, so
-a reworded restatement stays out too.
+a reworded restatement stays out too. The assistant's own replies are stored
+apart and never organized, so memory does not feed on its own output.
 
 Weak: that value block stops at the board and the card. A forgotten page is
 blocked by an exact digest for 30 days, and nothing blocks a graph node rebuilt
@@ -73,44 +75,49 @@ downloaded at build time and pinned by SHA-256 in
 
 ## 2. Mental Model
 
-A record is evidence, never a belief. It holds what one screen or notification
-showed, labelled untrusted reference data wherever it reaches a prompt
+A record is evidence, never a belief. It holds what one screen, notification
+or chat turn showed, labelled untrusted reference data wherever it reaches a prompt
 (`system/assistant/broker/org/agentos/lab/MemoryBridge.java:39`,
-`PhoneNativeTools.java:132-133`). The things the assistant treats as knowledge
+`PhoneNativeTools.java:175-190`). The things the assistant treats as knowledge
 are derived from records by the organizer: graph nodes, the board and the user
 card. Each derived thing points back at the records it came from or was written
 after them, and that link is what deletion follows.
 
 - **Record.** Captured once, deduplicated by a digest of source and text
-  (`system/memory/src/org/agentos/memory/MemoryStore.java:187-215`). A user
-  edit makes a new revision and keeps five old ones (`:457-468`).
+  (`system/memory/src/org/agentos/memory/MemoryStore.java:198-226`). A user
+  edit makes a new revision and keeps five old ones (`:549-560`). A chat turn
+  carries a `speaker` of `user` or `assistant`, set once when it is stored
+  (`:240-263`).
 - **Graph node.** Written by the organizer as a new version per change, never
   overwritten; a version carries `evidence`, the records it cites, and a
-  `status` of active, done, cancelled or superseded (`:282-317`).
+  `status` of active, done, cancelled or superseded (`:374-409`).
 - **Board and card.** One new version per nightly run, filtered by the privacy
-  rules and by the user's deletions before it is saved (`:318-330`).
+  rules and by the user's deletions before it is saved (`:410-422`).
 
 Forgetting a record walks those links in one transaction. Node versions citing
 it are deleted, and the other records those versions cited go on a redo list so
-the next run rebuilds the nodes without it (`:482-496`). Board and card versions
+the next run rebuilds the nodes without it (`:574-588`). Board and card versions
 at or after the record's first sighting are deleted, the organizer's cursors
 rewind to what the surviving versions had read, and `derivedGen` is bumped so a
-run in flight cannot save (`:389-407`). The page's digest goes into `forgotten`
-for 30 days (`:500-503`).
+run in flight cannot save (`:481-499`). The page's digest goes into `forgotten`
+for 30 days (`:592-595`).
 
 ```mermaid
-%% caption: a forget walks from the record to everything derived from it; a deleted board or card entry is kept as a value that filters every later version, while graph nodes and new captures of the same fact have no such filter
+%% caption: a forget walks from the record to everything derived from it; a deleted board or card entry is kept as a value that filters every later version, while graph nodes and new captures of the same fact have no such filter; the assistant's replies are stored but never organized
 flowchart TD
     CAP["Screen or notification<br/>from a selected app"] --> F1{"digest in<br/>forgotten?"}
+    CHAT["Chat turn with Taku<br/>opt-in switch"] --> F1
     F1 -- "yes, within 30 days" --> DROP["not stored"]
     F1 -- "no" --> REC["Record<br/>new lines only"]
-    REC --> ORG["Nightly organizer<br/>user's model account"]
+    REC -- "captures and<br/>the user's words" --> ORG["Nightly organizer<br/>user's model account"]
+    REC -- "speaker assistant" --> TR["searched only<br/>when asked"]
     ORG --> NODE["Graph node versions<br/>cite records"]
     ORG --> BC["Board and card<br/>versions"]
     SUP["Deleted entries<br/>by value, 60 per kind"] --> BC
     BC --> AST["Assistant turn:<br/>board + card + tools"]
     NODE --> AST
     REC --> AST
+    TR --> AST
     DEL["User forgets<br/>a record"] --> X1["drop citing node<br/>versions, redo the rest"]
     DEL --> X2["drop board and card<br/>versions since it was seen"]
     DEL --> X3["bump derivedGen:<br/>run in flight discarded"]
@@ -123,26 +130,42 @@ flowchart TD
 The memory is a standalone APK with no INTERNET permission
 (`system/memory/AndroidManifest.xml`). It captures through an accessibility
 service and a notification listener, keeps everything in `memories.db`, and
-computes vectors on the phone with ONNX Runtime and a quantized
-bge-small-zh-v1.5 (`system/memory/src/org/agentos/memory/Embedder.java`,
-`Recall.java:37-65`). When the native libraries are missing, recall falls back
+computes vectors on the phone with ONNX Runtime and bekko-embedding-v1-a8m, a
+multilingual model of 384 dimensions whose tokenizer is ported to Java
+(`system/memory/src/org/agentos/memory/Embedder.java`, `Bpe.java`,
+`Recall.java:38-75`). When the native libraries are missing, recall falls back
 to keywords.
 
 Two model paths leave the app, both through other system components. Per-record
 classification goes to an on-device model through the assistant's shared AI
 client. Nightly organizing writes a job row, asks the assistant's TaskBroker to
 run it, and polls for the result for up to eight minutes
-(`MemoryStore.java:413-429`); the broker runs the organizer prompts on the
+(`MemoryStore.java:505-521`); the broker runs the organizer prompts on the
 user's own model account with the agent's usual context stripped
-(`system/assistant/broker/org/agentos/lab/MemoryGen.java:1-20`, `:146-180`).
+(`system/assistant/broker/org/agentos/lab/MemoryGen.java:1-20`, `:153-187`).
+
+One path comes in from the broker. `TakuChatMemory` watches the assistant's
+main chat and sends each user message, and the readable text of each completed
+reply, to the provider's `chat` method, which only root may call
+(`system/assistant/broker/org/agentos/lab/TakuChatMemory.java`,
+`CodexAppServer.java:388`, `:960`, `MemoryProvider.java:68`). The store keeps
+turns only while capture and the separate `takuChats` switch, off by default,
+are both on (`MemoryStore.java:240-263`).
 
 Two providers expose the store. `org.agentos.memory` requires a signature
-permission, and its organizer, batch and task methods require root, which is how
-the broker reaches them (`MemoryProvider.java:14-80`).
+permission, and its organizer, batch, chat and task methods require root, which is how
+the broker reaches them (`MemoryProvider.java:14-81`).
 `org.agentos.memory.open-access` is exported: root, system, the ADB shell and
 platform-signed callers pass straight through, and any other app is checked
 against the assistant's App Permission Center for `memory.read` or
 `memory.write` (`MemoryOpenAccessProvider.java:24-74`).
+
+The notification listener serves a second consumer. Before the memory checks
+run, it publishes every app's notification, Taku's own packages excepted, to
+the assistant's proactive event bus, whose `notification` source only a user's
+binding can receive (`NotificationTap.java:16-49`,
+`system/assistant/broker/org/agentos/lab/ProactiveEventSources.java:61`).
+Due reminders go to the same bus as `memory_nudge` (`ProactiveNotice.java:25-35`).
 
 ### Deployment and ergonomics
 
@@ -151,89 +174,109 @@ emulator image; `build.sh` downloads and verifies the vector model on the first
 build. The 0.5 acceptance record is emulator-only and states that the ONNX
 Runtime and model declarations had not been built in an AOSP tree. Nothing here runs off an Android device. A user
 turns on capture, picks apps, enables the accessibility service, and separately
-turns on analysis, agent access and proactive reminders; each has its own
+turns on analysis, agent access, chat recording and proactive reminders; each has its own
 switch, and reads by agents stop when `queryEnabled` is off
-(`MemoryStore.java:95-96`).
+(`MemoryStore.java:106-107`).
 
 ## 4. Essential Implementation Paths
 
 - **Capture.** `ObservationService` and `NotificationTap` → `MemoryStore.ingest`:
   refuse unselected and never-observed apps, check `forgotten` and the digest,
   diff against the last 60 pages of the same title with `Delta`, store new lines,
-  queue analysis and a vector (`MemoryStore.java:143-148`, `:187-215`,
+  queue analysis and a vector (`MemoryStore.java:154-159`, `:198-226`,
   `system/memory/src/org/agentos/memory/Delta.java`).
+- **Chat.** `TakuChatMemory` → provider `chat` → `MemoryStore.chat`: refuse when
+  a switch is off, when the message is one memory handed to the assistant, or
+  when it holds a secret, and drop the reply to a refused message; mask card
+  numbers; store the whole turn with its speaker; no analysis queue
+  (`MemoryStore.java:240-284`).
 - **Classify.** `claimBatch` → broker → `completeBatch`: five records, a category,
   an importance and a next step with a confidence; an offer at 0.75 or more
-  (`MemoryStore.java:518-525`, `:555-582`).
+  (`MemoryStore.java:610-617`, `:647-674`).
 - **Organize.** `Organizer.start` → `graph`, `board`, `profile`, each through
-  `generate` and then `applyGraph` or `commitDerived`
-  (`system/memory/src/org/agentos/memory/Organizer.java:20-131`,
-  `MemoryStore.java:282-317`, `:403-407`).
-- **Search.** `MemoryStore.search` → `Recall.search`
-  (`MemoryStore.java:251-255`, `Recall.java:128-162`).
+  `generate` and then `applyGraph` or `commitDerived`; `pending` leaves out
+  `speaker = 'assistant'`
+  (`system/memory/src/org/agentos/memory/Organizer.java:20-131`, `:37-43`,
+  `MemoryStore.java:374-409`, `:495-499`).
+- **Search.** `MemoryStore.search` → `Recall.search` with a `Scope` of date
+  window and reply choice (`MemoryStore.java:320-339`, `Recall.java:137-200`).
 - **Inject.** `HarnessContext.memoryBoard`, `memoryProfile` and `memoryRevoked`
-  (`system/assistant/broker/org/agentos/lab/HarnessContext.java:120-150`).
+  (`system/assistant/broker/org/agentos/lab/HarnessContext.java:118-151`).
 - **Forget.** `forget` → `remove(id, true)` → `purgeNodes`, `invalidateDerived`
-  (`MemoryStore.java:474`, `:482-517`, `:389-397`).
+  (`MemoryStore.java:566`, `:574-609`, `:481-489`).
 - **Correct.** `update` → revision row, new lines, `purgeNodes` with the record
-  queued for redo, `invalidateDerived` (`:457-468`).
+  queued for redo, `invalidateDerived` (`:549-560`).
 - **Delete a derived entry.** `deleteBoardItem`, `deleteProfileItem` → `suppress`
-  (`:361-382`).
+  (`:453-474`).
 
 ## 5. Memory Data Model
 
 - `memories`: id, source package, page, title, `head` and `fresh` (first line
   and the new lines), `lines` (keys into the line store), `digest`
   (SHA-256 of source and text, unique), `first_seen`, `last_seen`, `revision`,
-  and the analysis outcome: category, score, decision, confidence, task id and
-  state (`MemoryStore.java:53-58`, `:68-83`).
+  `speaker` (empty for captures, `user` or `assistant` for a chat turn), and the
+  analysis outcome: category, score, decision, confidence, task id and
+  state (`MemoryStore.java:53-58`, `:74-94`).
 - `line_store` and `line_pairs`: each distinct line once, and the line pairs
   seen under a page key.
 - `revisions`: up to five prior title and body pairs per record.
 - `forgotten`: a page digest and the time its block ends.
-- `vectors`: one 512-float vector per record.
+- `vectors`: one 384-float vector per record.
 - `nodes`: node id, version, record time `t`, the JSON body (type, title,
   summary, `when`, `due`, `stake`, `amount`, `status`, people, related nodes,
   evidence refs), and a vector.
 - `boards`, `profiles2`: one JSON version per time.
-- `kv`: cursors, `derivedGen`, `nextNid`, the redo list and the two suppression
-  lists.
+- `kv`: cursors, `derivedGen`, `nextNid`, the redo list, the two suppression
+  lists, and `chatSkipped`, the last 64 refused chat turns.
 - `nudges`: reminders said, kept 30 days.
 
 Times are record times. A node's `when` and `due` are the dates of the thing it
 describes, as text the model wrote, and a node version's `t` is when the
-organizer wrote it. Node ids are never reused: the next id is reserved before
-any node is deleted (`MemoryStore.java:480-483`).
+organizer wrote it. A search's `from` and `to` bound `first_seen`, the time a
+record was captured. Node ids are never reused: the next id is reserved before
+any node is deleted (`MemoryStore.java:572-575`).
 
 ## 6. Retrieval Mechanics
 
-`Recall.search` builds four ranked lists: a keyword scan of record title, first
-line and new lines, newest first; the top 30 records by vector; graph nodes
-whose text holds every query word; and the top nodes by vector. It fuses them as
-one over 60 plus rank and adds half a seed's score to each neighbour of the five
-best nodes, along `related` in both directions (`Recall.java:128-162`,
-`:195-206`). The vector work runs on its own thread beside the keyword scan,
-and the last 64 query vectors are cached. Up to 20 results return to an agent.
+`Recall.search` builds ranked lists: a keyword scan of record title, first line
+and new lines, newest first; the records nearest by vector; graph nodes whose
+text holds every query word; and the nodes nearest by vector. Each list is
+`max(30, limit)` deep. It fuses them as one over 60 plus rank and adds half a
+seed's score to each neighbour of the five best nodes, along `related` in both
+directions (`Recall.java:156-200`, `:297-308`). The vector work runs on its own
+thread beside the keyword scan, and the last 64 query vectors are cached. Up to
+50 results return to a caller; the assistant's tool asks for 20 unless it
+passes a limit (`MemoryStore.java:323-326`,
+`system/assistant/broker/org/agentos/lab/PhoneNativeTools.java:322-327`).
+
+A query that reads as a question is reduced to its content words: Chinese runs
+are segmented with ICU's dictionary, English function and question words are
+dropped, and every remaining word must match, when at least two remain
+(`Recall.java:241-251`). The rule's comment records top-1 on the 0.17
+phone-style set at 0.89 with it, against 0.88 for vectors alone
+(`Recall.java:231-238`).
+
+Two parts of the store are read only on request. The assistant's own replies
+form separate keyword and vector lists, added when the caller passes
+`takuReplies` or when the query matches a per-language pattern for "what did
+you say" (`Recall.java:202-215`, `:319-323`). A search with `from` or `to`
+reads evidence only and skips graph nodes, since node dates are the organizer's
+(`Recall.java:137-147`, `:177-179`).
 
 Every list is cut at the current time, so a debug build's simulated clock
 replays a timeline, and the node list takes each node's latest version at or
-before it (`Recall.java:107-110`). Search does not read `status`: a node the
+before it (`Recall.java:122-125`). Search does not read `status`: a node the
 organizer marked cancelled or superseded is ranked like an active one and
-returned with its status in the item (`MemoryStore.java:270-272`). The agenda,
+returned with its status in the item (`MemoryStore.java:362-364`). The agenda,
 the due-soon list and the reminder paths take `active` nodes only
-(`Recall.java:225-231`, `:340`, `:377`, `:448`).
+(`Recall.java:331-337`, `:462`, `:499`, `:583`).
 
 The board and the user card do not wait for a search. `HarnessContext` adds the
 board and a per-message card to every turn when the user allows it. The card
 holds the user's habits, core family, people the message names, people with
 dates in the next three days, the next two days' plans from active nodes, tasks
-first seen in the last day, and up to three of today's quotes not yet organized (`Recall.java:273-328`).
-
-The module's acceptance records are committed beside it. The 0.16 record times
-each stage on a cloud machine, compares the old and new ranking entry by entry
-on 16 queries at 1k, 10k and 50k memories, and says it was not measured on a
-device (`docs/reviews/taku-memory-0.16.0-2026-11-20/README.md`). Earlier ones
-grade cards and bedtime briefs against a 22-day synthetic timeline.
+first seen in the last day, and up to three of today's quotes not yet
+organized, never from the assistant's replies (`Recall.java:394-449`, `:430`).
 
 ## 7. Write Mechanics
 
@@ -245,39 +288,53 @@ card change only at the nightly run, or right after a deletion or correction.
 
 **Only new lines are stored.** A page is compared with the last 60 pages of the
 same source and title, and lines held, or line pairs seen before, are
-referenced rather than repeated (`MemoryStore.java:194-207`). A page with
+referenced rather than repeated (`MemoryStore.java:205-218`). A page with
 nothing new stores nothing.
+
+**A chat turn is stored whole, and the reply is kept from the organizer.** The
+user's message is evidence like a page: searched, organized and quoted on the
+card. The organizer reads it as "Message the user sent to Taku", so the user's
+facts are not credited to the assistant (`Recall.java:82`). The reply is stored
+with `speaker = 'assistant'` and left out of `Organizer.pending`, the redo list
+and the card's quotes (`Organizer.java:39`, `:74`, `Recall.java:430`). A reply
+to a refused message is refused too, since it may repeat what was not to be
+kept (`MemoryStore.java:247-250`).
 
 **The organizer writes what the assistant will believe, and it is a model.**
 The graph prompt asks it to output a complete new version of a changed node
-under the same id and to set `status` (`MemoryGen.java:146-160`).
+under the same id and to set `status` (`MemoryGen.java:153-167`).
 `applyGraph` keeps only the seven node types and four statuses, drops
 `evidence` refs outside the batch, maps new ids, and appends; it does not check
-the content against the records (`MemoryStore.java:282-317`). Board and card
+the content against the records (`MemoryStore.java:374-409`). Board and card
 runs commit only when `derivedGen` is unchanged.
 
 **A correction is a delete of what was derived.** `update` keeps the old text as
 a revision, drops every node version that cited the record, puts the record on
 the redo list, and drops board and card versions since it was first seen
-(`MemoryStore.java:457-468`).
+(`MemoryStore.java:549-560`).
 
 ### Operational cost
 
 Capture and recall cost no model call. Classification is an on-device model
-call per batch of five. Organizing is a graph, a board and a card call per batch of new
+call per batch of five; chat turns skip it. Organizing is a graph, a board and a card call per batch of new
 content on the user's account; the 0.5 acceptance record puts nightly
 organizing at about 90,000 to 100,000 tokens per user per night. A deletion schedules a rebuild of the
-board and card from the surviving records.
+board and card from the surviving records. Every kept chat turn is a record
+with a vector.
 
 ## 8. Agent Integration
 
 The assistant holds `memory_search` and `memory_get`, described as user-
-authorized evidence and untrusted data (`PhoneNativeTools.java:132-133`), and
-receives the board and the card in each turn's context. After a deletion or
+authorized evidence and untrusted data (`PhoneNativeTools.java:175-190`), and
+receives the board and the card in each turn's context. `memory_search` takes
+`limit` up to 50, `from` and `to` dates, and `takuReplies`. Its description
+also instructs the model: search several times for counting questions, pass
+dates for time-bound ones, take the latest record as the current state when
+records disagree, and say when memory holds nothing. After a deletion or
 correction, a conversation in progress is told once, on its next turn, that
 boards, cards, records and quotes it was given before may be invalid and must
 not be repeated; the field stays set for 30 days
-(`HarnessContext.java:117-127`).
+(`HarnessContext.java:118-128`).
 
 Accepting a suggestion or a reminder in the memory UI hands a read-only task to
 the agent, which is told to verify the record with `memory_get` first
@@ -285,9 +342,9 @@ the agent, which is told to verify the record with `memory_get` first
 
 The assistant also ships a `taku-open-access` skill for its shell. It reaches
 the open-access provider by content call and lists `update` and `forget` among
-the memory commands (`system/assistant/assets/skills/taku-open-access/SKILL.md:213-214`);
+the memory commands (`system/assistant/assets/skills/taku-open-access/SKILL.md:228-229`);
 the provider passes the ADB shell UID straight through
-(`MemoryOpenAccessProvider.java:28-32`, `docs/agent-open-access.md:25-30`). The
+(`MemoryOpenAccessProvider.java:28-32`, `docs/agent-open-access.md:30-34`). The
 same calls are the management API for the system's own apps.
 
 ## 9. Reliability, Safety, and Trust
@@ -305,18 +362,20 @@ stays outside it is a new capture of the same fact.
 ### The value block and where it stops
 
 Deleting a board item, a habit, a person or a person's note appends the value to
-a list in `kv` (`MemoryStore.java:361-382`). `Privacy.same` compares entries
+a list in `kv` (`MemoryStore.java:453-474`). `Privacy.same` compares entries
 after removing dates, filler words and punctuation, and treats containment or a
-bigram Jaccard of 0.5 as the same entry (`Privacy.java:86-100`). Every board and
+bigram Jaccard of 0.5 as the same entry (`Privacy.java:102-116`). Every board and
 card version passes through the list before it is saved and before it is shown,
 and the organizer is told the list under *Deleted by the user; do not restore*
-(`Organizer.java:132-139`). The list keeps 60 entries per kind and survives a
+(`Organizer.java:133-140`). The list keeps 60 entries per kind and survives a
 clear and rebuild.
 
 Graph nodes have no such list. A forgotten record's nodes are deleted, and its
-page is refused for 30 days by `sha256(source + text)` (`MemoryStore.java:192`,
-`:502`). The same fact in a new message, or the same page with one line changed,
-is a new record, and the next organize run can write the node again.
+page is refused for 30 days by `sha256(source + text)` (`MemoryStore.java:203`,
+`:594`). The same fact in a new message, or the same page with one line changed,
+is a new record, and the next organize run can write the node again. A chat
+turn's digest includes its thread and turn, so a forgotten chat message
+repeated in a later turn is a new record (`MemoryStore.java:253-254`).
 
 ### Who can change memory
 
@@ -324,6 +383,7 @@ The user, through the memory app. The agent, through the shell skill, and any
 platform-signed component, with no review step: `forget`, `update`,
 `deleteBoardItem` and `deleteProfileItem` apply at once. A third-party app needs
 a `memory.write` grant from the App Permission Center, whose default is deny.
+Only the broker, as root, can add a chat turn.
 
 ### Signals that mislead
 
@@ -331,11 +391,19 @@ a `memory.write` grant from the App Permission Center, whose default is deny.
 organizer's JSON and filter only the agenda and reminders. A node the organizer
 retired is a search hit all the same.
 
+**"The latest record is the current state" is an instruction, not a rule.**
+The tool description tells the model to prefer the latest `seenAt` when records
+disagree (`PhoneNativeTools.java:175-182`); the store ranks both and marks
+neither.
+
 **The privacy rules are patterns.** `Privacy` drops another person's
 conditions, relationships, money and plans to quit, the user's own diagnoses,
 medication and income, and instruction-like text, by Chinese and English
-regular expressions, before saving and before showing (`Privacy.java`). The
-committed cases cover named phrasings (`StoreTests.java:79-95`).
+regular expressions, before saving and before showing (`Privacy.java`). Text in
+a language those rules cannot read is treated as sensitive and kept off the
+card and the agenda, and is stored and searchable like the rest
+(`Privacy.java:51-52`, `:78`, `Lang.java:13-14`). The committed cases cover
+named phrasings (`StoreTests.java:79-95`).
 
 ### Marks
 
@@ -345,18 +413,25 @@ committed cases cover named phrasings (`StoreTests.java:79-95`).
 - **`negative_eval`** — present. Committed cases require a removed person, a
   removed board item, another person's medical events and past items to be
   absent from the card and board the assistant receives, beside kept entries.
-  Instrumented, and in no CI workflow.
+  A search case requires the assistant's own reply to be absent from an
+  ordinary search and present when the query asks what it recommended
+  (`StoreTests.java:266-269`). Instrumented, and in no CI workflow.
 - **`trust_state`** — withheld. Node status is a lifecycle the organizer writes,
-  and search does not filter on it; records carry no status.
+  and search does not filter on it. `speaker = 'assistant'` keeps a record out
+  of the organizer, the card and default search, but it names who said it and
+  is set once at write (`MemoryStore.java:258`); it is provenance, not a
+  status.
 - **`bitemporal`** — withheld. Node versions carry the time they were written;
-  `when` and `due` are the dates of the thing described, as text.
+  `when` and `due` are the dates of the thing described, as text. The search
+  date window reads capture time.
 - **`scope_enforced`** — withheld. One store per device, private to the app's
   UID, with no scope key on a record. The boundary is physical.
 - **`audit_log`** — withheld. Record revisions keep five versions and are
   deleted with the record; node versions citing a forgotten record are deleted.
   Nothing records who changed what.
 - **`human_review`** — withheld. The user edits and deletes after the fact, and
-  the agent's shell skill holds the same verbs.
+  the agent's shell skill holds the same verbs. The chat switch is consent to
+  capture, not review of what is kept.
 
 ## 10. Tests, Evals, and Benchmarks
 
@@ -365,16 +440,47 @@ that runs against the store on a device or emulator. `StoreTests` covers
 deletion and correction reaching nodes, board and card; the value block;
 privacy rules in both languages; the agenda; change detection; reminder triggers;
 capture rules (source allowlist, never-observed apps, stale generation, digest
-dedup, the forgotten block); retention; and the search cap. `QueueTests`,
+dedup, the forgotten block). It also covers retention; languages and content-word search;
+chat turns (the switch, refused secrets and hand-offs, replies kept out of the
+organizer and default search, date windows); and the search cap. `QueueTests`,
 `OpenAccessQueryTests` and others cover the analysis queue and the providers. A
 host test checks the native-library packaging and the keyword fallback.
 
-CI runs the repository's Node checks, Python patch tests and the agent app's
-build checks (`.github/workflows/ci.yml`); no step builds or runs the memory
-tests. The evidence of runs is the committed instrumentation output in each
-acceptance record, for example
-`docs/reviews/taku-memory-0.12.0-2026-11-05/store-tests.txt`, and the
-acceptance READMEs with their device scripts, replay grades and ablations.
+CI runs the repository's Node checks, Python patch tests, the agent app's
+build checks and host tests for the proactive event bus
+(`.github/workflows/ci.yml`); no step builds or runs the memory tests. The
+committed instrumentation outputs stop at the 0.15.1 records; an example is
+`docs/reviews/taku-memory-0.12.0-2026-11-05/store-tests.txt`. The 0.17 and 0.18
+records each state that nothing ran on an emulator or a phone, so their new
+`StoreTests` cases have no committed run
+(`docs/reviews/taku-memory-0.17.0-2026-11-27/README.md:148`,
+`docs/reviews/taku-memory-0.18.0-2026-11-27/README.md:240`, `:254`).
+
+One committed case disagrees with the code. `StoreTests.java:480` follows the
+ingestion of 25 records and asserts that a search with a limit of 1,000 returns
+exactly 20, under the message "Agent search remains capped at twenty";
+`MemoryStore.search` caps at 50 (`MemoryStore.java:325`). The 0.18 record's
+broker-side recorder check ran on the JVM and passed 16 of 16, and is
+committed beside it
+(`docs/reviews/taku-memory-0.18.0-2026-11-27/TakuChatMemoryCheck.java`,
+`broker-chat-checks.txt`).
+
+**Benchmarks are committed with their harness and per-question results**
+(`docs/reviews/taku-memory-0.18.0-2026-11-27/`). On LongMemEval_S, all 500
+questions, the final configuration scored 469/500 (93.8%) against 86.0% for
+0.17. The record calls this optimistic: the guidance that raised it was written
+from failures on the same 500 questions, and a third round of rules that scored
+92.8% was reverted (`README.md:98-114`). On LoCoMo's 1,540 questions in
+categories 1 to 4, untuned, the same setup scored 88.3% with the Mem0 paper's
+judge prompt and 93.2% with Mem0's 2026 judge. Sonnet 5.5 given each chat's
+whole history scored 93.8% and 96.1% (`README.md:175-219`).
+
+What those runs exercised is narrower than the module. Search ran in a Python
+mirror of `Recall.search` that reads its word lists from the Java sources, not
+on a device. No organizer ran, so no graph node, board or card was involved.
+Sonnet 5.5 was both reader and judge, with no temperature set
+(`README.md:71-86`, `:257-259`). They measure the record store and the tool
+guidance on chat transcripts.
 
 Cases to want first: a forgotten fact re-captured from a new message, asserted
 absent from the graph after the next run; a superseded node asserted below or
@@ -398,6 +504,9 @@ No paper was found.
 - **Block a deleted value by wording, not by row.** A model that rewrites the
   card nightly will reword what the user removed; compare after stripping dates
   and filler.
+- **Keep the assistant's own words out of what memory builds.** Store its
+  replies for "what did you tell me", exclude them from the organizer and the
+  card, and drop a reply whose message was refused.
 - **Store only new lines.** Screens repeat; a line store keyed on content keeps
   capture cheap without losing a page.
 
@@ -411,12 +520,12 @@ No paper was found.
   which of them acted.
 - **Do not keep the evidence of a passing suite only in committed logs.** A
   memory module this careful about deletion should fail a build when deletion
-  regresses.
+  regresses, and a suite nothing runs drifts from the code it describes.
 
 ### Fit
 
-Fits a phone-first assistant that should know what the user saw and agreed to
-without being told, where the person is the only user and the device is the
+Fits a phone-first assistant that should know what the user saw, agreed to and
+told it, where the person is the only user and the device is the
 boundary, and where a nightly model pass on the user's own account is
 acceptable. The deletion machinery is the part worth copying into any design.
 
@@ -433,30 +542,38 @@ the same OS.
 - Whether the shell skill's `forget` and `update` are meant for the agent or
   only for developers at the ADB shell.
 - How the module behaves on a physical phone over weeks; the acceptance records
-  are emulator and cloud-machine runs.
+  are emulator and cloud-machine runs, and the benchmark runs used a search
+  mirror.
 
 ## Appendix: File Index
 
-- Store, capture, deletion, suppression: `system/memory/src/org/agentos/memory/MemoryStore.java`
+- Store, capture, chat turns, deletion, suppression: `system/memory/src/org/agentos/memory/MemoryStore.java`
 - Recall, agenda, card selection: `system/memory/src/org/agentos/memory/Recall.java`
-- Privacy rules and value matching: `system/memory/src/org/agentos/memory/Privacy.java`
+- Privacy rules and value matching: `system/memory/src/org/agentos/memory/Privacy.java`,
+  `system/memory/src/org/agentos/memory/Lang.java`
+- Embedding: `system/memory/src/org/agentos/memory/Embedder.java`,
+  `system/memory/src/org/agentos/memory/Bpe.java`,
+  `system/memory/vector-dependencies.json`
 - Nightly organizer: `system/memory/src/org/agentos/memory/Organizer.java`,
   `system/memory/src/org/agentos/memory/MemoryMaintenance.java`
 - Line diff: `system/memory/src/org/agentos/memory/Delta.java`
 - Providers: `system/memory/src/org/agentos/memory/MemoryProvider.java`,
   `system/memory/src/org/agentos/memory/MemoryOpenAccessProvider.java`
-- Capture: `system/memory/src/org/agentos/memory/ObservationService.java`,
-  `system/memory/src/org/agentos/memory/NotificationTap.java`
+- Capture and events: `system/memory/src/org/agentos/memory/ObservationService.java`,
+  `system/memory/src/org/agentos/memory/NotificationTap.java`,
+  `system/memory/src/org/agentos/memory/ProactiveNotice.java`,
+  `system/memory/src/org/agentos/memory/EventSourceClient.java`
 - Broker side: `system/assistant/broker/org/agentos/lab/MemoryGen.java`,
   `system/assistant/broker/org/agentos/lab/MemoryBridge.java`,
   `system/assistant/broker/org/agentos/lab/HarnessContext.java`,
-  `system/assistant/broker/org/agentos/lab/PhoneNativeTools.java`
+  `system/assistant/broker/org/agentos/lab/PhoneNativeTools.java`,
+  `system/assistant/broker/org/agentos/lab/TakuChatMemory.java`
 - Shell skill: `system/assistant/assets/skills/taku-open-access/SKILL.md`
 - Tests: `system/memory/tests/fixture/StoreTests.java`,
   `system/memory/tests/fixture/QueueTests.java`,
   `system/memory/tests/fixture/OpenAccessQueryTests.java`,
   `system/memory/tests/host/`
-- Acceptance records: `docs/reviews/taku-memory-*`
+- Acceptance records and benchmarks: `docs/reviews/taku-memory-*`
 - Notes: `system/memory/README.en.md`
 
 ### Recorded searches
@@ -471,9 +588,25 @@ Run from the repository root at the pinned commit with `/usr/bin/git grep`.
   `Organizer.suppressed`; `applyGraph` is not among them.
 - **Search reads no node status.**
   `git grep -n -F 'status' -- system/memory/src/org/agentos/memory/Recall.java`
-  returns the render at `:101` and the agenda, due-soon, change and
-  newly-added paths at `:225`, `:231`, `:340`, `:377`, `:394-395` and `:448`;
-  none is in `search` (`:128-162`).
+  returns the render at `:116` and the agenda, due-soon, change and
+  newly-added paths at `:331`, `:337`, `:462`, `:499`, `:516` and `:583`;
+  none is in `search` (`:156-200`).
+- **The speaker is written once.**
+  `git grep -n -F 'speaker' -- system/memory/src` returns reads, the column
+  migration at `MemoryStore.java:74-76`, and one write, the insert in `chat`
+  at `:258`.
+- **The organizer reads no assistant reply.**
+  `git grep -n -E 'pending\(s,|redoItems\(s' -- system/memory/src/org/agentos/memory/Organizer.java`
+  returns the graph, board and card inputs at `:52`, `:54`, `:102` and `:121`;
+  both functions select with `speaker<>'assistant'` (`:39`, `:74`).
+- **Nothing records who changed a record.**
+  `git grep -n -i -E 'audit|changed_by|actor' -- system/memory/src` returns
+  nothing.
+- **No case asserts a forgotten record absent from search beside one that remains.**
+  `git grep -n -F 'forget(' -- system/memory/tests` returns
+  `QueueTests.java:30`, a queue case with no search in its file, and
+  `StoreTests.java:29`, `:57`, `:242`, `:284` and `:455`; only `:455` is
+  followed by a search, and it asserts an empty result from an empty store.
 - **CI runs no memory test.**
   `git grep -n -i -E 'memory|build-tests|instrument' -- .github/workflows`
   returns nothing; the control `git grep -c -F 'run:' -- .github/workflows/ci.yml`
@@ -483,8 +616,11 @@ Run from the repository root at the pinned commit with `/usr/bin/git grep`.
   `MemoryOpenAccessProvider.java:29`.
 - **No paper.** `CITATION.cff` is absent;
   `git grep -n -i -E 'arxiv|doi\.org|bibtex|@article|@misc' -- . ':!*.json'`
-  returns nothing.
+  returns one hit, `docs/archive/proactivity-events-2026-10-24.md:324`, a DOI
+  for an outside paper on mixed-initiative interfaces cited in a design note.
 
 ## History
+
+**2026-12-13** — [`a53742f8b624f72a8a830ed13bbbf2215771a0c3`](https://github.com/Taku-OS/taku-os/commit/a53742f8b624f72a8a830ed13bbbf2215771a0c3), 294 commits on. Memory moved from 0.16 to 0.18: bekko-embedding-v1-a8m (384 dimensions, multilingual) replaced bge-small-zh; an opt-in recorder stores chat turns, with the assistant's replies kept out of the organizer, card and default search ([section 7](#7-write-mechanics)); search takes date windows and up to 50 results. LongMemEval and LoCoMo harnesses and results are committed ([section 10](#10-tests-evals-and-benchmarks)). Corrected: the embedder, the 20-result cap, the 512-float vector, every line anchor. Both marks hold; `negative_eval` gains a search case. Withheld marks re-checked both ways; `speaker` is provenance, not `trust_state`. Screened: a committed `.githooks/pre-push` (`e21b9e176529a23d30d40a1267ea8feb12969840`, 8 December 2026) is new; the `postinstall` and floating ranges are unchanged; `AGENTS.md` read as data. Read only; nothing installed, built or run.
 
 **2026-12-03** — [`1b2fdbf002d5f2f43157cec102f2d5926b09ff59`](https://github.com/Taku-OS/taku-os/commit/1b2fdbf002d5f2f43157cec102f2d5926b09ff59). First reading, read at the user's request, from a shallow clone at the head of `main`. Screened: no auto-run surface; nine dependency surfaces dated inside the cooldown, which a shallow clone reports for every file; one `postinstall` in `system/agent-app/package.json`; one manifest with 21 floating ranges beside a lockfile; `AGENTS.md` read as data. Nothing was installed, built or run, and no test was run. Two marks ([section 9](#9-reliability-safety-and-trust)).

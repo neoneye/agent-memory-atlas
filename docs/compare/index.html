@@ -40170,24 +40170,30 @@ result to recompute from</td>
 <tr>
 <td><a href="../systems/taku-os/"><code>taku-os</code></a></td>
 <td>An evidence record: the new lines of one captured screen or
-notification from a selected app, with source, title, first and last
-seen, revision and an on-device category; above it, versioned graph
-nodes (person, event, task, preference, item, place, fact) that cite
-evidence, a nightly board of current matters and a user card of habits
-and important people</td>
-<td>One app-private SQLite database: records, a deduplicated line store,
-vectors as blobs, append-versioned graph nodes, board and card versions,
-a key-value table holding the deletion suppressions, and an analysis
-queue</td>
-<td>Keyword scan over evidence, bge-small-zh vectors over evidence and
-nodes on-device, node keyword match, fused by reciprocal rank, then one
-hop along node relations; the board and a per-message user card are
+notification from a selected app, or one turn of a conversation with the
+assistant, with source, title, speaker, first and last seen, revision
+and an on-device category; above it, versioned graph nodes (person,
+event, task, preference, item, place, fact) that cite evidence, a
+nightly board of current matters and a user card of habits and important
+people</td>
+<td>One app-private SQLite database: records with a speaker column, a
+deduplicated line store, vectors as blobs, append-versioned graph nodes,
+board and card versions, a key-value table holding the deletion
+suppressions, and an analysis queue</td>
+<td>Keyword scan over evidence, reduced to a question's content words
+when it reads as a question; multilingual bekko-embedding-v1-a8m vectors
+over evidence and nodes on-device; node keyword match; fused by
+reciprocal rank, then one hop along node relations; optional date window
+over first-seen time; the assistant's own replies searched only on
+request; up to 50 results; the board and a per-message user card are
 added to every assistant turn</td>
 <td>Accessibility and notification capture, debounced 900 ms, from apps
 the user selects; only lines new against the last 60 pages of the same
-title are kept; an on-device model classifies batches of five; a nightly
-organizer sends new evidence through the assistant broker to the user's
-model account and writes graph, board and card</td>
+title are kept; with an opt-in switch, each chat turn with the
+assistant; an on-device model classifies captured batches of five; a
+nightly organizer sends new evidence, never the assistant's replies,
+through the assistant broker to the user's model account and writes
+graph, board and card</td>
 <td>The user, or a caller of the open-access provider, edits a record
 (five prior versions kept) or forgets it; a forget drops the record, its
 vector, every node version citing it and every board and card version
@@ -40197,27 +40203,31 @@ organizer; a deleted board or card entry is suppressed by value</td>
 UID; agents read through a signature-protected provider or an
 open-access provider gated by caller UID and an app-permission centre;
 no scope key on a record</td>
-<td>Two native tools, memory_search and memory_get, in the on-device
-assistant; the board and user card injected each turn; proactive
-reminders to notifications and a home feed; a shell skill that reads and
-changes memory through content calls</td>
+<td>Two native tools, memory_search (limit, date window, assistant
+replies on request) and memory_get, in the on-device assistant; the
+board and user card injected each turn; proactive reminders to
+notifications, a home feed and the assistant's event bus; a shell skill
+that reads and changes memory through content calls</td>
 <td>Analysis batches every 15 seconds at most; nightly organizing at
 23:00 or the next chance after; a 15-minute maintenance job for
 retention, vectors and indexes; a rebuild right after a deletion or
 correction</td>
 <td>Evidence is labelled untrusted reference data in every prompt;
-rule-based privacy filters run before saving and before showing; node
+rule-based privacy filters run before saving and before showing, and
+text in a language they cannot read is treated as sensitive; the
+assistant's own replies are kept out of the organizer and the card; node
 status (active, done, cancelled, superseded) is written by the organizer
 model and filters the agenda, not search; a deletion voids what the
 assistant was told earlier</td>
 <td>Deletion that reaches every derived layer and discards an organize
 run that overlapped it; a deleted card entry blocked by wording rather
-than by row; capture that stores only new lines; vectors and model on
-the phone</td>
+than by row; the assistant's replies kept out of what memory organizes;
+capture that stores only new lines; vectors and model on the phone</td>
 <td>The value block covers board and card only, so a graph node can come
 back from a new capture of the same fact; superseded and cancelled nodes
 are returned by search; the agent's shell skill can forget and edit
-records; the memory tests run in no CI workflow</td>
+records; the memory tests run in no CI workflow, and one asserts a
+search cap the code has raised</td>
 </tr>
 <tr>
 <td><a
