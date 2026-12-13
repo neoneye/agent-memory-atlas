@@ -63,9 +63,9 @@ the word.
 command, and a record in that state scores `-Infinity` and never reaches recall —
 a soft delete keyed on the record. Beside it, `/forget` writes a SHA-256
 fingerprint of the NFKC-normalised text, never the plaintext, to an append-only
-registry, and `findBlockingTombstoneForCapture` checks it as step zero of both
-capture callsites, so the forgotten sentence is refused when it is captured
-again. Only the second is this pattern. The word alone does not say which one a
+registry, and the store's own `store`, `storeBatch` and `update` methods check
+it before writing, so the forgotten sentence is refused on whichever path
+captures it again. Only the second is this pattern. The word alone does not say which one a
 system has, which is the reason this table exists.
 
 ## The problem
@@ -163,7 +163,7 @@ write transaction under any key in the scope, and deletes every existing copy
 when it tombstones; its agent can also tombstone a value a person verified,
 because the forget tool consults no review.
 [PLUR1BUS](../../systems/plur1bus/) does the same with a SHA-256 fingerprint of
-the normalised text, checked as step zero of every capture.
+the normalised text, checked inside the store's write methods.
 [Universal Memory Engine](../../systems/universal-memory-engine/) keeps a
 suppression table the write gate consults at four points, discussed below.
 [Noosphere](../../systems/noosphere/) keys its tombstone on an HMAC subject hash

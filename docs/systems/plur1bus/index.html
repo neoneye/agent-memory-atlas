@@ -107,14 +107,14 @@ append-only store whose scorers must choose which copy to read.</p>
               <strong>Cyb3rb1ade/openclaw-plur1bus-memory</strong>
               <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
             </a>
-            <a class="meta-pill revision-pill" href="https://github.com/Cyb3rb1ade/openclaw-plur1bus-memory/commit/cf4bc88e2ff7b01d5ff61112230dfbc123a7cda6" title="cf4bc88e2ff7b01d5ff61112230dfbc123a7cda6">
+            <a class="meta-pill revision-pill" href="https://github.com/Cyb3rb1ade/openclaw-plur1bus-memory/commit/c73ad1723e824d093aa8a3762b0a274243b8289b" title="c73ad1723e824d093aa8a3762b0a274243b8289b">
               <span>Analyzed revision</span>
-              <code>cf4bc88e…</code>
+              <code>c73ad172…</code>
               <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
             </a>
                         <div class="meta-pill">
               <span>Analyzed on</span>
-              <strong>2026-10-15</strong>
+              <strong>2026-12-13</strong>
             </div>
                                     <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Cyb3rb1ade--openclaw-plur1bus-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
               <span>Archived fork</span>
@@ -124,15 +124,15 @@ append-only store whose scorers must choose which copy to read.</p>
                       </div>
                               <div class="document-meta document-facts">
             <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT</strong></div>
-            <div class="meta-pill fact-pill"><span>Size</span><strong>95,315
-lines of JavaScript in index.js and 275 files under lib/, 7,702 more in
-scripts/ and 1,014 in bench/, and 111,937 in 520 files under tests/ and
-test/; docs/ excluded, which carries a vendored node_modules
-copy</strong></div>
-            <div class="meta-pill fact-pill"><span>Activity</span><strong>1,354
-commits to the v7.16.10 tag by 7 author names, 28 May – 26 September
+            <div class="meta-pill fact-pill"><span>Size</span><strong>177,109
+lines of JavaScript: 138,067 in 429 files under lib/, 29,788 in engine/
+and 9,199 in adapter/ behind a 55-line index.js; 15,570 more in scripts/
+and 6,487 in bench/, and 215,176 in 959 files under tests/ and
+test/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>2,436
+commits to the v7.27.4 tag by 9 author names, 28 May – 13 December
 2026</strong></div>
-            <div class="meta-pill fact-pill"><span>Tests</span><strong>509
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>905
 test files under tests/ and test/, run by <code>node --test</code> with
 no framework; none run for this reading</strong></div>
           </div>
@@ -152,146 +152,155 @@ no framework; none run for this reading</strong></div>
         </aside>
         <article class="prose" id="article">
 <h2 id="1-executive-summary">1. Executive Summary</h2>
-<p>PLUR1BUS is a memory plugin for OpenClaw, at release 7.16.10, and the
-first unusual thing about it is that its test suite is larger than the
+<p>PLUR1BUS is a memory plugin for OpenClaw, at release 7.27.4. Its code
+is a host-neutral engine (<code>engine/</code>) behind a frozen typed
+contract (<code>types/engine.d.ts</code>) and an OpenClaw adapter
+(<code>adapter/openclaw/</code>), and its test suite is larger than the
 implementation it covers.</p>
-<p>The second unusual thing is the ratio of care to surface.
-<code>openclaw.plugin.json</code> declares fifty-five top-level
+<p>The first unusual thing is the ratio of care to surface.
+<code>openclaw.plugin.json</code> declares sixty-three top-level
 configuration groups, covering dreaming, emotional state, persona voice,
 an Obsidian vault bridge, skill mining, reminders, a semantic lens,
-conversation reactivation, and a proactive governor. Underneath that is
-a correction path — <code>lib/safe-update.js</code>, 509 lines — that is
-more disciplined than most of the dedicated memory systems in this
-atlas. A content change is refused unless the caller supplies both an
-update source and a quoted piece of evidence, the replacement row is
-written and made durable <em>before</em> the old row is marked
-superseded, and the whole transition is appended to a reconsolidation
-event log keyed by an idempotency hash.</p>
+conversation reactivation, a media space and a local inference instance.
+Underneath that is a correction path — <code>lib/safe-update.js</code>,
+536 lines — that is more disciplined than most of the dedicated memory
+systems in this atlas.</p>
+<p>A content change is refused unless the caller supplies both an update
+source and a quoted piece of evidence. The replacement row is written
+and made durable <em>before</em> the old row is marked superseded. The
+whole transition is appended to a reconsolidation event log keyed by an
+idempotency hash.</p>
 <p>The most interesting single line in the repository is
-<code>safe-update.js:440</code>. Before a content change is accepted,
+<code>safe-update.js:467</code>. Before a content change is accepted,
 the new embedding is compared against the old one and the update is
 rejected if the cosine distance exceeds 0.45 — a machine refusing to let
 a "correction" quietly replace a memory with something that means
 something else. It is a genuinely novel gate.</p>
-<p>The one caller outside the automated conflict apply, the user-facing
-<code>/correct</code> command at <code>index.js:9881</code>, passes
-<code>skipDriftGate: true</code> — deliberately, with the reasoning
-written at the call site. The gate throws rather than degrades, a large
+<p>The user-facing <code>/correct</code> command reaches it through
+<code>Engine.memory.correct</code>, which passes
+<code>skipDriftGate: true</code>
+(<code>engine/memory-ops/write.js:109</code>) with the reasoning written
+at the call site. The gate throws rather than degrades, a large
 correction is exactly what a user typing <code>/correct</code> intends,
-and the confirmation dialog shows the old and new text in full before
-anything is written. The measured drift is recorded on the
-reconsolidation event either way. A gate that is off by argument is a
-different thing from a gate that is off by accident, and this is the
-first.</p>
+and the confirmation dialog shows the old and new text before anything
+is written. The measured drift is recorded on the reconsolidation event
+either way.</p>
 <p>Where it is strongest: scope. <code>checkAccess</code>
-(<code>lib/acl-middleware.js:103</code>) denies by default, denies on a
+(<code>lib/acl-middleware.js:105</code>) denies by default, denies on a
 missing owner, denies on a conflicting ownership tuple, and is applied
-as a filter on the read path in three places. The tests assert the
+as a filter on the read path in four places. The tests assert the
 denials rather than the permissions.</p>
-<p>Doubt acts in two places and is held back in a third <strong>on a
-measurement rather than an omission</strong>.
+<p>Doubt acts in two places and is held back in a third.
 <code>scoreNeoRecallItem</code> returns <code>-Infinity</code> for
 <code>demoted</code> alongside the deletion states, so a record a person
-has demoted cannot reach the prompt at all; the claim-level epistemic
+has demoted cannot reach the prompt at all. The claim-level epistemic
 status does the same for <code>invalidated</code> at all three read
-layers (<code>recall-pipeline.js:180</code>,
-<code>neo-arch.js:1484</code>, and the SQL clause at
-<code>db-adapter.js:601</code>). <code>conflict</code> is a ranking
-penalty, and the comment that keeps it one is the interesting part — the
-detector is <em>"an unvalidated LLM"</em>, a live probe on 16 August
-2026 found 4,017 newest-revision records carrying <code>conflict</code>
-(2,505 on a single agent) <em>"with no resolve path that clears the
-status"</em>, and a twenty-row sample was not pairwise
-contradiction.</p>
-<p>Hard-filtering on that signal would have withheld thousands of
-records on a flag the system cannot yet clear. The distinction the code
-draws — withhold on a state a person set, rank on a state a model
-guessed — is the right one, and it is drawn with the numbers in the
-source.</p>
+layers (<code>recall-pipeline.js:225</code>,
+<code>neo-arch.js:1924</code>, and the SQL clause at
+<code>db-adapter.js:665</code>). <code>conflict</code> is a ranking
+penalty.</p>
+<p>The reason for leaving it one was a measurement. The detector is an
+unvalidated LLM, and a live probe on 16 August 2026 found 4,017
+newest-revision records carrying <code>conflict</code> (2,505 on a
+single agent) with no resolve path that clears it. The comment carrying
+those numbers stood at the call site until a performance rewrite on 8
+December 2026 (<code>c730d9a6</code>) dropped it; the behaviour and the
+test that pins it are unchanged. The distinction — withhold on a state a
+person set, rank on a state a model guessed — is the right one.</p>
 <p>Two mechanisms this atlas looks for are present and unusually
 well-tested. A claim carries a <strong>real-world validity
 window</strong> — <code>validFrom</code>/<code>validUntil</code> on the
 row, tracked separately from
 <code>createdAt</code>/<code>updatedAt</code> and queryable as-of
-through a <code>validAt</code> recall parameter, so "where did he work
-in 2025" is a different query from "what did we record in 2025". And a
+through a <code>validAt</code> recall parameter. And a
 <strong>value-keyed tombstone</strong> survives a <code>/forget</code>:
 a content fingerprint is written to a durable append-only registry and
 checked before every card write that adds new text, so the forgotten
 sentence cannot be silently re-stored.</p>
-<p>The weak joint is the log that explains corrections. Each
-reconsolidation event carries the source, the quoted evidence and the
-measured drift, and it is written through the same JSONL append as the
-turn journal, which caps every file at its newest 5,000 lines
-(<code>lib/neo-arch.js:2265-2285</code>); the daily consolidation
-rewrites it again. The append-only record of mutations is a different
-file, <code>destructive-ops.jsonl</code>, which logs deletions, trust
-transitions and curation decisions and is never rewritten.</p>
+<p>The log that explains corrections is bounded in the live file and
+kept in an archive. Each reconsolidation event carries the source, the
+quoted evidence and the measured drift. The daily consolidation trims
+the neo JSONL files by age and value, and every line it removes is
+appended to a monthly gzip archive first
+(<code>lib/neo-arch.js:2499-2509</code>). The append-only record of
+mutations is a different file, <code>destructive-ops.jsonl</code>, which
+nothing rewrites.</p>
+<p><strong>Licence.</strong> MIT, in a <code>LICENSE</code> file that is
+the only licence-bearing file in the tree, with no rider and
+<code>package.json</code> agreeing. The issue is what the code fetches
+rather than what it carries. Two pinned local embedding profiles, Jina
+v3 and Jina v5 Text Nano, are CC BY-NC 4.0, and the loader refuses them
+without an explicit operator acceptance. The optional local inference
+instance downloads chat models under their own terms — the LFM Open
+License for one, Gemma terms for another — on an explicit admin action
+only. None of those weights is MIT, and a commercial deployment has to
+read each licence it selects.</p>
 <h2 id="2-mental-model">2. Mental Model</h2>
 <p>There are two stores and they hold different kinds of thing.</p>
 <p><strong>LanceDB cards</strong> are the memories proper — one table
 per agent, a row per card. A card's life is short to describe: it is
 <code>active</code>, or it has been superseded by a newer version that
 names it in <code>previousVersion</code>. Retrieval is unforgiving about
-this. <code>lib/recall-pipeline.js:176</code> drops any entry whose
+this. <code>lib/recall-pipeline.js:221</code> drops any entry whose
 status is set and is not <code>active</code>, so a superseded card is
 not ranked down, it is gone from the read path.</p>
 <p><strong>Neo records</strong> are the JSONL layer — turn journal,
 memory candidates, behaviour cards, graph edges, dream diary, episodes —
 and they carry the epistemics. Each record has a <code>status</code>
-from <code>NEO_STATUSES</code> (<code>lib/neo-arch.js:65</code>):</p>
+from <code>NEO_STATUSES</code> (<code>lib/neo-arch.js:89</code>):</p>
 <pre class="js"><code>[&quot;candidate&quot;, &quot;active&quot;, &quot;promoted&quot;, &quot;demoted&quot;, &quot;conflict&quot;, &quot;pruned&quot;, &quot;tombstoned&quot;]</code></pre>
 <p>and an <code>origin.trustLevel</code> from
-<code>NEO_TRUST_LEVELS</code> (<code>lib/neo-arch.js:55</code>), running
+<code>NEO_TRUST_LEVELS</code> (<code>lib/neo-arch.js:79</code>), running
 <code>untrusted → user_asserted → assistant_asserted → tool_observed → validated → curated</code>.</p>
 <p>What moves a record between states is a person.
 <code>/plur1bus memory promote|demote|prune|tombstone &lt;id&gt;</code>
-(<code>index.js:9026-9036</code>) requires authorization, calls
-<code>transitionRecordStatus</code>, and appends the transitioned record
-back to the JSONL. There is no automatic promoter; a candidate becomes
-promoted because someone typed the command.</p>
-<p>The consequence of each state is where the design divides.
-<code>scoreNeoRecallItem</code> returns <code>-Infinity</code> for
-<code>pruned</code>, <code>tombstoned</code> and <code>demoted</code> —
-three states genuinely withheld, and the third is there because a person
-set it. <code>conflict</code> stays in the arithmetic below on the
-reasoning quoted in section 1. Everything between is arithmetic:</p>
+(<code>engine/commands/plur1bus-command.js:1503-1516</code>) requires
+destructive authorization, calls <code>transitionRecordStatus</code>,
+and appends the transitioned record back to the JSONL. There is no
+automatic promoter; a candidate becomes promoted because someone typed
+the command.</p>
+<p>The consequence of each state is where the design divides. The scorer
+marks <code>pruned</code>, <code>tombstoned</code> and
+<code>demoted</code> ineligible
+(<code>lib/neo-arch.js:1921-1924</code>), and
+<code>scoreNeoRecallItem</code> returns <code>-Infinity</code> for them
+(<code>:1983</code>) — three states genuinely withheld, and the third is
+there because a person set it. <code>conflict</code> stays in the
+arithmetic below on the reasoning given in section 1. Everything between
+is arithmetic (<code>:1939-1948</code>):</p>
 <pre class="js"><code>const trustBoost = ({ curated: 0.3, validated: 0.25, user_asserted: 0.18,
-  tool_observed: 0.18, assistant_asserted: -0.2, untrusted: -0.3 })[item.origin?.trustLevel] ?? 0;
+  tool_observed: 0.18, assistant_asserted: -0.2, untrusted: -0.3 })[trustLevel] ?? 0;
 …
-const penalties = (item.origin?.role === &quot;assistant&quot; ? 0.2 : 0)
-  + (item.status === &quot;demoted&quot; ? 0.35 : 0)
-  + (item.status === &quot;conflict&quot; ? 0.3 : 0)
-  + (item.stale === true ? 0.15 : 0);</code></pre>
+const penalties =
+  (role === &quot;assistant&quot; ? 0.2 : 0) +
+  (status === &quot;conflict&quot; ? 0.3 : 0) +
+  (stale ? 0.15 : 0);</code></pre>
 <p><strong>The exits from <code>conflict</code> are authorized and
 narrow, which is the right shape for a status a model assigns.</strong>
-Two subcommands sit behind the same authorization check as
-<code>promote</code>/<code>demote</code>/<code>prune</code>/<code>tombstone</code>
-(<code>isDestructiveAction</code>, <code>index.js:7271-7285</code>).
+Both subcommands are on the destructive list
+(<code>isDestructiveAction</code>,
+<code>lib/command-origin.js:47</code>) beside <code>forget</code> and
+<code>correct</code>.
 <code>/plur1bus curation resolve &lt;id&gt; keep|drop</code>
 (<code>lib/curation-resolve.js</code>, dispatched at
-<code>index.js:8847</code>) moves one record and appends a
+<code>plur1bus-command.js:1330</code>) moves one record and appends a
 <code>curation.resolve</code> event.
 <code>/plur1bus curation drop-injected</code>
-(<code>lib/drop-injected-conflicts.js</code>,
-<code>index.js:8865</code>) is the bulk form, and it is bounded twice
-rather than trusted: <code>previewDropInjected</code> shows the set
-before <code>applyDropInjected</code> touches it, and the apply path
+(<code>lib/drop-injected-conflicts.js</code>) is the bulk form, bounded
+twice rather than trusted. <code>previewDropInjected</code> shows the
+set before <code>applyDropInjected</code> touches it. The apply path
 refuses any record whose <code>status !== "conflict"</code> or whose
 text does not satisfy <code>isInjectedContextText</code>
-(<code>:104</code>), so the bulk verb cannot reach a record the narrow
-predicate does not already describe. Neither auto-resolves: a
-<code>conflict</code> a person never looks at stays a penalty forever,
-which is the honest cost of leaving an unvalidated detector's output in
-the ranking rather than in a filter.</p>
+(<code>:104</code>). Neither auto-resolves: a <code>conflict</code> a
+person never looks at stays a penalty, which is the honest cost of
+leaving an unvalidated detector's output in the ranking.</p>
 <p>So the neo statuses split three ways: the deletion states and
 <code>demoted</code> withhold, <code>conflict</code> and the trust
 ladder rank, and the split tracks who or what set the flag. A record a
-person demoted is gone from the read path; a record an LLM detector
-flagged as contradicting another is ranked down and can reach the
-prompt, carrying its status in the rendered line, which is the
-difference between a model that can weigh the flag and one that cannot
-see it.</p>
+person demoted is gone from the read path. A record an LLM detector
+flagged is ranked down and can reach the prompt, carrying its status in
+the rendered line, which is the difference between a model that can
+weigh the flag and one that cannot see it.</p>
 <p>The exception lives on a different axis. Alongside the neo status is
 a claim-level <strong>epistemic status</strong>
 (<code>lib/epistemic-status.js</code>) —
@@ -300,31 +309,26 @@ explicitly orthogonal to <em>who</em> asserted a memory
 (<code>origin.trustLevel</code>) and to its numeric
 <code>confidence</code>. Most of its values are a ranking boost
 (<code>trusted +0.25 … disputed −0.4</code>), but
-<code>invalidated</code> is a hard filter, dropped on the read path at
-<code>recall-pipeline.js:180</code>, given <code>-Infinity</code> at
-<code>neo-arch.js:1484</code>, and excluded in SQL at
-<code>db-adapter.js:601</code>
-(<code>epistemicStatus != 'invalidated'</code>). It withholds rather
-than ranks, as <code>demoted</code> does on the neo axis, and the
-transitions into <code>trusted</code> and <code>invalidated</code>
-require an authorized actor, so a memory cannot promote or condemn
-itself. A conservative merge rule
-(<code>combineEpistemicStatusForMerge</code>) takes the lower of two
-inputs, so a weakly-trusted memory cannot launder its way up by being
-merged with a trusted one.</p>
+<code>invalidated</code> is a hard filter at all three read layers. It
+withholds rather than ranks, as <code>demoted</code> does on the neo
+axis, and the transitions into <code>trusted</code> and
+<code>invalidated</code> require an authorized actor. A conservative
+merge rule (<code>combineEpistemicStatusForMerge</code>) takes the lower
+of two inputs, so a weakly-trusted memory cannot launder its way up by
+being merged with a trusted one.</p>
 <p><strong>Which copy of a record the scorer sees is itself a design
 decision here, and it is the one that makes the rest of the vocabulary
 mean anything.</strong> The JSONL stores are append-only event logs:
-<code>transitionRecordStatus</code> appends a fresh line under the same
-id rather than replacing the old one, so a record that has moved to
-<code>demoted</code> exists on disk twice, once in each state.
-<code>routeNeoRecall</code> (<code>lib/neo-arch.js:1530</code>)
-deduplicates by id and keeps the <strong>newest revision</strong>,
-ordered by <code>updatedAt</code> — the field a transition sets — while
-preserving first-appearance order so the <code>itemIndex</code> tiebreak
-below stays stable.</p>
+<code>transitionRecordStatus</code> (<code>lib/neo-arch.js:1755</code>)
+appends a fresh line under the same id rather than replacing the old
+one, so a record that has moved to <code>demoted</code> exists on disk
+twice. <code>routeNeoRecall</code> (<code>:2037</code>) deduplicates by
+id and keeps the <strong>newest revision</strong>, ordered by
+<code>updatedAt</code> — the field a transition sets — while preserving
+first-appearance order so the <code>itemIndex</code> tiebreak stays
+stable.</p>
 <p>The helper that dates a revision, <code>neoRevisionTimeMs</code>
-(<code>:1523</code>), carries a note on why the existing
+(<code>:2005</code>), carries a note on why the existing
 <code>recordTimeMs</code> will not serve: it reads
 <code>startTime</code>/<code>createdAt</code>, which are identical
 across every revision of one record, so it cannot tell two revisions
@@ -334,8 +338,7 @@ revision beats it and the comparison never lands on
 <p>Read against an append-only store, that is not a detail. Keeping the
 first line seen means scoring the record as it was <em>before</em> the
 transition, which would apply the <code>active</code> arithmetic to a
-record a person had just demoted — and a status penalty computed against
-the wrong copy is not a weakened penalty, it is no penalty.
+record a person had just demoted.
 <code>tests/neo-status-transition-dedupe.test.js</code> fixes the
 arithmetic to a number: <code>active=0.371</code> against
 <code>demoted=-0.116</code> at a live <code>minScore</code> of
@@ -343,21 +346,21 @@ arithmetic to a number: <code>active=0.371</code> against
 admission threshold.</p>
 <p>The rendered line carries the status the penalty was computed from.
 <code>formatNeoRecallContext</code> emits <code>lane</code>,
-<code>category</code>, <code>trust</code>, <code>id</code>,
-<code>score</code> and <code>status</code> on each
-<code>&lt;memory-record&gt;</code>, which matters because the memory
-prompt supplement tells the model to prefer <code>active</code> and
-<code>promoted</code> over conflicting cards — an instruction that can
-only be followed if the distinction is in the payload.</p>
-<p>One state transition is not epistemic at all and is worth naming here
+<code>category</code>, <code>trust</code>, <code>status</code>,
+<code>epistemic</code>, <code>id</code> and <code>score</code> on each
+<code>&lt;memory-record&gt;</code> (<code>lib/neo-arch.js:2334</code>),
+which matters because the memory prompt supplement tells the model to
+prefer <code>active</code> and <code>promoted</code> over conflicting
+cards.</p>
+<p>One state transition is not epistemic at all and is worth naming
 because it protects the whole loop. Text that PLUR1BUS itself injected
 into a prompt — recall blocks, temporal context, status reminders, cron
 output — is matched against a marker list and refused as a capture
 candidate (<code>isInjectedContextText</code>,
-<code>lib/neo-arch.js:194</code>, applied at
-<code>neo-arch.js:1229</code> and <code>:1276</code>). Without it,
-recall output becomes next turn's memory, which the comment above the
-marker list dates to a performance analysis on 29 May 2026.</p>
+<code>lib/neo-arch.js:238</code>, applied at <code>:1598</code> and
+<code>:1656</code>). Without it, recall output becomes next turn's
+memory, which the comment above the marker list dates to a performance
+analysis on 29 May 2026.</p>
 <figure class="diagram"><figcaption class="diagram-caption">Diagram — supersession is dropped at one line of the recall pipeline, demotion, pruning and tombstoning score -Infinity in the neo scorer, and only conflict is ranked down and injected, so the state a model sets is the one state that ranks rather than withholds</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: supersession is dropped at one line of the recall pipeline, demotion, pruning and tombstoning score -Infinity in the neo scorer, and only conflict is ranked down and injected, so the state a model sets is the one state that ranks rather than withholds
 stateDiagram-v2
   [*] --&gt; candidate: agent_end capture
@@ -366,7 +369,7 @@ stateDiagram-v2
   active --&gt; demoted: person runs demote
   active --&gt; conflict: contradiction detected
   active --&gt; superseded: safeUpdate writes v+1
-  superseded --&gt; [*]: dropped at recall-pipeline.js 176
+  superseded --&gt; [*]: dropped at recall-pipeline.js 221
   promoted --&gt; pruned: person runs prune
   demoted --&gt; tombstoned: person runs tombstone
   pruned --&gt; [*]: score -Infinity
@@ -374,124 +377,140 @@ stateDiagram-v2
   conflict --&gt; conflict: ranked down 0.3, injected
   demoted --&gt; [*]: score -Infinity</code></pre></details></figure>
 <h2 id="3-architecture">3. Architecture</h2>
-<p>An OpenClaw plugin, loaded from <code>index.js</code>, requiring Node
-24.16 or later (<code>package.json</code> <code>engines</code>) and a
-running OpenClaw gateway. Nothing else has to be stood up: LanceDB is
-embedded, the neo store is JSONL on disk, and the caches use the
-<code>node:sqlite</code> module built into Node rather than a
-dependency.</p>
+<p>An OpenClaw plugin requiring Node 24.16 or later
+(<code>package.json</code> <code>engines</code>) and a running OpenClaw
+gateway. Nothing else has to be stood up: LanceDB is embedded, the neo
+store is JSONL on disk, and the caches use the <code>node:sqlite</code>
+module built into Node rather than a dependency.</p>
 <ul>
-<li><strong><code>index.js</code></strong> (13,646 lines) — plugin
-entry, hook registration, chat commands, and the wiring between every
-subsystem below.</li>
-<li><strong><code>lib/</code></strong> (275 files, 81,669 lines) —
-<code>obsidian-control-room.js</code> (3,954), <code>neo-arch.js</code>
-(3,500), <code>obsidian-bridge.js</code> (2,360) and
-<code>recall-pipeline.js</code> (2,158) dominate;
-<code>safe-update.js</code>, <code>acl-middleware.js</code>,
+<li><strong><code>index.js</code></strong> (55 lines) — the entry point
+<code>openclaw.plugin.json</code> and <code>package.json</code> name; it
+hands registration to <code>adapter/openclaw/plugin.js</code> and
+re-exports a few engine symbols for the tests.</li>
+<li><strong><code>engine/</code></strong> (75 JavaScript files, 29,788
+lines, plus a 5,258-line config schema) — construction
+(<code>create-engine.js</code>, 4,664 lines), capture, recall assembly,
+the model tools, chat-command routing, typed memory operations and the
+job bodies. <code>types/engine.d.ts</code> is the contract;
+<code>docs/engine-api.md</code> records it frozen at 1.0.0 on 22
+September 2026 and amended to 1.18.0.</li>
+<li><strong><code>adapter/openclaw/</code></strong> (31 files, 9,199
+lines) — one <code>register-*.js</code> per host surface: hooks, tools,
+commands, crons, the gateway and the local inference supervisor.</li>
+<li><strong><code>lib/</code></strong> (429 JavaScript files, 138,067
+lines) — <code>neo-arch.js</code>, <code>recall-pipeline.js</code>,
+<code>obsidian-control-room.js</code> and <code>db-adapter.js</code>
+dominate; <code>safe-update.js</code>, <code>acl-middleware.js</code>,
 <code>memory-history.js</code> and
 <code>contradiction-detector.js</code> carry the correction path.</li>
-<li><strong><code>lib/jobs/</code></strong> — fifteen background jobs:
-daily consolidation, garbage collection, conflict resolution, skill
-mining, critical-push classification, memory compaction,
-reflection.</li>
+<li><strong><code>lib/jobs/</code></strong> — fifteen job modules: daily
+consolidation, garbage collection, conflict resolution, skill mining,
+critical-push classification, memory compaction, reflection.
+<code>engine/jobs/</code> adds the media describe and embed jobs.</li>
 <li><strong><code>lib/dreaming/</code></strong> —
 <code>light-dream.js</code>, <code>rem-dream.js</code>,
 <code>dream-narrative.js</code>.</li>
 <li><strong><code>lib/setup/feature-cron-plan.js</code></strong>,
 <strong><code>scripts/setup-feature-crons.mjs</code></strong> — cron
 registration through the host's public plugin API; see below.</li>
-<li><strong><code>lib/providers/local-model-artifacts.js</code></strong>
-— the pinned local model artifacts.</li>
-<li><strong><code>bench/</code></strong> — a LOCOMO and LongMemEval
-harness over <code>lib/recall-pipeline.js</code> with committed results;
-see section 10.</li>
+<li><strong><code>bench/</code></strong> and
+<strong><code>docs/benchmarks.md</code></strong> — a LOCOMO, LongMemEval
+and GroupMemBench harness over the recall pipeline with committed
+aggregates; see section 10.</li>
 </ul>
 <p><strong>Storage.</strong> LanceDB tables per agent under
 <code>{baseDbPath}/{agentId}/</code> (<code>lib/db-adapter.js</code>),
 so agent isolation is a directory boundary before it is a query filter.
 Alongside: eleven JSONL files and four JSON files per workspace in the
-neo store, an optional SQLite embedding cache and LLM result cache, and
-an optional Obsidian vault the bridge keeps in sync as Markdown. Every
-neo JSONL file goes through one append, <code>appendJsonl</code>
-(<code>lib/neo-arch.js:2265</code>), which caps the file at the newest
-<code>NEO_MAX_RECORDS</code> lines — default 5,000, never below 500
-(<code>:2159</code>) — once it passes 2 MB, and the daily
-consolidation's <code>pruneAll</code> (<code>:1934</code>, called from
-<code>lib/jobs/daily-consolidation.js:448</code>) rewrites each file
-again, dropping injected-context lines and capping.</p>
+neo store with a float32 vector sidecar, an optional SQLite embedding
+cache and LLM result cache, and an optional Obsidian vault the bridge
+keeps in sync as Markdown.</p>
+<p>Every neo JSONL file goes through one append,
+<code>appendJsonl</code> (<code>lib/neo-arch.js:3506</code>), whose only
+cap is an emergency ceiling of 40,000 lines
+(<code>NEO_MAX_RECORDS</code>, <code>:3234</code>). Regular retention
+runs in the daily consolidation
+(<code>lib/jobs/daily-consolidation.js:451-453</code>). Up to 5,000
+lines a file keeps everything; above that, entries older than 90 days
+and not protected go first, weakest first, with all revisions of one id
+kept or dropped together (<code>selectNeoRetention</code>,
+<code>:3434</code>). Both the ceiling and the retention pass append the
+removed lines to
+<code>&lt;workspace&gt;/archive/&lt;file&gt;.&lt;YYYY-MM&gt;.jsonl.gz</code>
+before rewriting (<code>archiveNeoLines</code>, <code>:3366</code>), and
+a failed archive write leaves the file as it was.</p>
 <p><strong>Retrieval stack.</strong> Vector search over LanceDB with a
-lexical fallback when the embedder is not ready, graph hydration of
-neighbouring cards (<code>hydrateGraphResults</code>,
-<code>recall-pipeline.js:998</code>), and two additive passes — a
-precomputed semantic lens and conversation reactivation — that append to
-a recall result and, per <code>AGENTS.md</code>, must never replace it.
-Both are off by default and both carry a 50 ms hard timeout.</p>
-<p><strong>Embeddings</strong> come from OpenAI or an optional local
-<code>@huggingface/transformers</code>. A key is not required to store a
-memory: the adapter falls back to text search when embedding fails.
-Every text handed to a local Jina model is cut at
-<code>embedding.local.maxTokens</code>, default 512 and bounded to
-32–8,192 (<code>lib/providers/embedding-local-transformers.js:17</code>,
-<code>:426-430</code>, pinned by
-<code>tests/jina-v5-nano-embedding.test.js:179</code>,
-<code>:205-211</code>), and the cap is part of the shared model pool's
-identity.</p>
+lexical fallback when the embedder is not ready, an opt-in BM25
+full-text arm over a LanceDB index on <code>text</code>
+(<code>lib/recall-lexical-arm.js</code>, mode <code>off</code> by
+default), graph hydration of neighbouring cards
+(<code>hydrateGraphResults</code>,
+<code>recall-pipeline.js:1649</code>), and two additive passes — a
+semantic lens and conversation reactivation. Both additive passes are on
+by default and carry a 50 ms hard timeout.</p>
+<p><strong>Embeddings</strong> come from OpenAI, an optional local
+<code>@huggingface/transformers</code>, or the local inference instance.
+A key is not required to store a memory: the adapter falls back to text
+search when embedding fails. Every text handed to a local Jina model is
+cut at <code>embedding.local.maxTokens</code>, default 512 and bounded
+to 32–8,192
+(<code>lib/providers/embedding-local-transformers.js:22</code>,
+<code>:570-579</code>, pinned by
+<code>tests/jina-v5-nano-embedding.test.js:205</code>).</p>
 <p>The reason is in the comment above the check and in the changelog for
 7.11.1. Both pinned Jina models accept 8,192 tokens, and the ONNX
 runtime holds the attention working set of a batch's longest text times
 the batch size and never returns it. In the 7.11.0 lab run one
 15,000-character card drove the v3 process to 41 GB and the kernel's OOM
-killer at card 808 in a run of 1,031 cards, and a single batch of the
-eight longest cards took the nano model to +30 GB and 117 s. At 512
-tokens the same batch costs +0.6 GB and 5 s on nano, +1.1 GB and 22 s on
-v3. Until 7.11.1 on 5 September 2026 no cap existed, so an installation
-with long cards and a local Jina embedder could be killed by its own
-embedding cron.</p>
+killer. At 512 tokens the same batch of the eight longest cards costs
++0.6 GB and 5 s on nano, +1.1 GB and 22 s on v3.</p>
 <h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
 <p>Install is <code>npm install</code> into an OpenClaw installation,
 and this is where an operator should look before anything else.
 <code>package.json</code> declares:</p>
 <pre class="json"><code>&quot;postinstall&quot;: &quot;node scripts/setup-feature-crons.mjs || true&quot;</code></pre>
 <p>That script registers the plugin's feature crons and nothing else in
-the host. It probes OpenClaw's public plugin capabilities —
-<code>registerGatewayMethod</code>, <code>registerCli</code> and
-<code>openclaw/plugin-sdk/gateway-runtime</code> — and builds native
-<code>cron add</code> invocations against the host's own dispatcher
-(<code>lib/setup/feature-cron-plan.js</code>); a capability that is
-missing leaves the job unregistered rather than patched in, and the
+the host. It probes OpenClaw's public plugin capabilities and builds
+native <code>cron add</code> invocations against the host's own
+dispatcher (<code>lib/setup/feature-cron-plan.js</code>); a capability
+that is missing leaves the job unregistered rather than patched in. The
 header states the install contract — it <em>"must NEVER fail an
-install"</em> and exits 0 whatever happens. Three committed tests pin
-the absence of a host patch:
+install"</em> — and the script skips itself under <code>CI=true</code>
+and in a development checkout unless <code>PLUR1BUS_SETUP_CRONS=1</code>
+is set (<code>scripts/setup-feature-crons.mjs:787-789</code>).</p>
+<p>Three committed tests pin the absence of a host patch:
 <code>tests/cron-plugin-direct-dispatch-wiring.test.js</code> asserts
-the source does not name the dispatch patch or
-<code>PLUR1BUS_SKIP_HOST_PATCH</code> and that neither
-<code>patches/apply-memory-patches.sh</code> nor <code>patches/</code>
-exists (<code>:13-14</code>), <code>tests/host-patch-skip.test.js</code>
-asserts the flag is gone, and
-<code>tests/release-750-compat.test.js</code> asserts
-<code>package.json</code>'s <code>files</code> excludes
-<code>patches/</code>. The patch itself was removed in release 7.5.0 on
-3 September 2026 and its directory deleted two days later.</p>
+that neither <code>patches/apply-memory-patches.sh</code> nor
+<code>PLUR1BUS_SKIP_HOST_PATCH</code> exists (<code>:14</code>,
+<code>:28</code>), <code>tests/host-patch-skip.test.js</code> asserts
+the flag is gone, and <code>tests/release-750-compat.test.js</code>
+asserts <code>package.json</code>'s <code>files</code> excludes
+<code>patches/</code>.</p>
+<p>The cron plan registers a job unless its feature is set to
+<code>false</code> (<code>explicitlyEnabled</code>,
+<code>feature-cron-plan.js:186</code>), and release 7.25.1 on 8 December
+2026 made all twenty-nine regular features default on. The safety gates
+stayed: <code>merging.autoApply</code> is <code>false</code>,
+<code>obsidianBridge.dryRun</code> is <code>true</code>, vault paths
+need confirmation, and <code>dreaming.enabled</code> stays
+<code>false</code>.</p>
 <p>Local inference is pinned rather than resolved.
-<code>lib/providers/local-model-artifacts.js</code> freezes each model —
-E5, Jina v3, the Jina and BGE rerankers, and Jina v5 Text Nano — at an
-immutable Hugging Face revision with every artifact's path, size and
-SHA-256, checked before Transformers.js sees a file; the two Jina
-profiles carry <code>license: "CC-BY-NC-4.0"</code> and
-<code>assertPinnedModelLicenseAccepted</code> refuses to load them
-without an explicit operator acceptance.</p>
-<p>BGE is the wizard's recommended reranker, and Jina v5 Text Nano is
-the embedding the wizard and the shell installer propose first for new
-installs, each with the lab test's reasoning written into the README. A
-non-interactive or dry run that cannot confirm the CC BY-NC licence
-falls back to E5 rather than aborting or accepting it silently
-(<code>scripts/install-memory-system.sh:772-774</code>,
-<code>PLUR1BUS_ACCEPT_NONCOMMERCIAL_LICENSE=1</code> to accept). Jina v3
-stays selectable for existing installs, and the dashboard's dimension
-planner shows a migration notice to any install whose current model is
-not the recommended one
-(<code>lib/setup/control-ui-plugin-runtime.js:863-864</code>).</p>
+<code>lib/providers/local-model-artifacts.js</code> freezes each
+Transformers.js model at an immutable Hugging Face revision with every
+artifact's path, size and SHA-256, and
+<code>assertPinnedModelLicenseAccepted</code> refuses the two CC BY-NC
+profiles without an explicit operator acceptance. A non-interactive
+install that cannot confirm that licence falls back to E5
+(<code>scripts/install-memory-system.sh:1057-1061</code>).</p>
+<p>The optional shared inference instance
+(<code>lib/local-inference/</code>,
+<code>adapter/openclaw/register-local-inference.js</code>) runs managed
+<code>llama-server</code> slots.
+<code>docs/security-local-inference.md</code> states its rules: only
+<code>operator.admin</code> installs, starts or changes it, downloads
+take a fixed version over https with size and SHA-256 checked, and any
+endpoint other than the managed loopback server needs a confirmation
+bound to the host's hash before memory text is sent to it.</p>
 <p>The store is human-readable and repairable by hand: JSONL and
 Markdown for everything except the LanceDB tables, which is a real
 operational advantage when a background job has done something
@@ -499,31 +518,34 @@ unexpected. <code>scripts/repair-installed-plugin.mjs</code> and
 <code>lib/memory-doctor.js</code> exist for when it has.</p>
 <h2 id="4-essential-implementation-paths">4. Essential Implementation
 Paths</h2>
-<h3 id="capture--indexjs10495">Capture —
-<code>index.js:10495</code></h3>
-<p><code>api.on("agent_end", …)</code> hands the turn to
+<h3 id="capture--adapteropenclawregister-capture-hookjs48">Capture —
+<code>adapter/openclaw/register-capture-hook.js:48</code></h3>
+<p><code>api.on("agent_end", …)</code> hands the turn to the engine,
+which queues it with
 <code>runtimeScheduler.enqueueCapture(agentId, …)</code>
-(<code>index.js:10553</code>) with an abort signal. Capture is per-agent
-queued and runs after the turn ends, so the model's reply is never
-waiting on it. Background turns are flagged and treated differently,
-which is what stops a cron-triggered agent run from writing memories
-about itself.</p>
+(<code>engine/capture/capture-turn.js:531</code>) under an abort signal.
+Capture is per-agent queued and runs after the turn ends, so the model's
+reply is never waiting on it. Background turns are flagged and treated
+differently, which is what stops a cron-triggered agent run from writing
+memories about itself.</p>
 <p>A capture with four or more sentences can be split before it is
-stored (<code>lib/memory-chunking.js</code>): structured text by rule,
-eight or more unstructured sentences sentence by sentence with no model
-call (<code>planChunks</code>,
-<code>lib/memory-chunking.js:190-204</code>), four to seven unstructured
-sentences left whole on the reasoning in the file header that cutting
-five sentences about one topic is worse than keeping them. Splitting is
-on unless <code>captureChunking</code> is <code>false</code>, and by
-default the whole original row is kept beside its parts
-(<code>index.js:10817-10821</code>). The parts are separate rows linked
-by <code>chunkGroupId</code>, and recall admits at most two rows of one
-group into a result (<code>DEFAULT_MAX_PER_GROUP</code>,
-<code>lib/recall-pipeline.js</code>), so a single long message cannot
-occupy the result list.</p>
-<h3 id="correction--libsafe-updatejs320">Correction —
-<code>lib/safe-update.js:320</code></h3>
+stored (<code>lib/memory-chunking.js</code>). Structured text is split
+by rule, and eight or more unstructured sentences sentence by sentence
+(<code>planChunks</code>, <code>lib/memory-chunking.js:225-234</code>).
+Four to seven unstructured sentences stay whole, on the reasoning in the
+file header that cutting five sentences about one topic is worse than
+keeping them.</p>
+<p>Splitting is on unless <code>captureChunking</code> is
+<code>false</code>, and the whole original row is kept beside its parts
+unless <code>captureChunkingMode</code> is <code>geteilt</code>
+(<code>engine/capture/capture-turn.js:899-906</code>). The parts are
+separate rows linked by <code>chunkGroupId</code>, and recall admits at
+most two rows of one group into a result
+(<code>DEFAULT_MAX_PER_GROUP</code>,
+<code>lib/recall-pipeline.js:459</code>), so a single long message
+cannot occupy the result list.</p>
+<h3 id="correction--libsafe-updatejs342">Correction —
+<code>lib/safe-update.js:342</code></h3>
 <p>The most carefully built path in the repository, in order:</p>
 <ol type="1">
 <li><strong>Refuse non-active rows.</strong> A superseded memory cannot
@@ -531,7 +553,7 @@ be updated; the chain only grows at the leaf.</li>
 <li><strong>Validate the ownership tuple</strong> before any read or
 write, requiring the binding that the row's own scope demands.</li>
 <li><strong>Demand evidence.</strong> <code>validateUpdatePatch</code>
-throws unless a text or summary change carries both
+(<code>:26</code>) throws unless a text or summary change carries both
 <code>evidence.updateSource</code> and
 <code>evidence.updateEvidence</code>.</li>
 <li><strong>Check idempotency</strong> — a SHA-256 over id, source,
@@ -543,11 +565,11 @@ version.</li>
 new content."</em> This closes the failure where a corrected memory
 keeps ranking under the old text's query.</li>
 <li><strong>Gate on semantic drift</strong>
-(<code>safe-update.js:438-440</code>) — cosine distance over 0.45 is
+(<code>safe-update.js:465-472</code>) — cosine distance over 0.45 is
 rejected outright.</li>
 <li><strong>Store the new version first, supersede second</strong>
-(<code>:456</code>, then <code>db.update</code> with the supersede
-patch). The comment at <code>:451-455</code> is worth reading in full:
+(<code>:483</code>, then <code>db.update</code> with the supersede
+patch). The comment at <code>:477-482</code> is worth reading in full:
 storing first means a crash leaves both versions active — "a recoverable
 fork, never a loss" — whereas superseding first would point the old row
 at an id that was never written.</li>
@@ -555,124 +577,122 @@ at an id that was never written.</li>
 <strong>append the event</strong> with the action, the source, the
 evidence, the confidence and the measured drift.</li>
 </ol>
-<p>The idempotency lookup in step 4 reads the newest 1,000 events of
-that file (<code>isIdempotent</code>,
-<code>lib/safe-update.js:281-287</code>), so a retry of a correction
-older than that window is written as a second version; the file's own
-cap (section 3) sits above that window and does not narrow it.</p>
+<p>The idempotency lookup reads the newest 1,000 events of that file
+(<code>isIdempotent</code>, <code>lib/safe-update.js:303-308</code>), so
+a retry of a correction older than that window is written as a second
+version. The file's retention keeps every line for 90 days and sits
+above that window.</p>
 <h3
-id="the-drift-gates-two-callers--indexjs9881-and-libjobsapply-conflict-resolutionjs">The
-drift gate's two callers — <code>index.js:9881</code> and
-<code>lib/jobs/apply-conflict-resolution.js</code></h3>
-<p><code>/correct &lt;old&gt; to &lt;new&gt;</code> runs a confirmation
-token exchange, then calls <code>safeUpdate</code> with
-<code>updateSource: "telegram:/correct"</code>, an evidence string, and
-<code>skipDriftGate: true</code> — the one place in the tree outside a
-test where the flag is set.</p>
-<p>The reasoning sits at the call site rather than in a commit message:
-<code>/correct</code> is a nonce-confirmed user action, the confirmation
-dialog shows old and new text in the clear, so high semantic drift there
-is intended and consented to, and the gate would block a legitimate
-large correction with an exception rather than a warning. The drift is
-computed and written onto the reconsolidation event as
-<code>semanticDrift</code> either way, so switching the gate off costs
-the measurement nothing.</p>
+id="the-drift-gates-two-callers--enginememory-opswritejs109-and-libjobsapply-conflict-resolutionjs">The
+drift gate's two callers — <code>engine/memory-ops/write.js:109</code>
+and <code>lib/jobs/apply-conflict-resolution.js</code></h3>
+<p><code>/correct &lt;old&gt; to &lt;new&gt;</code> (registered at
+<code>adapter/openclaw/register-commands.js:2156</code>) runs a
+confirmation exchange, then calls <code>Engine.memory.correct</code>.
+Its <code>applyCorrection</code> calls <code>safeUpdate</code> with
+<code>updateSource: "user_correction"</code>, an evidence line naming
+the stored before-text, and <code>skipDriftGate: true</code> — the one
+place in the tree outside a test where the flag is set.</p>
+<p>The reasoning sits at the call site: <code>/correct</code> is a
+confirmed user action, the confirmation dialog shows old and new text in
+the clear, so high semantic drift there is intended and consented to.
+The gate would block a legitimate large correction with an exception
+rather than a warning. The drift is computed and written onto the
+reconsolidation event as <code>semanticDrift</code> either way, so
+switching the gate off costs the measurement nothing.</p>
 <p>The gate does fire on the other caller, which is the automated path
 it was written for. <code>applyConflictViaSafeUpdate</code>
 (<code>lib/jobs/apply-conflict-resolution.js:17</code>) refuses outright
-unless <code>opts.confirm === true</code>, then calls
-<code>safeUpdate</code> <strong>without</strong> the skip flag; when the
-gate throws <em>"Semantic drift too high"</em> the apply catches it and
-returns <code>{ok: false, reason: "review_only"}</code> rather than
-writing (<code>:35</code>). So a conflict resolution the detector rated
-high-confidence cannot rewrite a card that has drifted too far from what
-it replaces — it is downgraded to something a person must look at. That
-is the shape a drift threshold wants: skipped where a human has
-confirmed the exact text, enforced where a job proposes one.
-Consolidation and dreaming do not call <code>safeUpdate</code> at all,
-so the gate guards the conflict path and not those.</p>
+unless <code>opts.confirm === true</code> (<code>:18</code>), then calls
+<code>safeUpdate</code> <strong>without</strong> the skip flag. When the
+gate throws <em>"Semantic drift too high"</em> the apply returns
+<code>{ok: false, reason: "review_only"}</code> rather than writing
+(<code>:35</code>).</p>
+<p>So a conflict resolution the detector rated high-confidence cannot
+rewrite a card that has drifted too far from what it replaces — it is
+downgraded to something a person must look at. Consolidation and
+dreaming do not call <code>safeUpdate</code> at all, so the gate guards
+the conflict path and not those.</p>
 <p>The confirmation dialog is the part worth copying. Target resolution
-is fuzzy — candidates are resolved without a minimum score, and
-"unambiguous" means only that the top match beats the second by more
-than 0.15 — while <code>safeUpdate</code> replaces the entire text. A
-prompt naming an 80-character title cannot tell a user which memory they
-are about to overwrite, so it renders the stored text and the
-replacement at 300 characters each. The same value carries into
-provenance: <code>payload.oldText</code> holds the stored content being
-replaced rather than the search term that found it, and
-<code>updateEvidence</code> builds its evidence line from that.</p>
-<h3 id="scope--libacl-middlewarejs103">Scope —
-<code>lib/acl-middleware.js:103</code></h3>
+is fuzzy — "unambiguous" means only that the top match beats the second
+by more than 0.15 — while <code>safeUpdate</code> replaces the entire
+text. A prompt naming an 80-character title cannot tell a user which
+memory they are about to overwrite, so it renders the stored text and
+the replacement at 300 characters each.</p>
+<h3 id="scope--libacl-middlewarejs105">Scope —
+<code>lib/acl-middleware.js:105</code></h3>
 <p><code>checkAccess(ctx, memory)</code> returns
 <code>{allowed, reason}</code> and denies with a stable reason code on:
 no context, no memory, an unknown scope value, a requester with no agent
 id, an invalid or conflicting ownership tuple, a private row with no
 owner, a workspace row with no workspace, and a user row whose principal
-is not a <code>user:v1:&lt;sha256&gt;</code> string. Every path that is
+does not match <code>USER_PRINCIPAL_PATTERN</code>. Every path that is
 not an explicit match is a denial.</p>
-<p>It is applied on the read path at <code>lib/db-adapter.js:565</code>,
-<code>:665</code> and <code>:685</code> (query, search, get), at
-<code>lib/recall-pipeline.js:263</code> — where a call with no context
-gets <code>DENY_ALL_RECALL_ACL_CONTEXT</code> (<code>:261</code>) rather
-than everything — in the shared-memory pool, the wiki command, both
-dream passes, and the Telegram query and edit commands.
-<code>filterMemoriesByAcl</code> (<code>acl-middleware.js:226</code>) is
-the batch form, with optional violation logging to
-<code>acl-audit.jsonl</code>. The model's <code>memory_recall</code>
-tool takes a query, a limit, a full-text flag and a <code>validAt</code>
-instant (<code>index.js:11486-11497</code>); no argument names a scope,
-an agent or a workspace.</p>
+<p>It is applied on the read path in <code>lib/db-adapter.js</code> at
+<code>:629</code>, <code>:729</code> and <code>:749</code> (time-range
+query, topic search, get), at <code>lib/recall-pipeline.js:331</code> —
+where a call with no context gets
+<code>DENY_ALL_RECALL_ACL_CONTEXT</code> (<code>:92</code>,
+<code>:329</code>) rather than everything — and in the shared-memory
+pool, the wiki command, both dream passes, the
+<code>memory_expand</code> tool and the Telegram query and edit
+commands. <code>filterMemoriesByAcl</code>
+(<code>acl-middleware.js:228</code>) is the batch form, with optional
+violation logging to <code>acl-audit.jsonl</code>.</p>
+<p>The model's <code>memory_recall</code> and <code>memory_search</code>
+tools take a query, a limit, a full-text flag and a <code>validAt</code>
+instant (<code>engine/tools/memory-tools.js:188-197</code>), and
+<code>memory_expand</code> takes a record id; no read argument names a
+scope, an agent or a workspace. Where the engine hands a background job
+a table, <code>createPartitionScopedDb</code>
+(<code>engine/create-engine.js:1359</code>) wraps every query and add in
+the same check.</p>
 <p>Note that two scope vocabularies coexist: the ACL's
 <code>agent-private | workspace | user</code> and the neo store's
 <code>agent_private | workspace_shared | global_user</code>, reconciled
 by <code>normalizeNeoScope</code>. Neo records are filtered by
-<code>isNeoRecordAccessible</code> (<code>lib/neo-arch.js:1398</code>)
+<code>isNeoRecordAccessible</code> (<code>lib/neo-arch.js:1781</code>)
 rather than by <code>checkAccess</code>.</p>
 <p>Derived records — dreams, episodes, graph edges and patterns — carry
 a scope on the row and are mostly read without one. Each append stamps a
 <code>visibility</code> from the writer's binding or the record's own
 agent and workspace fields (<code>stampDerivedVisibility</code>,
-<code>lib/neo-arch.js:1420</code>, wired at <code>:1849-1878</code>);
-the light dream builds one directly at
-<code>lib/dreaming/light-dream.js:474</code>, the REM-dream pattern
-writer at <code>lib/dreaming/rem-dream.js:1204</code>. Each of the four
-readers takes an optional requester filtered through
-<code>isDerivedRecordAccessible</code> (<code>:1452</code>), which shows
+<code>lib/neo-arch.js:1803</code>, wired at <code>:1825</code>). Each of
+the four readers takes an optional requester filtered through
+<code>isDerivedRecordAccessible</code> (<code>:1835</code>), which shows
 an unstamped legacy row only to its owning agent and denies a foreign
-one (<code>tests/derived-record-scope.test.js</code>). The filter runs
-only when a requester is passed. The REM-dream pattern read passes one
-(<code>lib/dreaming/rem-dream.js:1221</code>); the graph-edge and
-episode reads in <code>index.js</code>, the edge rewrite in
-<code>lib/safe-update.js:247</code>, reactivation
-(<code>lib/conversation-reactivation-recall.js:923</code>) and the
-pattern match on the recall path (<code>index.js:12887</code>) pass none
+one (<code>tests/derived-record-scope.test.js</code>).</p>
+<p>The filter runs only when a requester is passed. The REM-dream
+pattern read passes one (<code>lib/dreaming/rem-dream.js:1221</code>).
+The graph-edge and episode reads in capture, the job bodies and the
+recall pipeline, the edge rewrite in
+<code>lib/safe-update.js:269</code>, reactivation
+(<code>lib/conversation-reactivation-recall.js:1000</code>) and the
+pattern match on the recall path
+(<code>engine/recall/assemble-prompt-context.js:802</code>) pass none
 and read the workspace's whole file.</p>
 <p>The dream reader shows the failure direction of a fail-closed ACL,
 and it is worth recording because it is the opposite of a leak. The
-REM-dream candidate loader built its scope partition as
-<code>user</code> or <code>workspace</code> only — never
-<code>agent-private</code> — so every agent-private candidate was
-rejected by the partition match. On stores where the week's candidates
-were all agent-private (measured at 70/70 and 49/49 on two live agents),
-the job permanently reported <code>too_few_memories</code> and did
-nothing: a correct filter handed the wrong partition produces zero
-output rather than an exposure. <code>buildRemPartitions</code>
+REM-dream candidate loader once built its scope partition as
+<code>user</code> or <code>workspace</code> only, so every agent-private
+candidate was rejected by the partition match. On stores where the
+week's candidates were all agent-private (measured at 70/70 and 49/49 on
+two live agents), the job reported <code>too_few_memories</code> and did
+nothing. <code>buildRemPartitions</code>
 (<code>lib/dreaming/rem-dream.js</code>) runs every sensible partition,
-<code>agent-private</code> first, with per-partition dedup and vault
-files; <code>tests/rem-dream-acl-partition.test.js</code> asserts the
-workspace-only partition returns null candidates against the same
-LanceDB table. The per-card ACL also covers the <code>/critical</code>
-review surface (<code>lib/critical-review.js</code>).</p>
+<code>agent-private</code> first, and
+<code>tests/rem-dream-acl-partition.test.js</code> asserts the
+workspace-only partition returns null candidates.</p>
 <h3
 id="status-transitions-and-a-dedupe-key-that-had-to-be-designed">Status
 transitions, and a dedupe key that had to be designed</h3>
 <p>The neo store is append-only JSONL with an id index, and appends are
 deduplicated. That creates an obvious hazard:
-<code>transitionRecordStatus</code> (<code>lib/neo-arch.js:1372</code>)
+<code>transitionRecordStatus</code> (<code>lib/neo-arch.js:1755</code>)
 returns the same record with a new status, the <em>same id</em> and a
 fresh <code>updatedAt</code>, so an id-keyed dedupe would silently
 swallow every promotion. It does not, and the reason is three small key
-functions at <code>lib/neo-arch.js:2305-2330</code>:</p>
+functions at <code>lib/neo-arch.js:3550-3574</code>:</p>
 <pre class="js"><code>function appendDedupeId(record) {
   if (!record || typeof record !== &quot;object&quot; || !record.id) return &quot;&quot;;
   if (record.updatedAt || record.embeddingUpdatedAt) return &quot;&quot;;
@@ -696,36 +716,32 @@ function appendCandidateContentDedupeKey(record) {
 }</code></pre>
 <p>Which key applies depends on the file. Turns, reactions and behaviour
 cards use <code>appendDedupeId</code>, the default in
-<code>appendJsonlDedupe</code> (<code>:2334</code>): a fresh record is
+<code>appendJsonlDedupe</code> (<code>:3576</code>): a fresh record is
 keyed by bare id, and a record carrying <code>updatedAt</code> gets no
-key and always appends, so a transitioned behaviour card is never
-swallowed. The candidates file passes
-<code>appendCandidateContentDedupeKey</code> (<code>:1828</code>), and
-that is where the promote, demote, prune and tombstone commands write
-(<code>index.js:9035-9036</code>). A transition there is keyed on id,
-new status and <code>updatedAt</code>; a record in
-<code>candidate</code> is keyed on a hash of its normalized statement
-(<code>recordDedupKey</code>, <code>:1655</code>), so a second capture
-of the same sentence is dropped while a transition is never mistaken for
-one. The residual gap is millisecond-wide: two transitions to the same
-status within the same <code>updatedAt</code> collapse into one.</p>
+key and always appends. The candidates file passes
+<code>appendCandidateContentDedupeKey</code> (<code>:2798</code>), and
+that is where the promote, demote, prune and tombstone commands
+write.</p>
+<p>A transition there is keyed on id, new status and
+<code>updatedAt</code>; a record in <code>candidate</code> is keyed on a
+hash of its normalized statement (<code>recordDedupKey</code>,
+<code>:2369</code>), so a second capture of the same sentence is dropped
+while a transition is never mistaken for one. The residual gap is
+millisecond-wide: two transitions to the same status within the same
+<code>updatedAt</code> collapse into one. The retention pass uses the
+same transition key when it deduplicates a file
+(<code>recordPruneDedupeKey</code>, <code>:3563</code>).</p>
 <h3 id="recall">Recall</h3>
 <p><code>lib/recall-pipeline.js</code> runs lifecycle filtering, ACL
 filtering, namespace merge with canonical-content dedupe, Jaccard dedupe
 at 0.78 with the per-message group cap, graph hydration and reranking,
 emitting a decision trace throughout
-(<code>lib/recall-decision-trace.js</code>) and a retrieval ledger entry
-per query. The final cap to <code>topN</code> runs after the reranker
-rather than before it, so the reranker can promote a row from below the
-cut; the comment at the cap records the measurement behind the move — on
-80 benchmark questions whose evidence had been missed, capping after the
-rerank found 65 and capping before found 11. Importance is not a ranking
-term: <code>applyImportance</code> is fixed to <code>false</code> and
-importance reaches the score only through the half-life it sets on
-<code>memoryStrength</code>.
-<code>/memory &lt;query&gt; --explain</code> renders the trace back to
-the user, so "why was this memory shown" is answerable without reading
-logs.</p>
+(<code>lib/recall-decision-trace.js</code>). The final cap to
+<code>topN</code> runs after the reranker rather than before it, so the
+reranker can promote a row from below the cut. Importance is not a
+ranking term: <code>applyImportance</code> is fixed to
+<code>false</code> (<code>:3352</code>) and importance reaches the score
+only through the half-life it sets on <code>memoryStrength</code>.</p>
 <h3 id="tests-covering-the-behaviour">Tests covering the behaviour</h3>
 <p><code>tests/crr-status-filter.test.js</code> is the sharpest one: it
 constructs a superseded and an active memory with identical text, runs
@@ -736,8 +752,8 @@ status filter, so a corrected memory could resurface as current
 evidence.</p>
 <h2 id="5-memory-data-model">5. Memory Data Model</h2>
 <p>A LanceDB card, from <code>buildUpdateEntry</code>
-(<code>lib/safe-update.js:91</code>), carries roughly fifty fields. The
-ones that matter:</p>
+(<code>lib/safe-update.js:93</code>), carries roughly fifty-five fields.
+The ones that matter:</p>
 <ul>
 <li><strong>Identity and lineage</strong> — <code>id</code>,
 <code>versionNumber</code>, <code>previousVersion</code>,
@@ -771,51 +787,61 @@ that many decay implementations forget: a decay curve with no pin will
 eventually reach the memories the user cared most about.</p>
 <p>Two fields are value-keyed in the way the atlas asks for.</p>
 <p><strong>A validity window.</strong> <code>validFrom</code> and
-<code>validUntil</code> (<code>lib/db-adapter.js:485</code>) record when
-a claim was true in the world, <code>0</code> meaning "no known bound"
-rather than the epoch. They are separate from
-<code>createdAt</code>/<code>updatedAt</code>, and the file header
-states the separation outright: they are <em>"the REAL-WORLD validity
-window of a claim … independent of and orthogonal to … System
-Time."</em></p>
+<code>validUntil</code> record when a claim was true in the world,
+<code>0</code> meaning "no known bound" rather than the epoch, as
+columns of their own (<code>ensureValidTimeColumns</code>,
+<code>lib/db-adapter.js:533</code>). They are separate from
+<code>createdAt</code>/<code>updatedAt</code>, and the header of
+<code>lib/valid-time.js</code> states the separation outright: they are
+<em>"the REAL-WORLD validity window of a claim … independent of and
+orthogonal to … System Time."</em></p>
 <p>Recall threads an optional <code>validAt</code> instant through every
-chokepoint — <code>isEntryValidAt</code> does a
+chokepoint — <code>isEntryValidAt</code>
+(<code>lib/valid-time.js:59</code>) does a
 left-inclusive/right-exclusive
 <code>validFrom &lt;= validAt &lt; validUntil</code>, pushed down to the
 vector store as SQL — and the <code>memory_recall</code> tool exposes it
-directly (<em>"restrict recall to facts valid at this specific point in
-time"</em>). The writer is the model's <code>memory_store</code> tool,
+directly. The writer is the model's <code>memory_store</code> tool,
 whose <code>validFrom</code> and <code>validUntil</code> arguments are
 described as dates the user stated or clearly implied
-(<code>index.js:11663</code>). Historical facts are sibling rows with
-disjoint windows, not edits to a version chain, so validity time and
-record time are two different questions. Validity is caller-supplied
-only, never guessed from text: a vague phrase resolves to
-<code>0</code>/unknown rather than a fabricated date.</p>
+(<code>engine/tools/memory-tools.js:401-402</code>). Historical facts
+are sibling rows with disjoint windows, not edits to a version chain,
+and a vague phrase resolves to <code>0</code>/unknown rather than a
+fabricated date.</p>
 <p><strong>A rejected-value tombstone.</strong> <code>/forget</code>
 soft-deletes the row (<code>tombstoneCard</code>,
-<code>db-adapter.js:741</code> — <code>status="deleted"</code>,
+<code>lib/db-adapter.js:805</code> — <code>status="deleted"</code>,
 <code>epistemicStatus="invalidated"</code>) and writes a durable
 tombstone keyed on a <strong>content fingerprint</strong>, a SHA-256 of
-the NFKC-normalized text and never the plaintext
-(<code>contentFingerprint</code>, <code>lib/tombstone.js:69</code>), to
-an append-only registry that survives restore, migration and
-re-embedding.</p>
-<p><code>findBlockingTombstoneForCapture</code> runs as step zero of
-both capture paths (<code>index.js:6827</code>, <code>:11732</code>),
-and <code>assertCardWriteAllowed</code>
-(<code>lib/tombstone-write-guard.js</code>) runs the same check in
-<code>MemoryDB.store</code> and <code>MemoryDB.update</code>
-(<code>index.js:1844</code>, <code>:2190</code>), the adapter's
-<code>updateCard</code> (<code>db-adapter.js:790</code>), the compaction
-merge (<code>lib/jobs/memory-compaction.js:909</code>), the light-dream
-rewrite (<code>lib/dreaming/light-dream.js:159</code>) and the
-auto-capture script; corrupt or unreadable registry lines fail closed.
-This is the value-keyed mechanism the <a
+the NFKC-normalized text (<code>contentFingerprint</code>,
+<code>lib/tombstone.js:70</code>), to an append-only registry that
+survives restore, migration and re-embedding. For a group card the
+fingerprint is taken over the statement without its speaker header
+(<code>buildTombstone</code>, <code>:105</code>).</p>
+<p><code>assertCardWriteAllowed</code>
+(<code>lib/tombstone-write-guard.js</code>) runs the registry check
+inside the store itself, in <code>MemoryDB</code>'s entry preparation
+for <code>store</code> and <code>storeBatch</code>
+(<code>engine/store/memory-db.js:1136</code>) and in <code>update</code>
+(<code>:1643</code>). It also runs in the adapter's
+<code>updateCard</code> (<code>lib/db-adapter.js:867</code>), the
+compaction merge (<code>lib/jobs/memory-compaction.js:946</code>), the
+light-dream rewrite (<code>lib/dreaming/light-dream.js:159</code>) and
+the auto-capture script
+(<code>scripts/auto-capture-lancedb.mjs:741</code>).</p>
+<p>The tool and command store path checks
+<code>findBlockingTombstoneForCapture</code> as step zero
+(<code>engine/create-engine.js:3150</code>,
+<code>engine/tools/memory-tools.js:472</code>), and so does
+<code>memory.import</code>
+(<code>engine/memory-ops/import.js:316</code>); corrupt or unreadable
+registry lines fail closed. This is the value-keyed mechanism the <a
 href="../../patterns/rejected-value-tombstone/">rejected-value
 tombstone</a> pattern describes, and it supersedes the record-keyed
 <code>tombstoned</code> neo status as the thing that keeps a forgotten
-value gone.</p>
+value gone. <code>memory.unimport</code> soft-deletes an import run's
+cards without writing a registry tombstone, deliberately, so a re-import
+is not refused.</p>
 <p>What is absent:</p>
 <ul>
 <li><strong>A requester on the derived-record reads.</strong> Dreams,
@@ -825,8 +851,9 @@ requester to the filter; the others read the workspace's whole file
 (section 4).</li>
 </ul>
 <h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
-<p>Automatic injection on the turn, plus explicit <code>/memory</code>
-and <code>plur1bus_recall</code> tool access.</p>
+<p>Automatic injection on the turn, plus the explicit
+<code>/memory</code> command and the <code>memory_recall</code>,
+<code>memory_search</code> and <code>memory_expand</code> tools.</p>
 <p>Ranking blends vector similarity, lexical overlap, memory strength,
 emotional and epistemic terms, category lane matching, and the trust and
 status arithmetic quoted in section 2, followed by a reranker. Results
@@ -836,65 +863,68 @@ message — which matters in a system that keeps every version of a
 memory, because a v3 and a v4 of the same fact are near-identical
 text.</p>
 <p>Two additive passes sit after primary recall and are architecturally
-constrained rather than merely documented: the semantic lens reads a
-precomputed index and appends community, bridge and faded memories;
+constrained rather than merely documented. The semantic lens appends
+community, bridge and faded memories from a precomputed index;
 conversation reactivation appends a
 <code>&lt;memory-reactivation&gt;</code> block on an idle gap or after
 compaction. Both cap their output (three memories, one faded, three open
 threads), both time out at 50 ms, both fall back to the unmodified base
 recall, and neither writes anything.</p>
+<p>The lens index has one writer, at the end of the semantic-link
+discovery pass (<code>engine/runtime/semantic-discovery.js:96</code>).
+That pass writes only into an Obsidian workspace carrying a bound vault
+confirmation (<code>:57-60</code>). On an install without one the lens
+finds no index and returns base recall
+(<code>lib/semantic-lens-index.js:284-285</code>), so the lens is on by
+default and inert by default.</p>
 <p>The failure mode to watch is over-recall by construction. Base
 recall, plus graph hydration of neighbours, plus lens, plus
 reactivation, plus temporal context, plus emotional state, plus persona
-voice all target the same prompt, and they share one aggregate cap.</p>
-<p>The auto-recall hook hands its blocks to
-<code>applyGlobalInjectBudget</code>
-(<code>lib/inject-budget.js:201</code>, called at
-<code>index.js:13465</code>) with
-<code>recall.globalInjectMaxChars</code>, default 17,000 characters.
-Persona voice, mood, reactions, dream echo, open threads, contradiction
-disclosure, memories and reactivation travel as one droppable block,
-trimmed first and at a <code>&lt;/memory-record&gt;</code> boundary so
-no record is cut mid-element; the start notice and the neo lanes are
-trimmed after it. The time, temporal-continuity and reminder blocks are
-marked not droppable and pass whatever their size. The memories text
-also carries its own cap, <code>recall.memoriesMaxChars</code>, default
-12,000 (<code>index.js:13205</code>). Three other returns bypass the
-aggregate cap: a prompt under five characters or a dream-pass prompt
-returns the neo lanes alone (<code>index.js:12562</code>,
-<code>:12570</code>), the recall error path returns the neo lanes and
-the start notice (<code>:13480</code>), and the hook used when
-auto-recall is off joins its nudges unbudgeted
-(<code>:13593</code>).</p>
+voice all target the same prompt, and they share one aggregate cap on
+the main return.</p>
+<p>The engine returns blocks and a cap, and the adapter joins them
+through <code>applyGlobalInjectBudget</code>
+(<code>lib/inject-budget.js:245</code>, called at
+<code>adapter/openclaw/join-recall.js:19</code>). The cap is
+<code>recall.globalInjectMaxChars</code>, default 17,000 characters
+(<code>engine/recall/assemble-prompt-context.js:1206</code>). Droppable
+blocks are trimmed first and at a <code>&lt;/memory-record&gt;</code>
+boundary so no record is cut mid-element; the time, temporal-continuity
+and reminder blocks are not droppable and pass whatever their size. The
+memories text carries its own cap, <code>recall.memoriesMaxChars</code>,
+default 12,000 (<code>:1184</code>).</p>
+<p>Every other return carries no cap, because <code>recallResult</code>
+defaults <code>capChars</code> to <code>Infinity</code>
+(<code>engine/recall/recall-result.js:10</code>, <code>:30</code>). A
+prompt under five characters or a dream-pass prompt returns the neo
+lanes alone (<code>assemble-prompt-context.js:406</code>,
+<code>:422</code>). The error path returns the neo lanes and the start
+notice (<code>:1645</code>), and a timed-out recall returns its partial
+blocks (<code>:1718</code>); the hook used when auto-recall is off goes
+through the same join uncapped.</p>
 <p><code>lib/temporal-provenance.js</code> is the interesting
 counterweight and is unusual enough to name. It classifies a recalled
 memory by age and by whether its content is <em>operational</em> — cron,
 systemctl, deploy, gateway, migration — and by destructive keywords,
 then decides whether the agent must verify live before acting on it. A
 memory that a cron job is disabled is treated as a fact about the past
-rather than the present after fifteen minutes. That is the right shape
-for the class of memory that gets an agent into trouble.</p>
+rather than the present after fifteen minutes
+(<code>DEFAULT_FRESH_MS</code>, <code>:11</code>).</p>
 <p>The guard is only as good as the timestamp reaching it, and the
 timestamp is produced by the mapping layer rather than by the store.
-Canonical hits from <code>KNOWLEDGE.md</code> carry no
-<code>createdAt</code> of their own and take the file's mtime as their
-age, and they are marked <code>authoritative</code> and exempted from
-the operational guard on the reasoning that a canonical document is the
-reference something else is verified <em>against</em>. Semantic-lens
-hits copy <code>createdAt</code>, <code>updatedAt</code> and
-<code>lastRetrievedAt</code> off the underlying entry, and the
-reactivation block renders age and freshness rather than omitting them.
-<code>parseMemoryTimestamp</code> discards a value outside the
-representable <code>Date</code> range the way it discards a missing one,
-which keeps <code>buildTemporalProvenance</code> from throwing a
-<code>RangeError</code> and taking the whole recall rendering with it —
-the age label is therefore always <code>unknown</code> or
-<code>&lt;n&gt;[mhd] ago</code>, which is what the reactivation renderer
-assumes.</p>
+Canonical hits from <code>KNOWLEDGE.md</code> take the file's mtime as
+their age and are exempted from the operational guard, on the reasoning
+that a canonical document is the reference something else is verified
+<em>against</em>. Semantic-lens hits copy <code>createdAt</code>,
+<code>updatedAt</code> and <code>lastRetrievedAt</code> off the
+underlying entry. <code>parseMemoryTimestamp</code> discards a value
+outside the representable <code>Date</code> range the way it discards a
+missing one, which keeps the age label to <code>unknown</code> or
+<code>&lt;n&gt;[mhd] ago</code>.</p>
 <h2 id="7-write-mechanics">7. Write Mechanics</h2>
 <p>Writes are created by the <code>agent_end</code> capture, by explicit
-tool and command use, by the Obsidian bridge importing vault edits, and
-by background jobs.</p>
+tool and command use, by the Obsidian bridge importing vault edits, by
+the engine's <code>memory.import</code>, and by background jobs.</p>
 <p><strong>Conflict handling</strong> is split.
 <code>lib/contradiction-detector.js</code> asks an injected LLM whether
 two interpretation overlays of the same memory are mutually incompatible
@@ -905,10 +935,10 @@ output is a <code>conflict</code> status and a listing under
 <code>/plur1bus curation conflicts</code> — a queue for a person, not a
 resolution.</p>
 <p><strong>Malicious input</strong> is filtered at capture.
-<code>PROMPT_INJECTION_RE</code> (<code>lib/neo-arch.js:106</code>)
+<code>PROMPT_INJECTION_RE</code> (<code>lib/neo-arch.js:141</code>)
 matches the familiar overrides plus chat-template delimiters, and a turn
 marked <code>quality.promptInjectionSuspected</code> is excluded from
-the recallable set at <code>neo-arch.js:1276</code>. The
+the recallable set at <code>neo-arch.js:1656</code>. The
 injected-context marker list discussed in section 2 closes the
 self-capture loop. <code>lib/relevant-memory-context.js</code> prepends
 a recall safety preamble telling the model that memory content is
@@ -916,18 +946,21 @@ data.</p>
 <p><strong>What gets logged where.</strong> A correction through
 <code>safeUpdate</code> appends to
 <code>reconsolidation-events.jsonl</code> in the neo store, which is
-capped and rewritten (section 3). Deletions, trust transitions
-(<code>index.js:2446</code>), validity closes (<code>:2488</code>),
-curation resolutions (<code>:8854</code>), injected-conflict drops
-(<code>:8925</code>), conflict applies and overlay changes append to
-<code>.adaptive-learning/destructive-ops.jsonl</code> through
-<code>appendDestructiveOpLog</code>
-(<code>lib/sql-safety.js:192</code>), an <code>appendFileSync</code>
-that nothing in <code>lib/</code>, <code>index.js</code> or
-<code>scripts/</code> rewrites;
-<code>scripts/repair-tombstones.mjs</code> reads it to reconstruct
-tombstones. A <code>/forget</code> fails if its line in that file cannot
-be written.</p>
+trimmed into the archive by retention (section 3). Deletions, trust
+transitions (<code>engine/store/memory-db.js:1915</code>), validity
+closes (<code>:1957</code>), curation resolutions
+(<code>engine/commands/plur1bus-command.js:1332</code>),
+injected-conflict drops (<code>:1403</code>), conflict applies
+(<code>:1441</code>) and overlay changes (<code>:1487</code>) append to
+<code>.adaptive-learning/destructive-ops.jsonl</code>.</p>
+<p>The writer is <code>appendDestructiveOpLog</code>
+(<code>lib/sql-safety.js:196</code>), an <code>appendFileSync</code>
+that nothing in the tree rewrites; links, import rollbacks, proposal
+resolutions, media deletions and the backfill scripts append to the same
+file. <code>scripts/repair-tombstones.mjs</code> reads it to reconstruct
+tombstones. A <code>/forget</code> counts as committed only when its
+line in that file is written
+(<code>engine/create-engine.js:2740-2756</code>).</p>
 <h3 id="operational-cost">Operational cost</h3>
 <ul>
 <li><strong>The write path is deferred.</strong> Capture runs after
@@ -935,152 +968,145 @@ be written.</p>
 blocks on extraction.</li>
 <li><strong>The lag before a memory is retrievable</strong> is
 capture-queue depth plus an embedding round-trip, and it is not measured
-anywhere in the repository. Embeddings are queued through
+anywhere in the repository. Neo embeddings are queued through
 <code>embedding-queue.jsonl</code> and drained by a cron, so a memory
 can be lexically retrievable before it is vector-retrievable — an
 interval nothing bounds.</li>
 <li><strong>Background passes rewrite broad slices of the
 store.</strong> Daily consolidation, memory compaction, memory-dynamics
-maintenance, GC, skill mining, REM dreaming (weekly) and light dreaming
-each read and write in bulk, and their token bill scales with the corpus
-rather than with the day's traffic. Most default off;
-<code>scripts/setup-feature-crons.mjs</code> registers only those
-explicitly enabled.</li>
+maintenance, GC, skill mining, REM dreaming and light dreaming each read
+and write in bulk, and their token bill scales with the corpus rather
+than with the day's traffic. Since 7.25.1 the cron plan registers each
+unless its feature is set to <code>false</code>.</li>
 <li><strong>Read-path injection is bounded in aggregate on the main
 return.</strong> The 17,000-character budget covers every droppable
-block, and three blocks and three early returns sit outside it (section
-6). All of it is injected as a per-turn prefix, which will invalidate a
-provider's prompt-prefix cache on every turn in which any of it
-changes.</li>
+block; three blocks and the early, error, timeout and auto-recall-off
+returns sit outside it (section 6). All of it is injected as a per-turn
+prefix, which will invalidate a provider's prompt-prefix cache on every
+turn in which any of it changes.</li>
 </ul>
 <h2 id="8-agent-integration">8. Agent Integration</h2>
 <p>The plugin registers commands (<code>/memory</code>,
 <code>/forget</code>, <code>/correct</code>, <code>/state</code>,
 <code>/enable</code>, <code>/disable</code>, and a
 <code>/plur1bus</code> namespace covering curation, memory, behaviour,
-dreaming, skills, reminders and critical review), an
+dreaming, skills, reminders, media and critical review), an
 <code>agent_end</code> hook, gateway start/stop lifecycle hooks, and
 tools for explicit recall.</p>
 <p>The model has more agency than the command list suggests, and this is
 why the report carries no <code>human_review</code> mark. Promotion,
-demotion and pruning <em>are</em> authorized human commands:
-<code>isDestructiveAction</code> (<code>index.js:7271</code>) routes
-them through <code>checkAuth(..., { destructive: true })</code>, which
-under <code>isAuthorized</code> (<code>lib/security.js:89</code>)
-demands a <code>userId</code> on the allowlist, or — with no allowlist
-configured — a private 1:1 chat, refusing groups and unknown chat kinds.
-That is a real actor check on the channel, and none of those verbs
-appears on the model's tool surface.</p>
-<p>Tombstoning does. <code>api.registerTool</code>
-(<code>index.js:11474</code>) declares the model's tools, and one of
-them is <code>memory_forget</code> (<code>index.js:11911</code>), which
-resolves a card by id or query and calls
+demotion and pruning <em>are</em> authorized human commands: they go
+through <code>checkAuth(..., { destructive: true })</code>, which under
+<code>isAuthorized</code> (<code>lib/security.js:89</code>) demands a
+<code>userId</code> on the allowlist, or — with no allowlist configured
+— a private 1:1 chat. The command router also refuses behaviour-changing
+actions from any turn that is not a person's (<code>isHumanTurn</code>,
+<code>lib/command-origin.js:95</code>). None of those verbs appears on
+the model's tool surface.</p>
+<p>Tombstoning does. The model's tools are <code>memory_recall</code>,
+<code>memory_search</code>, <code>memory_expand</code>,
+<code>memory_store</code>, <code>memory_forget</code> and
+<code>knowledge_update</code>
+(<code>adapter/openclaw/register-tools.js</code>,
+<code>engine/tools/memory-tools.js</code>). <code>memory_forget</code>
+(<code>:661</code>) resolves a card by id or query and calls
 <code>tombstoneMemoryWithAudit</code> — no confirmation token, no nonce,
-no chat. It is scope-checked (<code>checkAccess</code> on every hit,
-with a deliberately identical <em>"No matching memory found"</em> for a
-denial so the error is not an existence oracle) but not actor-checked.
-The only gate is <code>security.allowModelDestructiveMemoryOps</code>,
-read as <code>!== false</code> (<code>index.js:11477</code>) and so
-<strong>on unless explicitly disabled</strong>;
-<code>tests/config-audit.test.js:440</code> pins that default. The
+no chat.</p>
+<p>It is scope-checked and confidentiality-checked: every hit must pass
+<code>checkAccess</code>, and a card from another chat needs a verified
+owner direct chat, while a group or channel caller can never delete a
+direct-chat card (<code>:701-746</code>). It is not actor-checked. The
+only gate is <code>security.allowModelDestructiveMemoryOps</code>, read
+as <code>!== false</code> (<code>:179</code>) and so <strong>on unless
+explicitly disabled</strong>;
+<code>tests/config-audit.test.js:446-447</code> pins that default. The
 refusal text the flag unlocks states the problem exactly:
 <em>"model-facing tool calls do not carry a user-bound authorization
-context."</em> The repository's own July security scan reached the same
-finding, and it is open at this pin.</p>
-<p>The second tool, <code>knowledge_update</code>
-(<code>index.js:12054</code>), drains the knowledge-promotion queue the
-capture path fills. <code>trackKnowledgePending</code>
-(<code>index.js:4039</code>) queues a memory for curation into
-<code>KNOWLEDGE.md</code>; once three are waiting,
-<code>&lt;knowledge-update-reminder&gt;</code> is injected into the
-model's own prompt (<code>index.js:3276-3285</code>) telling it to call
-the tool. A queue whose only drain is the producer, prompted by the
-producer's own context, is not a review.</p>
+context."</em></p>
+<p>The second tool, <code>knowledge_update</code>, drains the
+knowledge-promotion queue the capture path fills.
+<code>trackKnowledgePending</code>
+(<code>engine/knowledge/knowledge-pending.js:152</code>) queues a memory
+for curation into <code>KNOWLEDGE.md</code>, and a
+<code>&lt;knowledge-update-reminder&gt;</code> injected into the model's
+own prompt (<code>engine/commands/command-helpers.js:46</code>) tells it
+to call the tool. A queue whose only drain is the producer, prompted by
+the producer's own context, is not a review.</p>
+<p>The engine's change proposals are not one either. A reader of a
+shared copy files a proposal that only the sharing agent can accept
+(<code>engine/memory-ops/proposals.js</code>), so the filer cannot clear
+it. The resolver is another agent, not a person, and nothing in
+<code>adapter/</code> calls <code>proposals.accept</code>.</p>
 <p>The critical-review surface is a notification with an acknowledgement
 ledger, and it has three doors for a person.
 <code>/plur1bus critical accept all</code>, <code>reject all</code> and
 several references in one command work every pending review in the
-authorised scope. A quoted reply to a push — <em>"accept all"</em>,
-<em>"alle ablehnen"</em> — is answered on the host's
-<code>before_dispatch</code> and <code>before_agent_reply</code> hooks
-before the agent sees it (<code>answerQuotedCriticalReply</code>,
-<code>index.js:10145</code>, registered at <code>:10246</code>), with
-the references taken from the quoted push's fixed header and the same
-destructive authorisation as the command.</p>
+authorised scope. A quoted reply to a push is answered on the host's
+dispatch hooks before the agent sees it
+(<code>answerQuotedCriticalReply</code>,
+<code>adapter/openclaw/register-commands.js:1780</code>, registered at
+<code>:1883</code>), with the same destructive authorisation as the
+command.</p>
 <p>Each card can also arrive as its own Telegram message with Accept and
-Reject buttons (<code>lib/critical-buttons.js</code>, on unless
-<code>criticalPush.buttons</code> is <code>false</code>). The handler
-(<code>index.js:10187-10234</code>) refuses a group, a sender the host
-has not authorised, a click outside the direct chat with that sender,
-and a click arriving through a bot other than the one bound to the
-card's agent, then runs the same authorised command. A reject never
-deletes: <code>markCriticalRejected</code>
-(<code>lib/db-adapter.js:1159</code>) sets
+Reject buttons (<code>lib/critical-buttons.js</code>). The handler
+(<code>register-commands.js:1823</code>) refuses a group, a sender the
+host has not authorised, a click outside the direct chat with that
+sender, and a click through a bot other than the one bound to the card's
+agent. A reject never deletes: <code>markCriticalRejected</code>
+(<code>lib/db-adapter.js:1522</code>) sets
 <code>confirmed = 1, type = "note"</code>. Dream narratives are never
-classified or pushed: the classifier query excludes <code>origin</code>
-or <code>memoryClass</code> <code>dream</code> in SQL and again in code
-(<code>db-adapter.js:952-958</code>, <code>:986</code>), counting them
-as <code>skippedDreams</code>
-(<code>lib/jobs/critical-classifier.js:150</code>), after a light dream
-about a person reached that person's critical push as a relationship
-fact.</p>
+classified or pushed: the classifier query excludes them in SQL
+(<code>db-adapter.js:1307-1309</code>) and again in code
+(<code>lib/jobs/critical-classifier.js:229-233</code>).</p>
 <p><strong>What the review does not do is hold anything back.</strong>
 <code>confirmed</code> is written by <code>markConfirmed</code>,
 <code>markCriticalAccepted</code> and <code>markCriticalRejected</code>
-(<code>lib/db-adapter.js:1117</code>, <code>:1136</code>,
-<code>:1159</code>) and read by two functions,
+(<code>lib/db-adapter.js:1480</code>, <code>:1499</code>,
+<code>:1522</code>) and read by two functions,
 <code>findUnconfirmedCritical</code> and
-<code>findPendingCriticalReviews</code> (<code>:1049</code>,
-<code>:1192</code>), both of which build a pending list. No recall,
+<code>findPendingCriticalReviews</code> (<code>:1381</code>,
+<code>:1548</code>), both of which build a pending list. No recall,
 injection, scoring or dream path consults it;
-<code>lib/recall-pipeline.js:150</code> carries the column through and
-nothing downstream branches on it. An unconfirmed critical card is
-recalled like any other.</p>
-<p>And the queue drains itself: the daily job the cron plan registers as
+<code>lib/recall-pipeline.js:180</code> carries the column through and
+nothing downstream branches on it.</p>
+<p>And the queue drains itself. The daily job the cron plan registers as
 <code>auto-accept-stale</code> under the same <code>criticalPush</code>
 switch that creates the cards
-(<code>lib/setup/feature-cron-plan.js:63-77</code>,
-<code>:331-336</code>) calls <code>expireStaleCriticals</code>
-(<code>lib/jobs/auto-accept-stale-criticals.js:73</code>, dispatched at
-<code>index.js:7755-7761</code>), which passes every card unconfirmed
-for 24 hours to <code>markCriticalRejected</code>. A label nobody
-confirmed lapses to a plain note rather than being accepted, which is
-the safer default; it is a decision made by a clock, and the card was
-recallable throughout. The older <code>autoAcceptStale</code> is kept,
-marked deprecated, and has no caller.</p>
+(<code>lib/setup/feature-cron-plan.js:206-210</code>) calls
+<code>expireStaleCriticals</code>
+(<code>lib/jobs/auto-accept-stale-criticals.js:75</code>, dispatched at
+<code>engine/jobs/internal-job-bodies.js:416</code>). It passes every
+card unconfirmed for 24 hours to <code>markCriticalRejected</code>. A
+label nobody confirmed lapses to a plain note rather than being
+accepted, which is the safer default; it is a decision made by a clock,
+and the card was recallable throughout.</p>
 <p>The operator dashboard is read-only unless
-<code>controlUi.writeActions</code> is set — <code>off</code> by
-default, <code>reranker</code> for a runtime switch, <code>all</code>
-for the embedding target and the re-embedding migration — with a
-single-use form token per page load and a nonce-bound CSP
+<code>controlUi.writeActions</code> is set — <code>off</code> by default
+— with a single-use form token per page load and a nonce-bound CSP
 (<code>lib/setup/control-ui-write.js</code>). Light and REM dream
 narratives are written into the workspace <code>DREAMS.md</code> inside
-the host's managed block and announced as a
-<code>memory.dream.completed</code> event
-(<code>lib/dreaming/dream-diary.js</code>).</p>
+the host's managed block (<code>lib/dreaming/dream-diary.js</code>).</p>
 <p>The Obsidian bridge is the second integration and the more unusual
 one. Memory is mirrored into a vault as Markdown, a person edits or
-annotates it there, and the bridge syncs changes back — under an
-explicit stance stated at the top of
-<code>lib/obsidian-control-room.js</code>: PLUR1BUS stays authoritative,
-vault text is untrusted input, and apply never mutates memory without
-explicit approval plus immediate revalidation. Deleting a vault file
-does not delete a memory; it raises an
-<code>approval_required_tombstone</code> action
-(<code>lib/obsidian-bridge.js:1553</code>). The vault carries human
-edits <em>into</em> memory, which is the opposite direction from a gate
-on what the machine writes.</p>
+annotates it there, and the bridge syncs changes back. The stance is
+stated at the top of <code>lib/obsidian-control-room.js</code>: PLUR1BUS
+stays authoritative, vault text is untrusted input, and apply never
+mutates memory without explicit approval plus immediate revalidation.
+Deleting a vault file raises an <code>approval_required_tombstone</code>
+action (<code>lib/obsidian-bridge.js:1552</code>) rather than deleting a
+memory.</p>
 <p>A write into a vault needs more than the bridge's approval flow:
 <code>lib/obsidian-vault-authority.js</code> binds a confirmation
 receipt to the agent, the workspace pool and a SHA-256 of the vault's
-real path under
-<code>&lt;baseDbPath&gt;/.plur1bus-authority/obsidian-vaults/…</code>,
-and <code>obsidianServiceMutationPolicy</code>
-(<code>index.js:7002</code>) requires that receipt plus an action
-confirmation, with scheduled discovery carrying an explicit plan.</p>
-<p>Adapting this to another agent host would be substantial work. The
-plugin is written against OpenClaw's plugin API, its cron dispatch, its
-agent workspace resolution and its command registration.</p>
+real path. <code>obsidianServiceMutationPolicy</code>
+(<code>engine/create-engine.js:3329</code>) requires that receipt plus
+an action confirmation. The vault carries human edits <em>into</em>
+memory, which is the opposite direction from a gate on what the machine
+writes.</p>
+<p>Adapting this to another agent host is the work the engine split
+exists for. The contract in <code>types/engine.d.ts</code> is written
+for two adapters — the OpenClaw plugin and a harness the contract
+document names — and only the OpenClaw adapter is in this tree.</p>
 <h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
 Trust</h2>
 <p>Strengths:</p>
@@ -1094,7 +1120,7 @@ recoverable fork.</li>
 the newest 1,000 events of the log.</li>
 <li><strong>An append-only destructive-operation log</strong> for
 deletions, trust transitions, validity closes and curation decisions,
-which a <code>/forget</code> refuses to proceed without.</li>
+without which a <code>/forget</code> does not count as committed.</li>
 <li><strong>A fail-closed ACL</strong> on the read path, whose tests
 assert denials, and a recall pipeline that denies everything when it is
 handed no context.</li>
@@ -1108,6 +1134,9 @@ memories.</li>
 <code>memoryClass: core</code> are honoured by the GC.</li>
 <li><strong>A repairable store</strong> — JSONL and Markdown, plus a
 doctor and a repair script.</li>
+<li><strong>Trimmed neo lines are archived before the rewrite</strong>,
+so retention bounds the live file without discarding the correction
+evidence.</li>
 <li><strong>The scorer reads the newest revision of an append-only
 record</strong>, so a status a person set is the status the ranking
 arithmetic uses.</li>
@@ -1118,10 +1147,9 @@ target resolved by fuzzy match.</li>
 queryable as-of, so a corrected fact preserves the period the old value
 was in force rather than erasing it.</li>
 <li><strong>A value-keyed tombstone</strong> that blocks re-storing a
-forgotten sentence at every card writer that adds new text, keyed on a
+forgotten sentence inside the store's own write methods, keyed on a
 content fingerprint and never the plaintext, and gated on a binding
-audit — <code>/forget</code> fails if the audit record cannot be
-written.</li>
+audit.</li>
 <li><strong>One doubt state that withholds.</strong> The epistemic
 <code>invalidated</code> status is a hard filter at all three read
 layers, and transitions into
@@ -1131,118 +1159,107 @@ actor, so a memory cannot condemn or promote itself.</li>
 boundaries so a cut never leaves half an element in the prompt.</li>
 <li><strong>A direct chat resolves to an identity-bound
 context.</strong> <code>resolveSessionOwnerMemoryContext</code>
-(<code>lib/memory-request-context.js:744</code>) turns a direct-chat
+(<code>lib/memory-request-context.js:812</code>) turns a direct-chat
 session key into the user, channel, account and conversation principal
-the chat commands see, while main, heartbeat, cron and group sessions
-keep the agent-and-workspace context; shared workspace and user pools
-are named from host configuration and never expose the user
-identifier.</li>
+the chat commands see.</li>
 <li><strong>Pinned model artifacts</strong> — revision, size and SHA-256
-per file, and a licence acceptance gate on the CC BY-NC models.</li>
+per file, a licence acceptance gate on the CC BY-NC models, and
+host-hash-bound egress confirmation for any non-loopback inference
+endpoint.</li>
+<li><strong>Media deletion is verified below the delete.</strong>
+<code>lib/media/delete.js</code> rewrites the table without the row,
+runs <code>optimize({cleanupOlderThan})</code>, then scans the data
+files for the row id, the derived text and the vector bytes, and reports
+<code>delete_incomplete</code> on any hit. The header records why: a
+measured <code>table.delete</code> plus <code>optimize</code> left text
+and vector bytes in the data file.</li>
 </ul>
 <p>Gaps:</p>
 <ul>
 <li><strong>Contradiction does not withhold.</strong>
 <code>conflict</code> and the trust ladder are ranking arithmetic —
-<code>conflict</code> a 0.3 penalty at <code>lib/neo-arch.js:1503</code>
+<code>conflict</code> a 0.3 penalty at <code>lib/neo-arch.js:1946</code>
 — so a memory the system records as contradicted can reach the prompt
-labelled with its status, moving the decision to the model.
-<code>demoted</code> and the epistemic <code>invalidated</code> state
-withhold; the status that flags <em>contradiction</em> does not.</li>
-<li><strong>The correction evidence is capped.</strong>
-<code>reconsolidation-events.jsonl</code> holds the source, quote,
-confidence and drift of every correction, and <code>appendJsonl</code>
-keeps its newest 5,000 lines while the daily consolidation rewrites it;
-the ledger that answers "why does the system believe this" for a
-corrected card forgets its oldest answers. The uncapped
-<code>destructive-ops.jsonl</code> does not record corrections.</li>
+labelled with its status, moving the decision to the model.</li>
+<li><strong>The rationale for that choice is not in the source.</strong>
+The comment with the 16 August 2026 probe numbers was removed by a
+performance rewrite (<code>c730d9a6</code>, 8 December 2026);
+<code>tests/neo-demoted-withhold.test.js</code> pins the behaviour, and
+no file in the tree states the reason.</li>
 <li><strong>The drift gate is skipped on the confirmed human correction
 and enforced on the automated conflict apply</strong>, where exceeding
 it downgrades the write to a review rather than blocking with an
 exception.</li>
 <li><strong>Derived records are read unscoped by most callers.</strong>
-Dreams, episodes, graph edges and patterns carry a
-<code>visibility</code> and their readers accept a requester, but only
-the REM-dream pattern read passes one; the pattern match on the recall
-path (<code>index.js:12887</code>) reads the workspace's whole
-file.</li>
+Only the REM-dream pattern read passes a requester; the pattern match on
+the recall path
+(<code>engine/recall/assemble-prompt-context.js:802</code>) reads the
+workspace's whole file.</li>
+<li><strong>A text <code>/forget</code> is a soft delete.</strong> The
+card row stays in LanceDB with <code>status="deleted"</code>, so its
+text and vector are on disk until the row is removed, and the byte-level
+verification the media path performs is not applied to text cards.</li>
 <li><strong>A tombstoned card reached a push.</strong> Until release
 7.9.2 on 5 September 2026 the classify-recent cron treated rows removed
-by <code>memory_forget</code> — <code>type</code> <code>memory</code>,
-<code>status</code> <code>deleted</code> — as fresh candidates, typed
-them and named them in a critical push, while the review path read only
-active rows and could not resolve the references.
-<code>findRecentUnclassified</code> (<code>lib/db-adapter.js:933</code>)
-pushes an active-status clause into the LanceDB query and
-<code>runClassifier</code> reports what it skipped as
-<code>skippedInactive</code>
-(<code>lib/jobs/critical-classifier.js:116-144</code>), with
-<code>tests/critical-classifier-double-push.test.js</code> covering it.
-The tombstone held at the capture chokepoints and leaked at a read path
-nobody had listed, which is the shape a value-keyed tombstone's
-remaining risk takes.</li>
+by <code>memory_forget</code> as fresh candidates.
+<code>findRecentUnclassified</code>
+(<code>lib/db-adapter.js:1285</code>) pushes an active-status clause
+into the LanceDB query and <code>runClassifier</code> reports what it
+skipped as <code>skippedInactive</code>, with
+<code>tests/critical-classifier-double-push.test.js</code> covering
+it.</li>
 <li><strong>Merging is proposal-only, and nothing acts on the
 proposals.</strong> With <code>merging.autoApply</code> at its default
-<code>false</code>, <code>executeActions</code>
-(<code>lib/jobs/memory-compaction.js:1104</code>) executes nothing and
-calls <code>persistProposals</code> (<code>:994</code>), which appends
-one <code>{proposedAt, actions, aclBindings, status: "pending"}</code>
-line per run to <code>.adaptive-learning/merge-proposals.jsonl</code>
-(<code>:1002</code>). Searching the tree for that filename finds the
-writer, the backup and restore scripts that copy it, three tests that
-assert the file was written, the README, a migration note and an audit
-artifact — no reader that applies or reviews a proposal. The documented
-intent, <em>"never auto-applies"</em>, is met; the unstated half is that
-the duplicates the daily job detects are never merged by anything, and
-the ledger grows.</li>
+<code>false</code>, the compaction job appends one pending line per run
+to <code>.adaptive-learning/merge-proposals.jsonl</code>
+(<code>lib/jobs/memory-compaction.js:1050</code>). Searching the tree
+finds the writer, the snapshot code and scripts that copy it, three
+tests, and documentation — no reader that applies or reviews a
+proposal.</li>
 <li><strong>The model can tombstone without a person.</strong>
 <code>memory_forget</code> is a declared tool with no confirmation
 exchange, enabled unless
 <code>security.allowModelDestructiveMemoryOps</code> is set to exactly
-<code>false</code>, and the refusal text behind that flag names the
-reason it should not be: model-facing tool calls carry no user-bound
-authorization context. The detail is in section 8.</li>
+<code>false</code>. The detail is in section 8.</li>
 <li><strong><code>postinstall</code> cannot fail by contract</strong>,
 and what it does is bounded to registering crons through the host's
 public API.</li>
 <li><strong>A prompt-facing value can be produced by four different
 mapping paths</strong>, and correctness has to be established at each
 one rather than at the store.</li>
-<li><strong>The feature surface is the risk.</strong> Fifty-five config
-groups, fifteen background jobs and two dream passes over one memory
-store means the number of paths that can write to a card is large, and
-only one of them goes through <code>safeUpdate</code>.</li>
+<li><strong>The feature surface is the risk, and it ships on.</strong>
+Sixty-three config groups, fifteen job modules and two dream passes over
+one memory store means the number of paths that can write to a card is
+large, only one of them goes through <code>safeUpdate</code>, and since
+7.25.1 most are enabled by default.</li>
 </ul>
 <h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
 Benchmarks</h2>
-<p>The memory tests need no framework: <code>npm test</code> is
-<code>node --check</code> on selected modules followed by
+<p>The memory tests need no framework: <code>npm test</code> runs
 <code>node --test</code> over <code>tests/</code> and
 <code>test/</code>, and the regression files import only node builtins
-and in-tree modules, so they run without the
-<code>@lancedb/lancedb</code> install. For this reading nothing was
-installed or run; the behaviour was read from the source and its
-committed tests. The last executed run, three such files with a negative
-control on a scratch copy, is recorded in the History entry of 11 August
-2026.</p>
-<p>509 test files under <code>tests/</code> and <code>test/</code> —
+and in-tree modules. For this reading nothing was installed or run; the
+behaviour was read from the source and its committed tests. The last
+executed run, three such files with a negative control on a scratch
+copy, is recorded in the History entry of 11 August 2026.</p>
+<p>905 test files under <code>tests/</code> and <code>test/</code> —
 larger than the implementation, and the largest are the subsystems the
-marks rest on: <code>valid-time.test.js</code> (1,721 lines),
-<code>epistemic-status.test.js</code> (974),
-<code>tombstone.test.js</code> (509), and a family of
-<code>tombstone-*</code> files covering torn writes, the registry cache,
-scope, query recovery, bulk writers and the forget scripts.</p>
+marks rest on: <code>valid-time.test.js</code>,
+<code>epistemic-status.test.js</code>, <code>tombstone.test.js</code>,
+and a family of <code>tombstone-*</code> files covering torn writes, the
+registry cache, scope, query recovery, bulk writers and the forget
+scripts.</p>
 <p>What is covered, by name: ACL call-site adapters and ownership
 binding, shared-memory recall and the share store, sensitive-read
-authorization, <code>safe-update</code> data loss, the DB adapter's
+authorization, <code>memory_forget</code> cross-chat confidentiality
+(<code>tests/memory-forget-confidentiality.test.js</code>),
+<code>safe-update</code> data loss, the DB adapter's
 <code>updateCard</code> data loss, dedupe and status-filter regressions,
-contradiction detection across four files. Beside those: the embedding
-cache, the LLM result cache, cron bootstrap and direct dispatch, GC's
-<code>neverForget</code> guard, the injection budget
-(<code>tests/inject-budget.test.js</code>), the neo cap's rewrite
-behaviour (<code>tests/neo-cap-rewrite-thrash.test.js</code>), Obsidian
-command gating, vault confirmation, review authority, and zero-mutation
-guarantees.</p>
+and contradiction detection. Beside those: the embedding cache, cron
+bootstrap and direct dispatch, GC's <code>neverForget</code> guard, the
+injection budget, neo retention and its archive
+(<code>tests/neo-retention.test.js</code>), Obsidian command gating,
+vault confirmation and review authority.</p>
 <p>The negative assertions are real and specific.
 <code>tests/crr-status-filter.test.js</code> asserts a superseded memory
 must not reach the reactivation block;
@@ -1252,16 +1269,16 @@ trusted one is, so it proves discrimination rather than blanket
 suppression. <code>tombstone-e2e.test.js</code> asserts a re-store after
 <code>/forget</code> returns <code>tombstone_blocked</code> and that
 <code>/forget</code> <em>fails</em> if its binding audit cannot be
-written; <code>correct-tombstone-guard.test.js</code> asserts a
-tombstoned card is not revived by a correction (<code>updateCard</code>
-call count 0). <code>tombstone-bulk-writers.test.js</code> runs eight
-cases against the compaction merge, the auto-capture script,
+written.</p>
+<p><code>correct-tombstone-guard.test.js</code> asserts a tombstoned
+card is not revived by a correction (<code>updateCard</code> call count
+0). <code>tombstone-bulk-writers.test.js</code> runs its cases against
+the compaction merge, the auto-capture script,
 <code>MemoryDB.store</code> and the light-dream rewrite, each asserting
 that forgotten text produces no <code>table.add</code> while a same-text
 light-dream replay does.</p>
 <p><code>tombstone.test.js</code> asserts no plaintext lands in the
-tombstone and that only a <em>committed</em> tombstone blocks — a failed
-or merely attempted one does not.
+tombstone and that only a <em>committed</em> tombstone blocks.
 <code>tests/b13-acl-callsite-adapters.test.js</code> asserts an unbound
 private row, a conflicting ownership tuple, and a raw user id in place
 of a canonical principal all fail closed;
@@ -1271,39 +1288,30 @@ are not archived. On the bitemporal side,
 BigInt-zero open-window sentinel, and that
 <code>createdAt</code>/<code>updatedAt</code> are never read as validity
 bounds.</p>
-<p>Retrieval quality has a harness and committed numbers.
-<code>bench/</code> (1,014 lines) drives
-<code>lib/recall-pipeline.js</code> directly against its own LanceDB
-stores built from LOCOMO and LongMemEval, never through the gateway and
-never against a production store. The datasets and stores are not
-committed (<code>bench/.gitignore</code>), the answer and judge models
-need an API key, and the harness sits outside <code>npm test</code>.
-Five result files are committed: four LOCOMO runs of 1,986 questions
-each and one LongMemEval run of 500.</p>
-<p>The README scores categories 1–4 only and reports, besides answer
-accuracy, an evidence rate — whether recall returned the right memory —
-which is independent of the answer model. Recounting the lines of
-<code>bench/results/locomo-topn15-prod.jsonl</code> gives 61.4% judged
-accuracy and a 91.1% evidence rate over categories 1–4, within a point
-of the README's 60.9% and 91.3%; 36 category 1–4 lines carry no
-yes-or-no verdict, which is where the counting rules can differ. The
-README states its own comparability limit: a retrieval budget of 15
-against the top-k 200 other vendors report.
-<code>bench/findings/2026-09-20-harness-defer-final-cap.md</code>
-records the defect the harness found in itself, a cap applied before the
-reranker that understated every run before 20 September 2026.</p>
+<p>Retrieval quality has a harness and committed aggregates.
+<code>bench/</code> drives the recall pipeline against throwaway LanceDB
+stores built from LOCOMO, LongMemEval and GroupMemBench, never against a
+production store. Datasets and stores are not committed
+(<code>bench/.gitignore</code>), the answer and judge models need API
+keys, and the harness sits outside <code>npm test</code>.
+<code>docs/benchmarks.md</code> lists every run with its protocol and
+says which numbers may be set beside which.</p>
+<p>Its headline is a LOCOMO run on 7.27.3 on 13 December 2026: 89.35% on
+the Mem0 J-score and 79.42% on strict LongMemEval instructions, over the
+same 1,540 category 1–4 answers. The page states its own limits —
+single-author measurements with its own answer models and judges, not
+reproduced independently — and that published figures of other systems
+give no basis for a ranking. Only aggregates are committed
+(<code>bench/results/2026-12-13-locomo-full-727/summary.json</code>), so
+the per-question verdicts cannot be recounted from the tree.</p>
 <p>The harness never touches the neo lane:
 <code>scoreNeoRecallItem</code>, <code>routeNeoRecall</code> and
 <code>neo-arch</code> appear nowhere under <code>bench/</code>. The
 seven weights in the neo scorer are validated by nothing in the
-repository; the LanceDB pipeline's ranking is measured end to end.
-<code>tests/recall-golden-set-*.test.js</code> are deterministic
-regressions over mocked distances that pin the pipeline's arithmetic,
-not its quality. No paper about the system and no citation file exists
-in the tree; the README's one arXiv link (<code>README.md:1400</code>)
-is to the jina-reranker-v3 paper, cited for a reranker table. The
-documentation is a 108 KB README, a 318 KB changelog, and a 97 KB
-<code>how-to-memory-perfect.md</code>.</p>
+repository; the LanceDB pipeline's ranking is measured end to end. No
+paper about the system and no citation file exists in the tree. The
+documentation is a 20 KB README, a 578 KB changelog, <code>docs/</code>,
+and a 97 KB <code>how-to-memory-perfect.md</code>.</p>
 <p>Three tests pin the absence of the host patch and one pins the
 classifier's tombstone respect, and they are the right shape — each
 asserts an absence against the source or the package manifest with a
@@ -1318,10 +1326,11 @@ numbers — <code>active=0.371</code> against <code>demoted=-0.116</code>
 at a live <code>minScore</code> of <code>0.08</code> — so the assertion
 is about which side of the admission threshold each copy falls on, not
 about an ordering that a weight change would silently invert.</p>
-<p>What is not asserted: that the reconsolidation log survives its own
-cap. <code>tests/neo-cap-rewrite-thrash.test.js</code> tests the cap's
-I/O behaviour on a generic file, and no test names
-<code>reconsolidation-events.jsonl</code> beside the cap.</p>
+<p>What is not asserted: that the reconsolidation log's evidence
+survives retention. <code>tests/neo-retention.test.js</code> asserts
+that removed lines reach the monthly archive and that a failed archive
+write leaves the file untouched, on generic files; no test names
+<code>reconsolidation-events.jsonl</code>.</p>
 <h2 id="11-for-your-own-build">11. For Your Own Build</h2>
 <h3 id="steal">Steal</h3>
 <ul>
@@ -1334,7 +1343,7 @@ memory that keeps its old vector ranks under the old query forever, and
 nothing about it looks wrong.</li>
 <li><strong>Store the replacement before superseding the
 original</strong>, and write down why. The crash window is real, the
-comment at <code>safe-update.js:451-455</code> is the artifact, and the
+comment at <code>safe-update.js:477-482</code> is the artifact, and the
 resulting failure — both versions active — is one a person can fix.</li>
 <li><strong>Key an idempotency hash on the correction, not the
 record</strong>, so a retried correction cannot fork a version
@@ -1352,6 +1361,10 @@ it changes; an id-keyed dedupe would eat it silently.</li>
 caller.</strong> A guard inside <code>store</code> and
 <code>update</code> covers a background pass nobody has written yet; a
 guard at two capture call sites covers two call sites.</li>
+<li><strong>Archive before you trim.</strong> A retention rule written
+so the turn journal cannot fill a disk also reaches the file that holds
+every correction's evidence; appending the removed lines to an archive
+first keeps the bound without the loss.</li>
 <li><strong>Pin memories out of decay.</strong> A
 <code>neverForget</code> flag the GC honours costs one condition and
 saves the memories a decay curve is worst at keeping.</li>
@@ -1363,52 +1376,49 @@ saves the memories a decay curve is worst at keeping.</li>
 on a contradiction — it can only be slightly less enthusiastic. Decide
 which states filter and which rank, and make the filtering ones
 filter.</li>
-<li><strong>One append helper for journals and ledgers.</strong> A
-bounded-growth rule written so the turn journal cannot fill a disk also
-caps the file that holds every correction's evidence. Give an audit log
-its own writer, one with no cap.</li>
+<li><strong>A rationale that lives only in a comment.</strong> The
+reason <code>conflict</code> ranks rather than filters was a measured
+one, and a refactor removed it; a test pins the behaviour, and nothing
+pins the reason.</li>
 <li><strong>A safety gate with no live caller.</strong> A threshold
-every caller disables is one nobody is maintaining, and it reads as
-protection in the schema. The resolution worth copying is the one here:
-keep the skip where a human confirmed the exact replacement text,
-enforce it where a job proposes one, and convert the exceeded gate into
-a review outcome instead of an exception the caller has to catch.</li>
+every caller disables is one nobody is maintaining. The resolution worth
+copying is the one here: keep the skip where a human confirmed the exact
+replacement text, enforce it where a job proposes one, and convert the
+exceeded gate into a review outcome.</li>
 <li><strong>Deduplicating an append-only log by first
 appearance.</strong> If a state change appends rather than replaces, the
-first copy is the pre-change one, and every consumer that keeps it is
-reading the record as it was before the decision. Pick the newest
-revision by a field the transition actually sets, and check that the
-field differs between revisions before relying on it.</li>
-<li><strong>Instructing a model to weigh a distinction your renderer
-omits.</strong> A prompt supplement that says <em>prefer active over
-conflicting</em> needs the status in the payload; otherwise it is an
-instruction the model has no way to follow and no way to report it
-cannot.</li>
+first copy is the pre-change one. Pick the newest revision by a field
+the transition actually sets, and check that the field differs between
+revisions before relying on it.</li>
 <li><strong>A review queue nothing reads.</strong> A
 <code>confirmed</code> flag that no recall path consults, drained by a
 daily job, records acknowledgement and withholds nothing. If unconfirmed
 should mean unused, the read path has to say so.</li>
+<li><strong>A feature on by default whose input is opt-in.</strong> The
+semantic lens is enabled out of the box and its index is written only
+behind a bound vault confirmation, so the default install runs a recall
+pass that always finds nothing.</li>
 </ul>
 <h3 id="fit">Fit</h3>
 <p>This suits one specific reader: someone running OpenClaw for
 themselves or a small team, who wants a memory that grows and is willing
 to operate it. The feature surface assumes a maintainer who enjoys the
 surface — dreaming, emotional state, persona voice and an Obsidian vault
-are not incidental extras, they are most of the product, and someone who
-wants only "the agent remembers what I told it" will be configuring
-their way out of features for a while. Defaults help: most of the
-elaborate machinery ships off.</p>
+are not incidental extras, they are most of the product. Since 7.25.1
+they ship on, so someone who wants only "the agent remembers what I told
+it" will be configuring their way out of features.</p>
 <p>Walk away if you need multi-tenant guarantees. The read-path ACL is
 good, but most readers of derived records pass no requester, background
 jobs write across the store, and the failure mode of a scope gap is
-unrecoverable. Walk away if you need a complete correction history: the
-evidence for each correction lives in a capped file. Walk away if you
-cannot accept a <code>postinstall</code> that registers crons in your
-host and cannot fail by contract.</p>
+unrecoverable. Walk away if you cannot accept a <code>postinstall</code>
+that registers crons in your host and cannot fail by contract, or a
+model that can tombstone a memory unless you set one flag to
+<code>false</code>.</p>
 <p>The part worth taking whatever you are building is
-<code>lib/safe-update.js</code>. It is 509 lines, has one dependency on
-the rest of the system, and is the most complete answer in this atlas to
-"what does it take to change a memory without losing the old one".</p>
+<code>lib/safe-update.js</code>. It is 536 lines, has few dependencies
+on the rest of the system, and is the most complete answer in this atlas
+to "what does it take to change a memory without losing the old
+one".</p>
 <h2 id="12-open-questions">12. Open Questions</h2>
 <ul>
 <li>What is the lag between capture and vector-retrievability under a
@@ -1420,47 +1430,71 @@ them.</li>
 reminder blocks grow, and does anything bound them outside the aggregate
 budget?</li>
 <li>Do the row copiers — the re-embedding backend
-(<code>lib/reembedding/lance-backend.js:474</code>) and
+(<code>lib/reembedding/lance-backend.js:541</code>) and
 <code>scripts/dedupe-memory-ids.mjs</code> — ever copy a row whose text
 a later <code>/forget</code> fingerprinted? Both add rows without
 consulting the tombstone guard.</li>
 <li>Which other read paths besides classify-recent touch cards without
 the active-status clause? The 7.9.2 fix listed one; nothing in the tree
 enumerates the rest.</li>
+<li>Does the lens index land where the lens reads it? The writer saves
+under the vault path it is given
+(<code>lib/semantic-lens-writer.js:288</code>) and the reader looks
+under the agent workspace (<code>lib/semantic-lens-index.js:78</code>).
+The REM-dream caller passes the workspace as the vault; the discovery
+cron passes the configured Obsidian vault.</li>
 <li>How many other prompt-facing fields are produced by more than one
 mapping path, and is there a check that all of them agree?</li>
 </ul>
 <h2 id="appendix-file-index">Appendix: File Index</h2>
 <ul>
+<li>Entry, engine and adapter: <code>index.js</code>,
+<code>engine/create-engine.js</code>,
+<code>adapter/openclaw/plugin.js</code>, <code>types/engine.d.ts</code>,
+<code>docs/engine-api.md</code>.</li>
 <li>Correction and versioning: <code>lib/safe-update.js</code>,
+<code>engine/memory-ops/write.js</code>,
 <code>lib/memory-history.js</code>,
 <code>lib/memory-merge-safety.js</code>.</li>
 <li>Scope and access: <code>lib/acl-middleware.js</code>,
 <code>lib/memory-request-context.js</code>,
-<code>lib/security.js</code>, <code>lib/sql-safety.js</code>.</li>
-<li>Epistemic states, neo store, injection guards, the JSONL cap:
-<code>lib/neo-arch.js</code>, <code>lib/epistemic-status.js</code>.</li>
+<code>lib/security.js</code>, <code>lib/command-origin.js</code>,
+<code>lib/sql-safety.js</code>.</li>
+<li>Epistemic states, neo store, injection guards, retention and
+archive: <code>lib/neo-arch.js</code>,
+<code>lib/epistemic-status.js</code>.</li>
 <li>Validity time (bitemporal): <code>lib/valid-time.js</code>,
 <code>validFrom</code>/<code>validUntil</code> columns in
-<code>lib/db-adapter.js</code>, <code>validAt</code> recall parameter in
-<code>index.js</code>.</li>
+<code>lib/db-adapter.js</code>, <code>validAt</code> on the
+<code>memory_recall</code> tool in
+<code>engine/tools/memory-tools.js</code>.</li>
 <li>Rejected-value tombstone: <code>lib/tombstone.js</code>,
 <code>lib/tombstone-write-guard.js</code>,
 <code>lib/registry-lock.js</code>,
+<code>engine/store/memory-db.js</code>,
 <code>scripts/reapply-tombstones.mjs</code>,
 <code>scripts/repair-tombstones.mjs</code>.</li>
 <li>Audit logs: <code>lib/sql-safety.js</code>
 (<code>destructive-ops.jsonl</code>), <code>lib/safe-update.js</code>
 and <code>lib/neo-arch.js</code>
 (<code>reconsolidation-events.jsonl</code>),
-<code>lib/jobs/daily-consolidation.js</code> (the prune).</li>
+<code>lib/jobs/daily-consolidation.js</code> (the retention pass).</li>
 <li>Retrieval: <code>lib/recall-pipeline.js</code>,
+<code>engine/recall/assemble-prompt-context.js</code>,
+<code>engine/recall/recall-result.js</code>,
+<code>adapter/openclaw/join-recall.js</code>,
+<code>lib/recall-lexical-arm.js</code>,
 <code>lib/recall-decision-trace.js</code>,
 <code>lib/semantic-lens-index.js</code>,
+<code>lib/semantic-lens-writer.js</code>,
+<code>engine/runtime/semantic-discovery.js</code>,
 <code>lib/conversation-reactivation-recall.js</code>,
 <code>lib/relevant-memory-context.js</code>,
 <code>lib/inject-budget.js</code>,
 <code>lib/memory-chunking.js</code>.</li>
+<li>Model tools: <code>engine/tools/memory-tools.js</code>,
+<code>engine/tools/memory-expand.js</code>,
+<code>adapter/openclaw/register-tools.js</code>.</li>
 <li>Storage adapter: <code>lib/db-adapter.js</code>,
 <code>lib/multi-namespace-pool.js</code>,
 <code>lib/shared-memory.js</code>.</li>
@@ -1478,9 +1512,17 @@ and <code>lib/neo-arch.js</code>
 <code>lib/obsidian-review-authority.js</code>,
 <code>lib/critical-review.js</code>,
 <code>lib/critical-buttons.js</code>,
-<code>lib/telegram-commands/</code>.</li>
-<li>Background work: <code>lib/jobs/</code>, <code>lib/dreaming/</code>,
-<code>lib/runtime-scheduler.js</code>.</li>
+<code>lib/telegram-commands/</code>,
+<code>engine/commands/plur1bus-command.js</code>,
+<code>adapter/openclaw/register-commands.js</code>.</li>
+<li>Engine memory operations:
+<code>engine/memory-ops/proposals.js</code>,
+<code>engine/memory-ops/proposal-store.js</code>,
+<code>engine/memory-ops/import.js</code>,
+<code>engine/memory-ops/unimport.js</code>,
+<code>engine/memory-ops/link.js</code>.</li>
+<li>Background work: <code>lib/jobs/</code>, <code>engine/jobs/</code>,
+<code>lib/dreaming/</code>, <code>lib/runtime-scheduler.js</code>.</li>
 <li>Cron registration through the host's public API:
 <code>scripts/setup-feature-crons.mjs</code>,
 <code>lib/setup/feature-cron-plan.js</code>; no <code>patches/</code>
@@ -1494,9 +1536,13 @@ it.</li>
 <code>lib/jobs/auto-accept-stale-criticals.js</code>.</li>
 <li>Benchmark: <code>bench/run.mjs</code>,
 <code>bench/lib/common.mjs</code>, <code>bench/README.md</code>,
-<code>bench/results/</code>.</li>
-<li>Local model pinning:
-<code>lib/providers/local-model-artifacts.js</code>. Dashboard writes:
+<code>bench/results/</code>, <code>docs/benchmarks.md</code>.</li>
+<li>Local models and inference:
+<code>lib/providers/local-model-artifacts.js</code>,
+<code>lib/local-inference/</code>,
+<code>adapter/openclaw/register-local-inference.js</code>,
+<code>docs/security-local-inference.md</code>. Media deletion:
+<code>lib/media/delete.js</code>. Dashboard writes:
 <code>lib/setup/control-ui-write.js</code>. Vault authority:
 <code>lib/obsidian-vault-authority.js</code>. Dream diary:
 <code>lib/dreaming/dream-diary.js</code>.</li>
@@ -1512,77 +1558,115 @@ it.</li>
 <code>tests/derived-record-scope.test.js</code>,
 <code>tests/rem-dream-acl-partition.test.js</code>,
 <code>tests/epistemic-status.test.js</code>,
-<code>tests/inject-budget.test.js</code>,
-<code>tests/neo-cap-rewrite-thrash.test.js</code>,
+<code>tests/neo-retention.test.js</code>,
+<code>tests/memory-forget-confidentiality.test.js</code>,
+<code>tests/neo-demoted-withhold.test.js</code>,
 <code>tests/cron-plugin-direct-dispatch-wiring.test.js</code>,
 <code>tests/host-patch-skip.test.js</code>,
 <code>tests/release-750-compat.test.js</code>,
-<code>tests/critical-classifier-double-push.test.js</code>.</li>
+<code>tests/critical-classifier-double-push.test.js</code>,
+<code>tests/config-audit.test.js</code>.</li>
 </ul>
 <h3 id="recorded-searches">Recorded searches</h3>
 <p>Run at the tree root of the pinned checkout with
 <code>git grep</code>.</p>
 <ul>
-<li><code>git grep -nE 'globalInjectMaxChars' -- index.js openclaw.plugin.json</code>
-— <code>index.js:13474</code>, the budget's one reader, and the schema
-entry at <code>openclaw.plugin.json:1334</code>.</li>
-<li><code>git grep -nE 'prependContext' -- index.js lib</code> — six
-hits; one return goes through <code>applyGlobalInjectBudget</code>
-(<code>index.js:13465</code>), and the early, error and auto-recall-off
-returns at <code>:12562</code>, <code>:12570</code>, <code>:13480</code>
-and <code>:13593</code> do not.</li>
-<li><code>git grep -nE 'reconsolidation-events|reconsolidationEvents' -- lib index.js scripts</code>
+<li><code>git grep -nE 'globalInjectMaxChars' -- engine lib</code> — the
+reader at <code>engine/recall/assemble-prompt-context.js:1206</code>,
+the schema entry at
+<code>engine/config/engine-config.schema.json:2896</code>, and the
+dashboard label.</li>
+<li><code>git grep -nE 'recallResult[(]' -- engine/recall</code> — only
+the main return at <code>assemble-prompt-context.js:1638</code> passes
+<code>capChars</code>; the others take the <code>Infinity</code>
+default.</li>
+<li><code>git grep -nE 'reconsolidation-events|reconsolidationEvents' -- index.js lib engine adapter scripts</code>
 — the path, the <code>appendJsonl</code> writer at
-<code>lib/neo-arch.js:1880</code>, a tail reader at <code>:1913</code>,
-and the <code>pruneAll</code> target at <code>:1946</code>; no uncapped
-writer.</li>
-<li><code>git grep -nE 'pruneAll\(' -- index.js lib scripts</code> —
-<code>lib/jobs/daily-consolidation.js:448</code> only.</li>
-<li><code>git grep -n 'destructive-ops' -- lib index.js scripts</code> —
-the <code>appendFileSync</code> writer at
-<code>lib/sql-safety.js:197</code>, a writability probe in
-<code>lib/wiki-command.js</code>, and the reader
-<code>scripts/repair-tombstones.mjs</code>; nothing rewrites, truncates
-or renames it.</li>
-<li><code>git grep -nE '[.?]confirmed([^A-Za-z_]|$)' -- lib index.js</code>
-— the two pending-list builders at <code>lib/db-adapter.js:1049</code>
-and <code>:1192</code>; every other hit copies or normalises the
-value.</li>
-<li><code>git grep -nE 'autoAcceptStale|expireStaleCriticals' -- index.js lib scripts</code>
+<code>lib/neo-arch.js:2892</code>, a tail reader at <code>:2925</code>,
+and the <code>pruneAll</code> target list at <code>:2646</code>; no
+other writer.</li>
+<li><code>git grep -nE 'archiveNeoLines' -- lib engine adapter scripts</code>
+— the definition at <code>lib/neo-arch.js:3366</code> and its two
+callers, the append ceiling and the retention rewrite; nothing deletes
+from <code>&lt;workspace&gt;/archive/</code>.</li>
+<li><code>git grep -nE 'pruneAll[(]' -- index.js lib engine scripts</code>
+— <code>lib/jobs/daily-consolidation.js:453</code> and a files-only call
+inside <code>lib/neo-arch.js</code> at <code>:2398</code>.</li>
+<li><code>git grep -n 'destructive-ops' -- lib engine adapter scripts</code>
+— the <code>appendFileSync</code> writer at
+<code>lib/sql-safety.js:201</code>, a writability probe in
+<code>lib/wiki-command.js</code>, the reader
+<code>scripts/repair-tombstones.mjs</code>, and backfill scripts that
+append or resolve the path; nothing rewrites, truncates or renames
+it.</li>
+<li><code>git grep -nE '[.?]confirmed([^A-Za-z_]|$)' -- lib engine adapter</code>
+— the two pending-list builders at <code>lib/db-adapter.js:1412</code>
+and <code>:1555</code>; every other hit copies or normalises the value,
+or belongs to vault or speaker confirmation.</li>
+<li><code>git grep -nE 'autoAcceptStale|expireStaleCriticals' -- engine adapter lib scripts</code>
 — <code>autoAcceptStale</code> has its definition and no caller;
 <code>expireStaleCriticals</code> is imported at
-<code>index.js:208</code>.</li>
-<li><code>git grep -nE 'read(Dreams|Episodes|GraphEdges|Patterns)\(' -- index.js lib scripts</code>
-— twelve calls; only <code>lib/dreaming/rem-dream.js:1221</code> passes
-a requester.</li>
-<li><code>git grep -nE 'assertCardWriteAllowed' -- lib index.js scripts</code>
-— <code>index.js:1844</code>, <code>:2190</code>,
-<code>lib/db-adapter.js:790</code>,
-<code>lib/jobs/memory-compaction.js:909</code>,
+<code>engine/jobs/internal-job-bodies.js:21</code>.</li>
+<li><code>git grep -nE 'read(Dreams|Episodes|GraphEdges|Patterns)[(]' -- index.js lib engine adapter scripts</code>
+— fourteen calls; only <code>lib/dreaming/rem-dream.js:1221</code>
+passes a requester.</li>
+<li><code>git grep -nE 'assertCardWriteAllowed' -- lib engine adapter scripts</code>
+— <code>engine/store/memory-db.js:1136</code>, <code>:1139</code>,
+<code>:1643</code>, <code>:1649</code>,
+<code>lib/db-adapter.js:867</code>,
+<code>lib/jobs/memory-compaction.js:946</code>,
 <code>lib/dreaming/light-dream.js:159</code>,
-<code>scripts/auto-capture-lancedb.mjs:690</code>.</li>
-<li><code>git grep -nE '(table|tbl|Table)\??\.add\(' -- lib index.js scripts</code>
+<code>scripts/auto-capture-lancedb.mjs:741</code>.</li>
+<li><code>git grep -nE '(table|tbl|Table|target|dest)[?]?[.]add[(]' -- lib engine adapter scripts</code>
 — every add of new text sits behind the guard;
-<code>lib/reembedding/lance-backend.js:474</code> and
+<code>lib/reembedding/lance-backend.js:541</code> and
 <code>scripts/dedupe-memory-ids.mjs:326</code> copy existing rows
 without it.</li>
+<li><code>git grep -nE 'transitionRecordStatus[(]' -- lib engine adapter scripts</code>
+— the promote, demote, prune and tombstone command, curation resolve and
+the injected-conflict drop; no job transitions a neo record.</li>
 <li><code>git grep -nE 'scoreNeoRecallItem|routeNeoRecall|neo-arch' -- bench</code>
 — no match; the harness drives the LanceDB pipeline only.</li>
-<li><code>git grep -nE 'skipDriftGate' -- index.js lib</code> — the
-setter at <code>index.js:9881</code> and the definition in
-<code>lib/safe-update.js</code>.</li>
-<li><code>git grep -nE 'allowModelDestructiveMemoryOps' -- index.js</code>
-— <code>index.js:11477</code>, read as <code>!== false</code>.</li>
-<li><code>git grep -n 'merge-proposals' -- .</code> — the writer, two
-snapshot scripts, the README, a migration note, three tests and an audit
-artifact; no reader that applies a proposal.</li>
-<li><code>git grep -niE 'arxiv|bibtex|@article|@misc|doi\.org' -- . ':!docs/**/node_modules/**' ':!package-lock.json'</code>
-— <code>README.md:1400</code>, the jina-reranker-v3 paper; no paper
-about the system and no <code>CITATION</code> file.</li>
+<li><code>git grep -nE 'skipDriftGate' -- index.js lib engine adapter</code>
+— the setter at <code>engine/memory-ops/write.js:109</code> and the
+definition in <code>lib/safe-update.js</code>.</li>
+<li><code>git grep -nE 'allowModelDestructiveMemoryOps' -- engine</code>
+— read as <code>!== false</code> at
+<code>engine/tools/memory-tools.js:179</code>, schema default
+<code>true</code> at
+<code>engine/config/engine-config.schema.json:4726-4728</code>.</li>
+<li><code>git grep -nE 'proposals[.](accept|reject)' -- engine adapter lib</code>
+— no caller of the memory proposal verbs in <code>adapter/</code>; the
+one hit is the skill workshop's own verb.</li>
+<li><code>git grep -n 'semantic-lens-writer' -- lib engine</code> —
+<code>engine/runtime/semantic-discovery.js:13</code>, the lens index's
+one writer.</li>
+<li><code>git grep -n 'merge-proposals' -- .</code> — the writer, the
+snapshot code and two snapshot scripts, three tests, the migration and
+release notes and an audit artifact; no reader that applies a
+proposal.</li>
+<li><code>git grep -niE 'arxiv|bibtex|@article|@misc|doi[.]org' -- . ':!docs/**/node_modules/**' ':!package-lock.json'</code>
+— <code>docs/release-history.md:736</code>, the jina-reranker-v3 paper;
+no paper about the system and no <code>CITATION</code> file.</li>
 <li><code>git grep -niE 'anthropic|machine learning|not (be )?used (for|to)' -- LICENSE</code>
 — no match; the MIT text carries no rider.</li>
 </ul>
 <h2 id="history">History</h2>
+<p><strong>2026-12-13</strong> — <a
+href="https://github.com/Cyb3rb1ade/openclaw-plur1bus-memory/commit/c73ad1723e824d093aa8a3762b0a274243b8289b"><code class="commit-id" title="c73ad1723e824d093aa8a3762b0a274243b8289b">c73ad172…</code></a>
+— re-pinned at tag v7.27.4, 1,082 commits on. Screened first; the screen
+is unchanged in kind (an <code>AGENTS.md</code>, the
+<code>postinstall</code>, two dependency files inside the cooldown).
+Nothing installed or run. <code>index.js</code> is a 55-line entry over
+<code>engine/</code> and <code>adapter/openclaw/</code>, so anchors are
+re-mapped (<a href="#3-architecture">section 3</a>). Six marks stand;
+<code>human_review</code> stays withheld. Stale: since 7.19.3 trimmed
+neo lines, correction evidence included, are archived before the
+rewrite; the <code>conflict</code> rationale left the source on 8
+December 2026; most features ship on since 7.25.1. Wrong at the old pin:
+the quoted penalty block carried a <code>demoted</code> term absent from
+that scorer, and the semantic lens read an index nothing in the tree
+wrote (<a href="#6-retrieval-mechanics">section 6</a>).</p>
 <p><strong>2026-10-15</strong> — <a
 href="https://github.com/Cyb3rb1ade/openclaw-plur1bus-memory/commit/cf4bc88e2ff7b01d5ff61112230dfbc123a7cda6"><code class="commit-id" title="cf4bc88e2ff7b01d5ff61112230dfbc123a7cda6">cf4bc88e…</code></a>
 — re-pinned at tag v7.16.10, 139 commits on. <code>main</code> is 492

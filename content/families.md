@@ -1464,8 +1464,8 @@ prefix for every message after it.
 
 **PLUR1BUS is what a plugin looks like when the contract's freedom is taken all
 the way**, and it is the family's clearest statement of the cost. It is an
-OpenClaw memory extension of about 95,300 lines with a further 112,000 in tests,
-declaring fifty-five configuration groups and shipping dreaming, emotional
+OpenClaw memory extension of about 177,000 lines with a further 215,000 in tests,
+declaring sixty-three configuration groups and shipping dreaming, emotional
 state, persona voice, an Obsidian vault mirror, skill mining and fifteen
 background jobs alongside its LanceDB store. Inside that surface is one of the
 better correction paths here: `lib/safe-update.js` refuses a content change
@@ -1481,7 +1481,7 @@ whose owner had to be decided. Its trust vocabulary is the second lesson: seven
 record statuses and a six-level trust ladder, wired into a ranking score, so
 `conflict` and `untrusted` cost a memory 0.3 and it reaches the prompt anyway.
 The deletion states, `demoted` and the epistemic `invalidated` filter; the
-status that flags a contradiction does not, on a measurement the code records. A plugin free to invent everything invents the states
+status that flags a contradiction does not, because the detector is an unvalidated model. A plugin free to invent everything invents the states
 before it decides what they *do* — and the append-only store underneath makes
 that decision twice, because a status change appends a second copy of the record
 and something has to choose which copy the ranker scores.

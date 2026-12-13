@@ -210,11 +210,12 @@ seven record statuses, reachable by an authorized human command, and a
 record in that state scores <code>-Infinity</code> and never reaches
 recall — a soft delete keyed on the record. Beside it,
 <code>/forget</code> writes a SHA-256 fingerprint of the NFKC-normalised
-text, never the plaintext, to an append-only registry, and
-<code>findBlockingTombstoneForCapture</code> checks it as step zero of
-both capture callsites, so the forgotten sentence is refused when it is
-captured again. Only the second is this pattern. The word alone does not
-say which one a system has, which is the reason this table exists.</p>
+text, never the plaintext, to an append-only registry, and the store's
+own <code>store</code>, <code>storeBatch</code> and <code>update</code>
+methods check it before writing, so the forgotten sentence is refused on
+whichever path captures it again. Only the second is this pattern. The
+word alone does not say which one a system has, which is the reason this
+table exists.</p>
 <h2 id="the-problem">The problem</h2>
 <p>Deleting or superseding a wrong memory removes it from normal recall,
 but it does not stop the same value from returning. A later
@@ -314,8 +315,8 @@ passphrase, checks them inside the write transaction under any key in
 the scope, and deletes every existing copy when it tombstones; its agent
 can also tombstone a value a person verified, because the forget tool
 consults no review. <a href="../../systems/plur1bus/">PLUR1BUS</a> does
-the same with a SHA-256 fingerprint of the normalised text, checked as
-step zero of every capture. <a
+the same with a SHA-256 fingerprint of the normalised text, checked
+inside the store's write methods. <a
 href="../../systems/universal-memory-engine/">Universal Memory
 Engine</a> keeps a suppression table the write gate consults at four
 points, discussed below. <a
