@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python lesson store for a fleet
+of coding agents that injects lessons before each tool call and credits
+them when a failed action succeeds.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Akashic
+Aurora — Agent Memory Atlas">
+    <meta property="og:description" content="A Python lesson store for a
+fleet of coding agents that injects lessons before each tool call and
+credits them when a failed action succeeds.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Akashic
+Aurora — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python lesson store for
+a fleet of coding agents that injects lessons before each tool call and
+credits them when a failed action succeeds.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Akashic Aurora — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Akashic Aurora",
+      "description": "A Python lesson store for a fleet of coding agents that injects lessons before each tool call and credits them when a failed action succeeds.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Lessons injected before each tool call and
+credited when a failure flips</p>
+          <h1>Akashic Aurora</h1>
+          <p class="document-deck">A Python lesson store for a fleet of
+coding agents that injects lessons before each tool call and credits
+them when a failed action succeeds.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/balanced7/akashic-aurora">
+              <span>Source</span>
+              <strong>balanced7/akashic-aurora</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/balanced7/akashic-aurora/commit/d60d8b3b735af09b0f7d038ad122076a88bd7dd4" title="d60d8b3b735af09b0f7d038ad122076a88bd7dd4">
+              <span>Analyzed revision</span>
+              <code>d60d8b3b…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/balanced7--akashic-aurora" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>balanced7--akashic-aurora</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, the unmodified text, with a NOTICE naming balanced7; no
+rider. One bundled glTF model under arsenal/web/assets/car-concept is
+CC-BY-4.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>516,543
+lines of Python in 1,975 files; the memory path is
+core/learning/learning_store.py (1,306 lines), core/recall/at_action.py
+(2,425), the curator and Forge (765 together) and the 11,083-line
+agent_cli.py door</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>3,369
+commits from 15 April to 2 November 2026, 3,367 under the one author
+identity balanced7; the README says several AI agents build it, 954
+messages name the operator in the third person and 13 carry an Anthropic
+co-author trailer</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>917
+test_*.py files under tests/ with 8,934 def test_ lines, plus 88
+.test.mjs files for the web code under arsenal/; CI runs pytest against
+a Redis 7 service</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Akashic Aurora is a lesson store for a fleet of coding agents (Claude
+Code, Codex, Cursor, DeepSeek and Kimi seats) sharing one machine, one
+Redis and one task ledger. Its notable part is credit assignment. A hook
+injects up to three lessons before a file edit or shell command, and a
+lesson earns <code>helped</code> only when that same target failed and
+then succeeds in the same session. Its weak part is that a lesson's
+identity is the name an agent chose. Re-recording the name rewrites the
+text in place and keeps every credit, bench flag and mined trigger the
+old text earned.</p>
+<p>The rest of the tree is larger than the memory.
+<code>agent_cli.py</code> is an 11,083-line door to a message bus, seat
+launchers, multi-model "fans", a transcript index called the eye, a
+document library and a VJ and game sandbox under <code>arsenal/</code>.
+This report reads the lesson path: write, recall at the moment of
+action, outcome credit, curation and the Forge edit gate. It reads the
+eye, notes and library atoms only where they touch that path.</p>
+<p>The engineering around the recall loop is careful and self-measuring.
+Most functions carry a dated account of a defect found in their own
+instrument and the measurement that found it, for example the rewrite of
+<code>usefulness_factor</code>
+(<code>core/recall/at_action.py:739-840</code>). The value of the loop
+is not shown, and the README says so itself
+(<code>README.md:176-181</code>). No paper is cited.</p>
+<p><strong>Licence.</strong> Apache-2.0, the unmodified text, with a
+two-line NOTICE. The grant is clean. The tree does not hold what the
+README's numbers are computed from: the lesson corpus, the credit
+counters and the transcripts live under a data root that is not
+committed, so no figure about lesson value or recall@1 can be recomputed
+from the repository.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A <strong>lesson</strong> is a structured claim an agent writes after
+an attempt: what it tried, what it expected, what happened, what it
+recommends, and whether it worked. It is stored as written. No model
+extracts or merges it, and the <code>success</code> field is the
+author's own report, which the renderer labels <code>worked</code>
+rather than verified
+(<code>core/recall/at_action.py:2311-2321</code>).</p>
+<p>A lesson never stops existing. It leaves the surfaces in two
+reversible ways:</p>
+<pre class="text"><code>            learn (same name = overwrite fields in place)
+                 |
+                 v
+   +------------ active ------------+
+   | surfaced by recall_at          |
+   | credited helped / useful       |
+   | noise votes sink its rank      |
+   +--------------------------------+
+     | graduate (MCP or CLI,         | curator --apply:
+     | &quot;automation enforces it&quot;)     | surfaced &gt;= 10, credit 0, age &gt;= 10 d
+     v                               v
+  graduated                       benched --(any new credit)--&gt; active
+  out of hook cache and boot      out of hook cache; probed by age;
+  still in recall/list            still in boot and recall/list</code></pre>
+<p>Neither state says the lesson is false. <code>graduated</code> means
+a hook now enforces it, and <code>benched</code> means it was shown
+often and never credited
+(<code>core/learning/learning_store.py:502-549</code>). The one
+epistemic label is <code>anti_pattern</code>, a name that marks the
+lesson as a known-bad practice; it is surfaced as a warning, not
+withheld.</p>
+<p><strong>Credit is evidence about a lesson, kept apart from
+it.</strong> Counters <code>surfaced</code>, <code>useful</code>,
+<code>noise</code>, <code>helped</code> and <code>engaged</code> live
+under <code>recall:use:learn:experiment:&lt;name&gt;</code>
+(<code>core/recall/at_action.py:529</code>). <code>helped</code> is
+automatic: the pre-tool hook records which lessons were shown for a
+target, and if that target had failed earlier in the session and now
+succeeds, each shown lesson gets <code>helped += 1</code>
+(<code>:1329-1372</code>). <code>useful</code> and <code>noise</code>
+are votes any agent casts with <code>recall_feedback</code>. The module
+that reads the outcome log names the weakness: the flip credits
+<em>"whatever was surfaced at flip time … with no causal check"</em>
+(<code>core/recall/prevention.py:56-57</code>).</p>
+<p><strong>Correction is overwrite.</strong> The project's invariant is
+<em>"Corrections supersede; they don't delete"</em>
+(<code>CONTRIBUTING.md:35</code>), and the notes store honours it with
+supersession chains
+(<code>core/learning/agent_memory.py:300-335</code>). Lessons do not.
+<code>learn</code> with an existing name writes the new fields over the
+old ones under the same key
+(<code>core/learning/learning_store.py:767</code>), and
+<code>agent_cli.py:724</code> calls this <em>"the update path"</em>.
+Fields outside that write, <code>graduated</code>, <code>benched</code>,
+<code>forge_*</code> and <code>related_to</code>, survive it, which a
+test pins for graduation (<code>tests/test_graduation.py:46-54</code>).
+The counters survive too, because they are keyed on the name.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Akashic Aurora's credit loop, and the re-record that keeps the credit while the text changes</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Akashic Aurora&#39;s credit loop, and the re-record that keeps the credit while the text changes
+flowchart TD
+  learn[&quot;learn agent&lt;br/&gt;--experiment X&lt;br/&gt;CLI or MCP twin&quot;]
+  learn --&gt; hash[&quot;learn:experiment:X&lt;br/&gt;fields overwritten&lt;br/&gt;on re-record&quot;]
+  hash --&gt; proj[&quot;_project_items&lt;br/&gt;graduated out&lt;br/&gt;benched out unless probed&quot;]
+  proj --&gt; cache[&quot;lesson_items.json&lt;br/&gt;120 s disk cache&quot;]
+  pre[&quot;PreToolUse hook&lt;br/&gt;path or command&quot;] --&gt; rank
+  cache --&gt; rank[&quot;recall_at&lt;br/&gt;floor 0.20&lt;br/&gt;x usefulness_factor&lt;br/&gt;faithfulness per item&lt;br/&gt;top 3&quot;]
+  rank --&gt; imp[&quot;impression file&lt;br/&gt;session, target, sources&lt;br/&gt;surfaced += 1&quot;]
+  imp --&gt; join{&quot;PostToolUse&lt;br/&gt;same target failed,&lt;br/&gt;now succeeds?&quot;}
+  join --&gt;|&quot;no&quot;| none[&quot;nothing credited&quot;]
+  join --&gt;|&quot;yes&quot;| helped[&quot;helped += 1 at&lt;br/&gt;recall:use:learn:&lt;br/&gt;experiment:X&quot;]
+  helped --&gt; flip[&quot;flip event on&lt;br/&gt;events:raw&quot;]
+  flip --&gt;|&quot;mined trigger terms&quot;| cache
+  helped --&gt; cur[&quot;recall-curate --apply&lt;br/&gt;10 shown, 0 credit,&lt;br/&gt;10 days: benched&quot;]
+  cur --&gt; hash
+  learn -.-&gt;|&quot;same name keeps it&quot;| helped</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Python 3.11 standard-library core with optional Redis.
+<code>create_store()</code> returns a <code>HybridStore</code> that
+writes Redis on <code>localhost:16379</code> and a JSON-file
+<code>FileStore</code> together and reads Redis first
+(<code>core/foundation/store.py:1-33</code>, <code>:1179-1195</code>).
+<code>AKASHIC_STORE_BACKEND=sqlite</code> swaps the file tier for
+<code>SqliteStore</code>, opt-in until a migration is run
+(<code>:1198-1232</code>). An append-only <code>Ledger</code> holds
+event streams; <code>events:raw</code> is capped at about 100,000
+entries (<code>core/events/event_log.py:43-44</code>).</p>
+<p>Everything else runs as short processes. Hooks under
+<code>agent/harness/hooks/</code> (Claude Code, Codex, Cursor) call
+<code>agent/harness/actions.py</code>. <code>ai_setup_mcp.py</code> is a
+FastMCP server over stdio whose tools run the CLI's own
+<code>cmd_*</code> functions under a captured stdout
+(<code>ai_setup_mcp.py:1-12</code>). Per-session impression, outcome,
+flip and seen files sit in a temp directory and are pruned after seven
+days (<code>core/recall/at_action.py:503-521</code>).</p>
+<p>The eye (<code>core/eye/index.py</code>) is a separate SQLite FTS5
+index over agent transcripts, rebuilt by <code>eye ingest</code>. The
+library (<code>core/library/</code>, <code>store/docs/*.jsonl</code>)
+holds design and review documents as atoms. Neither feeds
+<code>recall_at</code>.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides Python. Redis is optional and every store
+degrades to the JSON file (<code>README.md:246-248</code>). No API key
+is needed to store or recall; only the Forge optimizer and the
+<code>ask</code> fans call a model. Hooks are registered by hand from
+<code>docs/DEPLOY.md</code>; this repository's own
+<code>.claude/settings.json</code> registers only the trace hook for
+<code>PreToolUse</code>, while <code>.codex/hooks.json</code> registers
+the recall hook. The store is a JSON file a person can read and edit.
+Paths and defaults assume Windows (<code>py</code>, <code>pyw</code>,
+<code>E:\AI-Setup</code>) and an operator who runs several seats at
+once.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>cmd_learn</code>
+(<code>agent_cli.py:659-858</code>): refuses collapsed tool fields,
+clips each field, runs <code>find_related</code> only when the name is
+new (<code>:721-728</code>), calls <code>record_learning</code>, then
+emits a narrative beat and a <code>learning</code> event whose detail
+holds tried, result, category and success (<code>:760-772</code>).
+<code>_index_learning</code>
+(<code>core/learning/learning_store.py:715-806</code>) writes the hash,
+rebuilds the <code>learn:experiments:all</code> index from the hash
+plane when the name is missing from it (<code>:786</code>), and updates
+the success, category and agent indexes.</li>
+<li><strong>Recall at action.</strong> <code>recall_block</code>
+(<code>agent/harness/actions.py:63-87</code>) calls
+<code>recall_at(count_surface=True)</code> with the session's seen set,
+renders, then <code>mark_impression</code> and
+<code>log_injection</code>. <code>recall_at</code>
+(<code>core/recall/at_action.py:2149-2286</code>) builds a query from
+the path or command, infers a domain, ranks with <code>_lessons</code>
+(<code>:1842-1907</code>), finds a counter-lesson, checks each item's
+pointer through <code>faithfulness_report</code>
+(<code>:2185-2217</code>), and bumps <code>surfaced</code>
+(<code>:2219</code>).</li>
+<li><strong>Plan-time recall.</strong> <code>plan_block</code>
+(<code>agent/harness/actions.py:121-140</code>) runs the same
+<code>recall_at</code> on the user's prompt with a limit of two.</li>
+<li><strong>Outcome credit.</strong>
+<code>agent/harness/hooks/claude_posttooluse.py:407-454</code> resolves
+each tool result; <code>resolve_action_outcome</code>
+(<code>core/recall/at_action.py:1329-1373</code>) credits
+<code>helped</code> on a FAIL-then-SUCCESS join, exact target first,
+coarse command second, clears the impressions and logs a flip; the hook
+then emits a durable <code>flip</code> event.</li>
+<li><strong>Votes.</strong> <code>record_feedback</code>
+(<code>:923-945</code>) for <code>useful</code>, <code>noise</code>,
+<code>helped</code> and <code>engaged</code>; <code>full_record</code>
+counts <code>engaged</code> when an agent pulls a whole lesson
+(<code>:948-969</code>).</li>
+<li><strong>Curation.</strong> <code>curation_report</code> and
+<code>apply_curation</code>
+(<code>core/recall/curator.py:116-224</code>): bench, unbench, prune
+zero-credit counters whose lesson is missing, roll back or confirm
+provisional Forge edits, expire proposals after seven days. Run by
+<code>recall-curate --apply</code>
+(<code>core/recall/surface.py:200-226</code>).</li>
+<li><strong>Forge.</strong> <code>run_pass</code> asks DeepSeek to
+rewrite the recommendation of an active lesson shown ten or more times
+with no credit (<code>core/recall/forge_optimizer.py:155-200</code>);
+<code>gate_edit</code> replays the draft against the lesson's credited
+and uncredited contexts (<code>core/recall/forge.py:78-267</code>);
+<code>apply_edit</code> swaps the text and keeps the old one
+(<code>:277-309</code>).</li>
+<li><strong>Graduation.</strong> <code>cmd_graduate</code>
+(<code>agent_cli.py:1233-1270</code>) and its MCP twin
+(<code>ai_setup_mcp.py:623-630</code>) stamp the lesson and emit a
+<code>graduate</code> event.</li>
+<li><strong>Boot.</strong> <code>load_learnings_for_boot</code>
+(<code>core/context/learning_loader.py:29-44</code>) selects lessons
+under a character budget
+(<code>core/context/relevance_budget.py:139-150</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>learn:experiment:&lt;name&gt;     hash  experiment_name what_tried expected actual metrics
+                                  success(yes|partial|no) timestamp recommendation
+                                  anti_pattern root_cause files_affected confidence
+                                  category domain agent_id source
+                                  + graduated enforced_by benched bench_reason
+                                  + related_to forge_proposal forge_rejected
+                                  + forge_previous_text forged_at forge_provisional ...
+learn:experiments:all       list  derived from the hashes, newest first
+learn:experiments:success   zset  name -&gt; 0 | 50 | 100
+learn:category:&lt;c&gt;, learn:agent:&lt;a&gt;, learn:anti_patterns, learn:anti_pattern:&lt;n&gt;
+learn:repeat:&lt;id&gt;           hash  a recorded violation of an existing lesson
+recall:use:&lt;source&gt;         json  surfaced useful noise helped engaged useful_domains
+events:raw                  stream  learning, graduate, flip, ... (~100k cap)</code></pre>
+<p>The key is the agent-chosen name; there is no generated id, version
+or validity time. <code>timestamp</code> is the write time and is reset
+by a re-record, since <code>record_learning</code> defaults it to
+<code>utcnow()</code> when the caller passes none
+(<code>core/learning/learning_store.py:744</code>).
+<code>agent_id</code> is the positional argument of <code>learn</code>,
+unverified. <code>domain</code> is a topic axis (system, shaders and
+others) declared or inferred at write (<code>:755-760</code>), not a
+tenant.</p>
+<p>Codex nodes and narrative chapters do carry <code>valid_from</code>,
+<code>recorded_at</code> and <code>valid_to</code>
+(<code>core/codex/schema.py:64-65</code>,
+<code>core/narrative/chapter_lifecycle.py:55-78</code>). They are
+regenerable projections, and <code>valid_to</code> is stamped with the
+time of supersession (<code>core/codex/lifecycle.py:63</code>), so they
+do not separate when a fact held from when it was recorded.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Keyword recall</strong> (<code>recall</code>,
+<code>recall_feedback</code> targets) is
+<code>search_learnings_by_keyword</code>
+(<code>core/learning/learning_store.py:821-885</code>): stopwords
+dropped, word stems rather than substrings, and a minimum number of
+query terms that must land, <code>ceil(n/4)</code> with a floor of two
+above two terms (<code>:110-120</code>). When nothing clears the floor
+it returns at most five hits marked <code>weak_match</code> instead of
+silence (<code>:879-882</code>). <code>domain</code> and
+<code>agent</code> filter before scoring.</p>
+<p><strong>Action-time recall</strong> ranks the cached projection with
+the shared <code>Ranker</code> (relevance 0.4, importance 0.2, recency
+0.2, relationship 0.2), but gates on the relevance component alone
+against <code>AKASHIC_RECALL_FLOOR</code>, default 0.20
+(<code>core/recall/at_action.py:1929-1933</code>, <code>:1883</code>).
+Relevance is trigger-aware and IDF-damped, matching all three text
+fields while showing only one (<code>:381-403</code>). The score is then
+multiplied by <code>usefulness_factor</code>, which is 1.0 until a
+lesson has been judged and moves within 0.5 to 1.5 by the balance of
+positive to negative judgments, shrunk while they are few
+(<code>:739-840</code>). Lessons already shown this session and lessons
+the caller wrote within two hours are withheld (<code>:1822-1840</code>,
+<code>:1886-1902</code>).</p>
+<p>Every call records an outcome row, <code>fired</code> or one of five
+silent reasons, so a silent hook is distinguishable from a broken one
+(<code>:2221-2251</code>, <code>:2266-2286</code>). Injection is bounded
+at three lessons for an action and two for a prompt, plus an optional
+counter-lesson and up to two CLI verbs.</p>
+<p>The failure mode the code itself documents is the exposure decay it
+replaced: the old multiplier was <code>0.5 + 1/(surfaced+2)</code> for
+any unjudged lesson, so the lesson matching a recurring situation sank
+furthest. On its recall bench the rewrite puts 4 moments at rank 1
+against 1 for the old rule, over the same 18 moments, and calls the
+comparison with a flat 1.0 undecidable (<code>:794-810</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit. An agent calls <code>learn</code> through the
+CLI or MCP; a post-tool flip prints a nudge with the exact
+<code>learn</code> command (<code>build_learn_nudge</code>,
+<code>:1731</code>). No model writes a lesson. The write is synchronous
+and costs one hash write plus, for a new name, a rebuild of the index
+list from every hash
+(<code>core/learning/learning_store.py:677-713</code>), which the
+docstring calls O(n) per new lesson.</p>
+<p>A new lesson reaches keyword recall at once. It reaches the hooks
+when the 120-second disk cache next expires
+(<code>core/recall/at_action.py:72</code>, <code>:434-458</code>), since
+<code>cmd_learn</code> does not warm it, and its author does not see it
+there for two hours.</p>
+<p>Deduplication is advisory. <code>find_related</code> compares five
+lexical dimensions and the door prints <em>"update it instead"</em> at
+four or more; it never blocks
+(<code>core/learning/learning_store.py:1174-1199</code>).</p>
+<p>The Forge is the only model on the lesson path. A DeepSeek call
+proposes a new recommendation for a lesson shown often and never
+credited; <code>gate_edit</code> passes it only if every context where
+the old text was credited still clears the floor and fewer uncredited
+contexts do, with a 40% token-change ceiling
+(<code>core/recall/forge.py:1-25</code>). A failed draft goes into an
+eight-entry buffer on the lesson, and the optimizer's next prompt lists
+the last five as rejected
+(<code>core/learning/learning_store.py:578-599</code>,
+<code>core/recall/forge_optimizer.py:83-88</code>).</p>
+<p>Nothing runs on a schedule. Benching, ghost pruning, Forge rollback
+and proposal expiry happen when someone runs
+<code>recall-curate --apply</code>. No pass rewrites the whole
+store.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server decorates 75 functions as tools, among them
+<code>learn</code>, <code>recall</code>, <code>recall_at</code>,
+<code>recall_feedback</code>, <code>tag_anti_pattern</code>,
+<code>graduate</code>, <code>note</code>, <code>boot</code> and the bus
+verbs (<code>ai_setup_mcp.py:362-1420</code>); the README's figure is 37
+(<code>README.md:252</code>). Each tool runs the CLI's own
+<code>cmd_*</code> function, and
+<code>scripts/checkers/check_door_parity.py</code> fails CI on
+undeclared drift between the two doors.</p>
+<p>The agent controls memory explicitly through <code>learn</code> and
+passively through the hooks: session start warms the cache, prompt
+submit injects plan-time recall, pre-tool injects action-time recall,
+post-tool credits and nudges.</p>
+<p>The agent also holds the curation verbs. <code>graduate</code> is an
+MCP tool, and the repository's Claude settings allow
+<code>Bash(py agent_cli.py recall*)</code> without a prompt
+(<code>.claude/settings.json:12</code>), which matches
+<code>recall-curate</code> and its <code>--apply</code>. Adapting the
+loop to another agent means writing one hook pair that calls
+<code>recall_block</code> and <code>outcome_block</code>;
+<code>agent/harness/actions.py</code> was extracted for that.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p>No <code>SECURITY.md</code> is in the tree.</p>
+<p><strong>A re-record inherits the old text's credit.</strong>
+Counters, mined trigger terms and the bench and graduation stamps are
+keyed on the name, and a re-record changes the text under it
+(<code>core/learning/learning_store.py:767</code>,
+<code>core/recall/at_action.py:603-616</code>). Whatever
+<code>helped</code> count a lesson has earned stays with it when an
+agent rewrites its recommendation to something else. The Forge path at
+least replays the new text against the credited contexts first, and the
+code says of it that <em>"an edit is a new coat, not a new
+identity"</em> (<code>core/learning/learning_store.py:637-638</code>);
+the plain re-record, which the Forge names as <em>"the unaided human
+path"</em> (<code>core/recall/surface.py:114-116</code>), checks
+nothing. The <code>learning</code> event logged for it omits the
+recommendation (<code>agent_cli.py:760-772</code>), and the
+recommendation is the field shown for most lessons, so the overwritten
+text is not recoverable from the event stream.</p>
+<p><strong>Deletion and credit.</strong> No product path deletes a
+lesson; the only <code>delete(f"learn:experiment:…")</code> is the
+one-time <code>scripts/harmonize_knowledge.py:196</code>.
+<code>prune_ghost_counters</code> deletes zero-credit counters whose
+lesson is missing and keeps credited ones for adjudication
+(<code>core/recall/at_action.py:889-920</code>), so credit outlives a
+lesson that disappears from the store. Votes cast on a source that is
+not a lesson open their own counter (<code>:843-861</code>).</p>
+<p><strong>Self-asserted inputs.</strong> <code>agent_id</code> is the
+writer's argument, so a seat can file a lesson under a resident's name
+and it enters that resident's catch-up pack. <code>useful</code> votes
+carry no voter, and the CLI's <code>--domain</code> lets one caller vote
+a lesson useful in two domains, which makes it domain-general and lifts
+it over the domain filter (<code>core/recall/surface.py:47-63</code>,
+<code>core/recall/at_action.py:553-581</code>,
+<code>:1859-1863</code>).</p>
+<p><strong>Boot ignores the bench.</strong> The curator says benched
+lessons leave the <em>"recall surfaces (cache/boot)"</em>
+(<code>core/recall/curator.py:9-11</code>), and
+<code>is_benched</code>'s docstring repeats it
+(<code>core/learning/learning_store.py:1210-1214</code>). The budgeted
+boot selection and its legacy fallback filter <code>is_graduated</code>
+only (<code>core/context/relevance_budget.py:143-149</code>,
+<code>core/context/learning_loader.py:131-132</code>).</p>
+<p><strong>The cache warmer drops the mined triggers.</strong>
+<code>_cached_items</code> builds items with
+<code>_with_mined_triggers</code>
+(<code>core/recall/at_action.py:447</code>); <code>warm_cache</code>,
+called at every session start, boot, graduation and Forge apply, builds
+them without it (<code>:494</code>). For the 120 seconds after each
+warm, action-time recall matches without the flip-learned
+vocabulary.</p>
+<p><strong>Concurrency</strong> is handled by advisory locks, an MCP
+write lock, compare-and-set on note heads, and dual writes to Redis and
+the file. Writes are fail-soft throughout: an event, a counter or an
+index update that raises is logged or dropped and the call returns
+success.</p>
+<p><strong>Marks withheld.</strong></p>
+<ul>
+<li><code>human_review</code>: Forge proposals wait <em>"for HUMAN
+review"</em> (<code>core/learning/learning_store.py:601-604</code>), but
+applying one is the <code>--apply</code> flag on
+<code>recall-curate</code> (<code>core/recall/surface.py:103</code>),
+which the agent's allow-list reaches, and a plain re-record bypasses the
+queue. The fleet's verdict adjudication takes a caller-declared
+<code>by</code> whose default set includes <code>claude</code>
+(<code>core/fleet/verdicts.py:95-100</code>), and it judges answers, not
+lessons.</li>
+<li><code>audit_log</code>: <code>events:raw</code> receives a
+<code>learning</code> event per write and a <code>graduate</code> event,
+but bench, unbench, Forge apply, rollback and
+<code>tag_anti_pattern</code> emit nothing. The <code>learning</code>
+event omits the recommendation, and the stream is capped and written
+best-effort.</li>
+<li><code>tombstone</code>: the rejected-draft buffer is keyed on the
+lesson, holds eight drafts, and steers the optimizer's prompt.
+<code>gate_edit</code> never compares a new draft with it.</li>
+<li><code>trust_state</code>: <code>worked</code>,
+<code>unverified</code> and <code>anti-pattern</code> are render labels
+derived from <code>success</code> and <code>anti_pattern</code>.
+<code>benched</code> and <code>graduated</code> withhold a lesson for
+usefulness or redundancy, not because it is doubted.</li>
+<li><code>bitemporal</code>: lessons carry one timestamp, and the codex
+and chapter validity fields belong to regenerable projections (section
+5).</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I counted 917 <code>test_*.py</code> files and 8,934
+<code>def test_</code> lines; the README's collected figure is 7,358
+tests in 722 files, re-derived on 2026-09-23
+(<code>README.md:116</code>). I ran none of them. CI runs the suite
+against Redis plus boundary, wiring, door-parity and doc-freshness
+checkers (<code>.github/workflows/ci.yml</code>).</p>
+<p>Two suites carry the negative assertions this report credits.
+<code>tests/test_recall_agent_scope.py</code> seeds four lessons by
+three agents through the real CLI and asserts that
+<code>recall convergence --agent kimi</code> prints kimi's lesson and
+not claude's, while the unscoped twin prints both
+(<code>:130-142</code>). <code>tests/test_graduation.py</code> asserts a
+graduated lesson stays out of the recall cache and out of boot while a
+live one is present (<code>:57-75</code>). Neither covers
+<code>catchup_pack</code> directly, and no test asserts a benched lesson
+stays out of boot, which is the gap in section 9.</p>
+<p>The recall bench (<code>core/recall/bench.py</code>,
+<code>tests/fixtures/recall_eval/</code>) scores rank-1 hits on
+hand-labelled moments; its results live in docstrings, not in committed
+output. Missing before trusting the credit loop: a test that a
+re-recorded lesson with different text does not keep its
+<code>helped</code> count, a causal control for <code>helped</code>, and
+a test that the warmed cache carries mined triggers.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Credit on a contrastive outcome, not on exposure.</strong>
+Record what was shown for a target, and credit only when that target
+failed earlier and succeeds now. A first-try success credits
+nothing.</li>
+<li><strong>Treat no judgment as no evidence.</strong> A multiplier that
+sinks unjudged items with exposure punishes the item that matches the
+commonest situation.</li>
+<li><strong>Record every silent read with its reason.</strong> Floor,
+anti-repeat, self-echo, failed check and error are different
+silences.</li>
+<li><strong>Gate an edit by replaying it against the item's own
+history.</strong> The new text must still match where the old one earned
+credit and match less where it did not.</li>
+<li><strong>Probe a demoted item deterministically.</strong> A bench
+that is never re-tested can never be undone by the evidence that was
+meant to undo it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Letting the identity of a memory be its writer-chosen
+name</strong> when credit, bench state and learned triggers are keyed on
+it. Reset or version the evidence when the text changes.</li>
+<li><strong>An approval that is a flag on a verb the agent's allow-list
+reaches.</strong></li>
+<li><strong>Two builders for one cache.</strong> If enrichment is
+applied in the refresh path, apply it in the warm path too, or derive
+both from one function.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits an operator who runs several coding seats on one machine,
+reads the counters and runs curation by hand. It assumes a maintainer
+who will keep up with a tree that moves by hundreds of commits a month,
+and that every agent writing lessons is trusted. A team that needs a
+correction to keep its history and reset the evidence the old text
+earned should read <a href="../kimetsu/">Kimetsu</a>, which does both;
+here the credit loop is the part to lift, not the store. Nothing in the
+design keeps tenants apart.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does any agent re-record a credited lesson with substantively
+different text, and how often? The counters cannot tell.</li>
+<li>Is boot's omission of <code>is_benched</code> intended, given the
+curator's docstring?</li>
+<li>What fraction of <code>helped</code> credits survive a causal
+control? The prevention report declines to compute it.</li>
+<li>Are the default adjudicators <code>daniil</code> and
+<code>claude</code> (<code>core/fleet/verdicts.py:95-100</code>) meant
+to include an agent seat?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>core/foundation/store.py</code>,
+<code>core/foundation/sqlite_store.py</code>,
+<code>core/foundation/ledger.py</code>,
+<code>core/learning/learning_store.py</code>.</li>
+<li><strong>Write path:</strong> <code>agent_cli.py</code>
+(<code>cmd_learn</code>, <code>cmd_graduate</code>),
+<code>ai_setup_mcp.py</code>.</li>
+<li><strong>Retrieval and injection:</strong>
+<code>core/recall/at_action.py</code>,
+<code>core/primitives/ranker.py</code>,
+<code>agent/harness/actions.py</code>,
+<code>agent/harness/hooks/claude_pretooluse.py</code>,
+<code>core/context/learning_loader.py</code>,
+<code>core/context/relevance_budget.py</code>.</li>
+<li><strong>Credit and curation:</strong>
+<code>agent/harness/hooks/claude_posttooluse.py</code>,
+<code>core/recall/curator.py</code>, <code>core/recall/forge.py</code>,
+<code>core/recall/forge_optimizer.py</code>,
+<code>core/recall/surface.py</code>,
+<code>core/recall/prevention.py</code>.</li>
+<li><strong>Other stores:</strong>
+<code>core/learning/agent_memory.py</code>,
+<code>core/eye/index.py</code>, <code>core/codex/lifecycle.py</code>,
+<code>core/narrative/chapter_lifecycle.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/test_recall_agent_scope.py</code>,
+<code>tests/test_graduation.py</code>,
+<code>tests/test_recall_vnext.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each was first run
+against a pattern it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'delete\(f"learn:experiment:' -- '*.py'</code>
+— only <code>scripts/harmonize_knowledge.py:196</code>; control
+<code>git grep -c -E 'hset\(f"learn:experiment' -- '*.py'</code> matches
+in <code>core/learning/learning_store.py</code>.</li>
+<li><code>git grep -n 'is_benched' -- core/context</code> — no match;
+control <code>git grep -c 'is_graduated' -- core/context</code> matches
+in both files.</li>
+<li><code>git grep -n -E 'capture_event|emit\(' -- core/recall/curator.py core/recall/forge.py core/recall/surface.py</code>
+— no match; control
+<code>git grep -c capture_event -- agent_cli.py</code> returns 26.</li>
+<li><code>git grep -n '_with_mined_triggers(' -- '*.py'</code> —
+<code>core/recall/at_action.py:447</code> and one test;
+<code>warm_cache</code> at <code>:494</code> does not call it.</li>
+<li><code>git grep -n 'forge_rejected' -- '*.py' ':!tests'</code> — the
+writer in <code>learning_store.py</code> and one reader, the prompt
+builder at <code>core/recall/forge_optimizer.py:83</code>.</li>
+<li><code>git grep -n -E 'valid_from|valid_to' -- core/learning core/recall</code>
+— no match; control
+<code>git grep -c -E 'valid_from|valid_to' -- core/codex</code>
+matches.</li>
+<li><code>git grep -n isatty -- core/recall core/learning</code> — no
+match; control <code>git grep -c isatty -- agent_cli.py</code> returns
+1.</li>
+<li><code>git grep -n -E 'consolidate_[a-z_]*chronicle' -- scripts agent_cli.py agent core ':!core/learning'</code>
+— no match; control finds <code>tests/test_consolidation.py</code>.</li>
+<li><code>git ls-files | grep -i -c 'security\.md'</code> — 0; control
+<code>git ls-files | grep -i -c -E '(^|/)licen[sc]e'</code> returns
+5.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org' -- README.md</code>
+— no match; control <code>git grep -c -i apache -- README.md</code>
+returns 2.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/balanced7/akashic-aurora/commit/d60d8b3b735af09b0f7d038ad122076a88bd7dd4"><code class="commit-id" title="d60d8b3b735af09b0f7d038ad122076a88bd7dd4">d60d8b3b…</code></a>
+— first report, at d60d8b3 (a commit wiring a piano layer into the Rill
+stage page, dated 2 November 2026). Screened before reading:
+<code>.claude/settings.json</code>, <code>.codex/config.toml</code>,
+<code>.cursor/rules/</code> and <code>.mcp.json</code> register hooks
+and an MCP server, <code>tests/conftest.py</code> runs on collection,
+<code>AGENTS.md</code> addresses agents, and two dependency surfaces are
+unpinned; all were read as data. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run. Two marks,
+<code>scope_enforced</code> and <code>negative_eval</code>.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

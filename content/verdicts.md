@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1001 reports.**
+**This page covers all 1002 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9333,3 +9333,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0-or-later with a CLA that lets the owners relicense; 28,103 lines of Python; 90 commits from 14 August to 13 December 2026; about 3,470 test functions committed and run in CI on Ubuntu and Windows.
 - Study when: You need agent memory that survives process kills across many writers on one machine, or a forget that must leave no bytes behind.
 - Do not copy when: You need corrections that stay corrected, a filter on superseded facts, or any authentication between agents and the store.
+
+### [`akashic-aurora`](../systems/akashic-aurora/)
+- Best idea: **credit from a contrastive outcome, not from exposure.** The pre-tool hook records which lessons were shown for a path or command, and only a FAIL then SUCCESS on that target in the same session adds `helped` to them; a first-try success credits nothing (`core/recall/at_action.py:1329-1372`).
+- Second idea: a lesson edit is gated by replaying it against the lesson's own history. The Forge passes a new recommendation only if it still clears the floor wherever the old text was credited and clears it on fewer uncredited contexts, and keeps the old text for rollback (`core/recall/forge.py:1-25`, `:277-309`).
+- Biggest risk: **a re-record keeps the old text's credit.** Counters, mined triggers and bench and graduation stamps are keyed on the agent-chosen name, so `learn` with that name replaces the recommendation and inherits all of it; the `learning` event omits the recommendation, so the replaced text is not in the event stream (`core/learning/learning_store.py:767`, `agent_cli.py:760-772`).
+- Second risk: boot ignores the bench. The curator says benched lessons leave the cache and boot, and both boot selectors filter graduated lessons only (`core/recall/curator.py:9-11`, `core/context/relevance_budget.py:143-149`).
+- Most reusable component: `usefulness_factor` with its docstring, a ranking multiplier that is 1.0 until a lesson is judged and states with a bench table why an exposure-based decay was removed (`core/recall/at_action.py:739-840`).
+- Maturity impression: Apache-2.0 in `LICENSE`, unmodified, no rider; no `SECURITY.md`. 3,369 commits from 15 April to 2 November 2026 under one author identity, written largely by agent seats per the README; 516,543 lines of Python in 1,975 files, most of it outside memory; 917 test_*.py files, run against Redis in CI. The lesson corpus and the counters the README's figures come from are not committed. Two marks.
+- Study when: you want lessons pushed at the moment of a tool call and a credit signal that does not reward mere exposure, without a model or an index.
+- Do not copy when: a lesson must be correctable with its history kept, or writers and voters cannot all be trusted.
