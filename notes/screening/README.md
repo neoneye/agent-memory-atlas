@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 994 of 995 screened at the report's current pin.**
+**Progress: 995 of 996 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -19,7 +19,7 @@ Neither counts as screened.
 | --- | ---: |
 | Repositories with an auto-run surface (`RUNS`) | 484 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 458 |
-| Repositories with build-time execution (`EXEC`) | 712 |
+| Repositories with build-time execution (`EXEC`) | 713 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 

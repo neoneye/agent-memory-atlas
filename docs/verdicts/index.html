@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 995 reports.</strong></p>
+<p><strong>This page covers all 996 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41588,6 +41588,48 @@ hand-editable vault, with agent proposals held back and stale or
 contradicted notes kept out of the resume context.</li>
 <li>Do not copy when: the review must hold against an agent that has a
 shell or the capture tier, or scopes must be an access boundary.</li>
+</ul>
+<h3 id="herduck"><a
+href="../systems/herduck/"><code>herduck</code></a></h3>
+<ul>
+<li>Best idea: <strong>authored and inferred state in separate
+tables.</strong> No classification, title or merge pass writes
+<code>topic_covers</code>, and the merge test asserts the plan stays put
+(<code>src/projects/cover.rs:1</code>,
+<code>src/projects/catalog/topic_cover.rs:285-320</code>).</li>
+<li>Second idea: a background model result rechecked inside the write
+transaction: a locked session or a fingerprint changed while the model
+ran drops that row, and the batch otherwise applies whole
+(<code>src/projects/catalog.rs:1711-1781</code>).</li>
+<li>Biggest risk: <strong>any agent in a pane overwrites the person's
+plan unguarded and unlabelled.</strong> The socket path is in every
+pane's environment, <code>--expected-updated-at</code> is optional on
+the CLI, and the row has no writer column
+(<code>src/integration/env.rs:20-27</code>,
+<code>src/cli/work.rs:149-152</code>,
+<code>src/projects/catalog/topic_cover.rs:6-14</code>).</li>
+<li>Second risk: the Work key is a hash of a model label, so a daily
+model merge moves the sessions away and strands the plan on an empty
+Work, and no plan can exist until a model source is configured
+(<code>src/projects/domain.rs:32-37</code>,
+<code>src/projects/catalog.rs:1650-1704</code>,
+<code>:1749-1754</code>).</li>
+<li>Most reusable component:
+<code>src/projects/catalog/topic_cover.rs</code> with
+<code>src/projects/cover.rs</code> — a validated partial patch with a
+monotonic optimistic-concurrency timestamp, in about 530 lines with its
+tests.</li>
+<li>Maturity impression: AGPL-3.0-or-later, under Herdr's preserved
+dual-licence preamble that <code>docs/UPSTREAM.md</code> says does not
+cover Herduck's changes; no rider; SECURITY.md asks for private reports.
+75 commits from 17 August to 10 November 2026 by one author, version
+0.1.0-alpha.5; 223,311 lines of Rust with 3,195 test functions in src
+and 156 under tests, run by CI. No mark.</li>
+<li>Study when: you want a person-authored record beside model-inferred
+groupings and need the inference never to rewrite it.</li>
+<li>Do not copy when: you need to know whether a person or an agent
+wrote a line, or agents in the same process tree should not edit the
+person's goal.</li>
 </ul>
         </article>
       </div>

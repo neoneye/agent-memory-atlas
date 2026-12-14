@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust terminal for many coding
+agents that clusters their sessions into Work and keeps an editable
+goal, next steps and blocker for each.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Herduck — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust terminal for many
+coding agents that clusters their sessions into Work and keeps an
+editable goal, next steps and blocker for each.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Herduck — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust terminal for many
+coding agents that clusters their sessions into Work and keeps an
+editable goal, next steps and blocker for each.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Herduck — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Herduck",
+      "description": "A Rust terminal for many coding agents that clusters their sessions into Work and keeps an editable goal, next steps and blocker for each.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A terminal for many coding agents whose
+Work plan a person and any agent in a pane edit through one socket</p>
+          <h1>Herduck</h1>
+          <p class="document-deck">A Rust terminal for many coding
+agents that clusters their sessions into Work and keeps an editable
+goal, next steps and blocker for each.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/wenhanweime/herduck">
+              <span>Source</span>
+              <strong>wenhanweime/herduck</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/wenhanweime/herduck/commit/70109eca744d944b07edfafaa19e1b8f6983b340" title="70109eca744d944b07edfafaa19e1b8f6983b340">
+              <span>Analyzed revision</span>
+              <code>70109eca…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/wenhanweime--herduck" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>wenhanweime--herduck</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0-or-later
+in LICENSE and Cargo.toml, under Herdr's preserved dual-licence
+preamble, which docs/UPSTREAM.md says does not cover Herduck's changes;
+no rider. Vendored libghostty-vt and portable-pty are MIT</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>223,311
+lines of Rust in 257 files under src, plus a vendored terminal library
+under vendor; the memory is src/projects (17,993 lines), the Work plan
+store in topic_cover.rs and cover.rs (528), its editor (1,952) and the
+work CLI (339); version 0.1.0-alpha.5</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>75
+commits from 17 August to 10 November 2026, all by one author under
+three names; the Work plan landed on 12 September 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>3,195
+#[test] and #[tokio::test] functions in src and 156 under tests, 242 of
+them in src/projects, the plan editor and the work CLI; CI runs cargo
+test; none run for this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Herduck is a Rust terminal multiplexer for running many coding
+agents. It indexes their session histories, has a model cluster the
+sessions into <strong>Work</strong>, and keeps one authored plan per
+Work: a goal, up to three next steps and a blocker note. The notable
+part is the separation of authored and inferred state. No model pass can
+rewrite a plan. The weak part is who counts as the author. Every pane's
+agent holds the same writer through the CLI, without the person's
+concurrency guard, and the store records no author.</p>
+<p>The plan is the memory this report reads. Everything else that
+survives a restart is a session index and two derived labels, a model
+title and a model topic, each with a manual override. The overview an
+agent reads with <code>herduck work overview get</code> is recomputed
+from other tools' transcripts on each request and kept only in process.
+Herduck is derived from Herdr v0.7.4
+(<code>docs/UPSTREAM.md:3-16</code>). <code>vendor/</code> holds a
+vendored copy of libghostty-vt and portable-pty, which this report does
+not read. No paper is cited in the tree.</p>
+<p><strong>Licence.</strong> <code>LICENSE</code> opens <em>"Herdr is
+dual-licensed"</em> and offers a commercial licence from
+<code>hey@herdr.dev</code> (<code>LICENSE:1-7</code>). That offer is not
+Herduck's to make, and <code>docs/UPSTREAM.md:24-26</code> says so: it
+<em>"refers to Herdr and its original rights holder"</em>. Herduck's own
+changes are therefore AGPL-3.0-or-later only, as <code>Cargo.toml</code>
+states. A reader who takes the licence file's first paragraph at its
+word would ask the wrong party.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A plan is something a person or an agent wrote down. Herduck holds it
+as stated and believes nothing about it. A topic is a model's guess. The
+design keeps the two in different tables so that a wrong guess never
+touches what was written (<code>src/projects/cover.rs:1</code>,
+<code>src/projects/catalog.rs:418-420</code>).</p>
+<p><strong>A plan has no states.</strong> It exists or it is empty. Any
+client of the socket replaces a field, clears it, or replaces the whole
+next-step list. Nothing marks it checked, stale or superseded, and
+nothing keeps the previous text. Clearing every field empties it, and
+its row stays.</p>
+<p><strong>A Work's identity comes from a model.</strong> The classifier
+sends each session's title, working directory and agent name to a
+configured source and receives topic labels
+(<code>src/projects/semantic.rs:370-410</code>). The topic key is a hash
+of the normalised label, and the Work key a hash of kind and topic key
+(<code>src/projects/domain.rs:32-37</code>, <code>:431-449</code>). The
+plan is stored under that Work key
+(<code>src/projects/catalog/topic_cover.rs:6-14</code>).</p>
+<p><strong>A merge moves sessions and not the plan.</strong> Once a day
+the model may merge labels it judges near-duplicate; the merge rewrites
+the topic key on every session row under a merged label
+(<code>src/projects/catalog.rs:1650-1704</code>). The plan stays on the
+old key, and the snapshot lists that Work with its plan and no sessions
+(<code>src/projects/catalog/topic_cover.rs:39-54</code>). The design
+states this as intent: covers are <em>"never copied to another Topic or
+merged by a model"</em>
+(<code>src/projects/catalog/topic_cover.rs:39-40</code>).</p>
+<p><strong>What overrides what.</strong> A manual title wins over a
+generated one in the session listing and the classifier's input, and
+title writes skip rows with one
+(<code>src/projects/catalog.rs:53</code>, <code>:1137</code>,
+<code>:1524</code>, <code>:1541</code>, <code>:1562</code>). A locked
+assignment is skipped by the classifier and rechecked inside the write
+transaction (<code>:1719-1741</code>). These are record-keyed
+precedence, not rejected values.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — model clustering names the Work, a person and any agent write its plan through one validator, and a daily model merge moves sessions away from the plan</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: model clustering names the Work, a person and any agent write its plan through one validator, and a daily model merge moves sessions away from the plan
+flowchart TD
+  hist[&quot;Agent CLIs&#39; histories&lt;br/&gt;Claude Code, Codex,&lt;br/&gt;Pi, OpenCode, Grok&quot;]
+  hist --&gt; idx[&quot;sessions table&lt;br/&gt;title, cwd, agent&quot;]
+  idx --&gt; cls[&quot;Model clusters sessions&lt;br/&gt;title, cwd, agent only&quot;]
+  cls --&gt; key[&quot;Work key = hash of&lt;br/&gt;model topic label&quot;]
+  subgraph writers [&quot;Writers of a plan&quot;]
+    direction TB
+    tui[&quot;Person in the editor&lt;br/&gt;always sends&lt;br/&gt;expected_updated_at&quot;] ~~~ agent[&quot;Any agent in a pane&lt;br/&gt;herduck work plan update&lt;br/&gt;guard optional&quot;]
+  end
+  writers --&gt; gate[&quot;update_topic_cover&lt;br/&gt;validate, compare,&lt;br/&gt;no author kept&quot;]
+  key --&gt; cover[&quot;topic_covers row&lt;br/&gt;goal, steps, blocker&quot;]
+  gate --&gt; cover
+  cover --&gt; ov[&quot;Overview: items shown&lt;br/&gt;as your saved plan&quot;]
+  ov --&gt; read[&quot;work plan get,&lt;br/&gt;overview get:&lt;br/&gt;any key, any client&quot;]
+  read ~~~ merge
+  merge[&quot;Daily model merge&lt;br/&gt;rewrites topic keys&quot;]
+  merge --&gt;|&quot;sessions move,&lt;br/&gt;plan stays&quot;| orphan[&quot;Old Work listed&lt;br/&gt;with plan, no sessions&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Herduck is one binary: a server that owns PTYs and a Unix socket, and
+clients that attach to it. The projects service runs a single Catalog
+thread that takes catalog commands, plan reads and writes among them,
+over a channel (<code>src/projects/service.rs:420-445</code>,
+<code>:926-941</code>). Background workers scan session histories,
+generate titles, classify topics and read transcripts for overviews;
+none of them writes a plan.</p>
+<p>The store is SQLite through <code>rusqlite</code> with the bundled
+library (<code>Cargo.toml</code>). Each named Herduck session gets its
+own data directory, and the catalog lives at
+<code>projects/catalog.sqlite3</code> inside it
+(<code>src/session.rs:163-173</code>, <code>src/app/mod.rs:771</code>).
+The schema is at version 7; the plan table arrived in the v6-to-v7
+migration (<code>src/projects/catalog.rs:19</code>,
+<code>src/projects/catalog/topic_cover.rs:17-25</code>).</p>
+<p>Model work goes to configured sources: the OpenCode, Pi, Codex or
+Hermes CLIs, or an OpenAI-compatible HTTP endpoint, tried in order
+(<code>src/projects/semantic.rs:675-716</code>). The default summary
+mode is <code>Pending</code>, which generates no titles and no topics
+until a person chooses a source
+(<code>src/config/model.rs:356-364</code>, <code>:484</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Install is <code>npx --yes herduck@alpha</code> or a build that needs
+Rust and Zig. No service, database server or API key is needed to index
+sessions. A plan needs a Work, and the only production code that creates
+a Work row is the classifier's batch writer
+(<code>src/projects/catalog.rs:1749-1754</code>), so on a default
+install no plan can be saved. A local model CLI as the source keeps
+Herduck itself off the network, though that CLI may call its own remote
+model (<code>SECURITY.md:25</code>). The catalog is SQLite; a plan is
+readable with any SQLite client, its next steps a JSON array in a text
+column.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Plan write.</strong>
+<code>herduck work plan update KEY --goal … --next-step …</code> parses
+flags into a <code>TopicCoverPatch</code> and sends
+<code>topic.cover.update</code> over the socket
+(<code>src/cli/work.rs:104-110</code>, <code>:116-159</code>). The app
+dispatches it to the service (<code>src/app/api.rs:1195-1206</code>),
+which runs <code>ProjectCatalog::update_topic_cover</code> on the
+Catalog thread. That function validates the patch, opens an immediate
+transaction, requires a semantic Work, compares
+<code>expected_updated_at</code> if one was sent, applies the patch,
+advances <code>updated_at</code> monotonically and upserts the row
+(<code>src/projects/catalog/topic_cover.rs:56-88</code>). The TUI editor
+builds the same request with the guard always set
+(<code>src/app/input/topic_cover.rs:55</code>, <code>:95</code>,
+<code>:282-291</code>).</p>
+<p><strong>Plan read.</strong> <code>topic.cover.get</code> returns one
+plan by key (<code>src/projects/catalog/topic_cover.rs:27-30</code>).
+<code>project.snapshot</code> attaches each Work's plan, including Works
+that hold only a plan
+(<code>src/projects/catalog.rs:1999-2021</code>).</p>
+<p><strong>Overview.</strong> <code>project_overview</code> builds
+suggestions from live agent state, explicit next steps found in recent
+transcripts, and then the plan's blocker and steps
+(<code>src/projects/overview.rs:306-365</code>). Transcript excerpts
+come from an in-process reader with a 15-second cache
+(<code>src/projects/activity.rs:14-16</code>, <code>:68</code>).</p>
+<p><strong>Classification and merge.</strong>
+<code>run_classification_worker</code> loops while the server runs; each
+pass sends pending sessions in batches, and an idle pass triggers merge
+maintenance (<code>src/projects/semantic.rs:1214-1246</code>).
+<code>apply_semantic_batch</code> writes one batch atomically and skips
+any session that is locked, not interactive, or whose fingerprint
+changed while the model ran
+(<code>src/projects/catalog.rs:1711-1781</code>).
+<code>begin_topic_merge</code> reserves a 24-hour window
+(<code>:1605-1646</code>); <code>apply_topic_merges</code> validates and
+rewrites labels in one transaction (<code>:1650-1704</code>).</p>
+<p><strong>Manual overrides.</strong>
+<code>project.session.rename</code> sets <code>custom_title</code> and
+refreshes the semantic fingerprint so a rename does not move the session
+(<code>src/projects/catalog.rs:1414-1440</code>).
+<code>project.session.assign</code> and <code>unlock</code> set and
+clear <code>locked</code> (<code>:1092-1123</code>,
+<code>:1783-1801</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>topic_covers</code> has five columns besides the key:
+<code>goal</code>, <code>next_steps</code> as JSON text,
+<code>blocked_note</code>, a reserved <code>blocked_session_ref</code>,
+and <code>updated_at</code> in Unix milliseconds
+(<code>src/projects/catalog/topic_cover.rs:6-14</code>). The key
+references <code>projects(canonical_key)</code>. No column says who
+wrote a row, when it was first written, or what it said before.</p>
+<p><code>TopicCover</code> mirrors it; <code>blocked_session_ref</code>
+is documented as always absent, and no patch field sets it
+(<code>src/projects/cover.rs:8-40</code>). The patch accepts at most
+three steps and 2,000 characters a field, rejects control characters
+other than newline and tab, and refuses an empty patch
+(<code>:42-73</code>). <code>apply</code> trims text and drops blank
+steps (<code>:76-90</code>).</p>
+<p>The session side: <code>sessions</code> carries the native title,
+<code>generated_title</code>, <code>custom_title</code> and nine
+title-provenance columns (<code>src/projects/catalog.rs:24-43</code>,
+<code>:312-351</code>). <code>semantic_assignments</code> carries topic
+key, label, fingerprint, model and time, and the schema comment calls it
+<em>"a discardable inference"</em> (<code>:418-429</code>).
+<code>assignments</code> carries a directory project,
+<code>source</code>, <code>evidence</code> and <code>locked</code>
+(<code>:353-360</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There is no search, ranking or embedding on any agent-facing path. An
+agent reads a plan by Work key, lists every Work with
+<code>herduck work list</code>, or asks for one Work's overview
+(<code>src/cli/work.rs:63-111</code>). The overview reads at most 50
+sessions (<code>src/projects/overview.rs:13</code>). The plan's blocker
+becomes a suggestion labelled <em>"Blocker from your saved plan"</em>
+and each step <em>"Next step from your saved plan"</em>
+(<code>:307-361</code>). These rank after session-specific agent
+actions.</p>
+<p>Plan items carry no prompt, so <code>followup start</code> refuses
+them and nothing sends a plan step to an agent automatically
+(<code>src/app/project_followup.rs:125-134</code>). The plan reaches an
+agent only when that agent reads it.</p>
+<p>When generation is on, the blocker and the steps, though not the
+goal, are sent to the configured source for translation if they are not
+in the interface language
+(<code>src/projects/localization.rs:120-134</code>). The translations
+stay in a 32-entry in-process cache (<code>:18</code>,
+<code>:102</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A plan write is synchronous and small: one transaction on the Catalog
+thread, visible to the next read, and broadcast as
+<code>project.snapshot.updated</code>
+(<code>docs/topic-covers.md:78-79</code>). Nothing extracts a plan from
+a conversation, and no model call sits on the write path.</p>
+<p><strong>Concurrency.</strong> The guard is a compare on
+<code>updated_at</code>; a mismatch returns
+<code>topic_cover_conflict</code> and leaves the row untouched
+(<code>src/projects/catalog/topic_cover.rs:68-73</code>).
+<code>updated_at</code> advances to at least the old value plus one, so
+a clock moving back cannot produce a matching stale value
+(<code>:75</code>). The editor always sends the guard; the CLI sends it
+only when <code>--expected-updated-at</code> is given
+(<code>src/cli/work.rs:149-152</code>). The committed test shows the
+result. An unguarded agent write lands while a person's draft is open,
+the person's save then fails as changed, and Esc discards the draft with
+the agent's goal kept
+(<code>src/app/input/topic_cover.rs:700-740</code>).</p>
+<p><strong>Model writes.</strong> Titles and topics are background work
+in batches of 40, with a 600-second idle backoff by default
+(<code>src/config/model.rs:488</code>, <code>:492</code>). A failed
+title keeps the previous model title and records the error
+(<code>src/projects/catalog.rs:1517-1545</code>). A changed title makes
+the topic fingerprint stale, and the session keeps its old topic until a
+fresh classification replaces it. The merge pass sends every label once
+a day; the prompt grows with the label count.</p>
+<p><strong>Deletes.</strong> No code deletes a plan row; recorded search
+below. Scans delete session rows whose source was excluded, except
+locked ones (<code>src/projects/catalog.rs:1825-1838</code>). A cleared
+plan's row keeps its Work in the list, because
+<code>topics_with_only_a_cover</code> selects every plan row whose Work
+has no interactive session, empty or not
+(<code>src/projects/catalog/topic_cover.rs:41-48</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Every pane is launched with <code>HERDUCK_SOCKET_PATH</code> and the
+legacy <code>HERDR_SOCKET_PATH</code> set to the server's socket
+(<code>src/integration/env.rs:20-27</code>,
+<code>src/pane.rs:143-150</code>). Any agent in a pane can therefore run
+every <code>herduck work</code> command, including
+<code>plan update</code> and <code>followup start</code>, which queues a
+prompt into the session a suggestion names. The README's <em>For
+Agents</em> section documents exactly this
+(<code>README.md:221-240</code>), and the design spec states the intent:
+the person edits in the UI, an agent edits by command
+(<code>docs/SPEC-2026-09-11-topic-cover.md:53-60</code>).</p>
+<p>Nothing injects the plan into an agent's context. An agent sees it
+only by calling the CLI. The bundled Herdr plugin prints Work status the
+same way (<code>herdr-plugin/show-work.sh:31</code>). There is no MCP
+server.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>No author on a plan.</strong> The socket request carries an
+id such as <code>cli:work</code> or the editor's
+<code>tui.topic.cover.update</code>, and neither reaches the row
+(<code>src/cli/work.rs:43-46</code>,
+<code>src/app/input/topic_cover.rs:291</code>). The overview then
+presents an agent's text as <em>"your saved plan"</em>. A person cannot
+tell which line they wrote. The README's <em>"automatic updates never
+overwrite what you wrote"</em> (<code>README.md:164-165</code>) holds
+for model classification and merge. It does not hold for an agent in a
+pane, which is the other writer the README invites.</p>
+<p><strong><code>human_review</code> withheld.</strong> Nothing waits
+for a person. The editor is authoring after the fact, and the agent
+holds the same verb on the same validator. The guard protects a person's
+draft from being saved over newer text; it does not protect the saved
+text from an agent.</p>
+<p><strong>A merge strands the plan.</strong> Merges run without
+approval and record nothing that links a replaced label to the one that
+absorbed it, so a wrong merge is visible only as a Work with a plan and
+no sessions. Because the Work key is a hash of the label, the plan
+rejoins sessions only if a later classification coins the same
+label.</p>
+<p><strong>Scope.</strong> No principal is checked on the socket. Any
+client reads or writes any Work key. The partition is per named Herduck
+session, one catalog file each. <code>scope_enforced</code> is withheld:
+<code>project_id</code> and <code>topic_key</code> filter session
+listings, but the caller names the key, and a Work spans directories by
+design.</p>
+<p><strong>Other marks.</strong> <code>tombstone</code> is withheld: a
+lock and a custom title are keyed on the session, and
+<code>DISALLOWED_TOPIC_LABELS</code> is a fixed list of catch-all
+labels, not a record of a value someone rejected
+(<code>src/projects/semantic.rs:42-51</code>). <code>trust_state</code>
+is withheld: <code>title_status</code> is job state and
+<code>session_sources.state</code> is file presence. Nothing records a
+mutation as an event, and nothing tracks when a plan was true.</p>
+<p><strong>Validation.</strong> Control characters are refused, so a
+plan cannot carry terminal escapes into the TUI
+(<code>src/projects/cover.rs:63-68</code>). A topic label from a model
+is JSON-quoted before it is offered back to the next classification
+prompt (<code>src/projects/semantic.rs:388-392</code>).</p>
+<p><strong>A small defect.</strong> The Chinese interface maps the
+conflict error by code <code>conflict</code>, while the service emits
+<code>topic_cover_conflict</code>, so a Chinese user sees the generic
+save failure instead of the message that another writer changed the plan
+(<code>src/app/input/topic_cover.rs:309</code>,
+<code>src/projects/service.rs:40</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The plan store has three catalog tests. Migration from v6 keeps
+sessions and survives reopen. A patch that would exceed three steps
+leaves row and revision unchanged, and a stale
+<code>expected_updated_at</code> is refused. A merge leaves the plan on
+its old Work and none on the surviving one
+(<code>src/projects/catalog/topic_cover.rs:172-320</code>). The editor
+tests cover the shared writer, conflict reporting, cancel, paste and the
+headless client (<code>src/app/input/topic_cover.rs:658-863</code>). The
+CLI tests cover flag parsing (<code>src/cli/work.rs:179-339</code>).</p>
+<p><strong><code>negative_eval</code> withheld.</strong> The nearest
+case is
+<code>topic_cover_remains_accessible_after_automatic_topic_merge</code>.
+It stores <em>"Human goal"</em> on one Work, merges that Work into
+another, and asserts the other Work's plan is empty while the first
+still holds it
+(<code>src/projects/catalog/topic_cover.rs:285-320</code>). The fixture
+is populated and the case cannot pass on an empty store. It asserts what
+a merge writes, read back by key, not that a read path withholds
+material. The transcript tests that keep a cancelled or stale next step
+out of the overview (<code>src/projects/activity.rs:566-648</code>)
+assert about an in-process projection of other tools' files.</p>
+<p>No test asserts which writer a plan came from. No benchmark is
+committed.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep authored and inferred state in separate
+tables.</strong> Let a model rebuild its table freely and give it no
+write path into the other.</li>
+<li><strong>Recheck a background result inside the write
+transaction.</strong> Compare the fingerprint of what the model saw with
+what the row holds now, and drop a stale answer instead of applying
+it.</li>
+<li><strong>Apply a model batch whole or not at all,</strong> so a
+malformed reply leaves sessions unclassified rather than scattered.</li>
+<li><strong>Make the concurrency token monotonic</strong> even when the
+clock moves back.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A person's guard that an agent may omit.</strong> If both
+write the same record, require the token on every surface, or keep the
+agent's writes in a separate field the person promotes.</li>
+<li><strong>Labelling a record by who probably wrote it.</strong> Store
+the writer, or stop calling it "your" plan.</li>
+<li><strong>Keying authored data on a model-derived identity.</strong> A
+rename or merge by the model then orphans what a person wrote.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer running several agents on one machine who
+wants a short, hand-kept statement of where a piece of work stands. It
+is a coordination note, not a memory of facts. It cannot record a
+correction, does not keep history, and assumes every process in a pane
+is trusted with the person's plan. Anyone who needs to know whether a
+person or an agent set a goal, or who runs agents that should not edit
+it, should treat the plan as shared scratch.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>blocked_session_ref</code> meant to be set by the editor,
+an agent, or neither? It is reserved and always null.</li>
+<li>Should <code>herduck work plan update</code> require
+<code>--expected-updated-at</code> when the caller is a pane, or should
+an agent's edit go to a proposal the person accepts?</li>
+<li>Should a merge carry the plan, offer it, or record the replaced
+label so a person can follow it?</li>
+<li>Will a plan be possible without a model source, on a directory
+Project? <code>herduck project plan</code> is refused at this commit
+(<code>src/cli/work.rs:25-30</code>).</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Plan store:</strong>
+<code>src/projects/catalog/topic_cover.rs</code>
+(<code>update_topic_cover</code>, <code>topics_with_only_a_cover</code>,
+<code>require_topic</code>), <code>src/projects/cover.rs</code>
+(<code>TopicCover</code>, <code>TopicCoverPatch</code>).</li>
+<li><strong>Catalog and derived labels:</strong>
+<code>src/projects/catalog.rs</code> (schema,
+<code>apply_semantic_batch</code>, <code>apply_topic_merges</code>,
+<code>rename_session</code>, <code>assign_session</code>,
+<code>snapshot</code>), <code>src/projects/domain.rs</code>
+(<code>semantic_topic_key</code>,
+<code>ProjectClassification::new</code>).</li>
+<li><strong>Model work:</strong> <code>src/projects/semantic.rs</code>
+(<code>build_prompt</code>, <code>build_merge_prompt</code>,
+<code>run_classification_worker</code>),
+<code>src/projects/title.rs</code>,
+<code>src/projects/localization.rs</code>.</li>
+<li><strong>Overview:</strong> <code>src/projects/overview.rs</code>,
+<code>src/projects/activity.rs</code>,
+<code>src/app/project_followup.rs</code>.</li>
+<li><strong>Surfaces:</strong> <code>src/cli/work.rs</code>,
+<code>src/app/api.rs</code>, <code>src/api/schema.rs</code>,
+<code>src/app/input/topic_cover.rs</code>,
+<code>src/ui/topic_cover.rs</code>,
+<code>src/integration/env.rs</code>.</li>
+<li><strong>Docs read as claims:</strong> <code>README.md</code>,
+<code>docs/topic-covers.md</code>,
+<code>docs/SPEC-2026-09-11-topic-cover.md</code>,
+<code>docs/UPSTREAM.md</code>, <code>SECURITY.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'DELETE FROM topic_covers' -- .</code> — no
+match; control <code>git grep -c 'DELETE FROM sessions' -- src</code> —
+4 in <code>src/projects/catalog.rs</code>. The only removal is a test's
+<code>DROP TABLE topic_covers</code>.</li>
+<li><code>git grep -n -w -i -E 'actor|author|written_by|updated_by' -- src/projects/catalog/topic_cover.rs src/projects/cover.rs</code>
+— no match; control
+<code>git grep -c -w -E 'updated_at' -- src/projects/catalog/topic_cover.rs</code>
+— 10.</li>
+<li><code>git grep -n -i -E 'CREATE TABLE' -- src/projects</code> —
+<code>catalog_meta</code>, <code>projects</code>, <code>sessions</code>,
+<code>assignments</code>, <code>session_aliases</code>,
+<code>session_sources</code>, <code>scan_roots</code>,
+<code>runtime_mappings</code>, <code>semantic_assignments</code>,
+<code>topic_covers</code>, and three OpenCode fixture tables in
+<code>adapters.rs</code> tests; no event or audit table.</li>
+<li><code>git grep -n -w -i -E 'valid_from|valid_to|valid_at|invalid_at' -- src</code>
+— no match; control
+<code>git grep -c -w -E 'first_activity_at' -- src/projects/catalog.rs</code>
+— 12.</li>
+<li><code>git grep -n -i -E 'approve|pending_review|needs_review' -- src/projects src/api src/cli</code>
+— no match; control
+<code>git grep -c -i -E 'approval' -- src/detect</code> matches the
+agent manifests.</li>
+<li><code>git grep -n -i -E 'tombstone|suppress|blocklist|denylist' -- src/projects</code>
+— no match (control
+<code>git grep -c -i -E 'locked' -- src/projects/catalog.rs</code> —
+55); the nearest is the fixed <code>DISALLOWED_TOPIC_LABELS</code> list
+in <code>src/projects/semantic.rs:42-51</code>.</li>
+<li><code>git grep -n 'ProjectKind::Semantic' -- src/projects/catalog.rs</code>
+— the only row-creating use is <code>apply_semantic_batch</code> at
+<code>:1750</code>; the others read or label.</li>
+<li><code>git grep -n -E 'apply_topic_merges|request_apply_topic_merges' -- src</code>
+— one production caller, <code>run_topic_merge_maintenance</code>
+(<code>src/projects/semantic.rs:622</code>), plus tests.</li>
+<li><code>git grep -n -E 'DELETE FROM projects' -- src</code> — no
+match, so a merged Work's row survives; control as for
+<code>DELETE FROM sessions</code> above.</li>
+<li><code>git grep -n -E 'SOCKET_PATH_ENV_VAR' -- src/integration/env.rs</code>
+— set for every pane in <code>apply_pane_base_env</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/wenhanweime/herduck/commit/70109eca744d944b07edfafaa19e1b8f6983b340"><code class="commit-id" title="70109eca744d944b07edfafaa19e1b8f6983b340">70109eca…</code></a>
+— first report, at a README commit dated 10 November 2026, after the
+0.1.0-alpha.5 release. No mark; the near-misses for
+<code>human_review</code>, <code>negative_eval</code> and
+<code>scope_enforced</code> are in <a
+href="#9-reliability-safety-and-trust">section 9</a> and <a
+href="#10-tests-evals-and-benchmarks">section 10</a>. Screened before
+reading: <code>build.rs</code> and
+<code>vendor/libghostty-vt/Makefile</code> build the vendored terminal
+library, nothing executed. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

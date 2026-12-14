@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 995 reports.**
+**This page covers all 996 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9273,3 +9273,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider; SECURITY.md asks for private reports through GitHub Security Advisories. 17 commits on 13 December 2026 by one author, tag v0.7.4, a CHANGELOG describing earlier releases the history does not hold; 7,488 lines of Python with 273 pytest functions run in CI on Linux and macOS. Four marks: `tombstone`, `trust_state`, `scope_enforced`, `negative_eval`.
 - Study when: you want several local coding assistants to share a hand-editable vault, with agent proposals held back and stale or contradicted notes kept out of the resume context.
 - Do not copy when: the review must hold against an agent that has a shell or the capture tier, or scopes must be an access boundary.
+
+### [`herduck`](../systems/herduck/)
+- Best idea: **authored and inferred state in separate tables.** No classification, title or merge pass writes `topic_covers`, and the merge test asserts the plan stays put (`src/projects/cover.rs:1`, `src/projects/catalog/topic_cover.rs:285-320`).
+- Second idea: a background model result rechecked inside the write transaction: a locked session or a fingerprint changed while the model ran drops that row, and the batch otherwise applies whole (`src/projects/catalog.rs:1711-1781`).
+- Biggest risk: **any agent in a pane overwrites the person's plan unguarded and unlabelled.** The socket path is in every pane's environment, `--expected-updated-at` is optional on the CLI, and the row has no writer column (`src/integration/env.rs:20-27`, `src/cli/work.rs:149-152`, `src/projects/catalog/topic_cover.rs:6-14`).
+- Second risk: the Work key is a hash of a model label, so a daily model merge moves the sessions away and strands the plan on an empty Work, and no plan can exist until a model source is configured (`src/projects/domain.rs:32-37`, `src/projects/catalog.rs:1650-1704`, `:1749-1754`).
+- Most reusable component: `src/projects/catalog/topic_cover.rs` with `src/projects/cover.rs` — a validated partial patch with a monotonic optimistic-concurrency timestamp, in about 530 lines with its tests.
+- Maturity impression: AGPL-3.0-or-later, under Herdr's preserved dual-licence preamble that `docs/UPSTREAM.md` says does not cover Herduck's changes; no rider; SECURITY.md asks for private reports. 75 commits from 17 August to 10 November 2026 by one author, version 0.1.0-alpha.5; 223,311 lines of Rust with 3,195 test functions in src and 156 under tests, run by CI. No mark.
+- Study when: you want a person-authored record beside model-inferred groupings and need the inference never to rewrite it.
+- Do not copy when: you need to know whether a person or an agent wrote a line, or agents in the same process tree should not edit the person's goal.
