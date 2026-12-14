@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 990 reports.**
+**This page covers all 991 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9223,3 +9223,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: GPL-2.0-or-later or MIT at the recipient's choice, stated in the README and packaging rather than in the engine's files; no rider; SECURITY.md asks for private reports. 684 commits from 4 May to 11 December 2026, all but one by the author, tag v0.3.48; about 20,000 lines of C in the engine with 204 engine test functions under sanitizers in CI and 659 CLI assertions. One mark, `negative_eval`.
 - Study when: you want an agent to read a person's own filing cheaply and exactly, and want the agent's write and delete powers bounded by what the server registers rather than by what the model is asked.
 - Do not copy when: a person's removal must survive the agent, or you need to know later which records an agent wrote.
+
+### [`love-house`](../systems/love-house/)
+- Best idea: the quote is the record. An organised record's body is the user's sentence, the model's paraphrase is a labelled side field, and the atom's value must occur in the cited sentence or the proposal falls back to the literal text (`nkb/organizer/atoms.py:44-48`, `nkb/organizer/state.py:382-413`).
+- Second idea: a forget leaves value-keyed hashes that the capture path consults, so a host replaying its history cannot restore a forgotten turn (`nkb/service/connections.py:247-258`, `:338-349`).
+- Biggest risk: the review the organiser must pass for persona changes does not bind the connected agent, whose `memory_persona_import` writes the manual persona directly on an agent-supplied `explicit: true` (`nkb/service/host.py:795-800`).
+- Second risk: one JSON file per library rewritten whole on every save, lexical-only recall, and an organiser undo history capped at 20 jobs and cleared by any forget (`nkb/storage/jsonfile.py:47-68`, `nkb/organizer/state.py:834`, `nkb/service/controls.py:271`).
+- Most reusable component: `nkb/service/controls.py` — `correct` with `verify_correction`, which reports old-excluded and replacement-included from the committed store and says model adoption was not checked, and `forget_plan`'s source-and-dependant closure.
+- Maturity impression: PolyForm Noncommercial 1.0.0; 19,506 lines of Python in the core beside desktop, Android and mobile shells; 136 commits from 29 October to 13 November 2026 by one author; 1,408 committed Python test functions and 18 workflows, most tests standing up a real host on loopback with an offline model transport.
+- Study when: building memory for one person's companion or personal agent where correction must keep the original, forgetting must survive a replaying client, and a model may propose but not decide protected settings.
+- Do not copy when: the use is commercial, the store must serve many users behind a scope key, recall must handle paraphrase without a model organiser, or libraries will grow past what a whole-file JSON save can carry.

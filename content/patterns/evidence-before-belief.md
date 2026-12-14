@@ -374,6 +374,8 @@ contributor from finishing the job.
 
 [presence](../../systems/presence/) has the binding and spends it on the turn. A passing test records the git tree it ran on, taken through a throwaway index so nothing is stored, and the Stop and commit gates refuse or flag a "done" whose tree has not passed (`lib/worktree.py:70-96`, `lib/hook_stop.py:116-162`). The per-repo notes it injects at every session start carry only a heading timestamp: the agent appends them from Bash after it has "verified something non-obvious", and nothing records what it verified or which tree it was looking at (`lib/model.py:107-125`, `skills/project-model/SKILL.md:24-39`). The mechanism this pattern needs is in the same repository, pointed at the claim rather than at the memory.
 
+[Love House](../../systems/love-house/) makes the evidence the body. An organised record's text is the user's quoted sentence, the model's paraphrase is kept as an unconfirmed `organizer_summary`, and the record's subject-predicate-value atom is refused unless its value occurs in the cited sentence, falling back to the literal quote when it does not (`nkb/organizer/atoms.py:44-48`, `nkb/organizer/state.py:382-413`, `:757-776`). Each record fingerprints its sources, so an edited source stops the derived record from being served. A correction is checked the same way: `verify_correction` re-runs selection on the committed store and reports whether the old record is excluded, with `model_adoption_verified: False` (`nkb/service/controls.py:227-249`).
+
 ## Implementation checklist
 
 - Store the event before starting asynchronous extraction.

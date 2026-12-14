@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local desktop memory service for
+personal agents that archives each turn verbatim, organises it with a
+model under quote checks, and corrects by supersession.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Love House — Agent Memory Atlas">
+    <meta property="og:description" content="A local desktop memory
+service for personal agents that archives each turn verbatim, organises
+it with a model under quote checks, and corrects by supersession.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Love
+House — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local desktop memory
+service for personal agents that archives each turn verbatim, organises
+it with a model under quote checks, and corrects by supersession.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Love House — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Love House",
+      "description": "A local desktop memory service for personal agents that archives each turn verbatim, organises it with a model under quote checks, and corrects by supersession.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local memory home for personal agents
+that keeps every turn verbatim and corrects by adding a record</p>
+          <h1>Love House</h1>
+          <p class="document-deck">A local desktop memory service for
+personal agents that archives each turn verbatim, organises it with a
+model under quote checks, and corrects by supersession.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/myflww/love-house">
+              <span>Source</span>
+              <strong>myflww/love-house</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/myflww/love-house/commit/f1c140f43b507fc4b40748d4e02baf8a0ac124f4" title="f1c140f43b507fc4b40748d4e02baf8a0ac124f4">
+              <span>Analyzed revision</span>
+              <code>f1c140f4…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/myflww--love-house" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>myflww--love-house</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>PolyForm
+Noncommercial 1.0.0 in LICENSE, with a Required Notice line in NOTICE
+and the same identifier in pyproject.toml; GitHub reports NOASSERTION;
+no rider against analysis</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>19,506
+lines of Python in 86 modules under nkb, beside desktop, Android and
+mobile shells; the memory is nkb/core/brain.py (1,094 lines),
+nkb/organizer/state.py (1,084), nkb/service/host.py (1,506),
+nkb/companion/memory.py (477) and nkb/service/controls.py
+(296)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>136
+commits from 29 October to 13 November 2026, all by myflww; version
+0.10.7rc1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,408
+Python test functions in 128 files under tests (24,447 lines), plus Node
+tests under tests/js and mobile/tests and 18 GitHub
+workflows</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Love House (爱之屋) is a local desktop memory service for personal
+agents. A host reports each completed turn; the service archives the raw
+event in SQLite and writes one graph node holding the user's words
+verbatim, with the reply beside it. An optional model organiser turns
+turns into facts, preferences, experiences and persona traits, and the
+code keeps a proposal only when its value appears verbatim in the
+evidence it cites. Correction adds a record and keeps the old one.
+Forgetting removes the whole dependency closure and records hashes of
+the forgotten text, which the capture path checks on every later event.
+The weak side is the substrate: one JSON file per library rewritten
+whole on every save, and retrieval that is character-bigram overlap plus
+spreading activation.</p>
+<p>The agent and the person are kept apart with care, and one door is
+left open. The organiser cannot change a protected setting, and the
+connected agent's tool list names no review verb. The same agent can
+replace the manual persona with a tool call whose
+<code>explicit: true</code> it supplies itself
+(<code>nkb/service/host.py:795-800</code>).</p>
+<p><strong>Licence.</strong> PolyForm Noncommercial 1.0.0 grants use
+only <em>"for any permitted purpose"</em>, and the permitted purposes
+are noncommercial ones (<code>LICENSE</code>, sections <em>Copyright
+License</em> and <em>Noncommercial Purposes</em>). A company running
+this memory service for its own agents, or building on its organiser, is
+outside the grant unless it falls under the listed noncommercial
+organisations. <code>NOTICE</code> adds a <code>Required Notice:</code>
+line that redistribution must carry, and <code>CONTRIBUTING.md:3</code>
+states that this is not an OSI licence. GitHub's label is NOASSERTION;
+<code>pyproject.toml</code> names the same licence. Nothing in
+<code>LICENSE</code>, <code>NOTICE</code>, <code>README.md</code> or
+<code>THIRD_PARTY_NOTICES.md</code> restricts analysis.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Memory here is a record of who said what, when, in which window. The
+design refuses to decide whether a claim about the world is true. The
+correction result says so in a field,
+<code>'world_truth_assessed': False</code>
+(<code>nkb/service/controls.py:224</code>), and the packet sent to the
+model says that raw dialogue is not confirmed fact and assistant replies
+are not user preferences
+(<code>nkb/companion/memory.py:19-27</code>).</p>
+<p><strong>What becomes a record.</strong> Every record is a node, and
+<code>meta.source</code> fixes its genre at write:</p>
+<ul>
+<li><code>conversation_turn</code> — one per turn, the user's text as
+the body and the assistant reply in <code>meta.assistant_reply</code>
+(<code>record_turn</code>,
+<code>nkb/companion/memory.py:94-131</code>).</li>
+<li><code>user_confirmed</code> — written by the UI's remember button,
+by a correction, or by accepting a candidate
+(<code>memory.py:71-85</code>, <code>controls.py:203-212</code>,
+<code>organizer/state.py:926-946</code>).</li>
+<li><code>harness_recorded</code> — the agent's own
+<code>memory_remember</code>, stored with <code>confirmed: False</code>
+and <code>speaker: agent</code>
+(<code>nkb/adapters/http.py:359-366</code>).</li>
+<li><code>tool_observation</code> and <code>agent_output</code> — what a
+tool returned and what an assistant said outside a turn
+(<code>nkb/companion/ingestion.py:209-219</code>).</li>
+<li><code>organizer</code> — a model proposal whose body is the verbatim
+quote, with the model's summary kept as an unconfirmed
+<code>organizer_summary</code> and a subject-predicate-value atom whose
+value must occur in the quoted sentence
+(<code>nkb/organizer/state.py:757-776</code>,
+<code>nkb/organizer/atoms.py:44-48</code>).</li>
+</ul>
+<p><strong>How a record stops being current.</strong> Four exits, each
+kept distinct:</p>
+<pre class="text"><code>captured ──organiser──▶ organised record ─┐
+    │                                     ├─ correct ──▶ historical (superseded_by, kept, history view)
+    │       candidate (pending) ─accept──▶ user_confirmed
+    │               └─reject──▶ rejected (stays in the candidate list)
+any ──pause──▶ memory_disabled ──enable──▶ back   (reversible, dependants follow)
+any ──forget──▶ removed with its closure; text hashes kept</code></pre>
+<p>Only a person moves a record through pause, correct and forget, each
+through a desktop route (<code>nkb/service/host.py:1443-1470</code>).
+The organiser may supersede only its own unprotected record with the
+same key and layer (<code>organizer/state.py:660-663</code>,
+<code>:779-784</code>). A protected record — user-written, confirmed,
+important, edited or emotionally weighted
+(<code>organizer/state.py:354-358</code>) — is never changed by the
+organiser. A conflicting proposal against an ordinary record is stored
+as attributed material rather than put to a person
+(<code>organizer/state.py:694-705</code>).</p>
+<p>Strength is a projection, not a state. Each non-demo library is
+switched to adaptive retention when its server starts
+(<code>nkb/service/host.py:110-121</code>): a power-law practice model
+computes strength at read time
+(<code>nkb/companion/retention.py:102-148</code>), and age forgetting is
+off in that mode (<code>nkb/core/brain.py:788-789</code>). Nothing is
+deleted for being old.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Love House archives every reported turn, lets a model propose records only from verbatim quotes, holds protected changes for the person, and checks forgotten text on every later capture</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Love House archives every reported turn, lets a model propose records only from verbatim quotes, holds protected changes for the person, and checks forgotten text on every later capture
+flowchart TD
+  host[&quot;Host hook, MCP tool&lt;br/&gt;or API proxy&quot;]
+  host --&gt; scrub[&quot;_receive: a string whose&lt;br/&gt;hash was forgotten&lt;br/&gt;becomes a placeholder&quot;]
+  scrub --&gt; receipt[&quot;SQLite receipt&lt;br/&gt;raw event kept&quot;]
+  receipt --&gt; turn[&quot;record_turn: one episode&lt;br/&gt;user text verbatim,&lt;br/&gt;reply kept apart&quot;]
+  turn --&gt; org{&quot;Organiser enabled?&lt;br/&gt;model call per batch&quot;}
+  org --&gt;|&quot;value found in&lt;br/&gt;quoted sentence&quot;| fact[&quot;organiser record&lt;br/&gt;confirmed false&quot;]
+  org --&gt;|&quot;persona, relationship,&lt;br/&gt;protected target&quot;| cand[&quot;organizer_candidates&lt;br/&gt;pending, outside graph&quot;]
+  cand --&gt;|&quot;desktop route only&quot;| conf[&quot;user_confirmed record&quot;]
+  fact --&gt; ctx[&quot;build_context&lt;br/&gt;current view&quot;]
+  conf --&gt; ctx
+  turn --&gt; ctx
+  ctx ~~~ fix
+  fix[&quot;correct: new record&lt;br/&gt;supersedes the old,&lt;br/&gt;old kept for history&quot;]
+  fix --&gt; ctx
+  fix ~~~ gone
+  gone[&quot;forget: closure removed,&lt;br/&gt;receipts emptied,&lt;br/&gt;text hashes stored&quot;]
+  gone --&gt;|&quot;hashes&quot;| scrub</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The core is a Python package, <code>neural-kb</code>, with no
+third-party runtime dependency (<code>CONTRIBUTING.md:41</code>,
+<code>pyproject.toml</code>). <code>MemoryHost</code>
+(<code>nkb/service/host.py</code>) runs a controller HTTP server on
+loopback. Each library gets its own <code>ThreadingHTTPServer</code> on
+<code>127.0.0.1</code> with a random port, serving one
+<code>Brain</code> held in memory (<code>host.py:105-131</code>).</p>
+<p>Persistence is split by job:</p>
+<ul>
+<li><strong>Graph.</strong> One JSON file per library under
+<code>libraries/</code>, registered in <code>libraries.json</code>
+(<code>nkb/libraries/manager.py:29-33</code>).
+<code>JsonFileStorage</code> writes the whole document to a temporary
+file, fsyncs and replaces (<code>nkb/storage/jsonfile.py:47-68</code>);
+its own docstring names the full rewrite as the cost.</li>
+<li><strong>Capture.</strong> <code>connections</code> and
+<code>receipts</code> tables, plus <code>forgotten_texts</code>, in one
+SQLite file (<code>nkb/service/connections.py:23-30</code>).</li>
+<li><strong>Organiser.</strong> <code>items</code>, <code>jobs</code>,
+<code>calls</code>, <code>tombstones</code>, <code>epochs</code> and
+<code>drain_items</code> in a second SQLite file
+(<code>nkb/organizer/engine.py:33-45</code>).</li>
+<li><strong>Idle reviewer and usage.</strong> A source directory with
+its own tombstones (<code>nkb/organizer/idle_review.py:55-71</code>) and
+a usage and delivery journal
+(<code>nkb/service/usage.py:94-125</code>).</li>
+</ul>
+<p>The desktop shells wrap the same service: AppKit and WKWebView on
+macOS, a pywebview and WebView2 shell on Windows, Chaquopy on Android
+(README). The UI is one file, <code>nkb/viz/web/index.html</code>, with
+a three.js "neural star map".</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs but the app. Storing, recalling and exporting need no
+API key; the organiser needs one and is off by default
+(<code>nkb/organizer/config.py:9</code>). The graph is indented JSON a
+person can read and repair. Backups are created per library and purged
+by a forget (<code>nkb/service/backups.py</code>,
+<code>host.py:548</code>). The full rewrite means save cost grows with
+the library, and the docstring in <code>jsonfile.py:1-10</code> puts the
+ceiling at thousands of nodes.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> A host posts to
+<code>/api/connections/&lt;id&gt;/events</code>, <code>tool</code> or
+<code>context</code> with a per-connection bearer
+(<code>host.py:1323-1331</code>). <code>_agent_session_gate</code>
+checks the window binding before any write
+(<code>host.py:903-942</code>). <code>Connections._receive</code> scrubs
+forgotten text, then inserts a receipt under
+<code>BEGIN IMMEDIATE</code>, keyed on connection, session, event id and
+binding revision (<code>connections.py:247-286</code>).
+<code>accept</code> then applies that one receipt at once through
+<code>process_pending</code> (<code>host.py:971-973</code>,
+<code>:1031-1096</code>), which calls <code>ingest_event</code>
+(<code>nkb/companion/ingestion.py:47</code>) and
+<code>record_turn</code>.</p>
+<p><strong>Organisation.</strong> <code>host.enqueue_nodes</code> queues
+new raw ids. <code>Organizer.run_once</code> claims a job, builds a
+budgeted input from the library snapshot
+(<code>organizer/state.py:165-351</code>), calls the model outside the
+graph lock (<code>nkb/organizer/model.py:139</code>), validates the JSON
+in <code>validate_plan</code> (<code>state.py:416-603</code>) and
+applies it under the library lock in <code>apply_plan</code>
+(<code>state.py:633-838</code>). <code>apply_plan</code> records before
+and after node states in <code>organizer_log</code> for
+<code>rollback</code> (<code>state.py:826-834</code>,
+<code>:850-898</code>).</p>
+<p><strong>Retrieval and injection.</strong> <code>build_context</code>
+(<code>nkb/companion/memory.py:290</code>) assembles the packet. The
+proxy inserts it as a user message just before the latest user message,
+keeping the caller's system prompt and history in place
+(<code>nkb/service/proxy.py:129-132</code>). The MCP tool
+<code>memory_context</code> returns it to the agent
+(<code>host.py:786-788</code>).</p>
+<p><strong>Correction, pause and forget.</strong> <code>correct</code>,
+<code>set_enabled</code>, <code>forget_plan</code> and
+<code>forget</code> in <code>nkb/service/controls.py:39-296</code>,
+reached from <code>/api/memories/&lt;id&gt;/&lt;action&gt;</code>
+(<code>host.py:1443-1470</code>). <code>forget_memory</code> runs the
+plan under the organiser's apply lock and fans it out to the idle
+reviewer, the organiser queue, the receipts, the usage journal and the
+backups (<code>host.py:528-548</code>).</p>
+<p><strong>Tests.</strong> <code>tests/</code> holds 128 files; section
+10 names the ones that carry the marks.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A node is a dict whose keys are listed in <code>NodeDict</code>
+(<code>nkb/types.py:11-31</code>): <code>kind</code>,
+<code>label</code>, <code>text</code>, <code>tags</code>,
+<code>salience</code>, <code>impact</code>, <code>created</code>,
+<code>reinforced</code>, <code>decay_at</code>, <code>recalls</code>,
+<code>event_at</code>, <code>event_recorded</code>,
+<code>session_id</code>, <code>valid_from</code>, <code>valid_to</code>,
+<code>superseded_by</code> and a free <code>meta</code>. Edges carry a
+weight, a count and their own <code>valid_from</code> and
+<code>valid_to</code> (<code>types.py:34-41</code>). An organiser record
+adds <code>meta.memory_atom</code> with schema
+<code>love-house-memory-atom/v1</code>: subject, predicate, value,
+qualifiers, layer, key, domain, certainty, the node's validity,
+<code>event_at</code> from the evidence and <code>recorded_at</code>
+from the node (<code>nkb/organizer/atoms.py:102-109</code>).</p>
+<p><strong>Time.</strong> Three clocks exist. <code>created</code> is
+record time. <code>event_at</code> is the source event's own time when
+the host supplies one, kept apart from <code>created</code> and left
+unknown rather than defaulted on organiser records
+(<code>atoms.py:95-99</code>). <code>valid_from</code> and
+<code>valid_to</code> are stamped from the write clock on every path
+that sets them: <code>add</code> uses the current time
+(<code>brain.py:190-197</code>), <code>correct</code> passes
+<code>time.time()</code> to <code>supersede</code>
+(<code>controls.py:197</code>, <code>:213</code>), and the organiser's
+supersede passes nothing (<code>state.py:782</code>).</p>
+<p><strong>Scope.</strong> The library is the boundary, and it is a
+file: <code>LibraryManager</code>'s docstring puts each library in its
+own Brain file (<code>manager.py:29-33</code>), and the host stamps
+<code>meta.library_id</code> on load (<code>host.py:113-117</code>). A
+connection is bound to one library and, when its scope is
+<code>next_session</code> or <code>connection</code>, to one host
+window. No tool argument can name another library: the server-side
+allowlist refuses undeclared fields
+(<code>nkb/service/tool_scope.py:30-49</code>). Records also carry
+<code>meta.library_id</code>, and <code>readable</code> excludes a
+record whose value differs
+(<code>nkb/companion/versions.py:41-53</code>). Sharing import rewrites
+that field to the new library
+(<code>nkb/service/sharing.py:399-401</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>build_context</code> first filters every node through
+<code>readable</code>: paused, forgotten, tombstoned, other-library and,
+in the current view, superseded or historical records are excluded
+(<code>versions.py:41-53</code>). It then validates each survivor
+against the whole graph, so a derived record whose evidence was paused
+cannot fill a slot (<code>memory.py:317-329</code>).</p>
+<p>Selection runs two lanes of <code>semantic_recall</code>
+(<code>organizer/state.py:949-1075</code>). The priority lane,
+<code>k=8</code>, holds user-confirmed records and organiser records
+with independent evidence. The fallback lane, <code>k=4</code>, holds
+the rest (<code>memory.py:325-337</code>). Each lane runs
+<code>Brain.recall</code>: Dice overlap of character bigrams seeds the
+graph, and spreading activation runs over edges valid at the reference
+time (<code>nkb/core/brain.py:557-637</code>). A hit must share a topic
+term with the query, so activation alone does not admit a neighbour
+(<code>state.py:992-1001</code>). Organiser aliases expand the query for
+up to four matching records.</p>
+<p>Time words change ranking and filtering differently. "Recent" and
+"historical" intents add at most 0.12 to a score, labelled
+<code>ranking_only</code> (<code>state.py:1054-1064</code>). An explicit
+date resolves to an event-time range
+(<code>nkb/retrieval/query.py:157-232</code>). Three more sources join
+the packet: up to four baseline preferences or important records, up to
+two whole recent turns when the query names a platform, and up to six
+turns of the same session's history (<code>memory.py:168-202</code>,
+<code>:245-287</code>, <code>:352-363</code>). The packet is bounded at
+512 to 32,000 characters, 8,000 by default, and wrapped in
+<code>&lt;memory_material&gt;</code> with the note that it is material,
+not instruction.</p>
+<p>There is no vector arm. Paraphrase recall rests on the organiser's
+aliases, which exist only where the organiser ran.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Hot path.</strong> A turn is archived and applied inside the
+host's request, so it is retrievable when <code>accept</code> returns,
+unless the apply lock is busy; then the retry thread takes it
+(<code>host.py:1031-1033</code>, <code>:1097-1099</code>).
+<code>record_turn</code> is idempotent on
+<code>(session_id, request_id)</code> and refuses the same id with
+different content (<code>memory.py:110-120</code>). Recording aliases
+mark a turn captured twice by two channels as one, without deleting
+either (<code>nkb/companion/dedup.py:1-6</code>).</p>
+<p><strong>Organiser.</strong> Off by default. In <code>batch</code>
+cadence it sends up to <code>batch_size</code> items, six by default,
+and waits about 30 seconds for a short tail; in <code>session</code>
+cadence each completed turn can trigger a batch
+(<code>config.py:9-10</code>, <code>nkb/organizer/README.md</code>).
+There is no daily call cap. The model can propose remember, merge,
+supersede, relate and candidate. Code then checks that every quote is in
+the cited record with the cited role, that the atom's value appears in
+the quoted sentence, and that uncertain, fictional or non-user-sourced
+content becomes attributed material rather than a fact
+(<code>state.py:416-553</code>). A merge whose value differs from the
+live target is kept as a separate attributed record rather than merged
+(<code>state.py:694-705</code>).</p>
+<p><strong>Update and delete.</strong> Correction is append-only at the
+record level. Pause flips <code>memory_disabled</code> on the record and
+every record citing it (<code>controls.py:19-47</code>). Forget expands
+to the record's sources and dependants, removes them, redacts quoted
+copies in remaining notes, clears the organiser log and candidate list,
+and drops the persona history (<code>controls.py:251-296</code>).</p>
+<p><strong>Operational cost.</strong> The agent never waits on a model.
+A whole-file save follows every graph transaction. No background pass
+rewrites the store: the idle reviewer maintains a source directory and
+calls no model (<code>nkb/organizer/idle_review.py:1-5</code>,
+<code>:24-26</code>). Organiser input defaults to the full text of each
+selected item (<code>max_input_chars: 0</code>,
+<code>config.py:10</code>), so token cost tracks new turns, not the
+library.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent's surface is the ten tools in
+<code>tool_scope.FIELDS</code>
+(<code>nkb/service/tool_scope.py:7-27</code>): status, persona,
+bootstrap, list, directory, read, context, remember, record_turn, event
+and persona_import. The stdio MCP bridge
+(<code>desktop/harness_bridge.py:83-118</code>), the DeepSeek Harness
+plugin (<code>nkb/service/harness/</code>), WorkBuddy and AstrBot
+adapters all reach that list. The OpenAI-compatible proxy records turns
+and injects context itself.</p>
+<p>The agent cannot correct, pause, forget, accept or restore. A
+connection bearer is refused on every path outside its own connection
+(<code>host.py:1138-1145</code>, <code>:1333-1334</code>).
+<code>memory_remember</code> stores an unconfirmed agent note
+(<code>host.py:790-794</code>). A pending connection is bound to a
+window only by a complete automatic host turn, so a manual tool call
+cannot claim the first window that runs
+(<code>host.py:903-942</code>).</p>
+<p><code>nkb/adapters/mcp.py</code> is an older, separate MCP server
+over a single Brain file with <code>kb_recall</code>,
+<code>kb_add</code> and <code>kb_link</code>; it has no library or
+connection binding.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance</strong> is the strongest part. Every organised
+record cites receipt ids and roles, its body is a quote, and
+<code>statement_source_revisions</code> fingerprints the sources so an
+edited source invalidates the derived record. Persona traits need quotes
+from at least two independent assistant outputs, and a quote in an
+instruction or permission context is refused
+(<code>nkb/companion/persona.py:250-309</code>).</p>
+<p><strong>Correction is verified by selection, not by
+acknowledgement.</strong> <code>verify_correction</code> re-runs
+<code>build_context</code> on the old label and reports whether the old
+record and its dependants are absent and the replacement present, with
+<code>model_adoption_verified: False</code>
+(<code>controls.py:227-249</code>).</p>
+<p><strong>The forgotten-text guard is exact.</strong>
+<code>_receive</code> compares the hash of each whole JSON string
+(<code>connections.py:252-258</code>), so a forgotten sentence quoted
+inside a longer message is stored again. <code>memory_remember</code>
+writes through the graph server and the dialogue importer checks node
+ids only (<code>nkb/ingest/dialogues.py:279-282</code>); neither reads
+the hashes.</p>
+<p><strong>Local trust boundary.</strong> The controller's management
+token closes anonymous enumeration, <em>"not the local OS process trust
+boundary"</em> (<code>host.py:1120-1121</code>). Requests carrying no
+bearer are treated as the local user, and
+<code>/api/organizer/candidates/&lt;id&gt;</code>, correct and forget
+are among them. Browser cross-origin and DNS-rebinding requests are
+refused (<code>nkb/adapters/http.py:153-154</code>). An agent with a
+general shell on the same machine is inside that boundary.</p>
+<p><strong>Data loss.</strong> The JSON write is atomic, so a crash
+loses the last save, not the file. <code>organizer_log</code> keeps the
+last 20 jobs (<code>state.py:834</code>), and forget clears it
+(<code>controls.py:271</code>), so an organiser job older than that, or
+any job before a forget, cannot be rolled back.</p>
+<p><strong>Marks withheld.</strong></p>
+<ul>
+<li><em>Trust state.</em> <code>confirmed</code> and
+<code>meta.source</code> are fixed at write; they label records, choose
+the priority lane and protect a record from the organiser
+(<code>state.py:354-358</code>), and no read excludes a record for being
+unconfirmed. The candidate list's <code>pending</code> state holds a
+proposal outside the graph; it is a review queue, credited as
+<code>human_review</code>.</li>
+<li><em>Bi-temporal validity.</em> <code>event_at</code> is a real
+second clock, read by date queries. It records when a statement was
+made, not when the fact held, and every writer stamps
+<code>valid_from</code> and <code>valid_to</code> from the write clock
+(section 5).</li>
+<li><em>Scope enforced.</em> The library boundary is a file per library
+and a server per file. <code>readable</code>'s <code>library_id</code>
+predicate runs inside a file whose records all carry that library's id,
+and sharing import rewrites the field, so it excludes nothing in normal
+operation. Session ids filter only the six-turn history block.</li>
+<li><em>Audit log.</em> <code>organizer_log</code> holds before and
+after states for 20 jobs and is cleared by forget; persona revisions are
+capped at 20 (<code>persona.py:15</code>, <code>:136</code>); receipts
+record input, not mutation.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the suite and ran nothing. It has 1,408 test functions in 128
+files, most of them standing up a real <code>MemoryHost</code> on
+loopback with temporary data and an offline model transport.</p>
+<p>The negative cases are populated.
+<code>test_two_authorized_windows_retrieve_history_with_library_and_window_boundaries</code>
+asserts, for two bound windows, that the replacement is in the current
+context and the corrected record is not, and that history and comparison
+views return both
+(<code>tests/test_memory_history_service.py:168-176</code>).
+<code>tests/test_memory_inheritance.py:64-90</code> asserts that another
+library's secret is absent from bootstrap, list, read and persona while
+the bound library's own text is present.
+<code>tests/test_organizer_service.py:66-74</code> asserts that a
+forgotten source replayed under the same event id stays forgotten and
+that the organiser sends no second model request.</p>
+<p>Two gaps matter. No committed case sends a forgotten text under a new
+event id and asserts the placeholder, which is the case the value-keyed
+guard exists for. The organiser README says that real model APIs have
+not been tested for JSON stability, latency or semantic accuracy
+(<code>nkb/organizer/README.md</code>).</p>
+<p>No benchmark result is committed, and the project has no paper of its
+own. <code>docs/research/</code> and <code>docs/完整生命.md</code> cite
+external papers as design references.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make the quote the body.</strong> Store the user's sentence
+as the record's text and the model's paraphrase as a labelled side
+field. A reader can always see what was said.</li>
+<li><strong>Check the extracted value against the quote in
+code.</strong> A value not found in the cited sentence is refused, and a
+failed extraction falls back to the literal text rather than to the
+model's summary.</li>
+<li><strong>Verify a correction by re-running selection.</strong> Report
+"old excluded, replacement included" from the committed store, and say
+that model adoption was not checked.</li>
+<li><strong>Hash what was forgotten and check it at capture.</strong> A
+host that replays its history cannot restore a forgotten turn.</li>
+<li><strong>Keep conflicting statements as attributed material.</strong>
+A person adjudicates only changes to protected settings, not every
+disagreement.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A review queue beside a direct write tool for the same
+content.</strong> Persona is gated for the organiser and writable by the
+agent's <code>memory_persona_import</code>.</li>
+<li><strong>A forget guard on exact whole strings.</strong> Hash at
+sentence level, or record the forgotten text in a normalised form, and
+check it on every write path.</li>
+<li><strong>An undo history capped and cleared by the operation it
+should outlive.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person running several agents on one machine who wants
+the raw record kept, wants to see corrections side by side, and will
+occasionally review what the organiser was not allowed to decide. The
+noncommercial licence rules out a company deployment. The
+JSON-per-library store and lexical recall put a ceiling on scale that a
+heavy user will meet. Anyone who needs multi-user isolation enforced by
+a key, or semantic recall without a model organiser, is better served by
+a store with a scope key and a vector arm.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>_receive</code> and the dialogue importer match
+forgotten text at sentence level, and should
+<code>memory_remember</code> consult the same table?</li>
+<li>Is <code>memory_persona_import</code>'s <code>explicit: true</code>
+meant as a model-side request only, given that the organiser cannot make
+the same change without a person?</li>
+<li>How large does a library grow in practice before the whole-file save
+is felt, and is the SQLite graph in <code>ROADMAP.md</code>
+planned?</li>
+<li>Should a corrected value leave a value-keyed record, so the
+organiser cannot re-extract it from a later restatement without a
+flag?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>nkb/core/brain.py</code>
+(<code>Brain</code>, <code>add</code>, <code>supersede</code>,
+<code>recall</code>, <code>_node_state</code>),
+<code>nkb/types.py</code>, <code>nkb/storage/jsonfile.py</code>,
+<code>nkb/libraries/manager.py</code>,
+<code>nkb/organizer/atoms.py</code>.</li>
+<li><strong>Capture:</strong> <code>nkb/service/connections.py</code>
+(<code>_receive</code>, <code>forget</code>),
+<code>nkb/service/host.py</code> (<code>_agent_tool</code>,
+<code>_agent_session_gate</code>, <code>accept</code>,
+<code>process_pending</code>), <code>nkb/companion/ingestion.py</code>,
+<code>nkb/companion/memory.py</code> (<code>record_turn</code>,
+<code>remember</code>), <code>nkb/companion/dedup.py</code>.</li>
+<li><strong>Organiser:</strong> <code>nkb/organizer/engine.py</code>,
+<code>nkb/organizer/state.py</code> (<code>validate_plan</code>,
+<code>apply_plan</code>, <code>review_candidate</code>,
+<code>rollback</code>, <code>semantic_recall</code>),
+<code>nkb/organizer/model.py</code>,
+<code>nkb/organizer/README.md</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>nkb/companion/memory.py</code> (<code>build_context</code>,
+<code>history</code>), <code>nkb/companion/versions.py</code>,
+<code>nkb/retrieval/query.py</code>,
+<code>nkb/service/proxy.py</code>.</li>
+<li><strong>Control:</strong> <code>nkb/service/controls.py</code>,
+<code>nkb/companion/persona.py</code>,
+<code>nkb/companion/retention.py</code>,
+<code>nkb/organizer/idle_review.py</code>.</li>
+<li><strong>Agent surface:</strong>
+<code>nkb/service/tool_scope.py</code>,
+<code>desktop/harness_bridge.py</code>,
+<code>nkb/adapters/http.py</code>,
+<code>nkb/adapters/mcp.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/test_memory_history_service.py</code>,
+<code>tests/test_memory_inheritance.py</code>,
+<code>tests/test_organizer_service.py</code>,
+<code>tests/test_organizer_candidate_capacity.py</code>,
+<code>tests/test_memory_sharing.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> at the tree root of the pinned
+checkout. Each pattern was first run against a file it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -E "text_hashes|forgotten_texts" -- nkb/companion/ingestion.py nkb/companion/memory.py nkb/ingest nkb/adapters/http.py</code>
+— no match; control
+<code>git grep -n forgotten_texts -- nkb/service/connections.py</code> —
+lines 30, 252, 349.</li>
+<li><code>git grep -n "text_hashes"</code> — readers in
+<code>nkb/companion/persona.py</code>,
+<code>nkb/organizer/state.py</code>,
+<code>nkb/service/sharing.py</code>, <code>mobile/web/store.js</code>;
+writer in <code>nkb/service/controls.py</code>.</li>
+<li><code>git grep -n -E "\.supersede\(" -- nkb</code> —
+<code>cli/main.py:244</code> and <code>organizer/state.py:782</code>
+pass no time, <code>service/controls.py:213</code> passes
+<code>time.time()</code>.</li>
+<li><code>git grep -n -i -E "audit|mutation_log|event_log|changelog" -- nkb</code>
+— one comment in <code>nkb/retrieval/query.py:81</code>; no mutation
+record.</li>
+<li><code>git grep -n -E "get\(['\"]confirmed['\"]\)" -- nkb</code> —
+labels, the organiser's <code>protected</code>, idle-review eligibility
+and a correction anchor; no read path excludes an unconfirmed
+record.</li>
+<li><code>git grep -n -E "review_candidate|organizer/candidates" -- nkb</code>
+— the organiser function, the controller route at
+<code>host.py:1436-1438</code> and the UI call in
+<code>nkb/viz/web/index.html:619</code>; no entry in
+<code>tool_scope.py</code>.</li>
+<li><code>git grep -n -i -E "arxiv|doi\.org|bibtex|CITATION" -- README.md docs</code>
+— external design references only; no <code>CITATION</code> file.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/myflww/love-house/commit/f1c140f43b507fc4b40748d4e02baf8a0ac124f4"><code class="commit-id" title="f1c140f43b507fc4b40748d4e02baf8a0ac124f4">f1c140f4…</code></a>
+— first report, at the 0.10.7rc1 merge commit (DSH compatibility and
+adapter upgrades), dated 13 November 2026. Three marks:
+<code>tombstone</code> on the capture path's forgotten-text hashes,
+<code>human_review</code> on the organiser's candidate list,
+<code>negative_eval</code> on correction and library-boundary context
+tests; the withheld marks are in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading, nothing executed: a Makefile and one unpinned dependency
+surface. Read with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
