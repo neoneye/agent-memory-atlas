@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 994 reports.**
+**This page covers all 995 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9263,3 +9263,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, standard library only; 13,664 lines of non-test Go; 26 commits from 29 October to 11 December 2026, nearly all by one author; 350 test and fuzz functions run with `-race` in CI on Linux and macOS; v0.7.0 marked preview, with no independent security review.
 - Study when: a source can turn out wrong, poisoned or private and the conclusions drawn from it must go with it, and the program writing memories can state where each came from.
 - Do not copy when: memories are extracted by a model whose citations cannot be trusted, keyword or hybrid search is needed, a recalled value must stay recalled when it arrives again, or an agent's graph will not fit in RAM.
+
+### [`sunnyhuihui-jarvis`](../systems/sunnyhuihui-jarvis/)
+- Best idea: **a verification that expires when the text does.** `manage(..., "verify")` stores `memory_checked_key = sha256(signature + as_of)`, and `_state` honours the check only while the key matches, so an edit from any editor returns the note to its review interval (`jarvis/memory.py:34-47`, `:206-211`; `tests/test_memory.py:95-96`).
+- Second idea: a contradiction withholds both sides from automatic use until a person picks one, keeps both, or archives; "keep both" is recorded as the two notes' content signatures and lapses when either changes (`jarvis/memory.py:80-88`, `jarvis/engine.py:147-156`, `:331-334`).
+- Biggest risk: **the agent can confirm its own draft.** A pending suggestion becomes `active` with `reviewed_at` when the same title and body arrive with `confirmed=True`, which `remember_memory` at the capture tier and `jarvis capture --confirmed` both send; the shipped Skill documents the flag to the agent (`jarvis/capture.py:203-217`, `jarvis/cli.py:63-64`, `skills/jarvis/SKILL.md:29`; `tests/test_mcp.py:143-161`).
+- Second risk: the withholding sits on `recall_context`, answers and `daily_brief`; `find_notes` and `read_note` return due, future and conflicted notes with no state, and the server's instruction not to search around a withheld context is prose (`jarvis/mcp_server.py:87-103`).
+- Most reusable component: `jarvis/memory.py` — a 220-line per-read state ladder (muted, future, due, conflict, ready) over plain notes, with one-scope resolution that returns nothing on ambiguity.
+- Maturity impression: MIT, no rider; SECURITY.md asks for private reports through GitHub Security Advisories. 17 commits on 13 December 2026 by one author, tag v0.7.4, a CHANGELOG describing earlier releases the history does not hold; 7,488 lines of Python with 273 pytest functions run in CI on Linux and macOS. Four marks: `tombstone`, `trust_state`, `scope_enforced`, `negative_eval`.
+- Study when: you want several local coding assistants to share a hand-editable vault, with agent proposals held back and stale or contradicted notes kept out of the resume context.
+- Do not copy when: the review must hold against an agent that has a shell or the capture tier, or scopes must be an access boundary.

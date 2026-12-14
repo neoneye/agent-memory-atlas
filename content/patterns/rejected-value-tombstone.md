@@ -1190,6 +1190,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 [ais](../../systems/ais/) keys its delete on the value and lets the newest save win. `ais_del` appends `id|ts|hash` to `tomb`, compaction keeps the hash-bearing entry, and a sync peer's copy stamped before the delete stays deleted, which a test pins (`c/ais.c:497-523`; `c/tests.c:6382-6405`). A local save carries no time and counts as newest, so it removes the entry and brings the value back, and the agent's MCP `save` is a local save (`c/ais.c:441-451`, `:514-516`). The rule is right for a person re-filing something on purpose and wrong for an agent re-filing what the person removed. Giving the agent's writes a time that cannot outrank a person's delete would make the same file a tombstone against the agent.
 
+[Jarvis](../../systems/sunnyhuihui-jarvis/) makes the archived draft its own tombstone, for the writer that proposes and not the one that saves. An unconfirmed `capture` walks the scope's notes and, when an archived suggestion has the same kind, title, body and occurrence date, returns `dismissed` and writes nothing (`jarvis/capture.py:184-206`). A test pins it for a recurring event whose rejected third occurrence stays out while a fourth date is accepted (`tests/test_capture.py:213-227`). A confirmed write skips archived rows and creates a new active note, so `remember_memory` restores what the person dismissed. The key is exact text, and restoring the archived draft lifts it.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

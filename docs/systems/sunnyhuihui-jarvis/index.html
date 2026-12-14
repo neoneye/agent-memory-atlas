@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Markdown vault and MCP
+server where agents propose notes for review and recall returns one
+scope's confirmed, current, unconflicted notes.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Jarvis
+(sunnyhuihui) — Agent Memory Atlas">
+    <meta property="og:description" content="A local Markdown vault and
+MCP server where agents propose notes for review and recall returns one
+scope's confirmed, current, unconflicted notes.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Jarvis
+(sunnyhuihui) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Markdown vault and
+MCP server where agents propose notes for review and recall returns one
+scope's confirmed, current, unconflicted notes.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Jarvis (sunnyhuihui) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Jarvis (sunnyhuihui)",
+      "description": "A local Markdown vault and MCP server where agents propose notes for review and recall returns one scope's confirmed, current, unconflicted notes.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local Markdown vault whose agents propose
+and whose recall withholds drafts, conflicts and overdue notes</p>
+          <h1>Jarvis (sunnyhuihui)</h1>
+          <p class="document-deck">A local Markdown vault and MCP server
+where agents propose notes for review and recall returns one scope's
+confirmed, current, unconflicted notes.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/sunnyhuihui/jarvis">
+              <span>Source</span>
+              <strong>sunnyhuihui/jarvis</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/sunnyhuihui/jarvis/commit/143e7263c59ccadaa5be3c5424dd87ae72772525" title="143e7263c59ccadaa5be3c5424dd87ae72772525">
+              <span>Analyzed revision</span>
+              <code>143e7263…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/sunnyhuihui--jarvis" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>sunnyhuihui--jarvis</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE (Copyright 2026 Jarvis contributors), agreeing with
+pyproject.toml; no rider. Thirteen bundled provider icons are Lobe Icons
+under MIT, noticed in web/public/LOBE_ICONS_LICENSE.txt</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>7,488
+lines of Python in 27 modules under jarvis/; the memory is store.py (456
+lines), engine.py (340), capture.py (259), mcp_server.py (245) and
+memory.py (220); a 6,011-line React client under web/src</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>17
+commits, all on 13 December 2026 between 21:42 and 22:16 (+0800), by one
+author, tagged v0.7.4; the repository was one day old when read.
+CHANGELOG.md describes releases 0.1.0 to 0.7.3 that the public history
+does not contain</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>273
+pytest functions in 28 files (5,766 lines) under tests/, which CI runs
+on Linux and macOS across Python 3.11 to 3.13; none of them run
+here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Jarvis is a local-first knowledge vault: Markdown files with YAML
+frontmatter, a loopback web client, a CLI and an MCP server that Codex,
+WorkBuddy, Claude Code and Claude Desktop share. Its notable part is how
+it withholds. An agent's proposal is a <code>needs-review</code> draft
+no agent read and no answer sees. The resume tool,
+<code>recall_context</code>, returns only one scope's notes that are
+confirmed, current, unmuted and uncontradicted. Its weakness is that
+review is enforced per MCP tier, not per agent. A capture-tier client,
+or the CLI flag the shipped Skill documents, confirms a pending draft by
+writing it again.</p>
+<p>The design is careful in the places that usually go wrong.
+Verification is a hash of a note's text and date, so any edit voids it.
+A rejected draft keeps its file, and the same draft suggested again is
+refused. A model asked to distil a document may only choose sentence
+numbers. The code was published in 17 commits on 13 December 2026, and
+the judgement here is of that code. The CHANGELOG's account of earlier
+releases cannot be checked from this repository.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a note: one Markdown file whose frontmatter carries
+<code>type</code>, <code>status</code>, <code>scope</code>,
+<code>evidence</code> and <code>sources</code>
+(<code>jarvis/store.py:25-49</code>). Facts, preferences, decisions,
+methods and events are all notes; there is no separate extraction table,
+profile or embedding store. Imported documents are notes too, with
+<code>status: source</code>, and never answer anything until a person
+distils them.</p>
+<p><strong>Two layers of state.</strong> The stored one is
+<code>status</code>, five values (<code>jarvis/store.py:49</code>).
+<code>active</code> is believed. <code>needs-review</code> is a
+candidate: an agent's suggestion, a daily summary, or a hand-written
+file without full frontmatter, which <code>_parse</code> reads as an
+unclassified fragment in that state
+(<code>jarvis/store.py:124-140</code>). <code>archived</code> is
+retired, <code>superseded</code> marks a revision snapshot, and
+<code>source</code> an imported original. The derived one is computed on
+every recall by <code>_state</code> and <code>_records</code>
+(<code>jarvis/memory.py:39-88</code>). An active note is
+<code>muted</code> if a person paused it and <code>future</code> if its
+<code>as_of</code> is ahead. It is <code>due</code> if it is inferred,
+badly dated or past a per-type review interval: 14 days for a todo, 90
+for a project or event, 180 for a decision. It is <code>conflict</code>
+if another ready note in its scope disagrees. Only <code>ready</code>
+reaches an agent's resume call or an answer.</p>
+<p><strong>How a thing becomes a belief.</strong> Three ways. A person
+writes it (web capture, CLI <code>remember</code>), and it is
+<code>active</code> with <code>evidence: user-stated</code>. An agent at
+the capture tier is asked to remember it, and it is <code>active</code>
+with <code>conversation-derived</code>
+(<code>jarvis/capture.py:143-155</code>). Or an agent suggests it, and a
+person confirms it in the web client's <em>待确认</em> list, which
+stamps <code>reviewed_at</code> and sets
+<code>evidence: user-reviewed</code>
+(<code>jarvis/engine.py:311-319</code>). A direct write of a profile,
+preference or fact needs <code>user_stated=true</code> at the capture
+tier, and a fact cannot be suggested at all
+(<code>jarvis/capture.py:135-140</code>).</p>
+<p><strong>How it stops being one.</strong> A person archives it,
+directly or by resolving a conflict in favour of the other note
+(<code>jarvis/engine.py:324-340</code>), or mutes it. Its review
+interval lapses, or a contradiction appears. Or an edit replaces the
+text, and the old version goes to <code>99-archive/revisions</code> as
+<code>superseded</code> (<code>jarvis/store.py:352-382</code>). Nothing
+is deleted.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Agent drafts wait in needs-review, a dismissed draft refuses its own return, and the resume path admits only what a per-read ladder calls ready — while find_notes admits more</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Agent drafts wait in needs-review, a dismissed draft refuses its own return, and the resume path admits only what a per-read ladder calls ready — while find_notes admits more
+flowchart TD
+  subgraph writers [&quot; &quot;]
+    direction TB
+    sugg[&quot;suggest_memory,&lt;br/&gt;CLI capture, daily summary&quot;]
+    hand[&quot;Hand-written file&lt;br/&gt;without full frontmatter&quot;]
+    sugg ~~~ hand
+  end
+  writers --&gt; nr[&quot;status: needs-review&lt;br/&gt;evidence: inferred&quot;]
+  nr --&gt;|&quot;web confirm&quot;| act[&quot;status: active&lt;br/&gt;reviewed_at stamped&quot;]
+  conf[&quot;remember_memory or&lt;br/&gt;CLI capture --confirmed&quot;]
+  conf --&gt;|&quot;same title and body&lt;br/&gt;as the pending draft&quot;| act
+  nr --&gt;|&quot;archive&quot;| arch[&quot;status: archived&quot;]
+  arch --&gt; again{&quot;Same kind, title,&lt;br/&gt;body, scope suggested?&quot;}
+  again --&gt;|&quot;yes&quot;| refuse[&quot;action: dismissed&lt;br/&gt;nothing written&quot;]
+  act --&gt;|&quot;edit&quot;| rev[&quot;Before-image in&lt;br/&gt;99-archive/revisions&quot;]
+  act --&gt; gate{&quot;Per read: muted,&lt;br/&gt;future, due, conflict&lt;br/&gt;or ready&quot;}
+  gate --&gt;|&quot;ready, one scope&quot;| recall[&quot;recall_context&quot;]
+  gate --&gt;|&quot;ready, all scopes&quot;| ask[&quot;Web answers,&lt;br/&gt;daily_brief&quot;]
+  gate --&gt;|&quot;anything not muted&quot;| find[&quot;find_notes, read_note&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python package, <code>jarvis-local-kb</code>, with four entry
+points over the same <code>Engine</code> and <code>Store</code>:
+<code>jarvis serve</code> (FastAPI on <code>127.0.0.1:7731</code> plus a
+built React client), <code>jarvis mcp</code> (stdio MCP server),
+JSON-over-stdin CLI verbs for agents, and a Swift macOS window that
+loads the same loopback client (<code>macos/</code>). The vault is the
+only durable state for knowledge (<code>jarvis/engine.py:1</code>): five
+layer folders (<code>01-inbox</code> to <code>05-projects</code>),
+<code>90-sources</code> for imported originals and their extracted text,
+and <code>99-archive/revisions</code>
+(<code>jarvis/store.py:19-21</code>).</p>
+<p>Outside the vault sit per-vault model settings and answer history: a
+JSON file and one SQLite database under
+<code>~/Library/Application Support/Jarvis</code> or
+<code>~/.config/jarvis</code>, which refuse to live inside the vault and
+never feed retrieval (<code>jarvis/models.py:233-260</code>,
+<code>jarvis/conversations.py:1-21</code>). API keys go to the macOS
+Keychain, or stay in process memory on Linux.</p>
+<p>Writes from every client serialise on an <code>fcntl</code> lock at
+<code>.cache/write.lock</code> plus an in-process <code>RLock</code>
+(<code>jarvis/store.py:216-234</code>). A new file is linked into place
+so it cannot overwrite; an update rechecks the file's SHA-256 after
+writing the revision and before <code>os.replace</code>
+(<code>jarvis/store.py:153-178</code>). The store refuses symlinks
+inside the vault and stops if the vault directory is replaced under it
+(<code>jarvis/store.py:191-214</code>). All timestamps are in UTC+8
+(<code>jarvis/store.py:50</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs but the process. Search, recall, the graph and excerpt
+answers work offline with no key; models are optional (a local
+OpenAI-compatible server, DeepSeek, or Codex and WorkBuddy through their
+clients), as is a local ONNX embedding model (<code>semantic</code>
+extra). Install is one <code>pip install</code> of a release wheel; from
+source it needs Node 24 and <code>uv</code>. The store is plain Markdown
+that Obsidian or an editor can open and repair. A file edited outside
+Jarvis is read back on the next scan, revision-free. The server has no
+authentication: it checks <code>Host</code>, <code>Origin</code> and an
+<code>X-Jarvis: 1</code> header, and SECURITY.md says any local process
+can call it (<code>jarvis/api.py:191-217</code>,
+<code>SECURITY.md:3</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Agent write.</strong>
+<code>capture(store, agent, item, confirmed)</code>
+(<code>jarvis/capture.py:128-221</code>), reached from
+<code>suggest_memory</code> and <code>remember_memory</code>
+(<code>jarvis/mcp_server.py:189-201</code>) and from
+<code>jarvis capture [--confirmed]</code>
+(<code>jarvis/cli.py:217-230</code>). It rejects secrets by regex
+(<code>:29-33</code>), dangling wiki links (<code>:83-95</code>) and
+unconfirmed personal claims, then deduplicates against the scope: exact
+active duplicate, archived suggestion (<code>dismissed</code>), pending
+suggestion (<code>duplicate</code>, or <code>confirmed</code> when the
+call is confirmed), else <code>store.create</code>.</li>
+<li><strong>Fact correction.</strong> A <code>fact</code> is stored as a
+<code>preference</code> with <code>fact_key = title</code>; a second
+value under the same key needs the current SHA-256 as
+<code>expected</code> and the existing value to be user-stated
+(<code>jarvis/capture.py:167-182</code>). <code>Store._check_fact</code>
+refuses two active notes with one key in a scope
+(<code>jarvis/store.py:294-307</code>).</li>
+<li><strong>Agent correction.</strong> <code>correct</code> revises only
+active agent-created notes, never imported text, facts or hand-written
+notes (<code>jarvis/capture.py:238-259</code>).</li>
+<li><strong>Person's write.</strong> <code>Engine.capture</code>,
+<code>edit</code>, <code>ingest</code> and <code>resolve</code>
+(<code>jarvis/engine.py:158-340</code>), behind
+<code>POST/PATCH /api/notes</code>, <code>/api/import</code>,
+<code>/api/resolve</code> (<code>jarvis/api.py:477-505</code>).</li>
+<li><strong>Resume recall.</strong> <code>memory.context</code>
+(<code>jarvis/memory.py:121-183</code>) behind
+<code>recall_context</code> (<code>jarvis/mcp_server.py:112-120</code>)
+and <code>jarvis context</code>: resolve one scope, compute states, rank
+<code>ready</code> notes with <code>recall.rank</code>
+(<code>jarvis/recall.py:132-152</code>), attach recurring
+practices.</li>
+<li><strong>Search and read.</strong> <code>find_notes</code>,
+<code>read_note</code>, <code>related_notes</code> over
+<code>active()</code> (<code>jarvis/mcp_server.py:98-174</code>).</li>
+<li><strong>Answers.</strong> <code>memory.available</code>
+(<code>jarvis/memory.py:91-95</code>) feeds the web answer path
+(<code>jarvis/api.py:377-393</code>) and <code>daily_brief</code>
+(<code>jarvis/digest.py:31-43</code>).</li>
+<li><strong>Conflicts.</strong> <code>Engine._issues</code> merges
+<code>insights.issues</code> (same title, key: value lines,
+near-duplicate text) with <code>distill.contradictions</code> (polarity
+rules, plus model-judged pairs when a person runs
+<code>/api/analyze</code>), minus pairs a person accepted
+(<code>jarvis/engine.py:115-156</code>,
+<code>jarvis/insights.py:333-374</code>,
+<code>jarvis/distill.py:185-250</code>).</li>
+<li><strong>Manual controls.</strong> <code>memory.manage</code>: pin,
+unpin, mute, resume, verify, schedule
+(<code>jarvis/memory.py:186-220</code>), at
+<code>PATCH /api/notes/{id}/memory</code> and, for agent notes minus
+resume and verify, <code>manage_memory</code> at the capture tier
+(<code>jarvis/mcp_server.py:210-239</code>).</li>
+<li><strong>History.</strong> <code>Store.history</code>,
+<code>restore</code> and <code>timeline.timeline</code>
+(<code>jarvis/store.py:384-405</code>,
+<code>jarvis/timeline.py:142-155</code>).</li>
+<li><strong>Tests.</strong> <code>tests/test_memory.py</code>,
+<code>test_capture.py</code>, <code>test_mcp.py</code>,
+<code>test_store.py</code>, <code>test_timeline.py</code>,
+<code>test_digest.py</code> among 28 files.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>&lt;vault&gt;/0N-layer/&lt;title&gt;-&lt;id tail&gt;.md
+  ---
+  id, title, type, status, scope, evidence, sources[], created, modified, permalink
+  tags[], aliases[]                         optional
+  as_of (YYYY-MM-DD), fact_key, agent, capture_mode (explicit|suggested)
+  reviewed_at, last_editor, memory_mode (normal|pinned|muted)
+  review_after, memory_checked_at, memory_checked_key
+  before_archive, replaced_by, reviewed_pairs{other_id: [sig, sig]}
+  source_ref, original_file, content_sha256, digest_day
+  ---
+  body
+&lt;vault&gt;/99-archive/revisions/&lt;id&gt;/&lt;YYYYmmddTHHMMSSffffff&gt;.md
+  the prior note with status superseded, original_id, original_status, recorded_at</code></pre>
+<p><code>evidence</code> is provenance as a word:
+<code>user-stated</code>, <code>user-reviewed</code>,
+<code>conversation-derived</code>, <code>inferred</code>,
+<code>source-derived</code>, <code>document-snapshot</code>,
+<code>unclassified-file</code>. <code>sources</code> is a list of labels
+such as <code>agent:codex</code> and a caller-supplied one-line source;
+<code>public_sources</code> masks local paths before an agent sees them
+(<code>jarvis/memory.py:14-18</code>).</p>
+<p>Time has three fields. <code>created</code> and <code>modified</code>
+are record time, stamped by the store. <code>as_of</code> is the date a
+statement applies to, supplied by the caller and optional
+(<code>jarvis/capture.py:44-46</code>). <code>recorded_at</code> on a
+revision is when it was replaced. There is no end of validity. A
+person's edit of an agent note's text clears <code>as_of</code>
+(<code>jarvis/engine.py:278-283</code>), and so does an agent correction
+that omits it (<code>jarvis/capture.py:231-234</code>).</p>
+<p><code>memory_checked_key</code> is
+<code>sha256(signature(note) + as_of)</code>, where the signature hashes
+title, scope and body (<code>jarvis/memory.py:34-36</code>,
+<code>jarvis/engine.py:27-28</code>). A verification is honoured only
+while the key still matches, so a change made anywhere, including in
+another editor, returns the note to its interval
+(<code>tests/test_memory.py:95-96</code>).</p>
+<p><code>reviewed_pairs</code> records a person's "keep both" on a
+conflict as the two notes' signatures
+(<code>jarvis/engine.py:331-334</code>). The acceptance holds until
+either text changes, at which point the pair is flagged again
+(<code>jarvis/engine.py:147-156</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is deterministic and local. <code>recall._lexical</code>
+scores 260-character windows stepped every 200 characters by term
+overlap, where <code>_terms</code> yields words and Chinese character
+bigrams. Title, alias and tag hits count apart, and <code>#tag</code>
+and quoted phrases are hard filters
+(<code>jarvis/recall.py:26-75</code>). A conversational query is
+stripped of question words and filler. A partial match passes only with
+at least three hits and a four-character Chinese anchor in one field
+(<code>jarvis/recall.py:54-61</code>). Ties go to pinned notes, then
+context types, then user-stated evidence, then recency
+(<code>jarvis/recall.py:78-85</code>). With no query,
+<code>_overview</code> takes one note per type first
+(<code>:88-98</code>).</p>
+<p>The semantic pass is optional. It encodes passages with a local ONNX
+model in process, caches vectors per note hash, keeps hits within 0.06
+of the best, and re-encodes nothing persisted
+(<code>jarvis/semantic.py:89-128</code>). Its hits are labelled
+<code>语义相近，需核对原文</code> and admitted only if the excerpt is
+literally in the note's body (<code>jarvis/recall.py:121-128</code>). It
+never satisfies a tag or phrase filter.</p>
+<p><code>recall_context</code> returns at most 12 items of verbatim
+excerpts with reasons, <code>as_of</code>, <code>checked_at</code> and
+<code>review_after</code>, plus at most two recurring practices that
+share a hit (<code>jarvis/memory.py:150-175</code>). Nothing is
+generated. An ambiguous or unknown project returns an empty list with a
+warning, not the global scope (<code>jarvis/memory.py:116-117</code>,
+<code>:141-144</code>).</p>
+<p>The withholding is on the resume path and the answer path, not on
+search. <code>find_notes</code> and <code>read_note</code> read
+<code>active()</code>, which drops only non-eligible and muted notes
+(<code>jarvis/mcp_server.py:98-103</code>). An overdue note, a future
+one and both sides of an unresolved conflict come back there. The
+server's instructions ask the model not to use raw search to get around
+an empty or withheld context (<code>jarvis/mcp_server.py:87-93</code>),
+which is a request.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every write is synchronous and model-free. A capture parses the
+vault, checks duplicates and conflicts, writes one file and reads it
+back for a receipt with its new SHA-256
+(<code>jarvis/capture.py:98-116</code>). A note is retrievable by the
+next read; nothing is queued. Each read walks the vault and re-parses
+changed files, cached on inode, mtime, ctime and size
+(<code>jarvis/store.py:236-245</code>), and recomputes the scope's
+conflicts. That scan cost grows with the vault, and nothing indexes
+it.</p>
+<p>Extraction is a person's act. <code>distill.propose</code> splits an
+imported document into sentences and, with a local model, asks only for
+line numbers and a kind per line. Any tag must occur in a chosen quote,
+and anything else raises and falls back to rule-based picks
+(<code>jarvis/distill.py:88-157</code>). The draft is returned to the
+web client; saving it is a separate capture with <code>source_ref</code>
+and the source's hash (<code>jarvis/engine.py:194-202</code>).</p>
+<p>Daily summaries are an agent's job on the agent's schedule.
+<code>daily_brief</code> returns ready notes changed in the last 24
+hours. <code>save_daily_summary</code> takes the summary text and the
+<code>id</code> and <code>sha256</code> of each note it used, refuses
+any reference not in that set at that hash, and writes one
+<code>needs-review</code> note per scope and day
+(<code>jarvis/digest.py:46-128</code>).</p>
+<p>The only background work is the optional watched folder: a thread
+scans every ten seconds and imports files whose size and mtime held
+still for one pass, as <code>source</code> notes
+(<code>jarvis/watcher.py:92-119</code>). Nothing rewrites the store.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server has three tiers, fixed per process by
+<code>--access</code> (<code>jarvis/mcp_server.py:65-241</code>).
+<code>read</code> registers five read tools:
+<code>recall_context</code>, <code>find_notes</code>,
+<code>read_note</code>, <code>related_notes</code> and
+<code>daily_brief</code>. <code>suggest</code> adds
+<code>suggest_memory</code> and <code>save_daily_summary</code>.
+<code>capture</code> adds <code>remember_memory</code>,
+<code>correct_memory</code> and <code>manage_memory</code>. The
+<code>agent</code> label comes from the server's launch arguments, not
+from a tool argument. The docs say it cannot prove who is acting
+(<code>docs/agents.md:75</code>).</p>
+<p>The web client's <em>连接助手</em> page checks each client's
+user-level MCP configuration and, after the person confirms, adds a
+<code>jarvis</code> entry without replacing an existing one
+(<code>jarvis/connections.py:241-283</code>).
+<code>jarvis mcp --config &lt;client&gt;</code> prints the same
+registration without writing it. The shipped Skill
+(<code>skills/jarvis/SKILL.md</code>) tells the agent to resume with
+<code>recall_context</code>, to suggest at most one reusable item per
+task, and, where MCP is unavailable on a trusted client, to use
+<code>jarvis capture</code>, adding <code>--confirmed</code> only when
+the user explicitly asks (<code>:29</code>).</p>
+<p>Context is pulled, not injected: nothing hooks a session start or a
+compaction. The agent decides when to call <code>recall_context</code>,
+prompted by the server's instructions.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The draft gate is real at the suggest tier.</strong> A
+suggest-tier server registers no verb that confirms, and
+<code>remember_memory</code> there raises
+(<code>tests/test_mcp.py:121-122</code>). The only writers of
+<code>reviewed_at</code> are the confirmed branch of
+<code>capture</code> and the web confirm
+(<code>jarvis/capture.py:212</code>, <code>jarvis/engine.py:314</code>).
+Until then the draft is outside every agent read and answer, and the
+tests pin it on a populated vault
+(<code>tests/test_capture.py:36</code>,
+<code>tests/test_mcp.py:120</code>).</p>
+<p><strong>It is not a per-agent gate, and <code>human_review</code> is
+withheld for that.</strong> Confirmation is "the same draft written
+again with <code>confirmed=True</code>": the branch at
+<code>jarvis/capture.py:203-217</code> promotes a matching pending
+suggestion to <code>active</code> with <code>reviewed_at</code> set. A
+capture-tier server carries both <code>suggest_memory</code> and
+<code>remember_memory</code>, so one agent can propose and then confirm
+its own draft. The suite asserts that path between two capture-tier
+servers (<code>tests/test_mcp.py:143-161</code>).</p>
+<p>The CLI has no tier at all. <code>jarvis capture --confirmed</code>
+is a flag the caller sets (<code>jarvis/cli.py:63-64</code>), the module
+calls itself the engine <em>"from an agent or shell"</em>
+(<code>jarvis/cli.py:1</code>), and the shipped Skill documents the flag
+to the agent with a prose condition
+(<code>skills/jarvis/SKILL.md:29</code>). The Skill also says not to
+bypass review through the CLI or files (<code>:16</code>). That is a
+request to the model. The vault itself is files: a note written by any
+process with complete frontmatter and <code>status: active</code> is
+believed on the next read.</p>
+<p><strong>Withholding is strong on one path and absent on its
+neighbour.</strong> Mute, future, due and conflict gate
+<code>recall_context</code>, answers and <code>daily_brief</code>
+through one function, <code>memory.available</code>
+(<code>jarvis/memory.py:91-95</code>). They do not gate
+<code>find_notes</code> or <code>read_note</code> (section 6). An agent
+told to look something up by keyword gets the overdue note and both
+sides of the disagreement, with <code>review_after</code> but no
+state.</p>
+<p><strong>A contradiction suppresses both sides, and anyone with write
+access can cause one.</strong> Two ready notes in one scope with the
+same title and different bodies, or a <code>key: value</code> line with
+two values, are both <code>conflict</code> until a person resolves them
+(<code>jarvis/insights.py:333-374</code>,
+<code>jarvis/memory.py:80-88</code>). Drafts and muted notes cannot
+trigger it (<code>tests/test_memory.py:148-152</code>). A capture-tier
+agent writing an active note with an existing title can, so a correct
+note can go dark until someone opens the conflict view.</p>
+<p><strong>Scope is a filter, as documented.</strong> SECURITY.md says
+so in as many words (<code>SECURITY.md:24</code>), and the read tools
+other than <code>recall_context</code> treat scope as optional or ignore
+it. One vault is one trust domain. SECURITY.md recommends a separate
+vault for anything sensitive.</p>
+<p><strong>Provenance is labels.</strong> <code>sources</code> and
+<code>evidence</code> are set by the write path from the tier and
+arguments; <code>user_stated</code> is the caller's claim, refused only
+for unconfirmed writes (<code>jarvis/capture.py:135-140</code>). The
+secret regex blocks obvious keys and passwords in agent writes and saved
+answers, and SECURITY.md says it can miss.</p>
+<p><strong>Durability is careful.</strong> Atomic temp-file writes with
+<code>fsync</code>, a revision written before the replacement, a recheck
+of the file hash after both, and a stop when the vault directory is
+swapped (<code>jarvis/store.py:153-203</code>). Backups are a plain ZIP
+or, with the <code>crypto</code> extra, an Argon2id-keyed AES-GCM
+archive restored only into a new directory
+(<code>jarvis/backup.py</code>, <code>jarvis/encrypted.py</code>).</p>
+<p><strong>Near-misses on the other marks.</strong></p>
+<ul>
+<li><code>audit_log</code> — withheld. Every edit writes the prior
+version to <code>99-archive/revisions/&lt;id&gt;/</code> through
+<code>os.link</code>, which refuses to overwrite, and no code path
+deletes one (<code>jarvis/store.py:163</code>, <code>:376-381</code>).
+The timeline rebuilds created, confirmed, corrected, archived and
+restored events by diffing those versions
+(<code>jarvis/timeline.py:52-66</code>). That is a version history of
+each note, not an event record. Creation leaves no entry, the actor is a
+<code>last_editor</code> field on the successor, and an edit made
+outside Jarvis leaves nothing.</li>
+<li><code>bitemporal</code> — withheld. <code>as_of</code> is a
+caller-supplied applies-from date beside store-stamped
+<code>created</code> and <code>modified</code>, and it gates the
+<code>future</code> state and the review interval. It has no end, edits
+clear it, and no read asks what held at a past date.</li>
+<li><code>human_review</code> — withheld, as above. The web confirm is a
+person's surface, and the capture tier and the CLI flag give the
+producing agent the same transition.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 273 pytest functions across 28 files, with CI on Ubuntu
+and macOS for Python 3.11, 3.12 and 3.13, a wheel check, an
+installed-CLI smoke test and a macOS app build
+(<code>.github/workflows/ci.yml</code>). I read it and ran none of
+it.</p>
+<p>The memory tests are populated and assert both directions:</p>
+<ul>
+<li><code>test_dynamic_scope_resolution_does_not_fall_back_to_other_projects</code>
+puts notes in <code>studio</code>, <code>studio-dev</code>,
+<code>global</code> and a Chinese-named scope, and asserts the single
+<code>studio</code> item while the global and <code>studio-dev</code>
+bodies are absent, for three ways of naming the scope
+(<code>tests/test_memory.py:34-54</code>).</li>
+<li><code>test_only_ready_notes_reach_semantic_and_behavior_matching</code>
+asserts the embedding pass receives only the two ready notes, and that
+an overdue note's text is absent while the verified note is first
+(<code>tests/test_memory.py:193-221</code>).</li>
+<li><code>test_cross_session_context_tracks_edits_and_respects_manual_controls</code>
+asserts a corrected note's old phrase is absent and its new one present,
+a pending draft is invisible to another agent until confirmed, and a
+muted note is gone from both <code>recall_context</code> and
+<code>find_notes</code> (<code>tests/test_mcp.py:143-178</code>).</li>
+<li>The dismissal is asserted twice, including for a recurring event
+whose third occurrence was rejected while a fourth is still accepted
+(<code>tests/test_capture.py:54-73</code>, <code>:213-227</code>).</li>
+</ul>
+<p>What is missing: no test sends a pending draft through
+<code>jarvis capture --confirmed</code> from the same agent and asserts
+a refusal, because none would pass. No test asserts that
+<code>find_notes</code> withholds a due or conflicted note, for the same
+reason. There is no retrieval-quality evaluation, no benchmark and no
+paper; the README makes no benchmark claim.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Bind a verification to a hash of what was verified.</strong>
+Store the hash of text, scope and applicable date with the check; honour
+the check only while it matches. External edits then void it with no
+hook.</li>
+<li><strong>Withhold both sides of a contradiction from automatic
+use,</strong> and record a person's "keep both" as the pair of content
+hashes, so the acceptance lapses when either side changes.</li>
+<li><strong>Let the model select, never write, when extracting.</strong>
+Number the source sentences, accept only numbers and a kind, and require
+every tag to occur in a chosen quote.</li>
+<li><strong>Make the daily summary cite versions.</strong> Take each
+reference as id and hash, and refuse any reference not in the window at
+that hash.</li>
+<li><strong>Resolve exactly one scope per resume call and return nothing
+on ambiguity,</strong> rather than falling back to a global set.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Confirming a draft by writing it again.</strong> If the tier
+that writes active can also match and promote a pending draft, review is
+per tier, not per agent. Give confirmation its own surface that the
+agent's tools do not reach.</li>
+<li><strong>Documenting a <code>--confirmed</code> flag to the
+agent.</strong> A prose condition beside it does not change what the
+flag does.</li>
+<li><strong>Gating one read tool and not its neighbour.</strong> If the
+resume path withholds due and conflicted notes, the keyword search the
+same agent holds should carry the state at least, or apply the same
+filter.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person on one machine who wants several coding
+assistants to share a vault they can also read and edit by hand, and who
+will open the review list. It is a strong small design at that scale.
+The full-vault scan per read and the absence of any index set a ceiling
+that a few thousand notes will find. It is the wrong choice for more
+than one user, for anything that needs an access boundary between
+scopes, and for a deployment where agents hold a shell and the human
+gate must hold against them. The capture tier then gives the agent the
+gate.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the capture tier's promotion of a pending draft intended as a
+second reviewer, as the cross-client test suggests, or a convenience?
+Would a separate <code>confirm</code> surface outside MCP and the agent
+CLI be acceptable?</li>
+<li>Should <code>find_notes</code> and <code>read_note</code> carry the
+derived state, or filter <code>due</code> and <code>conflict</code> as
+<code>recall_context</code> does?</li>
+<li>The CHANGELOG describes releases from 0.1.0. Is the earlier history
+published anywhere, and do the tests predate 13 December 2026?</li>
+<li>How does the per-read scan behave at ten thousand notes, and is an
+index planned?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>jarvis/store.py</code>
+(<code>Store</code>, <code>_parse</code>, <code>_atomic_write</code>,
+<code>_replace</code>, <code>history</code>, <code>restore</code>),
+<code>docs/storage.md</code>.</li>
+<li><strong>Write path:</strong> <code>jarvis/capture.py</code>
+(<code>capture</code>, <code>correct</code>, <code>_revise</code>),
+<code>jarvis/engine.py</code> (<code>capture</code>, <code>edit</code>,
+<code>ingest</code>, <code>resolve</code>),
+<code>jarvis/digest.py</code> (<code>save</code>),
+<code>jarvis/distill.py</code> (<code>propose</code>),
+<code>jarvis/ingest.py</code>, <code>jarvis/watcher.py</code>.</li>
+<li><strong>State and retrieval:</strong> <code>jarvis/memory.py</code>
+(<code>eligible</code>, <code>_state</code>, <code>_records</code>,
+<code>available</code>, <code>context</code>, <code>manage</code>),
+<code>jarvis/recall.py</code>, <code>jarvis/retrieval.py</code>,
+<code>jarvis/semantic.py</code>, <code>jarvis/insights.py</code>
+(<code>issues</code>, <code>graph</code>),
+<code>jarvis/practices.py</code>, <code>jarvis/timeline.py</code>.</li>
+<li><strong>Answers:</strong> <code>jarvis/assistant.py</code>,
+<code>jarvis/models.py</code>,
+<code>jarvis/conversations.py</code>.</li>
+<li><strong>Agent surface:</strong> <code>jarvis/mcp_server.py</code>,
+<code>jarvis/cli.py</code>, <code>jarvis/connections.py</code>,
+<code>skills/jarvis/SKILL.md</code>, <code>docs/agents.md</code>.</li>
+<li><strong>Web:</strong> <code>jarvis/api.py</code>,
+<code>web/src/Agents.tsx</code>, <code>web/src/panels.tsx</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_memory.py</code>,
+<code>tests/test_capture.py</code>, <code>tests/test_mcp.py</code>,
+<code>tests/test_store.py</code>,
+<code>tests/test_timeline.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root of the checkout at the pinned revision. Each
+pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'valid_until|valid_to|validity|expires_at|valid_from'</code>
+— no match; control <code>git grep -c -E 'as_of' -- jarvis</code> — 13
+in <code>capture.py</code>.</li>
+<li><code>git grep -n -i -E 'audit|activity\.log|events\.jsonl|append-only' -- jarvis</code>
+— no match; control <code>git grep -c -E 'recorded_at' -- jarvis</code>
+— matches in <code>engine.py</code>, <code>store.py</code>,
+<code>timeline.py</code>.</li>
+<li><code>git grep -n -E 'unlink|rmtree|os\.remove|\.rmdir|os\.replace' -- jarvis</code>
+— the temp-file cleanup and replace in <code>store.py:176-178</code>,
+and two lines in <code>encrypted.py</code>'s restore; no call removes a
+note or a revision.</li>
+<li><code>git grep -n -E 'reviewed_at' -- jarvis</code> — assigned only
+at <code>capture.py:212</code> and <code>engine.py:314</code>; read at
+<code>memory.py:25</code>, <code>timeline.py:47</code>,
+<code>engine.py:306</code>.</li>
+<li><code>git grep -n -E 'confirmed=' -- jarvis</code> —
+<code>cli.py:228</code> (from <code>--confirmed</code>) and
+<code>mcp_server.py:201</code> (<code>remember_memory</code>); the only
+callers of the confirmed branch.</li>
+<li><code>git grep -n -E 'def (approve|confirm|promote)' -- jarvis</code>
+— no match; control <code>git grep -n -E 'def capture' -- jarvis</code>
+— <code>capture.py:128</code>, <code>engine.py:158</code>.</li>
+<li><code>git grep -n -E 'dismissed' -- jarvis tests</code> —
+<code>capture.py:202</code>, <code>tests/test_capture.py:70</code>,
+<code>:227</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org|CITATION'</code>
+— no match; control
+<code>git grep -c -i -E 'citation' -- jarvis/assistant.py</code> —
+matches.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/sunnyhuihui/jarvis/commit/143e7263c59ccadaa5be3c5424dd87ae72772525"><code class="commit-id" title="143e7263c59ccadaa5be3c5424dd87ae72772525">143e7263…</code></a>
+— first report, at the v0.7.4 commit that adds the README story and
+workflows, dated 13 December 2026, the last of the day's 17 commits made
+that evening. Four marks: <code>tombstone</code>,
+<code>trust_state</code>, <code>scope_enforced</code>,
+<code>negative_eval</code>; <code>human_review</code> withheld because
+the capture tier and the CLI's <code>--confirmed</code> let an agent
+promote its own draft (<a href="#9-reliability-safety-and-trust">section
+9</a>). Screened before reading: <code>AGENTS.md</code>, read as data,
+and four dependency files inside the cooldown window. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

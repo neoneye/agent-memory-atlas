@@ -492,6 +492,8 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [Hermeneutic](../../systems/hermeneutic/) assigns the withholding state by which argument the writer omits. `learn` without an interpretation stores the user's correction as `candidate`, which `recall_lessons` skips until `confirm`; with `--lesson` the same call stores `active` (`src/hermeneutic/lessons.py:347-350`, `:396`). Both verbs sit on the CLI the agent is told to run, and no field records who confirmed. The filter is real and tested against the same query before and after confirmation (`tests/test_lessons.py:67-82`). The state withholds what the user said and admits what the agent paraphrased.
 
+[Jarvis](../../systems/sunnyhuihui-jarvis/) stores one state and derives four more on every read. `status: needs-review` holds agent suggestions and hand-written files without frontmatter out of every agent tool and every answer (`jarvis/memory.py:21-26`, `jarvis/mcp_server.py:98-103`). An active note is then `muted`, `future`, `due` after a per-type interval, or `conflict` when another ready note in its scope disagrees, and only `ready` reaches `recall_context` and answers (`jarvis/memory.py:39-95`). A person's verification is keyed on a hash of the text and date, so an edit anywhere voids it (`:34-36`). The derived states do not reach `find_notes` or `read_note`, which return a conflicted note with no state attached.
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.
