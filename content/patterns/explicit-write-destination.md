@@ -157,6 +157,8 @@ lands at all.
 
 [Pikelet](../../systems/pikelet/) removes the choice instead of requiring it. Its MCP server has one writable store, the journal named by `--journal` when the server starts; `write_note` takes no path, every other mounted pack is read-only, and the tool description names the one journal it writes to (`packages/pikelet/src/mcp.mjs:72-73`). The model cannot misroute a note, which is this page's aim reached through its own exception: the default sits on a path a person already chose. What the person chose is a directory, not a project. A bare name resolves to `~/.pikelet/journals/<name>`, `pikelet mcp install` pins that path into the current project's `.mcp.json`, and no read filters notes by the agent-supplied `repo` anchor, so the same name installed in two repositories is one journal for both.
 
+[ais](../../systems/ais/) removes the choice the same way and closes the default Pikelet leaves open. Its MCP `save` takes no destination; it writes the one index the server opened, which `-f`, the current named index or `~/.ais` chose when the client started it (`c/main.c:741-750`). The one implicit source, a `.ais/` found by walking up from the working directory, is refused with exit 2 and a line naming `-f`, so a cloned repository's index never becomes the agent's store, and a test pins the refusal (`c/main.c:1211-1220`; `tests/cli.sh:2087-2104`). The `initialize` reply states the served index's absolute path (`c/mcp.c:1332-1346`).
+
 ## Implementation checklist
 
 - Make the destination a required argument of every write and mutate call, and

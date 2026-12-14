@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 988 of 989 screened at the report's current pin.**
+**Progress: 989 of 990 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 482 |
+| Repositories with an auto-run surface (`RUNS`) | 483 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 456 |
-| Repositories with build-time execution (`EXEC`) | 709 |
+| Repositories with build-time execution (`EXEC`) | 710 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -59,6 +59,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`aigent-os`](../../content/systems/aigent-os.md) | `.claude-plugin/`, `hooks/`, `plugins/fleet-band/.claude-plugin/plugin.json`, `plugins/fleet-band/hooks/`, `plugins/fleet-band/hooks/hooks.json`, `plugins/fleet-delivery/.claude-plugin/plugin.json`, `plugins/fleet-delivery/hooks/`, `plugins/fleet-delivery/hooks/hooks.json` |
 | [`aimee`](../../content/systems/aimee.md) | `.claude/hooks/` |
 | [`aipass`](../../content/systems/aipass.md) | `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json` |
+| [`ais`](../../content/systems/ais.md) | `.claude/settings.json` |
 | [`akb`](../../content/systems/akb.md) | `.claude-plugin/`, `.claude/settings.json`, `.codex/config.toml`, `plugins/claude/akb-claude-code/.claude-plugin/plugin.json`, `plugins/claude/akb-claude-code/hooks/`, `plugins/claude/akb-claude-code/hooks/hooks.json`, `plugins/claude/akb-sessions/.claude-plugin/plugin.json`, `plugins/claude/akb-wiki/.claude-plugin/plugin.json` |
 | [`alexandria`](../../content/systems/alexandria.md) | `.githooks/` |
 | [`all-agentic-architectures`](../../content/systems/all-agentic-architectures.md) | `.devcontainer/devcontainer.json`, `.vscode/settings.json` |

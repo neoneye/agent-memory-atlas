@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 95 systems of
-989 carry the mark, and <a
+990 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -293,7 +293,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>95 systems of
-989 in the atlas carry the mark.</strong> The
+990 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2642,6 +2642,19 @@ digest of the whole mined corpus (<code>lessons.py:316</code>).
 after one more session is a new id and a new candidate, as the project's
 own docs say. Hashing <code>(scope, lesson)</code> alone would have made
 it a tombstone.</p>
+<p><a href="../../systems/ais/">ais</a> keys its delete on the value and
+lets the newest save win. <code>ais_del</code> appends
+<code>id|ts|hash</code> to <code>tomb</code>, compaction keeps the
+hash-bearing entry, and a sync peer's copy stamped before the delete
+stays deleted, which a test pins (<code>c/ais.c:497-523</code>;
+<code>c/tests.c:6382-6405</code>). A local save carries no time and
+counts as newest, so it removes the entry and brings the value back, and
+the agent's MCP <code>save</code> is a local save
+(<code>c/ais.c:441-451</code>, <code>:514-516</code>). The rule is right
+for a person re-filing something on purpose and wrong for an agent
+re-filing what the person removed. Giving the agent's writes a time that
+cannot outrank a person's delete would make the same file a tombstone
+against the agent.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li><strong>Run the laundering sequence</strong>: reject a value,

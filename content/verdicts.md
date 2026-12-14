@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 989 reports.**
+**This page covers all 990 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9213,3 +9213,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider and a SECURITY.md asking for private reports; 199 commits from 7 May to 15 November 2026, 196 by the author, version 2.12.1; 29,554 lines of TypeScript under `src` and about 1,177 Vitest cases in 108 files, run in CI with a retrieval and secret-filter benchmark gate; pre-registered agentic benchmarks whose committed failures recompute from their JSON. Four marks: `tombstone`, `trust_state`, `scope_enforced`, `negative_eval`.
 - Study when: you want a single-user memory a person can read and repair as JSON, whose corrections stay out of every read path and out of the next accidental re-learn.
 - Do not copy when: a forgotten value must stay forgotten, a project boundary must hold without the agent's cooperation, or a write must wait for a person.
+
+### [`ais`](../systems/ais/)
+- Best idea: **destructive verbs absent from the agent's surface, and the write bit set by the client's configuration.** `handle` registers five read tools and lists `save` only when `ais --mcp rw` started the server; no delete, edit, detach or rename handler exists (`c/mcp.c:1358-1366`, `:1376-1386`).
+- Second idea: refusing to serve an index nobody named. `--mcp` exits 2 on a `.ais/` found by walking up, and the `initialize` reply states the served index's absolute path (`c/main.c:1211-1220`, `c/mcp.c:1332-1346`).
+- Biggest risk: **an agent's save resurrects what the person deleted.** `ais_put` passes no time, a null time beats any tombstone, and the reply takes the existing-record branch, `added KEYS to existing record N` (`c/ais.c:441-451`, `:514-516`; `c/mcp.c:1067-1072`).
+- Second risk: nothing records who wrote a record, so an agent's filing and the person's are indistinguishable on every surface, and an agent with `rw` can attach keys to any record whose value it reproduces.
+- Most reusable component: `c/mcp.c` — a dependency-free stdio MCP server whose tool descriptions and instructions change with the write bit and the index's ownership, with `out_value` withholding ciphertext and escaping paths.
+- Maturity impression: GPL-2.0-or-later or MIT at the recipient's choice, stated in the README and packaging rather than in the engine's files; no rider; SECURITY.md asks for private reports. 684 commits from 4 May to 11 December 2026, all but one by the author, tag v0.3.48; about 20,000 lines of C in the engine with 204 engine test functions under sanitizers in CI and 659 CLI assertions. One mark, `negative_eval`.
+- Study when: you want an agent to read a person's own filing cheaply and exactly, and want the agent's write and delete powers bounded by what the server registers rather than by what the model is asked.
+- Do not copy when: a person's removal must survive the agent, or you need to know later which records an agent wrote.

@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A C plain-text index filing values
+under a person's own keys, served to coding agents over MCP, read-only
+by default with one save verb.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="ais — Agent Memory Atlas">
+    <meta property="og:description" content="A C plain-text index filing
+values under a person's own keys, served to coding agents over MCP,
+read-only by default with one save verb.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ais — Agent Memory Atlas">
+    <meta name="twitter:description" content="A C plain-text index
+filing values under a person's own keys, served to coding agents over
+MCP, read-only by default with one save verb.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>ais — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "ais",
+      "description": "A C plain-text index filing values under a person's own keys, served to coding agents over MCP, read-only by default with one save verb.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A personal key index in plain text, served
+to agents over MCP with no delete on the agent's side</p>
+          <h1>ais</h1>
+          <p class="document-deck">A C plain-text index filing values
+under a person's own keys, served to coding agents over MCP, read-only
+by default with one save verb.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Anode1/ais">
+              <span>Source</span>
+              <strong>Anode1/ais</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Anode1/ais/commit/55fc6bddc6d7ae956c7a11ef572fe0694efbd9e5" title="55fc6bddc6d7ae956c7a11ef572fe0694efbd9e5">
+              <span>Analyzed revision</span>
+              <code>55fc6bdd…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Anode1--ais" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Anode1--ais</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Dual,
+the recipient's choice: GPL-2.0-or-later (COPYING) or MIT (LICENSE-MIT),
+stated in README.md and packaging; legacy/ is Apache-2.0; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>19,962
+lines of C in c/*.c besides tests, with mcp.c (1,419), ais.c (3,063),
+store.c (889) and compact.c (1,775) the memory path; 11,947 lines of
+Dart in the Flutter app</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>684
+commits from 4 May to 11 December 2026, 683 by Vasili Gavrilov; latest
+tag v0.3.48 (30 November 2026)</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>c/tests.c,
+204 engine test functions and 1,277 CHECK lines, run under ASan and
+UBSan in CI; tests/cli.sh, 659 assertions on the real binary, including
+173 on --mcp; sync, mesh and GUI suites beside them</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>ais is a personal index in plain text. A person files a value (a
+link, a path, a note, a secret) under keys of their choosing and recalls
+it by intersecting those keys. The same binary serves the index to a
+coding agent over MCP, so an agent reads, and with permission writes,
+memory that outlives its session. The notable part is the agent
+boundary. The server is read-only unless started as
+<code>ais --mcp rw</code>, it has no delete or edit verb at any setting,
+and it refuses to serve an index nobody named. The weak part sits under
+that boundary: a person's delete is a timestamped marker keyed on the
+value's hash, and any local save outranks it. An agent's
+<code>save</code> of a value the person deleted brings it back, and the
+reply reads as a key added to an existing record.</p>
+<p>The engine is C99 with no dependencies and no database. The README's
+measurement of key recall against grep comes from a paper, <em>Key
+Lookup versus File Search for a Coding Agent</em> (Vasili Gavrilov,
+Zenodo DOI 10.5281/zenodo.20764255, published 3 November 2026). It
+measures read cost only, and its harness lives in a separate
+repository.</p>
+<p><strong>Licence.</strong> The memory code carries no licence notice
+of its own. <code>c/ais.c</code>, <code>c/mcp.c</code>,
+<code>c/store.c</code> and the rest of <code>c/*.c</code> open with a
+module comment and no header. The dual grant, GPL-2.0-or-later or MIT,
+rests on <code>README.md:177</code>, <code>commercial/README.md</code>
+and <code>packaging/obs/debian.copyright:6-8</code>. The only in-file
+notices in <code>c/</code> are SPDX <code>GPL-2.0-or-later OR MIT</code>
+on the crypto wrapper and 2001 GPL-only headers on
+<code>c/Makefile:1-7</code> and the unbuilt <code>c/attic/</code>.
+GitHub labels the repository GPL-2.0, which hides the MIT option.
+Monocypher is vendored as BSD-2-Clause or CC0, and <code>legacy/</code>
+is Apache-2.0.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a value filed under keys. Nothing is extracted,
+summarised, embedded or judged. The person chooses the words, and the
+index returns exactly what was filed under them, or nothing
+(<code>README.md:63</code>).</p>
+<p>Who chooses the keys depends on which index the agent is given. On
+the person's own index the server tells the model to ask the person for
+keys and never to invent them (<code>c/mcp.c:1106-1108</code>,
+<code>:1122-1128</code>). On an index named with <code>-f</code> it
+tells the model the keys are a group's vocabulary, to reuse keys
+<code>tags</code> lists, and to save unasked what a later session would
+otherwise work out again (<code>c/mcp.c:1116-1120</code>,
+<code>:1130-1137</code>; <code>c/main.c:1222-1233</code>).</p>
+<p>A record has three states: live, deleted and compacted away. Delete
+appends <code>id|ts|hash</code> to <code>tomb</code>, and every read
+drops the id (<code>c/compact.h:1-8</code>,
+<code>c/merge.c:22-32</code>). Compaction drops the store line and keeps
+the hash-bearing tomb entry, so a peer that never saw the delete cannot
+push the value back (<code>c/ais.c:497-523</code>). A save of the same
+value with a newer time wins, and a local save carries no time, which
+counts as newest (<code>c/ais.c:441-451</code>, <code>:514-516</code>).
+An agent's <code>save</code> is a local save.</p>
+<p>The person is the only actor who can delete, detach or edit. The MCP
+surface has no such verb (<code>c/mcp.c:1376-1386</code>). The person's
+own delete asks for confirmation on a terminal unless <code>-y</code> is
+passed (<code>c/main.c:471-496</code>). The bundled Claude Code skill
+drives the CLI, so an agent with a shell can delete with <code>-y</code>
+(<code>.claude/skills/ais/SKILL.md:36</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — An agent's save and a person's delete meet at the value hash in tomb; a local save always wins, a stale peer's copy does not</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: An agent&#39;s save and a person&#39;s delete meet at the value hash in tomb; a local save always wins, a stale peer&#39;s copy does not
+flowchart TD
+  subgraph writers[&quot;Writers&quot;]
+    direction TB
+    agent[&quot;Agent over MCP&lt;br/&gt;ais --mcp rw&lt;br/&gt;tool_save&quot;]
+    person[&quot;Person at the CLI&lt;br/&gt;--del asks unless -y&quot;]
+    peer[&quot;Peer device&lt;br/&gt;sync bundle&quot;]
+    agent ~~~ person ~~~ peer
+  end
+  agent --&gt; put[&quot;ais_put with no time:&lt;br/&gt;counts as newest&quot;]
+  person --&gt; del[&quot;ais_del appends&lt;br/&gt;id, time, value hash&lt;br/&gt;to tomb&quot;]
+  peer --&gt; mput[&quot;merge put with&lt;br/&gt;the peer&#39;s line time&quot;]
+  del --&gt; tomb[(&quot;tomb file&quot;)]
+  put --&gt; chk{&quot;value hash&lt;br/&gt;in tomb?&quot;}
+  mput --&gt; chk
+  tomb -.-&gt; chk
+  chk --&gt;|&quot;no&quot;| store[(&quot;store line plus&lt;br/&gt;posting per key&quot;)]
+  chk --&gt;|&quot;local save&quot;| res[&quot;tomb entry removed,&lt;br/&gt;record restamped:&lt;br/&gt;back, no warning&quot;]
+  chk --&gt;|&quot;peer copy older&lt;br/&gt;than the delete&quot;| stay[&quot;stays deleted&quot;]
+  res --&gt; store
+  store --&gt; recall[&quot;recall: AND or OR merge&lt;br/&gt;tombstoned ids dropped&quot;]
+  recall --&gt; out[&quot;out_value: secrets as&lt;br/&gt;a marker, escaping&lt;br/&gt;blobs/ paths withheld&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One C binary, <code>ais</code>, is the engine and every front end.
+The CLI is the contract (<code>c/main.c</code>). <code>--mcp</code> runs
+a stdio JSON-RPC server inside the same process
+(<code>c/mcp.c:1388-1419</code>, dispatched from
+<code>c/main.c:1202-1236</code>). <code>--serve</code> runs a
+single-user web GUI bound to 127.0.0.1 (<code>c/serve.c</code>). The
+Flutter apps reach the engine through an FFI seam that materialises
+results for a garbage-collected host (<code>c/embed.c:1-6</code>). An
+MCPB bundle wraps <code>--mcp</code> with two settings, an index and a
+write switch (<code>mcpb/manifest.json</code>,
+<code>mcpb/ais-mcp</code>).</p>
+<p>An index is a directory of plain-text files
+(<code>doc/dev/LAYOUT.md:7-32</code>). The <code>store</code> holds one
+<code>id|ts|keys|value</code> line per write.
+<code>idx/&lt;prefix&gt;/&lt;key&gt;</code> holds a sorted posting list
+per key, and <code>off</code> maps an id to its byte offset.
+<code>tomb</code>, <code>ktomb</code>, <code>katt</code>,
+<code>edits</code>, <code>mts</code> and <code>sts</code> carry the
+facts that sync needs: deletes, key detaches and attaches, value edits
+and their times. Multi-line values go to <code>blobs/</code> and the
+store holds the path.</p>
+<p>Writers take an exclusive <code>flock</code> per operation and
+re-read <code>next_id</code> under it, and readers take no lock
+(<code>c/store.h:11-13</code>, <code>c/ais.c:403-418</code>). Several
+agents can each run their own <code>ais --mcp</code> against one index.
+Rewrites are written beside the old file and renamed over it
+(<code>doc/MCP.md:140</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run. There is no database, no model, no API key and no
+network unless the person starts <code>--serve</code> or
+<code>--sync</code>. Install is one binary; wiring an agent is
+<code>claude mcp add ais -- ais --mcp</code>. The store is readable and
+repairable with a text editor, and a damaged line is skipped by offset
+rather than failing the read (<code>doc/dev/LAYOUT.md:34-41</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Agent write.</strong> <code>handle</code> dispatches
+<code>tools/call</code> named <code>save</code> to
+<code>tool_save</code> (<code>c/mcp.c:1384</code>,
+<code>:971-1093</code>). It refuses when the server is read-only
+(<code>:987-990</code>), an empty or blank value, a value starting with
+the secret marker <code>aisc:</code> or with <code>blobs/</code>
+(<code>:1008-1015</code>), and any key the store would rename
+(<code>key_ok</code>, <code>:576-589</code>). It then calls
+<code>ais_put_value</code> (<code>:1045</code>), which sends a
+multi-line value to a blob and a single line to <code>ais_put</code>
+(<code>c/doc.c:485-511</code>). <code>ais_put</code> passes no timestamp
+(<code>c/ais.c:560-563</code>).</li>
+<li><strong>Engine write.</strong> <code>ais_put_at_k_resolved</code>
+(<code>c/ais.c:420-558</code>) finds the value by a store scan
+(<code>store_find_value</code>, <code>c/store.c:514</code>). A held
+value gains the new keys. A tombstoned one is resurrected when the save
+is newer (<code>:441-489</code>); a compacted one is checked by hash in
+<code>tomb</code> (<code>:497-523</code>). A new value gets an id
+reserved before the line is written (<code>:525-541</code>).</li>
+<li><strong>Recall.</strong> <code>tool_recall</code> validates keys,
+<code>match</code> and <code>limit</code>, then calls
+<code>ais_get_page</code> (<code>c/mcp.c:763-806</code>).
+<code>ais_get</code> opens one posting stream per key and runs the merge
+(<code>c/ais.c:2036-2061</code>); <code>merge_emit</code> drops any id
+in <code>tomb</code> (<code>c/merge.c:22-32</code>). Each row goes out
+through <code>out_value</code>, which replaces ciphertext with a marker
+and withholds a <code>blobs/</code> path that does not resolve inside
+the index (<code>c/mcp.c:445-456</code>).</li>
+<li><strong>Other reads.</strong> <code>find</code> is a case-folded
+substring scan over values (<code>c/find.c:1-4</code>,
+<code>c/mcp.c:808-849</code>); <code>tags</code>, <code>timeline</code>
+and <code>due</code> page the key list, the newest records and records
+under elapsed <code>due:DATE</code> keys
+(<code>c/mcp.c:851-913</code>).</li>
+<li><strong>Delete.</strong> <code>ais_del</code> appends to
+<code>tomb</code> under the writer lock, clears the record's edit and
+attach clocks, and discards a blob or secret payload
+(<code>c/ais.c:1465-1511</code>). <code>ais_compact</code> drops
+tombstoned lines and keeps the hash-bearing entries
+(<code>c/compact.h:3-7</code>).</li>
+<li><strong>Index choice.</strong> <code>ais_locate_how</code> reports
+which precedence step chose the index, and <code>--mcp</code> exits 2 on
+step 2, a <code>.ais/</code> found by walking up
+(<code>c/main.c:741-750</code>, <code>:1211-1220</code>).
+<code>-f</code> other than the home index sets <code>shared</code>
+(<code>:1222-1233</code>). The <code>initialize</code> reply names the
+index's absolute path (<code>c/mcp.c:1332-1346</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A store line is <code>id|ts|keys|value</code>, with <code>ts</code>
+the save time in UTC to the second (<code>c/store.h:3-9</code>). Ids are
+monotonic. A record can hold several value lines under one id. Keys are
+lower-cased over ASCII only, and a key is also a filename, capped at 255
+bytes (<code>doc/limitations.txt:13-20</code>).</p>
+<p>There is no scope field. The index directory is the boundary, chosen
+when the server starts. A default project key,
+<code>INDEX/project</code>, is prepended to the keys on CLI writes
+(<code>c/main.c:217-283</code>, <code>:1327</code>, <code>:1359</code>).
+It never filters a read, and the MCP save ignores it, so it is a habit
+of tagging rather than a scope.</p>
+<p>There is no epistemic field, no validity time and no author. One
+timestamp per line records when it was saved; <code>mts</code> records
+the last local edit and <code>sts</code> the time a resurrection must
+export at (<code>doc/dev/LAYOUT.md:17-18</code>). A record an agent
+filed is indistinguishable from one the person filed.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Recall is an exact key lookup: an AND or OR k-way merge over sorted
+posting files, streaming, with memory proportional to the number of keys
+(<code>c/merge.h:1-8</code>). There is no ranking, no fuzziness and no
+embedding. A miss returns <code>no match</code>. The server's
+instructions tell the model to retry with <code>match any</code>, then
+read <code>tags</code>, then fall back to <code>find</code>
+(<code>c/mcp.c:1148-1164</code>).</p>
+<p>Each tool takes a row budget from 1 to 1000 and refuses anything else
+rather than clamping it (<code>doc/MCP.md:63-70</code>). A reply that
+stopped at the budget says so, and only when another row exists
+(<code>c/mcp.c:755-761</code>, as tested at
+<code>tests/cli.sh:1845-1856</code>). The payload is the rows that
+matched. The paper's headline is about this property: the payload per
+question shrinks by about 69 times when the key returns a note rather
+than a path to read.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous and cheap: one store scan for the value, one
+append, one posting insert per key, under one <code>flock</code>. A
+saved record is recallable as soon as the call returns. No background
+pass touches the store; compaction and sync run when a person starts
+them.</p>
+<p>A value already held is not stored twice: the save adds its keys to
+the existing record and the reply names every key the record now carries
+(<code>c/mcp.c:1031-1072</code>). So an agent with <code>rw</code> can
+attach a key to any record whose value it can reproduce, a person's
+included.</p>
+<p><strong>An agent's save outranks a person's delete.</strong>
+<code>ais_put</code> calls the engine with a null time, and a null time
+is treated as newest (<code>c/ais.c:442</code>, <code>:514</code>). If
+the deleted line is still in the store, the tomb entry is removed and
+the line restamped (<code>:441-489</code>). If compaction already
+dropped it, the hash in <code>tomb</code> is found, removed, and a new
+record written (<code>:497-523</code>). The MCP reply for the first case
+is the existing-record branch,
+<code>added KEYS to existing record N</code>, because the pre-check that
+would say <code>already holds</code> reads through the tomb filter and
+finds nothing (<code>c/mcp.c:1041</code>, <code>:1050</code>,
+<code>:1067-1072</code>). The engine tests pin this as intended for a
+person re-saving (<code>c/tests.c:1386-1395</code>,
+<code>:6411-6429</code>). Nothing separates the agent's save from the
+person's.</p>
+<p>Inputs are filtered for shape, not content. The two reserved
+prefixes, key characters, key length, key count and request size are
+refused with a sentence the model can act on
+(<code>doc/MCP.md:163-178</code>). A prompt-injected value under the
+person's keys is stored like any other.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server offers five read tools and, with <code>rw</code>,
+<code>save</code> (<code>c/mcp.c:1358-1366</code>). Read-only replaces
+the save paragraph in the instructions with one saying saving is off and
+how to turn it on, rather than appending a contradiction
+(<code>c/mcp.c:1143-1146</code>). There is no automatic injection: the
+agent decides when to call. The project's own measurement, cited from
+<code>doc/MCP.md:111-115</code>, found that an agent left alone rarely
+saves.</p>
+<p>The second door is <code>.claude/skills/ais/SKILL.md</code>, which a
+person copies into a project. It drives the CLI, so it can update and
+delete by id, and it teaches <code>ais --del &lt;id&gt; -y</code>
+(<code>SKILL.md:36</code>, <code>:41-43</code>), which skips the
+terminal confirmation.</p>
+<p>Adapting this for another agent costs nothing beyond the stdio
+config. The design assumes one person per index, or a group that trusts
+every writer equally.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>What the agent cannot do is enforced by absence.</strong> No
+delete, edit, detach or rename handler is registered on the MCP surface,
+and <code>save</code> exists only when the server was started with
+<code>rw</code> (<code>c/mcp.c:1362-1366</code>,
+<code>:1376-1386</code>). That is a structural boundary, not a flag the
+model sets.</p>
+<p><strong>The index nobody named is refused.</strong> A cloned
+repository can ship a <code>.ais/</code>, and its values would reach the
+model as tool output. <code>--mcp</code> exits 2 on the walked-up step
+and names <code>-f</code> instead (<code>c/main.c:1211-1220</code>). The
+client configuration that names the index is the permission.</p>
+<p><strong>What the model never sees.</strong> Ciphertext goes out as
+<code>aisc: (encrypted, hidden)</code> from every tool,
+<code>find</code> included, and a <code>blobs/</code> value outside the
+index directory comes back withheld (<code>c/mcp.c:445-456</code>).
+Cleartext appears only at a terminal and never on a pipe
+(<code>doc/MCP.md:197-201</code>).</p>
+<p><strong>What nothing records.</strong> A record carries no writer. No
+append-only log of mutations exists: <code>tomb</code> is rewritten when
+a value is saved again (<code>tomb_remove</code>,
+<code>tomb_remove_hash</code>, <code>c/compact.c:191</code>,
+<code>:236</code>), compaction drops non-hash tomb entries, and
+<code>--compact --forget-deleted</code> purges the <code>edits</code>
+log (<code>c/compact.c:728</code>). These files are merge state for
+sync, not an audit.</p>
+<p><strong>Concurrency and loss.</strong> Writers serialise on
+<code>flock</code> and re-read <code>next_id</code> under it; the id is
+reserved before the line is written, so a crash skips an id rather than
+reusing one (<code>c/ais.c:534-541</code>). Merge is last-write-wins on
+wall-clock UTC, and the code names the consequence: a peer with a fast
+clock can resurrect a record deleted after its save
+(<code>c/ais.c:445-450</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The engine suite, <code>c/tests.c</code>, holds 204 test functions
+and runs under AddressSanitizer and UBSan in CI
+(<code>.github/workflows/sanitizers.yml:34-36</code>).
+<code>tests/cli.sh</code> drives the built binary with 659 assertions,
+including 173 on <code>--mcp</code>, and runs on Windows in CI
+(<code>.github/workflows/native-windows.yml:83-84</code>). I ran
+neither.</p>
+<p><strong>The negative retrieval case.</strong> <code>test_del</code>
+files ids 1 and 2 under <code>linux</code> and <code>network</code>,
+deletes id 1, and asserts the AND query returns exactly the survivor,
+and that the dump drops the deleted path while keeping the other
+(<code>c/tests.c:882-908</code>). The result is populated, so the case
+cannot pass on an empty retriever.
+<code>test_sync_stale_peer_cannot_resurrect</code> asserts a stale
+peer's bundle leaves a deleted value deleted after compaction
+(<code>c/tests.c:6382-6405</code>).</p>
+<p><strong>The MCP boundary.</strong> <code>tests/cli.sh</code> asserts
+that a read-only save is refused and writes nothing
+(<code>:1768-1771</code>), that the walked-up index exits 2 with nothing
+on stdout (<code>:2087-2104</code>), that ciphertext and an escaping
+path never appear in a reply (<code>:1902-1914</code>), and that AND
+recall leaves the other record out (<code>:1746-1748</code>).</p>
+<p><strong>What is missing.</strong> No case asserts what an agent's
+save does to a value the person deleted, and the two engine tests that
+cover a local re-save assert that it comes back
+(<code>c/tests.c:1386-1395</code>, <code>:6411-6429</code>). The paper
+measures retrieval cost over a private 100k-line project; its harness
+and a public stand-in are in a separate repository, which I did not
+open. The README's link for the save measurement,
+<code>experiment/memory/README.md</code>, names a directory not in this
+tree; <code>doc/MCP.md:114</code> links the articles repository
+instead.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li>Put destructive verbs off the agent's tool surface entirely, and
+make the write verb a startup switch the client configuration carries,
+not an argument the model passes.</li>
+<li>Refuse to serve a memory store discovered from the working
+directory. Serve only what the configuration names, and say its absolute
+path in the server's instructions.</li>
+<li>Replace the save paragraph when writes are off, rather than
+appending a "no save" note after it, so the model is never told
+both.</li>
+<li>Withhold, rather than redact, any stored value that names a path
+outside the store, and keep the row's id so the model can report
+it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li>A delete marker keyed on the value that any local write outranks. It
+stops stale peers and not the agent; if an agent writes, give it a time
+that cannot beat a person's delete, or refuse the value and say so.</li>
+<li>A save reply that describes a resurrection as a key added. The agent
+cannot tell the person that something they removed is back.</li>
+<li>Records with no writer field once a second kind of writer
+exists.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person who wants their own filing, in their own words,
+to be cheap for an agent to read, and who is content to be the only one
+who corrects it. It also suits a small group that trusts every writer
+alike. Walk away if an agent must not reintroduce what a person removed,
+or if you need to know later which records an agent wrote: neither is
+representable here without new fields.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether a planned writer field or agent-stamped time exists in an
+issue or branch; <code>doc/ROADMAP.md</code> was not read for it.</li>
+<li>Whether the paper's later versions change the recall measurement;
+the Zenodo landing page now resolves to version 4.</li>
+<li>How the Flutter apps present an agent-written record on the phone
+after sync; the app source was not read.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>c/store.h</code>,
+<code>c/store.c</code>, <code>c/compact.h</code>,
+<code>c/compact.c</code>, <code>doc/dev/LAYOUT.md</code>,
+<code>doc/dev/LOCKING.md</code>.</li>
+<li><strong>Write path:</strong> <code>c/ais.c</code>
+(<code>ais_put</code>, <code>ais_put_at_k_resolved</code>,
+<code>ais_del</code>), <code>c/doc.c</code>
+(<code>ais_put_value</code>).</li>
+<li><strong>Retrieval:</strong> <code>c/ais.c</code>
+(<code>ais_get</code>, <code>ais_get_page</code>),
+<code>c/merge.c</code>, <code>c/find.c</code>.</li>
+<li><strong>MCP and integration:</strong> <code>c/mcp.c</code>,
+<code>c/mcp.h</code>, <code>c/main.c</code> (<code>CMD_MCP</code>,
+project keys), <code>mcpb/manifest.json</code>,
+<code>mcpb/ais-mcp</code>, <code>.claude/skills/ais/SKILL.md</code>,
+<code>doc/MCP.md</code>.</li>
+<li><strong>Tests:</strong> <code>c/tests.c</code>,
+<code>tests/cli.sh</code>, <code>tests/README.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each pattern was first
+run against a term it ought to match.</p>
+<ul>
+<li><code>grep -o -E 'name\\":\\"[a-z_]+' c/mcp.c | sort -u</code> —
+<code>ais</code>, <code>due</code>, <code>find</code>,
+<code>recall</code>, <code>save</code>, <code>tags</code>,
+<code>timeline</code>; no delete, edit or update tool.</li>
+<li><code>git grep -n -E 'ais_del|ais_set_value|ais_update|ais_untag' -- c/mcp.c</code>
+— no match; control <code>git grep -c 'ais_put_value' -- c/mcp.c</code>
+— 3.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|validity' -- c</code>
+— no match; control <code>git grep -n -i valid -- c/ais.h</code> —
+matches.</li>
+<li><code>git grep -n -i -E 'confidence|verified|unverified|candidate' -- c</code>
+— build, vendoring and compaction comments only; no status field.</li>
+<li><code>git grep -c -i -E 'embedding|cosine' -- 'c/*.c' 'c/*.h'</code>
+— no match; control <code>git grep -c -i tomb -- c/merge.c</code> —
+2.</li>
+<li><code>git grep -n -i project -- c/mcp.c</code> — instruction text
+and a comment only; the MCP save never reads
+<code>INDEX/project</code>.</li>
+<li><code>git ls-files | grep -c '^experiment/'</code> — 0; control
+<code>git ls-files | grep -c '^tests/'</code> — 70.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/Anode1/ais/commit/55fc6bddc6d7ae956c7a11ef572fe0694efbd9e5"><code class="commit-id" title="55fc6bddc6d7ae956c7a11ef572fe0694efbd9e5">55fc6bdd…</code></a>
+— first report, at 55fc6bd (a README edit after the v0.3.48 release),
+dated 11 December 2026. One mark, <code>negative_eval</code>. Screened
+before reading, nothing executed: a <code>.claude/settings.json</code>
+PostToolUse hook, Makefiles and an <code>AGENTS.md</code>, all read as
+data. Read only with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run. The paper's Zenodo record was read for its
+abstract.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

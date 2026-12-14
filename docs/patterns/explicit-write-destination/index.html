@@ -319,6 +319,18 @@ person chose is a directory, not a project. A bare name resolves to
 project's <code>.mcp.json</code>, and no read filters notes by the
 agent-supplied <code>repo</code> anchor, so the same name installed in
 two repositories is one journal for both.</p>
+<p><a href="../../systems/ais/">ais</a> removes the choice the same way
+and closes the default Pikelet leaves open. Its MCP <code>save</code>
+takes no destination; it writes the one index the server opened, which
+<code>-f</code>, the current named index or <code>~/.ais</code> chose
+when the client started it (<code>c/main.c:741-750</code>). The one
+implicit source, a <code>.ais/</code> found by walking up from the
+working directory, is refused with exit 2 and a line naming
+<code>-f</code>, so a cloned repository's index never becomes the
+agent's store, and a test pins the refusal
+(<code>c/main.c:1211-1220</code>; <code>tests/cli.sh:2087-2104</code>).
+The <code>initialize</code> reply states the served index's absolute
+path (<code>c/mcp.c:1332-1346</code>).</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Make the destination a required argument of every write and mutate

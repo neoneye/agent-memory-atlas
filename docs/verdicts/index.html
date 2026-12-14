@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 989 reports.</strong></p>
+<p><strong>This page covers all 990 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41321,6 +41321,46 @@ the next accidental re-learn.</li>
 <li>Do not copy when: a forgotten value must stay forgotten, a project
 boundary must hold without the agent's cooperation, or a write must wait
 for a person.</li>
+</ul>
+<h3 id="ais"><a href="../systems/ais/"><code>ais</code></a></h3>
+<ul>
+<li>Best idea: <strong>destructive verbs absent from the agent's
+surface, and the write bit set by the client's configuration.</strong>
+<code>handle</code> registers five read tools and lists
+<code>save</code> only when <code>ais --mcp rw</code> started the
+server; no delete, edit, detach or rename handler exists
+(<code>c/mcp.c:1358-1366</code>, <code>:1376-1386</code>).</li>
+<li>Second idea: refusing to serve an index nobody named.
+<code>--mcp</code> exits 2 on a <code>.ais/</code> found by walking up,
+and the <code>initialize</code> reply states the served index's absolute
+path (<code>c/main.c:1211-1220</code>,
+<code>c/mcp.c:1332-1346</code>).</li>
+<li>Biggest risk: <strong>an agent's save resurrects what the person
+deleted.</strong> <code>ais_put</code> passes no time, a null time beats
+any tombstone, and the reply takes the existing-record branch,
+<code>added KEYS to existing record N</code>
+(<code>c/ais.c:441-451</code>, <code>:514-516</code>;
+<code>c/mcp.c:1067-1072</code>).</li>
+<li>Second risk: nothing records who wrote a record, so an agent's
+filing and the person's are indistinguishable on every surface, and an
+agent with <code>rw</code> can attach keys to any record whose value it
+reproduces.</li>
+<li>Most reusable component: <code>c/mcp.c</code> — a dependency-free
+stdio MCP server whose tool descriptions and instructions change with
+the write bit and the index's ownership, with <code>out_value</code>
+withholding ciphertext and escaping paths.</li>
+<li>Maturity impression: GPL-2.0-or-later or MIT at the recipient's
+choice, stated in the README and packaging rather than in the engine's
+files; no rider; SECURITY.md asks for private reports. 684 commits from
+4 May to 11 December 2026, all but one by the author, tag v0.3.48; about
+20,000 lines of C in the engine with 204 engine test functions under
+sanitizers in CI and 659 CLI assertions. One mark,
+<code>negative_eval</code>.</li>
+<li>Study when: you want an agent to read a person's own filing cheaply
+and exactly, and want the agent's write and delete powers bounded by
+what the server registers rather than by what the model is asked.</li>
+<li>Do not copy when: a person's removal must survive the agent, or you
+need to know later which records an agent wrote.</li>
 </ul>
         </article>
       </div>
