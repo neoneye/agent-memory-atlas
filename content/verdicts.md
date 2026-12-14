@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 988 reports.**
+**This page covers all 989 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9203,3 +9203,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 in `LICENSE` and `pyproject.toml`, no rider; the storage engine is a second Apache-2.0 repository named by a version floor with no lockfile. 21,948 lines of library Python and 4,381 in the MCP server; 195 commits from 25 July to 11 December 2026, 193 by one author; 761 test functions, the database ones against real PostgreSQL in CI. Two arXiv papers by the author. The LongMemEval headline recomputes from the committed panel file; the committed official GPT-4o regrade gives 71.3% and is reported nowhere; the LoCoMo figure has no committed per-question output.
 - Study when: you want valid time and belief time on graph relations in PostgreSQL, with a read path that honours both on every channel and tests that hold a superseded value out of a populated result.
 - Do not copy when: tenants must not reach each other through the agent's own tool arguments, or derived summaries must respect supersession.
+
+### [`crbro-memory`](../systems/crbro-memory/)
+- Best idea: **a retirement that the write path reads.** A superseded or retracted fact stays in the neuron file, every read path drops it, and `learn` refuses the same case-insensitive, whitespace-normalised text in that neuron with `skipped_retired`, the date and the note, pointing at `crbro_revise status=active` for a deliberate reversal (`src/engine/cortex.ts:1190-1203`, `src/server.ts:968-976`).
+- Second idea: **every hit re-validated against the file.** `materializeResults` re-reads each candidate neuron and `chunkVive` drops retired chunks, so an index that missed an update cannot serve a corrected fact; the hooks that read the brain directly apply the same filter (`src/search/index.ts:1508-1520`, `:1770-1797`, `hooks/crbro-subagent.mjs:90-93`).
+- Biggest risk: **forget is weaker than retract.** `crbro_forget` removes the entry and prunes its `entry_status` key after a quarantine copy, which deletes the record the learn check consults, so the line that had to leave the disk is the one that can be learned again (`src/engine/cortex.ts:2096-2125`).
+- Second risk: **every verb is the agent's.** The project filter needs `scope=project` and the default only boosts; the confirm tokens of a whole-neuron forget, a share and a secret overwrite go back to the caller; and `crbro_boot` installs and refreshes a Claude Code mod without asking (`src/server.ts:1146-1155`, `:352`).
+- Most reusable component: `Cortex.learn`'s retired-match branch with `skipped_retired`, together with `SearchEngine.chunkVive` — a value check on write and a file check on read.
+- Maturity impression: MIT with no rider and a SECURITY.md asking for private reports; 199 commits from 7 May to 15 November 2026, 196 by the author, version 2.12.1; 29,554 lines of TypeScript under `src` and about 1,177 Vitest cases in 108 files, run in CI with a retrieval and secret-filter benchmark gate; pre-registered agentic benchmarks whose committed failures recompute from their JSON. Four marks: `tombstone`, `trust_state`, `scope_enforced`, `negative_eval`.
+- Study when: you want a single-user memory a person can read and repair as JSON, whose corrections stay out of every read path and out of the next accidental re-learn.
+- Do not copy when: a forgotten value must stay forgotten, a project boundary must hold without the agent's cooperation, or a write must wait for a person.

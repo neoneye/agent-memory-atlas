@@ -568,6 +568,8 @@ first row's reason and time.
 
 **[DevMemory](../../systems/devmemory/) consults a value hash before admission, for the state that does not mean "wrong".** Its duplicate check matches a whitespace-insensitive SHA-256 of type, title and content against `active` and `archived` rows, so an archived note's exact text is refused as a duplicate (`src/core/engine.ts:563-576`). Superseded rows, where corrections put the old value, are skipped, so the corrected text saved again lands active beside its replacement. A changed character passes either way, which `test/unit/duplicates.test.ts:26-32` asserts. The repair is one word in the status list, and it would still be archival keyed on exact text.
 
+**[CRBRO](../../systems/crbro-memory/) makes that repair, and loses the block on the verb meant for what must not come back.** `learn` looks the new text up in the same neuron, case-insensitive and whitespace-normalised, and a superseded or retracted fact returns `skipped_retired` with nothing written; decisions, patterns, errors and debts are checked against their `entry_status` hash the same way (`src/engine/cortex.ts:1190-1203`, `:1114-1121`). The miner, the import CLI and the browser view all write through that method, and `tests/surface2.test.ts:501-533` asserts the refusal for a fact and a pattern and its lifting by reactivation. The block is per neuron and exact. `crbro_forget` deletes the row and prunes its status key (`:2096-2125`), so a forgotten line, unlike a retracted one, is stored again the next time it is learned.
+
 ### Sorted by what actually stops the value
 
 The mark covers four different mechanisms. The table sorts the holders this page

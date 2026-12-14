@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 988 reports.</strong></p>
+<p><strong>This page covers all 989 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41272,6 +41272,55 @@ tests that hold a superseded value out of a populated result.</li>
 <li>Do not copy when: tenants must not reach each other through the
 agent's own tool arguments, or derived summaries must respect
 supersession.</li>
+</ul>
+<h3 id="crbro-memory"><a
+href="../systems/crbro-memory/"><code>crbro-memory</code></a></h3>
+<ul>
+<li>Best idea: <strong>a retirement that the write path reads.</strong>
+A superseded or retracted fact stays in the neuron file, every read path
+drops it, and <code>learn</code> refuses the same case-insensitive,
+whitespace-normalised text in that neuron with
+<code>skipped_retired</code>, the date and the note, pointing at
+<code>crbro_revise status=active</code> for a deliberate reversal
+(<code>src/engine/cortex.ts:1190-1203</code>,
+<code>src/server.ts:968-976</code>).</li>
+<li>Second idea: <strong>every hit re-validated against the
+file.</strong> <code>materializeResults</code> re-reads each candidate
+neuron and <code>chunkVive</code> drops retired chunks, so an index that
+missed an update cannot serve a corrected fact; the hooks that read the
+brain directly apply the same filter
+(<code>src/search/index.ts:1508-1520</code>, <code>:1770-1797</code>,
+<code>hooks/crbro-subagent.mjs:90-93</code>).</li>
+<li>Biggest risk: <strong>forget is weaker than retract.</strong>
+<code>crbro_forget</code> removes the entry and prunes its
+<code>entry_status</code> key after a quarantine copy, which deletes the
+record the learn check consults, so the line that had to leave the disk
+is the one that can be learned again
+(<code>src/engine/cortex.ts:2096-2125</code>).</li>
+<li>Second risk: <strong>every verb is the agent's.</strong> The project
+filter needs <code>scope=project</code> and the default only boosts; the
+confirm tokens of a whole-neuron forget, a share and a secret overwrite
+go back to the caller; and <code>crbro_boot</code> installs and
+refreshes a Claude Code mod without asking
+(<code>src/server.ts:1146-1155</code>, <code>:352</code>).</li>
+<li>Most reusable component: <code>Cortex.learn</code>'s retired-match
+branch with <code>skipped_retired</code>, together with
+<code>SearchEngine.chunkVive</code> — a value check on write and a file
+check on read.</li>
+<li>Maturity impression: MIT with no rider and a SECURITY.md asking for
+private reports; 199 commits from 7 May to 15 November 2026, 196 by the
+author, version 2.12.1; 29,554 lines of TypeScript under
+<code>src</code> and about 1,177 Vitest cases in 108 files, run in CI
+with a retrieval and secret-filter benchmark gate; pre-registered
+agentic benchmarks whose committed failures recompute from their JSON.
+Four marks: <code>tombstone</code>, <code>trust_state</code>,
+<code>scope_enforced</code>, <code>negative_eval</code>.</li>
+<li>Study when: you want a single-user memory a person can read and
+repair as JSON, whose corrections stay out of every read path and out of
+the next accidental re-learn.</li>
+<li>Do not copy when: a forgotten value must stay forgotten, a project
+boundary must hold without the agent's cooperation, or a write must wait
+for a person.</li>
 </ul>
         </article>
       </div>
