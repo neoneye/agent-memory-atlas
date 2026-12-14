@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **992 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **993 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -326,6 +326,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/evomemnav/"><span class="az-id">EvoMemNav</span><span class="az-what">Navigation priors written from its own stop verdicts</span><code class="az-repo">caicaiya123/EvoMemNav</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/evox-genesis/"><span class="az-id">EvoX Genesis</span><span class="az-what">The directory is the memory unit</span><code class="az-repo">EMI-Group/genesis</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Human review</span></span></a></li>
 <li><a class="az-row" href="../systems/exomem/"><span class="az-id">Exomem</span><span class="az-what">Governed memory over a Markdown vault the user owns</span><code class="az-repo">Artexis10/exomem</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>
+<li><a class="az-row" href="../systems/externalbrain/"><span class="az-id">External Brain</span><span class="az-what">A self-hosted MCP server and webapp that turns coding-agent sessions into typed rules shared across tools, projects and an organisation</span><code class="az-repo">bejranonda/ExternalBrain</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Human review</span><span class="az-cap">Negative evals</span></span></a></li>
 </ul>
 
 ## F

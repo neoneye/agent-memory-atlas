@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 991 of 992 screened at the report's current pin.**
+**Progress: 992 of 993 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 483 |
+| Repositories with an auto-run surface (`RUNS`) | 484 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 457 |
 | Repositories with build-time execution (`EXEC`) | 712 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -188,6 +188,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`everything-claude-codex`](../../content/systems/everything-claude-codex.md) | `hooks/` |
 | [`evolving-profile`](../../content/systems/evolving-profile.md) | `claude-code/desktop-plugin/ep-desktop-bridge/.claude-plugin/plugin.json`, `claude-code/desktop-plugin/ep-desktop-bridge/hooks/`, `claude-code/desktop-plugin/ep-desktop-bridge/hooks/hooks.json` |
 | [`exomem`](../../content/systems/exomem.md) | `.claude-plugin/`, `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/hooks/`, `plugins/claude-code/hooks/hooks.json`, `plugins/hosted/generated/claude/.claude-plugin/plugin.json`, `plugins/hosted/generated/claude/.mcp.json`, `server.json` |
+| [`externalbrain`](../../content/systems/externalbrain.md) | `.githooks/` |
 | [`farm`](../../content/systems/farm.md) | `.gitmodules` |
 | [`fava-trails`](../../content/systems/fava-trails.md) | `.vscode/settings.json` |
 | [`fernme`](../../content/systems/fernme.md) | `.claude-plugin/`, `packaging/claude/plugins/fernme-docs/.claude-plugin/plugin.json`, `packaging/claude/plugins/fernme-docs/.mcp.json`, `packaging/claude/plugins/fernme-memory/.claude-plugin/plugin.json`, `packaging/claude/plugins/fernme-memory/.mcp.json` |

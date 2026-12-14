@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted MCP server and
+webapp that extracts typed coding rules from agent sessions into
+Postgres and pgvector, shared across tools, projects and organisation
+members.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="External
+Brain — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted MCP server
+and webapp that extracts typed coding rules from agent sessions into
+Postgres and pgvector, shared across tools, projects and organisation
+members.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="External
+Brain — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted MCP server
+and webapp that extracts typed coding rules from agent sessions into
+Postgres and pgvector, shared across tools, projects and organisation
+members.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>External Brain — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "External Brain",
+      "description": "A self-hosted MCP server and webapp that extracts typed coding rules from agent sessions into Postgres and pgvector, shared across tools, projects and organisation members.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A self-hosted MCP server and webapp that
+turns coding-agent sessions into typed rules shared across tools,
+projects and an organisation</p>
+          <h1>External Brain</h1>
+          <p class="document-deck">A self-hosted MCP server and webapp
+that extracts typed coding rules from agent sessions into Postgres and
+pgvector, shared across tools, projects and organisation members.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/bejranonda/ExternalBrain">
+              <span>Source</span>
+              <strong>bejranonda/ExternalBrain</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/bejranonda/ExternalBrain/commit/d03e538854c733d71aba5fa5fcdef6715c68690b" title="d03e538854c733d71aba5fa5fcdef6715c68690b">
+              <span>Analyzed revision</span>
+              <code>d03e5388…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/bejranonda--ExternalBrain" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>bejranonda--ExternalBrain</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE (copyright 2026 bejranonda and External Brain contributors);
+no rider. .github/SECURITY.md asks for private disclosure through GitHub
+advisories</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>About
+55,000 lines of TypeScript outside tests: the MCP server 3,357, the core
+package 11,498 (kea.ts 984, kra.ts 451, scope-filter.ts 502,
+autoskill.ts 926), the worker 1,267 and the Next.js webapp 39,457; a
+702-line Prisma schema and 22 migrations</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>379
+commits from 2 June to 8 December 2026, nearly all by Werapol Bejranonda
+under three author names; latest tag v2.25.2 on 1 December 2026; the
+author's hosted trial closed on 14 December 2026 and the repository
+stays open for self-hosting</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>110
+Vitest files with about 1,130 cases and 37 Playwright specs; the
+database-backed suites skip without PostgreSQL, and CI runs them against
+a pgvector service with REQUIRE_TEST_DB=1 so a skip fails</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>External Brain is a self-hosted MCP server and Next.js webapp that
+keeps one store of coding rules for several agents, projects and
+teammates. An agent opens a session with its task, is handed up to five
+matching rules, logs events, and reports learnings at close. A worker
+then extracts typed rules, proposes skill changes, decays unused rules
+and merges duplicates. The notable part is the read boundary. One owner
+gate, bound to the token's user, sits in front of every semantic query.
+Org sharing widens it only by membership the server re-reads. The weak
+part is the background passes, which do not keep the boundaries the read
+path keeps. The nightly merge joins duplicates across projects and
+visibility without a test or an audit row, and extraction will re-learn
+a rule a user retired.</p>
+<p>The agent is the main writer: it teaches rules and submits learnings,
+and the worker mines a session summary only when none were sent.
+Knowledge is a ranked candidate for injection rather than a belief:
+nothing marks a rule as doubted, only less used. A person enters at two
+places. Autoskill proposals wait in the webapp until someone applies
+them, and a teammate's rule can be retired only by naming the rule that
+replaces it.</p>
+<p>The repository documents its own defects at unusual length.
+<code>docs/KNOWN_ISSUES.md</code> and <code>docs/APPROACH.md</code>
+record each audit finding, the fix and how the defect passed review.
+Source comments name the issue a predicate came from. That makes the
+code cheap to audit and the history easy to follow. It does not attempt
+validity time, a value-keyed tombstone or an epistemic state.</p>
+<p><strong>Licence.</strong> MIT, with the full grant in
+<code>LICENSE</code> and no rider. The tree honours it: the migrations,
+tests, benchmark harnesses and deployment files are committed.
+<code>.github/SECURITY.md</code> asks that vulnerabilities go through
+GitHub's private advisory channel rather than public issues.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>Knowledge row</strong>: a trigger, a rule and a
+rationale, typed as one of <code>reflex</code>, <code>recipe</code>,
+<code>heuristic</code>, <code>principle</code>,
+<code>anti_principle</code> or <code>action_item</code>
+(<code>packages/db/prisma/schema.prisma:227-293</code>). A rule has an
+owner, an optional project, a <code>scope</code> naming who it is about
+and a <code>visibility</code> naming who may see it. Action items are
+tasks and are kept out of semantic retrieval by one shared predicate
+(<code>packages/core/src/kra.ts:31</code>).</p>
+<p><strong>A rule enters four ways.</strong> The agent teaches one
+directly with <code>brain_teach_knowledge</code>, at confidence 1.0
+(<code>apps/mcp-server/src/tools/teach.ts:216-232</code>). The agent
+submits learnings at session close, and the worker's KEA either refines
+them through a judge or mines the session summary when none were sent
+(<code>packages/core/src/kea.ts:157-265</code>). A daily cross-session
+pass looks for patterns repeated across a user's recent sessions
+(<code>packages/core/src/kea.ts:519-612</code>). And a person applies an
+autoskill proposal in the webapp
+(<code>packages/core/src/autoskill.ts:617-661</code>). A user decision
+taught with <code>scope: "project"</code> and a <code>decision</code>
+tag becomes <code>visibility: "org"</code>, which is how a teammate's
+agent sees it
+(<code>apps/mcp-server/src/tools/teach.ts:211-220</code>).</p>
+<p><strong>A rule fades by arithmetic.</strong> <code>decayScore</code>
+is recomputed nightly from days since last use, on a 90-day half-life
+that halves for rules with five or more outcomes and poor effectiveness,
+and doubles for good ones
+(<code>packages/core/src/evolution.ts:26-31</code>,
+<code>:80-139</code>). Injection drops a rule below 0.3
+(<code>packages/core/src/kra.ts:221</code>). Decisions are exempt
+(<code>packages/core/src/evolution.ts:35-37</code>, <code>:96</code>).
+Outcomes move counters, not states: <code>knowledgeUsed</code> at close
+and every rule injected into the session bump <code>successCount</code>
+or <code>failureCount</code>
+(<code>apps/mcp-server/src/tools/report.ts:197-235</code>,
+<code>packages/core/src/knowledge-stats.ts:77-103</code>).</p>
+<p><strong>A rule dies by <code>deletedAt</code>, and never by
+verdict.</strong> Five paths set it: the webapp's delete,
+<code>brain_retire_knowledge</code>, supersession by a new decision, the
+nightly duplicate merge, and an admin reset
+(<code>packages/core/src/knowledge-retire.ts:207-212</code>,
+<code>packages/core/src/knowledge-stats.ts:45-68</code>,
+<code>packages/core/src/evolution.ts:203-221</code>). No path records
+the rejected value where extraction would see it. KEA's duplicate check
+reads live rows only (<code>packages/core/src/kea.ts:845</code>), so the
+same rule extracted from the next session is written again as new.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Four writers and three gates: what the agent and the worker write goes live at once, a proposal waits for a person, and a retired rule is invisible to the extractor that could write it again</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Four writers and three gates: what the agent and the worker write goes live at once, a proposal waits for a person, and a retired rule is invisible to the extractor that could write it again
+flowchart TD
+  subgraph writers [&quot;Writers&quot;]
+    direction TB
+    teach[&quot;brain_teach_knowledge&lt;br/&gt;confidence 1.0, live now&quot;]
+    kea[&quot;KEA in the worker&lt;br/&gt;refine or mine, up to 3&quot;]
+    prop[&quot;autoskill proposal&lt;br/&gt;status pending&quot;]
+    teach ~~~ kea ~~~ prop
+  end
+  prop --&gt; person{&quot;Person in the webapp&lt;br/&gt;NextAuth session&quot;}
+  person --&gt;|&quot;apply&quot;| row
+  person --&gt;|&quot;reject&quot;| rej[&quot;status rejected&quot;]
+  writers --&gt; row[&quot;Knowledge row&lt;br/&gt;owner, project,&lt;br/&gt;visibility, scope&quot;]
+  row --&gt; gate{&quot;Owner gate&lt;br/&gt;ownerUserId = token user&lt;br/&gt;or org row in a&lt;br/&gt;verified org&quot;}
+  gate --&gt; filt{&quot;Project filter&lt;br/&gt;deletedAt IS NULL&lt;br/&gt;decayScore over 0.3&quot;}
+  filt --&gt; inject[&quot;brain_start_session&lt;br/&gt;top 5 injected&quot;]
+  row --&gt; night[&quot;Nightly merge&lt;br/&gt;same owner, cosine 0.92&lt;br/&gt;any project or visibility&quot;]
+  night --&gt;|&quot;younger row&quot;| dead[&quot;deletedAt set&lt;br/&gt;no audit row&quot;]
+  row --&gt; retire[&quot;brain_retire_knowledge&lt;br/&gt;deletedAt and&lt;br/&gt;AuditLog snapshot&quot;]
+  retire --&gt; dead
+  dead -.-&gt;|&quot;dedup reads live rows only&quot;| kea</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A pnpm and Turborepo monorepo in TypeScript.
+<code>apps/mcp-server</code> is the MCP server, <code>apps/worker</code>
+runs pg-boss jobs, <code>apps/web</code> is a Next.js 16 webapp with its
+REST API, and <code>packages/core</code> holds the extraction,
+retrieval, scope, decay and audit logic all three share.
+<code>packages/db</code> is the Prisma 7 client.</p>
+<p>Everything durable is in one PostgreSQL database with the
+<code>vector</code> extension: Knowledge, Skill, Session and
+SessionEvent, the injection ledger
+<code>SessionKnowledgeApplication</code>, autoskill proposals, the audit
+log, organisations, projects, members, invites and MCP tokens stored as
+SHA-256 hashes (<code>apps/mcp-server/src/auth.ts:23-59</code>). pg-boss
+keeps its queues in the same database. A full-text GIN index over
+session prompts is a migration
+(<code>packages/db/sql/session-fts-index.sql</code>).</p>
+<p>The model calls go to a configurable chain: Gemini, GLM, OpenAI,
+Anthropic and DashScope for chat, and an embedding provider for the
+1536-dimension vectors (<code>packages/core/src/llm.ts</code>,
+<code>packages/core/src/embedding.ts</code>). A backfill job re-embeds
+every row whose <code>embeddingModel</code> differs from the active
+model, every ten minutes
+(<code>apps/worker/src/index.ts:470</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Docker Compose on one VM (<code>deploy/docker-compose.yml</code>):
+Postgres with pgvector, the webapp, the MCP server, the worker and a
+scheduled database backup, with Redis and a Caddy proxy behind an
+<code>edge</code> profile. An embedding provider key is needed before a
+rule can be stored with a vector, and a chat key for KEA, autoskill
+classification and the Oracle; with no embedding provider a session
+still opens and returns no rules
+(<code>apps/mcp-server/src/tools/start-session.ts:239-248</code>). A
+fresh deployment is locked until an auth mode is chosen
+(<code>apps/web/lib/brain/auth.ts:50-89</code>). The store is not
+hand-repairable as files. It is, however, exportable from the webapp as
+JSON and Markdown and importable into another instance, which is what
+the author's own hosted trial asked its users to do before it closed
+(<code>docs/SUNSET.md</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Session open and injection.</strong>
+<code>brain_start_session</code> resolves the project with the shared
+<code>resolveProjectForCall</code>, creates the session row, then calls
+<code>kra.retrieve(prompt, context, 5)</code> with the org scope from
+<code>resolveOrgScope</code> and returns the formatted bundle as
+<code>relevantKnowledge</code>
+(<code>apps/mcp-server/src/tools/start-session.ts:111-132</code>,
+<code>:161-176</code>, <code>:206-249</code>). Retrieval failure is
+logged and the session opens without rules. An open-action-item block is
+added when <code>V2_ACTION_ITEMS</code> is on
+(<code>:259-288</code>).</p>
+<p><strong>Retrieval.</strong> <code>fetchCandidates</code> embeds the
+prompt and runs one pgvector query for 50 candidates under the owner
+gate, the action-item exclusion and the project filter
+(<code>packages/core/src/kra.ts:142-236</code>). <code>scoreItem</code>
+weighs similarity 0.7 and success, recency, context fit and confidence
+0.08, 0.08, 0.08 and 0.06 (<code>:268-328</code>).
+<code>diversify</code> stops at a 0.45 score floor and takes at most
+three per type (<code>:358-372</code>). <code>recordInjection</code>
+writes the <code>injected</code> ledger only for a session the caller
+owns, and bumps <code>usageCount</code> (<code>:415-451</code>).</p>
+<p><strong>Close and extraction.</strong>
+<code>brain_report_session_outcome</code> stores up to five learnings as
+events, closes the session, computes a session quality score, bumps
+counters and enqueues <code>kea.extract</code> and
+<code>autoskill.run</code>
+(<code>apps/mcp-server/src/tools/report.ts:168-276</code>). The worker
+runs KEA with concurrency one: user decisions bypass the judge and are
+tagged <code>decision</code>, other learnings go through the refine
+judge, and a session with none is mined
+(<code>packages/core/src/kea.ts:157-217</code>).
+<code>applyQualityFilter</code> keeps findings at confidence 0.7 or
+more, of minimum length and not generic, and drops a near duplicate
+after bumping the existing row (<code>:811-866</code>).
+<code>persist</code> writes each finding, its embedding and its
+<code>extracted_from</code> ledger row in one transaction
+(<code>:872-937</code>).</p>
+<p><strong>Correction.</strong> <code>brain_retire_knowledge</code> and
+<code>retireKnowledgeById</code> retire an own row freely and a
+teammate's only with a live, visible <code>replacedById</code>
+(<code>packages/core/src/knowledge-retire.ts:137-250</code>).
+<code>brain_teach_knowledge</code>'s <code>supersedesKnowledgeId</code>
+retires the caller's own predecessor in the same project and routes a
+teammate's through the retire path
+(<code>apps/mcp-server/src/tools/teach.ts:262-290</code>). The webapp
+patches tags, scope and confidence, and soft-deletes
+(<code>apps/web/app/api/knowledge/[id]/route.ts:95-141</code>).</p>
+<p><strong>Background.</strong> The worker schedules decay at 02:00, the
+duplicate merge at 03:00, obsolescence and health snapshots weekly,
+cross-session KEA at 06:00 and the abandoned-session sweep at 07:00
+(<code>apps/worker/src/index.ts:456-471</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>Knowledge</code> carries <code>ownerUserId</code>,
+<code>ownerTeamId</code>, <code>ownerProjectId</code>,
+<code>scope</code> and <code>visibility</code>, the texts, a pgvector
+<code>embedding</code> with its <code>embeddingModel</code>,
+<code>confidence</code>, three counters, <code>decayScore</code>,
+<code>createdAt</code>, <code>confirmedAt</code>,
+<code>lastUsedAt</code>, <code>deletedAt</code>,
+<code>extractedBy</code>, <code>sourceSessionIds</code> and
+<code>parentKnowledgeId</code>
+(<code>packages/db/prisma/schema.prisma:227-293</code>).
+<code>visibility</code> is <code>private</code>, <code>project</code> or
+<code>org</code>, distinct from <code>scope</code>, and
+<code>originProjectId</code> preserves the project an org rule was
+created in.</p>
+<p>There is one time axis. <code>createdAt</code> and
+<code>confirmedAt</code> are record times, <code>lastUsedAt</code>
+drives decay, and <code>deletedAt</code> ends a row. Nothing records
+when a rule became or stopped being true. Lineage is one pointer:
+<code>parentKnowledgeId</code> names the predecessor a supersession or a
+retire with a replacement retired, and <code>sourceSessionIds</code>
+names the sessions a rule came from.</p>
+<p><code>GraphEdge</code> declares a <code>contradicts</code> and a
+<code>supersedes</code> relation
+(<code>packages/db/prisma/schema.prisma:439-456</code>). Its three
+writers in <code>packages/core/src/graph.ts</code> have no caller, and
+<code>detectContradictions</code> returns an empty list
+(<code>packages/core/src/evolution.ts:223-232</code>).</p>
+<p><code>Skill</code> holds whole markdown bundles with a
+<code>stage</code> of <code>inbox</code>, <code>notes</code>,
+<code>knowledge</code> or <code>wisdom</code>
+(<code>packages/db/prisma/schema.prisma:299-336</code>). The only writer
+is autoskill's internal-skill route, which writes <code>notes</code>, so
+the <code>brain://user/active-skills</code> resource, filtering on
+<code>knowledge</code> and <code>wisdom</code>, has nothing to return
+(<code>packages/core/src/autoskill.ts:869-879</code>,
+<code>apps/mcp-server/src/resources.ts:111-128</code>).</p>
+<p><code>MCPToken</code> binds a token to a user and optionally to an
+org and a project, with a capability allow-list where empty means
+unrestricted (<code>packages/db/prisma/schema.prisma:524-571</code>).
+Deleting a project cascades its tokens rather than unscoping them.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is pure vector similarity with re-ranking. There is no
+lexical arm over rules and no graph expansion despite the module
+header's claim (<code>packages/core/src/kra.ts:7</code>). The lexical
+arm exists for sessions only: <code>brain_session_search</code> runs
+<code>websearch_to_tsquery</code> over prompts and event payloads, with
+an <code>ILIKE</code> fallback
+(<code>apps/mcp-server/src/tools/session-search.ts:41-120</code>).</p>
+<p><strong>The scope key on each read path.</strong></p>
+<ul>
+<li><strong>Semantic retrieval</strong> (session open,
+<code>brain_retrieve_knowledge</code>, the Oracle). The user is the one
+the Bearer token hashes to
+(<code>apps/mcp-server/src/auth.ts:31-58</code>).
+<code>buildOwnerGate</code> emits <code>"ownerUserId" = $2</code> and is
+ANDed in front of the project filter
+(<code>packages/core/src/scope-filter.ts:229-241</code>). The filter's
+<code>project</code> arm carries no owner predicate, and the gate is
+what keeps it from returning a teammate's project rows
+(<code>:491-496</code>). The gate widens to
+<code>visibility = 'org'</code> rows in a list of project ids that
+<code>resolveOrgScope</code> derives from the project's own
+<code>organizationId</code> and a fresh <code>OrganizationMember</code>
+read, failing to owner-only on any error
+(<code>apps/mcp-server/src/org-scope.ts:33-62</code>,
+<code>packages/core/src/org.ts:1087-1105</code>).</li>
+<li><strong>Project.</strong> A project-bound token's project replaces
+the requested one, and a different requested id throws
+<code>FORBIDDEN_PROJECT</code>
+(<code>apps/mcp-server/src/scope.ts:59-68</code>,
+<code>:200-214</code>). For an unscoped token the caller chooses: an id
+must pass <code>userCanAccessProject</code>, a name must match one of
+the user's projects, and a read never creates a project
+(<code>:216-252</code>). Nothing the caller passes widens the owner
+gate.</li>
+<li><strong>Session search, the style tool and resources</strong> pin
+<code>userId</code> and add the token's project when one is bound
+(<code>apps/mcp-server/src/tools/session-search.ts:30-33</code>,
+<code>apps/mcp-server/src/tools/style.ts:16-38</code>,
+<code>apps/mcp-server/src/resources.ts:86-144</code>).
+<code>brain_find_skill</code> filters on owner alone because
+<code>Skill</code> has no project column, which its header states
+(<code>apps/mcp-server/src/tools/find-skill.ts:35-44</code>,
+<code>:89-96</code>).</li>
+</ul>
+<p>The webapp reads a different predicate. Its knowledge listing uses
+<code>buildKnowledgeWhereV2</code>, whose project arm also has no owner
+predicate and no owner gate in front, so an org member sees a teammate's
+<code>visibility: project</code> rows in the active project
+(<code>apps/web/app/api/knowledge/route.ts:37-50</code>,
+<code>packages/core/src/scope-filter.ts:367-380</code>). MCP retrieval
+does not serve those rows. <code>docs/GUIDELINES.md:50</code> names the
+two helper generations and the reason for each. A reader must know which
+surface a claim is about.</p>
+<p><strong>What else filters.</strong> <code>deletedAt IS NULL</code> is
+inside every branch of the raw filter. <code>decayScore &gt; 0.3</code>
+is in KRA's query and absent from the Oracle's, so the Oracle can cite a
+rule injection has stopped serving
+(<code>packages/core/src/kra.ts:220-222</code>,
+<code>packages/core/src/oracle.ts:169-172</code>).</p>
+<p>Injection is bounded at five rules at session open and twenty on
+request. The bundle is returned in the tool result, not in the system
+prompt, so it does not touch a provider's prefix cache.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Synchronous on the agent's path:</strong> teach, retire, log
+events and the close call, none of which calls a model. Closing stores
+learnings and enqueues jobs. <strong>Deferred:</strong> KEA and
+autoskill run in the worker after close with concurrency one, so a
+learning becomes retrievable once its job is picked up and embedded,
+typically seconds to minutes. A cross-session rule waits for the 06:00
+pass.</p>
+<p><strong>Extraction.</strong> The prompts are committed and exported
+so the eval harness replays them exactly
+(<code>packages/core/src/kea.ts:75</code>, <code>:268</code>). A
+per-user daily quota stops extraction with
+<code>extractionStatus: skipped_quota</code> rather than failing
+silently (<code>packages/db/prisma/schema.prisma:360-381</code>).
+Findings the model scopes <code>community_candidate</code> are stored as
+<code>user</code> (<code>packages/core/src/kea.ts:900-901</code>).</p>
+<p><strong>Dedup and merge.</strong> On write, a finding within cosine
+0.85 of a live row of the same owner and type bumps that row's
+confidence by 0.02 and adds a success
+(<code>packages/core/src/kea.ts:833-866</code>). Nightly,
+<code>consolidateDuplicates</code> selects every live row of an owner
+with no project, visibility or tag predicate, and merges any same-type
+pair above 0.92 into the older row
+(<code>packages/core/src/evolution.ts:142-222</code>). Three
+consequences follow from the code. A rule in project B can be retired
+into a rule in project A. An org-visible decision younger than a private
+rule disappears from teammates. And the decision exemption that decay
+honours does not apply. The merge writes no audit row and no committed
+test exercises it.</p>
+<p><strong>Whole-store passes.</strong> Decay pages over every live row
+in batches of 1,000 nightly, and obsolescence halves
+<code>decayScore</code> weekly for framework rules unused for 180 days
+(<code>packages/core/src/evolution.ts:39-78</code>,
+<code>:234-253</code>). Neither calls a model. The merge compares every
+pair of an owner's rows in process, so its cost grows with the square of
+a user's corpus.</p>
+<p><strong>Agent-generated facts.</strong> The agent's learnings and
+taught rules are trusted as written, at 0.7 to 1.0.
+<code>assertNoLeakedMarkup</code> refuses a field containing tool-call
+markup, after two corrupted rows were found in the author's own store
+(<code>apps/mcp-server/src/tools/teach.ts:42-74</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Fourteen MCP tools: session open, close and event logging; teach,
+retire and retrieve; the Oracle; skill and session search; style;
+project create, list and active; and <code>brain_whoami</code>
+(<code>apps/mcp-server/src/tools/index.ts:24-41</code>). Four
+<code>brain://</code> resources. Over HTTP every method,
+<code>initialize</code> included, needs a Bearer token checked against
+the database before a transport is allocated, and each MCP session is
+bound to its bootstrap token with a constant-time compare
+(<code>apps/mcp-server/src/index.ts:312-400</code>).</p>
+<p>The protocol is in the tool descriptions: open a session with the
+prompt, apply the returned rules, pass their ids back as
+<code>knowledgeUsed</code>, and close with learnings
+(<code>apps/mcp-server/src/tools/start-session.ts:52</code>). Injection
+at session open exists because the author measured no separate retrieval
+call in 22 sessions (<code>:190-196</code>). The webapp serves install
+snippets and an agent-readable onboarding page per client. Adapting
+another MCP client is configuration, not code.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Authentication.</strong> Tokens are hashed, revocable,
+expirable and rotatable with a grace period, and a deleted project or
+org cascades its tokens (<code>apps/mcp-server/src/auth.ts:31-44</code>,
+<code>packages/db/prisma/schema.prisma:558-566</code>). The webapp
+refuses to serve until a sign-in mode is configured, and its dev shim is
+refused under <code>NODE_ENV=production</code> unless an operator
+overrides it (<code>apps/web/lib/brain/auth.ts:36-89</code>).</p>
+<p><strong>Retire is the best-designed write.</strong> It soft-deletes,
+writes the whole prior row into an AuditLog payload, returns the
+snapshot so an agent can re-teach a mistake, answers
+<code>FORBIDDEN</code> before <code>REPLACEMENT_REQUIRED</code> so it
+confirms nothing about rows the caller cannot see, and treats an
+already-retired row as not found
+(<code>packages/core/src/knowledge-retire.ts:170-249</code>). Its
+visibility check uses the webapp's predicate, so a teammate's
+project-visibility row is retirable with a replacement though MCP
+retrieval never shows it.</p>
+<p><strong>Audit log: withheld, a near miss.</strong>
+<code>AuditLog</code> is insert-only by contract and in code
+(<code>packages/db/prisma/schema.prisma:640-668</code>,
+<code>packages/core/src/audit.ts:96-118</code>). It records the webapp's
+knowledge routes
+(<code>apps/web/app/api/knowledge/[id]/route.ts:99-141</code>), the full
+prior row on MCP retire
+(<code>packages/core/src/knowledge-retire.ts:235-247</code>), the admin
+reset, token and org changes. It does not cover memory mutations, so the
+mark is withheld. The agent's own primary write,
+<code>brain_teach_knowledge</code>, writes no row
+(<code>apps/mcp-server/src/tools/teach.ts:216-232</code>). The nightly
+merge soft-deletes rows with no row written
+(<code>packages/core/src/evolution.ts:142-221</code>). Decay rewrites
+<code>decayScore</code> with no row written
+(<code>packages/core/src/evolution.ts:80-139</code>). Supersession
+writes no row (<code>packages/core/src/knowledge-stats.ts:45-68</code>).
+Outcome counter bumps write no row
+(<code>apps/mcp-server/src/tools/report.ts:197-235</code>). A KEA run
+records counts and no knowledge ids
+(<code>packages/core/src/kea.ts:241-256</code>). The declared
+<code>autoskill.approve</code> and <code>autoskill.reject</code> actions
+have no writer (<code>packages/core/src/audit.ts:35-36</code>). A failed
+audit insert is logged and swallowed
+(<code>packages/core/src/audit.ts:96-118</code>).</p>
+<p><strong>Trust.</strong> No state withholds a rule from being acted
+on. A <code>flagged:low-effectiveness</code> tag is pushed for operator
+review and no reader filters on it
+(<code>packages/core/src/evolution.ts:116-128</code>). Decay is a float
+threshold on one of two read surfaces.</p>
+<p><strong>Prompt injection.</strong> A session's events and learnings
+reach KEA's prompt as JSON, and anything the agent teaches is served to
+later sessions at confidence 1.0. An org-visible decision reaches
+teammates' agents. Nothing screens rule text for instructions.</p>
+<p><strong>Deletion.</strong> Soft delete everywhere except the admin
+reset and project deletion. Retired rows keep their embedding. The GDPR
+erase route is admin-only and audited.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suites are real and many of them have controls.
+<code>cross-user-isolation.test.ts</code> creates two users and asserts
+each MCP tool refuses another user's session and project. Its scope
+cases first prove the row is reachable unscoped and then assert it
+absent for a token bound to another project
+(<code>apps/mcp-server/src/__tests__/cross-user-isolation.test.ts:283-311</code>,
+<code>:357-384</code>). <code>action-items.test.ts</code> holds another
+project's item and a rule out of a populated listing
+(<code>packages/core/src/__tests__/action-items.test.ts:135-157</code>).
+<code>knowledge-retire.test.ts</code> covers owner, teammate,
+non-member, other-org and project-bound tokens, and that the snapshot
+lands in AuditLog
+(<code>packages/core/src/__tests__/knowledge-retire.test.ts:117-358</code>).</p>
+<p>The database suites skip without Postgres, and
+<code>ci-db-required.test.ts</code> turns that skip into a failure when
+CI sets <code>REQUIRE_TEST_DB=1</code>, which
+<code>.github/workflows/ci.yml:205-210</code> does against a pgvector
+service. That closes the self-skipping suite.</p>
+<p>What is not tested: <code>kra.retrieve</code> against a populated
+database with a teammate's project row present. The owner gate is pinned
+by string assertions on the emitted SQL
+(<code>packages/core/src/__tests__/owner-gate.test.ts</code>). No test
+exercises <code>consolidateDuplicates</code> or re-extraction after a
+retire.</p>
+<p><strong>Benchmarks.</strong> <code>docs/VALIDATION.md</code> reports
+KRA's NDCG@5 at 0.4514 against cosine at 0.3036 on a 30-case fixture
+exported from live telemetry by
+<code>packages/core/scripts/export-retrieval-fixture.ts</code>; the
+fixture is not committed, so the figure cannot be recomputed from the
+tree. A CI gate compares <code>WEIGHTS</code> and
+<code>CANDIDATE_POOL_SIZE</code> across the merge base and blocks a
+retune without a re-run
+(<code>scripts/check-benchmark-coherence.sh</code>). The
+generation-uplift suite commits its six tasks, its pre-registered README
+and both arms' outputs: four passes over six tasks without injected
+rules and six with them
+(<code>packages/core/generation-uplift/RESULTS.md</code>). No paper is
+cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the owner gate in front of the visibility filter as a
+separate predicate,</strong> so an owner-agnostic sharing arm can never
+stand alone. Derive the widening list from membership re-read on the
+server, and fall back to owner-only on any error.</li>
+<li><strong>Give every tool one project resolver,</strong> with the
+token's binding first, a membership check on an explicit id, and a rule
+that a read never creates.</li>
+<li><strong>Retire by snapshot.</strong> Soft-delete, put the whole
+prior row in an insert-only log, return it to the caller, and require a
+named replacement before touching someone else's row.</li>
+<li><strong>Bind an HTTP MCP session to the token that opened
+it,</strong> and authenticate before allocating a transport.</li>
+<li><strong>Make a skipped database suite fail in CI</strong> with one
+canary test keyed on an environment variable.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A maintenance pass that reads with a narrower predicate than
+retrieval.</strong> A merge keyed on owner alone undoes the project and
+visibility boundaries retrieval keeps, and an exemption honoured by
+decay but not by merge is no exemption.</li>
+<li><strong>Dedup against live rows only.</strong> A retired value then
+re-enters through the next extraction. Keep the retired text where the
+writer checks it.</li>
+<li><strong>Two read predicates for one store</strong> without a test
+that pins where they differ.</li>
+<li><strong>A declared audit action, graph relation or stage with no
+writer.</strong> Each one reads as coverage.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a small team that wants one inspectable rule store for
+several coding agents, runs Postgres already, and will keep an embedding
+and a chat provider configured. The access model is the reason to choose
+it. Do not choose it for correctable memory. A wrong rule is
+soft-deleted and can come back, and the nightly merge decides which of
+two rules survives with no record. A solo developer gets little from the
+org machinery and pays for four services.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>consolidateDuplicates</code> keep to one project and
+one visibility, and skip <code>decision</code> rows as decay does?</li>
+<li>Should KEA's duplicate check read retired rows, or the retire
+snapshots, to stop re-extraction?</li>
+<li>Is the Oracle meant to read rows below the 0.3 decay threshold?</li>
+<li>Will <code>autoskill.approve</code> be written, and will teach and
+the merge enter the audit log?</li>
+<li>After the hosted trial's close on 14 December 2026, who maintains
+the repository?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Schema:</strong>
+<code>packages/db/prisma/schema.prisma</code>,
+<code>packages/db/sql/session-fts-index.sql</code>.</li>
+<li><strong>Scope and auth:</strong>
+<code>apps/mcp-server/src/auth.ts</code>, <code>scope.ts</code>,
+<code>org-scope.ts</code>, <code>capability.ts</code>,
+<code>packages/core/src/scope-filter.ts</code>,
+<code>packages/core/src/org.ts</code>,
+<code>apps/web/lib/brain/auth.ts</code>.</li>
+<li><strong>Retrieval and injection:</strong>
+<code>packages/core/src/kra.ts</code>,
+<code>packages/core/src/formatter.ts</code>,
+<code>packages/core/src/oracle.ts</code>,
+<code>apps/mcp-server/src/tools/start-session.ts</code>,
+<code>retrieve.ts</code>, <code>oracle.ts</code>,
+<code>session-search.ts</code>, <code>find-skill.ts</code>,
+<code>style.ts</code>, <code>resources.ts</code>.</li>
+<li><strong>Write and correction:</strong>
+<code>apps/mcp-server/src/tools/teach.ts</code>, <code>retire.ts</code>,
+<code>report.ts</code>, <code>packages/core/src/kea.ts</code>,
+<code>packages/core/src/knowledge-retire.ts</code>,
+<code>packages/core/src/knowledge-stats.ts</code>,
+<code>apps/web/app/api/knowledge/route.ts</code>,
+<code>apps/web/app/api/knowledge/[id]/route.ts</code>.</li>
+<li><strong>Background:</strong> <code>apps/worker/src/index.ts</code>,
+<code>packages/core/src/evolution.ts</code>,
+<code>packages/core/src/autoskill.ts</code>.</li>
+<li><strong>Review and audit:</strong>
+<code>apps/web/app/api/autoskill/proposals/[id]/route.ts</code>,
+<code>apps/web/components/brain/autoskill.tsx</code>,
+<code>packages/core/src/audit.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>apps/mcp-server/src/__tests__/cross-user-isolation.test.ts</code>,
+<code>packages/core/src/__tests__/owner-gate.test.ts</code>,
+<code>knowledge-retire.test.ts</code>,
+<code>action-items.test.ts</code>,
+<code>ci-db-required.test.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the root of the checkout at the
+pinned revision.</p>
+<ul>
+<li><code>git grep -n -E 'auditLog\.(delete|deleteMany|update|updateMany)' -- .</code>
+— one hit, a cleanup in
+<code>packages/core/src/__tests__/kea-audit-writes.test.ts:24</code>.</li>
+<li><code>git grep -n -E 'writeAudit' -- apps/mcp-server/src/tools/teach.ts packages/core/src/evolution.ts packages/core/src/knowledge-stats.ts packages/core/src/autoskill.ts</code>
+— no match.</li>
+<li><code>git grep -n -E '"autoskill\.approve"|"autoskill\.reject"' -- '*.ts'</code>
+— only the union in <code>packages/core/src/audit.ts:35-36</code>.</li>
+<li><code>git grep -n -E 'applyProposal\(' -- '*.ts' ':!*test*'</code> —
+the definition and one caller,
+<code>apps/web/app/api/autoskill/proposals/[id]/route.ts:42</code>.</li>
+<li><code>git grep -n -i -E 'autoskill|proposal' -- apps/mcp-server/src ':!*__tests__*'</code>
+— tool descriptions and a comment; no proposal verb.</li>
+<li><code>git grep -n -E 'addEdge\(|rebuildEdgesForSkill\(' -- '*.ts' '*.tsx'</code>
+— the two definitions in <code>packages/core/src/graph.ts</code>; no
+caller.</li>
+<li><code>git grep -n -E 'stage: *"(knowledge|wisdom)"' -- '*.ts'</code>
+— no match; the writers set <code>"notes"</code>
+(<code>packages/core/src/autoskill.ts:869</code>,
+<code>:879</code>).</li>
+<li><code>git grep -n -E 'flagged:low-effectiveness' -- '*.ts' '*.tsx'</code>
+— the writer only, <code>packages/core/src/evolution.ts:120</code>.</li>
+<li><code>git grep -n -E 'validFrom|valid_from|validUntil|validTo|valid_to|tombstone|Tombstone' -- '*.ts' '*.prisma' '*.sql'</code>
+— 20 hits, every one <code>valid_token</code> or
+<code>invalid_token</code>.</li>
+<li><code>git grep -n -E 'consolidateDuplicates|mergeInto' -- '*test*'</code>
+— no match.</li>
+<li><code>git grep -c -E 'decayScore' -- packages/core/src/oracle.ts</code>
+— no match.</li>
+<li><code>git ls-files | grep -i -E 'fixture|bench'</code> — the export
+script, the runner, the benchmark module and its test; no fixture
+file.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/bejranonda/ExternalBrain/commit/d03e538854c733d71aba5fa5fcdef6715c68690b"><code class="commit-id" title="d03e538854c733d71aba5fa5fcdef6715c68690b">d03e5388…</code></a>
+— first report, at d03e538 (a documentation commit on the sunset
+runbook, dated 8 December 2026). Three marks:
+<code>scope_enforced</code>, <code>human_review</code> and
+<code>negative_eval</code>, each with its limit in <a
+href="#9-reliability-safety-and-trust">section 9</a>;
+<code>audit_log</code> withheld, because the insert-only
+<code>AuditLog</code> omits the agent's teach, the merge and decay.
+Screened before reading: a <code>.githooks/</code> directory that is not
+enabled, agent instruction files read as data, and seven unpinned
+dependency surfaces; nothing executed. Read with <code>git grep</code>
+and <code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -2376,6 +2376,29 @@ with no space predicate, so an agent can close another space's relation
 by id (<code>post_graph_rag/graph_store.py:2161-2175</code>). Its
 isolation test does hold a populated space out of the result
 (<code>tests/test_engine.py:187-198</code>).</p>
+<p><a href="../../systems/externalbrain/">External Brain</a> keeps the
+owner check out of the filter it guards.
+<code>buildRawProjectFilterV2</code> has a
+<code>visibility = 'project'</code> arm with no owner predicate, which
+is what org sharing needs, and <code>buildOwnerGate</code> is ANDed in
+front of it as <code>"ownerUserId" = $2</code>, the user the Bearer
+token hashes to (<code>packages/core/src/scope-filter.ts:229-241</code>,
+<code>:491-496</code>). The gate widens only to
+<code>visibility = 'org'</code> rows in a project list derived from the
+project's own org and a fresh membership read, and falls back to
+owner-only on any error
+(<code>apps/mcp-server/src/org-scope.ts:33-62</code>). Two other paths
+read with other predicates. The webapp listing uses
+<code>buildKnowledgeWhereV2</code> with no gate, so an org member sees a
+teammate's project-visibility rows there
+(<code>apps/web/app/api/knowledge/route.ts:37-50</code>). And the
+nightly <code>consolidateDuplicates</code> selects on owner alone and
+merges across projects and visibility
+(<code>packages/core/src/evolution.ts:157-168</code>). The gate is
+pinned by SQL-string tests; the populated isolation cases cover session
+search and the style tool
+(<code>apps/mcp-server/src/__tests__/cross-user-isolation.test.ts:283-311</code>,
+<code>:357-384</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-992, generated from each report's frontmatter —
+993, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-992, generated from each report's frontmatter —
+993, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-992, generated from each report's frontmatter —
+993, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 992, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 993, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-992, generated from each report's frontmatter —
+993, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 992 systems by the seven mechanisms
+filters all 993 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -13459,6 +13459,61 @@ hook drops their lifecycle label; the agent holds every review verb the
 Studio uses; the log is an editable vault file with no before values or
 actor; Sources cannot be deleted through the product; the server refuses
 to run on macOS; the surface is very large for one maintainer</td>
+</tr>
+<tr>
+<td><a
+href="../systems/externalbrain/"><code>externalbrain</code></a></td>
+<td>A Knowledge row: a typed rule (reflex, recipe, heuristic, principle,
+anti_principle, action_item) with trigger text, rule text, rationale, an
+optional rejected alternative, tags, confidence, outcome counters and a
+decay score. Beside it: sessions with their events, Skill markdown
+bundles, a user's peer card and autoskill proposals</td>
+<td>PostgreSQL with pgvector through Prisma: Knowledge and Skill with a
+1536-dimension embedding column, Session and SessionEvent,
+SessionKnowledgeApplication, AutoskillProposal, AuditLog, organisations,
+projects and hashed MCP tokens; pg-boss queues in the same database</td>
+<td>pgvector top 50 under an owner gate, a project and visibility
+filter, deletedAt and decayScore above 0.3, re-ranked by 0.7 similarity
+plus success, recency, context fit and confidence, capped at three per
+type and at a 0.45 floor; Postgres full-text over session prompts and
+events; an Oracle that answers from 12 rules and 10 sessions with
+citations</td>
+<td>brain_teach_knowledge writes a rule at confidence 1.0 synchronously;
+brain_report_session_outcome stores up to five learnings and enqueues
+KEA, which extracts up to three findings per session in the worker, and
+autoskill, which writes proposals; a daily cross-session KEA pass;
+webapp create, edit, fork and promote</td>
+<td>Soft delete through deletedAt: the webapp, brain_retire_knowledge
+with an audit snapshot, supersession by a new decision, and the nightly
+duplicate merge; decay lowers decayScore daily; an admin reset and
+project deletion hard-delete; nothing stops KEA re-extracting a retired
+rule</td>
+<td>Owner user from the token on every read; project from the token, a
+membership-checked id or a name; visibility private, project or org,
+with org rows crossing users only inside orgs whose membership is
+re-read; per-token capability allow-list</td>
+<td>An MCP server over stdio or Streamable HTTP with 14 tools and four
+resources, Bearer tokens hashed at rest and HTTP sessions bound to their
+token; install snippets for Claude Code, Cursor, Windsurf, Copilot,
+Antigravity and Gemini CLI; a REST API and a Next.js webapp</td>
+<td>pg-boss worker: KEA per closed session, autoskill per closed
+session, nightly decay, duplicate merge, weekly obsolescence and health
+snapshots, daily cross-session KEA, embedding backfill every ten
+minutes</td>
+<td>No epistemic state: confidence and decayScore are floats, a decay
+below 0.3 drops a row from injection but not from the Oracle, and a
+low-effectiveness flag is a tag nothing reads; user-taught rules start
+at 1.0; autoskill proposals wait for a person in the webapp</td>
+<td>One owner gate in front of every semantic read with org widening
+derived from membership the server re-reads; project resolution shared
+by three tools; retire that soft-deletes, snapshots the whole row into
+an insert-only log and needs a named replacement for a teammate's row;
+proposal approval off the agent's surface</td>
+<td>The nightly duplicate merge joins rows across projects, visibility
+and the decision exemption, untested and unaudited; KEA dedup ignores
+retired rows, so a retired rule can be re-extracted; the agent's own
+teach path is neither reviewed nor audited; the Oracle reads rows that
+decay has removed from injection</td>
 </tr>
 <tr>
 <td><a href="../systems/facets-flow/"><code>facets-flow</code></a></td>
@@ -45415,7 +45470,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>96 of 992:</em> <a
+<p><em>96 of 993:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -45515,7 +45570,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>253 of 992:</em> <a
+<p><em>253 of 993:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -45778,7 +45833,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>181 of 992:</em> <a
+<p><em>181 of 993:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -45970,7 +46025,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>444 of 992:</em> <a
+<p><em>445 of 993:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -46112,6 +46167,7 @@ href="../systems/everos/"><code>everos</code></a>, <a
 href="../systems/evolving-profile/"><code>evolving-profile</code></a>,
 <a href="../systems/evox-genesis/"><code>evox-genesis</code></a>, <a
 href="../systems/exomem/"><code>exomem</code></a>, <a
+href="../systems/externalbrain/"><code>externalbrain</code></a>, <a
 href="../systems/fava-trails/"><code>fava-trails</code></a>, <a
 href="../systems/fidelis/"><code>fidelis</code></a>, <a
 href="../systems/flair/"><code>flair</code></a>, <a
@@ -46435,7 +46491,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>342 of 992:</em> <a
+<p><em>342 of 993:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -46790,7 +46846,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>125 of 992:</em> <a
+<p><em>126 of 993:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -46817,6 +46873,7 @@ href="../systems/dsh-memory/"><code>dsh-memory</code></a>, <a
 href="../systems/engram-provable/"><code>engram-provable</code></a>, <a
 href="../systems/engraphis/"><code>engraphis</code></a>, <a
 href="../systems/evox-genesis/"><code>evox-genesis</code></a>, <a
+href="../systems/externalbrain/"><code>externalbrain</code></a>, <a
 href="../systems/fava-trails/"><code>fava-trails</code></a>, <a
 href="../systems/feltstate/"><code>feltstate</code></a>, <a
 href="../systems/flowly/"><code>flowly</code></a>, <a
@@ -46919,7 +46976,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>665 of 992:</em> <a
+<p><em>666 of 993:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -47117,6 +47174,7 @@ href="../systems/epicode/"><code>epicode</code></a>, <a
 href="../systems/everos/"><code>everos</code></a>, <a
 href="../systems/evolving-profile/"><code>evolving-profile</code></a>,
 <a href="../systems/exomem/"><code>exomem</code></a>, <a
+href="../systems/externalbrain/"><code>externalbrain</code></a>, <a
 href="../systems/fava-trails/"><code>fava-trails</code></a>, <a
 href="../systems/feltstate/"><code>feltstate</code></a>, <a
 href="../systems/fernme/"><code>fernme</code></a>, <a
@@ -47623,8 +47681,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-665 repositories of
-992 assert that particular material must
+666 repositories of
+993 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -47697,7 +47755,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 992 is the real figure for the second kind, and
+of 993 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

@@ -1094,6 +1094,26 @@ index the slate is built from does not read the status, so the stale
 principle still ranks at the highest kind weight with the confirmations
 it earned before. <strong>A label must name the item used, and a stale
 mark needs a reader that excludes.</strong></p>
+<p><strong><a href="../../systems/externalbrain/">External Brain</a>
+sets the half-life by measured effectiveness, and one reader and one
+pass ignore the result.</strong> <code>decayScore</code> follows the
+days since last use on a 90-day half-life, halved for a rule with five
+or more outcomes and effectiveness under 0.3 and doubled at 0.7 or more;
+rules tagged <code>decision</code> are exempt
+(<code>packages/core/src/evolution.ts:26-37</code>,
+<code>:80-139</code>). Outcomes come from the session's injection ledger
+and the agent's <code>knowledgeUsed</code> at close
+(<code>packages/core/src/knowledge-stats.ts:77-103</code>). Injection
+drops a rule below 0.3; the Oracle's query has no decay predicate, so it
+cites rules injection no longer serves
+(<code>packages/core/src/kra.ts:221</code>,
+<code>packages/core/src/oracle.ts:169-172</code>). The nightly merge
+soft-deletes the younger of two near-duplicates without checking the
+decision exemption
+(<code>packages/core/src/evolution.ts:142-221</code>). A
+<code>flagged:low-effectiveness</code> tag is written for review, and
+nothing reads it. <strong>An exemption has to be honoured by every pass
+that can remove a row.</strong></p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Store retrieval strength separately from confidence and trust.</li>

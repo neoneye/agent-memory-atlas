@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 992 reports.**
+**This page covers all 993 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9243,3 +9243,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 in `LICENSE`, agreeing with `pyproject.toml`; no rider; `SECURITY.md` asks for private disclosure. 9,078 lines of standard-library Python in 25 modules, no runtime dependency and no model call. 32 commits by one author from 9 to 11 December 2026, version 0.5.0. 30 pytest functions in CI; the graph tests run against a fake Neo4j client that re-implements the validity filter. The benchmark scores substring presence on ten self-authored tasks.
 - Study when: you want evidence-bound Markdown memory in Git, with claims that fail a build when their source drifts and a read-time tenant check taken from the record rather than the index.
 - Do not copy when: the agent writing the memory must not be able to skip the gate, or tenants must not reach each other through arguments the agent chooses.
+
+### [`externalbrain`](../systems/externalbrain/)
+- Best idea: **an owner gate as its own predicate, in front of the sharing arm.** `"ownerUserId" = $2` from the token, widened only to `visibility = 'org'` rows in projects of an org whose membership is re-read server-side, failing to owner-only on error, and shared by injection, retrieval and the Oracle (`packages/core/src/scope-filter.ts:229-241`, `apps/mcp-server/src/org-scope.ts:33-62`, `packages/core/src/kra.ts:199-230`).
+- Second idea: retire by snapshot. A soft delete, the full prior row in an insert-only AuditLog and in the response, `FORBIDDEN` before `REPLACEMENT_REQUIRED` so nothing leaks, and a named live replacement required for a teammate's row (`packages/core/src/knowledge-retire.ts:137-250`).
+- Biggest risk: **the nightly merge reads with a narrower predicate than retrieval.** `consolidateDuplicates` selects an owner's live rows with no project, visibility or tag predicate and soft-deletes the younger of any same-type pair above cosine 0.92, so a project's rule or an org decision can vanish into another project's row, with no audit row and no test (`packages/core/src/evolution.ts:142-221`).
+- Second risk: a retired rule can return. KEA's duplicate check reads `deletedAt IS NULL` rows only, and the retire snapshot is keyed on the record id (`packages/core/src/kea.ts:833-866`); the agent's own `brain_teach_knowledge` writes at confidence 1.0 with neither a review nor an audit row.
+- Most reusable component: `buildOwnerGate` with `resolveOrgScope`, and `resolveProjectForCall`, the one project resolver three tools share, refusing creation on a read (`apps/mcp-server/src/scope.ts:146-290`).
+- Maturity impression: MIT in `LICENSE`, no rider, a `.github/SECURITY.md` asking for private advisories. About 55,000 lines of TypeScript outside tests, 379 commits from 2 June to 8 December 2026 almost all by one author, latest tag v2.25.2. 110 Vitest files with about 1,130 cases and 37 Playwright specs; CI runs the database suites against pgvector and fails a skip. The retrieval benchmark's 30-case fixture is not committed; the generation-uplift outputs are. The author's hosted trial closed on 14 December 2026.
+- Study when: you are building a shared, multi-tenant MCP memory server and want an owner gate, org sharing derived from membership, token-bound HTTP sessions and a retire path that leaves a full snapshot.
+- Do not copy when: a correction must stick, or background passes must respect the same project and visibility boundaries as reads.

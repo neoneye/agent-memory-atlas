@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 992 reports.</strong></p>
+<p><strong>This page covers all 993 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41453,6 +41453,53 @@ check taken from the record rather than the index.</li>
 <li>Do not copy when: the agent writing the memory must not be able to
 skip the gate, or tenants must not reach each other through arguments
 the agent chooses.</li>
+</ul>
+<h3 id="externalbrain"><a
+href="../systems/externalbrain/"><code>externalbrain</code></a></h3>
+<ul>
+<li>Best idea: <strong>an owner gate as its own predicate, in front of
+the sharing arm.</strong> <code>"ownerUserId" = $2</code> from the
+token, widened only to <code>visibility = 'org'</code> rows in projects
+of an org whose membership is re-read server-side, failing to owner-only
+on error, and shared by injection, retrieval and the Oracle
+(<code>packages/core/src/scope-filter.ts:229-241</code>,
+<code>apps/mcp-server/src/org-scope.ts:33-62</code>,
+<code>packages/core/src/kra.ts:199-230</code>).</li>
+<li>Second idea: retire by snapshot. A soft delete, the full prior row
+in an insert-only AuditLog and in the response, <code>FORBIDDEN</code>
+before <code>REPLACEMENT_REQUIRED</code> so nothing leaks, and a named
+live replacement required for a teammate's row
+(<code>packages/core/src/knowledge-retire.ts:137-250</code>).</li>
+<li>Biggest risk: <strong>the nightly merge reads with a narrower
+predicate than retrieval.</strong> <code>consolidateDuplicates</code>
+selects an owner's live rows with no project, visibility or tag
+predicate and soft-deletes the younger of any same-type pair above
+cosine 0.92, so a project's rule or an org decision can vanish into
+another project's row, with no audit row and no test
+(<code>packages/core/src/evolution.ts:142-221</code>).</li>
+<li>Second risk: a retired rule can return. KEA's duplicate check reads
+<code>deletedAt IS NULL</code> rows only, and the retire snapshot is
+keyed on the record id (<code>packages/core/src/kea.ts:833-866</code>);
+the agent's own <code>brain_teach_knowledge</code> writes at confidence
+1.0 with neither a review nor an audit row.</li>
+<li>Most reusable component: <code>buildOwnerGate</code> with
+<code>resolveOrgScope</code>, and <code>resolveProjectForCall</code>,
+the one project resolver three tools share, refusing creation on a read
+(<code>apps/mcp-server/src/scope.ts:146-290</code>).</li>
+<li>Maturity impression: MIT in <code>LICENSE</code>, no rider, a
+<code>.github/SECURITY.md</code> asking for private advisories. About
+55,000 lines of TypeScript outside tests, 379 commits from 2 June to 8
+December 2026 almost all by one author, latest tag v2.25.2. 110 Vitest
+files with about 1,130 cases and 37 Playwright specs; CI runs the
+database suites against pgvector and fails a skip. The retrieval
+benchmark's 30-case fixture is not committed; the generation-uplift
+outputs are. The author's hosted trial closed on 14 December 2026.</li>
+<li>Study when: you are building a shared, multi-tenant MCP memory
+server and want an owner gate, org sharing derived from membership,
+token-bound HTTP sessions and a retire path that leaves a full
+snapshot.</li>
+<li>Do not copy when: a correction must stick, or background passes must
+respect the same project and visibility boundaries as reads.</li>
 </ul>
         </article>
       </div>
