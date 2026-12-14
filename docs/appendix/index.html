@@ -22943,6 +22943,42 @@ opened; the README names it as the framework this code is built on, and
 every memory backbone sits in this repository. Seconds-to-minutes visual
 recall inside one episode is a control problem, not a store an agent
 writes a claim into and later corrects.</li>
+<li><strong><code>joeynyc/hermes-hudui</code> was examined and has no
+report: it edits <a href="../systems/hermes-agent/">Hermes Agent</a>'s
+memory and owns none of its own.</strong> MIT, 175 commits since 8 April
+2026, read at <a
+href="https://github.com/joeynyc/hermes-hudui/commit/d9c70fb7692f95df5676a133e6893c3958c6c915"><code class="commit-id" title="d9c70fb7692f95df5676a133e6893c3958c6c915">d9c70fb7…</code></a>
+(14 December 2026). It is a local web dashboard over
+<code>~/.hermes/</code>; the agent's store, prompt injection and recall
+are Hermes's. Its one memory write path is
+<code>backend/api/memory.py</code>, a human add, edit and delete over
+<code>MEMORY.md</code> and <code>USER.md</code> behind the Memory tab
+(<code>frontend/src/components/MemoryPanel.tsx:55</code>,
+<code>:73</code>). It takes the agent's own lock file:
+<code>_lock_path</code> yields <code>MEMORY.md.lock</code>
+(<code>backend/api/memory.py:34-35</code>), the name Hermes derives at
+<code>tools/memory_tool_store.py:152</code> at the <a
+href="https://github.com/NousResearch/hermes-agent/commit/8df0a03793784205833f9e0db12395aa33ada433"><code class="commit-id" title="8df0a03793784205833f9e0db12395aa33ada433">8df0a037…</code></a>
+pin. <strong>The finding is a second writer that disagrees with the
+first about what an entry is.</strong> <code>_read_entries</code> splits
+on a bare <code>§</code> (<code>backend/api/memory.py:47</code>) and
+<code>_write_entries</code> joins with <code>\n§\n</code>
+(<code>:21</code>, <code>:54</code>). Hermes splits on the full
+delimiter, <em>"so a bare "§" survives"</em>
+(<code>tools/memory_tool_store.py:414-415</code>). An entry citing a
+section sign therefore reaches the HUD as two entries, and any HUD add,
+edit or delete on that file writes them back as two. The committed tests
+(<code>tests/test_memory_api.py:52-59</code>) round-trip plain entries
+only; none holds a <code>§</code>. The HUD's <code>add_entry</code> also
+checks no character cap (<code>backend/api/memory.py:109-125</code>)
+where Hermes's add refuses
+(<code>tools/memory_tool_store.py:254</code>), which is the external
+writer Hermes's loader warns <em>"would silently ride in the
+prompt"</em> (<code>:136-138</code>). The entry categories and the
+Corrections tab are regex labels computed for display
+(<code>backend/collectors/memory.py:16-70</code>,
+<code>backend/collectors/corrections.py:47-61</code>) and stored
+nowhere.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
