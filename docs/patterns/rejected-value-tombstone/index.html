@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 98 systems of
-1000 carry the mark, and <a
+1001 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -293,7 +293,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>98 systems of
-1000 in the atlas carry the mark.</strong> The
+1001 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2417,6 +2417,17 @@ code says so in the other direction. Forget NULLs the idempotency key on
 purpose so that analyzing the same text again is a new write, and
 restore re-indexes the same blob under a fresh uuid, which the id-keyed
 tombstone cannot see.</p>
+<p><a href="../../systems/llm-wiki-v2/">CROW (llm-wiki-v2)</a> writes a
+tombstone on every <code>forget</code> and keys it on the hash of the
+memory's key, and it exists to finish the delete, not to refuse the
+value. It is durable before anything is deleted, so a purge cut by a
+crash is completed by whichever process next holds the journal's lease.
+The filer's docstring then says <em>"an entry of the same key written
+after it is a new memory"</em>, and <code>Wiki.remember</code> never
+reads it (<code>src/llmw2/filer.py:390-394</code>,
+<code>src/llmw2/wiki.py:2251-2265</code>). The deletion is as thorough
+as any in the corpus, and the next remember of the same text files it
+again.</p>
 <p><a href="../../systems/contextcore/">Senrelay (ContextCore)</a>
 tombstones on deletion and keys the record five ways: the raw content
 hash, a whitespace-folded hash, a canonical key over category,

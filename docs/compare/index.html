@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1000, generated from each report's frontmatter —
+1001, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1000, generated from each report's frontmatter —
+1001, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1000, generated from each report's frontmatter —
+1001, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1000, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1001, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1000, generated from each report's frontmatter —
+1001, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1000 systems by the seven mechanisms
+filters all 1001 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -21333,6 +21333,62 @@ layout/topology, excellent operational tests</td>
 <td>LLM atoms become active without verification; the one epistemic
 marker has four writers and no reader; vector-only primary retrieval;
 linear scans; git is not erasure</td>
+</tr>
+<tr>
+<td><a href="../systems/llm-wiki-v2/"><code>llm-wiki-v2</code></a></td>
+<td>A Markdown note with OKF-derived YAML frontmatter (id, title,
+description, tags, generated stamp, sources with hashes, optional
+fields, update arcs changes and changed_by, checked_on), filed from a
+remembered text or a document; before it is filed, a journal entry shown
+as pending:id</td>
+<td>A folder bundle: notes in topic folders with index.md, raw source
+copies under raw, superseded bodies under .archive, an append-only
+log.md; .llmw2/journal holds 16 MiB preallocated segments for remember;
+a SQLite BM25 index, a SQLite passage index and vector files under
+.llmw2/cache</td>
+<td>search: BM25 over whole notes, fused by Reciprocal Rank Fusion with
+an embedder when one is set, plus journal entries not yet filed, with
+source passages per hit; recall: the classifier reorders the first 16
+hits, reads up to 8 notes with the notes that later documents changed,
+and an LLM answers with citations</td>
+<td>remember appends the text to the journal and returns once fdatasync
+completes; one filer thread per bundle, holding a lease, files entries
+through CROW: LLM summary, classifier route, match and link, LLM merge
+or write; documents go through ingest, remember_file and
+sync_folder</td>
+<td>A remember with a known key revises the note its earlier text made
+and archives the old body; a later document writes amends, replaces or
+withdraws arcs on both notes; forget and purge delete notes, raw copies
+and archived versions, refile co-cited documents, redact log lines and
+zero the journal segments; rebuild and clear empty log.md</td>
+<td>One bundle per wiki and no search across wikis; an optional where
+filter on note fields that the docs call a filter, not an access
+control; the MCP remember takes no fields; log lines carry a declared,
+unverified author</td>
+<td>MCP server over stdio (llmwiki2 mcp, twenty tools) or Streamable
+HTTP at /mcp (eighteen), including remember, recall, search, read_note,
+forget and delete_note; setup adds lines to the user's CLAUDE.md or
+Codex AGENTS.md; a FastAPI page and HTTP API; a CLI; the llmw2 Python
+library</td>
+<td>The filer thread files the journal, rehearses the next entry's model
+calls ahead of time, seals and reuses segments, and completes purge
+tombstones; the search and passage indexes build in the background on
+first use</td>
+<td>None as a state. Update arcs label a read note as amended, replaced
+or withdrawn in the answer prompt, and a classifier question adds a hint
+when the notes read disagree; nothing is filtered by either, and search
+and read_note show no label</td>
+<td>A remember that is durable in milliseconds and visible to every
+process before filing; a forget that removes the text from notes, raw
+copies, archives, both indexes, vectors, WALs, the undo log and the
+journal, with byte-level tests; a crash-consistent undo log per write
+section; a preregistered MultiHop-RAG run with its outputs
+committed</td>
+<td>Nothing stops a forgotten value from being remembered again, since
+the tombstone is keyed on the key's hash and lets a later entry through;
+superseded notes are labelled, not withheld, and search shows them
+unlabelled; rebuild, an agent tool, empties the mutation log; no
+authentication on the HTTP memory</td>
 </tr>
 <tr>
 <td><a href="../systems/llmslim/"><code>llmslim</code></a></td>
@@ -45815,7 +45871,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>98 of 1000:</em> <a
+<p><em>98 of 1001:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -45917,7 +45973,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>255 of 1000:</em> <a
+<p><em>255 of 1001:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -46182,7 +46238,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>181 of 1000:</em> <a
+<p><em>181 of 1001:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -46374,7 +46430,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>447 of 1000:</em> <a
+<p><em>447 of 1001:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -46843,7 +46899,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>343 of 1000:</em> <a
+<p><em>343 of 1001:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -47199,7 +47255,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>126 of 1000:</em> <a
+<p><em>126 of 1001:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -47329,7 +47385,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>671 of 1000:</em> <a
+<p><em>672 of 1001:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -47644,6 +47700,7 @@ href="../systems/lindahaviv-second-brain/"><code>lindahaviv-second-brain</code><
 href="../systems/lint-ai/"><code>lint-ai</code></a>, <a
 href="../systems/llm-memory-morditux/"><code>llm-memory-morditux</code></a>,
 <a href="../systems/llm-wiki-cli/"><code>llm-wiki-cli</code></a>, <a
+href="../systems/llm-wiki-v2/"><code>llm-wiki-v2</code></a>, <a
 href="../systems/llmslim/"><code>llmslim</code></a>, <a
 href="../systems/lmc-5/"><code>lmc-5</code></a>, <a
 href="../systems/lobu/"><code>lobu</code></a>, <a
@@ -48039,8 +48096,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-671 repositories of
-1000 assert that particular material must
+672 repositories of
+1001 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -48113,7 +48170,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1000 is the real figure for the second kind, and
+of 1001 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

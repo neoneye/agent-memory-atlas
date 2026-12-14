@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1000 reports.**
+**This page covers all 1001 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9323,3 +9323,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 926 lines of Python for the plugin beside a bake-off harness of 14,212 lines; 43 commits from 7 to 14 December 2026; 41 pytest functions run in CI on three Python versions, none run here; bake-off grades committed per question, corpus and raw answers private. One mark: `negative_eval`.
 - Study when: one person on Hermes wants exact identifiers from past sessions found by keyword, with nothing extracted and no model cost at write time.
 - Do not copy when: a person's edits or deletions must hold, derived summaries must be told apart from evidence, or more than one user shares a vault.
+
+### [`llm-wiki-v2`](../systems/llm-wiki-v2/)
+- Best idea: A `remember` acknowledged when its journal record is fsynced, searchable at once as `pending:<id>` by every process, and filed by whichever process holds the lease.
+- Second idea: Forget proved at byte level: tombstone first, then delete and refile, redact log lines in place, `secure_delete` the index rows, truncate the WALs and zero the journal segments.
+- Biggest risk: The purge tombstone holds only the key's hash and lets a later entry of the same key through, so a forgotten value comes back on the next remember.
+- Second risk: Superseded and withdrawn notes are labelled in the answer prompt and still read; `search` and `read_note` return them unmarked, and `rebuild`, an agent tool, empties `log.md`.
+- Most reusable component: The journal (`bundle/journal.py`, `filer.py`): preallocated segments with salted CRCs, group commit, copy-forward compaction that zeroes reused segments, and tombstones completed by the lease holder after a crash.
+- Maturity impression: AGPL-3.0-or-later with a CLA that lets the owners relicense; 28,103 lines of Python; 90 commits from 14 August to 13 December 2026; about 3,470 test functions committed and run in CI on Ubuntu and Windows.
+- Study when: You need agent memory that survives process kills across many writers on one machine, or a forget that must leave no bytes behind.
+- Do not copy when: You need corrections that stay corrected, a filter on superseded facts, or any authentication between agents and the store.

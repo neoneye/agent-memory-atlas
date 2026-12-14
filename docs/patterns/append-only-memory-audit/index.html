@@ -1003,6 +1003,20 @@ bookkeeping surface skips bookkeeping, so rewriting the log leaves no
 line (<code>:50</code>, <code>:788-791</code>). Writes made with the
 agent's own file tools, which is how the commands write, are logged only
 when the model follows the prompt. The report withholds the mark.</p>
+<p><strong><a href="../../systems/llm-wiki-v2/">CROW (llm-wiki-v2)</a>
+writes every mutation line in code and empties the file on
+reset.</strong> Created, Merged and Revised lines name the source and
+model, and move, delete, folder and purge operations each append one. An
+append never rewrites the file, and a purge overwrites the lines it
+touches with <code>[purged]</code> at the same length and appends a
+receipt (<code>src/llmw2/bundle/store.py:1531-1550</code>,
+<code>src/llmw2/bundle/logfile.py:22-25</code>).
+<code>WikiStore.clear</code> rewrites <code>log.md</code> to its title,
+and <code>rebuild</code>, an MCP tool the agent holds, calls it; the
+project's test asserts <em>"a rebuild empties the log, then files
+again"</em> (<code>src/llmw2/bundle/store.py:1881-1904</code>,
+<code>tests/wiki/test_author.py:99-111</code>). The report withholds the
+mark.</p>
 <p><strong><a href="../../systems/mnemosyne-28naem-del/">Mnemosyne
 (28naem-del)</a> keeps two logs, and only the narrower one survives
 erasure.</strong> Every store, correction, promotion and dependency

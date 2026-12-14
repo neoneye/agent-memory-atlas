@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 999 of 1000 screened at the report's current pin.**
+**Progress: 1000 of 1001 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 487 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 461 |
-| Repositories with build-time execution (`EXEC`) | 716 |
+| Repositories with an auto-run surface (`RUNS`) | 488 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 462 |
+| Repositories with build-time execution (`EXEC`) | 717 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -259,6 +259,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`lindahaviv-second-brain`](../../content/systems/lindahaviv-second-brain.md) | `.claude/settings.json` |
 | [`linggen-memory`](../../content/systems/linggen-memory.md) | `.claude-plugin/`, `plugins/linggen/.claude-plugin/plugin.json`, `plugins/linggen/.mcp.json`, `plugins/linggen/hooks/`, `plugins/linggen/hooks/hooks.json` |
 | [`llm-wiki-memory`](../../content/systems/llm-wiki-memory.md) | `.cursor/rules/` |
+| [`llm-wiki-v2`](../../content/systems/llm-wiki-v2.md) | `server.json` |
 | [`llmslim`](../../content/systems/llmslim.md) | `.claude-plugin/`, `plugins/llmslim/.claude-plugin/plugin.json`, `plugins/llmslim/.mcp.json`, `server.json` |
 | [`lobu`](../../content/systems/lobu.md) | `.claude-plugin/`, `.claude/hooks/`, `.claude/settings.json`, `.gitmodules`, `claude-plugin/.claude-plugin/plugin.json`, `claude-plugin/.mcp.json`, `server.json` |
 | [`local-memory-mcp`](../../content/systems/local-memory-mcp.md) | `server.json` |

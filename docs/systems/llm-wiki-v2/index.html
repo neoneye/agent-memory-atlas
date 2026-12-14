@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python LLM wiki and MCP memory
+that journals each remember, files it into Markdown notes by classifier,
+and forgets by zeroing every copy.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="CROW
+(llm-wiki-v2) — Agent Memory Atlas">
+    <meta property="og:description" content="A Python LLM wiki and MCP
+memory that journals each remember, files it into Markdown notes by
+classifier, and forgets by zeroing every copy.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CROW
+(llm-wiki-v2) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python LLM wiki and MCP
+memory that journals each remember, files it into Markdown notes by
+classifier, and forgets by zeroing every copy.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>CROW (llm-wiki-v2) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "CROW (llm-wiki-v2)",
+      "description": "A Python LLM wiki and MCP memory that journals each remember, files it into Markdown notes by classifier, and forgets by zeroing every copy.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An LLM wiki whose remember is a journal
+write and whose forget zeroes the bytes</p>
+          <h1>CROW (llm-wiki-v2)</h1>
+          <p class="document-deck">A Python LLM wiki and MCP memory that
+journals each remember, files it into Markdown notes by classifier, and
+forgets by zeroing every copy.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/crow-hq/llm-wiki-v2">
+              <span>Source</span>
+              <strong>crow-hq/llm-wiki-v2</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/crow-hq/llm-wiki-v2/commit/f61bada346dad16136a545107feeb3f8d6462205" title="f61bada346dad16136a545107feeb3f8d6462205">
+              <span>Analyzed revision</span>
+              <code>f61bada3…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/crow-hq--llm-wiki-v2" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>crow-hq--llm-wiki-v2</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0-or-later
+in LICENSE, agreeing with pyproject.toml, CITATION.cff and REUSE.toml;
+files carried over from Google's Open Knowledge Format stay Apache-2.0.
+No rider. A CLA lets the two owners relicense contributions on
+proprietary terms</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>28,103
+lines of Python in 69 files under src; the memory is memory.py (988
+lines), filer.py (1,485), bundle/journal.py (1,601), wiki.py (2,676) and
+bundle/store.py (2,148)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>90
+commits from 14 August to 13 December 2026, most by Marco Sassarini and
+Federico Cesarini; tags v1.0.5 to v2.0.3</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>About
+3,470 pytest functions in 218 test files under tests/wiki (64,573
+lines), run by CI on Ubuntu and Windows with Python 3.11 to 3.14; not
+run for this report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>CROW, published on PyPI as <code>llmwiki2</code>, is a Python LLM
+wiki that also serves as long-term memory for Claude Code, Codex and
+other MCP clients. A <code>remember</code> is appended to an on-disk
+journal and acknowledged after one <code>fdatasync</code>. A background
+filer then turns it into a Markdown note: a small typed classifier picks
+the folder and the merge target, and an LLM writes the prose. The
+durability engineering is unusually careful for this category, and the
+forget path removes the text from every file the bundle holds, with
+tests that check at byte level. The weakness is epistemic. A forget
+leaves no value-keyed record, superseded notes are labelled rather than
+withheld, and the one mutation log is emptied by <code>rebuild</code>,
+which the agent can call.</p>
+<p>The project began as a fork of Google's <a
+href="../open-knowledge-format/">Open Knowledge Format</a>, whose
+specification and reference agent were removed; the on-disk format
+derives from OKF v0.2 (<code>NOTICE</code>). The CROW method is
+described in a Zenodo preprint, <em>CROW: Classifier-Routed Organization
+of LLM Wikis</em> (<a
+href="https://doi.org/10.5281/zenodo.22898752">doi:10.5281/zenodo.22898752</a>,
+Cesarini and Sassarini, record dated 9 October 2026, v5). It covers
+filing and retrieval, not remember or forget.</p>
+<p><strong>Licence.</strong> AGPL-3.0-or-later binds everyone except the
+two owners. <code>CLA.md</code> section 2 has every contributor grant
+them an irrevocable, sublicensable licence <em>"under any licence terms
+the Owners choose, open source or proprietary, commercial or not"</em>.
+Section 6 lets them transfer that right to <em>"a company the Owners
+form"</em> with no further consent. <code>NOTICE</code> records that
+versions up to 0.2.0 were Apache-2.0. Every module also carries
+<code>NOTICE_FOR_AI_AGENTS</code>
+(<code>src/llmw2/__init__.py:56-75</code>), which restates the AGPL's
+duties to coding agents and says it <em>"adds no restriction to the
+licence"</em>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a text the agent hands to <code>remember</code>,
+optionally with a <code>key</code>. It becomes a note, or part of one,
+and the note is the unit that is read. The classifier may merge several
+texts and documents into one note on a subject, so one note can hold
+many memories.</p>
+<p><strong>The life of an entry.</strong> An entry is written to the
+journal as an <code>E</code> record and is <em>queued</em>. It is found
+at once by <code>search</code> and <code>recall</code> as
+<code>pending:&lt;id&gt;</code>
+(<code>src/llmw2/wiki.py:446-471</code>). The filer moves it to
+<em>filing</em>, writes <code>F</code> (filed) inside the write
+section's commit, and <code>D</code> (done) after any folder split.
+Three failures that belong to the entry write <code>X</code> (given up),
+and given-up entries count against the queue until someone purges them
+(<code>src/llmw2/filer.py:1-20</code>, <code>:66</code>). A text equal
+to one already filed returns the first receipt with action
+<code>unchanged</code>.</p>
+<p><strong>The life of a note.</strong> A note is <em>created</em> or
+<em>merged into</em>. A later text under the same <code>key</code>, or a
+revision of the one document a note cites, makes it <em>revised</em>.
+With <code>revisions = "replace"</code>, the default
+(<code>src/llmw2/config.py:337</code>), the old body goes to
+<code>.archive</code> and the new body says what changed
+(<code>src/llmw2/agents/revisions.py:4-9</code>). When the classifier
+judges above <code>TAU = 0.6</code> that a new document amends, replaces
+or withdraws an earlier one, both notes get an update arc in their
+frontmatter (<code>src/llmw2/agents/arcs.py:1-31</code>,
+<code>:59-67</code>).</p>
+<p><strong>How a note stops being acted on.</strong> It does not, short
+of deletion. At answer time the researcher reads each note followed by
+the notes that changed it, and the answer prompt carries a status line
+such as <em>"which is no longer in force"</em>
+(<code>src/llmw2/agents/researcher.py:186-188</code>,
+<code>src/llmw2/agents/arcs.py:253-259</code>). The withdrawn note is
+still read and ranked, and <code>search</code> and
+<code>read_note</code> return it unlabelled, as the memory guide says
+(<code>docs/wiki/memory.md:324-326</code>). A note dies through
+<code>forget</code>, <code>purge</code>, <code>delete_note</code>,
+<code>rebuild</code> or <code>clear</code>.</p>
+<p><strong>The <code>trust_state</code> mark is withheld for that
+reason.</strong> The arc types are discrete and stored in the note,
+which is the shape the mark asks for. No read path excludes a note on
+them, so they inform the answer and never withhold.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A remember is durable before any model is called and visible to every process as pending; forget writes a key-hash tombstone and zeroes every copy, and a later remember of the same key is a new memory</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A remember is durable before any model is called and visible to every process as pending; forget writes a key-hash tombstone and zeroes every copy, and a later remember of the same key is a new memory
+flowchart TD
+  rem[&quot;remember text, key?&quot;]
+  rem --&gt; jr[&quot;Journal E record&lt;br/&gt;fdatasync, then receipt&quot;]
+  jr --&gt; pend[&quot;search and recall&lt;br/&gt;show pending:id&quot;]
+  pend --&gt; filer[&quot;Filer holding the lease&lt;br/&gt;one entry per section&quot;]
+  filer --&gt; crow[&quot;Classifier: route,&lt;br/&gt;match, links&lt;br/&gt;LLM: summary, merge&quot;]
+  crow --&gt; note[&quot;Note in its folder&lt;br/&gt;F record, log.md line&quot;]
+  note --&gt; arcs{&quot;Later document&lt;br/&gt;changes it?&quot;}
+  arcs --&gt;|&quot;above TAU&quot;| lab[&quot;changed_by arc:&lt;br/&gt;labelled in answers,&lt;br/&gt;still read and ranked&quot;]
+  arcs --&gt;|&quot;no&quot;| live[&quot;Read as it is&quot;]
+  live ~~~ fg
+  fg[&quot;forget key or id,&lt;br/&gt;confirm=true&quot;]
+  fg --&gt; tomb[&quot;Tombstone: hash&lt;br/&gt;of the key only&quot;]
+  tomb --&gt; gone[&quot;Notes, raw copies,&lt;br/&gt;archives, indexes,&lt;br/&gt;vectors deleted;&lt;br/&gt;log lines redacted&quot;]
+  gone --&gt; seal[&quot;Journal sealed,&lt;br/&gt;segments zeroed&quot;]
+  seal --&gt; again[&quot;Same key remembered&lt;br/&gt;later: a new memory&quot;]
+  again --&gt; jr</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>llmw2</code> is a library with four front ends: an MCP server
+(<code>src/llmw2/memory.py</code>), a FastAPI page and HTTP API
+(<code>src/llmw2/server.py</code>), a CLI
+(<code>src/llmw2/cli.py</code>) and the <code>Wiki</code> class itself
+(<code>src/llmw2/wiki.py</code>). Everything durable is inside one
+bundle folder, <code>~/llm-wiki</code> by default:</p>
+<ul>
+<li>notes in topic folders, each folder with an <code>index.md</code>,
+plus <code>log.md</code>;</li>
+<li><code>raw/</code>, one Markdown copy per source with its hash and,
+when given, <code>event_at</code>;</li>
+<li><code>.archive/</code>, superseded note bodies
+(<code>src/llmw2/bundle/store.py:92</code>);</li>
+<li><code>.llmw2/journal/</code>, 16 MiB segments for
+<code>remember</code>, and the undo log
+(<code>src/llmw2/bundle/journal.py:84-85</code>,
+<code>src/llmw2/bundle/txn.py</code>);</li>
+<li><code>.llmw2/cache/</code>, a SQLite BM25 index, a SQLite passage
+index and vector files, all rebuildable
+(<code>src/llmw2/searchindex.py:61</code>,
+<code>src/llmw2/passageindex.py</code>);</li>
+<li><code>.llmw2/proposals.json</code>, the queue of proposed
+areas.</li>
+</ul>
+<p>Concurrency is multi-process on one machine. Writes take the bundle's
+file lock, and each locked section is a transaction whose prior images
+go to an undo log that <code>recover</code> replays after a crash
+(<code>src/llmw2/bundle/txn.py</code>). One process at a time holds
+<code>filer.lock</code> and files every process's entries
+(<code>src/llmw2/filer.py:13-14</code>). The journal uses group commit,
+with a shared flush hint in <code>/dev/shm</code> where available
+(<code>src/llmw2/bundle/journal.py:31-40</code>).</p>
+<p>Models are pluggable: OpenRouter, OpenAI-compatible servers, Gemini,
+Ollama, and a typed classifier, Jev by TypeSafe AI by default. With
+<code>mcp_models = "client"</code> or <code>"hybrid"</code>, the server
+hands its model calls back to the MCP client as requests that the client
+answers through <code>reply</code>
+(<code>src/llmw2/memory.py:31-39</code>,
+<code>docs/wiki/memory.md:141-203</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing beyond the Python process has to run. Storing a
+<code>remember</code> needs no key, since the journal write precedes any
+model call. Filing needs a writer and, in the default CROW mode, a
+classifier, or the MCP client's own models. Install is
+<code>uv tool install "llmwiki2[mcp]"</code> then
+<code>llmwiki2 setup</code>; a Docker image and compose file exist.
+Notes are Markdown, readable and fixable by hand; the journal and caches
+are binary. Everything can run locally through Ollama.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> MCP <code>remember</code>
+(<code>src/llmw2/memory.py:217-265</code>) calls
+<code>Wiki.remember</code> (<code>src/llmw2/wiki.py:446-632</code>). It
+checks room under the journal's admission lock, refuses with
+<code>QueueFull</code> after <code>REMEMBER_WAIT</code>, and keeps an
+eighth of <code>QUEUE_LIMIT = 256</code> for writers with few entries
+open (<code>src/llmw2/filer.py:66</code>, <code>:106-112</code>). It
+then calls <code>append_entry</code> and returns a <code>Receipt</code>.
+Without a <code>key</code>, the key is
+<code>text:&lt;sha256&gt;</code>.</p>
+<p><strong>Extraction and consolidation.</strong> The filer thread calls
+<code>_prepare_entry</code> outside the lock for the model calls, then
+files inside one locked section
+(<code>src/llmw2/wiki.py:769-779</code>). The librarian's flow is fixed:
+summarize, route, match, consolidate, merge or write, relate, link
+(<code>src/llmw2/agents/librarian.py:4-9</code>). CROW's steps hand
+route, match and linking to the classifier
+(<code>src/llmw2/agents/steps_crow.py</code>). Update arcs are written
+at the end of the same flow
+(<code>src/llmw2/agents/librarian.py:368-372</code>).
+<code>Librarian.rehearse</code> asks the next entry's model calls ahead
+of time and reuses an answer only for a byte-identical request
+(<code>src/llmw2/agents/ahead.py</code>).</p>
+<p><strong>Retrieval.</strong> <code>Wiki.search</code>
+(<code>src/llmw2/wiki.py:1469-1532</code>) and <code>Wiki.ask</code>
+(<code>:1439-1467</code>); section 6.</p>
+<p><strong>Context assembly.</strong> <code>Researcher.ask</code>
+selects notes and then appends the notes that changed them
+(<code>_with_updates</code>,
+<code>src/llmw2/agents/researcher.py:536-560</code>). It adds archived
+versions when the question asks about the past
+(<code>_with_history</code>, <code>:187</code>), status lines, source
+passages and an optional conflict hint, and fits the whole to the
+model's window.</p>
+<p><strong>Update, delete and forget.</strong> <code>Wiki.purge</code>
+(<code>src/llmw2/wiki.py:2239-2379</code>) is behind MCP
+<code>forget</code> and CLI <code>purge</code>.
+<code>Wiki.delete_note</code> (<code>:2092</code>) is behind MCP
+<code>delete_note</code> and <code>DELETE /note</code>.
+<code>Wiki.clear</code> and <code>Wiki.rebuild</code>
+(<code>:2196-2236</code>) empty the bundle.</p>
+<p><strong>Storage.</strong> <code>WikiStore</code>
+(<code>src/llmw2/bundle/store.py</code>) for files,
+<code>OKFDocument</code> for frontmatter, <code>Journal</code>
+(<code>src/llmw2/bundle/journal.py</code>) for the segments, and
+<code>Hub</code> and <code>Filer</code>
+(<code>src/llmw2/filer.py</code>) for the entry state.</p>
+<p><strong>MCP surface.</strong> Twenty tools registered in
+<code>Memory.__init__</code> (<code>src/llmw2/memory.py:198-574</code>);
+<code>remember_file</code> and <code>sync_folder</code> exist only over
+stdio.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A note's frontmatter holds <code>type</code>, <code>id</code>,
+<code>title</code>, <code>description</code>, <code>tags</code>, a
+<code>generated</code> block (<code>by</code>, <code>at</code>,
+<code>body_hash</code>), <code>sources</code> with resource, title, hash
+and the steps' hash, optional <code>fields</code>, and optional
+<code>changes</code>, <code>changed_by</code> and
+<code>checked_on</code>
+(<code>src/llmw2/demo/operations/procedures/procedure-op-104-alarm-response.md:1-30</code>).
+A revised note carries <code>previous_version</code>.</p>
+<p>A raw copy records <code>event_at</code> and <code>event_day</code>
+only when the caller passed <code>at</code>
+(<code>src/llmw2/bundle/store.py:1167-1187</code>). A journal entry
+carries id, key, content hash, title, origin, fields, author, a record
+stamp <code>at</code> and the optional <code>event_at</code>
+(<code>src/llmw2/filer.py:166-177</code>).</p>
+<p><strong>Time.</strong> Two clocks exist: the record stamp of an entry
+or a note's <code>generated.at</code>, and <code>event_at</code>,
+<em>"when the thing the text tells of happened"</em>
+(<code>src/llmw2/wiki.py:467-471</code>). An arc's <code>on</code> is
+the new document's <code>event_day</code>, else its filing day
+(<code>src/llmw2/agents/arcs.py:26</code>). The <code>bitemporal</code>
+mark is withheld. <code>event_at</code> is one instant on a raw copy,
+not a validity period on the note that is read, and no read path selects
+by it: <code>ask(at=)</code> only tells the answering model the date,
+and <em>"The search reads the question as it is"</em>
+(<code>src/llmw2/wiki.py:1443-1444</code>). It is reachable through the
+Python API only; the MCP, HTTP and CLI surfaces never pass it.</p>
+<p><strong>Scope.</strong> One bundle is one wiki, with no search across
+wikis (<code>docs/wiki/memory.md:348-369</code>). <code>fields</code> is
+free-form; the <code>where</code> filter reads it on search and ask, and
+differing values keep a note and a document from merging
+(<code>src/llmw2/agents/base.py:60-64</code>). The
+<code>scope_enforced</code> mark is withheld. <code>fields</code> is not
+a scope key, the guide calls <code>where</code> <em>"a filter, not an
+access control"</em> (<code>docs/wiki/memory.md:92</code>), and the MCP
+<code>remember</code> takes no fields, so agent memories never carry
+one.</p>
+<p><strong>Authorship.</strong> A memory's identity is its key. Each
+<code>log.md</code> line ends with an author taken from an
+<code>X-Author</code> header, the MCP client's name or the
+<code>User-Agent</code>, documented as <em>"Declared, not verified"</em>
+(<code>src/llmw2/memory.py:832-846</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>search</code> is BM25 over a note's title, summary and body,
+kept in a shared SQLite index that updates incrementally from file
+stamps. With an embedder, word and meaning rankings are fused by
+Reciprocal Rank Fusion by default
+(<code>src/llmw2/wiki.py:1469-1502</code>,
+<code>src/llmw2/search.py</code>). Unfiled journal entries are scored by
+their words and returned as <code>pending:&lt;id&gt;</code> hits. Each
+hit carries up to 3,000 characters of matching passages from its raw
+copies, unless <code>search_passages</code> is off. No model is
+called.</p>
+<p><code>recall</code> runs <code>Wiki.ask</code>. In CROW mode the
+classifier reorders the first 16 search hits, and the answer reads up to
+<code>k = 8</code> notes (<code>src/llmw2/config.py:267</code>). It also
+reads up to two later notes per changed note, the status lines, and
+passages of the sources. A classifier question adds a hint when the
+notes read disagree (<code>src/llmw2/agents/conflicts.py:4-9</code>).
+When search finds nothing, the researcher walks the folder tree.</p>
+<p>Context is bounded by a character room fitted to the model's window,
+and composed again smaller when a prompt is over it. The answer cites
+notes as <code>[path.md]</code>. The project's MultiHop-RAG run reports
+a CROW answer at 4.9 to 6.9 times the cost of a BM25 answer with the
+same reader (<code>benchmarks/README.md:393-404</code>).</p>
+<p>Failure modes the code admits: a first search on a large wiki may
+return a partial list while the index builds, flagged in
+<code>partial</code> (<code>src/llmw2/wiki.py:1486-1500</code>). Search
+ranks superseded notes like current ones. The MultiHop-RAG run records
+18.4% to 18.9% confident wrong answers for CROW against 4.6% to 12.8%
+for BM25 (<code>benchmarks/README.md:397-399</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Synchronous part.</strong> <code>remember</code> blocks only
+for the journal append and its flush; the project reports about 8 ms
+median over MCP with cloud models
+(<code>docs/reliability.md:30-32</code>). Filing is deferred.</p>
+<p><strong>Lag.</strong> A memory is searchable at once as
+<code>pending:&lt;id&gt;</code>. It is in a note after the filer's model
+calls, 10 to 60 seconds with the wiki's models according to the guide
+(<code>docs/wiki/memory.md:75</code>). With the client's models it is
+filed only when the client calls <code>reply</code> at a pause, and
+stays pending until then.</p>
+<p><strong>Dedup and conflicts.</strong> The same key and text return
+the first receipt. The classifier decides whether a text merges into an
+existing note, and the LLM rewrites the note. In the default
+<code>replace</code> mode, a revision of a note's one source keeps the
+old body in <code>.archive</code>. A contradicting remember without a
+key is merged by the LLM, and no rule decides which value wins.</p>
+<p><strong>Delete.</strong> <code>forget(key|id, confirm)</code> first
+writes a tombstone holding only the hash of the key, <em>"durable before
+anything is deleted"</em>. It deletes the raw copies, archived versions
+and every note citing them, and refiles the other documents those notes
+held. Each <code>log.md</code> line naming them becomes
+<code>[purged]</code> in place, and a <code>Purged</code> line with a
+12-character digest of the key is appended. Finally the journal is
+sealed and each earlier segment zeroed
+(<code>src/llmw2/wiki.py:2251-2265</code>, <code>:2496-2536</code>,
+<code>src/llmw2/filer.py:1313-1345</code>). <code>delete_note</code>
+writes a journal tombstone of its own, so the text of a memory filed
+into the deleted note leaves the journal too
+(<code>src/llmw2/wiki.py:2148-2170</code>).</p>
+<p><strong>Background rewrites.</strong> None over the whole store in
+normal running: the filer files one entry per section and compacts
+journal segments. <code>rebuild</code> refiles every raw copy, and only
+on request.</p>
+<p><strong>Agent-generated input.</strong> The tool description asks the
+model to remember <em>"on your own when something durable is
+settled"</em> and never to store secrets
+(<code>src/llmw2/memory.py:98-116</code>). With client models, document
+text travels to the client inside a prompt marked as data, and the guide
+calls that <em>"an instruction, not a sandbox"</em>
+(<code>docs/wiki/memory.md:387-393</code>).</p>
+<p><strong>The <code>tombstone</code> mark is withheld.</strong> The
+purge tombstone is keyed on the key's hash and exists to finish the
+purge across processes and crashes. The filer's docstring says <em>"an
+entry of the same key written after it is a new memory"</em>
+(<code>src/llmw2/filer.py:390-394</code>). <code>forgets()</code> is
+read only by the purge and the filer's completion code, and
+<code>Wiki.remember</code> does not consult it. A forgotten value
+remembered again, under any key, is filed again.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>llmwiki2 setup</code> registers the stdio server with
+<code>claude mcp add --scope user</code> or <code>codex mcp add</code>.
+It offers to add lines to <code>~/.claude/CLAUDE.md</code> or
+<code>~/.codex/AGENTS.md</code> telling the client to use the memory
+(<code>docs/wiki/memory.md:21-34</code>). The server's instructions tell
+the model to recall before answering about the user's work and to
+remember on its own (<code>src/llmw2/memory.py:98-116</code>). Retrieval
+is tool-mediated; nothing is injected automatically.</p>
+<p>The agent holds the whole surface: remember, forget, delete_note,
+move_note, rename_area, merge_areas, rebuild and the area proposals.
+Destructive tools refuse unless the caller passes
+<code>confirm=true</code> (<code>src/llmw2/memory.py:278</code>,
+<code>:466</code>, <code>:484</code>, <code>:531</code>), which guards
+against a slip, not a decision.</p>
+<p><strong>The <code>human_review</code> mark is withheld.</strong>
+<code>propose_area</code> and <code>confirm_area</code> are registered
+on the same MCP server (<code>src/llmw2/memory.py:355-399</code>). The
+description asks the model to confirm <em>"only with the user's explicit
+answer"</em>, which is prose. Codex's per-tool approval prompt belongs
+to the client, not the system.</p>
+<p>Adapting it to another agent is easy: it is a standard MCP server
+with plain JSON replies and no session state.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Durability is the strong part.</strong> Journal records carry
+a CRC over the segment's salt, so a record from an earlier generation is
+never read as new. Reading stops at the first invalid record, and a
+fault before a declared <code>synced</code> offset is reported rather
+than skipped (<code>src/llmw2/bundle/journal.py:1-30</code>). Write
+sections are undone after a crash from an undo log whose trash files are
+erased (<code>src/llmw2/bundle/txn.py</code>). The reliability document
+reports 200 kills, 648 confirmed memories and none lost, using test
+fakes on one laptop (<code>docs/reliability.md:30-38</code>). It lists
+what that does not show, such as a power cut and untested filesystems
+(<code>:166-191</code>).</p>
+<p><strong>Forget is thorough at the file level.</strong> The purge
+zeroes SQLite rows with <code>secure_delete</code>, truncates WALs,
+zeroes the undo log and journal segments, and erases the undo log's
+trash files. The guide states the limits: a process that read the note
+keeps it in memory, and a paraphrase a model wrote into another file is
+not found (<code>docs/reliability.md:146-164</code>).</p>
+<p><strong>The mutation log comes close and does not hold.</strong>
+<code>log.md</code> gets one line per mutation, written by code:
+Created, Merged and Revised with the source and model
+(<code>src/llmw2/agents/librarian.py:373-381</code>), Moved, Deleted
+note, folder operations and Purged. Appends never rewrite the file
+(<code>src/llmw2/bundle/store.py:1531-1550</code>), and a purge redacts
+in place with a receipt line
+(<code>src/llmw2/bundle/logfile.py:22-25</code>). The
+<code>audit_log</code> mark is withheld because
+<code>WikiStore.clear</code> rewrites <code>log.md</code> to its title
+(<code>src/llmw2/bundle/store.py:1881-1904</code>). Both
+<code>clear</code> (<code>DELETE /wiki</code>) and <code>rebuild</code>
+call it, and <code>rebuild</code> is an MCP tool the agent holds. The
+project's own test asserts <em>"a rebuild empties the log, then files
+again"</em> (<code>tests/wiki/test_author.py:99-111</code>). Authors in
+the log are declared.</p>
+<p><strong>Auth.</strong> The HTTP API and <code>/mcp</code> have no
+authentication. A server bound to localhost answers only requests
+addressed to a loopback host and refuses cross-site origins
+(<code>docs/wiki/memory.md:379-385</code>). Any local process gets every
+tool.</p>
+<p><strong>Injection.</strong> A remembered text is filed by an LLM that
+may follow instructions in it.
+<code>src/llmw2/agents/prompts/shared/untrusted.md</code> frames
+document text as data, and the guide states the limit.</p>
+<p><strong>Uncertainty.</strong> The store cannot say "I have this on
+record and do not believe it". The nearest things are the arcs' labels
+and the conflict hint, both read by the answering model only.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing; this section describes committed code and
+artifacts.</p>
+<p>The suite is large and aimed at mechanisms: about 3,470 test
+functions in 218 files. Subprocess helpers kill writers mid-section
+(<code>tests/wiki/journal_child.py</code>, <code>purge_child.py</code>,
+<code>txn_child.py</code>). Tests cover the journal and its compaction,
+undo recovery, multi-process filing, the search index, and forget at
+byte level.</p>
+<p><strong>Negative retrieval assertions.</strong>
+<code>test_after_a_purge_no_file_of_the_cache_holds_a_word_or_the_title_of_the_note</code>
+files seven notes and asserts the unique word is found. It purges that
+note by its text key, then asserts that <code>search("rivers")</code>
+still returns notes and that no hit of <code>search(WORD)</code> is the
+purged note (<code>tests/wiki/test_search_forget.py:46-67</code>). That
+earns <code>negative_eval</code>. Two more cases assert absence after a
+delete or purge, without a populated control on the same query:
+<code>never_again</code> in
+<code>tests/wiki/test_search_pending.py:359-383</code> and
+<code>test_a_purge_is_never_held_by_a_full_queue</code>
+(<code>tests/wiki/test_remember_queue.py:581-599</code>). No test
+asserts that a withdrawn or replaced note is left out, because nothing
+leaves it out.</p>
+<p><strong>Benchmarks.</strong> The README's headline compares CROW with
+the library's own classic mode: 63% fewer LLM tokens per document, and
+the right note ranked first 92% of the time against 73%. It is one run
+per mode and corpus, and eight corpora can be rebuilt from the scripts
+(<code>README.md:104-120</code>,
+<code>benchmarks/README.md:216-265</code>). The MultiHop-RAG comparison
+with BM25 fixes its analysis in advance, uses 222 questions not used in
+development, and commits its per-answer outputs
+(<code>benchmarks/mhrag/outputs.jsonl</code>, 1,554 lines). It reports
+81.8% against 74.5%, and a net score of −0.6 with an interval spanning
+zero once wrong answers are penalised
+(<code>benchmarks/README.md:366-392</code>). No benchmark measures
+correction or the return of a forgotten value.</p>
+<p><strong>The paper.</strong> I read only the Zenodo record's abstract.
+It describes the classifier routing and a 525-document benchmark, and
+does not cover remember, forget or the journal.</p>
+<p>Tests I would want: a forgotten value remembered again under a new
+key; a recall whose notes include a withdrawn note, asserting what the
+answer may cite; and <code>log.md</code> surviving a rebuild.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Acknowledge a write when it is durable, not when it is
+understood.</strong> A journal append plus <code>fdatasync</code>, with
+the entry searchable as pending, takes extraction off the agent's turn
+without losing the write.</li>
+<li><strong>Zero on reuse and prove deletion by bytes.</strong> Seal,
+copy forward what is open, zero the old segment,
+<code>secure_delete</code> the index rows, truncate the WAL, and test
+that no file holds the token.</li>
+<li><strong>Redact a log line in place at the same length, and append a
+receipt.</strong> Every other line keeps its position.</li>
+<li><strong>Reserve queue places for light writers,</strong> so one busy
+agent cannot fill the queue for a person.</li>
+<li><strong>Rehearse the next model call and accept it only for a
+byte-identical request,</strong> so the decision stays what it would
+have been.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A tombstone that only finishes the delete.</strong> If
+forget is a product promise, keep a value-keyed record that the write
+path consults, or the next remember restores what the user removed.</li>
+<li><strong>Supersession as a label in the prompt.</strong> Leave the
+replaced note out of default reads and offer it on request; a status the
+answering model reads is advisory.</li>
+<li><strong>A history file the reset path recreates.</strong> Keep the
+mutation log outside what <code>clear</code> and <code>rebuild</code>
+delete, or have them append to it.</li>
+<li><strong><code>confirm=true</code> on a tool the model calls</strong>
+as the only gate before an irreversible delete.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is a document wiki that grew an agent-memory front end.
+Durability and deletion are engineered at the storage layer, and belief
+management is left to the answering model. It suits one person or a
+small team on one machine who want a readable, citable memory they can
+open and fix, and who trust their agents not to rebuild or forget
+unasked. Anyone who needs corrections that stay corrected, or more than
+one tenant, needs more than this. The AGPL and the CLA's asymmetry
+matter to anyone embedding it in a closed product.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is a re-remember after forget intended, or would the owners accept a
+write-path check against the purge tombstones?</li>
+<li>Should <code>rebuild</code> keep <code>log.md</code>, given that it
+refiles the same raw copies?</li>
+<li>Will <code>search</code> and <code>read_note</code> gain a
+supersession filter, given that the guide says they return replaced
+notes unmarked?</li>
+<li>Does the preprint measure remember latency or forget? Only the
+record page was read.</li>
+<li>How does the loopback guard behave behind the reverse proxies the
+guide mentions for <code>X-Author</code>?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/llmw2/bundle/store.py</code> (<code>WikiStore</code>,
+<code>append_log</code>, <code>scrub_log</code>, <code>clear</code>,
+<code>read</code>), <code>src/llmw2/bundle/journal.py</code>,
+<code>src/llmw2/bundle/txn.py</code>,
+<code>src/llmw2/bundle/logfile.py</code>,
+<code>src/llmw2/bundle/document.py</code>,
+<code>src/llmw2/bundle/tree.py</code>.</li>
+<li><strong>Write path:</strong> <code>src/llmw2/wiki.py</code>
+(<code>remember</code>, <code>_prepare_entry</code>,
+<code>_settle</code>), <code>src/llmw2/filer.py</code>
+(<code>Hub</code>, <code>Filer</code>, <code>_tombstone</code>,
+<code>close_forget</code>), <code>src/llmw2/agents/librarian.py</code>,
+<code>src/llmw2/agents/steps_crow.py</code>,
+<code>src/llmw2/agents/revisions.py</code>,
+<code>src/llmw2/agents/arcs.py</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>src/llmw2/search.py</code>, <code>src/llmw2/searchindex.py</code>,
+<code>src/llmw2/passageindex.py</code>,
+<code>src/llmw2/agents/researcher.py</code>,
+<code>src/llmw2/agents/conflicts.py</code>.</li>
+<li><strong>Forget:</strong> <code>src/llmw2/wiki.py</code>
+(<code>purge</code>, <code>delete_note</code>,
+<code>_mark_journal</code>, <code>clear</code>,
+<code>rebuild</code>).</li>
+<li><strong>MCP, API, CLI:</strong> <code>src/llmw2/memory.py</code>,
+<code>src/llmw2/server.py</code>, <code>src/llmw2/cli.py</code>,
+<code>docs/wiki/memory.md</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>tests/wiki/test_search_forget.py</code>,
+<code>tests/wiki/test_search_pending.py</code>,
+<code>tests/wiki/test_remember_queue.py</code>,
+<code>tests/wiki/test_author.py</code>,
+<code>benchmarks/README.md</code>, <code>benchmarks/mhrag/</code>,
+<code>docs/reliability.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -F 'forgets()' -- src</code> —
+<code>filer.py:1104</code>, <code>:1302</code>, <code>:1325</code>,
+<code>:1453</code> and <code>wiki.py:2295</code>, <code>:2362</code>,
+<code>:2368</code>, <code>:2378</code>: the filer's completion and the
+purge; none inside <code>Wiki.remember</code>
+(<code>wiki.py:446-632</code>).</li>
+<li><code>git grep -n -E 'event_at|event_day|at=' -- src/llmw2/memory.py src/llmw2/server.py src/llmw2/cli.py</code>
+— two hits, both <code>logging.basicConfig(... format=...)</code> in
+<code>cli.py</code>; control:
+<code>git grep -c -E 'event_at' -- src/llmw2/wiki.py</code> returns
+21.</li>
+<li><code>git grep -n -E 'fields' -- src/llmw2/memory.py</code> — no
+match; control:
+<code>git grep -c -E 'where' -- src/llmw2/memory.py</code> matches.</li>
+<li><code>git grep -n -F 'write_atomic(self.root / LOG' -- src</code> —
+<code>store.py:312</code> (<code>init</code>, only when no log exists)
+and <code>store.py:1902</code> (<code>clear</code>).</li>
+<li><code>git grep -n -E 'withdrawn|no longer in force' -- src</code> —
+<code>arcs.py:65</code>, <code>:67</code>, the classifier prompt
+<code>update.md:16</code>, and demo content; no filter.</li>
+<li><code>git grep -n -E 'CHANGED_BY' -- src</code> — the
+<code>arcs.py</code> writers, <code>researcher.py:540</code>,
+<code>:547</code> (<code>_with_updates</code>, which adds notes) and
+<code>tree.py</code>; no read path drops a note on it.</li>
+<li><code>git grep -n -E 'def (confirm_area|propose_area|forget|delete_note|rebuild)\(' -- src/llmw2/memory.py</code>
+— all five, at <code>memory.py:267</code>, <code>:355</code>,
+<code>:379</code>, <code>:472</code>, <code>:515</code>, inside
+<code>Memory.__init__</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/crow-hq/llm-wiki-v2/commit/f61bada346dad16136a545107feeb3f8d6462205"><code class="commit-id" title="f61bada346dad16136a545107feeb3f8d6462205">f61bada3…</code></a>
+— first report, at <code>f61bada</code>, the 2.0.3 release commit dated
+13 December 2026, with the Zenodo record of the CROW preprint read for
+its abstract only. One mark, <code>negative_eval</code>;
+<code>audit_log</code>, <code>tombstone</code> and
+<code>trust_state</code> are near-misses (<a
+href="#9-reliability-safety-and-trust">section 9</a>, <a
+href="#7-write-mechanics">section 7</a>, <a
+href="#2-mental-model">section 2</a>). Screened before reading:
+<code>server.json</code> is an MCP registry manifest, the agent
+instruction files were read as data, and two dependency files are inside
+the cooldown. Read with <code>git grep</code> and <code>sed</code>;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
