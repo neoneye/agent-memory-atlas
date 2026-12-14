@@ -564,6 +564,20 @@ filter in practice: general recall admits <code>tentative</code> and
 filter, on task-resume checkpoints, reads rows no shipped writer marks
 other than <code>supported</code>
 (<code>src/deeplaw/retrieval/query_v6.py:1152-1160</code>).</p>
+<p><a href="../../systems/kasimlohar-engram/">engram (kasimlohar)</a>
+binds evidence at the claim rather than the record. A
+<code>.claims</code> sidecar beside each page lists claims, each with a
+span such as <code>/_sources/&lt;file&gt;#L3-L7</code> and the SHA-256
+of those lines; validation recomputes every span, marks a mismatch
+stale, and fails a page that is marked <code>verified</code> while
+holding a stale claim (<code>src/engram/validate.py:1030-1196</code>).
+The page's own <code>sources</code> carry whole-file hashes checked the
+same way. The binding gates the build, not the read: without
+<code>--high-stakes</code>, a page with drifted claims still comes back
+from <code>egress search</code> with nothing in the wrapper saying so,
+and <code>verified</code> itself is a <code>human:</code> or
+<code>process:</code> string the writer types
+(<code>src/engram/validate.py:649-667</code>).</p>
 <h3 id="related-admission-gates-rather-than-evidence">Related: admission
 gates rather than evidence</h3>
 <p>These decide what may become a belief — a shared derivation, a

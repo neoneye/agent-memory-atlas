@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A standard-library Python CLI
+keeping agent memory as hash-anchored Markdown in Git, with ingress,
+write and tenant-filtered egress gates run as separate commands.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="engram
+(kasimlohar) — Agent Memory Atlas">
+    <meta property="og:description" content="A standard-library Python
+CLI keeping agent memory as hash-anchored Markdown in Git, with ingress,
+write and tenant-filtered egress gates run as separate commands.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="engram
+(kasimlohar) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A standard-library Python
+CLI keeping agent memory as hash-anchored Markdown in Git, with ingress,
+write and tenant-filtered egress gates run as separate commands.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>engram (kasimlohar) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "engram (kasimlohar)",
+      "description": "A standard-library Python CLI keeping agent memory as hash-anchored Markdown in Git, with ingress, write and tenant-filtered egress gates run as separate commands.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Hash-anchored Markdown memory whose gates
+are commands the agent is asked to run</p>
+          <h1>engram (kasimlohar)</h1>
+          <p class="document-deck">A standard-library Python CLI keeping
+agent memory as hash-anchored Markdown in Git, with ingress, write and
+tenant-filtered egress gates run as separate commands.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/kasimlohar/engram">
+              <span>Source</span>
+              <strong>kasimlohar/engram</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/kasimlohar/engram/commit/f55b85166f8b3ed446ebc1c64d1d4d677789a5c9" title="f55b85166f8b3ed446ebc1c64d1d4d677789a5c9">
+              <span>Analyzed revision</span>
+              <code>f55b8516…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/kasimlohar--engram" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>kasimlohar--engram</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE (the terms without a copyright line), agreeing with
+pyproject.toml; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>9,078
+lines of Python in 25 modules under src/engram, standard library only;
+validate.py (1,593 lines) and egress.py (989) are the largest; 1,011
+lines of tests</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>32
+commits by one author, Kasim Lohar, from 9 to 11 December 2026, eleven
+of them merges of the author's own pull requests; version
+0.5.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>30
+pytest functions in five files under tests/, run by
+.github/workflows/ci.yml; Neo4j is replaced by an in-memory
+fake</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>engram is a command-line toolkit, standard-library Python, that keeps
+a coding agent's long-term knowledge as Markdown nodes in a Git
+repository. The notable part is evidence binding: each claim in a
+<code>.claims</code> sidecar carries the SHA-256 of the exact source
+lines it rests on, and validation fails when those lines change. The
+weak part is that its gates are commands the agent is asked to run. The
+installed hook lets the agent write <code>wiki/</code> directly, and the
+five-stage write gate prints PASS and writes nothing.</p>
+<p>The rest of the design follows from one choice: the host agent does
+all the writing and the package only checks. There is no model call
+anywhere in <code>src/engram</code>. Ingress sanitises and hashes a
+source; validate checks schema, links, hashes, staleness and an
+instruction budget for <code>AGENTS.md</code>; egress re-authorises
+every retrieved node against its own tenant and ACL before wrapping it
+in a random nonce. Three marks: <code>bitemporal</code>,
+<code>scope_enforced</code> and <code>negative_eval</code>. The
+repository is three days old at the pin, all of it from one author.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a page. A <code>Concept</code>, <code>Entity</code>,
+<code>Decision</code> or <code>MOC</code> node in <code>wiki/</code>, or
+a <code>ResearchNote</code> draft in <code>research/</code>, with
+frontmatter declaring its sources by path and hash, its trust tier,
+tenant, ACL and a <code>stale_after</code> instant
+(<code>templates/schema/engram.yaml:14-47</code>, <code>:64-131</code>).
+Beneath the page, a sidecar in <code>.claims/</code> lists claims, each
+bound to a <code>#Lstart-Lend</code> span of a file in
+<code>_sources/</code> and the hash of those lines
+(<code>src/engram/validate.py:1030-1196</code>). The page is what the
+agent reads; the sidecar is what makes it checkable.</p>
+<p><strong>How a page becomes a belief.</strong> The agent writes it.
+Skills tell it to ingest the source through <code>engram ingress</code>,
+draft in <code>research/</code> with <code>status: draft</code>, bind
+claims, then promote to <code>wiki/</code> after
+<code>engram write-gate</code> passes
+(<code>integrations/common/skills/engram-ingest/SKILL.md:11-15</code>).
+A <code>stable</code> page in <code>wiki/</code> must carry a
+<code>verified</code> entry, a <code>human:&lt;id&gt;</code> or
+<code>process:&lt;id&gt;</code> string and a time
+(<code>src/engram/validate.py:621-624</code>, <code>:649-667</code>). No
+code writes <code>verified</code>, <code>generated</code> or
+<code>valid_from</code>: every lifecycle field is authored.</p>
+<p><strong>How it stops being one.</strong> Four ways, none of them a
+delete. A newer decision declares <code>supersedes</code> and the old
+one is set <code>deprecated</code> with a <code>valid_to</code>, as the
+demo's decisions 0001 and 0002 show
+(<code>examples/demo-vault/wiki/decisions/0001-adopt-token-bucket-limits.md:4-9</code>).
+A merge moves the absorbed page into <code>_archive/</code> and rewrites
+every link to it (<code>src/engram/resolve.py:295-347</code>). A passed
+<code>stale_after</code> fails validation with <code>STALE:</code>
+(<code>src/engram/validate.py:685-694</code>). A source edit under a
+claim makes the claim stale and the page fails the run
+(<code>src/engram/validate.py:1150-1172</code>). Only the merge takes a
+page out of what egress serves; the other three leave it readable,
+marked in its own frontmatter or reported by validate.</p>
+<p><strong>Conflict is text.</strong> A disagreement is a
+<code>&gt; CONFLICT:</code> callout naming both sources. Validate warns
+on any callout without a <code>Resolution:</code> line
+(<code>src/engram/validate.py:906-953</code>), and the write gate
+refuses one unless the caller passes
+<code>--human-conflict-approved</code>
+(<code>src/engram/write_gate.py:196-209</code>). The resolution is
+another line of Markdown the agent can write.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — the agent writes the vault with its own file tools; the hook guards only the evidence folders, the write gate is a separate check, and the tenant filter sits on the egress commands</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: the agent writes the vault with its own file tools; the hook guards only the evidence folders, the write gate is a separate check, and the tenant filter sits on the egress commands
+flowchart TD
+  ext[&quot;External text&quot;] --&gt; ing[&quot;engram ingress&lt;br/&gt;caller names the URI&quot;]
+  ing --&gt; src[&quot;_sources/ + receipt&lt;br/&gt;tier from allowlist&quot;]
+  src --&gt; edit[&quot;Agent Edit or Write&lt;br/&gt;on a vault path&quot;]
+  edit --&gt; hook{&quot;pre-write hook&quot;}
+  hook --&gt;|&quot;_sources or _archive&quot;| blocked[&quot;Blocked&quot;]
+  hook --&gt;|&quot;wiki or research&quot;| node[&quot;Node + .claims sidecar&lt;br/&gt;valid_from, trust_tier,&lt;br/&gt;tenant, acl&quot;]
+  node ~~~ gate
+  gate[&quot;engram write-gate&lt;br/&gt;five stages, when run&quot;]
+  gate -.-&gt;|&quot;PASS writes nothing&quot;| node
+  node --&gt; mq[&quot;merge-queue&lt;br/&gt;validate + stages 1, 2, 3, 5&quot;]
+  mq --&gt; main[&quot;main branch&quot;]
+  main --&gt; eg[&quot;engram egress&lt;br/&gt;tenant and acl per hit&quot;]
+  main --&gt; raw[&quot;grep, qmd, engram query&lt;br/&gt;no tenant unless passed&quot;]
+  eg --&gt; ctx[&quot;Agent context,&lt;br/&gt;nonce-wrapped&quot;]
+  raw --&gt; ctx
+  eg -.-&gt;|&quot;--high-stakes block&quot;| q[&quot;Record in _quarantine/&lt;br/&gt;node stays in wiki/&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python package, <code>engram</code>, with
+<code>dependencies = []</code> and one console script
+(<code>pyproject.toml:36</code>, <code>src/engram/cli.py:31-64</code>).
+Twenty subcommands dispatch to one module each. Everything durable is
+files in the vault directory, which is meant to live in a Git
+repository, normally as <code>engram/</code> inside the project the
+agent works on.</p>
+<p>Two projections are optional and rebuildable. <code>qmd</code>, an
+external Node tool, indexes the vault for BM25 and hybrid search;
+<code>reindex</code> registers one collection for the vault and one per
+<code>wiki/tenants/&lt;t&gt;</code> directory if any exist
+(<code>src/engram/reindex.py:48-63</code>). Neo4j 5 holds a graph of
+documents, sections, sources and typed edges, synced by content hash and
+deleted when the Markdown is
+(<code>src/engram/sync_graph.py:218-251</code>), reached over its HTTP
+API with <code>urllib</code>
+(<code>src/engram/neo4j_client.py:67-78</code>).</p>
+<p>Git is part of the runtime, not only storage. <code>dream</code> and
+<code>consolidate</code> create a worktree under
+<code>.worktrees/</code> on a new branch and remove it if nothing
+changed (<code>src/engram/dream.py:189-216</code>,
+<code>src/engram/consolidate.py:99-144</code>), and
+<code>merge-queue</code> serialises integration behind a
+<code>mkdir</code> lock in <code>.git</code>
+(<code>src/engram/merge_queue.py:38-56</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run for the core: validate, ingress, write-gate,
+egress over the substring fallback, dream and error-book work on a bare
+directory. Hybrid search needs Node.js 22 and <code>qmd</code>; graph
+traversal and as-of need Neo4j, for which a
+<code>docker-compose.yml</code> binds 127.0.0.1 with a default password
+of <code>engram-local</code>. No API key is needed to store anything,
+because nothing here calls a model. Install is
+<code>pip install -e .</code> from a clone. The store is plain Markdown,
+YAML and JSON that opens in Obsidian and can be repaired by hand, at the
+cost of recomputing hashes. The GitHub Actions template installs
+<code>pip install engram</code>
+(<code>integrations/github-actions/engram-ci.yml:12</code>); whether
+that PyPI name is this project cannot be told from the tree.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>ingress.ingest</code> matches the
+caller's <code>--source-uri</code> against
+<code>schema/allowlist.yaml</code> with <code>fnmatch</code>, deny by
+default, and takes the tier the first matching rule names
+(<code>src/engram/ingress.py:57-76</code>). It strips zero-width, bidi,
+HTML comments, hidden CSS and suspicious base64, redacts keys, tokens,
+SSNs, emails and phone numbers (<code>:92-144</code>), and writes
+<code>_sources/&lt;date&gt;-&lt;slug&gt;.md</code> and a receipt in
+<code>_sources/.ingress/</code> (<code>:185-205</code>). The URI is a
+label: nothing fetches it.</p>
+<p><strong>Promotion.</strong> <code>write_gate.check_candidate</code>
+runs five stages against a candidate file and a target path
+(<code>src/engram/write_gate.py:212-248</code>):</p>
+<ol type="1">
+<li>ingress flags on the cited sources are resolved;</li>
+<li>every source exists with a matching hash, and every claim span
+matches;</li>
+<li>the declared tier is no higher than the weakest tier the sources'
+ingress receipts record, and no lower than the page it would
+overwrite;</li>
+<li>a review JSON names a <code>reviewer_model</code> different from the
+extractor and says <code>approve</code>;</li>
+<li>no conflict callout is open.</li>
+</ol>
+<p>A failure copies the candidate and a JSON reason into
+<code>_quarantine/</code> (<code>:32-65</code>). A pass prints a line
+and returns 0 (<code>:331</code>). The caller then writes the file.</p>
+<p><strong>Integration.</strong> <code>merge-queue</code> refuses
+changes to <code>log.md</code>, <code>AGENTS.md</code> or
+<code>wiki/mocs/</code> without a flag and changes outside a declared
+<code>--owns</code> list, rebases, runs <code>validate_vault</code> and
+<code>check_ci</code> on the rebased tree, and merges fast-forward
+(<code>src/engram/merge_queue.py:101-149</code>). <code>check_ci</code>
+reruns stages 1, 2, 3 and 5 over every committed <code>wiki/</code>
+page; stage 4, the review, has no committed artifact to check
+(<code>src/engram/write_gate.py:251-275</code>).</p>
+<p><strong>Retrieval.</strong> <code>egress_search</code> asks qmd for
+<code>max(limit*4, 15)</code> hits, capped at 50, or scans
+<code>wiki/</code> and <code>research/</code> for query terms when qmd
+is absent, then calls <code>_authorize_doc</code> on each hit and drops
+the ones it refuses (<code>src/engram/egress.py:547-626</code>).
+<code>egress_read</code> does the same for one path
+(<code>:398-502</code>). <code>egress_graph</code> runs the Neo4j query
+with the tenant and roles and, for expand and as-of, re-authorises the
+returned documents from disk (<code>:696-845</code>).</p>
+<p><strong>Context assembly.</strong> Each returned snippet is wrapped
+in
+<code>&lt;&lt;&lt;RECALLED_MEMORY_NONCE_&lt;hex&gt; path= trust_tier= tenant=&gt;&gt;&gt;</code>
+and its closing twin, with 16 random bytes per read
+(<code>src/engram/egress.py:99-107</code>). Nothing injects memory on
+its own: the Claude Code <code>SessionStart</code> hook for
+<code>compact</code> prints a two-line reminder to load the skill
+(<code>src/engram/hook.py:18-21</code>, <code>:158-160</code>).</p>
+<p><strong>Correction.</strong> By editing the page, adding a
+<code>supersedes</code> edge and deprecating the old one, or by
+<code>resolve apply-merge</code>
+(<code>src/engram/resolve.py:295-347</code>).
+<code>resolve apply-different-from</code> writes a symmetric
+<code>different_from</code> edge, which the duplicate scorer then skips
+for that pair (<code>src/engram/resolve.py:166-168</code>).</p>
+<p><strong>Maintenance.</strong> <code>dream</code> finds broken bundle
+links and repairs the unambiguous ones, recomputes claim hashes, audits
+MOC coverage and page-size budgets, and scores duplicate pairs, all in a
+worktree, opening a GitHub pull request with <code>--open-pr</code>
+(<code>src/engram/dream.py:219-393</code>). <code>error-book</code>
+keeps recurring failures as prompt constraints that retire after clean
+runs (<code>src/engram/error_book.py:142-387</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The schema is LinkML in <code>schema/engram.yaml</code>, compiled to
+JSON Schema and SHACL by <code>compile-schema</code>, and validated by a
+hand-written subset JSON Schema checker
+(<code>src/engram/validate.py:495-570</code>). Required on every node:
+<code>type</code>, <code>title</code>, <code>status</code>,
+<code>generated</code>, <code>stale_after</code>,
+<code>trust_tier</code>, <code>tenant</code>, <code>acl</code>,
+<code>sources</code>
+(<code>templates/schema/engram.yaml:64-131</code>).</p>
+<ul>
+<li><strong>Status:</strong> <code>draft</code>, <code>stable</code>,
+<code>deprecated</code>, <code>archived</code>
+(<code>templates/schema/engram.yaml:28-38</code>). Only
+<code>export-catalog</code> filters on it, exporting <code>stable</code>
+pages that carry <code>verified</code>
+(<code>src/engram/export_catalog.py:47-53</code>).</li>
+<li><strong>Trust tier:</strong> <code>trusted</code>,
+<code>semi-trusted</code>, <code>untrusted</code>, ranked 2, 1, 0
+(<code>src/engram/ingress.py:21</code>).</li>
+<li><strong>Time:</strong> <code>generated.at</code> for when the page
+was written; <code>valid_from</code> and <code>valid_to</code> on the
+page and on each typed edge for when it held
+(<code>templates/schema/engram.yaml:74-89</code>,
+<code>:167-179</code>); <code>stale_after</code> for when it must be
+re-verified.</li>
+<li><strong>Edges:</strong> <code>depends_on</code>,
+<code>supersedes</code>, <code>contradicts</code>, <code>related</code>,
+<code>same_as</code>, <code>different_from</code>, each a path or a
+<code>{target, valid_from, valid_to}</code> mapping
+(<code>src/engram/validate.py:380-413</code>).</li>
+<li><strong>Claims:</strong>
+<code>{id, span, span_sha256, status}</code>, the span a bundle path
+with a line range (<code>src/engram/validate.py:999-1023</code>).</li>
+<li><strong>Scope:</strong> <code>tenant</code> a string and
+<code>acl</code> a list of role names. The graph sync defaults a missing
+tenant to <code>default</code>
+(<code>src/engram/sync_graph.py:183</code>), while egress refuses a node
+whose tenant is empty (<code>src/engram/egress.py:84-85</code>).</li>
+</ul>
+<p>Beside the nodes sit four logs of different kinds.
+<code>_errors/error_book.yaml</code> holds failure entries with a
+five-value status. <code>_attestations/</code> holds receipts whose
+digest is an unkeyed SHA-256 of the record's own fields
+(<code>src/engram/attest.py:22-24</code>, <code>:98-100</code>), so
+<code>attest verify</code> proves the record is self-consistent, not who
+wrote it. <code>metrics.jsonl</code> is appended by ingest, quarantine,
+egress, dream, error-book and attest events
+(<code>src/engram/metrics.py:15-24</code>). <code>log.md</code> is prose
+the agent is told to append.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated: the agent decides to call it. The shipped
+skill names five routes. The first three are <code>grep</code>,
+<code>qmd search</code> and <code>qmd query</code>; the fourth is
+following links by hand; the fifth is <code>engram query</code> and
+<code>engram egress</code>
+(<code>integrations/common/skills/engram/SKILL.md:13-19</code>). The
+Claude Code and Antigravity MCP examples register qmd's HTTP server
+directly (<code>integrations/claude-code/mcp.example.json:1-8</code>).
+The vault's own <code>AGENTS.md</code> template routes conceptual recall
+through <code>engram egress search --mode hybrid</code> instead
+(<code>templates/AGENTS.md:37-38</code>).</p>
+<p>The tenant and ACL filter therefore runs where egress runs.
+<code>_authorize_doc</code> reads the node's frontmatter from disk for
+every hit, so a stale index cannot leak a node whose ACL changed
+(<code>src/engram/egress.py:47-96</code>). A path outside
+<code>wiki/</code> and <code>research/</code>, such as a raw source, is
+readable only by <code>engram-admin</code> in tenant
+<code>default</code> (<code>:60-70</code>). <code>engram query</code>
+takes <code>--tenant</code> and <code>--roles</code> as optional filters
+(<code>src/engram/graph_query.py:574-576</code>).</p>
+<p>Ranking is qmd's or, without it, ten points per distinct query term
+present plus the raw count, over the whole node file
+(<code>src/engram/egress.py:512-544</code>). There is no fusion inside
+engram, no recency term and no reranker; the hybrid call passes
+<code>--no-rerank</code> (<code>:571</code>). Graph reads are bounded:
+three hops for expand and as-of, five for path, 100 results
+(<code>src/engram/graph_query.py:25-27</code>).</p>
+<p><code>--high-stakes</code> adds three checks per candidate, run in a
+thread pool: hidden characters, HTML comments and claim-hash drift, plus
+any <code>untrusted</code> node; the built-in signatures and the lesson
+file's; and footnotes that name no declared source
+(<code>src/engram/egress.py:134-222</code>). Any reason blocks the node,
+appends a line to <code>_quarantine/lessons.md</code> and writes a JSON
+record (<code>:225-257</code>). The node file stays in
+<code>wiki/</code>, and a read without the flag returns it.</p>
+<p>The lesson file does not feed back. The loader keeps only lines
+shaped <code>- `sig:&lt;name&gt;`: `&lt;regex&gt;`</code>
+(<code>src/engram/egress.py:25</code>, <code>:114-131</code>); the
+recorder writes
+<code>- `&lt;timestamp&gt;` node=`&lt;path&gt;` reasons=…</code>
+(<code>:238-241</code>). No line the recorder writes matches the loader,
+and the four signatures <code>init</code> seeds share names with the
+built-ins and are skipped as duplicates
+(<code>src/engram/init_vault.py:42-53</code>,
+<code>src/engram/egress.py:115-125</code>).</p>
+<p>Failure modes follow from the design. A search that falls back to the
+substring scan returns a five-line window around the first line
+containing a query term. A <code>deprecated</code> or <code>draft</code>
+page comes back like any other, carrying its status only in the page
+text, since the wrapper header names path, tier and tenant.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes happen in the hot path, by the agent, with its own file tools.
+The pre-write hook blocks <code>Edit</code> and <code>Write</code> on
+<code>_sources/</code> and <code>_archive/</code> and returns 0 for
+every other vault path (<code>src/engram/hook.py:172-179</code>); the
+post-write hook runs <code>validate --file</code> and reports findings
+as context, also returning 0 (<code>:181-211</code>). A page lands in
+<code>wiki/</code> whether or not <code>write-gate</code> ran.</p>
+<p>Ingress overwrites. The destination is
+<code>_sources/&lt;date&gt;-&lt;slug&gt;.md</code> for the UTC day of
+the ingest, written with <code>write_text</code>, so a second ingest
+under the same slug on the same day replaces the source and its receipt
+(<code>src/engram/ingress.py:179-205</code>). Every page citing the
+first version then fails validation with <code>SOURCE DRIFT</code>,
+which is the hash binding doing its job on the store's own write.</p>
+<p>Deduplication is offline. <code>resolve</code> scores page pairs from
+typed-neighbour Jaccard, untyped-neighbour Jaccard and lexical overlap,
+with vetoes for MOCs, supersession, contradiction and numbered decisions
+(<code>src/engram/resolve.py:114-219</code>). It proposes;
+<code>apply-merge</code>, <code>apply-same-as</code> and
+<code>apply-different-from</code> are separate verbs.</p>
+<p>The error book is procedural memory for the agent's own mistakes. A
+failure recorded twice gets a constraint text and status
+<code>constrained</code>
+(<code>src/engram/error_book.py:206-211</code>), and
+<code>ingress</code> and <code>dream</code> prepend active constraints
+to their output (<code>src/engram/ingress.py:217-219</code>,
+<code>src/engram/dream.py:245-246</code>). <code>verify_and_close</code>
+raises the clean streak of every active entry in scope whose root cause
+is not in the run's failure set, and closes it at three
+(<code>src/engram/error_book.py:353-375</code>). <code>dream</code>
+reports only three causes (<code>src/engram/dream.py:286-292</code>), so
+an entry about any other cause, such as a
+<code>factual_extraction</code> error, closes after three dream runs
+that never examined it.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Nothing blocks on a model, because none is called. A write costs the
+agent's own tokens to produce the page, sidecar hashes and review JSON.
+A page is retrievable by the substring fallback the moment it is on
+disk, and by qmd or Neo4j after <code>reindex</code>, which the
+post-commit hook starts in the background
+(<code>integrations/common/post-commit:20-24</code>).
+<code>validate</code> and <code>dream</code> re-read and re-hash the
+whole vault on every run. A read returns <code>limit</code> snippets,
+five by default; <code>egress read</code> returns the whole file.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>engram integrate</code> installs per-platform kits without
+overwriting existing files: a pointer <code>CLAUDE.md</code> or a
+<code>CLAUDE.engram.md</code> beside an existing one, merged hook
+entries, four skills, and an optional post-commit hook. It marks
+<code>engram-ingest</code> and <code>engram-dream</code> with
+<code>disable-model-invocation: true</code>
+(<code>src/engram/integrate.py:25-30</code>), which in Claude Code keeps
+the model from invoking those skills on its own.</p>
+<p>The agent's agency is total. It holds a shell, so every subcommand is
+in reach, including <code>write-gate --human-conflict-approved</code>,
+<code>egress --roles engram-admin</code> and
+<code>error-book verify</code>. The integration's guard is the pre-write
+hook on the two immutable folders, matched on the tool's path argument
+(<code>src/engram/hook.py:56-134</code>); a shell command writing there
+is not seen by it.</p>
+<p>The read-only MCP server exposes <code>graph_expand</code>,
+<code>graph_path</code>, <code>graph_as_of</code> and
+<code>graph_analytics</code> over stdio with read-only annotations
+(<code>src/engram/graph_mcp.py:12-70</code>). Adapting the kit to
+another agent needs only a hook that passes a file path on stdin.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance is the strong part.</strong> A source is hashed at
+ingest, the hash is recorded on every page citing it, and each claim is
+pinned to a line range by its own hash. Drift under any of them is a
+validation error, and a page that claims <code>verified</code> with a
+stale claim is a separate error
+(<code>src/engram/validate.py:1186-1193</code>). The binding is to
+bytes: a whitespace change to a cited source line invalidates every
+claim on it.</p>
+<p><strong>Trust is declared, then bounded.</strong> The tier comes from
+the URI string the caller passes to ingress
+(<code>src/engram/ingress.py:170-175</code>, <code>:230</code>). The
+write gate keeps a page's declared tier at or below the weakest tier its
+sources' ingress receipts record, and refuses to overwrite a higher-tier
+page with a lower one (<code>src/engram/write_gate.py:132-159</code>).
+Both checks run at <code>write-gate</code> and in
+<code>merge-queue</code>, not on the agent's write, although
+<code>SECURITY.md:15</code> describes the gate as blocking canonical
+<code>wiki/</code> writes.</p>
+<p><strong>The review stage checks a string.</strong> Stage 4 compares
+<code>reviewer_model</code> with <code>extractor_model</code>,
+case-folded, and requires <code>verdict: approve</code> in JSON the
+caller supplies inline or by path
+(<code>src/engram/write_gate.py:164-193</code>, <code>:284-285</code>).
+Nothing establishes that a second model produced it.
+<code>human_review</code> is withheld: the conflict approval is a flag
+on the same command (<code>:287</code>),
+<code>verified: human:&lt;id&gt;</code> is a string in frontmatter, and
+the agent can write the <code>Resolution:</code> line that closes a
+conflict. The nearest thing to a person in the loop is
+<code>dream --open-pr</code>, a GitHub pull request carrying the dream
+pass's link repairs (<code>src/engram/dream.py:333-357</code>).</p>
+<p><strong>Scope holds on egress and nowhere else.</strong> The
+<code>scope_enforced</code> mark rests on <code>_authorize_doc</code>,
+applied per hit on read, search and both filtered graph verbs. Tenant
+and roles are arguments: the boundary separates callers who pass
+different values, and an agent with a shell picks its own.
+<code>SECURITY.md</code> describes the filter as keyed on the caller's
+tenant and roles (<code>SECURITY.md:18</code>), which is accurate for
+egress.</p>
+<p><strong>Trust state is withheld.</strong> <code>trust_tier</code> is
+discrete, and under <code>--high-stakes</code> an <code>untrusted</code>
+node is blocked (<code>src/engram/egress.py:174-175</code>). Without the
+flag the tier is a label in the wrapper header, and
+<code>status: deprecated</code> filters only the catalog export. The
+tier is also a property of the cited source's claimed origin rather than
+of the claim, and nothing moves a node between tiers but an edit.</p>
+<p><strong>Audit is withheld.</strong> <code>metrics.jsonl</code> is
+append-only and records ingests, quarantines, error-book transitions and
+attestations, but not a write to a <code>wiki/</code> page, which is the
+memory. Git history is the record of those, and <code>log.md</code> is
+prose the agent appends by instruction.</p>
+<p><strong>Tombstone is withheld.</strong> <code>different_from</code>
+is a durable record of a rejected merge, consulted by the duplicate
+scorer, and keyed on two page paths rather than on a value. Quarantine
+records are written and counted
+(<code>src/engram/metrics.py:27-31</code>) and read by nothing on a
+write path.</p>
+<p><strong>Concurrency</strong> is handled by convention plus two locks.
+The merge queue's lock is an atomic <code>mkdir</code>; the consolidate
+partition check reads existing lock files and then writes its own, so
+two starts in the same instant can both pass
+(<code>src/engram/consolidate.py:83-93</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 30 pytest functions, run on every push by
+<code>.github/workflows/ci.yml:33-34</code>, followed by validate,
+schema drift, attest verify, export and the benchmark on the demo vault.
+I ran none of it.</p>
+<p>What is tested against product code:</p>
+<ul>
+<li>ingress stripping and redaction, and a denied URI
+(<code>tests/test_security_gates.py:17-49</code>);</li>
+<li>the write gate's stage 3 refusal, stage 4 fail-closed on bad JSON
+and on a same-model review, and a full pass (<code>:52-158</code>);</li>
+<li>the egress tenant boundary and the high-stakes block
+(<code>:161-226</code>);</li>
+<li>claim-span drift, orphan and duplicate detection and the instruction
+budget (<code>tests/test_validate_and_schema.py</code>);</li>
+<li>the error-book lifecycle, dream link repair, attestation tamper
+detection, catalog filtering and a merge queue in a temporary Git
+repository (<code>tests/test_tier5_workflows.py</code>);</li>
+<li>hook exit codes per platform
+(<code>tests/test_integrations.py</code>).</li>
+</ul>
+<p>The negative cases are non-vacuous. The search case asserts the
+partner node is absent from hits and that <code>redacted_by_rbac</code>
+is at least one; the partner node is the demo vault's only non-default
+tenant, so the count proves it was in the candidate set and dropped. The
+read case pairs the refusal with a successful read of the same file by
+the authorised caller.</p>
+<p>The graph tests do not reach Neo4j or its Cypher.
+<code>FakeNeo4jClient</code> matches substrings of each statement and
+returns Python-computed rows, including its own validity filter for
+as-of (<code>tests/test_graph_sync_and_query.py:16-128</code>). The
+as-of assertions test the fake's semantics; the RBAC clause and validity
+predicates in <code>graph_query.py</code> are not executed by any
+test.</p>
+<p>The benchmark, <code>engram bench</code>, runs ten golden tasks on
+the demo vault
+(<code>examples/demo-vault/eval/golden_tasks.yaml</code>). Accuracy is
+the share of expected strings present in the assembled context, with no
+answer generated (<code>src/engram/benchmark.py:249-259</code>).
+Citation alignment is zero for the grep and decomposition baselines by
+construction, since both hard-code <code>verified_claims</code> to 0
+(<code>:84</code>, <code>:132</code>). The compile cost behind the
+README's break-even figure (<code>README.md:172</code>) is estimated as
+1.25 times the source token count, floor 1,000, unless metrics recorded
+one (<code>:294-315</code>). The vault and the tasks come from the same
+author, so the numbers describe the pipeline running rather than a
+comparison.</p>
+<p>No paper is cited in the tree. A-MemGuard and MINJA are named in the
+README and <code>SECURITY.md</code> without a reference. The "3-path
+parallel consensus" they describe (<code>README.md:178</code>) is the
+three deterministic checks in section 6.</p>
+<p>Tests to want: the write gate on the agent's actual write path; the
+Cypher against a real Neo4j; a lesson recorded by egress and matched on
+the next read; an error-book entry outside dream's three causes staying
+open through dream runs.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Bind each claim to a hashed line span of its
+source</strong>, stored beside the page, and fail validation when the
+span moves. It turns "the source changed" from a silent drift into a
+build error, and costs no model.</li>
+<li><strong>Re-authorise every hit from the record itself, not the
+index.</strong> Reading tenant and ACL from frontmatter per hit means a
+stale qmd or Neo4j index cannot serve a node whose ACL changed.</li>
+<li><strong>Cap a page's trust at its weakest cited source</strong>, and
+refuse a lower-tier overwrite of a higher-tier page.</li>
+<li><strong>Wrap recalled text in a per-read random delimiter</strong>
+that carries path, tier and tenant, so the reader can tell memory from
+instruction.</li>
+<li><strong>Re-validate the rebased tree in the merge queue</strong>,
+not the branch, before a fast-forward.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A gate the writer is asked to call.</strong> If the agent
+writes the store with its own tools, the gate belongs in the hook that
+sees the write, or the store belongs where only the gate can write.</li>
+<li><strong>A review stage that checks names in JSON the caller
+supplies.</strong> It guards against a slip, not against the producer
+approving itself.</li>
+<li><strong>A defence whose recorder and loader disagree on
+format.</strong> Add one test that records an anomaly and asserts the
+next read matches it.</li>
+<li><strong>Retiring a rule on runs that did not test it.</strong> Count
+a clean run only for causes the run checked.</li>
+<li><strong>Testing a query language against a fake that re-implements
+it.</strong> The fake checks itself.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer or a small team that already keeps decisions
+in a Git repository and wants the agent's notes held to the same review
+as code, with hashes rather than trust standing behind each claim. The
+maintenance budget is real: every claim needs a span and a hash, and
+every source reformat invalidates them. It is not a multi-tenant access
+boundary while tenant and roles come from the caller. Anyone wanting
+automatic recall or extraction should choose another system: here the
+agent does all of that, and engram checks its work.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will the write gate move into the pre-write hook, or the vault
+behind a writer only the gate holds, so that stages 4 and 5 bind the
+write?</li>
+<li>Is the lesson recorder meant to write <code>sig:</code> lines, and
+should a blocked node also leave <code>wiki/</code> or change
+status?</li>
+<li>Is <code>pip install engram</code> in the Actions template this
+project's PyPI name?</li>
+<li>Should <code>verify_and_close</code> take the set of causes a run
+checked, not only the set that failed?</li>
+<li>Will the graph tests run against the Neo4j the compose file
+starts?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>templates/schema/engram.yaml</code>,
+<code>src/engram/compile_schema.py</code>,
+<code>src/engram/init_vault.py</code>,
+<code>src/engram/sync_graph.py</code>,
+<code>src/engram/neo4j_client.py</code>.</li>
+<li><strong>Write path:</strong> <code>src/engram/ingress.py</code>,
+<code>src/engram/write_gate.py</code>, <code>src/engram/hook.py</code>,
+<code>src/engram/resolve.py</code>,
+<code>integrations/common/skills/engram-ingest/SKILL.md</code>.</li>
+<li><strong>Validation:</strong> <code>src/engram/validate.py</code>,
+<code>src/engram/attest.py</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>src/engram/egress.py</code>,
+<code>src/engram/graph_query.py</code>,
+<code>src/engram/graph_mcp.py</code>,
+<code>src/engram/reindex.py</code>,
+<code>integrations/common/skills/engram/SKILL.md</code>,
+<code>templates/AGENTS.md</code>.</li>
+<li><strong>Maintenance:</strong> <code>src/engram/dream.py</code>,
+<code>src/engram/consolidate.py</code>,
+<code>src/engram/merge_queue.py</code>,
+<code>src/engram/error_book.py</code>,
+<code>src/engram/export_catalog.py</code>,
+<code>src/engram/metrics.py</code>.</li>
+<li><strong>Integration:</strong> <code>src/engram/integrate.py</code>,
+<code>integrations/</code>.</li>
+<li><strong>Tests and evals:</strong> <code>tests/</code>,
+<code>src/engram/benchmark.py</code>,
+<code>examples/demo-vault/eval/golden_tasks.yaml</code>,
+<code>.github/workflows/ci.yml</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pin. Where a search is meant to find
+nothing, a control shows the pattern matching something.</p>
+<ul>
+<li><code>git grep -n -i -E 'openai|anthropic|litellm|ollama|requests\.|urllib\.request|http\.client' -- src</code>
+— only <code>src/engram/neo4j_client.py:9</code>, <code>:67</code>,
+<code>:78</code>, the Neo4j HTTP client; no model call. Control:
+<code>git grep -c -i -E 'urllib' -- src</code> matches two files.</li>
+<li><code>git grep -n -E 'check_candidate'</code> — the definition, the
+CLI at <code>src/engram/write_gate.py:316</code>, and four calls in
+<code>tests/test_security_gates.py</code>; no caller in
+<code>hook.py</code> or any integration.</li>
+<li><code>git grep -n -E 'write_gate|write-gate' -- src/engram/hook.py integrations/opencode/plugins/engram.js</code>
+— no match. Control: the same pattern over
+<code>src/engram/merge_queue.py</code> matches.</li>
+<li><code>git grep -n -E 'check_ci|write-gate --ci'</code> —
+<code>src/engram/merge_queue.py:128</code>, the CLI at
+<code>src/engram/write_gate.py:293</code>, and the README; the vault CI
+template does not call it.</li>
+<li><code>git grep -n -E 'verified' -- src | grep -v -E 'verified_claims|is_verified'</code>
+— readers in <code>validate.py</code> and
+<code>export_catalog.py</code>, the JSON Schema entry in
+<code>compile_schema.py</code>, and help strings; no writer.</li>
+<li><code>git grep -n -E 'valid_from' -- src | grep -v -E 'graph_query|sync_graph'</code>
+— parsing and validation in <code>validate.py</code>, schema in
+<code>compile_schema.py</code>, export and benchmark reads, an MCP tool
+description; no code assigns it.</li>
+<li><code>git grep -n -E '_quarantine' -- src</code> — writers in
+<code>write_gate.py</code> and <code>egress.py</code>, the file count in
+<code>metrics.py:27-31</code>, scaffold entries in
+<code>init_vault.py</code> and <code>validate.py</code>, the lesson
+loader at <code>egress.py:117</code>; nothing reads a JSON record's
+content.</li>
+<li><code>git grep -n -E 'LESSON_SIG_RE|lessons' -- src</code> — the
+pattern at <code>egress.py:25</code>, the loader at
+<code>:114-131</code>, the recorder at <code>:233-243</code>, the seed
+in <code>init_vault.py</code>.</li>
+<li><code>git grep -n -E 'log\.md' -- src</code> — the seed in
+<code>init_vault.py:216</code>, partition guards in
+<code>consolidate.py:26</code> and <code>merge_queue.py:103</code>, link
+roots and a required path in <code>validate.py</code>; no code appends
+to it.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|citation\.cff|doi\.org'</code>
+— only the arXiv allowlist rule in
+<code>templates/schema/allowlist.yaml:16</code> and its demo copy, which
+also serve as the control.</li>
+<li><code>git grep -n -E '"status"|\.status|status ==|status !=|deprecated|archived' -- src | grep -v error_book</code>
+— the only read that excludes on node status is
+<code>export_catalog.py:48</code>; <code>graph_query.py:443</code> flags
+a supersession whose target is not deprecated.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/kasimlohar/engram/commit/f55b85166f8b3ed446ebc1c64d1d4d677789a5c9"><code class="commit-id" title="f55b85166f8b3ed446ebc1c64d1d4d677789a5c9">f55b8516…</code></a>
+— first report, at <code>f55b851</code> (a README punctuation fix, dated
+11 December 2026, after the 0.5.0 release merges of 10 December). Three
+marks, <code>bitemporal</code>, <code>scope_enforced</code> and
+<code>negative_eval</code>, with <code>human_review</code>,
+<code>trust_state</code> and <code>audit_log</code> withheld in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: <code>tests/conftest.py</code> as the one auto-loaded surface,
+one dependency file inside the cooldown and one unpinned surface. Read
+with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

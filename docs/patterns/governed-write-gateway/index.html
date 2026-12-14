@@ -592,6 +592,24 @@ proposed the draft
 (<code>src/deeplaw/backfill/service.py:391-440</code>,
 <code>:680-692</code>). Process separation keeps a reading model from
 writing; it does not make a write reviewed.</p>
+<p><a href="../../systems/kasimlohar-engram/">engram (kasimlohar)</a>
+builds the gateway as a command beside the write rather than in front of
+it. <code>write-gate</code> runs five stages against a candidate
+(ingress flags resolved, source and claim-span hashes matching, a trust
+tier no higher than the cited sources' receipts, a review JSON naming
+two different models, no open conflict), quarantines a failure, and on
+success prints PASS and writes nothing
+(<code>src/engram/write_gate.py:212-248</code>, <code>:331</code>). The
+agent writes the page with its own file tools, and the installed
+pre-write hook refuses only edits under <code>_sources/</code> and
+<code>_archive/</code> (<code>src/engram/hook.py:172-179</code>).
+<code>merge-queue</code> reruns four of the stages on the rebased tree
+before a fast-forward, which catches a skipped gate at integration but
+cannot rerun the review, since no review artifact is committed
+(<code>src/engram/write_gate.py:251-275</code>,
+<code>src/engram/merge_queue.py:122-130</code>). A gate the writer is
+asked to call is a checklist; the hook that sees the write is where it
+binds.</p>
 <h3 id="gates-on-something-other-than-a-write">Gates on something other
 than a write</h3>
 <p>These are analogies rather than instances. Each puts one gate, or one

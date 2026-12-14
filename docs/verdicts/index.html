@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 991 reports.</strong></p>
+<p><strong>This page covers all 992 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41404,6 +41404,55 @@ settings.</li>
 users behind a scope key, recall must handle paraphrase without a model
 organiser, or libraries will grow past what a whole-file JSON save can
 carry.</li>
+</ul>
+<h3 id="kasimlohar-engram"><a
+href="../systems/kasimlohar-engram/"><code>kasimlohar-engram</code></a></h3>
+<ul>
+<li>Best idea: <strong>claims bound to hashed line spans of their
+source.</strong> Each claim in a <code>.claims</code> sidecar carries
+the SHA-256 of the exact lines it rests on, and validation fails the
+page when those lines change or when a page marked <code>verified</code>
+holds a stale claim
+(<code>src/engram/validate.py:1030-1196</code>).</li>
+<li>Second idea: egress re-authorises every hit from the node's own
+frontmatter, tenant equal and ACL intersecting, so a stale qmd or Neo4j
+index cannot serve a node whose ACL changed, and wraps what it returns
+in a per-read random delimiter
+(<code>src/engram/egress.py:47-107</code>).</li>
+<li>Biggest risk: <strong>the gates are commands the agent is asked to
+run.</strong> The pre-write hook guards only <code>_sources/</code> and
+<code>_archive/</code>, so the agent writes <code>wiki/</code> directly;
+<code>write-gate</code> prints PASS and writes nothing, and its review
+stage checks that two model-name strings in caller JSON differ
+(<code>src/engram/hook.py:172-179</code>,
+<code>src/engram/write_gate.py:164-193</code>, <code>:331</code>).
+<code>merge-queue</code> reruns four of the five stages, not the
+review.</li>
+<li>Second risk: tenant, roles and source trust are caller-declared, and
+the shipped skill's first retrieval routes are grep and qmd with no
+tenant; the <code>--high-stakes</code> quarantine leaves the node
+readable, its lesson file is written in a format its loader skips, and
+error-book rules close after runs that never checked them
+(<code>src/engram/egress.py:25</code>, <code>:238-241</code>,
+<code>src/engram/error_book.py:353-375</code>).</li>
+<li>Most reusable component: <code>validate_claims</code> with
+<code>parse_span</code> (<code>src/engram/validate.py:999-1196</code>)
+and <code>_authorize_doc</code>
+(<code>src/engram/egress.py:47-96</code>).</li>
+<li>Maturity impression: Apache-2.0 in <code>LICENSE</code>, agreeing
+with <code>pyproject.toml</code>; no rider; <code>SECURITY.md</code>
+asks for private disclosure. 9,078 lines of standard-library Python in
+25 modules, no runtime dependency and no model call. 32 commits by one
+author from 9 to 11 December 2026, version 0.5.0. 30 pytest functions in
+CI; the graph tests run against a fake Neo4j client that re-implements
+the validity filter. The benchmark scores substring presence on ten
+self-authored tasks.</li>
+<li>Study when: you want evidence-bound Markdown memory in Git, with
+claims that fail a build when their source drifts and a read-time tenant
+check taken from the record rather than the index.</li>
+<li>Do not copy when: the agent writing the memory must not be able to
+skip the gate, or tenants must not reach each other through arguments
+the agent chooses.</li>
 </ul>
         </article>
       </div>

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 991 reports.**
+**This page covers all 992 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9233,3 +9233,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: PolyForm Noncommercial 1.0.0; 19,506 lines of Python in the core beside desktop, Android and mobile shells; 136 commits from 29 October to 13 November 2026 by one author; 1,408 committed Python test functions and 18 workflows, most tests standing up a real host on loopback with an offline model transport.
 - Study when: building memory for one person's companion or personal agent where correction must keep the original, forgetting must survive a replaying client, and a model may propose but not decide protected settings.
 - Do not copy when: the use is commercial, the store must serve many users behind a scope key, recall must handle paraphrase without a model organiser, or libraries will grow past what a whole-file JSON save can carry.
+
+### [`kasimlohar-engram`](../systems/kasimlohar-engram/)
+- Best idea: **claims bound to hashed line spans of their source.** Each claim in a `.claims` sidecar carries the SHA-256 of the exact lines it rests on, and validation fails the page when those lines change or when a page marked `verified` holds a stale claim (`src/engram/validate.py:1030-1196`).
+- Second idea: egress re-authorises every hit from the node's own frontmatter, tenant equal and ACL intersecting, so a stale qmd or Neo4j index cannot serve a node whose ACL changed, and wraps what it returns in a per-read random delimiter (`src/engram/egress.py:47-107`).
+- Biggest risk: **the gates are commands the agent is asked to run.** The pre-write hook guards only `_sources/` and `_archive/`, so the agent writes `wiki/` directly; `write-gate` prints PASS and writes nothing, and its review stage checks that two model-name strings in caller JSON differ (`src/engram/hook.py:172-179`, `src/engram/write_gate.py:164-193`, `:331`). `merge-queue` reruns four of the five stages, not the review.
+- Second risk: tenant, roles and source trust are caller-declared, and the shipped skill's first retrieval routes are grep and qmd with no tenant; the `--high-stakes` quarantine leaves the node readable, its lesson file is written in a format its loader skips, and error-book rules close after runs that never checked them (`src/engram/egress.py:25`, `:238-241`, `src/engram/error_book.py:353-375`).
+- Most reusable component: `validate_claims` with `parse_span` (`src/engram/validate.py:999-1196`) and `_authorize_doc` (`src/engram/egress.py:47-96`).
+- Maturity impression: Apache-2.0 in `LICENSE`, agreeing with `pyproject.toml`; no rider; `SECURITY.md` asks for private disclosure. 9,078 lines of standard-library Python in 25 modules, no runtime dependency and no model call. 32 commits by one author from 9 to 11 December 2026, version 0.5.0. 30 pytest functions in CI; the graph tests run against a fake Neo4j client that re-implements the validity filter. The benchmark scores substring presence on ten self-authored tasks.
+- Study when: you want evidence-bound Markdown memory in Git, with claims that fail a build when their source drifts and a read-time tenant check taken from the record rather than the index.
+- Do not copy when: the agent writing the memory must not be able to skip the gate, or tenants must not reach each other through arguments the agent chooses.
