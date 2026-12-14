@@ -27479,33 +27479,37 @@ a lineage in Qdrant — a revision state, a validation state and count, a
 fact hash, a source kind and fingerprint, evidence root ids — optionally
 pointing at a larger artifact held separately</td>
 <td>Qdrant for vectors and for the <code>_mnemory_operations</code>
-journal, S3 or MinIO for artifacts, stateless HTTP in front of both</td>
+journal, S3 or MinIO for artifacts; fsck issue lists, a write-through
+session cache and TTL caches held in the serving process</td>
 <td>Multi-query semantic search with temporal awareness, a score
 threshold, an active-revision condition in the query, and a recall
 penalty applied to raw and superseded layers rather than an exclusion; a
-validation-aware slow decay when enabled</td>
-<td>One LLM call extracts facts, classifies metadata and deduplicates
-against existing memories, resolving contradictions in the same pass;
-the dedup outcome is an ADD, a CONFIRM against an independent evidence
-root, an UPDATE that creates a successor revision, or a SKIP, and each
-is an operation in the journal</td>
+model-generated date range only adds candidates; a validation-aware slow
+decay when enabled</td>
+<td>With infer=true, the default, one LLM call extracts facts,
+classifies metadata and deduplicates against existing memories,
+resolving contradictions in the same pass, into ADD, CONFIRM, UPDATE or
+SKIP actions, each an operation in the journal; with infer=false the
+text is stored as written after one embedding call</td>
 <td>A revision model: an update is a successor revision with the
 predecessor marked <code>superseded</code>, a delete is a
 <code>retract</code> that keeps the content under a retracted state,
 consolidation marks its inputs <code>source</code>; every transition
 writes an operation record with actor, reason and fingerprints, guarded
-by <code>If-Match</code> preconditions; a privacy delete erases a
-lineage and its records; no record of a rejected value, and a retracted
-fact can be re-added</td>
+by <code>If-Match</code> preconditions; a privacy erase, a parameter on
+the agent's delete tool, deletes a lineage and its journal rows and
+keeps no receipt; no record of a rejected value, and a retracted fact
+can be re-added</td>
 <td><code>user_id</code> as a <code>must</code> condition on every
 Qdrant query, with a separate owner scope for shared memories, and a
 per-user lease that serializes trusted semantic decisions</td>
-<td>An MCP server with sixteen tools plus a REST API with an OpenAPI
-spec, native plugins for ten-plus clients, a built-in management UI, and
-two signed-request routes for trusted user events and evidence that
-ordinary API keys cannot use</td>
+<td>An MCP server with nineteen tools, eighteen registered by default,
+plus a REST API with an OpenAPI spec, plugins for ten-plus clients, a
+built-in management UI, and two signed-request routes for trusted user
+events and evidence that ordinary API keys cannot use</td>
 <td>A three-phase consistency check runnable on a schedule with
-auto-fix, journaled per action and recoverable after a partial apply;
+auto-fix, journaled per action; an apply interrupted mid-issue is
+diagnosed and blocked for an operator rather than replayed;
 consolidation into layers; TTL expiry; slow decay with a longer
 half-life for confirmed memories</td>
 <td><code>revision_state</code> — active, superseded, source, retracted,
@@ -27516,16 +27520,16 @@ and never as a filter; an importance score; a source kind on every
 revision</td>
 <td>The consistency check screens for injection with a regex before any
 LLM reads the memory and re-screens what was already stored; every
-mutation since September 2026 leaves an operation record and a lineage
-history a client can read; a retracted memory keeps its content; fsck
-actions are checkpointed and resumable</td>
-<td>A superseded memory is penalised in ranking rather than excluded, so
-a corrected fact can still be returned; a retracted fact carries no bar
-on re-assertion; the journal is a per-operation checkpoint updated in
-place, not appended rows, and a privacy erase removes it; provenance and
-confirmation reach only the two signed routes, so an ordinary API-key
-write starts unverified and stays so; fsck's own accuracy is
-unmeasured</td>
+ordinary mutation leaves an operation record and a lineage history a
+client can read; a retracted memory keeps its content; an interrupted
+fsck apply is blocked rather than replayed, for a reason the project
+measured</td>
+<td>A row superseded under the older layer model is penalised in ranking
+rather than excluded; a retracted fact carries no bar on re-assertion;
+the agent's delete tool can erase a lineage's journal rows with no
+receipt; fsck proposals live in one process; provenance and confirmation
+reach only the two signed routes; the LICENSE text is a reworded Apache
+2.0; fsck's own accuracy is unmeasured</td>
 </tr>
 <tr>
 <td><a href="../systems/mnemos-mcp/"><code>mnemos-mcp</code></a></td>
@@ -46241,7 +46245,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>343 of 988:</em> <a
+<p><em>342 of 988:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -46462,7 +46466,6 @@ href="../systems/mindreader/"><code>mindreader</code></a>, <a
 href="../systems/minta/"><code>minta</code></a>, <a
 href="../systems/mnemo-cortex/"><code>mnemo-cortex</code></a>, <a
 href="../systems/mnemon/"><code>mnemon</code></a>, <a
-href="../systems/mnemory/"><code>mnemory</code></a>, <a
 href="../systems/mnemosyne/"><code>mnemosyne</code></a>, <a
 href="../systems/mnemosyne-28naem-del/"><code>mnemosyne-28naem-del</code></a>,
 <a href="../systems/mnemosyne-nabzx/"><code>mnemosyne-nabzx</code></a>,
@@ -46597,7 +46600,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>125 of 988:</em> <a
+<p><em>124 of 988:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -46671,7 +46674,6 @@ href="../systems/mergen-os/"><code>mergen-os</code></a>, <a
 href="../systems/mgi-mind/"><code>mgi-mind</code></a>, <a
 href="../systems/mimir/"><code>mimir</code></a>, <a
 href="../systems/mind-mem/"><code>mind-mem</code></a>, <a
-href="../systems/mnemory/"><code>mnemory</code></a>, <a
 href="../systems/muninn/"><code>muninn</code></a>, <a
 href="../systems/musclememory/"><code>musclememory</code></a>, <a
 href="../systems/no-human/"><code>no-human</code></a>, <a
@@ -46726,7 +46728,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>660 of 988:</em> <a
+<p><em>661 of 988:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -47143,6 +47145,7 @@ href="../systems/mnemonic/"><code>mnemonic</code></a>, <a
 href="../systems/mnemonic-proxy/"><code>mnemonic-proxy</code></a>, <a
 href="../systems/mnemopi/"><code>mnemopi</code></a>, <a
 href="../systems/mnemora/"><code>mnemora</code></a>, <a
+href="../systems/mnemory/"><code>mnemory</code></a>, <a
 href="../systems/mnemos/"><code>mnemos</code></a>, <a
 href="../systems/mnemos-mcp/"><code>mnemos-mcp</code></a>, <a
 href="../systems/mnemostack/"><code>mnemostack</code></a>, <a
@@ -47425,7 +47428,7 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-660 repositories of
+661 repositories of
 988 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
