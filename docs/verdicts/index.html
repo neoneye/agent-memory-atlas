@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 996 reports.</strong></p>
+<p><strong>This page covers all 997 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41630,6 +41630,49 @@ groupings and need the inference never to rewrite it.</li>
 <li>Do not copy when: you need to know whether a person or an agent
 wrote a line, or agents in the same process tree should not edit the
 person's goal.</li>
+</ul>
+<h3 id="symbion"><a
+href="../systems/symbion/"><code>symbion</code></a></h3>
+<ul>
+<li>Best idea: <strong>a verification that knows which tree it ran
+on.</strong> A <code>check</code> is stamped with HEAD's sha and a dirty
+flag at write, and every read derives <code>current</code>,
+<code>behind N</code>, <code>ahead</code>, <code>diverged</code>,
+<code>rewritten</code> or <code>unverifiable</code>, with dirty
+outranking a sha equal to HEAD
+(<code>src/symbion/gitref.py:725-797</code>,
+<code>src/symbion/api.py:760-771</code>).</li>
+<li>Second idea: the id belongs to the row, not the version. A supersede
+gives the new version the old id and renames the replaced line, so a
+cite in a commit or a chat keeps naming the live row
+(<code>src/symbion/store.py:1520-1541</code>).</li>
+<li>Biggest risk: <strong>retraction of a plain record is a tag read
+unevenly.</strong> <code>retired</code> leaves <code>context</code>'s
+bare view and the gotcha hook, while <code>is_starred</code> ignores it,
+so a starred note later retired opens every session
+(<code>src/symbion/summary.py:416-437</code>, <code>:633</code>,
+<code>:1533-1537</code>).</li>
+<li>Second risk: the agent can resolve the <code>question</code> it
+filed for the user, since <code>resolve</code> checks the row's state
+and not its kind or caller, and attribution comes from environment
+markers it can override (<code>src/symbion/cli.py:4501-4527</code>,
+<code>src/symbion/api.py:163-208</code>).</li>
+<li>Most reusable component: <code>gitref.check_state</code> with
+<code>provenance_stamp</code>, a git-only verdict reader that needs no
+domain knowledge, including the rewritten-commit successor search by
+author date and subject.</li>
+<li>Maturity impression: MIT in <code>LICENSE</code>, agreeing with
+<code>pyproject.toml</code>; no rider; no <code>SECURITY.md</code>. 46
+commits from 25 September to 8 December 2026, all by the author, version
+0.18.2; 24,076 lines of Python and 2,118 pytest functions run from the
+sdist on three operating systems in CI. Dated design records give the
+reason for each reversed decision. One mark,
+<code>negative_eval</code>.</li>
+<li>Study when: you want an agent's verified results, decisions and open
+work to survive the session with their age against the code shown,
+without a model or a database.</li>
+<li>Do not copy when: retraction must hold on every read path, or the
+answers to an agent's questions must provably come from a person.</li>
 </ul>
         </article>
       </div>

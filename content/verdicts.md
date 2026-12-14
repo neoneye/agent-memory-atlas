@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 996 reports.**
+**This page covers all 997 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9283,3 +9283,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0-or-later, under Herdr's preserved dual-licence preamble that `docs/UPSTREAM.md` says does not cover Herduck's changes; no rider; SECURITY.md asks for private reports. 75 commits from 17 August to 10 November 2026 by one author, version 0.1.0-alpha.5; 223,311 lines of Rust with 3,195 test functions in src and 156 under tests, run by CI. No mark.
 - Study when: you want a person-authored record beside model-inferred groupings and need the inference never to rewrite it.
 - Do not copy when: you need to know whether a person or an agent wrote a line, or agents in the same process tree should not edit the person's goal.
+
+### [`symbion`](../systems/symbion/)
+- Best idea: **a verification that knows which tree it ran on.** A `check` is stamped with HEAD's sha and a dirty flag at write, and every read derives `current`, `behind N`, `ahead`, `diverged`, `rewritten` or `unverifiable`, with dirty outranking a sha equal to HEAD (`src/symbion/gitref.py:725-797`, `src/symbion/api.py:760-771`).
+- Second idea: the id belongs to the row, not the version. A supersede gives the new version the old id and renames the replaced line, so a cite in a commit or a chat keeps naming the live row (`src/symbion/store.py:1520-1541`).
+- Biggest risk: **retraction of a plain record is a tag read unevenly.** `retired` leaves `context`'s bare view and the gotcha hook, while `is_starred` ignores it, so a starred note later retired opens every session (`src/symbion/summary.py:416-437`, `:633`, `:1533-1537`).
+- Second risk: the agent can resolve the `question` it filed for the user, since `resolve` checks the row's state and not its kind or caller, and attribution comes from environment markers it can override (`src/symbion/cli.py:4501-4527`, `src/symbion/api.py:163-208`).
+- Most reusable component: `gitref.check_state` with `provenance_stamp`, a git-only verdict reader that needs no domain knowledge, including the rewritten-commit successor search by author date and subject.
+- Maturity impression: MIT in `LICENSE`, agreeing with `pyproject.toml`; no rider; no `SECURITY.md`. 46 commits from 25 September to 8 December 2026, all by the author, version 0.18.2; 24,076 lines of Python and 2,118 pytest functions run from the sdist on three operating systems in CI. Dated design records give the reason for each reversed decision. One mark, `negative_eval`.
+- Study when: you want an agent's verified results, decisions and open work to survive the session with their age against the code shown, without a model or a database.
+- Do not copy when: retraction must hold on every read path, or the answers to an agent's questions must provably come from a person.

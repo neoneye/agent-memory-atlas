@@ -821,6 +821,20 @@ derived record from being served. A correction is checked the same way:
 and reports whether the old record is excluded, with
 <code>model_adoption_verified: False</code>
 (<code>nkb/service/controls.py:227-249</code>).</p>
+<p><a href="../../systems/symbion/">symbion</a> binds a verification to
+the tree it ran on and reads the binding back on every read. A
+<code>check</code> stores what ran, what it said, HEAD's sha and whether
+the tree was dirty, and <code>check_state</code> derives
+<code>current</code>, <code>behind N</code>, <code>diverged</code>,
+<code>rewritten</code> or <code>unverifiable</code> against the reader's
+HEAD, with dirty outranking a sha equal to HEAD
+(<code>src/symbion/gitref.py:725-797</code>). A check about something
+outside the tree is declared <code>--external</code> and reads its age
+instead, because a later commit says nothing about a live database. The
+state labels the row in the CLI and <code>context</code>; nothing
+withholds a stale check from the agent, which leaves the judgement with
+the reader that <a href="../../systems/presence/">presence</a> moves
+into a gate.</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Store the event before starting asynchronous extraction.</li>

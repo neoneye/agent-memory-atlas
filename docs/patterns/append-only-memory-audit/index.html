@@ -1401,6 +1401,17 @@ and any entry can be purged
 <code>backend/src/engine/scheduler/api.rs:925-997</code>). Single-memory
 forget, delete, update and restore, and every background mutation, write
 nothing.</p>
+<p><a href="../../systems/symbion/">symbion</a> keeps every version and
+gives up append-only to keep identifiers stable. A supersede appends the
+new version under the row's id and rewrites the replaced line under a
+fresh id, through a whole-file atomic replace
+(<code>src/symbion/store.py:1520-1541</code>, <code>:1893-1925</code>).
+The reason is in the code: cites in commits and chat had named versions
+since replaced. The chain stays whole and <code>symbion commit</code>
+puts each change in the store's git history, but no record is
+append-only, and <code>undo</code> and <code>discard</code> remove
+uncommitted lines outright. A stable id and an untouched line can both
+be had by keeping the id map in a second file.</p>
 <p><a href="../../systems/cheesedb/">CheeseDB</a> has no update verb, so
 the store is its own mutation record. Lots, memories, scopes and recalls
 are appended to a hash-chained log, and a removal is a RECALL record

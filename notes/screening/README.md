@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 995 of 996 screened at the report's current pin.**
+**Progress: 996 of 997 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 484 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 458 |
-| Repositories with build-time execution (`EXEC`) | 713 |
+| Repositories with an auto-run surface (`RUNS`) | 485 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 459 |
+| Repositories with build-time execution (`EXEC`) | 714 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -459,6 +459,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`surreal-memory`](../../content/systems/surreal-memory.md) | `.claude-plugin/`, `.claude-plugin/plugin.json` |
 | [`swafra`](../../content/systems/swafra.md) | `.claude/hooks/` |
 | [`swarmai`](../../content/systems/swarmai.md) | `.claude/hooks/`, `.claude/settings.json` |
+| [`symbion`](../../content/systems/symbion.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |
 | [`synapse-layer`](../../content/systems/synapse-layer.md) | `server.json`, `smithery.yaml` |
 | [`taku-os`](../../content/systems/taku-os.md) | `.githooks/` |
 | [`tanglies-agentos`](../../content/systems/tanglies-agentos.md) | `.vscode/settings.json`, `.vscode/tasks.json` |

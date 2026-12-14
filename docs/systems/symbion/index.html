@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python CLI and agent plugin
+keeping a project's bugs, tasks and checks as JSONL in a sibling git
+repository, handed to each new session.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="symbion — Agent Memory Atlas">
+    <meta property="og:description" content="A Python CLI and agent
+plugin keeping a project's bugs, tasks and checks as JSONL in a sibling
+git repository, handed to each new session.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="symbion — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python CLI and agent
+plugin keeping a project's bugs, tasks and checks as JSONL in a sibling
+git repository, handed to each new session.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>symbion — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "symbion",
+      "description": "A Python CLI and agent plugin keeping a project's bugs, tasks and checks as JSONL in a sibling git repository, handed to each new session.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A ticket queue a coding agent keeps beside
+the repository, whose checks know which commit they ran on</p>
+          <h1>symbion</h1>
+          <p class="document-deck">A Python CLI and agent plugin keeping
+a project's bugs, tasks and checks as JSONL in a sibling git repository,
+handed to each new session.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/phreakocious/symbion">
+              <span>Source</span>
+              <strong>phreakocious/symbion</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/phreakocious/symbion/commit/031e25daf20f79f65b92205535a238da5f8346ab" title="031e25daf20f79f65b92205535a238da5f8346ab">
+              <span>Analyzed revision</span>
+              <code>031e25da…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/phreakocious--symbion" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>phreakocious--symbion</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider. The bundled Geist
+fonts carry their own OFL.txt</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>24,076
+lines of Python in 25 modules under src/symbion; the memory is store.py
+(3,437 lines), summary.py (1,609), gitref.py (1,649) and api.py (1,403),
+with cli.py at 5,692 and a NiceGUI interface under gui/; POSIX sh hooks,
+a 150-line Pi extension and a 268-line Hermes plugin under
+plugin/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>46
+commits on main from 25 September to 8 December 2026, all by
+phreakocious; version 0.18.2. Dated design records under
+docs/superpowers/specs begin 4 September 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>2,118
+pytest functions in 41 test files, 38,655 lines with helpers; 11 cases
+for the Pi extension. CI runs the suite from the unpacked sdist on
+Ubuntu, macOS and Windows under Python 3.11 and the latest
+3.x</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>symbion is a Python CLI that keeps one project's bugs, tasks,
+questions, decisions, file gotchas and verification results as dated
+JSONL rows in a git repository beside the project's own, and hands the
+open ones to every new coding-agent session through a hook. The notable
+part is the verdict row: a <code>check</code> records what ran, what it
+said and the commit it ran at, and every read reports how far the code
+has moved since. The weak part is retraction of a plain record. It is a
+<code>retired</code> tag, honoured by some reads and not by others, and
+nothing stops the agent from resolving the questions it files for the
+user.</p>
+<p>It runs no model. Writes are explicit CLI calls by the agent, which a
+<code>SKILL.md</code> teaches, or clicks in a local web page. Recall is
+a bounded session-start summary plus a per-file line the first time the
+agent touches a file carrying a <code>gotcha</code>. The design records
+under <code>docs/superpowers/specs/</code> state each decision with the
+dated measurement that changed it, and the code's comments do the
+same.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A row is a claim on a target, and its kind decides what
+states it can hold.</strong> <code>kinds.py</code> defines nine default
+labels on three bits (<code>src/symbion/kinds.py:29-39</code>). A
+<code>status</code> kind (bug, task, question, idea) holds
+<code>open</code> or <code>resolved</code>, the only two values
+<code>STATUSES</code> admits (<code>src/symbion/store.py:41</code>). A
+<code>verdict</code> kind (check, measurement) holds
+<code>--checked</code> and <code>--result</code> and a provenance stamp.
+A kind with both bits is a pre-registration, <code>prediction</code>,
+whose registered text and <code>--checked</code> refuse to change once
+committed (<code>src/symbion/store.py:1484-1503</code>).
+<code>note</code> and <code>decision</code> hold no state at all.</p>
+<p><strong>A verdict's belief is computed, not stored.</strong> At
+write, a check is stamped with HEAD's sha and whether the tree was
+dirty. At read, <code>check_state</code> walks
+<code>rev-list --left-right</code> between the stamp and HEAD and
+returns <code>current</code>, <code>behind N</code>, <code>ahead</code>,
+<code>diverged</code>, <code>rewritten</code>, <code>dangling</code> or
+<code>unverifiable</code>, with <code>dirty</code> taking precedence so
+a dirty run never reads <code>current</code>
+(<code>src/symbion/gitref.py:725-797</code>). An open prediction with no
+result reads <code>pending</code>
+(<code>src/symbion/api.py:760-771</code>). A check about something
+outside the tree is written <code>--external</code> and reads its age
+instead. The CLI and <code>context</code> print these states beside a
+row; only a GUI board selects rows by them
+(<code>src/symbion/gui/pages.py:317-336</code>).</p>
+<p><strong>A row stops being acted on in three ways.</strong> A status
+row is resolved. A superseded version stops being a head, since
+<code>heads</code> keeps only rows no other row supersedes
+(<code>src/symbion/store.py:1928-1931</code>). A plain row is tagged
+<code>retired</code>, which <code>help.md</code> describes as <em>"a
+record or a check that no longer holds"</em>
+(<code>src/symbion/data/help.md:142-148</code>). Nothing deletes a
+committed row.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — symbion's row lifecycle: the kind's bits decide whether a row can be resolved, is read against HEAD, or can only be retired by a tag; every edit keeps the id on the head</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: symbion&#39;s row lifecycle: the kind&#39;s bits decide whether a row can be resolved, is read against HEAD, or can only be retired by a tag; every edit keeps the id on the head
+flowchart TD
+  write[&quot;add from an agent&#39;s&lt;br/&gt;shell, the CLI or GUI&quot;]
+  write --&gt; row[&quot;Row in notes.jsonl:&lt;br/&gt;kind, target, author,&lt;br/&gt;writer stamp&quot;]
+  row --&gt; bits{&quot;The kind&#39;s bits&quot;}
+  bits --&gt;|&quot;status&quot;| open[&quot;open: bug, task,&lt;br/&gt;question, idea&quot;]
+  bits --&gt;|&quot;verdict&quot;| check[&quot;check: HEAD sha&lt;br/&gt;and dirty stamped&quot;]
+  bits --&gt;|&quot;neither&quot;| plain[&quot;note, decision:&lt;br/&gt;no state&quot;]
+  open --&gt;|&quot;resolve&quot;| closed[&quot;resolved&quot;]
+  check --&gt; derived[&quot;Each read derives:&lt;br/&gt;current, behind N,&lt;br/&gt;diverged, unverifiable&quot;]
+  plain --&gt;|&quot;tag retired&quot;| retired[&quot;Off bare context,&lt;br/&gt;gotcha hook, GUI lists;&lt;br/&gt;still in list and&lt;br/&gt;the priority block&quot;]
+  closed ~~~ edit
+  edit[&quot;supersede: head keeps&lt;br/&gt;the id, old line moves&lt;br/&gt;to a new id&quot;]
+  edit --&gt; start[&quot;Session start:&lt;br/&gt;summary --hook,&lt;br/&gt;9,800 characters&quot;]
+  start --&gt; touch[&quot;First touch of a file:&lt;br/&gt;its gotchas,&lt;br/&gt;200 characters each&quot;]
+  touch --&gt; wrap[&quot;wrap: a store commit&lt;br/&gt;whose message is the&lt;br/&gt;next session&#39;s handoff&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>symbion is one package, <code>symbion</code> on PyPI, Python 3.11 or
+newer, with four runtime dependencies (<code>pyproject.toml</code>).
+<code>store.py</code> owns rows, invariants and the lock;
+<code>api.py</code> is the write path both the CLI and the GUI call;
+<code>summary.py</code> builds the session-start text and
+<code>context</code>; <code>gitref.py</code> resolves commits, stamps
+and states; <code>gui/</code> is a NiceGUI app behind
+<code>symbion serve</code>.</p>
+<p>The store is a separate git repository, by default
+<code>../NAME-notes</code>, located from the first record of
+<code>git worktree list --porcelain</code> so every worktree of a
+project reads one store. The design record's reason: with the notes in
+the project, <em>"checking out an old branch time-travels your ticket
+system"</em>
+(<code>docs/superpowers/specs/2026-09-04-symbion-design.md:32-36</code>).
+It holds <code>notes.jsonl</code>, <code>arcs.jsonl</code>,
+<code>symbion.toml</code> and an optional <code>docs/</code>. Local
+state, the undo copy and the per-session write record live under
+<code>.symbion-state</code>, which commits never take
+(<code>src/symbion/store.py:1710-1720</code>).</p>
+<p>A store may be shared between two people through its git remote. Each
+row then carries <code>side</code>, the clone's git
+<code>user.name</code>, a merge driver in <code>merge.py</code> joins
+both sides' lines, and session start pulls with a four-second fetch
+budget (<code>src/symbion/cli.py:3613-3619</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides the CLI; <code>symbion serve</code> is optional
+and binds loopback, refusing any other address unless
+<code>--allow</code> names who may connect, since <em>"the GUI writes
+with no login"</em> (<code>src/symbion/gui/serve.py:183-187</code>). No
+key is needed for anything. Install is
+<code>pipx install 'symbion[gui]'</code> or the Claude Code plugin, then
+<code>symbion init</code>, which lists every change and makes none
+without <code>--yes</code>. The store is JSONL under git and repairable
+with an editor; <code>git log -p notes.jsonl</code> is its timeline.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>add_many</code> validates every row
+against its kind's bits, then under one store-wide <code>flock</code>
+mints ids, stamps <code>writer</code> and <code>side</code>, refuses, on
+the API path, a row identical to an uncommitted head (<code>Twin</code>,
+<code>src/symbion/api.py:951</code>), and appends
+(<code>src/symbion/store.py:1195-1257</code>). The lock copies the files
+first as the one undo level, and refuses while a pulled
+<code>symbion.toml</code> waits on <code>trust</code>
+(<code>src/symbion/store.py:735-787</code>).</li>
+<li><strong>Correction.</strong> <code>_supersede_unlocked</code> walks
+to the chain tip inside the lock, so two racing edits chain instead of
+forking, merges the new fields over the tip's, and enforces the kind
+invariants. The head keeps the row's id and the replaced version is
+renamed to a fresh one (<code>src/symbion/store.py:1527-1541</code>).
+<code>_rewrite_notes_unlocked</code> then rewrites the whole file
+through temp, fsync and rename
+(<code>src/symbion/store.py:1893-1925</code>). <code>resolve</code> is a
+supersede to <code>resolved</code>.</li>
+<li><strong>Verdict stamping and reading.</strong>
+<code>provenance_stamp</code> records HEAD and dirty at write
+(<code>src/symbion/gitref.py:590</code>); <code>api.verdict_state</code>
+and <code>gitref.check_state</code> derive the state per read
+(<code>src/symbion/api.py:760-771</code>,
+<code>src/symbion/gitref.py:725-797</code>). A row on a file also stores
+<code>target_blob</code>, and reads count the commits that touched the
+file since.</li>
+<li><strong>Retrieval.</strong> <code>query</code> filters a row list by
+target, kind, status, arc, tag, author, a regex, overdue, since and due
+(<code>src/symbion/store.py:1955-2011</code>). <code>heads_for</code>
+returns heads on a target plus heads that name it as a ref
+(<code>src/symbion/store.py:1934-1946</code>).
+<code>summary.context</code> is the agent's pull view
+(<code>src/symbion/summary.py:1507-1537</code>).</li>
+<li><strong>Injection.</strong> The packaged
+<code>session_start.sh</code> locates the store and runs
+<code>symbion summary --hook</code>
+(<code>src/symbion/data/skill/session_start.sh:82</code>).
+<code>summary</code> assembles capped blocks
+(<code>src/symbion/summary.py:603-700</code>) and <code>fit</code> trims
+them to <code>HOOK_CHARS = 9_800</code> UTF-16 units, below Claude
+Code's 10,000-character hook limit
+(<code>src/symbion/summary.py:1450-1470</code>). The same run writes the
+session's gotcha list (<code>_list_gotchas</code>,
+<code>src/symbion/cli.py:897</code>), which <code>gotchas.sh</code>
+matches against each tool call's paths.</li>
+<li><strong>Session end.</strong> The <code>wrap</code> skill files what
+the session learned, then <code>commit</code> writes a store commit with
+a <code>Wrap:</code> trailer that the next summary prints as the handoff
+(<code>src/symbion/store.py:2300-2320</code>,
+<code>src/symbion/data/skill/wrap.md:1-7</code>).</li>
+<li><strong>Undo and discard.</strong> <code>undo</code> restores the
+one copied level if the last write was the caller's and nothing changed
+since (<code>src/symbion/store.py:962-1020</code>); <code>discard</code>
+drops a writer's uncommitted rows and restores committed lines an edit
+moved (<code>src/symbion/store.py:2427-2470</code>). Neither reaches
+past the last <code>symbion commit</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>Note</code> is a frozen dataclass: <code>id</code>,
+<code>kind</code>, <code>target {type, name}</code>,
+<code>created_at</code>, <code>author</code>, <code>body</code>,
+<code>status</code>, <code>checked</code>, <code>result</code>,
+<code>arc_id</code>, <code>supersedes</code>, <code>due</code>,
+<code>tags</code>, <code>refs</code>, <code>provenance</code>,
+<code>measurements</code>, <code>options</code>,
+<code>target_blob</code>, <code>side</code> and
+<code>writer {name, at}</code>
+(<code>src/symbion/store.py:55-86</code>). <code>spec</code>,
+<code>first_written</code> and <code>via</code> are computed at read and
+never serialised. Fields a newer version wrote are carried through an
+edit in <code>extra</code>.</p>
+<p>Ids are UTC timestamps with a random tail. Since 2026-10-11 the id
+names the row for good: a supersede gives the new version the old id and
+renames the replaced line, because cites in commits and chat named
+versions that had since been replaced
+(<code>src/symbion/store.py:1520-1528</code>). <code>author</code> is
+never inherited by an edit; a caller that passes none gets
+<code>"unknown"</code> (<code>src/symbion/store.py:1530-1533</code>).
+<code>writer</code> is set from the environment, <code>gui</code> in the
+serve process, else the agent's marker (<code>CODEX_THREAD_ID</code>,
+<code>HERMES_AGENT</code>, <code>CLAUDECODE</code> and others), else
+<code>cli</code> (<code>src/symbion/store.py:1755-1791</code>). A
+version an agent writes under another author's name reads
+<code>via</code> that agent
+(<code>src/symbion/store.py:475-480</code>).</p>
+<p>There is one store per project and no user, tenant or agent key on a
+row, except <code>side</code> in a shared store. Time is
+<code>created_at</code> and, for verdicts, the stamped commit;
+<code>due</code> is a deadline, not a validity interval.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There is no index, embedding or ranking. Every read loads
+<code>notes.jsonl</code>, collapses chains to heads and filters. The
+design record argues this is free at <em>"hundreds-to-low-thousands of
+notes"</em>
+(<code>docs/superpowers/specs/2026-09-04-symbion-design.md:59-61</code>),
+and a comment records a large-store <code>list</code> spending half its
+time rebuilding the chain map until <code>chain_tips</code> cached it
+(<code>src/symbion/store.py:1331-1335</code>).</p>
+<p>Session start is the automatic read. It leads with rows that wait on
+the reader and holds due rows, starred <code>priority</code> rows, open
+rows untouched for five active days, open heads dealt by kind, the
+reader's own rows closed by someone else, active arcs and the last wrap,
+each under its own cap (<code>src/symbion/summary.py:17-36</code>,
+<code>:603-700</code>). In a shared store it filters to the reader's
+side with <code>on_side</code> and summarises each other side as one
+line (<code>src/symbion/summary.py:587-611</code>). Every other read
+shows both sides, as the shared-store design requires.</p>
+<p>The second automatic read is the gotcha hook. A row tagged
+<code>gotcha</code> on a path reaches the agent the first time a tool
+call in the session names that file, cut to 200 characters with its age
+and the commits to the file since. Retired and resolved gotchas are
+excluded at <code>_hook_targets</code>
+(<code>src/symbion/cli.py:1014-1023</code>).</p>
+<p><code>retired</code> is read unevenly. <code>context</code>'s bare
+view drops a plain head carrying it
+(<code>src/symbion/summary.py:1534-1537</code>), and so do the GUI's
+boards and lists (<code>src/symbion/gui/pages.py:463</code>,
+<code>:610-617</code>). <code>list</code> does not, and
+<code>context --target</code> keeps it on its object by design. The
+session-start priority block uses <code>is_starred</code>, which tests
+only <code>priority</code> and not-resolved, so a starred note later
+retired still opens every session
+(<code>src/symbion/summary.py:416-430</code>, <code>:633</code>). The
+GUI's edit dialog sets the two switches independently
+(<code>src/symbion/gui/notes.py:1685-1692</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The agent writes by running the CLI, as <code>SKILL.md</code>
+instructs, and a person by the CLI or the GUI. There is no extraction.
+<code>/symbion:setup</code> brings in a project's TODO files, handoff
+notes and agent memory, asking first (<code>README.md:113-116</code>).
+For Claude Code's auto-memory, the adoption skill moves the topic files
+into entries, archives the originals under
+<code>archive/claude-memory/</code> in the store and removes their
+<code>MEMORY.md</code> lines
+(<code>src/symbion/data/skill/adoption.md:200-205</code>). The wrap
+skill tells the agent to re-read its own messages, file each unanswered
+ask as a <code>question</code>, record what it learned on the object it
+concerns after a <code>list --grep</code> for it, and retire each
+printed gotcha that no longer holds
+(<code>src/symbion/data/skill/wrap.md:9-32</code>).</p>
+<p>Duplicates are checked only against uncommitted heads
+(<code>Twin</code>), to catch a retried command; a committed twin is
+treated as a new run. A body edit that would drop sections appended
+below the tip refuses unless <code>--drop-added</code>
+(<code>src/symbion/store.py:1548-1559</code>). Conflict handling is the
+chain-tip walk.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Writes are synchronous and cheap: a file append under a lock, plus
+git calls for a verdict's stamp or a file's blob. An edit rewrites the
+whole file atomically, so its cost grows with the store. A row is
+readable at once; the agent sees it at the next session start or on its
+next query. No pass rewrites the store on a schedule. The session-start
+text is bounded at 9,800 characters and each gotcha at 200; both land as
+hook output, not in the system prompt.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The Claude Code plugin registers <code>SessionStart</code> on
+startup, resume, clear and compact, and <code>PostToolUse</code> and
+<code>PostToolUseFailure</code> on Read, Edit, Write, NotebookEdit and
+Bash (<code>plugin/hooks/hooks.json</code>). The plugin carries no copy
+of the skill: its shims find the installed CLI's own scripts through
+<code>symbion skill --path</code>
+(<code>plugin/hooks/session_start.sh:1-20</code>). Codex registers the
+same script in <code>$CODEX_HOME/hooks.json</code>; Pi, Hermes Agent and
+Antigravity run it through <code>plugin/pi/symbion.ts</code>,
+<code>plugin/__init__.py</code> and
+<code>plugin/.antigravity-plugin/plugin.json</code>.</p>
+<p>The model has full agency over the store through the CLI: add,
+supersede, resolve, retire, rename targets, seed arcs, undo its own last
+write and commit. There is no MCP server; <code>pyproject.toml</code>
+says so in its description. Adapting it to another harness means calling
+<code>symbion summary --hook</code> at session start and the gotcha
+script per tool call.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Concurrency is handled with care.</strong> One
+<code>flock</code> per mutation, never nested, with the chain-tip walk
+inside it, temp-fsync-rename for every rewrite, and a retry on Windows'
+refused rename (<code>src/symbion/store.py:735-819</code>). Session
+records tell one session's pending rows from another's so
+<code>commit</code> takes only the caller's
+(<code>src/symbion/store.py:1704-1720</code>).</p>
+<p><strong>Attribution is a default, not a guard.</strong>
+<code>author</code> comes from <code>SYMBION_AUTHOR</code>, then the
+agent's marker, then git <code>user.name</code>
+(<code>src/symbion/api.py:163-178</code>). An agent can pass
+<code>--author @user</code>, set <code>SYMBION_AUTHOR</code>, or post to
+the loopback GUI, whose writes are stamped <code>gui</code> and authored
+as the person (<code>src/symbion/api.py:193-208</code>). The writer
+stamp keeps the agent's marker, so the first two read <code>via</code>
+that agent; it cannot see an agent that unsets its own marker or drives
+the GUI.</p>
+<p><strong>A question for the user is not gated.</strong>
+<code>question</code> is a status kind like <code>task</code>, and the
+CLI's <code>resolve</code> checks the row's state and not its kind or
+the caller (<code>src/symbion/cli.py:4501-4527</code>), so the agent
+that filed a question can close it with its own answer.
+<code>summary.asks</code> puts an open question on the person's page
+(<code>src/symbion/summary.py:404-413</code>); nothing checks who
+resolves it.</p>
+<p><strong>The one terminal gate covers configuration, not
+memory.</strong> A pull that changes <code>symbion.toml</code>, which
+names shell commands symbion runs, leaves a marker that blocks writes
+and configured commands until <code>symbion trust</code> reads
+<code>y</code> from a TTY. Piped stdin refuses, and the docstring is
+plain about the limit: <em>"Not a wall, as an agent runs as the user
+does"</em> (<code>src/symbion/cli.py:3584-3609</code>,
+<code>src/symbion/catalog.py:66-74</code>). Rows pulled from the other
+side of a shared store pass no such gate. Session start shows their
+count, and their edits to this side's rows in full; every query returns
+them.</p>
+<p><strong>History survives, with one rewrite per edit.</strong> Every
+version stays in the file, and <code>symbion commit</code> records each
+change in the store's git history with trailers naming rows and the
+wrap. Each supersede still rewrites one committed line to rename its id,
+and <code>discard</code> and <code>undo</code> remove uncommitted lines
+outright.</p>
+<p><strong>The plugin upgrades its CLI.</strong> When the plugin's
+version passes the CLI's, the tool hook launches a detached worker that
+runs <code>uv tool upgrade symbion</code> or
+<code>pipx upgrade symbion</code> from PyPI and logs the attempt
+(<code>plugin/hooks/upgrade.sh:103</code>).</p>
+<p>No <code>SECURITY.md</code> is in the tree.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and behavioural: 2,118 pytest functions over the
+store invariants, concurrency, the CLI, hooks run as subprocesses, the
+GUI through NiceGUI's user fixture, shared-store merges and each
+harness's plugin. <code>CLAUDE.md</code> asks contributors to break the
+code a new test guards and watch it fail. CI builds the sdist and runs
+the suite from it on three operating systems.</p>
+<p>Negative cases on reads exist and are populated. The retired-tag
+<code>context</code> test keeps an untagged note and an open task tagged
+<code>retired</code> in the result while the retired note is absent
+(<code>tests/test_summary.py:734-744</code>). The hook test prints a
+live gotcha and not the retired one on the same file
+(<code>tests/test_hook.py:435-467</code>). The GUI test checks both the
+hiding and the count link to the hidden rows
+(<code>tests/test_gui_pages.py:1141-1174</code>). No test puts a retired
+starred note through the session-start summary.</p>
+<p>There is no paper, benchmark or retrieval-quality evaluation in the
+tree, and the README makes no accuracy claim.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Stamp every verification with the commit and dirty flag it
+ran on, and derive its state per read.</strong> <code>behind 37</code>
+and <code>unverifiable (dirty tree)</code> say what a stored "tests
+pass" cannot.</li>
+<li><strong>Let <code>dirty</code> outrank every sha relation.</strong>
+A run against an uncommitted tree is never <code>current</code>, even
+when its sha is HEAD.</li>
+<li><strong>Keep the id on the head.</strong> Citations in commits and
+chat then name the thing, not one version of it.</li>
+<li><strong>Put the store beside the repository, keyed to the main
+worktree.</strong> A checkout never rewinds the ticket list, and every
+worktree shares it.</li>
+<li><strong>Budget the session-start text in the units the harness
+counts</strong>, and trim whole rows from the least needed block first
+with a <code>+N more</code> line.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A retraction marker spread across readers by
+convention.</strong> Put the predicate in one function every read calls,
+or it leaks into the one block that injects at every session start.</li>
+<li><strong>A question for a person on the same verb as the agent's own
+work.</strong> If the answer should be a person's, make resolving it
+something the agent's shell cannot do.</li>
+<li><strong>Rewriting committed lines to keep ids stable,</strong> if an
+append-only file is what an auditor will rely on. Keep the id map in a
+second file instead.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer, or two through a shared remote, who works
+with coding agents in one repository and wants open work, decisions and
+the state of each verification to survive the session. It assumes the
+agent follows a skill and the person reads the session start. It is not
+a memory of facts about a person and has no recall beyond filters. Its
+own design record sizes it at hundreds to low thousands of rows, since
+every read parses the whole file.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>is_starred</code> exclude a retired plain row, as
+<code>context</code> and the gotcha hook do?</li>
+<li>Is a person-only <code>resolve</code> for <code>question</code>
+planned, given the TTY check that <code>trust</code> already uses?</li>
+<li>Would rows pulled into a shared store's session start ever warrant
+the same gate a pulled <code>symbion.toml</code> gets?</li>
+<li>At what store size does the whole-file rewrite per edit start to
+cost, and is an index planned?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/symbion/store.py</code> (<code>Note</code>,
+<code>add_many</code>, <code>_supersede_unlocked</code>,
+<code>_rewrite_notes_unlocked</code>, <code>heads</code>,
+<code>query</code>, <code>_lock</code>, <code>undo</code>,
+<code>discard</code>, <code>commit</code>),
+<code>src/symbion/kinds.py</code>,
+<code>src/symbion/merge.py</code>.</li>
+<li><strong>Verdicts:</strong> <code>src/symbion/gitref.py</code>
+(<code>provenance_stamp</code>, <code>check_state</code>),
+<code>src/symbion/api.py</code> (<code>verdict_state</code>,
+<code>author_default</code>, <code>gui_author</code>).</li>
+<li><strong>Retrieval and injection:</strong>
+<code>src/symbion/summary.py</code> (<code>summary</code>,
+<code>context</code>, <code>retired</code>, <code>is_starred</code>,
+<code>fit</code>), <code>src/symbion/cli.py</code>
+(<code>_list_gotchas</code>, <code>_hook_targets</code>,
+<code>_trust</code>),
+<code>src/symbion/data/skill/session_start.sh</code>,
+<code>src/symbion/data/skill/gotchas.sh</code>.</li>
+<li><strong>Agent surface:</strong>
+<code>src/symbion/data/skill/SKILL.md</code>, <code>wrap.md</code>,
+<code>adoption.md</code>; <code>plugin/hooks/</code>,
+<code>plugin/pi/symbion.ts</code>, <code>plugin/__init__.py</code>.</li>
+<li><strong>Design records:</strong>
+<code>docs/superpowers/specs/2026-09-04-symbion-design.md</code>,
+<code>2026-10-26-symbion-shared-stores-design.md</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_summary.py</code>,
+<code>tests/test_hook.py</code>, <code>tests/test_gui_pages.py</code>,
+<code>tests/test_shared.py</code>,
+<code>tests/test_store.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'retired' -- src/symbion/summary.py</code> —
+the <code>retired</code> definition (<code>:432-437</code>),
+<code>context</code>'s filter (<code>:1513</code>, <code>:1537</code>)
+and a comment; <code>summary</code> and <code>is_starred</code> do not
+call it. Control:
+<code>git grep -n 'is_starred' -- src/symbion/summary.py</code>
+matches.</li>
+<li><code>git grep -n -E 'retired' -- src/symbion/cli.py</code> — the
+gotcha hook (<code>:1020</code>, <code>:1051</code>) and help text only;
+the <code>list</code> path reads no such tag.</li>
+<li><code>git grep -n -i -E 'purge|forget|delete_note|def _delete|remove_row' -- src</code>
+— undo and session bookkeeping, and a GUI draft-cache helper; no verb
+deletes a committed row. The CLI's <code>add_parser</code> list names no
+delete verb.</li>
+<li><code>git grep -n -E 'check_state\(' -- src</code> —
+<code>api.verdict_state</code> and two <code>gitref</code> callers.
+<code>git grep -n 'verdict_state' -- src</code> then finds the CLI and
+<code>summary</code> printing the state, and the GUI's
+<code>_recent</code> selecting <code>current</code> checks for a
+board.</li>
+<li><code>git grep -n -E 'kind == .question.|"question"' -- src/symbion/*.py src/symbion/gui/*.py</code>
+— display and routing only; no check on who resolves.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|citation|doi\.org'</code>
+— no match; control <code>git grep -c -i 'symbion' -- README.md</code>
+matches.</li>
+<li><code>git grep -n -E 'retired' -- tests</code> — 38 lines across the
+CLI, GUI, hook, schema and summary tests; the one naming
+<code>priority</code> is a docstring in the GUI edit-dialog test
+(<code>tests/test_gui_notes.py:1463</code>), and in
+<code>tests/test_summary.py</code> only the retired-kind hint
+(<code>:382</code>) and the <code>context</code> case
+(<code>:734-744</code>) match. No case runs <code>summary</code> over a
+row tagged both.</li>
+<li><code>find . -iname 'security*' -not -path './.git/*'</code> — no
+file.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/phreakocious/symbion/commit/031e25daf20f79f65b92205535a238da5f8346ab"><code class="commit-id" title="031e25daf20f79f65b92205535a238da5f8346ab">031e25da…</code></a>
+— first report, at the 0.18.2 release commit, dated 8 December 2026. One
+mark, <code>negative_eval</code>, on the retired-tag reads;
+<code>trust_state</code> withheld because retraction is a tag the
+session-start priority block does not read (<a
+href="#6-retrieval-mechanics">section 6</a>). Screened before reading: a
+Claude Code plugin with SessionStart and PostToolUse hooks and an
+upgrade worker, <code>tests/conftest.py</code> and
+<code>CLAUDE.md</code>, all read as data, with one dependency file
+inside the cooldown. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

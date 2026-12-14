@@ -380,6 +380,8 @@ contributor from finishing the job.
 
 [Love House](../../systems/love-house/) makes the evidence the body. An organised record's text is the user's quoted sentence, the model's paraphrase is kept as an unconfirmed `organizer_summary`, and the record's subject-predicate-value atom is refused unless its value occurs in the cited sentence, falling back to the literal quote when it does not (`nkb/organizer/atoms.py:44-48`, `nkb/organizer/state.py:382-413`, `:757-776`). Each record fingerprints its sources, so an edited source stops the derived record from being served. A correction is checked the same way: `verify_correction` re-runs selection on the committed store and reports whether the old record is excluded, with `model_adoption_verified: False` (`nkb/service/controls.py:227-249`).
 
+[symbion](../../systems/symbion/) binds a verification to the tree it ran on and reads the binding back on every read. A `check` stores what ran, what it said, HEAD's sha and whether the tree was dirty, and `check_state` derives `current`, `behind N`, `diverged`, `rewritten` or `unverifiable` against the reader's HEAD, with dirty outranking a sha equal to HEAD (`src/symbion/gitref.py:725-797`). A check about something outside the tree is declared `--external` and reads its age instead, because a later commit says nothing about a live database. The state labels the row in the CLI and `context`; nothing withholds a stale check from the agent, which leaves the judgement with the reader that [presence](../../systems/presence/) moves into a gate.
+
 ## Implementation checklist
 
 - Store the event before starting asynchronous extraction.
