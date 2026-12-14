@@ -23212,6 +23212,50 @@ Corrections tab are regex labels computed for display
 (<code>backend/collectors/memory.py:16-70</code>,
 <code>backend/collectors/corrections.py:47-61</code>) and stored
 nowhere.</li>
+<li><strong><code>epinethrone/apricity</code> was examined and has no
+report: it is a browser front-end over <a
+href="../systems/mempalace/">MemPalace</a>'s store and owns no memory
+the agent reads.</strong> MIT, 68 commits from 23 May to 9 December
+2026, formerly "MemPalace Dashboard" (<code>CHANGELOG.md:3</code>), read
+at <a
+href="https://github.com/epinethrone/apricity/commit/bf5bb1abcb413e2f5af92584f80953eec02da47b"><code class="commit-id" title="bf5bb1abcb413e2f5af92584f80953eec02da47b">bf5bb1ab…</code></a>
+(14 December 2026). Its README says so in its own words: <em>"It is not
+a memory system of its own"</em> (<code>README.md:29</code>). Reads go
+straight to MemPalace's SQLite files
+(<code>mempalace_dashboard/server.py:866</code>, <code>:1435</code>),
+and no SQL under <code>mempalace_dashboard/</code> writes. Every write
+runs a MemPalace MCP tool in a subprocess: <code>tool_add_drawer</code>,
+<code>tool_update_drawer</code> and <code>tool_delete_drawer</code>
+(<code>server.py:1976-1990</code>, <code>:2037-2045</code>,
+<code>:2062-2070</code>), <code>tool_kg_add</code> and
+<code>tool_kg_invalidate</code> (<code>:2245-2283</code>), and the
+generic <code>mcp_call</code> for diary, tunnel, sync and hook-settings
+writes (<code>:2823-2830</code>, <code>:2936-2945</code>,
+<code>:3112-3120</code>). A committed test asserts the restore path no
+longer carries a raw <code>UPDATE embedding_metadata</code>
+(<code>tests/test_security.py:259-261</code>). What Apricity stores
+itself sits beside the palace as <code>dashboard-*</code> files
+(<code>server.py:155-199</code>): drafts, a deletion snapshot log,
+seen-state, fact-event state, a restored-drawer ledger, preferences,
+credentials and sessions. Only Apricity reads them; a GitHub code search
+of MemPalace's default branch on 14 December 2026 found none of their
+names. Drafts are a human staging area, written only by
+<code>save_draft</code> behind the authenticated UI and filed through
+<code>tool_add_drawer</code> on a typed <code>FILE</code> confirmation
+(<code>server.py:1871-1891</code>, <code>:2759-2793</code>). <strong>The
+finding is a deletion that keeps the text it deleted.</strong>
+<code>delete_memories</code> appends the full drawer content to
+<code>dashboard-versions.jsonl</code> before calling
+<code>tool_delete_drawer</code> (<code>server.py:2187-2188</code>,
+<code>:759-775</code>). Retention defaults to <code>0</code>, which
+prunes nothing (<code>:2407</code>, <code>:3488-3490</code>), so the
+verbatim text outlives the drawer indefinitely unless the user sets a
+retention. MemPalace's own write-ahead log redacts drawer text before
+writing it (<code>mempalace/wal.py:75-113</code> at the <a
+href="https://github.com/MemPalace/mempalace/commit/8c4865f70c49b6346c53474a9e5684c5f17d3fa9"><code class="commit-id" title="8c4865f70c49b6346c53474a9e5684c5f17d3fa9">8c4865f7…</code></a>
+pin). The snapshot is also no tombstone: MemPalace's reads never consult
+it, and a restore re-adds the content as a new drawer with a fresh id
+and <code>filed_at</code> (<code>server.py:2714-2727</code>).</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
