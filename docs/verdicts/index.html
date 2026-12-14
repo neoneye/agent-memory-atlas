@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 997 reports.</strong></p>
+<p><strong>This page covers all 998 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41673,6 +41673,62 @@ work to survive the session with their age against the code shown,
 without a model or a database.</li>
 <li>Do not copy when: retraction must hold on every read path, or the
 answers to an agent's questions must provably come from a person.</li>
+</ul>
+<h3 id="pseudolife-mcp"><a
+href="../systems/pseudolife-mcp/"><code>pseudolife-mcp</code></a></h3>
+<ul>
+<li>Best idea: <strong>a removal the background writer collides
+with.</strong> <code>memory_graph_unrelate</code> keeps the edge row
+under its <code>(src_id, relation, dst_id)</code> key, the dream's link
+writer upserts with <code>revive: false</code>, and the compaction
+design excludes superseded edges because purging them <em>"would
+silently re-enable dream re-creation of human-removed edges"</em>
+(<code>rust/daemon/src/storage/graph.rs:227-275</code>,
+<code>rust/daemon/src/dream/relations.rs:450-461</code>,
+<code>docs/superpowers/specs/2026-07-14-superseded-row-compaction-design.md:83-90</code>).</li>
+<li>Second idea: <strong>parking by provenance before
+confidence.</strong> A dream claim against a user- or action-backed
+fact, an assistant claim, or a lower-tier write parks as
+<code>contested</code>; <code>CortexStore::search</code> and BM25 fusion
+serve <code>current</code> only, and the hit says a contender exists
+(<code>rust/daemon/src/stores/cortex_write.rs:866-906</code>,
+<code>rust/daemon/src/stores/cortex.rs:544-569</code>).</li>
+<li>Biggest risk: <strong>a rejected fact can come back.</strong>
+<code>memory_fact_resolve(accept=false)</code> marks the contender
+<code>retired</code>, and <code>write_fact</code> and
+<code>contend</code> compare only with the current value and the active
+contender, so the next dream re-parks it or, over an agent-backed value,
+makes it current
+(<code>rust/daemon/src/stores/cortex_resolve.rs:146-153</code>,
+<code>rust/daemon/src/stores/cortex_write.rs:720-805</code>).</li>
+<li>Second risk: <strong>every authority is self-declared.</strong>
+<code>origin</code> is a tool argument, <code>memory_fact_resolve</code>
+(the "human resolve" the quarantine waits for) is a core-tier agent tool
+that stamps <code>user</code> support, and graph review stamps
+<code>decided_by</code> with the constant <code>"agent"</code>
+(<code>rust/daemon/src/fact_set.rs:138-148</code>,
+<code>rust/daemon/src/fact_resolve.rs:18-19</code>,
+<code>rust/daemon/src/graph_review_actions.rs:36</code>).</li>
+<li>Most reusable component: <code>upsert_edge_body</code>'s
+<code>superseded_at=CASE WHEN $7 THEN NULL ELSE edges.superseded_at END</code>
+with the revive flag chosen per caller, together with the
+source-cascading note forget that names the facts it could not
+attribute.</li>
+<li>Maturity impression: Apache-2.0 with no rider, the default extractor
+under the Gemma Terms of Use; SECURITY.md asks for private reports;
+9,408 commits from 27 May to 14 December 2026 under one maintainer
+account, 5,265 over 6,586 non-merge commits co-authored by Claude or
+Codex; version 0.30.0; 174,608 lines of Rust in the daemon, 4,723 Rust
+tests and parity harnesses with compiled-in mutants; the README's
+benchmarks ran on a Python engine since deleted. Three marks:
+<code>tombstone</code>, <code>trust_state</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: you want consolidation that cannot undo a person's graph
+edit, contested values that stay out of retrieval, and a forget that
+follows derivations back to their sources.</li>
+<li>Do not copy when: a rejected fact must stay rejected, provenance
+must be verified rather than declared, projects or users must be kept
+apart, or a person must clear a review the agent cannot.</li>
 </ul>
         </article>
       </div>

@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 996 of 997 screened at the report's current pin.**
+**Progress: 997 of 998 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 485 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 459 |
-| Repositories with build-time execution (`EXEC`) | 714 |
+| Repositories with an auto-run surface (`RUNS`) | 486 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 460 |
+| Repositories with build-time execution (`EXEC`) | 715 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -404,6 +404,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`pro-workflow`](../../content/systems/pro-workflow.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
 | [`provem`](../../content/systems/provem.md) | `.gitattributes` |
 | [`provena`](../../content/systems/provena.md) | `.claude-plugin/`, `plugins/provena/.claude-plugin/plugin.json`, `plugins/provena/.mcp.json`, `plugins/provena/hooks/`, `plugins/provena/hooks/hooks.json`, `server.json` |
+| [`pseudolife-mcp`](../../content/systems/pseudolife-mcp.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |
 | [`pydantic-ai-harness`](../../content/systems/pydantic-ai-harness.md) | `.claude/settings.json` |
 | [`qualitylayer`](../../content/systems/qualitylayer.md) | `.gitattributes` |
 | [`qwen-code`](../../content/systems/qwen-code.md) | `.vscode/settings.json`, `.vscode/tasks.json` |

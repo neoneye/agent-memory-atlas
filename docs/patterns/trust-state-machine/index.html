@@ -1122,6 +1122,22 @@ record, never in a prompt. The same <code>stale</code> also means
 belief and two lifecycles, and nothing moves any of them back:
 confirming a stale row sets <code>user_confirmed</code> and leaves the
 status alone (<code>context-gateway.js:33-37</code>).</p>
+<p><a href="../../systems/pseudolife-mcp/">Pseudolife-MCP</a> assigns it
+by provenance tier and lets the caller name the tier. A fact write parks
+as <code>contested</code> when a dream claim meets a user- or
+action-backed value, an assistant claim meets any other, or the writer's
+tier ranks below the current one; <code>CortexStore::search</code> and
+BM25 fusion skip every non-current row, and a served fact carries
+<code>contested: true</code> with the contender's value
+(<code>rust/daemon/src/stores/cortex_write.rs:866-906</code>,
+<code>rust/daemon/src/stores/cortex.rs:544-569</code>). The tier is
+<code>memory_fact_set</code>'s <code>origin</code> argument, and
+<code>memory_fact_resolve</code>, which promotes a contender with
+<code>user</code> support, is a core-tier agent tool
+(<code>rust/daemon/src/fact_set.rs:138-148</code>,
+<code>rust/daemon/src/fact_resolve.rs:18-19</code>). The project's
+threat model says so itself: the tiers <em>"do not establish who
+actually spoke"</em> (<code>SECURITY.md:159-160</code>).</p>
 <p><a href="../../systems/knowledge-compiler/">Knowledge Compiler</a>
 derives its tier from fields the writer supplies.
 <code>derive_trust_tier</code> returns <code>human-reviewed</code> when

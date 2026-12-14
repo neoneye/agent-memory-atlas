@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust MCP memory daemon on
+PostgreSQL that keeps notes, slot-keyed facts with provenance tiers, a
+dreamed knowledge graph and lessons for coding agents.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Pseudolife-MCP — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust MCP memory daemon on
+PostgreSQL that keeps notes, slot-keyed facts with provenance tiers, a
+dreamed knowledge graph and lessons for coding agents.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Pseudolife-MCP — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust MCP memory daemon
+on PostgreSQL that keeps notes, slot-keyed facts with provenance tiers,
+a dreamed knowledge graph and lessons for coding agents.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Pseudolife-MCP — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Pseudolife-MCP",
+      "description": "A Rust MCP memory daemon on PostgreSQL that keeps notes, slot-keyed facts with provenance tiers, a dreamed knowledge graph and lessons for coding agents.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An MCP memory daemon whose facts park
+contenders by provenance tier, and whose dream cannot revive an edge
+someone removed</p>
+          <h1>Pseudolife-MCP</h1>
+          <p class="document-deck">A Rust MCP memory daemon on
+PostgreSQL that keeps notes, slot-keyed facts with provenance tiers, a
+dreamed knowledge graph and lessons for coding agents.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Pseudogiant-xr/Pseudolife-MCP">
+              <span>Source</span>
+              <strong>Pseudogiant-xr/Pseudolife-MCP</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Pseudogiant-xr/Pseudolife-MCP/commit/1971bc727c95c57f806e6a16b355d6ee4ebef599" title="1971bc727c95c57f806e6a16b355d6ee4ebef599">
+              <span>Analyzed revision</span>
+              <code>1971bc72…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Pseudogiant-xr--Pseudolife-MCP" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Pseudogiant-xr--Pseudolife-MCP</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with NOTICE and CITATION.cff; no rider. The default
+extractor image downloads Gemma-derived weights under the Gemma Terms of
+Use</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>174,608
+lines of Rust in 248 files under rust/daemon/src (145,572 outside test
+modules), 707 Rust files across the workspace; a 1,031-line schema at
+version 62; 38 MCP tools</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>9,408
+commits from 27 May to 14 December 2026, all but about 30 under the
+maintainer's account; 5,265 over 6,586 non-merge commits carry a Claude
+or Codex co-author trailer; 2,822 merges, most integrating agent-made
+branches in dated batches; version 0.30.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>4,723
+Rust test functions and about 6,700 Python test functions in parity
+harnesses and CI scripts, many driven by named mutants compiled into the
+daemon; benchmark run artifacts in evals/results</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Pseudolife-MCP is a memory server for coding agents: a Rust daemon on
+PostgreSQL that keeps notes, one current value per entity-attribute
+slot, a knowledge graph, cited world facts and procedural lessons, and
+fills the last three with a background LLM pass it calls the dream. Two
+mechanisms stand out. A fact write that loses on provenance tier parks
+as <code>contested</code>, and no cortex read serves it. And an edge
+someone removed keeps its row, so the dream's re-assertion of the same
+triple cannot bring it back. The weakness is who decides: the provenance
+tier is the caller's own <code>origin</code> argument, and the "human"
+resolve and every review verb are tools the agent holds.</p>
+<p>The repository describes itself candidly. <code>SECURITY.md</code>
+states that the tier <em>"is declared by the caller, not verified"</em>
+and that the quarantine raises the bar to <em>"two independent-looking
+writes or one human act"</em> rather than authenticating anyone
+(<code>SECURITY.md:154-160</code>, <code>:194-198</code>). The Python
+engine that produced the README's LongMemEval and BEAM tables is deleted
+from this tree (<code>README.md:45</code>,
+<code>pyproject.toml:1-4</code>), so what runs is a port those numbers
+were not measured on.</p>
+<p><strong>Licence.</strong> Apache-2.0 in full, with no rider, and the
+shipped extractor is not under it alone:
+<code>ops/Dockerfile.extractor:25</code> downloads a GGUF fine-tune of
+Gemma by default, and <code>NOTICE</code> states that Gemma is
+<em>"subject to the Gemma Terms of Use"</em>, which carry their own use
+restrictions. The default dream runs on weights under those terms as
+well as Apache-2.0.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Memory starts as a <strong>note</strong>, an <code>entries</code> row
+the agent stores with <code>memory_store</code>. A note is evidence, not
+a belief: it can be superseded by a newer note, which keeps it
+searchable with a pointer to its replacement, or deleted outright. The
+dream later reads pending notes and turns them into
+<strong>facts</strong>, <strong>edges</strong>, <strong>chronicle
+events</strong> and <strong>lessons</strong>, each linked back to the
+note that fed it.</p>
+<p>A fact is the belief. Each <code>(entity, attribute)</code> slot
+holds one <code>current</code> value, or a set of current members. A new
+value either confirms the current one, supersedes it, or parks beside it
+as <code>contested</code>. Which happens is decided by provenance tier
+(<code>user</code> &gt; <code>action</code> &gt; <code>agent</code> &gt;
+<code>assistant</code>) and a confidence margin
+(<code>rust/daemon/src/stores/cortex_write.rs:810-907</code>). A dream
+claim never replaces a user- or action-backed value; it parks. An agent
+write over a user-origin value parks too. The contender stays on record
+and out of every cortex read until <code>memory_fact_resolve</code>
+accepts it, which promotes it with <code>user</code> support, or rejects
+it, which marks it <code>retired</code>
+(<code>rust/daemon/src/stores/cortex_resolve.rs:104-153</code>).</p>
+<p>A fact stops being believed by supersession, by resolution, by
+deletion (<code>memory_forget(scope="fact")</code>, no audit), or when
+every note that supplied it is forgotten and no direct write backs it.
+That last path is deliberate: a fact whose sources are not fully known
+is kept and named rather than retired
+(<code>SECURITY.md:167-192</code>).</p>
+<p>An edge is a typed relation between entities. Removing one marks it
+superseded and keeps the row. Because the row is keyed on the triple,
+the dream's later extraction of the same relation lands on it and leaves
+it hidden.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — How a value becomes current, gets parked, or comes back; the fact store keeps no record of a rejected value, the edge store does</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: How a value becomes current, gets parked, or comes back; the fact store keeps no record of a rejected value, the edge store does
+flowchart TD
+  w[&quot;memory_fact_set,&lt;br/&gt;dream claim&quot;]
+  w --&gt; cmp{&quot;Slot has a&lt;br/&gt;current value?&quot;}
+  cmp --&gt;|&quot;no&quot;| cur[&quot;current&quot;]
+  cmp --&gt;|&quot;same value&quot;| conf[&quot;confirm&quot;]
+  cmp --&gt;|&quot;different&quot;| tier{&quot;Tier and confidence&lt;br/&gt;beat the current?&quot;}
+  tier --&gt;|&quot;yes&quot;| sup[&quot;old row superseded,&lt;br/&gt;new row current&quot;]
+  tier --&gt;|&quot;no, or dream vs&lt;br/&gt;user value&quot;| park[&quot;contested:&lt;br/&gt;not served by search&quot;]
+  park --&gt; res{&quot;memory_fact_resolve&lt;br/&gt;agent&#39;s core tool&quot;}
+  res --&gt;|&quot;accept&quot;| cur2[&quot;current, with&lt;br/&gt;user support&quot;]
+  res --&gt;|&quot;reject&quot;| ret[&quot;retired row&quot;]
+  ret --&gt;|&quot;same value written&lt;br/&gt;again: not checked&quot;| w
+  ret ~~~ un
+  un[&quot;memory_graph_unrelate&quot;]
+  un --&gt; edge[&quot;edge row kept,&lt;br/&gt;superseded_at set&quot;]
+  edge --&gt; dr[&quot;Dream re-asserts&lt;br/&gt;the same triple&quot;]
+  dr --&gt;|&quot;revive false&quot;| hid[&quot;stays hidden&quot;]
+  edge --&gt; rel[&quot;explicit relate or&lt;br/&gt;link judge in auto&quot;]
+  rel --&gt;|&quot;revive true&quot;| back[&quot;edge live again&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The product is a Rust workspace (<code>rust/README.md</code>):
+<code>pseudolife-daemon</code>, an HTTP service that owns one bank and
+serves MCP, the Cortex Console and hook routes;
+<code>pseudolife-stdio</code>, a stdio bridge and native CLI; and Python
+harnesses that replay the daemon against committed goldens recorded from
+the retired Python engine. Storage is PostgreSQL with pgvector, schema
+version 62 (<code>rust/daemon/src/storage/schema.sql:1</code>). The fact
+cortex is hydrated into process memory at startup and saved slot by slot
+(<code>rust/daemon/src/stores/cortex.rs:1-13</code>).</p>
+<p>Embeddings are 1024-dimensional from a local ONNX model, with an
+optional cross-encoder rerank. The dream calls an extractor: a bundled
+local model in a sidecar by default, or any OpenAI-compatible endpoint,
+including a Claude or Codex CLI shim. The daemon also runs a
+coordination board for several agent sessions, with leases, mail and
+wakes, which is not memory and is not read here beyond its hooks.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>A Docker compose stack runs the daemon, PostgreSQL and the extractor
+sidecar, published to <code>127.0.0.1</code> only. A host-run daemon
+refuses a non-loopback bind without a token. Storing a note needs no API
+key; the dream needs the extractor. Everything runs offline with the
+local extractor. The store is a PostgreSQL database, inspectable with
+SQL and the Console, not repairable by editing files.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Note write.</strong> <code>memory_store</code> →
+<code>store_body</code> → <code>cms_store</code>
+(<code>rust/daemon/src/store.rs:644-727</code>): embed outside the write
+lock, then the surprise gate at <code>:362</code>, whose default
+threshold is <code>0.0</code>
+(<code>rust/daemon/src/config.rs:937</code>), then insert with
+<code>dream_state='pending'</code>.</li>
+<li><strong>Fact write.</strong> <code>memory_fact_set</code> →
+<code>fact_set::cortex_write</code> →
+<code>CortexStore::write_fact</code>
+(<code>rust/daemon/src/stores/cortex_write.rs:810-907</code>), with
+<code>contend</code> at <code>:720-805</code> and <code>supersede</code>
+at <code>:911-939</code>.</li>
+<li><strong>Resolve.</strong> <code>memory_fact_resolve</code> passes
+<code>support="user"</code>
+(<code>rust/daemon/src/fact_resolve.rs:18-19</code>) to
+<code>CortexStore::resolve</code>
+(<code>rust/daemon/src/stores/cortex_resolve.rs:29-153</code>).</li>
+<li><strong>Dream.</strong> <code>dream/run.rs</code> pulls pending
+notes, makes one batched extractor call, writes claims through the same
+cortex functions with <code>dream=true</code>, adds chronicle events
+(<code>:1202-1252</code>), and runs post-commit graph work in
+<code>dream/relations.rs</code>, whose link writer passes
+<code>revive: false</code> (<code>:450-461</code>).</li>
+<li><strong>Edges.</strong> <code>upsert_edge_body</code>
+(<code>rust/daemon/src/storage/graph.rs:227-275</code>):
+<code>ON CONFLICT(src_id,relation,dst_id) DO UPDATE ... superseded_at=CASE WHEN $7 THEN NULL ELSE edges.superseded_at END</code>.
+<code>supersede_edge_body</code> (<code>:304-318</code>).
+<code>load_graph</code> reads only <code>superseded_at IS NULL</code>
+(<code>:451-452</code>).</li>
+<li><strong>Search.</strong> <code>read/search_route.rs:331</code> calls
+<code>search::rank</code>
+(<code>rust/daemon/src/search.rs:213-229</code> for the filters); the
+cortex block is <code>read/cortex_search.rs:872-947</code> over
+<code>CortexStore::search</code>
+(<code>rust/daemon/src/stores/cortex.rs:544-569</code>).</li>
+<li><strong>Forget.</strong> <code>forget_tools.rs</code> retires
+lessons and world slots with a <code>store_decisions</code> row
+(<code>:1062</code>, <code>:1279</code>) and cascades a note forget to
+facts and edges it alone supported.</li>
+<li><strong>Tool surface.</strong>
+<code>rust/daemon/src/mcp/tools.jsonl</code> (38 tools) and
+<code>mcp/tiers.json</code> (minimal, core, full;
+<code>memory_toolset</code> expands).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>entries        id, text, embedding vector(1024), source, tags, episode_id,
+               superseded_at, superseded_by_text, authority, distortion_tolerance,
+               dream_state
+facts          entity, attribute, *_norm, value, kind scalar|member, status
+               current|contested|superseded|retired, confidence, origin, support[],
+               provenance[], asserted_at, last_confirmed, supersedes_value,
+               superseded_by_value, freshness_class, stance,
+               tx_time, valid_time, hlc_phys, hlc_logical, writer_id, version
+world_facts    same slot shape + source_url, source_quote, retrieved_at
+lessons        slot (task, aspect) + outcome, polarity, about
+edges          src_id, relation, dst_id UNIQUE, confidence, origin, superseded_at
+dismissed_pairs a_norm, b_norm               rejected merges, &quot;junk:&lt;name&gt;&quot; keeps
+chronicle_events occurred_at, occurred_phrase, recorded_at, actor, description,
+               src_entry_id, invalidated_at
+store_decisions store, slot, action, decided_by, reason, record, decided_at</code></pre>
+<p>The <code>tx_time</code>/<code>valid_time</code> pair on facts, world
+facts, lessons and edges
+(<code>rust/daemon/src/storage/schema.sql:334-356</code>) is declared
+bitemporal, and on facts and world facts it is not:
+<code>new_record</code> stamps both with the write clock
+(<code>rust/daemon/src/stores/cortex_write.rs:575-576</code>). Lessons
+the dream synthesises take the earliest contributing outcome signal's
+time (<code>rust/daemon/src/dream/lessons.rs:322-328</code>). Chronicle
+events carry a second axis: <code>occurred_at</code> is the date the
+extractor read from the note, set only when the batch text contains one
+and otherwise left null, never the write clock
+(<code>rust/daemon/src/dream/run.rs:1649-1662</code>,
+<code>:2489</code>). No read queries by it. The chronicle search filters
+on full text and <code>invalidated_at IS NULL</code>, and uses
+<code>occurred_at</code> and <code>recorded_at</code> only to order and
+date the rows (<code>rust/daemon/src/read/chronicle.rs:56-64</code>);
+<code>invalidated_at</code> has no writer.</p>
+<p>There is no tenant or project key on any memory row.
+<code>writer_id</code> and <code>session_id</code> record who wrote a
+version. <code>entity_sources</code> attributes entities to source tags
+for the Console and the dream's cross-project check.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>memory_search</code> ranks notes by dense similarity, slot
+matches and optional BM25, applies a recency boost and source weights,
+can rerank with a cross-encoder, and puts matching current facts first.
+Superseded notes are returned by default with <code>replaced_by</code>,
+scored down; <code>hide_superseded</code> is off
+(<code>rust/daemon/src/config.rs:924</code>). A query with a temporal,
+date or aggregation cue adds chronicle events by full-text match,
+ordered by <code>occurred_at</code>
+(<code>rust/daemon/src/read/chronicle.rs:56-64</code>).
+<code>memory_recall</code> seeds a graph walk from search hits and caps
+each hop.</p>
+<p>Contested facts are excluded at the source:
+<code>CortexStore::search</code> skips any row whose status is not
+<code>current</code>, as does BM25 fusion
+(<code>rust/daemon/src/read/cortex_search.rs:433</code>), and a served
+fact carries <code>contested: true</code> with the contender's value and
+origin (<code>:292-303</code>). The tool description tells the agent
+that a contested hit <em>"needs a human-checked
+memory_fact_resolve"</em>.</p>
+<p>The <code>sources</code>, <code>episodes</code> and <code>tags</code>
+arguments narrow note hits only; the tool description says they do not
+narrow cortex facts, documents or neighbours.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><code>memory_store</code> is synchronous and cheap: one embedding,
+the surprise scan and an insert. A note is searchable at once. A fact
+write is synchronous on the in-process cortex and persisted per dirty
+slot. The dream runs in the background on pending notes, so a fact
+derived from a note appears one dream later; the lag depends on the
+sweep interval and the extractor's speed. The dream re-reads only the
+pending window, not the store. A deep dream analyses the whole graph and
+files proposals; compaction trims superseded fact rows to the newest
+three per slot after 30 days and deliberately leaves edges alone.</p>
+<p>Several writes are filtered before they land: meta statements about
+the memory system, dream claims that fail a literal-faithfulness check
+against the note when <code>literal_gate</code> is <code>enforce</code>,
+and junk entity names. The threat model calls none of these a defense:
+the surprise gate prefers novel text, which favours an injected claim,
+and the faithfulness gate checks fidelity to the note, not the note's
+source (<code>SECURITY.md:118-137</code>).</p>
+<p>Correction keeps history for facts and edges and deletes for notes.
+Forgetting a note retires, in the same transaction, the dream edges and
+facts it was the last known source of, and lists facts it cannot
+attribute as leads (<code>SECURITY.md:167-192</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent reaches 38 MCP tools through the stdio shim. The minimal
+tier exposes store and search; <code>memory_toolset</code> lets the
+agent expand itself to <code>core</code> and <code>full</code>, where
+<code>memory_fact_resolve</code> (core), <code>memory_forget</code>,
+<code>memory_reinstate</code> and <code>memory_graph_review</code>
+(full) live (<code>rust/daemon/src/mcp/tiers.json:16</code>,
+<code>:28</code>, <code>:31</code>, <code>:33</code>).</p>
+<p>The Claude Code plugin's hooks inject a session-start briefing
+(lessons, world facts, recent status notes, the review queue), a
+per-turn note of memory changes made by other sessions, and an
+end-of-session close (<code>plugin/hooks/hooks.json</code>). The
+briefing ranks the current project's own lessons first and admits others
+above a cosine floor (<code>rust/daemon/src/briefing.rs:102-116</code>).
+Codex gets an equivalent hook set.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The removed edge is a tombstone keyed on the value.</strong>
+<code>memory_graph_unrelate</code> sets <code>superseded_at</code> and
+keeps the row
+(<code>rust/daemon/src/graph_write_tools.rs:383-419</code>). The edge's
+unique key is the triple, so the dream's re-extraction of the same
+relation hits that row, and <code>revive: false</code> keeps it hidden.
+The project names the dependency: superseded edges are <em>"load-bearing
+tombstones"</em>, excluded from compaction because purging them
+<em>"would silently re-enable dream re-creation of human-removed
+edges"</em>
+(<code>docs/superpowers/specs/2026-07-14-superseded-row-compaction-design.md:83-90</code>).</p>
+<p>Three paths revive: an explicit <code>memory_graph_relate</code>, a
+person's or agent's <code>accept_link</code>, and the link judge's
+accept, which upserts with <code>revive: true</code>
+(<code>rust/daemon/src/dream/queue_judges.rs:1171-1200</code>). The
+judge writes only when <code>link_judge_mode</code> is
+<code>auto</code>: a single accept at
+<code>link_accept_min_confidence</code> (0.8) or more applies, and with
+<code>link_judge_two_vote</code> also <code>auto</code> two agreeing
+votes do (<code>:1701-1713</code>, <code>:1250-1253</code>). Under the
+shipped <code>shadow</code> mode it records the verdict and returns
+before writing (<code>:1701-1702</code>,
+<code>rust/daemon/src/config.rs:329</code>, <code>:367</code>). The
+refusal itself involves no model: the extractor proposes the triple and
+the Rust upsert decides. Deleting an entity cascades its edges,
+tombstones included.</p>
+<p>Entity curation has a second value-keyed record. A rejected merge
+writes the sorted canonical pair to <code>dismissed_pairs</code>, a
+rejected junk proposal a <code>junk:&lt;name&gt;</code> self-pair,
+because the proposal row cascades away with its entity
+(<code>rust/daemon/src/storage/schema.sql:146-163</code>,
+<code>rust/daemon/src/graph_review_actions.rs:1665-1712</code>). The
+duplicate analyzer and the curation judge read it
+(<code>rust/daemon/src/dream/candidates.rs:610-620</code>,
+<code>rust/daemon/src/dream/curation_judge.rs:1258-1259</code>).</p>
+<p><strong>The fact store has no such record.</strong> A rejected
+contender becomes a <code>retired</code> row, and
+<code>write_fact</code> and <code>contend</code> compare only with the
+current value and the active contender
+(<code>rust/daemon/src/stores/cortex_write.rs:720-805</code>,
+<code>:810-907</code>). The next dream that extracts the rejected value
+parks it again as a new contender, or makes it current when the current
+value is agent-backed and the claim clears the margin.</p>
+<p><strong>The tiers are labels the writer chooses.</strong>
+<code>memory_fact_set</code> takes <code>origin</code> from the call and
+defaults it to <code>agent</code>
+(<code>rust/daemon/src/fact_set.rs:138-148</code>). A model told to
+write <code>origin="user"</code> gets user standing, which the threat
+model says in as many words (<code>SECURITY.md:154-160</code>). The
+opt-in quarantine (<code>quarantine_low_trust</code>, off by default,
+<code>rust/daemon/src/config.rs:1071</code>) parks every untrusted dream
+claim, and the "explicit human resolve" it waits for is
+<code>memory_fact_resolve</code>, a core-tier agent tool.</p>
+<p><strong>Review verbs sit with the agent.</strong>
+<code>memory_graph_review</code> accepts and rejects links, merges and
+junk, and stamps <code>decided_by</code> with the constant
+<code>"agent"</code>
+(<code>rust/daemon/src/graph_review_actions.rs:36</code>).
+<code>memory_reinstate</code> records <code>reviewer_ids</code> from its
+arguments. The Console's data routes use the same bearer token as
+<code>/mcp</code> (<code>SECURITY.md:43-45</code>). The maintainer's
+WebAuthn passkey guards board messages, role changes and passkeys
+(<code>SECURITY.md:51-56</code>), and none of those touches memory
+content.</p>
+<p><strong>One bank for everything.</strong> All clients and projects on
+the machine share a bank. Per-principal tokens fix the writer identity,
+not what a reader sees.</p>
+<p><strong>The audit covers two stores of four.</strong> Lesson and
+world-fact retirements, restores, lineage and curation decisions go to
+<code>store_decisions</code>, an insert-only table written with the
+verbatim record, actor and reason
+(<code>rust/daemon/src/forget_tools.rs:1088-1112</code>,
+<code>:1062</code>, <code>:1279</code>,
+<code>rust/daemon/src/graph_review_slots.rs:474</code>,
+<code>rust/daemon/src/dream/curation_judge.rs:1093</code>). Notes,
+personal facts and edges have no counterpart there, and
+<code>memory_forget(scope="fact")</code> hard-deletes with no audit row.
+Personal-fact decisions go to <code>cortex_supersession_log</code>, a
+JSON array in <code>meta</code> capped at 200 and trimmed in place
+(<code>rust/daemon/src/stores/cortex_write.rs:20-21</code>,
+<code>:511-531</code>). Dream runs journal each slot change with its
+prior value in <code>dream_run_slots</code>, and <code>prune_runs</code>
+keeps the newest 50 runs
+(<code>rust/daemon/src/maintenance.rs:106-112</code>,
+<code>rust/daemon/src/config.rs:1050</code>).</p>
+<h3 id="capability-marks">Capability marks</h3>
+<ul>
+<li><strong><code>tombstone</code></strong> — awarded on the edge and
+entity-curation layers, not on facts, for the reasons above.</li>
+<li><strong><code>trust_state</code></strong> — awarded:
+<code>contested</code> withholds a value from every cortex read, with
+the caveat that the tier deciding it is self-declared.</li>
+<li><strong><code>bitemporal</code></strong> — withheld. Chronicle
+events hold an extracted <code>occurred_at</code> beside
+<code>recorded_at</code>, but no read path filters on either axis, so
+neither "what happened then" nor "what was recorded then" can be asked.
+On facts <code>valid_time</code> exists and always equals
+<code>tx_time</code>.</li>
+<li><strong><code>audit_log</code></strong> — withheld.
+<code>store_decisions</code> is insert-only and covers lesson and
+world-fact retirements and restores; notes, personal facts and edges are
+outside it, personal facts keep a 200-row ring trimmed in place, and a
+fact forget leaves no row.</li>
+<li><strong><code>scope_enforced</code></strong> — withheld. There is no
+scope key on a row and no filter the server imposes;
+<code>sources</code> is an optional argument covering note hits only,
+and the briefing's project preference ranks rather than filters.</li>
+<li><strong><code>human_review</code></strong> — withheld. The contested
+queue, the graph review queue and reinstatement are each cleared by a
+verb on the agent's tool surface.</li>
+<li><strong><code>negative_eval</code></strong> — awarded on
+<code>search.rs</code> unit tests that assert a higher-scoring entry
+stays out under a filter and a superseded digest stays out of the slot
+pool.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree holds 4,723 Rust test functions and about 6,700 Python test
+functions. Much of the Python is parity machinery: harnesses replay
+operations against the daemon and compare whole-database state with
+goldens recorded from the retired Python engine. Named mutants are
+compiled into the daemon
+(<code>crate::mutants::active("graph-revive")</code> and many others),
+and harnesses such as <code>rust/daemon/harness/graph_store.py:34</code>
+list the mutants a replay must kill, so a check that cannot fail is
+caught by construction. I ran none of it.</p>
+<p>The negative assertions are unit-level.
+<code>filters_apply_before_dense_slot_and_lexical_caps</code>
+(<code>rust/daemon/src/search.rs:1795-1846</code>) gives the entry to
+exclude the higher cosine, runs all three ranking channels under each
+filter kind and asserts the result is exactly the included entry, so an
+empty result fails.
+<code>slot_pool_keeps_history_and_skips_superseded_digests</code>
+(<code>:1884-1906</code>) asserts a superseded digest is skipped while a
+superseded note on the same slot is kept. The contested case is covered
+by golden replay rather than by a named assertion:
+<code>rust/daemon/harness/w2d_seed.py:180</code> and
+<code>:269-271</code> park a competing OS value beside a current one,
+and <code>w2d_search.py:479</code> replays a search over that slot
+against a recorded answer. The edge tombstone is replayed at the storage
+layer (<code>graph_store.py:124-125</code>); I found no case that runs a
+dream over a removed edge.</p>
+<p><code>evals/</code> holds 1,315 result files, LongMemEval and BEAM
+drivers, judges and ablation scripts. The README's headline is 0.690
+accuracy against naive RAG's 0.688 on the 500-question LongMemEval
+oracle at about 73% of the context, with a retired knowledge-update
+figure struck through. Those runs used the Python engine. I did not
+recompute them. The Rust drivers carry their own warning, <em>"No number
+from the Rust drivers is comparable with a published Python number"</em>
+(<code>evals/RUST-DRIVERS.md:3</code>), and the Rust regression gate
+keeps a baseline on a pinned knowledge-update slice
+(<code>evals/results/rust-quality/regression_gate.baseline.json</code>).
+There is no paper; <code>CITATION.cff</code> cites the software.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make the removal a row the re-extraction collides
+with.</strong> Key the edge on its triple, keep the removed row, and
+give the background writer a non-reviving upsert. Then forbid compaction
+from touching those rows, and write down why.</li>
+<li><strong>Decide parking by provenance before confidence.</strong> A
+background claim never replaces a value a person or an action wrote; it
+waits beside it, visible as a contender, invisible to retrieval.</li>
+<li><strong>Retire derived beliefs by their sources, and name what you
+could not attribute.</strong> A forget that lists the facts of unknown
+origin it left alone is more honest than one that silently keeps or
+silently deletes them.</li>
+<li><strong>Compile mutants into the binary under test</strong> and make
+each harness list the ones it must kill.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A rejection that is a status on the rejected row.</strong>
+The next extraction creates a new row. Key the refusal on the normalised
+value.</li>
+<li><strong>An origin argument that grants authority.</strong> If
+<code>origin="user"</code> is a parameter, the tier is a hint; stamp it
+from the channel instead.</li>
+<li><strong>A "human resolve" registered as a model tool.</strong> Say
+in the tool text what the code cannot enforce, or move the verb off the
+agent's surface.</li>
+<li><strong>An audit capped in place.</strong> A 200-row ring answers
+"what changed lately", not "why do we believe this".</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer, or one machine's agents, who want a memory
+that consolidates itself and are willing to run PostgreSQL, an extractor
+model and a daemon. Its correction story is strong for the graph and
+weaker for facts, and its trust story is honest about being a
+mitigation. Anyone who needs separate projects or users kept apart, or a
+gate a person must clear, should not adopt it. The maintenance budget is
+a fast-moving codebase written largely by agents, at version 0.30.0.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will personal facts get a value-keyed record when
+<code>memory_fact_resolve</code> rejects a contender, as edges and
+entity merges already have?</li>
+<li>Is <code>invalidated_at</code> on chronicle events meant to be
+written by forget or by rollback, which at this commit deletes the
+row?</li>
+<li>Should <code>valid_time</code> on facts take the note's own date, as
+chronicle events and lessons do, or be dropped?</li>
+<li>Will a full-oracle LongMemEval run of the Rust daemon be committed
+with the same artifacts the Python runs carry?</li>
+<li>What happens to an edge tombstone when the deep dream merges its
+endpoint entity into another?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>rust/daemon/src/storage/schema.sql</code>,
+<code>rust/daemon/src/storage/schema_plan.json</code>,
+<code>rust/daemon/src/storage/graph.rs</code>.</li>
+<li><strong>Write path:</strong> <code>rust/daemon/src/store.rs</code>,
+<code>rust/daemon/src/fact_set.rs</code>,
+<code>rust/daemon/src/stores/cortex_write.rs</code>,
+<code>rust/daemon/src/stores/cortex_resolve.rs</code>,
+<code>rust/daemon/src/graph_write_tools.rs</code>,
+<code>rust/daemon/src/forget_tools.rs</code>.</li>
+<li><strong>Retrieval:</strong> <code>rust/daemon/src/search.rs</code>,
+<code>rust/daemon/src/read/search_route.rs</code>,
+<code>rust/daemon/src/read/cortex_search.rs</code>,
+<code>rust/daemon/src/stores/cortex.rs</code>,
+<code>rust/daemon/src/read/chronicle.rs</code>,
+<code>rust/daemon/src/recall.rs</code>.</li>
+<li><strong>Background:</strong>
+<code>rust/daemon/src/dream/run.rs</code>,
+<code>dream/relations.rs</code>, <code>dream/candidates.rs</code>,
+<code>dream/queue_judges.rs</code>,
+<code>dream/curation_judge.rs</code>, <code>dream/lessons.rs</code>,
+<code>rust/daemon/src/maintenance.rs</code>.</li>
+<li><strong>Review:</strong>
+<code>rust/daemon/src/graph_review_actions.rs</code>,
+<code>rust/daemon/src/graph_review_slots.rs</code>.</li>
+<li><strong>MCP and integration:</strong>
+<code>rust/daemon/src/mcp/tools.jsonl</code>,
+<code>rust/daemon/src/mcp/tiers.json</code>,
+<code>rust/daemon/src/briefing.rs</code>,
+<code>plugin/hooks/hooks.json</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>rust/daemon/src/search.rs</code> (tests module),
+<code>rust/daemon/harness/graph_store.py</code>,
+<code>rust/daemon/harness/w2e.py</code>, <code>evals/</code>.</li>
+<li><strong>Design:</strong> <code>SECURITY.md</code>,
+<code>docs/superpowers/specs/2026-07-14-superseded-row-compaction-design.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the clone's root at the pinned revision. Each pattern was
+first run against a term it ought to match.</p>
+<ul>
+<li><code>git ls-files -- '*.py' | grep -v -E '^(rust|evals|tests|ops|plugin|examples|docs|frontend|\.github|\.claude)/'</code>
+— no match among 659 tracked Python files, so the engine is not in the
+tree; <code>pyproject.toml:1-4</code> says its package is deleted.</li>
+<li><code>grep -n -i 'benchmark' README.md</code> — 9 lines;
+<code>README.md:45</code> says the LongMemEval and BEAM numbers were
+measured on the Python engine.</li>
+<li><code>git grep -n -E 'UPDATE chronicle_events|invalidated_at = ' -- rust/daemon/src</code>
+— no match; control
+<code>git grep -c 'INSERT INTO chronicle_events' -- rust/daemon/src</code>
+— 1 in <code>dream/run.rs</code>.</li>
+<li><code>git grep -n -E '"retired"|retired' -- rust/daemon/src/stores/cortex_write.rs</code>
+— only <code>retire_records</code> and <code>log_retired</code>
+(<code>:984-1051</code>); neither <code>write_fact</code> nor
+<code>contend</code> reads a retired row.</li>
+<li><code>git grep -n 'occurred_at' -- rust/daemon/src</code> — the
+insert and duplicate check in <code>dream/run.rs:1204-1241</code> and
+the <code>SELECT</code>/<code>ORDER BY</code> in
+<code>read/chronicle.rs:58-63</code>; no <code>WHERE</code> on
+<code>occurred_at</code> or <code>recorded_at</code>.</li>
+<li><code>git grep -n -E '(DELETE FROM|UPDATE|TRUNCATE) store_decisions' -- rust ops</code>
+— no match; control
+<code>git grep -c 'INSERT INTO store_decisions' -- rust/daemon/src</code>
+— 1 in <code>forget_tools.rs</code>.</li>
+<li><code>git grep -n 'valid_time: Some' -- rust/daemon/src</code> —
+<code>cortex_members.rs:195</code>, <code>cortex_write.rs:576</code>,
+<code>world.rs:369</code>, each the write clock, and
+<code>lessons.rs:338</code>, the dream's earliest-signal time; every
+other <code>LessonWrite</code> passes
+<code>valid_time: None</code>.</li>
+<li><code>git grep -n 'revive' -- rust/daemon/src</code> —
+<code>revive: false</code> at <code>dream/relations.rs:459</code> only;
+<code>revive: true</code> at <code>graph_write_tools.rs:362</code>,
+<code>graph_review_actions.rs:1506</code>,
+<code>lesson_write.rs:155</code>,
+<code>dream/queue_judges.rs:1195</code>.</li>
+<li><code>git grep -n 'DECIDED_BY' -- rust/daemon/src/graph_review_actions.rs</code>
+— the constant <code>"agent"</code> at <code>:36</code>, used for every
+MCP review call.</li>
+<li><code>git grep -n -i -E 'tenant|project TEXT|user_id' -- rust/daemon/src/storage/schema.sql rust/daemon/src/storage/schema_plan.json</code>
+— <code>client_sessions.project</code> (<code>:471</code>) and three
+coordination-board tables (<code>:480</code>, <code>:501</code>,
+<code>:539</code>); no memory table.</li>
+<li><code>git grep -n -E 'revive|supersede_edge|graph_unrelate' -- 'rust/daemon/harness/*dream*.py' 'rust/daemon/harness/w2e*.py' 'rust/daemon/src/dream/*tests*.rs'</code>
+— <code>w2e.py:2224</code>, <code>:2289</code>, <code>:2440</code>
+(unrelate, then an explicit re-assertion that revives) and
+<code>judge_merge_queue_tests.rs:199</code>; no dream run over a removed
+edge.</li>
+<li><code>git grep -n -i -E 'agent-memory-atlas|neoneye'</code> — no
+match; the repository's <code>docs/atlas/</code> is its own codebase
+map.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/Pseudogiant-xr/Pseudolife-MCP/commit/1971bc727c95c57f806e6a16b355d6ee4ebef599"><code class="commit-id" title="1971bc727c95c57f806e6a16b355d6ee4ebef599">1971bc72…</code></a>
+— first report, at the merge of the 0.30.0 release batch, dated 14
+December 2026. Three marks: <code>tombstone</code> on graph edges,
+<code>trust_state</code> on facts, <code>negative_eval</code> on entry
+search; <code>bitemporal</code> and <code>audit_log</code> withheld as
+near-misses (<a href="#capability-marks">section 9</a>). Screened before
+reading: a Claude Code plugin with hooks, <code>conftest.py</code> files
+and a fixture <code>build.rs</code>, read as data;
+<code>SECURITY.md</code> asks for private reports. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

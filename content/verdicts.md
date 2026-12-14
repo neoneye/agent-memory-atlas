@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 997 reports.**
+**This page covers all 998 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9293,3 +9293,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT in `LICENSE`, agreeing with `pyproject.toml`; no rider; no `SECURITY.md`. 46 commits from 25 September to 8 December 2026, all by the author, version 0.18.2; 24,076 lines of Python and 2,118 pytest functions run from the sdist on three operating systems in CI. Dated design records give the reason for each reversed decision. One mark, `negative_eval`.
 - Study when: you want an agent's verified results, decisions and open work to survive the session with their age against the code shown, without a model or a database.
 - Do not copy when: retraction must hold on every read path, or the answers to an agent's questions must provably come from a person.
+
+### [`pseudolife-mcp`](../systems/pseudolife-mcp/)
+- Best idea: **a removal the background writer collides with.** `memory_graph_unrelate` keeps the edge row under its `(src_id, relation, dst_id)` key, the dream's link writer upserts with `revive: false`, and the compaction design excludes superseded edges because purging them *"would silently re-enable dream re-creation of human-removed edges"* (`rust/daemon/src/storage/graph.rs:227-275`, `rust/daemon/src/dream/relations.rs:450-461`, `docs/superpowers/specs/2026-07-14-superseded-row-compaction-design.md:83-90`).
+- Second idea: **parking by provenance before confidence.** A dream claim against a user- or action-backed fact, an assistant claim, or a lower-tier write parks as `contested`; `CortexStore::search` and BM25 fusion serve `current` only, and the hit says a contender exists (`rust/daemon/src/stores/cortex_write.rs:866-906`, `rust/daemon/src/stores/cortex.rs:544-569`).
+- Biggest risk: **a rejected fact can come back.** `memory_fact_resolve(accept=false)` marks the contender `retired`, and `write_fact` and `contend` compare only with the current value and the active contender, so the next dream re-parks it or, over an agent-backed value, makes it current (`rust/daemon/src/stores/cortex_resolve.rs:146-153`, `rust/daemon/src/stores/cortex_write.rs:720-805`).
+- Second risk: **every authority is self-declared.** `origin` is a tool argument, `memory_fact_resolve` (the "human resolve" the quarantine waits for) is a core-tier agent tool that stamps `user` support, and graph review stamps `decided_by` with the constant `"agent"` (`rust/daemon/src/fact_set.rs:138-148`, `rust/daemon/src/fact_resolve.rs:18-19`, `rust/daemon/src/graph_review_actions.rs:36`).
+- Most reusable component: `upsert_edge_body`'s `superseded_at=CASE WHEN $7 THEN NULL ELSE edges.superseded_at END` with the revive flag chosen per caller, together with the source-cascading note forget that names the facts it could not attribute.
+- Maturity impression: Apache-2.0 with no rider, the default extractor under the Gemma Terms of Use; SECURITY.md asks for private reports; 9,408 commits from 27 May to 14 December 2026 under one maintainer account, 5,265 over 6,586 non-merge commits co-authored by Claude or Codex; version 0.30.0; 174,608 lines of Rust in the daemon, 4,723 Rust tests and parity harnesses with compiled-in mutants; the README's benchmarks ran on a Python engine since deleted. Three marks: `tombstone`, `trust_state`, `negative_eval`.
+- Study when: you want consolidation that cannot undo a person's graph edit, contested values that stay out of retrieval, and a forget that follows derivations back to their sources.
+- Do not copy when: a rejected fact must stay rejected, provenance must be verified rather than declared, projects or users must be kept apart, or a person must clear a review the agent cannot.
