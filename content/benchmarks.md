@@ -2648,9 +2648,10 @@ Agent Memory Server both extract on a schedule from retained history.
 OpenClaw's dreaming pass consults a durable `memory_session_tombstones` table
 before ingesting, so a forgotten *session* is not re-consolidated — but the row is
 keyed on `session_id`, so the same claim reaching the agent through a different
-conversation is learned again. MIRIX's `auto_dream`
-pass loads up to 500 items per memory type with an explicit `start_date=None,
-end_date=None` and lets an agent merge and hard-delete them. Only
+conversation is learned again. MIRIX's flat `auto_dream`
+pass loads up to 500 items per memory type, 10,000 inside its graph pipeline,
+and lets an agent merge and hard-delete them; with graph memory on, the default
+pass merges graph anchors and leaves the rows alone. Only
 [Verel](../systems/verel/), [RainBox](../systems/rainbox/) and
 [Daimon](../systems/daimon/) carry a value-level tombstone that blocks
 re-assertion — and, as noted in the comparative report, neither the standard

@@ -287,7 +287,9 @@ document-memory managers filtered on `user_id` alone, and Redis searches given
 scopes without `filter_tags` dropped the scope clause, until commit `6ae9271`
 brought every fallback onto the scoped base query and added a test per manager.
 The obvious query and the cache held; the degraded paths are where the predicate
-had not been copied. MIRIX also separates `read_scopes` (a list) from
+had not been copied. The optional graph read path repeats the pattern: with
+Neo4j on, episodic and semantic retrieval filters on `user_id`
+and `is_deleted` and drops the client's `read_scopes`. MIRIX also separates `read_scopes` (a list) from
 `write_scope` (one value) on the client, which makes "may read everything, may
 write only here" a single field rather than a policy document.
 

@@ -236,17 +236,17 @@ nor graph channel; that is a gap in the review, not a system without retrieval.
 
 | Stored in | Systems | Read off code | | Retrieval arm | Systems | Read off code |
 | --- | ---: | ---: | --- | --- | ---: | ---: |
-| SQLite | 510 | 461 | | Lexical | 744 | 688 |
-| Files on disk | 508 | 466 | | Vector | 625 | 562 |
-| Postgres | 193 | 175 | | Graph | 332 | 306 |
-| Graph database | 61 | 58 | | No arm named in the review | 111 | 85 |
+| SQLite | 510 | 462 | | Lexical | 744 | 689 |
+| Files on disk | 508 | 466 | | Vector | 625 | 563 |
+| Postgres | 193 | 176 | | Graph | 333 | 307 |
+| Graph database | 62 | 59 | | No arm named in the review | 111 | 85 |
 | Delegated to the adopter | 51 | 39 | |  |  |  |
 | Chroma | 42 | 39 | |  |  |  |
 | Qdrant | 41 | 35 | |  |  |  |
 | In-process only | 39 | 32 | |  |  |  |
 | Embedded key-value | 29 | 25 | |  |  |  |
 | LanceDB | 26 | 21 | |  |  |  |
-| Redis | 25 | 20 | |  |  |  |
+| Redis | 25 | 21 | |  |  |  |
 | MongoDB | 14 | 12 | |  |  |  |
 | FAISS | 13 | 11 | |  |  |  |
 | Milvus | 11 | 9 | |  |  |  |
@@ -259,6 +259,6 @@ nor graph channel; that is a gap in the review, not a system without retrieval.
 | TepinDB | 1 | 1 | |  |  |  |
 | Convex | 1 | 1 | |  |  |  |
 
-Counted across 985 reports, each of which may name more than one store. The **Read off code** column is the part of each row confirmed against the tree at the pinned commit: 877 of 985 reports have been read that way, and the other 108 were derived from the review's own summary lines and are labelled `seeded` rather than `reviewed`. Read the first number as what the corpus says about itself and the second as what has been checked.
+Counted across 985 reports, each of which may name more than one store. The **Read off code** column is the part of each row confirmed against the tree at the pinned commit: 878 of 985 reports have been read that way, and the other 107 were derived from the review's own summary lines and are labelled `seeded` rather than `reviewed`. Read the first number as what the corpus says about itself and the second as what has been checked.
 
 <!-- END GENERATED STACK -->

@@ -189,7 +189,9 @@ evidence you do not.
 table holding the unprocessed context string, embedded and searchable in its own
 right, beside six typed derived tables. No lineage graph — just the
 source kept where a bad extraction cannot destroy it. What it does not do is link
-the derived rows back to it, so the evidence is searchable but not attributable.
+the derived rows back to it: its graph pipeline adds `source_refs` naming the
+turn or chunk a row came from, not the `raw_memory` row, so the evidence is
+searchable but not attributable.
 
 [Memobase](../../systems/memobase/) is the deliberate inversion, and it is the
 useful counterexample because the reasoning is sound. `persistent_chat_blobs`

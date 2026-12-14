@@ -464,7 +464,8 @@ its segments — the search unit and the return unit are deliberately different
 sizes. **MIRIX** gives each of six memory types its own table, manager, writer
 agent and prompt, and enforces a four-level scope in the SQL, the Redis index
 queries and — since a July 2026 fix — the SQLite fallbacks that had filtered on
-user alone.
+user alone. Its optional Neo4j graph read path, off by default, filters on user
+alone.
 **Memobase** goes further on the same axis by making scope structural: every
 primary key is `(id, project_id)` and every foreign key is composite, so a
 cross-tenant query is a schema error rather than a review failure. **AgentSwarms** is the family's minimalist and the one that shows how far a
@@ -494,8 +495,9 @@ confidence, a `supersedes` link no read consults, and no history.
 Three members mark the family's boundaries on the same axis: what happens to the
 evidence. Memobase caps a user profile at five sentences per subtopic and fifteen
 subtopics per topic, and **deletes the source transcript after extraction by
-default**; MIRIX ingests screen captures continuously and runs a periodic pass
-that can rewrite the whole store. One is the smallest useful description of a
+default**; MIRIX accepts screen captures as message content and, with graph
+memory off, runs an on-demand pass that can rewrite and hard-delete up to 500
+rows per type. One is the smallest useful description of a
 user, the other is the largest, and neither can say that a value was rejected.
 **PowerMem** answers the same question a third way, with an Ebbinghaus retention
 curve that decides reachability — the atlas's most complete forgetting model, and

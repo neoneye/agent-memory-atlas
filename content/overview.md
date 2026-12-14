@@ -751,6 +751,9 @@ a validator enforces and MIRIX's is a sentence a model may skip. The tool the
 sentence governs is `episodic_memory_replace`, which hard-deletes. So the atlas
 now has the same idea implemented twice, once as a constraint and once as a
 suggestion, and the difference is whether a user's correction survives the night.
+In MIRIX's graph pipeline part of the sentence is mechanical: a coverage gate refuses a dream merge whose new text drops a number, date or
+multi-word name from the rows it deletes, so a superseded value survives as
+history while a single lowercase word stays a prompt.
 
 [`memobase`](../systems/memobase/) shows the failure without the good intention: an LLM is handed the
 current memo and the new information and returns `APPEND`, `ABORT`, or
@@ -939,8 +942,8 @@ Visible deletion varies from hard API deletion to lifecycle state:
   and cannot reach the belief.
 - [`mirix`](../systems/mirix/): `episodic_memory_replace` is a loop of `hard_delete` followed by a
   loop of `insert`, so a correction destroys the row rather than superseding it —
-  and the periodic `auto_dream` pass loads up to 500 items per memory type and
-  can do the same thing unprompted. The base class has a soft-delete flag; the
+  and the flat `auto_dream` pass, run on demand, loads up to 500 items per memory
+  type and can do the same thing unprompted. The base class has a soft-delete flag; the
   memory path does not use it.
 - [`memobase`](../systems/memobase/): profile correction is an LLM rewriting the memo string in place
   (`UPDATE\t[UPDATED_MEMO]`), with no prior value kept and no check that the

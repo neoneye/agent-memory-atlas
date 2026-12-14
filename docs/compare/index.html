@@ -27042,32 +27042,47 @@ anywhere returning an archived memory to circulation</td>
 <td><a href="../systems/mirix/"><code>mirix</code></a></td>
 <td>Six typed rows — episodic event, semantic concept, procedural skill,
 resource, knowledge-vault secret, core block — plus raw_memory evidence,
-verbatim conversation messages, and distilled skill experiences</td>
+verbatim conversation messages and sessions, and distilled skill
+experiences; skills carry a version history; with graph memory on,
+entity anchors and n-ary fact frames that cite episodic and semantic row
+ids</td>
 <td>Postgres with pgvector, or SQLite with FTS5; Redis Stack as a
-search-capable cache</td>
-<td>Per-type search by embedding, BM25/full-text or string match,
-selected by the caller</td>
-<td>Deferred — messages accumulate, a meta agent routes them to
-specialist writer agents; sessions tagged task feed a skill-distillation
-pipeline instead</td>
-<td>Tool-driven replace, implemented as hard delete followed by insert;
-no supersession record</td>
-<td>organization_id, user_id, client_id and a filter_tags scope, applied
-on every read path including the cache</td>
+search-capable cache; optionally Neo4j 5.23 or later for a per-user
+provenance hypergraph</td>
+<td>Per-type search by embedding, BM25 or full-text, or string match,
+chosen by the caller; skills by BM25 and embedding fused by reciprocal
+rank; with graph memory on, episodic and semantic enter through
+hypergraph anchors and frames and Postgres fetches only the cited
+ids</td>
+<td>Queued — POST /memory/add enqueues turns for a worker that steps a
+meta agent, which routes them to specialist writer agents; with graph
+memory on, every episodic and semantic insert is also indexed into the
+hypergraph; task sessions feed a distiller and a curator that edit
+skills under a budget</td>
+<td>Episodic and semantic replace is hard delete then insert; skills
+soft-delete and restore through recorded versions; with graph memory and
+conflict resolution on, a superseded semantic value moves into a
+prior_values list on the row; no deletion reaches Neo4j</td>
+<td>organization_id, user_id, client_id and a filter_tags scope on every
+flat read path including the cache, behind an authenticated principal;
+the graph path filters by user_id only</td>
 <td>REST API, Python client, outbound MCP client, read-only React
 dashboard</td>
-<td>auto_dream — a consolidation pass run through POST
-/memory/auto_dream, and in procedural mode on a session-count trigger —
-that loads up to 500 items per memory type and lets an agent merge and
-rewrite them</td>
-<td>None represented; no status field, no confidence, no provenance
-beyond a free-text source string</td>
-<td>Scope enforced across schema, queries, cache and the SQLite
-fallbacks, with tests on each; a raw evidence table; skill experiences
-carrying evidence, credibility and lineage</td>
-<td>auto_dream can hard-delete a correction; credentials stored as
-plaintext in knowledge_vault; bulk erasure endpoints were
-unauthenticated until July 2026; last_modify is last-write-only</td>
+<td>auto_dream through POST /memory/auto_dream and a skill-learning
+trigger on pending task sessions; with graph memory on it merges
+duplicate anchors and leaves rows alone, with it off an agent merges and
+hard-deletes up to 500 items per type</td>
+<td>None on the six types; prior_values entries are labelled superseded
+or corrected as history, not as a filter; skill experiences carry
+importance and credibility scores</td>
+<td>Scope enforced across schema, flat queries, cache and fallbacks,
+with tests on each; an authenticated principal on every private route; a
+content-addressed skill history with restore; deleted rows tested absent
+beside live ones</td>
+<td>The graph read path drops client scopes; deletion and erasure never
+reach Neo4j; the flat auto_dream can hard-delete a correction;
+credentials stored as plaintext in knowledge_vault; until November 2026
+a bare X-Client-Id header chose whose memory a search read</td>
 </tr>
 <tr>
 <td><a
