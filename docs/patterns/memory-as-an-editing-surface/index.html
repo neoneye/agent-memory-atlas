@@ -565,6 +565,20 @@ unguarded goal land while a person's draft is open, and the draft fail
 on save (<code>src/app/input/topic_cover.rs:700-740</code>). <strong>An
 editing surface shared with agents needs the writer on the record, or
 the person cannot tell which line is theirs.</strong></p>
+<p><strong><a href="../../systems/hermes-vault-memory/">Hermes Vault
+Memory</a> hands the person an editor over files its exporter
+owns.</strong> Session notes live in a folder the README invites the
+user to open in Obsidian, and the index picks up an edit or a deletion
+by mtime and size at the next refresh
+(<code>vault_memory/index.py:123-156</code>). The exporter, though,
+re-renders a session from Hermes's <code>state.db</code> whenever it
+continues, replacing the file whole
+(<code>vault_memory/exporter.py:87-104</code>), and the skill tells the
+agent never to write there because <em>"the exporter regenerates
+it"</em>. A deletion holds only while <code>export-state.json</code>
+records the session. <strong>An editable projection needs either a
+separate file for the person's changes or an exporter that refuses to
+overwrite bytes it did not write.</strong></p>
 <h2 id="tests-to-write-first">Tests to write first</h2>
 <ul>
 <li>Edit a unit, then run the automatic pass, and assert the edit

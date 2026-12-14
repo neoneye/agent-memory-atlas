@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Hermes Agent plugin that exports
+each finished session to one scrubbed Markdown note and searches the
+folder with SQLite FTS5 and no model.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Hermes Vault
+Memory — Agent Memory Atlas">
+    <meta property="og:description" content="A Hermes Agent plugin that
+exports each finished session to one scrubbed Markdown note and searches
+the folder with SQLite FTS5 and no model.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hermes Vault
+Memory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Hermes Agent plugin that
+exports each finished session to one scrubbed Markdown note and searches
+the folder with SQLite FTS5 and no model.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Hermes Vault Memory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Hermes Vault Memory",
+      "description": "A Hermes Agent plugin that exports each finished session to one scrubbed Markdown note and searches the folder with SQLite FTS5 and no model.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">One Markdown note per session, found by
+keyword and rewritten whenever the session resumes</p>
+          <h1>Hermes Vault Memory</h1>
+          <p class="document-deck">A Hermes Agent plugin that exports
+each finished session to one scrubbed Markdown note and searches the
+folder with SQLite FTS5 and no model.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/roborick/hermes-vault-memory">
+              <span>Source</span>
+              <strong>roborick/hermes-vault-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/roborick/hermes-vault-memory/commit/112f3eba5c3fd215cbc1a74e7a67682dbaf12670" title="112f3eba5c3fd215cbc1a74e7a67682dbaf12670">
+              <span>Analyzed revision</span>
+              <code>112f3eba…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/roborick--hermes-vault-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>roborick--hermes-vault-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml and plugin.yaml; no rider.
+SECURITY.md asks for private reports through GitHub
+advisories</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>926
+lines of Python for the plugin (<strong>init</strong>.py and seven
+modules under vault_memory/); the bake-off harness beside it is 14,212
+lines in 129 Python files under bakeoff/, with 18 round write-ups under
+report/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>43
+commits from 7 to 14 December 2026: 26 by roborick, 13 by Rick Ceballos,
+3 by dependabot[bot] and 1 by Roli Bosch; version 0.1.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>41
+pytest functions in six files, one parametrized twice; CI runs ruff and
+pytest on Python 3.11 to 3.13; none run here</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Hermes Vault Memory is a plugin for <a href="../hermes-agent/">Hermes
+Agent</a> that copies each finished chat and Kanban session from
+Hermes's <code>state.db</code> into one Markdown note, and gives the
+agent <code>vault_search</code>, an SQLite FTS5 search over that folder.
+No model runs on capture or on recall. The notable decision is the
+scrubber: it removes other memory providers' injected recall before a
+note is written, so the vault does not store one system's memory as the
+user's words. The weakness is that a note is a projection. Whatever a
+person edits is overwritten when the session resumes, and a deletion
+holds only as long as a cache file remembers it.</p>
+<p>The repository was one week old at the pin: its first commit is dated
+7 December 2026 and the pinned one 14 December 2026. Most of it is a
+bake-off comparing Hermes memory products on the owner's own history,
+with the plugin as its outcome; section 10 reads the bake-off as
+evidence. The plugin owns a store and a read path of its own, and it
+does not use Hermes's memory-provider interface: the manifest says it
+<em>"Pairs with any memory provider; it is not one itself"</em>
+(<code>plugin.yaml:14</code>).</p>
+<p><strong>Licence.</strong> MIT, and the grant is not the problem; the
+evidence behind the README's headline is. The bake-off corpus and the
+raw answers are private (<code>REPORT.md:5-7</code>), so the published
+scores can be checked against committed per-question grades and not
+recomputed from inputs. The round 10 and round 10b scorecards cite
+pre-registration commits <code>f392129</code>, <code>9684163</code> and
+<code>af16da5</code> (<code>report/round10_scorecard.json:9</code>,
+<code>report/round10b_scorecard.json:10</code>), and none of them is an
+object in this repository.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a session's transcript. Nothing is extracted, summarised
+or believed by the plugin. A session becomes a note once Hermes has
+ended it, or once it has been idle for <code>quiet_minutes</code>, 10 by
+default (<code>vault_memory/sessions.py:31-59</code>). The note holds
+the user and assistant turns only. Tool results never enter it, except
+the summary, reason, body or result argument of a Kanban outcome call
+(<code>vault_memory/sessions.py:68</code>, <code>:102-120</code>).</p>
+<p>Three other kinds of file share the vault and the index. A nightly
+digest is written by the agent itself, from a blueprint prompt asking
+for Done, Decided, Still open and Tomorrow sections
+(<code>__init__.py:72-83</code>). A morning brief reads it back
+(<code>__init__.py:84-90</code>). And the user's own notes are indexed
+if the vault points into an Obsidian folder. All of it ranks together
+under one BM25 score, and nothing distinguishes a transcript from a
+model's summary of it except the folder name.</p>
+<p>A note stops being current in three ways. If the session continues,
+the exporter renders it again from <code>state.db</code> and replaces
+the file (<code>vault_memory/exporter.py:87-104</code>). If a person
+deletes the file, the next index refresh drops it
+(<code>vault_memory/index.py:149-152</code>). If a person edits it, the
+index picks up the edit by mtime and size, until the session next
+continues. Contradiction is left to the model: the skill's rule is
+<em>"When notes disagree, the newest one wins; say that the value
+changed"</em> (<code>skills/vault-memory/SKILL.md:21</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a vault note is a projection of Hermes's session table; a person's edit or deletion holds only until the exporter renders the session again</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a vault note is a projection of Hermes&#39;s session table; a person&#39;s edit or deletion holds only until the exporter renders the session again
+flowchart TD
+  db[&quot;Hermes state.db&lt;br/&gt;user and assistant turns&lt;br/&gt;opened read-only&quot;]
+  db --&gt; fin{&quot;Session finished?&lt;br/&gt;ended, or idle&lt;br/&gt;10 minutes&quot;}
+  fin --&gt;|&quot;no&quot;| later[&quot;Left for a&lt;br/&gt;later export&quot;]
+  fin --&gt;|&quot;yes&quot;| seen{&quot;export-state.json:&lt;br/&gt;last activity&lt;br/&gt;already exported?&quot;}
+  seen --&gt;|&quot;yes&quot;| keep[&quot;Note left as is&quot;]
+  seen --&gt;|&quot;no, or state lost&quot;| scrub[&quot;Scrubber drops injected&lt;br/&gt;recall, base64, compaction&lt;br/&gt;and key-shaped strings&quot;]
+  scrub --&gt; note[&quot;Sessions/YYYY/MM/&lt;br/&gt;date-title-id.md&lt;br/&gt;replaced whole&quot;]
+  note --&gt; idx[&quot;FTS5 index&lt;br/&gt;re-reads files whose&lt;br/&gt;mtime or size changed&quot;]
+  idx --&gt; search[&quot;vault_search:&lt;br/&gt;BM25, title x4,&lt;br/&gt;kind and since filters&quot;]
+  keep ~~~ person
+  person[&quot;Person edits or deletes&lt;br/&gt;a note in Obsidian&quot;]
+  person --&gt;|&quot;until the session&lt;br/&gt;continues&quot;| idx
+  person ~~~ digest
+  digest[&quot;Nightly digest:&lt;br/&gt;the agent writes&lt;br/&gt;Daily/date.md&quot;]
+  digest --&gt;|&quot;no marker,&lt;br/&gt;same ranking&quot;| idx</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The plugin is a Hermes plugin package, <code>kind: standalone</code>,
+requiring Hermes 0.23.0 or newer (<code>plugin.yaml:1-16</code>).
+<code>register</code> adds two tools, two hooks, a skill, a CLI command
+and two automation blueprints, each behind a <code>hasattr</code> check
+on the host context (<code>__init__.py:170-201</code>). It has no
+runtime dependencies (<code>pyproject.toml</code>,
+<code>dependencies = []</code>).</p>
+<p>Everything durable sits under the Hermes home unless configured
+otherwise (<code>vault_memory/config.py:24-64</code>):</p>
+<ul>
+<li>the vault, <code>vault/</code> by default, with notes under
+<code>Sessions/YYYY/MM/</code>;</li>
+<li><code>cache/vault-memory/index.sqlite</code>, a WAL-mode SQLite file
+with a <code>files</code> table and an FTS5 <code>notes</code> table
+(<code>vault_memory/index.py:87-96</code>);</li>
+<li><code>cache/vault-memory/export-state.json</code>, mapping session
+id to last exported activity and note path
+(<code>vault_memory/exporter.py:78-108</code>).</li>
+</ul>
+<p><code>state.db</code> is opened as <code>file:...?mode=ro</code>
+(<code>vault_memory/sessions.py:21-24</code>). Every optional column is
+probed before use, because the schema is Hermes's own
+(<code>vault_memory/sessions.py:1-4</code>, <code>:27-28</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides Hermes. No API key is needed to store or
+search, and nothing leaves the machine. Install is
+<code>hermes plugins install</code> and <code>enable</code>, then an
+optional <code>export --days 30</code> to backfill
+(<code>README.md:287-293</code>). The store is plain Markdown that
+Obsidian or any editor opens, and the index can be deleted and rebuilt
+from it. The export state cannot: deleting the cache re-exports every
+session in the look-back window, including notes a person removed. Every
+setting also reads from a <code>VAULT_MEMORY_&lt;KEY&gt;</code>
+environment variable (<code>vault_memory/config.py:67-78</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>on_session_end</code>, which the
+plugin's comment says fires after every turn, calls
+<code>_export_in_background</code>; <code>on_session_finalize</code>
+calls it with <code>force=True</code>
+(<code>__init__.py:162-167</code>). It returns unless
+<code>auto_export</code> is on and 15 minutes have passed or it is
+forced, and skips if an export is already running
+(<code>__init__.py:140-159</code>). The export runs in a daemon thread
+under the exporter's own lock
+(<code>vault_memory/exporter.py:69-72</code>).</li>
+<li><strong>Selection.</strong> <code>list_sessions</code> takes
+top-level sessions whose last activity falls inside
+<code>export_window_days</code>, 2 by default, excluding sources
+<code>cron</code>, <code>subagent</code>, <code>oneshot</code> and
+<code>tool</code>, and skipping any still active
+(<code>vault_memory/sessions.py:31-59</code>,
+<code>vault_memory/config.py:28-32</code>).</li>
+<li><strong>Message cleaning.</strong> <code>messages</code> keeps live
+rows and rows compacted out of the window, drops replay copies and
+<code>_compressed_summary</code> rows, dedupes by
+<code>message_uid</code>, skips compaction-summary text and scrubs each
+turn (<code>vault_memory/sessions.py:62-99</code>).</li>
+<li><strong>Rendering and write.</strong> <code>render</code> builds
+front matter and a speaker-labelled body, and names the file from the
+start date, a 60-character title slug and the session id's last eight
+characters (<code>vault_memory/exporter.py:40-66</code>).
+<code>_export</code> skips a session whose last activity is already
+recorded, unlinks the old file when the title changed, writes a
+<code>.md.tmp</code> and renames it, then records state and refreshes
+the index (<code>vault_memory/exporter.py:75-110</code>).</li>
+<li><strong>Retrieval.</strong> <code>handle_search</code> clamps
+<code>limit</code> to 1 to 20 and <code>excerpt_chars</code> to 300 to
+6,000, refreshes the index at most every
+<code>index_refresh_seconds</code>, and calls
+<code>VaultIndex.search</code> (<code>__init__.py:110-128</code>,
+<code>vault_memory/index.py:158-178</code>).</li>
+<li><strong>Context assembly.</strong> None automatic.
+<code>format</code> returns each hit's title, absolute path, date and
+kind with its excerpt, for the model to open with <code>read_file</code>
+(<code>vault_memory/index.py:180-186</code>).
+<code>vault_activity</code> builds one day's material for the digest
+straight from <code>state.db</code>, capped at 70,000 characters
+(<code>vault_memory/activity.py:16-55</code>).</li>
+<li><strong>Update and delete.</strong> Re-render on continuation and
+unlink on title change (<code>vault_memory/exporter.py:87-104</code>);
+index removal of files no longer seen
+(<code>vault_memory/index.py:149-152</code>). No tool deletes.</li>
+<li><strong>Tests.</strong> <code>tests/test_exporter.py</code>,
+<code>test_index.py</code>, <code>test_scrub.py</code> and
+<code>test_plugin.py</code> for the plugin;
+<code>test_bakeoff_sample.py</code> and <code>test_sdk_proxy.py</code>
+for the harness.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A session note's front matter carries <code>date</code>,
+<code>time</code>, <code>source</code>, <code>session_id</code>,
+<code>title</code>, <code>kanban_task</code> when there is one,
+<code>messages</code> and <code>tags: [hermes/session]</code>
+(<code>vault_memory/exporter.py:54-58</code>). The body is one block per
+turn, labelled with the configured user label, <code>Hermes</code> or
+<code>Kanban dispatcher</code> and a time
+(<code>vault_memory/exporter.py:59-63</code>,
+<code>vault_memory/sessions.py:94-98</code>).</p>
+<p>The index has two tables.
+<code>files(path TEXT PRIMARY KEY, mtime REAL, size INTEGER)</code>
+records what was read; <code>notes</code> is FTS5 over
+<code>title</code> and <code>body</code>, with <code>path</code>,
+<code>date</code> and <code>kind</code> unindexed, tokenized
+<code>porter unicode61</code>
+(<code>vault_memory/index.py:91-95</code>). <code>kind</code> is the
+note's <code>source</code> or <code>kind</code> front matter, else its
+top folder (<code>vault_memory/index.py:143</code>). Front matter is
+parsed as plain <code>key: value</code> lines
+(<code>vault_memory/index.py:62-75</code>).</p>
+<p>There is no scope key. A vault belongs to whichever Hermes home and
+configuration point at it, which is a physical boundary rather than a
+predicate. There is no status, confidence, validity interval or version.
+The one temporal field is <code>date</code>, the session's start date in
+the configured time zone, so a session that runs across days is dated by
+its first. Provenance is the <code>session_id</code> in a note's front
+matter; a digest's link to its sources is an Obsidian wikilink the
+prompt asks for (<code>__init__.py:79-80</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Lexical only. <code>keywords</code> takes tokens of letters, digits,
+<code>_</code>, <code>.</code>, <code>#</code> and <code>-</code>,
+strips edge punctuation, drops a fixed stop list and anything shorter
+than two characters, and dedupes
+(<code>vault_memory/index.py:20-40</code>). <code>fts_query</code>
+quotes each and joins them with <code>OR</code>
+(<code>vault_memory/index.py:43-45</code>), which makes punctuation safe
+and means any single keyword qualifies a note. Ranking is
+<code>bm25(notes, 4.0, 1.0)</code>, the title weighted four times the
+body, with optional <code>kind = ?</code> and <code>date &gt;= ?</code>
+filters (<code>vault_memory/index.py:163-172</code>).</p>
+<p>The excerpt is the window of <code>chars</code> characters holding
+the most keyword occurrences, scanned in steps of a quarter window
+(<code>vault_memory/index.py:48-59</code>). At the tool's defaults a
+call returns at most 6 excerpts of 2,500 characters; at its ceiling, 20
+excerpts of 6,000 characters. The tool description and the skill tell
+the model to query with identifiers rather than sentences, and to retry
+with other keywords on a miss (<code>__init__.py:41-46</code>,
+<code>skills/vault-memory/SKILL.md:17-19</code>).</p>
+<p>Two failure modes follow from the design, and the README measures
+both. A question that shares no words with the note misses: the README
+reports 30% on the paraphrased half of a new question set
+(<code>README.md:17-19</code>). And BM25 has no recency term, so an old
+value and its replacement rank on wording alone. The README reports the
+changed-fact score falling from 93% to 64% at about 54 times the history
+(<code>README.md:20-23</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are mechanical and off the turn. The export thread renders,
+scrubs and writes; no model is called, and the plugin imports no network
+client (recorded search below). Deduplication is by
+<code>message_uid</code> within a session; across sessions nothing is
+merged.</p>
+<p>The scrubber is the write path's one judgement. It removes whole
+blocks that Hermes or common plugins inject into user turns:
+<code>&lt;memory-context&gt;</code> recall,
+<code>&lt;omh-context&gt;</code> route hints,
+<code>&lt;system-reminder&gt;</code>, phone-integration banners, system
+notes, Kanban "Recent work" sections, base64 payloads, and long base64
+runs (<code>vault_memory/scrub.py:16-29</code>). Its docstring gives the
+reason: injected blocks would make search return boilerplate everywhere
+<em>"and could copy one memory system's recall into another"</em>
+(<code>vault_memory/scrub.py:3-6</code>). It then replaces
+credential-shaped strings from a fixed list of patterns with
+<code>[REDACTED]</code> (<code>vault_memory/scrub.py:38-44</code>). The
+README says it <em>"can't catch everything"</em>
+(<code>README.md:282</code>).</p>
+<p>Updates are whole-file. A session that continues gets a new note body
+from <code>state.db</code>
+(<code>vault_memory/exporter.py:87-104</code>); the skill tells the
+agent <em>"Never write to the session notes folder: the exporter
+regenerates it"</em> (<code>skills/vault-memory/SKILL.md:23-24</code>).
+There is no delete, no TTL and no conflict handling in code.
+Agent-generated text is stored exactly as the assistant said it, beside
+the user's turns, under the speaker label <code>Hermes</code>.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<ul>
+<li><strong>Blocking.</strong> None. The hook starts a daemon thread and
+returns (<code>__init__.py:151-159</code>).</li>
+<li><strong>Lag.</strong> At finalize the export is forced, unless
+another export is already running, in which case the forced one is
+dropped (<code>__init__.py:144-147</code>). Otherwise a session becomes
+a note at the first turn-triggered export at least 15 minutes after the
+previous one and after 10 idle minutes. The index is refreshed inside
+the same export (<code>vault_memory/exporter.py:109</code>).</li>
+<li><strong>Whole-store passes.</strong> Every index refresh walks the
+vault and stats every <code>.md</code> file, reading only those whose
+mtime or size changed (<code>vault_memory/index.py:105-148</code>).
+Nothing rewrites the store.</li>
+<li><strong>Read cost.</strong> Up to 15,000 characters per call at
+defaults, returned as a tool result rather than injected, so it does not
+touch the prompt prefix. The digest and brief blueprints are the only
+model use: two scheduled agent runs a day if enabled
+(<code>README.md:326-330</code>).</li>
+</ul>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent holds two read-only tools, <code>vault_search</code> and
+<code>vault_activity</code> (<code>__init__.py:172-175</code>). It
+writes to the vault only through Hermes's own file tools, which the
+digest blueprint asks it to use and the skill tells it not to use on
+<code>Sessions/</code> (<code>__init__.py:73-75</code>,
+<code>skills/vault-memory/SKILL.md:23-24</code>). Nothing is injected
+automatically: the registered skill's description is <em>"Use for
+questions about past work. Search the vault first."</em>
+(<code>__init__.py:177-178</code>), and its rules ask the model to
+search before answering from injected provider memory, which it calls
+<em>"a summary and can be stale or vague"</em>
+(<code>skills/vault-memory/SKILL.md:13-16</code>).</p>
+<p>It is designed to sit beside a memory provider, not in its slot: the
+README's own setup pairs it with <a href="../honcho/">Honcho</a>
+(<code>README.md:88-104</code>). The index module is generic over any
+Markdown folder; the exporter is bound to Hermes's <code>sessions</code>
+and <code>messages</code> tables and probes their optional columns, so
+adapting it to another agent means rewriting
+<code>sessions.py</code>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Correction lives in a file the exporter owns.</strong> A
+person who fixes a wrong statement in a session note has fixed it until
+the session continues; then <code>render</code> rebuilds the note from
+<code>state.db</code> and the fix is gone
+(<code>vault_memory/exporter.py:87-104</code>). A deleted note stays
+deleted only because <code>export-state.json</code> still records the
+session's last activity (<code>vault_memory/exporter.py:87-89</code>).
+If the session resumes, or the cache directory is lost and an export
+runs over that window, the note returns. The README's privacy note
+states the other half: deleting a note does not touch
+<code>state.db</code>, so Hermes's <code>session_search</code> still
+finds it (<code>README.md:280-283</code>).</p>
+<p><strong>The digest is model output with a transcript's
+standing.</strong> The nightly digest is written by the agent into
+<code>Daily/</code> and indexed beside transcripts with the same ranking
+and no field marking it as derived (<code>__init__.py:72-83</code>,
+<code>vault_memory/index.py:143</code>). A misreading in a digest's
+Decided section is as findable as the session it misread.</p>
+<p><strong>Two locks guard one index.</strong>
+<code>handle_search</code> refreshes the index under
+<code>__init__.py</code>'s <code>_lock</code>
+(<code>__init__.py:36</code>, <code>:120-123</code>); the export thread
+refreshes it under <code>exporter.py</code>'s <code>_lock</code>
+(<code>vault_memory/exporter.py:22</code>, <code>:71</code>,
+<code>:109</code>). Both can run <code>update</code> at once.
+<code>files</code> is keyed on path and the FTS table is not
+(<code>vault_memory/index.py:91-95</code>), and <code>update</code>
+reads <code>known</code> before its first write (<code>:126</code>). A
+note new to both runs can therefore be inserted twice, and returned
+twice until the file next changes. That is an inference from the code;
+no test covers concurrent refreshes.</p>
+<p><strong>The export state is written in place.</strong> Notes go
+through a temp file and a rename
+(<code>vault_memory/exporter.py:100-102</code>);
+<code>export-state.json</code> is written with <code>write_text</code>
+(<code>:107-108</code>). An interrupted write leaves a file that
+<code>json.loads</code> rejects at <code>:79</code>, and each later
+export then fails and is logged as a warning
+(<code>__init__.py:154-155</code>). This too is an inference,
+untested.</p>
+<p><strong>Deleted bytes.</strong> The index never runs
+<code>VACUUM</code> (recorded search below). The README's own forgetting
+round found eight hits for deleted facts in the index file's free pages
+(<code>report/ROUND7.md:258</code>).</p>
+<p><strong>Scope reads are bounded to the vault.</strong>
+<code>iter_notes</code> skips dot folders and any <code>.md</code> file
+that resolves outside the vault, and <code>os.walk</code> does not
+follow directory links (<code>vault_memory/index.py:105-120</code>). The
+<code>kind</code> and <code>since</code> arguments are bound parameters
+(<code>vault_memory/index.py:165-170</code>).</p>
+<p>Uncertainty cannot be represented. A note says what was said, and the
+store holds no notion of whether it was true.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. The tree holds 41 pytest functions in six files, and
+CI runs <code>ruff check</code> and <code>pytest</code> on Python 3.11,
+3.12 and 3.13 (<code>.github/workflows/ci.yml</code>).</p>
+<p>The plugin's tests are behavioural and use a fixture
+<code>state.db</code> built per test
+(<code>tests/helpers.py:13-75</code>).
+<code>test_exports_finished_top_level_sessions_only</code> asserts that
+cron, child and still-active sessions, injected recall, compaction
+summaries and inactive replay rows are all absent from the written
+notes, and that a compacted-out turn is present
+(<code>tests/test_exporter.py:13-25</code>). That is a negative
+assertion on the write path, not on retrieval.
+<code>test_incremental_and_rewrite_on_continue</code> asserts the
+rewrite-in-place that section 9 describes
+(<code>tests/test_exporter.py:40-51</code>).</p>
+<p>The retrieval cases that earn <code>negative_eval</code> are in
+<code>tests/test_index.py</code>.
+<code>test_update_is_incremental</code> indexes three notes, deletes
+one, edits another, re-indexes, and asserts the edited note is found by
+its new word and the deleted note's word returns nothing
+(<code>:38-50</code>). <code>test_search_filters</code> asserts an exact
+one-note result where the other <code>deploy</code> note is excluded by
+date (<code>:62-67</code>). The symlink and exclude-glob cases assert
+empty results with no positive search in the same test
+(<code>:76-87</code>), so they would pass on an index that returned
+nothing. The scrubber has eleven cases, including credential redaction
+and the <code>&lt;memory-context&gt;</code> removal
+(<code>tests/test_scrub.py</code>).</p>
+<p><strong>The bake-off</strong> measures question answering, with
+Claude Haiku as reader and judge and a GPT model as second judge. Its
+main set is 42 frozen questions on the owner's own 30 days of Hermes
+history (<code>REPORT.md:1-7</code>); later rounds add 20 new questions,
+24 decision-application items, six forgetting probes and the 500
+LongMemEval-S questions (<code>README.md:106-191</code>). Per-question
+grades and scorecards are committed under <code>report/</code>; the
+corpus and raw answers are not. Round 6's harness scripts and scorecard
+arrive together in <code>af9e112</code>, dated 8 December 2026. No
+scorecard records the harness commit that produced it, and the round 10
+and 10b design commits it cites are not objects here (recorded search
+below).</p>
+<p>The vault arm the headline numbers describe is not the plugin's
+default configuration. <code>run_baselines.py</code> writes one note per
+corpus episode and returns the top 8 notes with 6,000-character windows
+through <code>VaultIndex</code>
+(<code>bakeoff/run_baselines.py:11-13</code>, <code>:28</code>,
+<code>:122-125</code>). The tool defaults to 6 and 2,500. The README's
+round 3 table lists the index at 78% and the plugin at its
+<code>vault_search</code> defaults at 69% (<code>README.md:206</code>,
+<code>:209</code>). The forgetting round found no deleted fact in any
+vault answer (<code>report/ROUND7.md:239</code>).</p>
+<p>A long-term shadow test started on 8 December 2026 re-asks frozen
+weekly questions at 0, 1, 4 and 12 weeks. It publishes only aggregates,
+and the question hashes are committed to a private repository
+(<code>report/long-term-shadow/README.md:1-20</code>). No paper
+accompanies the repository; the one arXiv citation in the tree is a
+vendor's (<code>report/ROUND8D.md:86</code>).</p>
+<p>Three tests are missing before this can be trusted as memory. One
+pins what happens to an edited session note when the session continues.
+One keeps a deleted note out after the cache is cleared. One runs two
+<code>update</code> calls at once and expects one row per note.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Strip other memory systems' injected recall before you store
+a transcript.</strong> Otherwise a provider's summary is filed as the
+user's words and comes back as evidence for itself.</li>
+<li><strong>Probe the host's schema instead of pinning it.</strong>
+Every optional column is checked with <code>PRAGMA table_info</code>
+before it enters a query.</li>
+<li><strong>Index by mtime and size, and drop what you no longer
+see.</strong> A human-editable folder stays the source and the index
+stays a cache.</li>
+<li><strong>Write the note through a temp file and a rename,</strong> so
+a crash never leaves half a transcript for the next search.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A projection a person is invited to edit.</strong> If the
+export can regenerate a file, either keep the person's edits in a
+separate file or make the exporter refuse to overwrite one whose hash it
+did not write.</li>
+<li><strong>A deletion remembered only by a cache.</strong> If
+forgetting matters, keep the forgotten id in a durable list the exporter
+reads, separate from resumable state.</li>
+<li><strong>Model-written summaries in the same index as the evidence,
+unmarked.</strong> Give derived notes a field the ranker or the reader
+can see.</li>
+<li><strong>Two locks around one index.</strong> One process-wide
+writer, or a unique key on the FTS row.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person who runs Hermes, keeps an Obsidian vault and
+wants exact identifiers from past sessions without paying for a model at
+write time. It is a search index over transcripts, and the README's own
+numbers say it is as good as anything it compared on that one history.
+It is not a place to correct what the agent believes, because nothing
+here believes anything. Anyone who needs corrections to hold, more than
+one user, or memory the agent updates should treat it as a recall tool
+beside a memory, which is how its author runs it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the rewrite of an edited session note intended, and would the
+author accept a hash check before overwrite?</li>
+<li>Should a deleted note's session id be kept outside the cache, so a
+cleared cache does not restore it?</li>
+<li>Do the pre-registration commits <code>f392129</code>,
+<code>9684163</code> and <code>af16da5</code> survive in a branch or
+another repository, and do they match the committed
+<code>DESIGN.md</code> files?</li>
+<li>Which harness commit produced each round's scorecard?</li>
+<li>Does Hermes call <code>on_session_end</code> after every turn, as
+the plugin's comment says, at the versions <code>requires_hermes</code>
+admits?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>vault_memory/index.py</code> (<code>VaultIndex._con</code>,
+<code>update</code>), <code>vault_memory/config.py</code>
+(<code>Settings</code>), <code>plugin.yaml</code>.</li>
+<li><strong>Write path:</strong> <code>__init__.py</code>
+(<code>_export_in_background</code>, <code>on_session_end</code>,
+<code>on_session_finalize</code>), <code>vault_memory/exporter.py</code>
+(<code>render</code>, <code>_export</code>),
+<code>vault_memory/sessions.py</code> (<code>list_sessions</code>,
+<code>messages</code>), <code>vault_memory/scrub.py</code>
+(<code>Scrubber</code>).</li>
+<li><strong>Retrieval:</strong> <code>vault_memory/index.py</code>
+(<code>keywords</code>, <code>fts_query</code>,
+<code>best_window</code>, <code>search</code>, <code>format</code>),
+<code>__init__.py</code> (<code>handle_search</code>).</li>
+<li><strong>Context and digests:</strong>
+<code>vault_memory/activity.py</code> (<code>day_material</code>),
+<code>__init__.py</code> (<code>DIGEST_PROMPT</code>,
+<code>BRIEF_PROMPT</code>), <code>skills/vault-memory/SKILL.md</code>,
+<code>templates/cron/</code>.</li>
+<li><strong>CLI:</strong> <code>vault_memory/cli.py</code>.</li>
+<li><strong>Tests and evals:</strong> <code>tests/</code>,
+<code>bakeoff/run_baselines.py</code>, <code>bakeoff/README.md</code>,
+<code>REPORT.md</code>, <code>report/ROUND7.md</code>,
+<code>report/long-term-shadow/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'vacuum|secure_delete' -- vault_memory __init__.py</code>
+— no match; control <code>git grep -c -i 'PRAGMA' -- vault_memory</code>
+matches <code>index.py</code> and <code>sessions.py</code>.</li>
+<li><code>git grep -n -E 'unlink|os\.remove|rmtree' -- vault_memory __init__.py</code>
+— <code>vault_memory/exporter.py:99</code> only, the title-change
+move.</li>
+<li><code>git grep -n -i -E 'openai|anthropic|litellm|requests|urllib|httpx|socket' -- vault_memory __init__.py</code>
+— no match; control
+<code>git grep -c -i -E 'sqlite3' -- vault_memory</code> matches.</li>
+<li><code>git grep -n -i -E 'status|verified|confidence|trust' -- vault_memory __init__.py skills</code>
+— no match; control <code>git grep -c -i 'source' -- vault_memory</code>
+matches.</li>
+<li><code>git grep -n -i -E 'user_id|tenant|agent_id|project' -- vault_memory __init__.py</code>
+— <code>__init__.py:79</code>, the digest prompt's "grouped by project",
+only.</li>
+<li><code>git grep -n -i -E 'audit|journal|append' -- vault_memory __init__.py</code>
+— list appends and <code>PRAGMA journal_mode=WAL</code> only; no event
+record.</li>
+<li><code>git grep -n 'register_tool' -- __init__.py</code> —
+<code>:172</code> and <code>:174</code>, <code>vault_search</code> and
+<code>vault_activity</code>.</li>
+<li><code>git grep -n 'threading.Lock' -- vault_memory __init__.py</code>
+— <code>__init__.py:36</code> and
+<code>vault_memory/exporter.py:22</code>.</li>
+<li><code>git grep -n -E 'UNIQUE|PRIMARY KEY' -- vault_memory/index.py</code>
+— <code>:91</code>, the <code>files</code> table only.</li>
+<li><code>git cat-file -t f392129</code>,
+<code>git cat-file -t 9684163</code>,
+<code>git cat-file -t af16da5</code> — each not a valid object name;
+<code>git log --all --oneline | wc -l</code> returns 43.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org'</code> —
+<code>report/ROUND8D.md:86</code> and
+<code>report/round8d_scorecard.json:420</code>, both a vendor's
+paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/roborick/hermes-vault-memory/commit/112f3eba5c3fd215cbc1a74e7a67682dbaf12670"><code class="commit-id" title="112f3eba5c3fd215cbc1a74e7a67682dbaf12670">112f3eba…</code></a>
+— first report, at <code>112f3eb</code> (the long-term shadow aggregate
+update, dated 14 December 2026), one week after the repository's first
+commit. One mark, <code>negative_eval</code>, on the index's deletion
+and filter cases (<a href="#10-tests-evals-and-benchmarks">section
+10</a>). Screened before reading: <code>tests/conftest.py</code> as the
+one auto-run surface and two dependency files inside the cooldown. Read
+only; nothing installed, built or run. <code>SECURITY.md</code> asks for
+private reports through GitHub advisories.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

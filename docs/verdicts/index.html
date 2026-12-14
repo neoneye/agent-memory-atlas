@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 999 reports.</strong></p>
+<p><strong>This page covers all 1000 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41759,6 +41759,45 @@ installed unpinned.</li>
 coding-agent CLIs into one existing store.</li>
 <li>Do not copy when: Memory has to be reviewed, corrected or kept per
 project; the kit has no surface for any of those.</li>
+</ul>
+<h3 id="hermes-vault-memory"><a
+href="../systems/hermes-vault-memory/"><code>hermes-vault-memory</code></a></h3>
+<ul>
+<li>Best idea: <strong>strip other memory systems' recall before storing
+a transcript.</strong> The scrubber removes
+<code>&lt;memory-context&gt;</code> and similar injected blocks from
+user turns before the note is written, so a provider's summary is not
+stored and later found as something the user said; two committed tests
+assert it.</li>
+<li>Second idea: a Markdown folder as the store and FTS5 as a cache of
+it: the index re-reads only files whose mtime or size changed, drops
+files it no longer sees, and skips anything resolving outside the
+vault.</li>
+<li>Biggest risk: <strong>a person's correction does not hold.</strong>
+A session note is re-rendered from Hermes's <code>state.db</code>
+whenever the session continues, overwriting any edit, and a deleted note
+stays out only while <code>export-state.json</code> remembers the
+session; the source transcript stays searchable through Hermes's own
+<code>session_search</code>.</li>
+<li>Second risk: the agent-written nightly digest is indexed beside the
+transcripts with the same BM25 and no derived marker, and two different
+locks guard the one index, so concurrent refreshes can insert a new note
+twice.</li>
+<li>Most reusable component: <code>Scrubber</code> in
+<code>vault_memory/scrub.py:16-66</code> and
+<code>VaultIndex.update</code> and <code>search</code> in
+<code>vault_memory/index.py:123-178</code>.</li>
+<li>Maturity impression: MIT; 926 lines of Python for the plugin beside
+a bake-off harness of 14,212 lines; 43 commits from 7 to 14 December
+2026; 41 pytest functions run in CI on three Python versions, none run
+here; bake-off grades committed per question, corpus and raw answers
+private. One mark: <code>negative_eval</code>.</li>
+<li>Study when: one person on Hermes wants exact identifiers from past
+sessions found by keyword, with nothing extracted and no model cost at
+write time.</li>
+<li>Do not copy when: a person's edits or deletions must hold, derived
+summaries must be told apart from evidence, or more than one user shares
+a vault.</li>
 </ul>
         </article>
       </div>

@@ -653,6 +653,18 @@ inference without the phrase is discarded rather than stored at lower
 confidence (<code>index.js:31-34</code>). Capture is one insert on the
 turn, and the secret scan runs before it
 (<code>context-gateway.js:13-14</code>).</p>
+<p><a href="../../systems/hermes-vault-memory/">Hermes Vault Memory</a>
+captures from the host's own session table rather than from a hook
+payload, and spends its only judgement on what not to keep. A background
+export renders each finished Hermes session from <code>state.db</code>,
+opened read-only, into one Markdown note, with no model on the path
+(<code>vault_memory/exporter.py:75-110</code>). Before writing, the
+scrubber removes blocks other providers inject into user turns,
+<code>&lt;memory-context&gt;</code> recall first among them, <em>"and
+could copy one memory system's recall into another"</em> otherwise
+(<code>vault_memory/scrub.py:3-29</code>). The cost of capturing from
+the source is that the note stays a projection of it: a session that
+continues is re-rendered over whatever a person edited.</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Assign a stable event ID before acknowledging capture.</li>

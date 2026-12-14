@@ -329,6 +329,8 @@ is the thing a deletion request has to survive.
 
 [Mergen OS](../../systems/mergen-os/) lets the phrase decide the authority. Every chat turn runs four regular expressions for a name, a reply language, a preference and an always-or-never rule, and stamps the candidates `user` only when the message carries an explicit remember phrase in Turkish or English, `model` otherwise (`services/core/contextual-mind/memory-extractor.js:3-15`). With saving on, only the `user` candidates are written, so an inference without the phrase is discarded rather than stored at lower confidence (`index.js:31-34`). Capture is one insert on the turn, and the secret scan runs before it (`context-gateway.js:13-14`).
 
+[Hermes Vault Memory](../../systems/hermes-vault-memory/) captures from the host's own session table rather than from a hook payload, and spends its only judgement on what not to keep. A background export renders each finished Hermes session from `state.db`, opened read-only, into one Markdown note, with no model on the path (`vault_memory/exporter.py:75-110`). Before writing, the scrubber removes blocks other providers inject into user turns, `<memory-context>` recall first among them, *"and could copy one memory system's recall into another"* otherwise (`vault_memory/scrub.py:3-29`). The cost of capturing from the source is that the note stays a projection of it: a session that continues is re-rendered over whatever a person edited.
+
 ## Implementation checklist
 
 - Assign a stable event ID before acknowledging capture.
