@@ -2359,6 +2359,23 @@ server fixes the project when it starts, and no tool takes one. Its
 isolation tests query a second project that holds nothing, so they would
 pass against a retriever that returned nothing
 (<code>test/unit/isolation.test.ts:8-44</code>).</p>
+<p><a href="../../systems/post-graph-rag/">post-graph-rag</a> names the
+escape hatch and puts it within the agent's reach. <code>space</code> is
+a column on every row and a predicate on every retrieval channel, and
+<code>_require_space</code> calls it <em>"the tenant boundary"</em> and
+refuses the reserved <code>__all__</code> on per-document reads
+(<code>post_graph_rag/graph_store.py:3061-3078</code>).
+<code>query_data</code> accepts <code>__all__</code>, which the engine
+reads as no predicate on vector search and the walk, and the MCP
+<code>recall</code> tools take <code>space</code> as a free string
+(<code>post_graph_rag/engine.py:2136</code>,
+<code>post_graph_rag/graph_store.py:2951</code>). On the write side,
+<code>remember</code>'s <code>supersedes_edge_ids</code> reaches
+<code>mark_superseded</code>, which selects and updates by realm and id
+with no space predicate, so an agent can close another space's relation
+by id (<code>post_graph_rag/graph_store.py:2161-2175</code>). Its
+isolation test does hold a populated space out of the result
+(<code>tests/test_engine.py:187-198</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

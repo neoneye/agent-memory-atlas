@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 987 reports.**
+**This page covers all 988 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9193,3 +9193,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no rider and a SECURITY.md asking for private reports; 19 commits from 22 July to 10 December 2026, 16 by the author, version 0.2.3 with plugin 0.1.21; 8,400 lines of Python and 416 pytest functions, no CI workflow committed; a paired 72-question benchmark whose turn-one verdicts recompute from the committed judge files. One mark, `negative_eval`.
 - Study when: you want decisions, incidents and reverts to travel with the code as a replayable log, and want query output that states supersession, reversal and silence before anything else.
 - Do not copy when: a disputed or low-trust record must be kept out of what the agent acts on, an as-of query must mean what the store knew then, or a write must wait for a person rather than for the model's own "Correct?".
+
+### [`post-graph-rag`](../systems/post-graph-rag/)
+- Best idea: **two clocks on every relation, and one filter on every relation channel.** Validity comes only from the text or the caller and stays absent otherwise; belief time keeps the first observation and closes on supersession; `_filter_temporal` applies supersession, `as_of` and `as_believed_at` to the walk, relation-vector and lexical channels alike (`post_graph_rag/graph_store.py:1576-1643`, `post_graph_rag/engine.py:3333-3375`).
+- Second idea: provenance on every relation, so deleting or tombstoning a document withdraws its chunk ids and retires only what no other source still asserts, and a later assertion revives it (`post_graph_rag/graph_store.py:954-1005`, `:1596-1611`).
+- Biggest risk: **the tenant boundary is a string the agent supplies.** `_require_space` calls space the tenant boundary and refuses `__all__`, while `query_data` and the MCP recall tools accept it, and `mark_superseded`, reached through `remember`'s `supersedes_edge_ids`, filters on realm and id only (`post_graph_rag/graph_store.py:3061-3078`, `:2161-2175`). The compose deployment serves all 31 tools over HTTP on every interface with no authentication.
+- Second risk: community reports are summarised from superseded relations with no supersession or validity attached, and belief time can be set from a file's frontmatter (`post_graph_rag/engine.py:1402-1412`, `post-graph-rag-mcp/src/post_graph_rag_mcp/ingest.py:626-642`).
+- Most reusable component: `add_relation`'s merge rules and `_filter_temporal` with `_valid_at` and `_known_at` (`post_graph_rag/graph_store.py:1510-1655`, `post_graph_rag/engine.py:113-146`, `:3333-3375`).
+- Maturity impression: Apache-2.0 in `LICENSE` and `pyproject.toml`, no rider; the storage engine is a second Apache-2.0 repository named by a version floor with no lockfile. 21,948 lines of library Python and 4,381 in the MCP server; 195 commits from 25 July to 11 December 2026, 193 by one author; 761 test functions, the database ones against real PostgreSQL in CI. Two arXiv papers by the author. The LongMemEval headline recomputes from the committed panel file; the committed official GPT-4o regrade gives 71.3% and is reported nowhere; the LoCoMo figure has no committed per-question output.
+- Study when: you want valid time and belief time on graph relations in PostgreSQL, with a read path that honours both on every channel and tests that hold a superseded value out of a populated result.
+- Do not copy when: tenants must not reach each other through the agent's own tool arguments, or derived summaries must respect supersession.

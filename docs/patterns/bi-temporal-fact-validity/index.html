@@ -1070,6 +1070,26 @@ contradiction branch stamps <code>expired_at</code> and
 <code>valid_to</code>, so a past date never returns what was later
 superseded (<code>backend/src/engine/scheduler/api.rs:489</code>,
 <code>:661-664</code>).</p>
+<p><a href="../../systems/post-graph-rag/">post-graph-rag</a> leaves
+validity absent when nothing states it and filters both clocks on every
+relation channel. A relation's <code>valid_from</code> and
+<code>valid_to</code> come from the extractor only when the text gives a
+time, or from the agent's triple, and an undated relation is valid at
+every date; <code>t_created</code> keeps the first observation when a
+relation is asserted again, and supersession sets <code>t_expired</code>
+and never touches validity
+(<code>post_graph_rag/graph_store.py:1576-1643</code>,
+<code>:1895-1902</code>, <code>post_graph_rag/engine.py:132-146</code>).
+<code>_filter_temporal</code> applies <code>as_of</code> and
+<code>as_believed_at</code> to the walk, relation-vector and lexical
+channels, and the MCP tool <code>recall_as_of</code> takes either
+(<code>post_graph_rag/engine.py:3333-3375</code>). Two paths escape it:
+a chunk's metadata <code>t_created</code>, copied by
+<code>ingest_documents</code> from a file's frontmatter, replaces the
+record clock on insert, and community reports are summarised from
+superseded relations with neither interval attached
+(<code>post_graph_rag/engine.py:1078-1079</code>,
+<code>:1402-1412</code>).</p>
 <p><a href="../../systems/tsubasa/">tsubasa</a> has one clock and spends
 its care on what that clock is allowed to say. An event carries a single
 <code>ts</code>, and <code>--as-of</code> replays the events whose own

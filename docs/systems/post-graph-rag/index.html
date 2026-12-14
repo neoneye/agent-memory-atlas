@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python Graph RAG library and MCP
+server on PostgreSQL that stamps every extracted relation with world
+validity and belief time, and queries either.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="post-graph-rag — Agent Memory Atlas">
+    <meta property="og:description" content="A Python Graph RAG library
+and MCP server on PostgreSQL that stamps every extracted relation with
+world validity and belief time, and queries either.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="post-graph-rag — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python Graph RAG library
+and MCP server on PostgreSQL that stamps every extracted relation with
+world validity and belief time, and queries either.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>post-graph-rag — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "post-graph-rag",
+      "description": "A Python Graph RAG library and MCP server on PostgreSQL that stamps every extracted relation with world validity and belief time, and queries either.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Graph RAG library on one PostgreSQL
+database that keeps world validity and belief time on every relation,
+with an MCP server for coding agents</p>
+          <h1>post-graph-rag</h1>
+          <p class="document-deck">A Python Graph RAG library and MCP
+server on PostgreSQL that stamps every extracted relation with world
+validity and belief time, and queries either.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/crajah/post-graph-rag">
+              <span>Source</span>
+              <strong>crajah/post-graph-rag</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/crajah/post-graph-rag/commit/27cc51ebffb858719bd37efdf1c961f6b218fca2" title="27cc51ebffb858719bd37efdf1c961f6b218fca2">
+              <span>Analyzed revision</span>
+              <code>27cc51eb…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/crajah--post-graph-rag" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>crajah--post-graph-rag</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE (copyright 2026 Chandan Rajah), agreeing with pyproject.toml;
+no rider. The storage engine, crajah/post-graph, is a separate
+Apache-2.0 repository named only by a version floor</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>21,948
+lines of Python in 20 modules under post_graph_rag, of which
+graph_store.py (7,643) and engine.py (5,735) carry the memory; 4,381
+lines in the MCP server package; the engine post-graph v1.24.0 is a
+further 6,443-line asyncpg client among others</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>195
+commits from 25 July to 11 December 2026, 193 by Chandan Rajah; library
+1.31.0, MCP server 0.5.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>726
+test functions in 51 files under tests/ and 35 in 13 files under
+post-graph-rag-mcp/tests; the database-backed ones skip without
+PostgreSQL, and CI runs tests/ against pgvector images for PostgreSQL 16
+and 18</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>post-graph-rag is a Python Graph RAG library that keeps chunks, an
+entity graph and community reports in one PostgreSQL database, and an
+MCP server that gives a coding agent that graph as project memory. Every
+relation carries when it held in the world and when the store believed
+it, and the MCP surface can query either axis. The weakness is the
+boundary around it. The library calls its space key the tenant boundary,
+and the MCP recall tool accepts the reserved name that removes it.</p>
+<p>The design is in two papers by the author. <em>post-graph-rag: A
+PostgreSQL-Native Bi-Temporal Graph RAG Engine with Temporal Grounding
+at Synthesis</em> (<a
+href="https://arxiv.org/abs/2608.24921">arXiv:2608.24921</a>, v1 14
+August 2026, v4 8 December 2026) covers extraction, the bi-temporal
+layer and the benchmarks. <em>Living, Governed Agent Memory in
+PostgreSQL</em> (<a
+href="https://arxiv.org/abs/2612.14093">arXiv:2612.14093</a>, 8 December
+2026) covers decaying signals, hub-safe retraction, concept overlays and
+update-only tombstoning. A third paper is described in
+<code>docs/index.md</code> as pending, with no identifier.</p>
+<p>The headline benchmark needs its denominator. The README's 94.0% on
+LongMemEval is a Gemini 3.6 Flash reader graded by a three-model panel,
+set beside Zep's 71.2% graded by GPT-4o. A committed regrade of a GPT-4o
+reader under the official GPT-4o grader scores 71.3% (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>).</p>
+<p><strong>Licence.</strong> Apache-2.0, standard text, no rider. What
+it covers is not the whole mechanism: the audit trigger, the space
+predicate on vector search and the graph walk live in
+<code>crajah/post-graph</code>, a separate Apache-2.0 repository that
+<code>pyproject.toml</code> names as <code>post-graph&gt;=1.24.0</code>
+and <code>requirements.txt</code> as <code>&gt;=1.18.1</code>, with no
+lockfile. The code a reader runs is therefore whatever version of the
+engine resolves on the day of install. This report reads the engine at
+its v1.24.0 tag, <code class="commit-id" title="9a01a3156d65c8525cd4166cc5a7dfa2c763f466">9a01a315…</code>,
+dated 10 December 2026, the newest tag at the pin.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a relation: subject, predicate, object, a description, a
+polarity and the chunk ids that asserted it. Entities are canonical
+vertices merged by name and alias; chunks are kept as passages and
+searched beside the graph. Nothing is a belief in the epistemic sense. A
+relation is current until something closes it, and closing it is the
+only state change.</p>
+<p>Each relation carries two intervals. <code>valid_from</code> and
+<code>valid_to</code> are when the fact held, filled only when the text
+states a time or the caller supplies one; absent validity means valid at
+every date (<code>post_graph_rag/engine.py:132-146</code>).
+<code>t_created</code> and <code>t_expired</code> are when the store
+came to believe and stopped believing it
+(<code>post_graph_rag/graph_store.py:1631-1643</code>). Re-observing a
+relation adds its new chunk to <code>sources</code> and keeps the first
+<code>t_created</code> (<code>:1576-1594</code>).</p>
+<p>A relation leaves default reads in two ways.</p>
+<ul>
+<li><strong>Superseded.</strong> A newer relation closes it when
+polarity flips, when both predicates sit in a declared exclusive group,
+when the predicate is functional and the object differs, when an opt-in
+LLM judge says they contradict, or when the caller names its id. The old
+row gets <code>superseded_by</code> and <code>t_expired</code> set to
+the clock, and stays
+(<code>post_graph_rag/graph_store.py:1847-1910</code>,
+<code>:2143-2179</code>,
+<code>post_graph_rag/engine.py:1135-1236</code>).</li>
+<li><strong>Dormant.</strong> Deleting or tombstoning a document
+withdraws its chunk ids from every relation's <code>sources</code>. A
+relation left with none is marked <code>dormant_since</code>, and an
+entity with no live mention goes dormant too
+(<code>post_graph_rag/graph_store.py:954-1005</code>). A later document
+asserting the relation revives it (<code>:1596-1611</code>).</li>
+</ul>
+<p>Nothing is ever disbelieved, disputed or held pending. Signals, value
+predictions and factor-graph posteriors are numbers that rank or
+threshold. Memory is agent-controlled on the MCP path: the agent writes
+the triples, declares which predicates are functional, and names the
+edges to retract.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — post-graph-rag writes two clocks on every relation and filters both on every relation channel; the community summaries are built from superseded relations and skip both filters</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: post-graph-rag writes two clocks on every relation and filters both on every relation channel; the community summaries are built from superseded relations and skip both filters
+flowchart TD
+  src[&quot;remember triples,&lt;br/&gt;ingest_documents,&lt;br/&gt;or LLM extraction&quot;]
+  src --&gt; val[&quot;valid_from, valid_to:&lt;br/&gt;from text or caller,&lt;br/&gt;else absent&quot;]
+  src --&gt; bt[&quot;t_created: write clock,&lt;br/&gt;or metadata t_created&lt;br/&gt;from frontmatter&quot;]
+  val --&gt; rel[&quot;relations row,&lt;br/&gt;JSONB payload,&lt;br/&gt;sources = chunk ids&quot;]
+  bt --&gt; rel
+  rel --&gt; trig[&quot;relations_audit:&lt;br/&gt;trigger row per&lt;br/&gt;INSERT, UPDATE, DELETE&quot;]
+  trig ~~~ sup
+  sup{&quot;Polarity flip,&lt;br/&gt;exclusive group,&lt;br/&gt;functional predicate,&lt;br/&gt;LLM judge, or&lt;br/&gt;supersedes_edge_ids&quot;}
+  rel --&gt; sup
+  sup --&gt;|&quot;older edge&quot;| closed[&quot;superseded_by set,&lt;br/&gt;t_expired = now,&lt;br/&gt;row kept&quot;]
+  rel --&gt; doc{&quot;Last source chunk&lt;br/&gt;deleted or&lt;br/&gt;tombstoned?&quot;}
+  doc --&gt;|&quot;yes&quot;| dormant[&quot;dormant_since set&quot;]
+  closed --&gt; filt{&quot;_filter_temporal&lt;br/&gt;on every channel&quot;}
+  dormant --&gt; filt
+  filt --&gt;|&quot;default&quot;| cur[&quot;current only&quot;]
+  filt --&gt;|&quot;as_of&quot;| vt[&quot;valid at that date&quot;]
+  filt --&gt;|&quot;as_believed_at&quot;| tt[&quot;known at that instant&quot;]
+  closed --&gt; comm[&quot;build_communities:&lt;br/&gt;superseded edges&lt;br/&gt;summarised as current&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Three layers. <code>post_graph_rag</code> is the library:
+<code>GraphRAG</code> in <code>engine.py</code> orchestrates,
+<code>GraphStore</code> in <code>graph_store.py</code> owns every table
+and query, and <code>extractor.py</code>, <code>communities.py</code>,
+<code>concepts.py</code>, <code>signals.py</code>, <code>value.py</code>
+and <code>pgm.py</code> are its parts. <code>post-graph-rag-mcp</code>
+wraps one <code>GraphRAG</code> per realm in a FastMCP server. Under
+both is <code>post-graph</code>, the author's property-graph client for
+PostgreSQL, which creates the tables, the audit triggers, the vector and
+payload indexes, the signal columns and the factor-graph tables.</p>
+<p>Each vertex or edge table is one PostgreSQL table with a JSONB
+<code>payload</code>, an optional pgvector column, <code>realm</code>
+and <code>space</code> columns, a <code>&lt;table&gt;_data</code>
+append-only history table and a <code>&lt;table&gt;_audit</code> shadow
+table (<code>post-graph v1.24.0 client_asyncpg.py:1481-1721</code>). The
+library declares fourteen tables at startup and turns history off for
+the derived edge tables
+(<code>post_graph_rag/graph_store.py:278-405</code>). With
+<code>schema_per_realm</code> each realm is its own schema.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The library needs PostgreSQL with pgvector and an OpenAI-compatible
+endpoint for extraction, embeddings and synthesis. The MCP server's
+first tier needs neither: <code>uvx</code> installs a bundled PostgreSQL
+16 through <code>pgserver</code> and embeds locally with
+<code>fastembed</code>, and the agent supplies triples, so no API key is
+needed to store anything. A second tier points at a hosted PostgreSQL,
+and a Docker compose file runs a shared Streamable HTTP server on
+<code>0.0.0.0:8080</code> with realm <code>team_memory</code>
+(<code>post-graph-rag-mcp/docker-compose.yml:27-37</code>). The store is
+SQL and JSONB, readable and repairable with <code>psql</code>.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Write.</strong> <code>GraphRAG.index_document</code> chunks
+the text, skips a document whose chunk hashes are unchanged, and deletes
+the old chunks before re-indexing a changed one
+(<code>post_graph_rag/engine.py:783-800</code>).
+<code>_prepare_document</code> extracts or validates the caller's
+extraction and embeds it (<code>:940-1047</code>).
+<code>_write_document</code> writes the chunk, upserts entities, writes
+each relation through <code>GraphStore.add_relation</code> and runs the
+supersession passes (<code>:1049-1346</code>).</li>
+<li><strong>Supersession.</strong>
+<code>supersede_opposite_polarity</code>,
+<code>supersede_conflicting</code>, <code>supersede_functional</code>
+and, with <code>contradiction_detection</code>, the extractor's
+<code>detect_contradictions</code> followed by
+<code>mark_superseded</code>
+(<code>post_graph_rag/graph_store.py:1847-2179</code>).</li>
+<li><strong>Retrieval.</strong> <code>GraphRAG.query_data</code>
+resolves the space, seeds entities and chunks by vector search, walks
+the neighbourhood, adds the relation-vector and lexical channels, and
+filters each through <code>_filter_temporal</code> before fusion
+(<code>post_graph_rag/engine.py:2125-2365</code>,
+<code>:3333-3375</code>).</li>
+<li><strong>Context assembly.</strong> <code>GraphRAG.query</code>
+budgets tokens per channel and renders each relation with its validity
+when <code>render_relation_validity</code> is on
+(<code>post_graph_rag/engine.py:3623-3700</code>). The MCP server
+injects nothing; the agent calls <code>recall</code>.</li>
+<li><strong>Delete.</strong> <code>delete_document_chunks</code> and
+<code>tombstone_document</code>
+(<code>post_graph_rag/graph_store.py:695-865</code>), the second exposed
+as an MCP tool
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/server.py:972-1004</code>).</li>
+<li><strong>MCP.</strong> <code>remember</code>, <code>recall</code>,
+<code>recall_as_of</code>, <code>trace_history</code>,
+<code>changes_since</code>, <code>ingest_documents</code>,
+<code>configure_memory_rules</code> and <code>tombstone_document</code>,
+then concept, ontology, signal, value, belief and decision tools
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/server.py:390-1892</code>).</li>
+<li><strong>Tests.</strong> <code>tests/test_temporal.py</code>,
+<code>tests/test_document_lifecycle.py</code>,
+<code>tests/test_entity_belief_time.py</code>,
+<code>tests/test_belief_time_documents.py</code> and the MCP suite's
+<code>test_bitemporal_audit.py</code> and
+<code>test_supersession_and_reverts.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>relations.payload
+  description, sources[chunk ids], weight = distinct sources, negated, confidence
+  valid_from, valid_to                  world validity, text- or caller-stated
+  t_created, t_expired                  belief interval
+  superseded_by                         edge id or &quot;manual_retract&quot;
+  dormant_since, dormant_reason, revived_at
+entities.payload    name, type, description, aliases, last_believed_at, dormant_since, archived_at
+entities_data       snapshot per change of name, type, description or aliases
+documents.payload   text, doc_key, content_hash, source, document, space, tombstoned_at, extra keys
+&lt;table&gt;_audit       audit_id, realm, action, changed_by, changed_at, old_row, new_row</code></pre>
+<p><code>t_created</code> is the write clock unless the chunk's metadata
+carries a <code>t_created</code> key, in which case entities and
+relations take that instant
+(<code>post_graph_rag/engine.py:1078-1079</code>,
+<code>post_graph_rag/graph_store.py:1556-1557</code>).
+<code>ingest_documents</code> copies every frontmatter key it does not
+reserve into that metadata
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/ingest.py:626-642</code>).
+<code>t_expired</code> always comes from the clock.</p>
+<p>Scope is two keys. <code>realm</code> is a schema or a column; the
+MCP server derives it from the repository's directory name as
+<code>repo_&lt;slug&gt;</code>, so two checkouts with the same basename
+share one
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/config.py:49-71</code>).
+<code>space</code> is a column on every row, <code>default</code> unless
+the caller names another.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is hybrid and the filters are uniform. Entity and chunk
+vectors seed a walk of up to <code>max_hops</code>; relation embeddings
+and a GIN full-text index over predicate and description run beside it;
+channels fuse by RRF. Every relation channel passes
+<code>_filter_temporal</code>, which drops superseded rows by default,
+applies <code>as_of</code> to validity and <code>as_believed_at</code>
+to the belief interval (<code>post_graph_rag/engine.py:2359-2365</code>,
+<code>:3333-3375</code>). Dormant relations are excluded inside the walk
+and the SQL. Under <code>as_believed_at</code>, entities and chunks
+created after the instant are also dropped, and entity descriptions are
+read from the snapshot in force then (<code>:2174-2233</code>).</p>
+<p>One asymmetry is deliberate. Under <code>as_of</code> alone, a
+superseded relation with a stated period is still returned if the period
+covers the date; one with no period is dropped
+(<code>:3362-3370</code>). That answers <em>"where did Alice work in
+2020"</em> only when the corpus stated when.</p>
+<p>The community path does not apply these filters.
+<code>graph_snapshot</code> reads <code>superseded_by</code> and drops
+only dormant relations, and <code>build_communities</code> passes the
+summariser each relation's predicate, description, weight and polarity,
+not its supersession or validity
+(<code>post_graph_rag/graph_store.py:2333-2349</code>,
+<code>post_graph_rag/engine.py:1402-1412</code>). A superseded fact
+becomes a sentence in a community report, which <code>global</code> and
+<code>hybrid</code> modes return
+(<code>post_graph_rag/engine.py:98</code>, <code>:2327-2332</code>). The
+MCP tools default to <code>mix</code>, which does not read
+communities.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>On the MCP path a write is synchronous and model-free:
+<code>remember</code> builds an <code>ExtractionResult</code> from the
+agent's triples, embeds it (in process with <code>fastembed</code> on
+the first tier) and indexes it in the call, and the relation is readable
+when the call returns
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/server.py:390-548</code>).
+On the library path the extraction and embeddings run concurrently per
+chunk, then writes are serialised because entity resolution is a
+read-modify-write (<code>post_graph_rag/engine.py:940-1060</code>). With
+<code>contradiction_detection</code> on, each new triple not already
+resolved by a rule costs one LLM call over up to eight same-subject
+candidates.</p>
+<p>Supersession rules are configuration. The library ships no exclusive
+groups and no functional predicates
+(<code>post_graph_rag/config.py:386-397</code>), so out of the box only
+a polarity flip supersedes. The MCP server loads a preset
+(<code>engineering</code> or <code>general_memory</code>), and the agent
+can add functional predicates per triple or through
+<code>configure_memory_rules</code>
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/presets.py:64-158</code>).</p>
+<p>No background pass rewrites the store. <code>build_communities</code>
+clears and rebuilds one space's communities with one LLM summary per
+community, when called
+(<code>post_graph_rag/engine.py:1350-1466</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server's instructions tell the agent to call
+<code>recall</code> before architectural or dependency changes and
+<code>remember</code> with triples when a convention is stated or
+reversed, setting <code>functional=True</code> on single-valued choices
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/server.py:38-47</code>).
+<code>remember</code> returns the active relations on each subject so
+the agent can pass a stale synonym's id in
+<code>supersedes_edge_ids</code> on the next call
+(<code>:492-506</code>). <code>recall_as_of</code> requires one of the
+two axes and reports which it applied (<code>:640-714</code>). Three
+prompts script an ADR sync and a belief-state audit
+(<code>:2023-2107</code>).</p>
+<p>The tool count drifts across the tree: 31 <code>@mcp.tool</code>
+registrations, a <code>create_mcp_server</code> docstring saying 22
+(<code>:367</code>), the README saying 31 and 29 in two places, and the
+GitHub description 28.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The tenant boundary has an escape hatch on the agent's
+surface.</strong> <code>_require_space</code> states that <em>"Space
+scoping is the tenant boundary"</em>, and refuses the reserved name
+<code>__all__</code> on per-document reads
+(<code>post_graph_rag/graph_store.py:3061-3078</code>).
+<code>query_data</code> accepts it: the entity and chunk vector searches
+pass it to post-graph, which treats it as no predicate, and the walk
+passes <code>None</code> (<code>post_graph_rag/engine.py:2136</code>,
+<code>post_graph_rag/graph_store.py:2951</code>,
+<code>post-graph v1.24.0 _shared.py:513-514</code>). The MCP
+<code>recall</code> and <code>recall_as_of</code> tools take
+<code>space</code> as a free string
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/server.py:559</code>,
+<code>:648</code>). The lexical channel compares <code>space = $2</code>
+literally and returns nothing under it.</p>
+<p><strong>Retraction by id crosses spaces.</strong>
+<code>remember</code>'s <code>supersedes_edge_ids</code> calls
+<code>retract_relations</code>, which calls
+<code>mark_superseded</code>, whose read and update filter on realm and
+id only (<code>post_graph_rag/graph_store.py:2161-2175</code>). An agent
+scoped to one space can close a relation in another by guessing its
+integer id.</p>
+<p><strong>The shared HTTP server has no authentication.</strong> The
+compose file binds Streamable HTTP on all interfaces, and no route in
+the server package checks a token. Anyone who reaches port 8080 holds
+all 31 tools on realm <code>team_memory</code>, including
+<code>tombstone_document</code> and the cross-space read above.</p>
+<p><strong>Belief time is writer-settable.</strong> A file ingested with
+a <code>t_created</code> frontmatter key sets the belief time of every
+entity and relation it yields
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/ingest.py:626-642</code>,
+<code>post_graph_rag/engine.py:1078-1079</code>). That supports
+replaying a dated corpus, which the evaluation does. It also means
+<code>as_believed_at</code> answers with what a file says it was
+believed, not what the store recorded.</p>
+<p><strong>Deletion stops at documents.</strong> Nothing deletes a
+relation or an entity; the text of a retracted fact stays in
+<code>relations.payload.description</code> and in every
+<code>relations_audit</code> row.
+<code>delete_document_chunks(purge_audit=True)</code> removes a
+document's chunk text from its audit tables, and no in-tree caller
+passes it.</p>
+<p><strong><code>audit_log</code> is weighed and withheld.</strong> The
+engine's trigger writes each INSERT, UPDATE and DELETE on every table
+the library creates, with <code>old_row</code> and <code>new_row</code>,
+into a shadow <code>_audit</code> table
+(<code>post-graph v1.24.0 client_asyncpg.py:1553-1590</code>,
+<code>:1932-1944</code>). The record is not append-only on this
+library's own call path:
+<code>delete_document_chunks(purge_audit=True)</code> calls the engine's
+<code>purge_record_audit</code>, which deletes those rows and leaves
+only a returned count
+(<code>post_graph_rag/graph_store.py:697-766</code>,
+<code>post-graph v1.24.0 client_asyncpg.py:1216-1262</code>). The engine
+also drops an audit table together with its trigger
+(<code>client_asyncpg.py:5335-5350</code>). The engine is a floor-pinned
+dependency, <code>&gt;=1.24.0</code> with no lockfile, so the audited
+version is not fixed by this repository. The trigger's
+<code>changed_by</code> reads <code>app.current_user_id</code>
+(<code>client_asyncpg.py:1562</code>), which nothing in this repository
+sets, and nothing in the library reads an audit table.</p>
+<p><strong>Trust is not modelled as state.</strong> The withholding
+fields are lifecycle: <code>superseded_by</code> means replaced,
+<code>dormant_since</code> means unsourced, <code>archived_at</code>
+means scored unimportant. <code>trust_state</code> is withheld for that
+reason, as for <a href="../graft/">Graft</a>. The epistemic machinery is
+numeric: decaying <code>trust</code>, <code>salience</code> and
+<code>relevance</code> signals with 90-, 14- and 30-day half-lives
+(<code>post_graph_rag/signals.py:50-52</code>), and factor-graph
+posteriors with a <code>min_posterior_prob</code> threshold. The
+decision layer computes act, verify or abstain per query and stores
+nothing.</p>
+<p><strong><code>tombstone</code> is withheld.</strong>
+<code>tombstone_document</code> marks a document's chunks with
+<code>tombstoned_at</code> and withdraws them from relation sources
+(<code>post_graph_rag/graph_store.py:793-865</code>). It is keyed on a
+document, not on a value. A later document asserting the same triple
+revives the relation, and <code>ingest_documents</code> re-indexes a
+tombstoned file because its lookup skips tombstoned chunks
+(<code>post-graph-rag-mcp/src/post_graph_rag_mcp/ingest.py:605</code>,
+<code>post_graph_rag/graph_store.py:668-693</code>).</p>
+<p><strong><code>human_review</code> is withheld.</strong> No memory
+waits for anyone. The agent writes, retracts and tombstones through the
+same tool surface, and <code>apply_ontology</code> promotes items whose
+<code>approved</code> flag defaults to true
+(<code>post_graph_rag/models.py:435</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and aimed at the mechanisms this report credits. I
+ran none of it. <code>tests/conftest.py</code> runs database tests
+against a real PostgreSQL with a fake LLM and a bag-of-words embedder,
+and skips them when none is reachable; CI provides PostgreSQL 16 and 18
+with pgvector and runs <code>tests/</code>
+(<code>.github/workflows/ci.yml:38-81</code>). The MCP suite runs only
+in the publish workflow
+(<code>.github/workflows/publish-mcp.yml:94</code>).</p>
+<p>The negative cases carry their own controls.
+<code>test_superseded_relation_hidden_from_retrieval</code> asserts
+<code>enemy_of</code> present and <code>friend_of</code> absent
+(<code>tests/test_temporal.py:310-320</code>).
+<code>test_as_of_filters_dated_but_keeps_undated</code> asserts an exact
+set on both sides of a stated period (<code>:372-385</code>). The MCP
+restatement test asserts <code>["Nair"]</code> now and
+<code>["Voss"]</code> at the earlier watermark, and
+<code>$389 million</code> against <code>$412 million</code>
+(<code>post-graph-rag-mcp/tests/test_bitemporal_audit.py:85-145</code>).
+<code>test_spaces_isolate_query_results</code> asserts exactly
+<code>sand.pdf</code> from a space while <code>prod.pdf</code> exists in
+another (<code>tests/test_engine.py:187-198</code>). No test queries
+with <code>__all__</code> through the MCP tools, and none covers
+community summaries after supersession.</p>
+<p><strong>LongMemEval.</strong> The README's 94.0% recomputes from
+<code>evaluation/longmemeval/reader_sweep_nolimit.json</code>:
+<code>means_judge</code> for <code>gemini-3.6-flash</code> is 0.9399
+over 499 questions, graded by a panel of three other models. The README
+sets it beside Zep's 71.2% with a GPT-4o reader and a GPT-4o grader.
+<code>evaluation/longmemeval/official_gpt4o_g36.json</code> is that
+comparison: <code>regrade_official.py</code> applies LongMemEval's
+verbatim GPT-4o prompts to stored answers, and its summary gives a
+GPT-4o reader 71.3% and the Gemini reader 78.2%. The script's docstring
+says this carries <em>"no protocol caveat at all"</em>; no README, docs
+page or evaluation README reports its result. The GPT-4o answers it
+regraded, <code>reader_sweep_gpt4_full.json</code>, are not
+committed.</p>
+<p><strong>LoCoMo.</strong> The 91.39% over 1,986 questions is a table
+in <code>evaluation/README.md</code>; <code>evaluation/locomo/</code>
+holds the harnesses and no per-question result. <strong>ECT-QA</strong>
+has eleven committed result files under <code>evaluation/ectqa/</code>,
+which this reading did not recompute. Both papers report these figures
+as the author's own runs.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep validity absent rather than defaulting it.</strong> An
+undated fact holds at every date, so as-of filtering cannot delete a
+corpus that never stated periods, and a stated period is never
+overwritten by a re-observation without one.</li>
+<li><strong>Keep the first belief time on re-observation</strong> and
+count distinct source chunks as weight, so re-indexing does not look
+like corroboration.</li>
+<li><strong>Carry provenance on every relation and retire by
+withdrawal.</strong> Deleting a source removes its chunk ids; a relation
+goes dormant only when none remain, and a later assertion revives
+it.</li>
+<li><strong>Put the temporal filter in one function every relation
+channel calls</strong>, and filter dormancy inside the walk so a retired
+edge cannot carry a path.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A scope escape hatch reachable from the agent's tool
+arguments.</strong> If a cross-tenant read must exist, put it behind
+configuration, not a string the model can type.</li>
+<li><strong>Write paths keyed on a global id without the scope
+predicate.</strong> The read path's boundary is worth little if a write
+can reach past it.</li>
+<li><strong>Derived summaries built without the read path's
+filters.</strong> A community report built from superseded edges
+restates them as current.</li>
+<li><strong>A belief clock a document can set.</strong> Store the
+document's date as its own field and keep record time to the clock.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is a serious single-database Graph RAG engine with a temporal
+model worth reading line by line, and a large test suite to read it
+against. It suits a team that wants corpus memory in PostgreSQL it
+already runs and is willing to own the boundary itself. The scope key is
+a filter the caller chooses, not an authorisation check. Run the MCP
+server on stdio for one developer. Do not put the compose deployment on
+a shared network without an authenticating proxy and a fixed space.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should the MCP tools refuse <code>__all__</code>, as the
+per-document reads do?</li>
+<li>Should <code>mark_superseded</code> add the space predicate that
+<code>supersede_conflicting</code> already applies?</li>
+<li>Is a <code>t_created</code> from metadata meant to be the belief
+clock, or a document date that should sit on its own field?</li>
+<li>Will the official GPT-4o regrade be reported beside the panel
+figure, and will the GPT-4o reader's answers be committed?</li>
+<li>Should community reports carry supersession, or be rebuilt on
+supersession?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>post_graph_rag/graph_store.py</code>
+(<code>initialize_schema</code>, <code>add_relation</code>,
+<code>upsert_entity</code>, <code>_record_entity_snapshot</code>,
+<code>graph_snapshot</code>); post-graph v1.24.0
+<code>post_graph/client_asyncpg.py</code>
+(<code>create_vertex_table</code>, <code>create_edge_table</code>,
+<code>audit_trigger_func</code>, <code>purge_record_audit</code>) and
+<code>post_graph/_shared.py</code> (<code>RESERVED_SPACE_ALL</code>,
+<code>_resolve_space_filter</code>).</li>
+<li><strong>Write path:</strong> <code>post_graph_rag/engine.py</code>
+(<code>index_document</code>, <code>_prepare_document</code>,
+<code>_write_document</code>),
+<code>post_graph_rag/extractor.py</code>.</li>
+<li><strong>Correction and deletion:</strong>
+<code>post_graph_rag/graph_store.py</code>
+(<code>supersede_conflicting</code>,
+<code>supersede_opposite_polarity</code>,
+<code>supersede_functional</code>, <code>mark_superseded</code>,
+<code>delete_document_chunks</code>, <code>tombstone_document</code>,
+<code>_withdraw_relation_sources</code>).</li>
+<li><strong>Retrieval:</strong> <code>post_graph_rag/engine.py</code>
+(<code>query_data</code>, <code>_filter_temporal</code>,
+<code>_valid_at</code>, <code>_known_at</code>,
+<code>_global_relations</code>, <code>build_communities</code>).</li>
+<li><strong>MCP:</strong>
+<code>post-graph-rag-mcp/src/post_graph_rag_mcp/server.py</code>,
+<code>config.py</code>, <code>ingest.py</code>, <code>presets.py</code>,
+<code>engine_manager.py</code>, <code>docker-compose.yml</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>tests/test_temporal.py</code>, <code>tests/test_engine.py</code>,
+<code>tests/test_purge_deleted_document_audit.py</code>,
+<code>post-graph-rag-mcp/tests/test_bitemporal_audit.py</code>,
+<code>evaluation/longmemeval/reader_sweep_nolimit.json</code>,
+<code>evaluation/longmemeval/official_gpt4o_g36.json</code>,
+<code>evaluation/longmemeval/regrade_official.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root, and against post-graph v1.24.0 read through the GitHub contents
+API. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'bearer|authoriz|verify_token|auth_token' -- post-graph-rag-mcp/src</code>
+— no match; control
+<code>git grep -c -i 'uses_auth' -- post-graph-rag-mcp/src</code>
+matches in <code>presets.py</code> and <code>server.py</code>.</li>
+<li><code>git grep -n 'purge_audit=True' -- post_graph_rag post-graph-rag-mcp/src</code>
+— only the docstring at <code>graph_store.py:704</code>; control
+<code>git grep -c 'purge_audit=True' -- tests</code> matches four
+times.</li>
+<li><code>git grep -n -E '_audit' -- post_graph_rag post-graph-rag-mcp/src</code>
+— the purge in <code>delete_document_chunks</code> and ontology-audit
+names; no read of an audit table.</li>
+<li><code>git grep -n -E 'current_user_id|user_id=' -- post_graph_rag post-graph-rag-mcp/src</code>
+— no match; the trigger's source is <code>client_asyncpg.py:1562</code>
+in post-graph.</li>
+<li><code>git grep -n -i 'supersed' -- post_graph_rag/communities.py post_graph_rag/reporting.py</code>
+— no match; control
+<code>git grep -c -i 'supersed' -- post_graph_rag/graph_store.py</code>
+returns 63.</li>
+<li><code>git grep -n -i 'tombston' -- post-graph-rag-mcp/src/post_graph_rag_mcp/ingest.py</code>
+— no match; control
+<code>git grep -c -i 'tombston' -- post-graph-rag-mcp/src/post_graph_rag_mcp/server.py</code>
+returns 4.</li>
+<li><code>git grep -n -i 'CREATE POLICY' -- .</code> — no match;
+<code>grep -c -i 'CREATE POLICY'</code> over post-graph's
+<code>client_asyncpg.py</code> returns 0.</li>
+<li><code>git grep -n -i -E 'approv|pending|human|review|confirm' -- post_graph_rag post-graph-rag-mcp/src</code>
+— ontology <code>approved</code> flags, a
+<code>ReconciliationPreview</code> type, a critic prompt and docstrings;
+no memory review state.</li>
+<li><code>git ls-files evaluation/locomo</code> — <code>fetch.sh</code>
+and three Python harnesses; no result file.</li>
+<li><code>git grep -n -i -E 'regrade|official_gpt4o|71\.3' -- README.md evaluation/README.md evaluation/longmemeval/README.md docs</code>
+— no match for the regrade; the only <code>78.2</code> is Zep's
+full-context row.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/crajah/post-graph-rag/commit/27cc51ebffb858719bd37efdf1c961f6b218fca2"><code class="commit-id" title="27cc51ebffb858719bd37efdf1c961f6b218fca2">27cc51eb…</code></a>
+— first report, at 27cc51e (a documentation commit after library 1.31.0
+and MCP server 0.5.0, dated 11 December 2026), with <a
+href="https://arxiv.org/abs/2608.24921">arXiv:2608.24921</a> v4 and <a
+href="https://arxiv.org/abs/2612.14093">arXiv:2612.14093</a>, and the
+post-graph engine at v1.24.0. Three marks: <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>negative_eval</code>;
+<code>audit_log</code> weighed and withheld, with
+<code>trust_state</code>, <code>tombstone</code> and
+<code>human_review</code> (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: a Makefile, two <code>conftest.py</code> files, two dependency
+files inside the cooldown and three unpinned surfaces, no SECURITY.md.
+Read with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

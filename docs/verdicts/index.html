@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 987 reports.</strong></p>
+<p><strong>This page covers all 988 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41215,6 +41215,58 @@ supersession, reversal and silence before anything else.</li>
 what the agent acts on, an as-of query must mean what the store knew
 then, or a write must wait for a person rather than for the model's own
 "Correct?".</li>
+</ul>
+<h3 id="post-graph-rag"><a
+href="../systems/post-graph-rag/"><code>post-graph-rag</code></a></h3>
+<ul>
+<li>Best idea: <strong>two clocks on every relation, and one filter on
+every relation channel.</strong> Validity comes only from the text or
+the caller and stays absent otherwise; belief time keeps the first
+observation and closes on supersession; <code>_filter_temporal</code>
+applies supersession, <code>as_of</code> and <code>as_believed_at</code>
+to the walk, relation-vector and lexical channels alike
+(<code>post_graph_rag/graph_store.py:1576-1643</code>,
+<code>post_graph_rag/engine.py:3333-3375</code>).</li>
+<li>Second idea: provenance on every relation, so deleting or
+tombstoning a document withdraws its chunk ids and retires only what no
+other source still asserts, and a later assertion revives it
+(<code>post_graph_rag/graph_store.py:954-1005</code>,
+<code>:1596-1611</code>).</li>
+<li>Biggest risk: <strong>the tenant boundary is a string the agent
+supplies.</strong> <code>_require_space</code> calls space the tenant
+boundary and refuses <code>__all__</code>, while <code>query_data</code>
+and the MCP recall tools accept it, and <code>mark_superseded</code>,
+reached through <code>remember</code>'s
+<code>supersedes_edge_ids</code>, filters on realm and id only
+(<code>post_graph_rag/graph_store.py:3061-3078</code>,
+<code>:2161-2175</code>). The compose deployment serves all 31 tools
+over HTTP on every interface with no authentication.</li>
+<li>Second risk: community reports are summarised from superseded
+relations with no supersession or validity attached, and belief time can
+be set from a file's frontmatter
+(<code>post_graph_rag/engine.py:1402-1412</code>,
+<code>post-graph-rag-mcp/src/post_graph_rag_mcp/ingest.py:626-642</code>).</li>
+<li>Most reusable component: <code>add_relation</code>'s merge rules and
+<code>_filter_temporal</code> with <code>_valid_at</code> and
+<code>_known_at</code>
+(<code>post_graph_rag/graph_store.py:1510-1655</code>,
+<code>post_graph_rag/engine.py:113-146</code>,
+<code>:3333-3375</code>).</li>
+<li>Maturity impression: Apache-2.0 in <code>LICENSE</code> and
+<code>pyproject.toml</code>, no rider; the storage engine is a second
+Apache-2.0 repository named by a version floor with no lockfile. 21,948
+lines of library Python and 4,381 in the MCP server; 195 commits from 25
+July to 11 December 2026, 193 by one author; 761 test functions, the
+database ones against real PostgreSQL in CI. Two arXiv papers by the
+author. The LongMemEval headline recomputes from the committed panel
+file; the committed official GPT-4o regrade gives 71.3% and is reported
+nowhere; the LoCoMo figure has no committed per-question output.</li>
+<li>Study when: you want valid time and belief time on graph relations
+in PostgreSQL, with a read path that honours both on every channel and
+tests that hold a superseded value out of a populated result.</li>
+<li>Do not copy when: tenants must not reach each other through the
+agent's own tool arguments, or derived summaries must respect
+supersession.</li>
 </ul>
         </article>
       </div>

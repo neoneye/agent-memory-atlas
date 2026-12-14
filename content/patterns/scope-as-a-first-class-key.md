@@ -1068,6 +1068,8 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [DevMemory](../../systems/devmemory/) puts the key in the retriever's type. `RetrievalFilters` declares `projectId` as a required field with the comment *"there is no cross-project path"*, `filterSql` opens every WHERE with `m.project_id = ?`, and id lookups add the same predicate, returning one `NOT_FOUND` for a foreign id and an unknown one (`src/search/retriever.ts:5-13`, `:32-54`, `src/core/engine.ts:400-408`). The MCP server fixes the project when it starts, and no tool takes one. Its isolation tests query a second project that holds nothing, so they would pass against a retriever that returned nothing (`test/unit/isolation.test.ts:8-44`).
 
+[post-graph-rag](../../systems/post-graph-rag/) names the escape hatch and puts it within the agent's reach. `space` is a column on every row and a predicate on every retrieval channel, and `_require_space` calls it *"the tenant boundary"* and refuses the reserved `__all__` on per-document reads (`post_graph_rag/graph_store.py:3061-3078`). `query_data` accepts `__all__`, which the engine reads as no predicate on vector search and the walk, and the MCP `recall` tools take `space` as a free string (`post_graph_rag/engine.py:2136`, `post_graph_rag/graph_store.py:2951`). On the write side, `remember`'s `supersedes_edge_ids` reaches `mark_superseded`, which selects and updates by realm and id with no space predicate, so an agent can close another space's relation by id (`post_graph_rag/graph_store.py:2161-2175`). Its isolation test does hold a populated space out of the result (`tests/test_engine.py:187-198`).
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)
