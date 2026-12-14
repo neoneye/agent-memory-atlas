@@ -59,7 +59,7 @@ the word.
 
 **A third collision is inside the corpus rather than outside it.**
 [PLUR1BUS](../../systems/plur1bus/) uses the word for both kinds in one system.
-`tombstoned` is one of seven record statuses, reachable by an authorized human
+`tombstoned` is one of nine record statuses, reachable by an authorized human
 command, and a record in that state scores `-Infinity` and never reaches recall —
 a soft delete keyed on the record. Beside it, `/forget` writes a SHA-256
 fingerprint of the NFKC-normalised text, never the plaintext, to an append-only
