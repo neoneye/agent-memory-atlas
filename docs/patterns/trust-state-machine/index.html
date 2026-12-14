@@ -1142,6 +1142,22 @@ the path multiplies a retired note's score by 0.4
 (<code>scripts/vault_query.py:601-603</code>, <code>:875</code>).
 <strong>A state derived from the producer's own fields is the producer's
 claim.</strong></p>
+<p><a href="../../systems/tsubasa/">tsubasa</a> has the states and
+spends them as labels. Events carry <code>trust</code> of
+<code>high</code>, <code>normal</code> or <code>low</code> and a
+<code>disputed</code> flag, set when a low-trust event tries to
+supersede an entity and is refused
+(<code>src/tsubasa/graph/reconcile.py:36-56</code>). The entity side of
+that comparison is a stub, <code>_entity_trust</code> returning
+<code>"normal"</code> for every entity (<code>:62-65</code>), so only a
+<code>low</code> event is ever disputed and a <code>normal</code> one
+supersedes an ADR ingested at <code>high</code>. Every read prints
+<code>[DISPUTED]</code>,
+<code>[trust=low — doc-derived, verify in code]</code> or
+<code>[SUPERSEDED by …]</code> beside a row that stays in the result
+(<code>src/tsubasa/graph/query.py:340-341</code>,
+<code>:385-387</code>), and the recall skill asks the model to repeat
+the label. Nothing in the tree filters on either field.</p>
 <p><a href="../../systems/hermeneutic/">Hermeneutic</a> assigns the
 withholding state by which argument the writer omits. <code>learn</code>
 without an interpretation stores the user's correction as

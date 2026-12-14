@@ -1070,6 +1070,22 @@ contradiction branch stamps <code>expired_at</code> and
 <code>valid_to</code>, so a past date never returns what was later
 superseded (<code>backend/src/engine/scheduler/api.rs:489</code>,
 <code>:661-664</code>).</p>
+<p><a href="../../systems/tsubasa/">tsubasa</a> has one clock and spends
+its care on what that clock is allowed to say. An event carries a single
+<code>ts</code>, and <code>--as-of</code> replays the events whose own
+<code>ts</code> falls on or before the date
+(<code>src/tsubasa/graph/assemble.py:133-143</code>). The ADR adapter
+will not let that date lie about a status: a KEP-style tracker holds
+only its current <code>status</code>, so the adapter splits it into a
+second event dated by <code>last-updated</code>, else by the commit that
+last changed the status line, else by the ingest date, and never earlier
+than the decision (<code>src/tsubasa/adapters/adr.py:13-20</code>,
+<code>:206-242</code>). Everywhere else the writer sets the clock,
+through <code>event add --ts</code>, a doc's ingest date or the date
+<code>study</code>'s model returns, and no record time is kept, so a
+fact recorded in December with a 2025 date answers an as-of-2025
+question the docstring calls <em>"the graph as the Captain would have
+known it then"</em>.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

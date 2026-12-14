@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Claude Code plugin that keeps a
+repository's decisions, incidents and history as a committed event log,
+replayed into a graph its agent queries.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="tsubasa — Agent Memory Atlas">
+    <meta property="og:description" content="A Claude Code plugin that
+keeps a repository's decisions, incidents and history as a committed
+event log, replayed into a graph its agent queries.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="tsubasa — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Claude Code plugin that
+keeps a repository's decisions, incidents and history as a committed
+event log, replayed into a graph its agent queries.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>tsubasa — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "tsubasa",
+      "description": "A Claude Code plugin that keeps a repository's decisions, incidents and history as a committed event log, replayed into a graph its agent queries.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Claude Code plugin whose committed event
+log replays into a cited knowledge graph</p>
+          <h1>tsubasa</h1>
+          <p class="document-deck">A Claude Code plugin that keeps a
+repository's decisions, incidents and history as a committed event log,
+replayed into a graph its agent queries.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/ramarahmanda/tsubasa">
+              <span>Source</span>
+              <strong>ramarahmanda/tsubasa</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/ramarahmanda/tsubasa/commit/e1197729f934d34c65f6f1dc986eef867f98503b" title="e1197729f934d34c65f6f1dc986eef867f98503b">
+              <span>Analyzed revision</span>
+              <code>e1197729…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/ramarahmanda--tsubasa" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>ramarahmanda--tsubasa</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider. SECURITY.md asks for
+private vulnerability reports</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>8,400
+lines of Python in 34 modules under src/tsubasa, a 3,791-line benchmark
+harness, and 729 lines of plugin hooks and skills</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>19
+commits from 22 July to 10 December 2026, 16 by Rama Rahmanda and 3 by
+two other contributors; version 0.2.3, plugin 0.1.21</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>416
+pytest functions in 34 files under tests/; no CI workflow is committed,
+only dependabot.yml</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>tsubasa is a Python CLI and Claude Code plugin that turns a
+repository or multi-repo workspace into an engineering "captain"
+persona. Its memory is an event log committed under
+<code>.tsubasa/</code>, replayed into entities and typed relations that
+the agent queries for cited answers. The notable part is the read side's
+honesty about time and absence: a revert is stated as the verdict, an
+ADR's current status is dated by the commit that wrote it, and a weak
+match says the record is silent. The weak part is that every epistemic
+marker is a label for the model to honour rather than a filter, and
+<code>--as-of</code> reads a single date that writers may set to
+anything.</p>
+<p>The design splits truth into two graphs. The native graph holds
+history and decisions as immutable events. A code snapshot, and
+optionally a graphify AST index, holds current structure and is
+re-derived on every ingest rather than appended
+(<code>src/tsubasa/storage.py:140-145</code>). A query merges both, with
+the event entity winning on an id collision
+(<code>src/tsubasa/cli.py:718-733</code>).</p>
+<p>No paper accompanies it. The README's headline numbers come from a
+committed paired benchmark, and its turn-one verdicts recompute from the
+per-question judge files: over 72 questions, 55 correct without the
+captain and 63 with it.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is an event.</strong> Each Event has a type, a
+stated <code>ts</code>, a title, summary and body, impact, domains,
+actors, <code>trust</code> (<code>high</code>, <code>normal</code>,
+<code>low</code>), refs, a <code>supersedes</code> list, a
+<code>disputed</code> flag, and the entities and relations it derives
+(<code>src/tsubasa/models.py:70-117</code>). Entities and relations are
+not written directly. <code>assemble.replay</code> rebuilds them from
+the event log in timestamp order, and the module docstring calls events
+<em>"the only source of truth"</em>
+(<code>src/tsubasa/graph/assemble.py:1-6</code>,
+<code>:132-147</code>).</p>
+<p><strong>An entity has a lifecycle, not a truth value.</strong> Its
+status is <code>active</code>, <code>superseded</code>,
+<code>achieved</code> or <code>dropped</code>
+(<code>src/tsubasa/models.py:21</code>, <code>:127</code>). It becomes
+<code>superseded</code> when an event lists it in
+<code>supersedes</code> and the event's trust is not below the entity's
+(<code>src/tsubasa/graph/reconcile.py:36-56</code>). It changes status
+when a later event derives it with a non-active status, which is how
+<code>goal set</code>, ADR status observations and retractions work
+(<code>src/tsubasa/graph/assemble.py:46-50</code>). Only a
+<code>plan</code> event reopens an achieved or dropped goal; nothing
+reopens a superseded entity.</p>
+<p><strong>Disagreement is recorded, not resolved.</strong> A low-trust
+event that tries to supersede is kept and marked <code>disputed</code>,
+and the old entity stays active. The note is queued in
+<code>questions.toon</code> for the captain to raise
+(<code>src/tsubasa/graph/reconcile.py:42-48</code>,
+<code>:114-131</code>). Two live entities sharing a name on the same
+side of the document line also become a question (<code>:68-91</code>).
+The entity side of the trust comparison is a stub:
+<code>_entity_trust</code> returns <code>"normal"</code> for every
+entity, with a comment deferring aggregation (<code>:62-65</code>). Only
+a <code>low</code> event is ever disputed, and a <code>normal</code>
+event can supersede an ADR ingested at <code>high</code>.</p>
+<p><strong>Nothing dies.</strong> There is no delete or forget verb;
+superseded knowledge <em>"cools and stays traversable"</em>
+(<code>src/tsubasa/memory/temperature.py:47-48</code>). A status sticks
+to an entity id: re-ingesting the same id with the default
+<code>active</code> status undoes neither a supersession nor a
+retraction (<code>src/tsubasa/graph/assemble.py:46-50</code>, tested at
+<code>tests/test_upgrade_steps.py:141-147</code>). That is keyed on the
+record, so a re-extraction that mints a different id walks past it; it
+is not a value-level tombstone.</p>
+<p><strong>Time is one axis.</strong> <code>--as-of DATE</code> replays
+the events whose <code>ts</code> falls on or before the date, and the
+docstring calls the result <em>"the graph as the Captain would have
+known it then"</em>
+(<code>src/tsubasa/graph/assemble.py:133-143</code>). <code>ts</code> is
+when the event says the thing happened. No field records when the store
+learned it.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — every write is an event; reconciliation gates only the supersedes list on trust; superseded, disputed and low-trust rows reach the reader as labels, and --as-of trusts the event's own date</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: every write is an event; reconciliation gates only the supersedes list on trust; superseded, disputed and low-trust rows reach the reader as labels, and --as-of trusts the event&#39;s own date
+flowchart TD
+  w[&quot;Writers: adapters,&lt;br/&gt;event add, study,&lt;br/&gt;goal set, retract&quot;]
+  w --&gt; log[&quot;Event appended to&lt;br/&gt;events/YYYY-MM.toon&quot;]
+  log --&gt; up[&quot;apply_event: upsert&lt;br/&gt;derived entities&lt;br/&gt;and relations&quot;]
+  up --&gt; st{&quot;Derived entity&lt;br/&gt;carries a status?&quot;}
+  st --&gt;|&quot;yes, no trust check&quot;| set[&quot;Entity status&lt;br/&gt;set from event&quot;]
+  st --&gt;|&quot;no&quot;| sup{&quot;supersedes&lt;br/&gt;names an entity?&quot;}
+  sup --&gt;|&quot;event trust low,&lt;br/&gt;entity always normal&quot;| disp[&quot;disputed = true&lt;br/&gt;old entity kept&quot;]
+  sup --&gt;|&quot;otherwise&quot;| ss[&quot;Old entity&lt;br/&gt;superseded&quot;]
+  disp --&gt; q[&quot;questions.toon&lt;br/&gt;open until closed&quot;]
+  ov[&quot;resolve: alias map&lt;br/&gt;profile: LLM summaries&lt;br/&gt;no event written&quot;]
+  ov --&gt; read
+  ss --&gt; read
+  set --&gt; read
+  disp --&gt; read
+  read[&quot;query and timeline:&lt;br/&gt;SUPERSEDED, DISPUTED,&lt;br/&gt;trust=low as labels&quot;]
+  read ~~~ hot
+  hot[&quot;hot.md via CLAUDE.md:&lt;br/&gt;goals filtered to active,&lt;br/&gt;map rows unfiltered&quot;]
+  hot ~~~ asof
+  asof[&quot;--as-of: keep events&lt;br/&gt;whose own ts is on&lt;br/&gt;or before the date&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A pip-installable package, <code>tsubasa</code> (Python 3.11 or
+newer, one runtime dependency, PyYAML), exposes one CLI
+(<code>src/tsubasa/cli.py</code>). A Claude Code plugin under
+<code>plugin/</code> carries five skills and the hook scripts. There is
+no server, daemon or database.</p>
+<p>Everything durable sits in <code>.tsubasa/</code> at the workspace
+root (<code>src/tsubasa/storage.py:1-10</code>):</p>
+<ul>
+<li><code>graph/events/YYYY-MM.toon</code>: the event log in monthly
+packs, each file rewritten atomically on append
+(<code>:75-99</code>).</li>
+<li><code>graph/entities.toon</code>, <code>graph/relations.toon</code>:
+the replayed graph, saved after every write.</li>
+<li><code>graph/aliases.toon</code>, <code>graph/profiles.toon</code>,
+<code>graph/anchors.toon</code>: outputs of <code>resolve</code>,
+<code>profile</code> and <code>link</code>.</li>
+<li><code>graph/code.toon</code>: the code snapshot, replaced whole on
+ingest.</li>
+<li><code>questions.toon</code>, <code>state.toon</code> (adapter
+cursors), <code>captain.toml</code>, <code>persona.md</code>, and the
+generated <code>memory/hot.md</code>, <code>index.md</code> and
+<code>domains/*.md</code>.</li>
+</ul>
+<p>TOON is an in-tree codec for a token-light, indentation-based text
+format (<code>src/tsubasa/toon.py:1-15</code>). Writes go through
+<code>write_text_atomic</code>, a temp file and <code>os.replace</code>,
+which the module says gives crash safety and not write serialization:
+<em>"concurrent writers still last-rename-wins"</em>
+(<code>src/tsubasa/atomicio.py:1-17</code>).</p>
+<p>Model calls go through the <code>claude</code> CLI as a subprocess,
+never an SDK (<code>src/tsubasa/llm.py:24-57</code>). They run in
+<code>study</code>, <code>resolve</code>, <code>profile</code>,
+<code>link --llm</code>, <code>init</code>'s topology pass and the
+query's semantic expansion. <code>tsubasa index</code> installs a pinned
+<code>graphifyy==0.9.31</code> into a <code>uv tool</code> environment
+to build per-repo code graphs
+(<code>src/tsubasa/distill.py:581-602</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run. <code>uv tool install tsubasa</code> plus the
+plugin install is the whole setup, and <code>tsubasa init</code>
+scaffolds, detects sources and ingests in one command. Storing an event
+needs no key and no model. The deterministic adapters (git, ADR,
+incident, doc, code) work offline. <code>study</code>,
+<code>resolve</code>, <code>profile</code> and the query expansion need
+the Claude CLI, and degrade to a failed stage or a lexical-only query
+without it (<code>src/tsubasa/cli.py:919-920</code>,
+<code>src/tsubasa/semantic.py:72-77</code>). The store is plain text in
+git, readable and repairable by hand, and <code>tsubasa rebuild</code>
+regenerates the derived files from the log. A team shares it by
+committing <code>.tsubasa/</code>.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture from sources.</strong> <code>cmd_ingest</code> runs
+each configured adapter's <code>collect()</code>, appends events not
+already in the log, saves the code snapshot, then calls
+<code>_apply_and_regen</code> (<code>src/tsubasa/cli.py:365-400</code>).
+Adapters live in <code>src/tsubasa/adapters/</code>.
+<code>gitlog.py</code> emits tag releases, ADR-threaded merge commits,
+and one event per revert carrying git's own reason
+(<code>src/tsubasa/adapters/gitlog.py:22-52</code>,
+<code>:167-214</code>). <code>adr.py</code> parses MADR and KEP-style
+records; <code>docs.py</code> and <code>incident.py</code> take prose
+directories; <code>code.py</code> reads compose, Kubernetes and build
+manifests into the snapshot.</p>
+<p><strong>Capture from the conversation.</strong>
+<code>tsubasa event add</code> builds an Event from flags, refuses an
+existing id, appends it and runs <code>_apply_and_regen</code>
+(<code>src/tsubasa/cli.py:480-505</code>). The inject and capture skills
+tell the model to restate the write in one line and run the command on
+confirmation (<code>plugin/skills/inject/SKILL.md:20-31</code>,
+<code>plugin/skills/capture/SKILL.md:20-30</code>).</p>
+<p><strong>Apply and regenerate.</strong> <code>_apply_and_regen</code>
+applies each new event to the saved graph and writes the event again so
+a <code>disputed</code> verdict persists. It then saves entities and
+relations, queues questions and regenerates the tiers
+(<code>src/tsubasa/cli.py:457-475</code>).</p>
+<p><strong>Consolidation.</strong> <code>study</code> sends 250-commit
+chunks of the last three years, and capped doc prose, to
+<code>claude -p</code> on Haiku, six at a time, and turns each theme
+into an event (<code>src/tsubasa/distill.py:28-56</code>,
+<code>:116-240</code>, <code>:499-528</code>). <code>resolve</code> asks
+a model to cluster duplicate entities per type and writes the alias map,
+which replay applies (<code>:750-787</code>). <code>profile</code>
+writes LLM summaries for hub entities into <code>profiles.toon</code>,
+overlaid on every replay (<code>:792-834</code>,
+<code>src/tsubasa/graph/assemble.py:120-129</code>).</p>
+<p><strong>Retrieval.</strong> <code>cmd_query</code> merges code and
+event entities, runs <code>_semantic_match</code>, prints
+<code>serialize</code>, then anchors and graphify anatomy
+(<code>src/tsubasa/cli.py:690-752</code>). <code>--timeline</code> calls
+<code>query_mod.timeline</code> (<code>:697-702</code>);
+<code>--unanchored</code> calls <code>_print_constraints</code>
+(<code>:755-783</code>).</p>
+<p><strong>Context injection.</strong> <code>CLAUDE.md</code> carries
+two includes, <code>@.tsubasa/persona.md</code> and
+<code>@.tsubasa/memory/hot.md</code>
+(<code>src/tsubasa/scaffold.py:26-28</code>). The SessionStart hook
+prints a graph-first instruction and, outside clear and compact, prints
+<code>hot.md</code>
+(<code>plugin/hooks/session_start.sh:22-45</code>).</p>
+<p><strong>Correction.</strong> Supersession and dispute in
+<code>reconcile_event</code>
+(<code>src/tsubasa/graph/reconcile.py:28-59</code>); goal resolution in
+<code>cmd_goal_set</code> (<code>src/tsubasa/cli.py:669-685</code>);
+retraction through an <code>upgrade</code> step
+(<code>src/tsubasa/upgrade_steps.py:168-202</code>).</p>
+<p><strong>Tests.</strong> <code>tests/</code> holds 416 pytest
+functions; <code>tests/test_benchmark_harness.py</code> covers the
+harness with a stub model.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>Three published JSON Schemas define the contract
+(<code>schema/event.schema.json</code>,
+<code>schema/entity.schema.json</code>,
+<code>schema/relation.schema.json</code>). In code:</p>
+<ul>
+<li><strong>Event</strong> (<code>src/tsubasa/models.py:70-117</code>):
+<code>id</code>, <code>type</code>, <code>ts</code>, <code>title</code>,
+<code>summary</code>, <code>impact</code>, <code>domains</code>,
+<code>actors</code>, <code>trust</code>, <code>refs</code> (kind and id:
+pr, adr, file, url, commit, event, entity, doc),
+<code>supersedes</code>, <code>body</code>, <code>source</code> (adapter
+name), <code>disputed</code>, <code>derived_entities</code>,
+<code>derived_relations</code>.</li>
+<li><strong>Entity</strong> (<code>:120-161</code>): id, type, name,
+description, aliases, domains, <code>status</code>,
+<code>superseded_by</code>, profile summary and key facts,
+<code>source_events</code>, <code>last_touched</code>,
+<code>impact</code>.</li>
+<li><strong>Relation</strong> (<code>:164-181</code>): source,
+predicate, target, <code>ts</code>, <code>provenance</code> (the event
+id).</li>
+</ul>
+<p>Entity ids follow prefix conventions (<code>svc-</code>,
+<code>adr-</code>, <code>goal-</code>, <code>inc-</code> and others). A
+relation endpoint that is neither a known entity, a conventional id nor
+a path becomes a key fact on the known side rather than an edge
+(<code>src/tsubasa/graph/assemble.py:18-30</code>,
+<code>:93-105</code>).</p>
+<p>Provenance is strong for events and relations and absent for
+overlays. Every relation names the event that produced it; every entity
+lists its source events. Aliases and profiles carry no event id.</p>
+<p><strong>Temporal fields.</strong> One per event, <code>ts</code>. The
+ADR adapter treats it carefully. A sibling tracker's <code>status</code>
+is today's value, so it is split into a second event dated by
+<code>last-updated</code>, else by the commit that last changed the
+status line, else by the ingest date, and never earlier than the
+decision (<code>src/tsubasa/adapters/adr.py:13-20</code>,
+<code>:138-141</code>, <code>:206-242</code>). Elsewhere <code>ts</code>
+is whatever the writer supplies. <code>event add</code> defaults to now
+and takes <code>--ts</code> (<code>src/tsubasa/cli.py:482</code>); the
+doc adapter uses the doc's <code>date</code> or the ingest date
+(<code>src/tsubasa/adapters/docs.py:63</code>); <code>study</code> uses
+the date the model returns
+(<code>src/tsubasa/distill.py:502</code>).</p>
+<p><strong>Scope.</strong> One store per workspace. <code>domains</code>
+weight the temperature score and split the warm files; no query takes a
+scope argument.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>match_entities</code> compares query tokens to entity ids,
+names and aliases token-for-token, so the alias <code>doc</code> cannot
+match inside <code>dockershim</code>. A whole name matched as a phrase
+scores highest; otherwise each hit is weighted by inverse document
+frequency (<code>src/tsubasa/graph/query.py:28-85</code>).</p>
+<p><code>title_events</code> matches query stems into event titles,
+needs two hits when the query has two meaningful tokens, and ranks by
+rarity. A hit counts as discriminating only when its title token appears
+in at most three titles (<code>:133-226</code>). This exists because a
+deterministic adapter attaches a revert only to its repository entity,
+so entity walking cannot reach it (<code>:467-481</code>).</p>
+<p><code>subgraph</code> walks two hops from the matched entities and
+stops expanding through hub nodes whose degree exceeds twenty times the
+median, with a floor of 25 (<code>:243-301</code>). The comment gives
+the measured reason: on the reference corpus two hops through two
+repository nodes returned 638 relations, 91% of a 91 KB answer.</p>
+<p><code>serialize</code> prints matched entities with status labels,
+title-matched events (a revert first, as <code>NOT PRESENT</code>),
+relations capped at 12 and source events capped at 5, each cap with an
+explicit elision line (<code>:304-401</code>). Source events print
+<code>[DISPUTED]</code> and
+<code>[trust=low — doc-derived, verify in code]</code>
+(<code>:385-387</code>). None of these markers removes a row.</p>
+<p>The escalation ladder spends one model call when the title match is
+not discriminating. The model receives the full vocabulary and may only
+return tokens from it; anything else is dropped, and the cost is
+appended to <code>.tsubasa/semantic-cost.jsonl</code>
+(<code>src/tsubasa/cli.py:786-808</code>,
+<code>src/tsubasa/semantic.py:64-117</code>).</p>
+<p><code>--timeline</code> replays the matched topic's events in
+ascending order, grows the set along <code>reverts</code>,
+<code>supersedes</code> and <code>caused_by</code> edges, and leads with
+a verdict line: <code>SUPERSEDED</code>,
+<code>NOT PRESENT (reverted ...)</code>, or the current status
+(<code>src/tsubasa/graph/query.py:433-506</code>,
+<code>:702-739</code>). A revert or supersession whose event carries
+under 20 characters of reason beyond its own title gets <em>"— reason:
+not recorded"</em> after the citation (<code>:625-648</code>).</p>
+<p><code>--unanchored</code> inverts the default. Only discriminating
+title hits print. With none, the output is
+<code>NO RECORDED CONSTRAINT</code> and an instruction to mark every
+claim uncited, with no vocabulary hint, relation walk or code anatomy
+(<code>src/tsubasa/cli.py:755-783</code>).</p>
+<p><strong>hot.md</strong> is a map rather than a cache: open goals
+first, then services, externals, incidents and document corpora, then
+the topology between them. Its budget is 25% of a 200,000-token window
+(<code>src/tsubasa/memory/tiers.py:87-145</code>,
+<code>src/tsubasa/config.py:27-30</code>). Goals are filtered to
+<code>active</code> (<code>src/tsubasa/memory/tiers.py:98</code>). Map
+rows are not filtered by status, and <code>_map_block</code> prints none
+(<code>:70-84</code>, <code>:187-215</code>). An incident retracted as
+<code>dropped</code> therefore stays in the hot map with no marker,
+while <code>query</code> labels it <code>[DROPPED]</code>
+(<code>tests/test_upgrade_steps.py:119-120</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit commands. The agent's path is
+<code>tsubasa event add</code> from a skill; sources come in through
+<code>ingest</code>, <code>pull</code> and <code>study</code>.
+Deduplication is by event id: content-hashed for ADRs and docs, date and
+title for manual and studied events. The id is checked before append on
+every path except <code>_apply_and_regen</code>'s own write-back
+(<code>src/tsubasa/cli.py:391</code>, <code>:484-485</code>,
+<code>src/tsubasa/distill.py:233</code>, <code>:472</code>).</p>
+<p>Every event passes <code>redact_event</code> before disk. It replaces
+JWTs, AWS keys, private keys and <code>password=</code>-style values in
+the title, summary, body and derived descriptions
+(<code>src/tsubasa/redact.py:12-45</code>). <code>tsubasa doctor</code>
+scans the graph again for secrets
+(<code>src/tsubasa/cli.py:1044-1049</code>).</p>
+<p>The trust arbitration covers the <code>supersedes</code> list only. A
+derived entity that carries a non-active status sets it with no trust
+comparison (<code>src/tsubasa/graph/assemble.py:46-48</code>). Its
+producers are <code>goal set</code> (trust <code>high</code>),
+retraction (default <code>normal</code>), and ADR status events, whose
+trust follows the document's (<code>src/tsubasa/cli.py:676-682</code>,
+<code>src/tsubasa/upgrade_steps.py:183-188</code>,
+<code>src/tsubasa/adapters/adr.py:229-241</code>).</p>
+<p>Trust is the writer's choice. <code>event add --trust</code> accepts
+all three levels (<code>src/tsubasa/cli.py:1256</code>), and the inject
+skill tells the model to use <code>high</code> for firsthand statements
+and <code>low</code> for hearsay
+(<code>plugin/skills/inject/SKILL.md:61-65</code>). DESIGN.md says docs
+outside <code>adr/</code> and <code>decisions/</code> ingest at
+<code>trust: low</code> (<code>DESIGN.md:152</code>). That holds for
+non-ADR files under the ADR adapter and for studied docs
+(<code>src/tsubasa/adapters/adr.py:148-152</code>, <code>:186</code>,
+<code>src/tsubasa/distill.py:490</code>). The <code>doc</code> adapter
+sets no trust, so its events take the <code>normal</code> default
+(<code>src/tsubasa/adapters/docs.py:61-74</code>,
+<code>src/tsubasa/models.py:80</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<ul>
+<li><strong><code>event add</code> blocks on no model.</strong> It
+appends, replays the new event against the saved graph and regenerates
+every tier file, so each write reads every entity and event
+(<code>src/tsubasa/memory/tiers.py:41-67</code>). A new memory is
+queryable at once, and reaches <code>hot.md</code> at the next session
+start only if it is a goal or a map entity.</li>
+<li><strong><code>study</code> is the expensive pass:</strong> one
+<code>claude -p</code> call per 250 commits and per doc file, run by
+hand or by <code>pull --study</code>. Nothing schedules it. DESIGN.md
+§5.6 describes a periodic pass that rolls old events into period
+summaries (<code>DESIGN.md:414-417</code>); no code implements the
+roll-up.</li>
+<li><strong>Reads:</strong> a plain query can spend one Haiku call on
+expansion. <code>hot.md</code> is injected through
+<code>CLAUDE.md</code>, so it sits in the system prompt and changes
+whenever a write regenerates it.</li>
+<li><strong>Temperature:</strong> recency with a 90-day half-life,
+impact and domain weight. The configured <code>access</code> weight of
+0.1 multiplies a constant <code>0.0</code>
+(<code>src/tsubasa/memory/temperature.py:39-52</code>,
+<code>src/tsubasa/config.py:27</code>).</li>
+</ul>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The plugin registers four hooks
+(<code>plugin/hooks/hooks.json:1-56</code>). SessionStart names the
+persona, demands <code>tsubasa query</code> as the first tool call and
+loads <code>hot.md</code>. SubagentStart injects house rules into every
+subagent. UserPromptSubmit pipes the payload to
+<code>tsubasa context-check</code>, which asks which context a deictic
+prompt means when the session has touched two
+(<code>plugin/hooks/context_check.sh:1-37</code>). PreToolUse on Edit,
+Write and NotebookEdit enforces <code>delegate_only</code>, which blocks
+the main session from writing source code
+(<code>plugin/hooks/delegate_only.sh:41-59</code>).</p>
+<p>That hook leaves <code>.tsubasa/**</code>, <code>docs/**</code>,
+<code>**/adr/**</code> and every <code>*.md</code> writable
+(<code>:47-52</code>). The main session can therefore edit the event log
+and the generated tiers directly, skipping redaction and reconciliation.
+The hook calls itself <em>"a discipline guard, not a security
+boundary"</em> (<code>:44</code>).</p>
+<p>Five skills route the model: <code>captain-recall</code>,
+<code>captain-capture</code>, <code>captain-inject</code>,
+<code>captain-onboard</code> and <code>captain-delegate</code>. The
+recall skill opens with <em>"This skill is READ-ONLY"</em> and
+<em>"never write events from here"</em>
+(<code>plugin/skills/recall/SKILL.md:11-14</code>). Its "Learn on miss"
+section then instructs one <code>tsubasa event add</code> after
+answering, with no confirmation step (<code>:95-108</code>).</p>
+<p>Adapting it to another agent is straightforward: the CLI prints text,
+and the TOON files have published schemas. The hooks and skills are
+Claude Code specific.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance</strong> is the strongest property. Every relation
+names its event, every event its refs, and the timeline cites a sha
+where one exists (<code>src/tsubasa/graph/query.py:693-699</code>). The
+recall skill forbids emitting an id not seen in the session's query
+output (<code>plugin/skills/recall/SKILL.md:119-122</code>).</p>
+<p><strong>Uncertainty is representable and unenforced.</strong>
+<code>disputed</code>, <code>trust=low</code> and
+<code>superseded</code> all reach the model as labels. Whether an answer
+honours them rests on skill prose
+(<code>plugin/skills/recall/SKILL.md:127-132</code>).</p>
+<p><strong>The confirmation gate is a request to the model.</strong>
+Inject and capture ask it to restate and wait for "Correct?". The CLI
+accepts any <code>event add</code> the agent runs, and recall's
+learn-on-miss write omits the step.</p>
+<p><strong><code>--as-of</code> answers the wrong question for backdated
+writes.</strong> Replay keeps events by their own <code>ts</code>
+(<code>src/tsubasa/graph/assemble.py:143</code>,
+<code>src/tsubasa/cli.py:707</code>). A fact recorded on 1 December 2026
+with <code>--ts 2025-01-01</code> appears in an as-of-2025 answer, and a
+studied theme lands on whatever date the model returned. An undated doc
+is dated to its ingest, so it is absent from as-of answers before then
+however old it is.</p>
+<p><strong>The event log is not an audit log.</strong>
+<code>append_event</code> rewrites the month's pack and drops any record
+with the same id, so the log is not append-only
+(<code>src/tsubasa/storage.py:90-99</code>). The <code>resolve</code>
+alias map, <code>profile</code> summaries and question closes change
+answers without writing an event, so it does not cover every mutation
+(<code>src/tsubasa/distill.py:785-786</code>, <code>:832-833</code>,
+<code>src/tsubasa/graph/reconcile.py:138-149</code>).</p>
+<p><strong>Overlays escape the log.</strong> <code>resolve</code> folds
+one entity into another through <code>aliases.toon</code>, and
+<code>profile</code> writes summaries that print first under a matched
+entity (<code>src/tsubasa/graph/query.py:343-344</code>). Neither leaves
+an event, so the log cannot say why an entity reads the way it does
+after either.</p>
+<p><strong>Concurrency.</strong> Appending reads, rewrites and renames
+the whole month's pack (<code>src/tsubasa/storage.py:90-99</code>), so
+two concurrent writers to one month lose an event. Sharing through git
+meets a second edge. Each pack opens with an item count,
+<code>events[N]:</code> (<code>src/tsubasa/toon.py:7-8</code>), so two
+branches appending to one month both edit that line. The storage comment
+promises <em>"clean append-only merges"</em>
+(<code>src/tsubasa/storage.py:68-73</code>).</p>
+<p><strong>Prompt injection.</strong> Commit subjects, revert bodies and
+document prose are ingested and reach the model through
+<code>hot.md</code> and query output, and studied themes are
+model-written. Redaction covers secrets, not instructions.</p>
+<p><strong>Deletion.</strong> The CLI has none. Removing a fact means
+editing the TOON files and rewriting git history.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite covers matching, timeline verdicts, reconciliation and the
+question queue, ADR temporal splitting, atomic writes, redaction, hooks,
+upgrades and the benchmark harness. I did not run it.</p>
+<p><strong>Negative cases on the read path.</strong> The timeline tests
+assert that an unrelated revert stays out of a topic's sequence while
+its two rows are present, and that a revert dated after
+<code>--as-of</code> stays out while the add is present
+(<code>tests/test_query_timeline.py:108-130</code>). The matcher test
+asserts a short alias does not match inside a longer word, against a
+fixture holding that alias
+(<code>tests/test_query_match.py:19-26</code>). The
+<code>--unanchored</code> tests assert near-misses are not printed
+(<code>tests/test_query_unanchored.py:38-58</code>).</p>
+<p><strong>What is not tested.</strong> No test reads
+<code>hot.md</code> after a retraction, so the unfiltered map row is not
+covered. No test exercises a backdated <code>--ts</code> under
+<code>--as-of</code>. The low-trust dispute test checks that the old
+entity stays active and a question exists
+(<code>tests/test_core.py:77-86</code>); none checks what a query shows
+for the disputed event.</p>
+<p><strong>The benchmark.</strong> <code>benchmark/</code> holds a
+paired harness: 72 questions in ten categories over four pinned public
+repositories. Each is answered by Claude Code with and without the
+captain and graded by a blind judge against a rubric of required facts
+and forbidden claims, with citations resolved mechanically
+(<code>BENCHMARK.md:69-83</code>, <code>benchmark/harness/</code>). The
+captain arm runs behind a query-only shim and a graph fingerprint taken
+before and after (<code>benchmark/harness/guard.py:18</code>,
+<code>:99</code>, <code>benchmark/harness/runner.py:263</code>,
+<code>:360-393</code>). The 144 turn-one judge files recompute to 55 and
+63 correct. The document states its limits: one draw per question, four
+categories tied at ceiling, completeness not measured
+(<code>BENCHMARK.md:120-130</code>). The fixture graph lives in a
+separate repository, <code>ramarahmanda/tsubasa-workspace</code>, which
+I did not read.</p>
+<p>No paper exists for this project: README.md, DESIGN.md and
+BENCHMARK.md carry no arXiv id, DOI or citation block.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Split a mutable status off its dated record.</strong> Date
+the status by when it was observed, from the commit that wrote it, and
+refuse a date before the decision. A replay to a past date then says
+"not recorded" instead of back-dating today's value.</li>
+<li><strong>Lead every answer with the resulting state.</strong> Put a
+revert or a supersession on the first line, so a reader who stops there
+is right.</li>
+<li><strong>Mark a missing reason as data.</strong> "Reason: not
+recorded" on the row stops a downstream model from inventing one.</li>
+<li><strong>Give the agent a query that can say nothing.</strong> A
+constraint check that prints only discriminating hits, or an explicit
+"no recorded constraint", is a different tool from a recall query that
+escalates on a weak match.</li>
+<li><strong>Do not expand a graph walk through hub nodes,</strong> with
+the threshold relative to the median degree rather than a constant.</li>
+<li><strong>Let a model expansion select only from your
+vocabulary,</strong> and drop anything it returns that is not in
+it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>One timestamp read as both clocks.</strong> If an as-of
+query promises "what we knew then", store the write time and filter on
+it too.</li>
+<li><strong>Trust as a label.</strong> If a low-trust or disputed record
+must not be acted on, filter it out of the default read and give the
+reader an opt-in.</li>
+<li><strong>Model-written overlays outside the log.</strong> An alias
+merge or a summary that changes answers should be an event like any
+other write.</li>
+<li><strong>A count header in a file two branches append
+to.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits an engineering team that wants decisions, incidents and
+reverts to travel with the code and runs Claude Code as its agent. It
+costs nothing to operate, and the store outlives the tool. It is not a
+correctable memory in the strict sense: it keeps everything, labels what
+it doubts, and leaves the model to honour the labels. Teams that need
+deletion, per-user scope, or a review queue that blocks a write should
+look elsewhere.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will <code>_entity_trust</code> aggregate trust from source events,
+and will a disputed or low-trust event be filtered from any default
+read?</li>
+<li>Should a retracted or superseded map entity leave
+<code>hot.md</code>, or carry its status there?</li>
+<li>How do teams resolve a git conflict on a pack's
+<code>events[N]:</code> line, and what does the decoder do with items
+past the count, since its loop stops at <code>n</code>
+(<code>src/tsubasa/toon.py:246</code>)?</li>
+<li>Is the README's <em>"anchored_to → … ← verified live"</em> a planned
+check? No code uses the predicate, and the anchor module performs no
+existence check on an anchored file.</li>
+<li>Is the DESIGN.md §5.6 roll-up of old events into period summaries
+planned?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/tsubasa/models.py</code>, <code>src/tsubasa/storage.py</code>,
+<code>src/tsubasa/toon.py</code>, <code>src/tsubasa/atomicio.py</code>,
+<code>schema/*.schema.json</code>.</li>
+<li><strong>Write path:</strong> <code>src/tsubasa/cli.py</code>
+(<code>cmd_ingest</code>, <code>_apply_and_regen</code>,
+<code>cmd_event_add</code>, <code>cmd_goal_set</code>),
+<code>src/tsubasa/adapters/</code>, <code>src/tsubasa/redact.py</code>,
+<code>src/tsubasa/upgrade_steps.py</code>.</li>
+<li><strong>Assembly and reconciliation:</strong>
+<code>src/tsubasa/graph/assemble.py</code>,
+<code>src/tsubasa/graph/reconcile.py</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/tsubasa/graph/query.py</code>,
+<code>src/tsubasa/semantic.py</code>,
+<code>src/tsubasa/graph/anchors.py</code>,
+<code>src/tsubasa/graph/graphify_bridge.py</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>src/tsubasa/memory/tiers.py</code>,
+<code>src/tsubasa/memory/temperature.py</code>,
+<code>src/tsubasa/scaffold.py</code>.</li>
+<li><strong>Background passes:</strong>
+<code>src/tsubasa/distill.py</code>,
+<code>src/tsubasa/llm.py</code>.</li>
+<li><strong>Plugin:</strong> <code>plugin/hooks/*.sh</code>,
+<code>plugin/hooks/hooks.json</code>,
+<code>plugin/skills/*/SKILL.md</code>.</li>
+<li><strong>Tests and evals:</strong> <code>tests/</code>,
+<code>benchmark/harness/</code>, <code>benchmark/results/latest/</code>,
+<code>BENCHMARK.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the clone root at the pinned revision. Each pattern was
+first checked against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'if .*\.disputed|not .*\.disputed|disputed\]' -- src</code>
+— <code>src/tsubasa/cli.py:779</code> and
+<code>src/tsubasa/graph/query.py:385</code>, both building a
+<code>[DISPUTED]</code> label; no read filters on it. Control:
+<code>git grep -n -E 'disputed' -- src | wc -l</code> — 12.</li>
+<li><code>git grep -n -E 'recorded_at|valid_from|ingested_at|known_at'</code>
+— no match; control
+<code>git grep -c -E 'ts' -- src/tsubasa/models.py</code> — 22.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected_value|forget' -- src plugin</code>
+— no match; control
+<code>git grep -c -i 'supersed' -- src/tsubasa/adapters/adr.py</code> —
+19.</li>
+<li><code>git grep -n -E 'unlink\(|rmtree|\.remove\(' -- src</code> — a
+temp file in <code>atomicio.py</code>, graphify scratch files in
+<code>distill.py</code>, legacy event files migrated into packs at
+<code>storage.py:129</code>, and a list removal at
+<code>upgrade_steps.py:85</code>; no path deletes an event or an
+entity.</li>
+<li><code>git grep -n -i -E 'user_id|tenant|project_id|agent_id|namespace' -- src</code>
+— Kubernetes namespaces in the code adapter and
+<code>argparse.Namespace</code>; no scope key on a read.</li>
+<li><code>git grep -n 'ENTITY_STATUSES'</code> — the declaration at
+<code>src/tsubasa/models.py:21</code> only; nothing validates a status
+against it.</li>
+<li><code>git grep -n -E '"access"|access\]' -- src</code> — the default
+weight at <code>src/tsubasa/config.py:27</code> and the
+<code>* 0.0</code> at
+<code>src/tsubasa/memory/temperature.py:45</code>.</li>
+<li><code>git grep -n -E 'period summar|roll old'</code> —
+<code>DESIGN.md:417</code> only.</li>
+<li><code>git grep -n -E 'trust=' -- src/tsubasa/adapters/docs.py src/tsubasa/adapters/incident.py src/tsubasa/adapters/gitlog.py</code>
+— no match; control on <code>src/tsubasa/adapters/adr.py</code> —
+2.</li>
+<li><code>git grep -n -i 'anchored_to'</code> and
+<code>git grep -n -i 'verified live'</code> — <code>README.md:97</code>
+only.</li>
+<li><code>git grep -n -i -E 'verif(y|ied)[[:space:]]+live|is_file\(\)|exists\(\)' -- src/tsubasa/graph</code>
+— a graph.json presence check in <code>graphify_bridge.py:54</code> and
+the questions file in <code>reconcile.py:98</code>; no anchor existence
+check.</li>
+<li><code>git grep -n -E 'questions close' -- plugin src</code> — the
+inject skill and the CLI usage text; the agent is the documented
+caller.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi|citation' -- README.md DESIGN.md BENCHMARK.md</code>
+— no paper reference.</li>
+<li><code>git ls-files | grep -i workflow</code> — no match;
+<code>.github/</code> holds only <code>dependabot.yml</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/ramarahmanda/tsubasa/commit/e1197729f934d34c65f6f1dc986eef867f98503b"><code class="commit-id" title="e1197729f934d34c65f6f1dc986eef867f98503b">e1197729…</code></a>
+— first report, at the release commit for 0.2.3 and plugin 0.1.21, dated
+10 December 2026. One mark, <code>negative_eval</code> on the timeline
+and matcher tests; <code>audit_log</code>, <code>trust_state</code>,
+<code>bitemporal</code> and <code>human_review</code> are withheld for
+the reasons in <a href="#2-mental-model">section 2</a> and <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: a Claude Code plugin with hooks a harness would run, read as
+data; <code>tests/conftest.py</code>; two dependency files inside the
+cooldown. Read with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run. The benchmark's turn-one verdict counts were
+recomputed from the committed judge files.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

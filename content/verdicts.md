@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 986 reports.**
+**This page covers all 987 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9183,3 +9183,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 5,006 lines of Python in 27 modules, 114 commits from 9 July to 13 December 2026 almost all by one author, version 0.1.16a2 for the lesson preview; 385 test functions, 25 of them on the lesson memory. Evaluation receipts are committed and labelled synthetic or private, and report no uplift on the frozen positive pairs. Three marks: `trust_state`, `scope_enforced`, `negative_eval`.
 - Study when: a correction should reach a later agent as the user's own words with its source, in one scope, and only after someone vouches for it.
 - Do not copy when: "forget that" must survive re-ingesting the logs, confirmation must be a person's act the agent cannot perform, or the store must grow past a hundred corrections including retired ones.
+
+### [`tsubasa`](../systems/tsubasa/)
+- Best idea: **a status dated by when it was observed.** The ADR adapter splits a tracker's mutable `status` into its own event dated by `last-updated`, else by the commit that last wrote the status line, and never earlier than the decision, so `--as-of` says the status was not recorded rather than back-dating today's value.
+- Second idea: **answers that state the absence first.** `--timeline` leads with `NOT PRESENT (reverted <date>)` or `SUPERSEDED`, appends "reason: not recorded" when a revert carries under 20 characters of rationale, and `--unanchored` prints `NO RECORDED CONSTRAINT` instead of common-stem near-misses.
+- Biggest risk: **every epistemic marker is a label.** `disputed`, `trust=low` and `superseded` print beside rows that stay in the result; `_entity_trust` returns `normal` for every entity, so only a `low` event is ever disputed; and a retracted incident stays in `hot.md` with no marker.
+- Second risk: **one clock under an as-of promise.** Replay keeps events by their own `ts`, which `event add --ts`, the doc adapter's ingest date and `study`'s model-chosen date all set, while the docstring promises "the graph as the Captain would have known it then"; `resolve` aliases and `profile` summaries change answers with no event.
+- Most reusable component: `src/tsubasa/graph/query.py` — token-boundary matching with inverse-frequency weights, a hub-aware two-hop walk, discriminating title matching, and the timeline verdict with its not-recorded marker.
+- Maturity impression: MIT with no rider and a SECURITY.md asking for private reports; 19 commits from 22 July to 10 December 2026, 16 by the author, version 0.2.3 with plugin 0.1.21; 8,400 lines of Python and 416 pytest functions, no CI workflow committed; a paired 72-question benchmark whose turn-one verdicts recompute from the committed judge files. One mark, `negative_eval`.
+- Study when: you want decisions, incidents and reverts to travel with the code as a replayable log, and want query output that states supersession, reversal and silence before anything else.
+- Do not copy when: a disputed or low-trust record must be kept out of what the agent acts on, an as-of query must mean what the store knew then, or a write must wait for a person rather than for the model's own "Correct?".
