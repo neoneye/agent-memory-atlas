@@ -3866,13 +3866,13 @@ that was true last quarter and false now has no way to say so</td>
 <td><a href="../systems/artex/"><code>artex</code></a></td>
 <td>Several: an asset row keyed on its value; an exploration node (goal,
 intent, fact, finding, hint, digest) with a state and a server-stamped
-origin; a coverage row per surface and risk area; and a lesson, a kind,
-cue and action built by string rules from one finding, with a status and
-evidence rows</td>
+origin; a coverage row per surface and risk area; a lesson, a kind, cue
+and action built by string rules from one finding, with a status and
+evidence rows; and a Dreamer batch of model-proposed candidates</td>
 <td>PostgreSQL: one global assets table, per-task exploration nodes and
 edges with anchors to assets, a coverage ledger with a history table,
-three lesson tables; content-addressed files for captured request and
-response evidence</td>
+three lesson tables, Dreamer batch and state tables; content-addressed
+files for captured request and response evidence</td>
 <td>No search engine. Each planner round is rebuilt from windowed
 newest-first reads of the task's graph with cursors and digests for the
 rest; lessons are one SQL query filtered by company, category and
@@ -3880,44 +3880,50 @@ status, capped at eight rows with no cursor</td>
 <td>Agent tools write assets, facts, findings and coverage; a person
 sets a finding's disposition over an authenticated route; lessons are
 extracted by rule when a disposition changes, a retest completes or the
-task ends, with no model call. With a decision-model profile set, a
-confident duplicate verdict drops a <code>report_finding</code> call
-unless the caller passes <code>force_register</code></td>
+task ends, with no model call. An opt-in per-task Dreamer pass writes
+model-proposed facts and open intents into the graph. A fingerprint
+match, or a confident decision-model match when a profile is set, drops
+a <code>report_finding</code> call unless the caller passes
+<code>force_register</code></td>
 <td>Asset upserts overwrite scalars and union arrays with no history;
 facts are append-only; cold regions are folded into digests that keep
 their members; a changed disposition marks a lesson's evidence row
 withdrawn in the same transaction, retires the lesson at zero live rows,
 and reopens a goal the finding had proved; a lesson has no edit or
 delete path</td>
-<td>A task reads assets inside its scope rows and graph nodes of itself
-plus at most eight direct source tasks; a lesson is served to tasks of
-its company and category, and a company-less lesson to every
-company-less task. The planner can add scope rows to its own task. One
-operator, no tenants</td>
+<td>A task reads assets inside its operator-approved scope rows and
+graph nodes of itself plus at most eight direct source tasks; a lesson
+is served to tasks of its approved company and category, and a
+company-less lesson to every task with no approved company. Rows an
+agent adds are stored unapproved. One permission level for every
+signed-in user, no tenants</td>
 <td>A Go server with an embedded web UI; planner, worker, retester and
 platform agents on an external agent SDK; lessons framed in the nonce
 envelope and appended to the planner and worker system prompts when an
 environment flag is set</td>
 <td>A compaction pass folds settled graph regions into model-written
 digests; lesson extraction runs inside a disposition change and a
-completed retest, and after a terminal task status</td>
+completed retest, and after a terminal task status; Dreamer, off by
+default per task, reads recent activity once a minute at most and
+publishes candidates with their write-back</td>
 <td>A finding's disposition is set by a person, gates which lesson is
 built, is copied onto the node the agents read, and is refused as goal
 proof when false positive, duplicate or ignored, reopening a goal it had
 proved; a lesson is <code>candidate</code> or <code>retired</code> and
 the selection excludes retired rows; a fact carries a provenance the
-server computes from recorded activity, and an unverified fact proves
+server computes from its intent's recorded tool results and operator
+messages, and an unverified fact, Dreamer's included, proves
 nothing</td>
 <td>Explicit one-hop task inheritance that is read-only by construction
-and tested negatively, a nonce-framed envelope for stored text
-re-entering prompts, digests that hide and never delete, evidence bound
-to captured traffic, and lessons and goals that lose their support in
-the transaction that reverses the verdict behind them</td>
-<td>The planner holds a tool that writes the scope rows its own asset
-and lesson reads follow; lessons of tasks declared by domain alone form
-one pool shared by every such task; a fact the agent labels as operator
-input skips the provenance check and can prove a goal; a finding dropped
-by the duplicate check leaves a log line and no row; no lesson can be
+and tested negatively, operator approval as the key on both scoped
+reads, a nonce-framed envelope for stored text re-entering prompts,
+digests that hide and never delete, evidence bound to recorded work, and
+lessons and goals that lose their support in the transaction that
+reverses the verdict behind them</td>
+<td>Lessons of tasks with no approved company form one pool shared by
+every such task; Dreamer writes model-proposed facts and open intents
+into the graph with no per-candidate approval; a finding dropped by
+either duplicate check leaves a log line and no row; no lesson can be
 edited or deleted</td>
 </tr>
 <tr>

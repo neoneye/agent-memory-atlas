@@ -33446,36 +33446,34 @@ withdrawn on the opposite kind of lesson, retires a lesson with no live
 row, and reopens a goal the finding had proved unless another valid
 proof remains; a restored support is a new row, so each withdrawal keeps
 its timestamp.</li>
-<li>Biggest risk: the planner writes the rows its reads are scoped by.
-<code>add_task_scope</code> accepts a company, domain or range, the
-scoped asset query and the lesson selection follow every row of the task
-whoever wrote it, and the guard is a prompt rule.</li>
-<li>Second risk: lessons and facts at the edges. Lessons of tasks
+<li>Biggest risk: lessons at the edges of scope. Lessons of tasks
 declared by domain alone, of deleted companies and from before company
-scoping share one pool that every company-less task reads; a fact the
-agent declares <code>operator_input</code> skips the server's provenance
-check and can prove a goal; and <code>risk_accepted</code> proves a
-goal, by stated decision, while its lesson says not to re-report.
-Injection is off by default. An optional decision-model duplicate check
-on <code>report_finding</code> matches against findings of any status,
-unrelated tasks' included, and a suppressed report leaves a log line and
-no row.</li>
+scoping share one pool that every company-less task reads, and
+<code>risk_accepted</code> proves a goal, by stated decision, while its
+lesson says not to re-report. Injection is off by default.</li>
+<li>Second risk: writes no person sees first. Dreamer, opt-in per task,
+writes model-proposed facts labelled <code>unverified</code> and open
+intents into the graph with no per-candidate approval, and its
+<code>supersedes</code> relation is read by nothing. Both duplicate
+checks on <code>report_finding</code> can drop a finding with a log line
+and no row, and the optional model check matches findings of any status,
+unrelated tasks' included.</li>
 <li>Most reusable component: <code>db/exploration_sources.go</code> with
 <code>db/exploration_sources_test.go</code>, and the nonce-framed data
 envelope in <code>agent/data_envelope.go</code>.</li>
-<li>Maturity impression: 193,621 lines of Go, 1,874 test functions run
-in CI against PostgreSQL, 1,450 commits in four months across an
-original author and a fork's maintainer, 191 commits past v0.7.0.
-Lessons are 689 lines with thirty-one tests, including the order, the
+<li>Maturity impression: 323,654 lines of Go, 3,369 test functions run
+in CI against PostgreSQL, 2,934 commits from 26 July to 14 December 2026
+across an original author and a fork's maintainer, at the v0.7.2 tag.
+Lessons are 691 lines with thirty-one tests, including the order, the
 company boundary, the withdrawal history, the rollback and the reopening
-of a goal whose proof was overturned. AGPL-3.0 with use restrictions
-added in the README.</li>
+of a goal whose proof was overturned; a scope-approval test covers both
+scoped reads. AGPL-3.0 with use restrictions added in the README.</li>
 <li>Study when: several agent tasks must share what earlier ones learned
 without one task being able to write into another, or a derived lesson
 must lose its support when its source is overturned.</li>
-<li>Do not copy when: the agent must not be able to widen its own read
-scope, or lessons must stay inside one engagement that is declared by
-domain.</li>
+<li>Do not copy when: lessons must stay inside one engagement that is
+declared by domain, or every fact and intent the planner reads must pass
+a person first.</li>
 </ul>
 <h3 id="llm-memory-morditux"><a
 href="../systems/llm-memory-morditux/"><code>llm-memory-morditux</code></a></h3>
