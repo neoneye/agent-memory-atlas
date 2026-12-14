@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-993, generated from each report's frontmatter —
+994, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-993, generated from each report's frontmatter —
+994, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-993, generated from each report's frontmatter —
+994, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 993, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 994, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-993, generated from each report's frontmatter —
+994, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 993 systems by the seven mechanisms
+filters all 994 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -6173,6 +6173,55 @@ text a person archived as wrong is inserted again when extraction next
 produces it; lexical similarity decides between close conflicting
 values; topic summaries are written before the obsolescence stage and a
 topic below three rows keeps its last summary</td>
+</tr>
+<tr>
+<td><a href="../systems/cheesedb/"><code>cheesedb</code></a></td>
+<td>A lot (a source: user message, web page, tool result, with a
+caller-chosen source type) or a memory (text with one or more legs, each
+leg a list of lot or memory ids it needs all of); a summary is a memory
+with one leg holding every source</td>
+<td>One folder per agent under the store folder: append-only segment
+files of hash-chained records, a state.snap snapshot of the in-memory
+graph, an agent.key holding the token's SHA-256, and one log per vector
+index</td>
+<td>By id, a newest-first list of live memories, and exact cosine search
+over int8 rows re-scored in float32; Since, Until, SourceType and From
+filters, and a scope set, applied before ranking; dead and expired items
+never returned</td>
+<td>AddLot and Remember append one fsynced record; Remember refuses a
+memory with no leg, a dead or expired parent, or a parent in a scope it
+may not depend on. The engine calls no model; the CLI's learn and demo
+ask a chat model for facts and legs</td>
+<td>No update. Recall of a lot or memory, Fair or Strict, kills it and
+every memory with no live leg left; Erase redacts content and vectors at
+once, Untrusted keeps them until Compact; Expire records TTL expiry as a
+recall; EraseScope erases a whole scope; DeleteAgent removes the
+folder</td>
+<td>Agents are separate folders reached only by token. Inside an agent,
+a scope path stored on every record and filtered on every read; tenant
+scopes may not be depended on from outside, shared scopes may; the scope
+is chosen by the token holder</td>
+<td>Go library; cheesedb CLI; an MCP server over stdio (six tools, seven
+with an embedding model) fixed to one agent and optionally one scope; an
+HTTP JSON server with an optional /mcp endpoint, bearer token per
+agent</td>
+<td>None in the library. cheesedb serve runs Expire once a minute per
+agent; the CLI runs it before each command; Compact runs only when
+called</td>
+<td>Every memory must cite live sources, and a recall cascades over the
+declared legs. Alive or dead is the only status; the recall's reason is
+stored but not read back. Legs are declared by the caller or the model,
+and nothing checks them</td>
+<td>Provenance enforced at write, so a recall removes every conclusion
+that depended only on the recalled source; erasure that removes text and
+vectors from disk while the hash chain still verifies; a recall preview
+whose confirm code fits only the exact list shown; standard library
+only</td>
+<td>Legs are only as complete as the model declares; a recalled source's
+text added again as a new lot is accepted and re-learned; the MCP recall
+confirm is a speed bump unless the app supports elicitation; scope is a
+caller's filter, not a permission; whole graph in RAM and every MCP call
+reopens the store</td>
 </tr>
 <tr>
 <td><a
@@ -45470,7 +45519,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>96 of 993:</em> <a
+<p><em>96 of 994:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -45570,7 +45619,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>253 of 993:</em> <a
+<p><em>253 of 994:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -45833,7 +45882,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>181 of 993:</em> <a
+<p><em>181 of 994:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -46025,7 +46074,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>445 of 993:</em> <a
+<p><em>446 of 994:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -46099,6 +46148,7 @@ href="../systems/carrymem/"><code>carrymem</code></a>, <a
 href="../systems/cartographer/"><code>cartographer</code></a>, <a
 href="../systems/caura/"><code>caura</code></a>, <a
 href="../systems/cc-memory/"><code>cc-memory</code></a>, <a
+href="../systems/cheesedb/"><code>cheesedb</code></a>, <a
 href="../systems/citra/"><code>citra</code></a>, <a
 href="../systems/claude-mem/"><code>claude-mem</code></a>, <a
 href="../systems/claude-self-reflect/"><code>claude-self-reflect</code></a>,
@@ -46491,7 +46541,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>342 of 993:</em> <a
+<p><em>343 of 994:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -46545,6 +46595,7 @@ href="../systems/carrymem/"><code>carrymem</code></a>, <a
 href="../systems/cartographer/"><code>cartographer</code></a>, <a
 href="../systems/cashew/"><code>cashew</code></a>, <a
 href="../systems/caura/"><code>caura</code></a>, <a
+href="../systems/cheesedb/"><code>cheesedb</code></a>, <a
 href="../systems/ciris-agent/"><code>ciris-agent</code></a>, <a
 href="../systems/citra/"><code>citra</code></a>, <a
 href="../systems/claude-mem/"><code>claude-mem</code></a>, <a
@@ -46846,7 +46897,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>126 of 993:</em> <a
+<p><em>126 of 994:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -46976,7 +47027,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>666 of 993:</em> <a
+<p><em>667 of 994:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -47075,6 +47126,7 @@ href="../systems/cashew/"><code>cashew</code></a>, <a
 href="../systems/cass-memory-system/"><code>cass-memory-system</code></a>,
 <a href="../systems/caura/"><code>caura</code></a>, <a
 href="../systems/cc-memory/"><code>cc-memory</code></a>, <a
+href="../systems/cheesedb/"><code>cheesedb</code></a>, <a
 href="../systems/chitta-field/"><code>chitta-field</code></a>, <a
 href="../systems/chump/"><code>chump</code></a>, <a
 href="../systems/cindy/"><code>cindy</code></a>, <a
@@ -47681,8 +47733,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-666 repositories of
-993 assert that particular material must
+667 repositories of
+994 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -47755,7 +47807,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 993 is the real figure for the second kind, and
+of 994 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

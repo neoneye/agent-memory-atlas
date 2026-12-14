@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 993 reports.**
+**This page covers all 994 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9253,3 +9253,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT in `LICENSE`, no rider, a `.github/SECURITY.md` asking for private advisories. About 55,000 lines of TypeScript outside tests, 379 commits from 2 June to 8 December 2026 almost all by one author, latest tag v2.25.2. 110 Vitest files with about 1,130 cases and 37 Playwright specs; CI runs the database suites against pgvector and fails a skip. The retrieval benchmark's 30-case fixture is not committed; the generation-uplift outputs are. The author's hosted trial closed on 14 December 2026.
 - Study when: you are building a shared, multi-tenant MCP memory server and want an owner gate, org sharing derived from membership, token-bound HTTP sessions and a retire path that leaves a full snapshot.
 - Do not copy when: a correction must stick, or background passes must respect the same project and visibility boundaries as reads.
+
+### [`cheesedb`](../systems/cheesedb/)
+- Best idea: **a memory without a live source is refused at write.** Each leg counts its dead parents, so a recall kills a memory only when its last leg falls in `Fair` mode, or everything below the target in `Strict`, in work proportional to what it reaches (`internal/ledger/state.go:426-441`, `:510-550`).
+- Second idea: a recall preview whose confirm code is an HMAC over the exact ids it would remove, the caller and the scope, re-checked under the write lock so nothing written in between is removed unseen (`internal/tools/tools.go:803-859`, `internal/ledger/ledger.go:440-501`); and erasure that removes text and vectors while the chain still verifies.
+- Biggest risk: the cascade is only as complete as the declared legs, which the model writes over MCP, and a recall is keyed on the record id, so the same text added as a new lot is accepted and re-learned by `learn` (`internal/ledger/ledger.go:271-292`, `internal/record/record.go:143-170`).
+- Second risk: the MCP recall gate is a second call the model can make unless the client supports elicitation, scope is a filter the token holder chooses, and the recall's `Untrusted`, `Erase` and `Expired` reasons collapse into one `dead` bit on read (`internal/ledger/state.go:820-845`).
+- Most reusable component: `internal/ledger/state.go` — the node with per-leg dead-parent counters, `checkParents` and `kill`, as a provenance cascade any store could adopt.
+- Maturity impression: Apache-2.0, standard library only; 13,664 lines of non-test Go; 26 commits from 29 October to 11 December 2026, nearly all by one author; 350 test and fuzz functions run with `-race` in CI on Linux and macOS; v0.7.0 marked preview, with no independent security review.
+- Study when: a source can turn out wrong, poisoned or private and the conclusions drawn from it must go with it, and the program writing memories can state where each came from.
+- Do not copy when: memories are extracted by a model whose citations cannot be trusted, keyword or hybrid search is needed, a recalled value must stay recalled when it arrives again, or an agent's graph will not fit in RAM.

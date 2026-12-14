@@ -287,6 +287,8 @@ new fact — see [rejected-value tombstone](../rejected-value-tombstone/).
 
 [engram (kasimlohar)](../../systems/kasimlohar-engram/) binds evidence at the claim rather than the record. A `.claims` sidecar beside each page lists claims, each with a span such as `/_sources/<file>#L3-L7` and the SHA-256 of those lines; validation recomputes every span, marks a mismatch stale, and fails a page that is marked `verified` while holding a stale claim (`src/engram/validate.py:1030-1196`). The page's own `sources` carry whole-file hashes checked the same way. The binding gates the build, not the read: without `--high-stakes`, a page with drifted claims still comes back from `egress search` with nothing in the wrapper saying so, and `verified` itself is a `human:` or `process:` string the writer types (`src/engram/validate.py:649-667`).
 
+[CheeseDB](../../systems/cheesedb/) makes the derivation a precondition of the write, in the storage engine. A memory must name at least one leg of live parents, each leg needing all of its ids, and a recall kills a memory only when its last leg has a dead parent in `Fair` mode, or everything below the target in `Strict` (`internal/ledger/state.go:426-441`, `:510-550`). The recall is one appended record, and every read skips the dead from then on. The legs are declared by the caller, over MCP by the model, and nothing compares them with what the text was learned from, so a recall is complete only with respect to the citations.
+
 ### Related: admission gates rather than evidence
 
 These decide what may become a belief — a shared derivation, a confirmation turn,

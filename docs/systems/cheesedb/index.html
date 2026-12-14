@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An embedded Go memory engine where
+each memory declares its sources, so recalling one removes every
+conclusion built only on it.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="CheeseDB — Agent Memory Atlas">
+    <meta property="og:description" content="An embedded Go memory
+engine where each memory declares its sources, so recalling one removes
+every conclusion built only on it.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CheeseDB — Agent Memory Atlas">
+    <meta name="twitter:description" content="An embedded Go memory
+engine where each memory declares its sources, so recalling one removes
+every conclusion built only on it.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>CheeseDB — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "CheeseDB",
+      "description": "An embedded Go memory engine where each memory declares its sources, so recalling one removes every conclusion built only on it.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An embedded Go store where every memory
+names its sources, and recalling a source removes what was built on
+it</p>
+          <h1>CheeseDB</h1>
+          <p class="document-deck">An embedded Go memory engine where
+each memory declares its sources, so recalling one removes every
+conclusion built only on it.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/govinargo-labs/cheesedb">
+              <span>Source</span>
+              <strong>govinargo-labs/cheesedb</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/govinargo-labs/cheesedb/commit/9ede05044a38b1517b513d046fee1e77cc770aaf" title="9ede05044a38b1517b513d046fee1e77cc770aaf">
+              <span>Analyzed revision</span>
+              <code>9ede0504…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/govinargo-labs--cheesedb" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>govinargo-labs--cheesedb</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, the unmodified text; no rider, no NOTICE file, and no module
+dependency outside the Go standard library</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>13,664
+lines of non-test Go outside bench/ and examples/; the engine is
+internal/ledger (3,916), internal/logfile and internal/record (2,021)
+and cheesedb.go (1,322); internal/tools (1,149) is the MCP tool
+surface</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>26
+commits from 29 October to 11 December 2026, 22 by the author under two
+names and four by three other contributors; v0.7.0, marked
+preview</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>350
+Go test and fuzz functions in 57 files, run with -race on Linux and
+macOS in CI; the Windows job may fail</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>CheeseDB is an embedded Go storage engine for agent memory. A memory
+is stored with the sources it was learned from, and the engine refuses
+one that names none. Recalling a source removes it and every memory that
+no longer has an independent line of support. The notable part is that
+provenance is enforced at write and the cascade is one record, so
+forgetting a poisoned web page reaches the conclusions drawn from it.
+The weak part is that the legs are whatever the caller declares, and
+nothing stops the same text coming back as a new source.</p>
+<p>It is a library first. The agent-facing layer is in the same
+repository: a <code>cheesedb</code> CLI, an MCP server over stdio fixed
+to one agent, and an HTTP server with an optional <code>/mcp</code>
+endpoint. The engine never calls a model. The CLI's <code>learn</code>
+and <code>demo</code> commands, and any MCP client, supply the text and
+the legs. The README marks the project as a preview with no independent
+security review.</p>
+<p><strong>Licence.</strong> Apache-2.0, unmodified, with nothing else
+in the tree granting or withholding anything. The Go module has no
+dependency outside the standard library, so nothing bundled carries
+other terms. <code>SECURITY.md</code> asks for private disclosure
+through GitHub's advisory form.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a claim with a derivation. There are two kinds of node. A
+<strong>lot</strong> is a source: raw text with a caller-chosen source
+type such as <code>web_page</code>. A <strong>memory</strong> is text
+plus one or more <strong>legs</strong>, each a list of lot or memory ids
+that it needs all of. A memory is alive while any leg has no dead parent
+(<code>internal/ledger/state.go:64-74</code>, <code>:94-97</code>).</p>
+<p>Nothing is extracted, ranked for belief or held for review. A memory
+is alive from the moment it is written. It stops being alive in one of
+four ways, all permanent:</p>
+<ul>
+<li><strong>Recall.</strong> <code>Recall(id, mode, reason)</code>
+appends a RECALL record. In <code>Fair</code> mode a descendant dies
+only when its last leg dies; in <code>Strict</code> mode every
+descendant dies, walking through nodes an earlier Fair recall had
+already killed (<code>internal/ledger/state.go:510-550</code>).</li>
+<li><strong>Expiry.</strong> A TTL hides an item from reads at once, and
+<code>Expire</code> makes it permanent as a recall with reason
+<code>Expired</code>; a memory never outlives its sources' expiry
+(<code>internal/ledger/state.go:161-171</code>,
+<code>internal/ledger/ledger.go:577</code>).</li>
+<li><strong>Scope erasure.</strong> <code>EraseScope</code> is one
+RECALL record against a SCOPE record, killing everything in and below it
+(<code>internal/ledger/ledger.go:515-560</code>).</li>
+<li><strong>Cascade.</strong> Any of the above reaching a parent.</li>
+</ul>
+<p>The state that reads honour is one bit, <code>dead</code>,
+materialised in the node and in the snapshot
+(<code>internal/ledger/snapshot.go:67</code>). The recall's
+<code>Reason</code> (<code>Untrusted</code>, <code>Erase</code>,
+<code>Expired</code>) is written into the RECALL record, but replay
+keeps only whether it was <code>Erase</code>
+(<code>internal/ledger/state.go:820-845</code>). A cause, the lot that
+showed the item was wrong, is kept and returned by <code>Get</code> as
+<code>RecalledBecause</code>
+(<code>internal/ledger/state.go:44-62</code>).</p>
+<p>Memory is caller-managed. The library takes whatever legs it is
+given; over MCP the model declares them; in the CLI's <code>learn</code>
+a chat model proposes facts and legs from every live lot
+(<code>cmd/cheesedb/agent.go:50-85</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A memory cites live parents; a recall is one record that kills everything left without a live leg; the same text added again is a new lot and nothing compares it with the recalled one</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A memory cites live parents; a recall is one record that kills everything left without a live leg; the same text added again is a new lot and nothing compares it with the recalled one
+flowchart TD
+  src[&quot;add_lot&lt;br/&gt;text, source type&quot;]
+  src --&gt; lot[&quot;LOT record&lt;br/&gt;appended, fsynced,&lt;br/&gt;hash-chained&quot;]
+  lot --&gt; rem[&quot;remember text, legs&lt;br/&gt;every parent alive,&lt;br/&gt;scope link allowed&quot;]
+  rem --&gt; mem[&quot;MEMORY record&lt;br/&gt;alive while any&lt;br/&gt;leg has no dead parent&quot;]
+  mem --&gt; reads[&quot;Active, Search, Get&lt;br/&gt;skip dead, expired,&lt;br/&gt;out-of-scope&quot;]
+  reads ~~~ rc
+  rc[&quot;recall id&lt;br/&gt;MCP: preview, then&lt;br/&gt;call with confirm code&quot;]
+  rc --&gt; rec[&quot;RECALL record&lt;br/&gt;target, mode,&lt;br/&gt;reason, cause&quot;]
+  rec --&gt; walk{&quot;Fair or Strict&lt;br/&gt;walk the children&quot;}
+  walk --&gt;|&quot;another leg holds&quot;| kept[&quot;memory stays alive&quot;]
+  walk --&gt;|&quot;no live leg left&quot;| dead[&quot;dead: hidden from&lt;br/&gt;reads, refused&lt;br/&gt;as a parent&quot;]
+  dead --&gt; er{&quot;reason&quot;}
+  er --&gt;|&quot;Erase&quot;| red[&quot;content and vectors&lt;br/&gt;redacted, header&lt;br/&gt;and chain kept&quot;]
+  er --&gt;|&quot;Untrusted&quot;| disk[&quot;text on disk&lt;br/&gt;until Compact&quot;]
+  disk ~~~ again
+  again[&quot;same text added&lt;br/&gt;again as a new lot&quot;]
+  again --&gt;|&quot;no content check&quot;| back[&quot;new id, alive;&lt;br/&gt;learn extracts&lt;br/&gt;it again&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Four internal packages under one public package.
+<code>internal/record</code> encodes one record: a fixed header with id,
+previous chain hash, reserved key and signature fields, a SHA-256
+content digest and a write time, then a structural section (legs, scope,
+recall target) kept by redaction, then the content, salted with 16
+random bytes and removed by redaction
+(<code>internal/record/record.go:7-26</code>, <code>:143-170</code>).
+<code>internal/logfile</code> appends, seals segments, verifies the
+chain and redacts. <code>internal/ledger</code> holds the graph in RAM,
+rebuilt from a snapshot plus the newer records, and the vector indexes.
+<code>internal/vecindex</code> is an exact search over int8 rows with a
+float32 re-score. <code>cheesedb.go</code> is the public API: a
+<code>Store</code>, and <code>Agent</code> handles reached only through
+a token (<code>cheesedb.go:297</code>, <code>:356</code>,
+<code>:512-521</code>).</p>
+<p>On top sit <code>internal/tools</code> (the MCP tools and their text
+for the model), <code>internal/server</code> (HTTP JSON routes and
+<code>/mcp</code>) and <code>cmd/cheesedb</code> (CLI, stdio MCP, the
+LLM and embedding clients).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs beside the process. The library is a folder created
+<code>0700</code>. The CLI keeps its data in <code>~/.cheesedb</code>
+and reads a chat and embedding server from <code>llm.conf</code>,
+refusing to run while a file holding a key is readable by others.
+Without an embedding model, everything but search works and nothing
+leaves the machine. Install is <code>go get</code> or
+<code>go install</code>; Go 1.26.11 or newer.</p>
+<p>The store is binary and not repairable by hand.
+<code>cheesedb find</code> scans the raw files for a string, and
+<code>Verify</code> returns a head fingerprint to keep outside the
+folder. The whole graph sits in RAM at about 205 bytes per memory, and a
+vector index loads whole on first search, per the README's own
+measurements. Each MCP call and CLI command opens and closes the store,
+so every search reloads the index.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>Agent.AddLot</code> and
+<code>Agent.Remember</code> (<code>cheesedb.go:759-791</code>) check
+visibility, then <code>Ledger.AddLotIn</code> and
+<code>Ledger.RememberIn</code>
+(<code>internal/ledger/ledger.go:271-331</code>).
+<code>RememberIn</code> canonicalises legs, takes the write lock, calls
+<code>checkParents</code> (every parent a live, unexpired lot or memory,
+<code>internal/ledger/state.go:426-441</code>) and
+<code>checkLinks</code> (tenant and shared rules), then appends.</li>
+<li><strong>Extraction.</strong> None in the engine. <code>learn</code>
+in the CLI sends every live, unredacted lot to a chat model and stores
+the facts and conclusions it returns with the legs it names
+(<code>cmd/cheesedb/agent.go:50-85</code>).</li>
+<li><strong>Retrieval.</strong> <code>Ledger.keep</code> builds a per-id
+keep mask from scope places, expiry, write time, source type and
+descendant filters (<code>internal/ledger/filter.go:107-178</code>).
+<code>ActiveWhere</code> applies it to live memories
+(<code>internal/ledger/ledger.go:773-786</code>);
+<code>SearchWhere</code> passes it into the index scan, then drops any
+hit whose node died during the scan and retries
+(<code>internal/ledger/vector.go:611-667</code>).</li>
+<li><strong>Context assembly.</strong> None in the engine. The MCP
+<code>Instructions</code> text tells the model to add every source as a
+lot, cite legs, trace to explain, and search before forgetting
+(<code>internal/tools/tools.go:209-222</code>).</li>
+<li><strong>Recall.</strong> <code>Ledger.RecallWith</code>
+(<code>internal/ledger/ledger.go:440-501</code>): validate the cause,
+run the caller's expectation check under the write lock, append the
+RECALL record, apply it to the state, remove dead vectors from every
+loaded index, then for <code>Erase</code> erase vectors before
+text.</li>
+<li><strong>Compaction.</strong> <code>Ledger.Compact</code> redacts
+every dead record that still has content
+(<code>internal/ledger/ledger.go:735-751</code>).</li>
+<li><strong>MCP.</strong> <code>tools.Call</code> dispatches six tools
+and <code>search</code> (<code>internal/tools/tools.go:227-256</code>);
+<code>recall</code> is two calls with an HMAC confirm code over the
+target, mode, reason, cause, the removed ids, the caller and the scope
+(<code>:650-749</code>, <code>:803-859</code>).</li>
+<li><strong>Tests.</strong> <code>internal/ledger</code>,
+<code>internal/logfile</code> and <code>internal/tools</code> carry most
+of them; the root package tests scopes and the public API.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>record header   version, type (LOT 1, MEMORY 2, RECALL 3, SCOPE, VECTOR), id,
+                prevHash, keyID 0, signerKeyID 0, signature zeros,
+                contentDigest SHA-256(salt+data), written ms
+LOT structure   scope id, expiry, source type
+MEMORY struct.  scope id, expiry, role (memory | summary), legs [[ids]]
+RECALL struct.  target, mode (fair | strict), reason (untrusted | erase | expired), cause
+SCOPE           parent scope, kind (plain | tenant | shared); name in content
+in-memory node  kind, dead, redacted, role, scope, legs with dead-parent counts,
+                aliveLegs, effective expiry, children</code></pre>
+<p>Ids run 1, 2, 3 across one agent, recalls and scopes included.
+Provenance is structural: a memory's legs are kept through every
+erasure, so <code>Trace</code> still shows what an erased memory was
+built on (<code>internal/ledger/trace.go:42-62</code>). The only time on
+a record is when it was written; <code>Expires</code> is a TTL, not a
+validity interval. Scopes are a tree of SCOPE records, and each lot and
+memory points at one (<code>internal/ledger/state.go:82-92</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There are three reads: by id, a list of live memories newest first,
+and vector search. The search is exact cosine over every row, int8 in
+RAM with float32 re-scoring of the rows that could reach the top k, per
+the README. Filters and scope are applied as a mask inside the scan, so
+a filtered search is still the exact top k of what passes
+(<code>internal/ledger/vector.go:600-667</code>). There is no lexical or
+graph-ranked retrieval; the README says keyword search is planned.</p>
+<p>The engine does not assemble context. The CLI's <code>ask</code>
+sends the top ten memories to a chat model with an instruction to answer
+only from them. Over MCP the model reads results itself. A dead item is
+never returned by <code>Active</code> or <code>Search</code>, and its
+text is withheld by the MCP <code>get</code> and <code>trace</code> and
+by the HTTP <code>GET /v1/items/{id}</code> even while it is still on
+disk (<code>internal/tools/tools.go:1116-1128</code>,
+<code>internal/server/routes.go:233-234</code>). The library's own
+<code>Get</code> returns it to a Go caller.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous: one record, fsynced before the call returns,
+behind a per-agent write lock. The README measures about 200 durable
+writes per second per agent. A memory is searchable as soon as its
+vector is written; over MCP <code>remember</code> computes the vector
+before opening the store and saves the memory even when the embedding
+server fails (<code>internal/tools/tools.go:282-346</code>).</p>
+<p>There is no deduplication, consolidation or contradiction handling.
+<code>learn</code> re-reads every live lot on each run and stores
+whatever the model returns, duplicates included. There is no update: a
+correction is a new lot, a new memory and a recall of the old one with
+the new lot as its <code>because</code>. No background pass rewrites the
+store; <code>Compact</code> and <code>Expire</code> run when called, and
+<code>cheesedb serve</code> calls <code>Expire</code> once a minute per
+agent (<code>internal/server/server.go:78</code>,
+<code>:312-328</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>cheesedb mcp &lt;agent&gt;</code> serves one agent over stdio;
+no tool takes an agent or a scope, so the model cannot widen either. The
+tools are <code>add_lot</code>, <code>remember</code>,
+<code>recall</code>, <code>get</code>, <code>list_memories</code>,
+<code>trace</code> and, with an embedding model, <code>search</code>
+(<code>internal/tools/tools.go:81-170</code>). The tool descriptions and
+the server's instructions carry the whole discipline: register each
+source, cite legs, never cite a new lot for a conclusion.</p>
+<p><code>recall</code> erases by default
+(<code>internal/tools/tools.go:673-676</code>) and takes two calls. The
+first returns a preview and a confirm code; the second, with the code,
+recalls only if the removal is still exactly what was shown. If the
+client declared MCP elicitation, the server also asks the person in a
+form before the second call recalls
+(<code>cmd/cheesedb/mcp.go:176-232</code>, <code>:339-363</code>). The
+HTTP <code>/mcp</code> never asks.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance is enforced, and it is declared.</strong> The
+engine refuses a memory with no leg or with a dead parent, and the
+cascade follows the legs exactly. It cannot know that a memory was
+learned from a source no leg names. The README says so in its Limits,
+and the MCP instructions are the only defence against a model that cites
+the wrong lot.</p>
+<p><strong>The tombstone is withheld: a recall is keyed on the record
+id.</strong> The refusal to build on a recalled source is
+<code>ErrDeadParent</code> on a parent id
+(<code>internal/ledger/state.go:426-441</code>). <code>AddLotIn</code>
+checks the source type, role and scope path and nothing about the
+content (<code>internal/ledger/ledger.go:271-292</code>). The same web
+page added again is a new, live lot, and <code>learn</code> extracts
+from it again. The record format rules out a value key by design: each
+content digest covers a random 16-byte salt
+(<code>internal/record/record.go:143-170</code>), so two writes of the
+same text never share a digest, and an erased value leaves nothing to
+match against.</p>
+<p><strong>The trust state is withheld: alive or dead is a removal flag,
+not a verdict.</strong> The bit every read honours is set by a recall
+for being wrong, by a privacy erasure, by a TTL and by a scope erasure
+alike. The <code>Untrusted</code> reason is stored on the RECALL record
+and never read back: replay keeps only whether a recall was
+<code>Erase</code> (<code>internal/ledger/state.go:820-845</code>), and
+<code>Item</code> reports <code>Alive</code>, <code>Redacted</code>,
+<code>Expired</code> and a cause, not a reason
+(<code>internal/ledger/ledger.go:84-108</code>). No state holds a memory
+pending, and none returns to alive. It is the closest thing to a status
+the design has, and it is enforced everywhere a reader looks, including
+the write path's parent check and <code>learn</code>'s source list
+(<code>cmd/cheesedb/agent.go:53</code>).</p>
+<p><strong>Human review is withheld: the gate guards deletion, not
+admission, and it is advisory without elicitation.</strong> Nothing a
+model writes waits for anyone. The recall confirm code is returned to
+the model that asked, and the committed test helper
+<code>confirmed</code> makes both calls itself
+(<code>internal/tools/tools_test.go:52-62</code>). The threat model
+states the limit: without elicitation an injected model <em>"can make
+both"</em> (<code>THREAT_MODEL.md:46</code>). With elicitation the form
+is the person's, which is a real gate on recall and on nothing else.</p>
+<p><strong>Scope is a filter the token holder chooses.</strong> Every
+read path applies it, but <code>Agent.Scope</code> narrows a handle the
+caller already holds, and the code says <em>"It is a filter chosen by
+the caller, not a permission"</em> (<code>cheesedb.go:541-542</code>).
+Agent isolation is the stronger boundary: one folder and one token per
+agent, with the token stored only as a hash.</p>
+<p><strong>Integrity.</strong> Each record carries a CRC, a content
+digest and a chain hash. <code>Open</code> from a snapshot checks only
+the newer records and each segment's ends; <code>Verify</code> reads
+everything. A torn or damaged tail within the last batch is cut and the
+cut is recorded in a <code>cuts</code> file that every later open
+reports (<code>internal/logfile/logfile.go:130-153</code>). Anyone with
+write access to the folder can rebuild the chain, so detection needs the
+head kept outside the folder.</p>
+<p><strong>Deletion.</strong> <code>Erase</code> rewrites each affected
+segment without the content and erases the vectors first, so a crash
+leaves text that the next open finishes erasing
+(<code>internal/ledger/ledger.go:490-499</code>). <code>Untrusted</code>
+leaves the text on disk until <code>Compact</code>, and an MCP
+<code>recall</code> with <code>erase: false</code> does the same. Text
+sent to a hosted embedding server is outside any erase.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 350 test and fuzz functions in 57 files, run with
+<code>-race</code> on Linux and macOS, with <code>staticcheck</code> and
+<code>govulncheck</code> gating, <code>gosec</code> in report-only mode,
+and short fuzz runs of four decoders
+(<code>.github/workflows/test.yml</code>). I ran none of it; I read the
+tests.</p>
+<p>Two kinds of negative assertion carry <code>negative_eval</code>. On
+content, <code>TestSearchFindsAndForgets</code> recalls lot 3 through
+the MCP tools and asserts the search returns neither memory 5 nor 6,
+while memory 4, backed by two other lots, is still first
+(<code>internal/tools/search_test.go:77-103</code>). The result is
+non-empty by construction. On scope, <code>TestSearchInPlaces</code>
+compares each scoped search to the filtered prefix of the unfiltered
+ranking, with <code>acme-corp</code> and <code>nowhere</code> among the
+cases (<code>internal/ledger/scope_test.go:409-454</code>).
+<code>TestRecallRemovesVectors</code> asserts the exact surviving set
+after Fair and Strict recalls, before and after a reopen
+(<code>internal/ledger/vector_test.go:196-219</code>).</p>
+<p>Integrity is tested directly: an edited, removed or reordered record
+is corrupt, and a redaction keeps the chain
+(<code>internal/logfile/chain_test.go:54-131</code>).</p>
+<p>What is missing: no test adds a recalled source's text back as a new
+lot, which would document the re-assertion path; no crash test kills the
+process mid-write, which the README lists as roadmap.</p>
+<p>There is no paper. Committed benchmarks under
+<code>bench/results/v0.3.0</code> compare durable writes, reads and
+recall against SQLite, PostgreSQL and Neo4j models the author wrote.
+<code>bench/compare</code> runs one forgetting story against <a
+href="../graphiti/">Graphiti</a>, <a href="../mem0/">mem0</a>, <a
+href="../cognee/">Cognee</a> and <a href="../langmem/">LangMem</a> with
+raw output committed, and its README says recall quality was not
+measured.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Refuse a derived memory with no live source.</strong> One
+check at write time makes every later recall complete with respect to
+what was declared.</li>
+<li><strong>Count dead parents per leg.</strong> A recall updates one
+counter per child and stops where another leg holds, so its work is
+proportional to what it reaches.</li>
+<li><strong>Bind a destructive preview to its exact effect.</strong> A
+confirm code over the ids that would be removed, checked again under the
+write lock, cannot be reused when something new comes to depend on the
+target.</li>
+<li><strong>Redact content, keep structure.</strong> Erasing text and
+vectors while keeping ids, legs, times and the recall's cause leaves the
+log answering what was removed and why.</li>
+<li><strong>Withhold a recalled item's text on every agent-facing
+read</strong>, even while it is still on disk.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A recall keyed only on the record.</strong> Without a value
+key, the next ingestion of the same text undoes it. A digest of
+normalised text, checked at <code>AddLot</code>, would close it at the
+cost the salt was chosen to avoid.</li>
+<li><strong>A model-supplied confirm code as the only gate on a
+permanent delete.</strong> Without a channel the model cannot answer,
+the second call is a formality.</li>
+<li><strong>Storing a reason nothing reads.</strong> If
+<code>Untrusted</code> and <code>Expired</code> mean different things,
+put the difference where a reader can branch on it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a Go program that owns its agent loop, can state where
+each fact came from, and needs a forgotten source to take its
+conclusions with it. It suits an MCP agent less, because the
+completeness of every recall rests on the model citing its sources
+correctly, and nothing checks that. At a million memories the graph
+alone needs about 205 MB of RAM, 1.1 GB with a 768-value index, and each
+MCP search reloads the index, per the README's measurements. Anyone who
+needs keyword search, contradiction handling, review before a memory is
+acted on, or a production guarantee should not adopt it at this pin.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is a value-keyed refusal planned for a recalled source added again,
+and how would it sit beside the salted digest?</li>
+<li>Will the recall's reason reach the read model, so a caller can tell
+a disproved memory from an expired one?</li>
+<li>How often do MCP clients in practice support elicitation, which
+decides whether the recall gate is a person or a second call?</li>
+<li>What will "sessions approved by a person" in the roadmap gate:
+recall only, or writes too?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>internal/record/record.go</code>,
+<code>internal/logfile/logfile.go</code>,
+<code>internal/logfile/redact.go</code>,
+<code>internal/logfile/seal.go</code>,
+<code>internal/ledger/structure.go</code>,
+<code>internal/ledger/snapshot.go</code>.</li>
+<li><strong>State and recall:</strong>
+<code>internal/ledger/state.go</code>,
+<code>internal/ledger/ledger.go</code>,
+<code>internal/ledger/trace.go</code>.</li>
+<li><strong>Retrieval:</strong> <code>internal/ledger/filter.go</code>,
+<code>internal/ledger/vector.go</code>,
+<code>internal/vecindex/vecindex.go</code>.</li>
+<li><strong>Public API and scopes:</strong>
+<code>cheesedb.go</code>.</li>
+<li><strong>Agent surfaces:</strong>
+<code>internal/tools/tools.go</code>, <code>cmd/cheesedb/mcp.go</code>,
+<code>cmd/cheesedb/mcphttp.go</code>,
+<code>internal/server/server.go</code>,
+<code>internal/server/routes.go</code>,
+<code>cmd/cheesedb/search.go</code>,
+<code>cmd/cheesedb/agent.go</code>.</li>
+<li><strong>Tests:</strong> <code>internal/tools/search_test.go</code>,
+<code>internal/tools/tools_test.go</code>,
+<code>internal/ledger/scope_test.go</code>,
+<code>internal/ledger/vector_test.go</code>,
+<code>internal/logfile/chain_test.go</code>,
+<code>internal/logfile/redact_test.go</code>,
+<code>scope_test.go</code>.</li>
+<li><strong>Docs read:</strong> <code>README.md</code>,
+<code>ARCHITECTURE.md</code>, <code>THREAT_MODEL.md</code>,
+<code>SECURITY.md</code>, <code>CHANGELOG.md</code>,
+<code>bench/compare/README.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root, each with a control that ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'ContentDigest' -- '*.go' ':!*_test.go'</code>
+— six hits, all in <code>internal/record/record.go</code>; no ledger or
+write path compares a digest. Control:
+<code>git grep -c -E 'AddLotIn' -- '*.go' ':!*_test.go'</code> matches
+<code>cheesedb.go</code> and
+<code>internal/ledger/ledger.go</code>.</li>
+<li><code>git grep -n -E 'reason' -- internal/ledger/state.go</code> —
+the <code>eraseTargets</code> comment and the replay lines decoding a
+recall and testing <code>reason == Erase</code> or
+<code>!= Erase</code>; no read of <code>Untrusted</code> or
+<code>Expired</code>. Control: the same pattern on
+<code>internal/ledger/ledger.go</code> matches four lines.</li>
+<li><code>git grep -n -i -E 'valid_?from|valid_?until|valid_?to|validity|valid_at|event_?time' -- '*.go'</code>
+— no match. Control:
+<code>git grep -c -i -E 'written' -- internal/ledger/ledger.go</code>
+matches twelve lines.</li>
+<li><code>git grep -n -i -E 'bm25|fts5|keyword' -- '*.go'</code> — no
+match. Control: <code>git grep -c -i -E 'cosine' -- '*.go'</code>
+matches in three files.</li>
+<li><code>git grep -n -i -E 'pending|candidate|unverified|quarantine' -- internal/ledger/state.go internal/ledger/ledger.go</code>
+— only <code>pendingErase</code>, an unfinished erase; no admission
+state.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/govinargo-labs/cheesedb/commit/9ede05044a38b1517b513d046fee1e77cc770aaf"><code class="commit-id" title="9ede05044a38b1517b513d046fee1e77cc770aaf">9ede0504…</code></a>
+— first report, at 9ede050 (a README and diagram logo commit after the
+v0.7.0 docs, dated 11 December 2026). Three marks:
+<code>scope_enforced</code>, <code>audit_log</code> and
+<code>negative_eval</code>; <code>tombstone</code>,
+<code>trust_state</code> and <code>human_review</code> withheld with the
+reasons in <a href="#9-reliability-safety-and-trust">section 9</a>.
+Screened before reading: no auto-run, build-time or dependency findings.
+Read with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

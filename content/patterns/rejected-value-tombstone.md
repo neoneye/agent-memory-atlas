@@ -869,6 +869,8 @@ never assert anything is still returned.
 
 [Geniuz](../../systems/geniuz/) takes the same branch for images and tests it as intended. Its owner-only withdrawal keeps the image's row so the memories that showed it can say an image is unavailable, and erases the bytes, the SHA-256 and the size together. A CHECK constraint requires all three to be absent once `withdrawn_at` is set (`schema/schema.sql:119-135`, `src/db.rs:1757-1818`). The hash was also the deduplication key, so nothing remains to match. The withdrawal test asserts that the same bytes kept again come back as a new image with a new ID: *"the hash went with the bytes"* (`src/db.rs:2070-2072`). Note text has no withdrawal at all.
 
+[CheeseDB](../../systems/cheesedb/) salts every content digest, so the value cannot become the key. Each record's SHA-256 covers 16 random bytes before the data (`internal/record/record.go:143-170`), and a recall is a RECALL record naming a target id. The engine refuses a memory built on a recalled parent (`internal/ledger/state.go:426-441`), which stops re-derivation through the recalled lot and not through the same text added as a new one: `AddLotIn` checks the source type and scope and reads nothing of the content (`internal/ledger/ledger.go:271-292`), and the CLI's `learn` extracts from the new lot again.
+
 ### The refusal that reaches the inference
 
 [RCK](../../systems/rck/) is the instance that closes the loop this page has

@@ -632,6 +632,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [Epicode](../../systems/epicode/) writes its audit entries as memories, so the memory pipeline acts on them. Bulk quarantine, bulk restore and the dry-run confirm route each create an `op_audit`-labelled memory through the ordinary create path, and `GET /v1/operations/audit-log` lists them (`backend/src/bin/cloud/memory.rs:1485-1494`, `:1629-1638`, `:3262-3279`, `:3305-3318`). The create path returns the existing id for identical text, so a second identical operation leaves no entry, and a near-identical one can supersede its predecessor. Entries under 40 characters are candidates for `memory_improve`'s LLM rewrite, and any entry can be purged (`backend/src/engine/gateway.rs:232-249`, `backend/src/engine/scheduler/api.rs:925-997`). Single-memory forget, delete, update and restore, and every background mutation, write nothing.
 
+[CheeseDB](../../systems/cheesedb/) has no update verb, so the store is its own mutation record. Lots, memories, scopes and recalls are appended to a hash-chained log, and a removal is a RECALL record carrying target, mode, reason and the cause that showed the item wrong (`internal/ledger/ledger.go:440-501`). Erasure rewrites a segment without the content and keeps every header, structure and chain hash, so the log still says what existed, when, and why it went (`internal/logfile/redact.go:15-31`). There is no actor: the key and signer fields are reserved at zero.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

@@ -1401,6 +1401,15 @@ and any entry can be purged
 <code>backend/src/engine/scheduler/api.rs:925-997</code>). Single-memory
 forget, delete, update and restore, and every background mutation, write
 nothing.</p>
+<p><a href="../../systems/cheesedb/">CheeseDB</a> has no update verb, so
+the store is its own mutation record. Lots, memories, scopes and recalls
+are appended to a hash-chained log, and a removal is a RECALL record
+carrying target, mode, reason and the cause that showed the item wrong
+(<code>internal/ledger/ledger.go:440-501</code>). Erasure rewrites a
+segment without the content and keeps every header, structure and chain
+hash, so the log still says what existed, when, and why it went
+(<code>internal/logfile/redact.go:15-31</code>). There is no actor: the
+key and signer fields are reserved at zero.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>
