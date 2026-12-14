@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 985 reports.**
+**This page covers all 986 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9173,3 +9173,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 with no rider, an export of a private monorepo that gitignores the RFCs its code cites; 4,013 commits from 27 July to 11 December 2026, nearly all by one author, version 11.2.1; 143,067 lines of TypeScript and 562 committed test files, seven of them on the trajectory store. No capability mark.
 - Study when: you want procedure memory distilled deterministically from agent sessions with a recorded reason for admission and a durable feedback journal.
 - Do not copy when: admission must rest on evidence the agent cannot write, feedback must credit the procedure actually used, or a status change must keep a record out of what a task is served.
+
+### [`hermeneutic`](../systems/hermeneutic/)
+- Best idea: **the user's own words are the default lesson, and a rewritten interpretation is a separate, attributed kind.** `learn` without `--lesson` stores the correction verbatim as `source_verbatim` and `candidate`, with the corpus and record SHA-256 and a bounded episode snapshot, and `context` withholds it until `confirm` (`src/hermeneutic/lessons.py:291-364`, `:396`).
+- Second idea: an id over the lesson's content that leaves status out, re-checked on every load, so a confirmed lesson cannot be edited into another and stay confirmed; and automatic injection limited to eight fixed advice strings, so nothing from a log reaches the prompt as text (`lessons.py:154-156`, `:201-202`; `src/hermeneutic/compile.py:40-57`, `:367-386`).
+- Biggest risk: **the revocation is keyed on the corpus file as well as the value.** The id hashes `corpus_sha256`, `mine` rewrites the corpus, and `learn` never compares lesson text with revoked records, so a revoked correction returns as a new candidate after the next mining run, as `docs/lesson-memory.md:170-172` says (`lessons.py:316`, `:355-358`).
+- Second risk: the agent holds the approval: `learn --lesson` writes `active` and `confirm` is a verb on the CLI agents are told to run, with no actor recorded. Revoked records count toward the 100-lesson cap with no delete, and the miner cuts corrections to 800 characters before the truncation guard on `confirm` can see it.
+- Most reusable component: `_update`, `_parent` and `_read_at` in `src/hermeneutic/lessons.py`, a single-file store with symlink, hard-link, size and identity checks and atomic replacement that detects a concurrent writer; and `recall_lessons`'s two-term, half-coverage abstention rule.
+- Maturity impression: Apache-2.0; 5,006 lines of Python in 27 modules, 114 commits from 9 July to 13 December 2026 almost all by one author, version 0.1.16a2 for the lesson preview; 385 test functions, 25 of them on the lesson memory. Evaluation receipts are committed and labelled synthetic or private, and report no uplift on the frozen positive pairs. Three marks: `trust_state`, `scope_enforced`, `negative_eval`.
+- Study when: a correction should reach a later agent as the user's own words with its source, in one scope, and only after someone vouches for it.
+- Do not copy when: "forget that" must survive re-ingesting the logs, confirmation must be a person's act the agent cannot perform, or the store must grow past a hundred corrections including retired ones.

@@ -488,6 +488,8 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [Knowledge Compiler](../../systems/knowledge-compiler/) derives its tier from fields the writer supplies. `derive_trust_tier` returns `human-reviewed` when any `verified` entry newer than `generated.at` has a `by` beginning `human:`, `machine-confirmed` for any other actor, and `unverified` otherwise, so rewriting a note retires its old reviews without anyone editing them (`scripts/okf.py:2774-2807`). The input is the note's own frontmatter. The server's `kc_write_note` and its Gemini compile worker store model output without removing `verified` (`deploy/cloudrun-mcp/mcp_server.py:1194-1244`, `deploy/cloudrun-mcp/compiler_worker.py:563-573`), and the CLI's `--approve-human` defaults its actor to `$USER` (`scripts/vault_lint.py:700-731`). The tier then decides nothing: search prints it, and the only status read on the path multiplies a retired note's score by 0.4 (`scripts/vault_query.py:601-603`, `:875`). **A state derived from the producer's own fields is the producer's claim.**
 
+[Hermeneutic](../../systems/hermeneutic/) assigns the withholding state by which argument the writer omits. `learn` without an interpretation stores the user's correction as `candidate`, which `recall_lessons` skips until `confirm`; with `--lesson` the same call stores `active` (`src/hermeneutic/lessons.py:347-350`, `:396`). Both verbs sit on the CLI the agent is told to run, and no field records who confirmed. The filter is real and tested against the same query before and after confirmation (`tests/test_lessons.py:67-82`). The state withholds what the user said and admits what the agent paraphrased.
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.

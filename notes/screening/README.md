@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 984 of 985 screened at the report's current pin.**
+**Progress: 985 of 986 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,8 +17,8 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 479 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 452 |
+| Repositories with an auto-run surface (`RUNS`) | 480 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 453 |
 | Repositories with build-time execution (`EXEC`) | 706 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -216,6 +216,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`gsw-memory`](../../content/systems/gsw-memory.md) | `.claude/settings.json` |
 | [`guru-unus-lumen`](../../content/systems/guru-unus-lumen.md) | `.gitattributes` |
 | [`headroom`](../../content/systems/headroom.md) | `.claude-plugin/`, `.devcontainer/devcontainer.json`, `.github/copilot-instructions.md`, `plugins/headroom-agent-hooks/.claude-plugin/plugin.json`, `plugins/headroom-agent-hooks/hooks/`, `plugins/headroom-agent-hooks/hooks/hooks.json`, `server.json` |
+| [`hermeneutic`](../../content/systems/hermeneutic.md) | `claude-plugin/.claude-plugin/plugin.json`, `claude-plugin/hooks/`, `claude-plugin/hooks/hooks.json`, `hooks/`, `hooks/hooks.json` |
 | [`hermes-agent`](../../content/systems/hermes-agent.md) | `.envrc` |
 | [`hermes-fleet-memory`](../../content/systems/hermes-fleet-memory.md) | `.cursorrules` |
 | [`hindsight`](../../content/systems/hindsight.md) | `.claude-plugin/`, `.githooks/`, `hindsight-integrations/claude-code/.claude-plugin/plugin.json`, `hindsight-integrations/claude-code/.mcp.json`, `hindsight-integrations/claude-code/hooks/`, `hindsight-integrations/claude-code/hooks/hooks.json`, `hindsight-integrations/zcode/.claude-plugin/plugin.json`, `hindsight-integrations/zcode/hooks/` |

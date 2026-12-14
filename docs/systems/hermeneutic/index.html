@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python CLI that keeps a user's
+correction as a scoped, attributed lesson, withheld until confirmed, and
+returns it for a later similar instruction.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Hermeneutic — Agent Memory Atlas">
+    <meta property="og:description" content="A Python CLI that keeps a
+user's correction as a scoped, attributed lesson, withheld until
+confirmed, and returns it for a later similar instruction.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hermeneutic — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python CLI that keeps a
+user's correction as a scoped, attributed lesson, withheld until
+confirmed, and returns it for a later similar instruction.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Hermeneutic — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Hermeneutic",
+      "description": "A Python CLI that keeps a user's correction as a scoped, attributed lesson, withheld until confirmed, and returns it for a later similar instruction.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Correction memory for coding agents: a
+verbatim lesson waits as a candidate, and a revoked one is refused only
+when it returns byte for byte</p>
+          <h1>Hermeneutic</h1>
+          <p class="document-deck">A Python CLI that keeps a user's
+correction as a scoped, attributed lesson, withheld until confirmed, and
+returns it for a later similar instruction.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/hermes-labs-ai/hermeneutic">
+              <span>Source</span>
+              <strong>hermes-labs-ai/hermeneutic</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/hermes-labs-ai/hermeneutic/commit/661d728064ac65349b282169ef4deaa951d17bdd" title="661d728064ac65349b282169ef4deaa951d17bdd">
+              <span>Analyzed revision</span>
+              <code>661d7280…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/hermes-labs-ai--hermeneutic" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>hermes-labs-ai--hermeneutic</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml, CITATION.cff and
+codemeta.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>5,006
+lines of Python in 27 modules under src/hermeneutic; the lesson memory
+is lessons.py (481 lines), the older corpus path compile.py (394) and
+memory.py (141), the rest is the outgoing draft gate, its language
+adapters and the CLI</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>114
+commits from 9 July to 13 December 2026, 99 by Rolando Bosch under two
+author names and 12 by dependabot; package version 0.1.16a2, the lesson
+memory's preview</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>385
+test functions in 39 files (5,833 lines); tests/test_lessons.py holds 25
+for the lesson memory</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Hermeneutic is a Python CLI and library, from Hermes Labs, that turns
+a user's correction in a coding-agent log into a lesson a later agent
+can be handed. A lesson keeps the correction text verbatim with its
+source episode and fingerprints, waits as a <code>candidate</code> until
+confirmed, and is returned only for an exact scope and an instruction
+that shares words with its task examples. The notable part is how little
+it claims: no model writes a lesson, and the context it returns says
+current instructions win. The weak part is the revocation. It refuses a
+lesson only when the same bytes come back, and the agent the lesson is
+for can write an <code>active</code> one directly.</p>
+<p>Two memories share the package. The lesson memory
+(<code>lessons.py</code>) is the 0.1.16a2 preview and the subject of
+this report. The older corpus path mines corrections into
+<code>~/.hermeneutic/triples.jsonl</code>, searches them on request, and
+can inject one of eight fixed advice strings into every Claude Code
+prompt through an optional hook. Its corpus has no scope, no status and
+no delete verb. The rest of the package is a deterministic regex gate on
+outgoing drafts, which reads neither memory.</p>
+<p>No paper is attached. <code>CITATION.cff</code> and
+<code>.zenodo.json</code> cite the software itself (DOI
+<code>10.5281/zenodo.21652316</code>), and the evaluations are committed
+JSON receipts under <code>evals/</code>, read in <a
+href="#10-tests-evals-and-benchmarks">section 10</a>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A lesson is a correction someone has vouched for, in one
+scope.</strong> It is not extracted. The host names an episode by
+position, <code>triple-id-N</code>, in a mined corpus, and
+<code>learn</code> copies that episode's correction, capped at 800
+characters, into the record with the corpus's SHA-256, the line's
+SHA-256 and per-field truncation flags
+(<code>src/hermeneutic/lessons.py:291-323</code>). The original
+instruction becomes the lesson's one task example unless the host
+supplies <code>--when</code> (<code>:339-346</code>).</p>
+<p><strong>Three states, and two ways in.</strong> Without
+<code>--lesson</code>, the record is <code>source_verbatim</code> and
+enters as <code>candidate</code>; with it, <code>host_supplied</code>
+and enters as <code>active</code> (<code>:347-350</code>).
+<code>confirm</code> moves a candidate to <code>active</code>. It
+refuses a revoked record, and refuses a candidate whose correction was
+truncated, because the omitted text <em>"could contain a scope
+exception"</em> (<code>:463-481</code>,
+<code>docs/lesson-memory.md:172-174</code>). The guard does not see what
+<code>mine</code> cut: the miner stores a correction's first 800
+characters, the same number as the lesson's cap, so a mined correction
+never carries the flag (<code>src/hermeneutic/triples.py:266</code>).
+<code>revoke</code> sets <code>revoked</code> and keeps every field
+(<code>:446-460</code>). Nothing deletes a lesson, and nothing moves one
+back from <code>revoked</code>.</p>
+<p><strong>Identity is content.</strong> The id is a SHA-256 over
+version, interpretation, scope, lesson text, task examples and
+provenance, and excludes status (<code>:154-156</code>). Every load
+recomputes it and refuses a record whose content no longer matches
+(<code>:201-202</code>), so an edit to a confirmed lesson's text
+invalidates the store rather than passing as the confirmed thing. The
+same property makes the revocation narrow. <code>learn</code> refuses to
+add a record whose id already exists and returns the existing one,
+revoked or not (<code>:355-358</code>). Its docstring calls that
+<em>"Repeating a revoked lesson does not reactivate it"</em>
+(<code>:332</code>). Because the id hashes the whole corpus file,
+re-mining after one more session produces a new id for the same
+correction.</p>
+<p><strong>A triple is evidence, never a belief.</strong> The corpus
+path keeps every mined episode until the corpus is rewritten. Its review
+queue (<code>harvest</code>) has a <code>pending</code>,
+<code>accepted</code> or <code>rejected</code> field that a person edits
+by hand in the JSONL file; <code>promote</code> appends the accepted
+ones to the corpus (<code>src/hermeneutic/harvest.py:67</code>,
+<code>:203-229</code>). Nothing reads <code>rejected</code>.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A lesson becomes context only as active in an exact scope; revocation is checked by content-addressed id, which includes the hash of the whole corpus the episode came from</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A lesson becomes context only as active in an exact scope; revocation is checked by content-addressed id, which includes the hash of the whole corpus the episode came from
+flowchart TD
+  logs[&quot;Agent session logs&lt;br/&gt;Codex, Claude Code,&lt;br/&gt;OpenAI messages&quot;]
+  logs --&gt; mine[&quot;mine: correction regexes&lt;br/&gt;rewrites triples.jsonl&quot;]
+  mine --&gt; pick[&quot;Host names one episode&lt;br/&gt;triple-id-N&quot;]
+  pick --&gt; learn{&quot;learn&lt;br/&gt;--lesson given?&quot;}
+  learn --&gt;|&quot;no&quot;| cand[&quot;candidate&lt;br/&gt;source_verbatim&quot;]
+  learn --&gt;|&quot;yes&quot;| act[&quot;active&lt;br/&gt;host_supplied&quot;]
+  cand --&gt;|&quot;confirm&quot;| act
+  act --&gt;|&quot;revoke&quot;| rev[&quot;revoked&lt;br/&gt;record kept&quot;]
+  cand --&gt;|&quot;revoke&quot;| rev
+  rev --&gt;|&quot;confirm&quot;| refuse[&quot;refused&quot;]
+  pick ~~~ same
+  same{&quot;Re-learn: same id?&lt;br/&gt;hash of text, scope,&lt;br/&gt;examples, corpus SHA&quot;}
+  same --&gt;|&quot;yes&quot;| rev
+  same --&gt;|&quot;no: corpus re-mined&lt;br/&gt;or text differs&quot;| learn
+  act --&gt; read{&quot;context: status active&lt;br/&gt;and scope equal?&quot;}
+  read --&gt;|&quot;yes and two shared&lt;br/&gt;terms with an example&quot;| ctx[&quot;Up to five lessons&lt;br/&gt;with usage note&quot;]
+  read --&gt;|&quot;no&quot;| none[&quot;Not returned&quot;]
+  mine ~~~ hook
+  hook[&quot;Optional prompt hook:&lt;br/&gt;whole corpus, no scope,&lt;br/&gt;eight advice strings&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python package, <code>hermeneutic</code>, with no required
+runtime dependency (<code>pyproject.toml:46</code>). It is a CLI
+(<code>src/hermeneutic/cli.py</code>) and the same functions exported
+from <code>src/hermeneutic/__init__.py</code>. There is no server,
+database or daemon, and no MCP server.</p>
+<p>The lesson memory is one JSON file at a path the caller must name on
+every call; its parent directory must exist and no component may be a
+symlink (<code>src/hermeneutic/lessons.py:97-113</code>). The corpus
+path keeps <code>triples.jsonl</code> and <code>embeddings.json</code>
+under <code>~/.hermeneutic</code>, or <code>HERMENEUTIC_HOME</code>
+(<code>src/hermeneutic/compile.py:27</code>, <code>:391-394</code>).</p>
+<p>Beside the memory sit the outgoing draft gate
+(<code>gates/regex.py</code>, eight language adapters under
+<code>lang/</code>) and an optional caller-composed Router
+(<code>router.py</code>, <code>gates/rubric.py</code>,
+<code>gates/twin.py</code>). Telemetry of gate fires and compile
+injections is opt-in local JSONL (<code>telemetry.py</code>). The host
+adapters are Stop hooks for Claude Code and Codex, an after-agent hook
+for Gemini CLI, a Stop hook for Qwen Code, a Hermes Agent output
+transform and an OpenClaw reply hook. Every one of those hooks runs the
+draft gate; none reads or writes lesson memory.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run for lessons:
+<code>pip install hermeneutic==0.1.16a2</code> and a writable directory.
+No API key, model or network is used, and a test asserts that no socket
+opens (<code>tests/test_lessons.py:289-296</code>). Semantic and hybrid
+recall and the compile hook need a local Ollama with
+<code>nomic-embed-text</code>; the hook fails soft to no injection when
+it is absent. The store is human-readable JSON, but it is not
+hand-repairable: editing a lesson's text breaks its id and every later
+call on the file fails until the edit is undone
+(<code>tests/test_lessons.py:214-220</code>). A crash mid-update leaves
+a lock file that must be removed by hand, as the error message says
+(<code>lessons.py:246-250</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong>
+<code>hermeneutic mine DIR --format codex|claude-code|openai</code>
+reads session files, and for each user turn matching one of 19
+correction regexes (<code>^\s*no[\s,.!]</code>,
+<code>^\s*actually[,\s]</code>, <code>\bi said\b</code> and others)
+emits a triple of the preceding prompt, the assistant turn, the
+correction and the next assistant turn
+(<code>src/hermeneutic/triples.py:19-39</code>, <code>:202-207</code>,
+<code>:216-269</code>). The CLI opens <code>--out</code> for writing, so
+a re-mine rewrites the corpus (<code>src/hermeneutic/cli.py:21</code>,
+<code>:41-60</code>).</p>
+<p><strong>Teach.</strong>
+<code>learn --triples --evidence triple-id-N --scope S --memory F [--lesson T] [--when E ...]</code>
+→ <code>_cmd_lesson_memory</code> → <code>learn_lesson</code>
+(<code>cli.py:183-214</code>, <code>:749-756</code>;
+<code>lessons.py:326-364</code>). <code>_provenance</code> re-reads the
+whole corpus under the size cap, validates every line strictly and
+selects the Nth nonblank one (<code>lessons.py:291-323</code>).</p>
+<p><strong>State change.</strong> <code>confirm_lesson</code> and
+<code>revoke_lesson</code> each run a closure inside
+<code>_update</code>, which takes an <code>O_EXCL</code> lock beside the
+file, loads and validates every record, writes a temporary file, fsyncs
+it, checks that the parent and the target are unchanged,
+<code>os.replace</code>s, and fsyncs the directory
+(<code>lessons.py:243-288</code>, <code>:446-481</code>).</p>
+<p><strong>Retrieve.</strong>
+<code>context INSTRUCTION --scope S --memory F</code> →
+<code>render_context</code> → <code>recall_lessons</code>
+(<code>lessons.py:377-436</code>). It filters on status and scope
+(<code>:396</code>), scores each task example by shared terms, and wraps
+the selection in the <code>USAGE</code> text (<code>:37-43</code>).
+<code>--disabled</code> returns empty context without opening the file
+(<code>:387-390</code>).</p>
+<p><strong>Corpus search and injection.</strong> <code>recall</code> →
+<code>memory.recall</code> with <code>keyword</code>,
+<code>semantic</code> or <code>hybrid</code>
+(<code>src/hermeneutic/memory.py:75-141</code>).
+<code>install-compile-hook</code> writes
+<code>~/.claude/hooks/hermeneutic-compile.py</code> and registers it on
+<code>UserPromptSubmit</code>; it pipes each prompt to
+<code>hermeneutic compile</code> and returns the output as
+<code>additionalContext</code>
+(<code>src/hermeneutic/install_hook.py:27-66</code>,
+<code>:247-310</code>). <code>compile_prompt</code> embeds the prompt,
+keeps vectors above the threshold, buckets each hit by regex over its
+correction text, drops unbucketed hits, and emits one line per bucket
+(<code>src/hermeneutic/compile.py:283-386</code>).</p>
+<p><strong>Review queue.</strong> <code>harvest</code> replays the draft
+gate over logs and classifies turns; <code>promote</code> appends
+<code>accepted</code> records to a corpus
+(<code>src/hermeneutic/harvest.py:180-229</code>,
+<code>cli.py:472-532</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A lesson record has exactly eight keys and a load rejects any other
+shape: <code>id</code>, <code>version</code> (1), <code>status</code>,
+<code>interpretation</code>, <code>scope</code> (up to 128 characters,
+no control characters or edge whitespace), <code>lesson</code> (up to
+1,200 characters), <code>when</code> (one to eight unique examples of up
+to 240), and <code>provenance</code> (<code>lessons.py:159-202</code>).
+Provenance is <code>evidence</code>, <code>corpus_sha256</code>,
+<code>record_sha256</code>, an <code>episode</code> snapshot of six
+fields with per-field caps, and a <code>truncated</code> flag per field
+(<code>:26-29</code>, <code>:178-197</code>). The store wraps the list
+with <code>schema_version</code> and a <code>revision</code> counter
+incremented on each change (<code>:205-224</code>,
+<code>:257</code>).</p>
+<p>No field records when a lesson was learned, confirmed or revoked. The
+episode snapshot keeps the source log's <code>timestamp</code> as text,
+which is the only time in the record. There is no actor field: who
+confirmed a lesson is not stored.</p>
+<p>Scope is the only partition. It is an opaque label the host chooses;
+the package assigns none and does not derive one from the working
+directory. The corpus triple has six string fields and no scope, status
+or id beyond its line position
+(<code>src/hermeneutic/compile.py:187-226</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Lessons are matched on task examples, never on the lesson
+text.</strong> Terms are casefolded letter runs of three or more, minus
+a stopword list (<code>lessons.py:30-36</code>, <code>:367-368</code>).
+An example qualifies when the instruction and the example share at least
+<code>min(2, |query|, |example|)</code> terms and the shared set covers
+at least half of each (<code>:399-409</code>). A single shared term
+qualifies only when one side has one term, and is flagged
+<code>weak_match</code> (<code>:412</code>). Ranking is the smaller
+coverage, then the shared count, then the id (<code>:416-421</code>). At
+most five lessons return.</p>
+<p>The consequence is deliberate abstention. <em>"Wash up after
+supper"</em> does not retrieve a lesson taught on <em>"Wash the
+dishes"</em>, while <em>"Buy dishes."</em> retrieves one taught on
+<em>"Do the dishes."</em>, and a test pins both
+(<code>tests/test_lessons.py:94-109</code>). Conflicting lessons are all
+returned and the usage note says not to choose silently
+(<code>:142-147</code>).</p>
+<p><strong>The corpus path ranks differently.</strong>
+<code>recall</code> defaults to token overlap with IDF over prompt plus
+correction, and returns previews of up to 800 characters of correction
+text (<code>memory.py:13-72</code>, <code>:125-140</code>). The compile
+hook uses only the embedding arm, threshold 0.4 and <code>k</code> 5 at
+the CLI (<code>cli.py:846-847</code>). It never emits correction text:
+each bucket line is a fixed advice string, such as <em>"do only what was
+asked; no volunteered orchestration or extra refactors"</em>, with
+evidence ids appended (<code>compile.py:40-57</code>,
+<code>:367-386</code>). A correction that matches none of the eight
+bucket regexes cannot reach the prompt. If the corpus changes after
+indexing, compile returns nothing until <code>compile-index</code> is
+re-run (<code>compile.py:323-327</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every write is an explicit call. No hook, background pass or model
+writes a lesson; <code>tests/test_lessons.py:289-296</code> asserts the
+learn path needs no network. Writes block the caller for a file read,
+validate and replace, and a lesson is retrievable as soon as
+<code>learn</code> (host-supplied) or <code>confirm</code> (candidate)
+returns.</p>
+<p>Deduplication is by id only (<code>lessons.py:355-358</code>). Two
+interpretations of one episode are two lessons. The same correction text
+learned under a new <code>--when</code>, a new scope, or from a re-mined
+corpus is a new lesson.</p>
+<p><strong>The 100-record cap counts tombstones.</strong>
+<code>learn</code> refuses at
+<code>len(store["lessons"]) &gt;= MAX_LESSONS</code>, and revoked
+records stay in the list (<code>:20</code>, <code>:359-360</code>). With
+no delete verb, the 101st lesson ever taught to a file cannot be stored.
+Making room means editing the JSON by hand, which is possible because
+removing a whole record leaves the others' ids valid.</p>
+<p>The corpus is rewritten by <code>mine</code> and appended by
+<code>promote</code>. Neither consults a lesson, and a lesson's
+<code>triple-id-N</code> names a position in the corpus as it was. After
+a re-mine the same number may name another episode; the stored snapshot
+and <code>record_sha256</code> keep the lesson's own evidence
+intact.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The lesson path is pure Python over one file of at most 1 MiB, with
+no model call. The compile hook adds one Ollama embedding and a scan of
+every indexed vector per prompt, under a four-second subprocess timeout
+(<code>install_hook.py:49-53</code>). Its injection is a few lines and
+sits in Claude Code's per-prompt <code>additionalContext</code>, not the
+system prompt. Nothing rewrites the store in the background.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><strong>The agent is the operator.</strong> The integration recipe is
+a standing project instruction telling the agent to run
+<code>hermeneutic context '&lt;current instruction&gt;' --scope ... --memory ...</code>
+through its shell before acting
+(<code>integrations/lesson-context.md:24-38</code>). The same agent
+holds <code>learn</code>, <code>confirm</code> and <code>revoke</code>,
+since they are subcommands of the same binary
+(<code>cli.py:749-779</code>). <code>AGENTS.md</code>, addressed to
+<em>"AI coding agents and host applications"</em>, describes the flow as
+<em>"inspect it with <code>lessons</code> and activate it with
+<code>confirm</code>"</em> (<code>AGENTS.md:3-4</code>,
+<code>:19-21</code>).</p>
+<p><strong>What reaches a prompt automatically is the corpus path, not
+lessons.</strong> The README says <em>"No automatic global host hook is
+installed"</em> for lessons (<code>README.md:125</code>). The optional
+<code>install-compile-hook</code> is the one automatic injection, and it
+reads the scope-free corpus.</p>
+<p>Adapting it to another host costs a shell tool and an instruction.
+The Python API takes the same arguments, and <code>render_context</code>
+returns the <code>context</code> string and the full matches for a host
+to insert or not.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance is strong; authority is not recorded.</strong>
+Every lesson carries the bytes it came from, fingerprinted, and a host
+can check <code>record_sha256</code> against the corpus. What the record
+does not say is who confirmed it or when. <code>interpretation</code>
+records whether the text is the user's correction or someone's reading
+of it, which is the distinction that matters most here.</p>
+<p><strong>The candidate state is a withholding state, and the producer
+has a way around it.</strong> A source-verbatim lesson is invisible to
+<code>context</code> until confirmed (<code>lessons.py:396</code>). A
+host-supplied one is not: <code>learn --lesson</code> writes
+<code>active</code> (<code>:348</code>), and the agent that calls
+<code>learn</code> chooses whether to pass <code>--lesson</code>. That
+is why <code>human_review</code> is withheld below: the agent told to
+run <code>context</code> can write a lesson that <code>context</code>
+returns, with no second party.</p>
+<p><strong><code>human_review</code>: withheld.</strong> The queue
+exists and its read path honours it, but the rubric's question has two
+yes answers. The producer can set the approved state by supplying an
+interpretation, and the approve verb, <code>confirm</code>, sits on the
+same CLI the agent is instructed to run. Nothing checks a terminal, a
+principal or a token. The harvest queue fails for the same reason and
+one more: its <code>rejected</code> value has no reader.</p>
+<p><strong><code>tombstone</code>: withheld, and the near-miss is
+close.</strong> Revocation keeps the record, and <code>learn</code>
+returns the revoked record when the same id comes back, which a test
+pins (<code>tests/test_lessons.py:55-64</code>). The id is keyed on the
+value, but on the value plus <code>corpus_sha256</code>, the hash of the
+whole mined file (<code>lessons.py:154-156</code>, <code>:316</code>).
+<code>mine</code> rewrites that file, so the same correction learned
+after the next session is a new id and a new candidate. The docs say so:
+<em>"changing the source corpus fingerprint or interpreted content
+creates a different identity"</em>
+(<code>docs/lesson-memory.md:170-172</code>). <code>learn_lesson</code>
+never compares lesson text against revoked records. Keying the refusal
+on <code>(scope, lesson)</code> or on <code>record_sha256</code> alone
+would close it.</p>
+<p><strong>Prompt-injected memories.</strong> A mined correction is
+whatever a user turn said after a regex matched. The usage note frames
+returned lessons as <em>"historical context"</em> and says current
+instructions take precedence (<code>lessons.py:37-43</code>), which is a
+request to the model. The compile hook is the more robust design here:
+it injects only fixed advice strings, so nothing from the logs reaches
+the prompt as text.</p>
+<p><strong>Scope.</strong> Lesson reads compare scope exactly, case
+included (<code>tests/test_lessons.py:134-139</code>).
+<code>inspect_lessons</code> returns every scope, and the corpus path
+has none: the documented Claude Code setup mines
+<code>~/.claude/projects/*/</code> into one corpus, so the compile hook
+draws on every project's corrections for every prompt
+(<code>integrations/claude-code.md:86-93</code>). Because the hook
+injects only bucket advice and evidence ids, what crosses projects is
+the advice choice, not the text. <code>recall</code> returns correction
+text from the whole corpus.</p>
+<p><strong>The truncation guard sits after the truncation.</strong>
+<code>confirm</code> refuses a source-verbatim candidate whose
+correction exceeded 800 characters (<code>lessons.py:474-475</code>).
+<code>mine_file</code> has already cut every correction to 800
+(<code>triples.py:266</code>), and <code>harvest</code> cuts the
+reaction <code>promote</code> turns into one to 800 as well
+(<code>harvest.py:172</code>). A long correction mined from logs reaches
+<code>confirm</code> as a complete-looking 800 characters, and the scope
+exception the guard exists for can be in the part that is gone. Only a
+corpus written by some other tool trips it.</p>
+<p><strong>File safety is thorough.</strong> Reads refuse symlinks in
+any path component, hard-linked files, oversize input and a file that
+changed during the read; writes are atomic, mode <code>0600</code>, and
+detect a concurrent writer before replacing
+(<code>lessons.py:97-151</code>, <code>:234-288</code>). Tests cover
+each case (<code>tests/test_lessons.py:165-287</code>).</p>
+<p><strong>Bitemporal and audit: no.</strong> No lesson field holds a
+time, and the store keeps only current status plus a revision counter;
+no event record of <code>learn</code>, <code>confirm</code> or
+<code>revoke</code> exists. Telemetry, when enabled, records gate fires
+and compile injections, not lesson mutations
+(<code>src/hermeneutic/telemetry.py:19-40</code>,
+<code>:225-247</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>Read only; I ran nothing. The suite is 385 test functions in 39
+files. <code>tests/test_lessons.py</code> covers the lesson state
+machine, matching thresholds, scope, provenance, malformed stores,
+symlinks, concurrent writers, atomic failure and CLI error output.</p>
+<p><strong>Negative retrieval cases, each with a control in the same
+test.</strong>
+<code>test_source_candidate_requires_confirmation_and_no_duplicate_rule_authoring</code>
+asserts that an instruction sharing three terms with the lesson's
+example returns nothing while the lesson is a candidate, and returns it
+once confirmed (<code>tests/test_lessons.py:67-82</code>).
+<code>test_learn_context_inspect_revoke_preserves_provenance</code>
+returns the active lesson, revokes it, and asserts the next recall is
+empty (<code>:31-52</code>). <code>scripts/check-lesson-demo.py</code>
+repeats both against the installed CLI (<code>:209-216</code>,
+<code>:290-295</code>). Each fixture store holds one lesson, so the
+excluded result is empty, not a populated set minus one record. The
+scope case at <code>:134-139</code> has no positive control in its own
+test; the same fixture and query match in
+<code>test_no_network_and_no_implicit_corpus_learning</code>
+(<code>:289-296</code>).</p>
+<p><strong>Committed evaluation receipts, read as data.</strong> The
+frozen Codex comparison completed its three positive tasks 3/3 with
+memory and 3/3 without
+(<code>evals/lesson-transfer/fresh-agent-results.json</code>, summarised
+at <code>README.md:132-135</code>). A counterfactual case went from 0/1
+to 1/1 exact completion with a confirmed lesson
+(<code>README.md:137-143</code>). The public retrieval regression, at
+package 0.1.15 over 12 synthetic episodes, records keyword recall
+finding the target in 15 of 18 positive trials and returning nothing in
+4 of 8 negative ones
+(<code>evals/correction-memory/public/results.json</code>). The
+leave-one-out run of the compile hook reports 88 same-bucket hits in 104
+trials on a 346-triple private corpus that is not committed
+(<code>evals/leave-one-out/RESULTS.md:7-18</code>). The internal corpus
+results say the same about their source: <em>"Source logs, corpus and
+query cases remain private"</em>
+(<code>evals/correction-memory/RESULTS.md:5-7</code>).</p>
+<p>The READMEs label every result synthetic or private and say none
+establishes general effectiveness. Missing: a test that a revoked lesson
+stays refused after a re-mine, a test of the 100-record cap with
+tombstones, and a truncation test whose corpus comes from
+<code>mine</code> rather than a hand-written triple
+(<code>tests/test_lessons.py:112-123</code> writes 801 characters
+directly).</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep the user's correction verbatim as the default
+lesson,</strong> and make a rewritten interpretation a separate,
+attributed kind. The difference between what was said and what someone
+took it to mean is the provenance that matters.</li>
+<li><strong>Hash the content into the id and leave status out of the
+hash.</strong> A confirmed lesson cannot be edited into something else
+and stay confirmed.</li>
+<li><strong>Match on task examples, not on the lesson,</strong> with a
+floor on shared terms and coverage. Abstaining on a paraphrase is
+cheaper than injecting the wrong lesson.</li>
+<li><strong>Inject a fixed vocabulary, not retrieved text,</strong>
+where the read is automatic. The compile hook's eight advice strings
+cannot carry an injected instruction from a log.</li>
+<li><strong>Refuse to confirm a truncated source.</strong> The cut-off
+text may hold the exception. Record the length at ingest, not at the
+copy, or an ingester that truncates first will hide it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A revocation keyed on the file the evidence came
+from.</strong> Key the refusal on the value in its scope, or it lasts
+until the next ingest.</li>
+<li><strong>A cap that counts tombstones, with no way to retire
+one.</strong> The store fills with refusals.</li>
+<li><strong>An approve verb on the same command line the agent is told
+to run,</strong> and a flag that skips the queue. Put confirmation where
+the agent cannot reach, or record who confirmed.</li>
+<li><strong>Two memories with different scope models in one
+package.</strong> The scoped one is the preview; the unscoped one is the
+one with a hook.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who wants a small, auditable set of
+corrections handed to an agent, and who will run <code>confirm</code>
+and <code>revoke</code> themselves. It assumes a host that follows a
+standing instruction to call <code>context</code>, and a person who
+reads the candidates. It is not a recall system: lexical matching on a
+few examples misses most paraphrases by design. A team, or anyone who
+needs "forget that" to survive the next mining run, needs a value-keyed
+refusal and a confirmation the agent cannot issue.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should the revocation key drop <code>corpus_sha256</code>, or should
+<code>learn</code> refuse a candidate whose <code>(scope, lesson)</code>
+matches a revoked record?</li>
+<li>Is confirmation meant to be a person's act? If so, would an actor
+field or a terminal check on <code>confirm</code> follow?</li>
+<li>Will the compile hook gain a scope, or be retired in favour of
+lessons?</li>
+<li>How is a full store meant to be cleared once revoked records reach
+the cap?</li>
+<li>Should <code>mine</code> record each correction's full length, so
+the truncation guard on <code>confirm</code> can fire for mined
+corpora?</li>
+<li>Do the frozen Codex runs extend beyond the three positive and three
+control pairs committed?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Lesson memory:</strong>
+<code>src/hermeneutic/lessons.py</code> (<code>learn_lesson</code>,
+<code>confirm_lesson</code>, <code>revoke_lesson</code>,
+<code>recall_lessons</code>, <code>render_context</code>,
+<code>inspect_lessons</code>, <code>_update</code>,
+<code>_provenance</code>, <code>_lesson_id</code>),
+<code>docs/lesson-memory.md</code>,
+<code>integrations/lesson-context.md</code>.</li>
+<li><strong>Corpus, search and injection:</strong>
+<code>src/hermeneutic/triples.py</code>,
+<code>src/hermeneutic/memory.py</code>,
+<code>src/hermeneutic/compile.py</code>,
+<code>src/hermeneutic/install_hook.py</code>.</li>
+<li><strong>Review queue:</strong>
+<code>src/hermeneutic/harvest.py</code>.</li>
+<li><strong>CLI:</strong> <code>src/hermeneutic/cli.py</code>.</li>
+<li><strong>Host adapters (draft gate only):</strong>
+<code>claude-plugin/</code>, <code>codex-plugin/</code>,
+<code>hooks/hooks.json</code>, <code>integrations/gemini-cli/</code>,
+<code>integrations/openclaw/</code>,
+<code>src/hermeneutic/hermes_agent_plugin.py</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>tests/test_lessons.py</code>, <code>tests/test_memory.py</code>,
+<code>scripts/check-lesson-demo.py</code>,
+<code>evals/lesson-transfer/</code>,
+<code>evals/correction-memory/</code>,
+<code>evals/leave-one-out/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'learn_lesson|confirm_lesson|revoke_lesson|render_context|recall_lessons' -- ':!tests' ':!docs' ':!*.md'</code>
+— <code>__init__.py</code> exports, <code>cli.py:186-206</code> and the
+definitions in <code>lessons.py</code>; no hook or background
+caller.</li>
+<li><code>git grep -n -E 'lessons|"context"|learn' -- claude-plugin codex-plugin hooks 'integrations/*.py' 'integrations/*/*.py' 'integrations/openclaw/*.ts' 'integrations/openclaw/*.mjs' src/hermeneutic/hermes_agent_plugin.py src/hermeneutic/install_hook.py</code>
+— no match; control
+<code>git grep -c -E 'gate' -- claude-plugin/scripts/hermeneutic-gate.py</code>
+returns 7.</li>
+<li><code>git grep -n -i -E 'created_at|updated_at|valid_from|valid_to|datetime|time\.time' -- src/hermeneutic/lessons.py</code>
+— no match; control
+<code>git grep -c -E 'revision' -- src/hermeneutic/lessons.py</code>
+returns 7.</li>
+<li><code>git grep -n -i -E 'audit|history|event' -- src/hermeneutic/lessons.py</code>
+— no match.</li>
+<li><code>git grep -n -i -E 'scope' -- src/hermeneutic/memory.py src/hermeneutic/compile.py src/hermeneutic/triples.py</code>
+— one hit, the <code>scope_creep</code> bucket regex at
+<code>compile.py:49</code>; control
+<code>git grep -c -i scope -- src/hermeneutic/lessons.py</code> returns
+18.</li>
+<li><code>git grep -n -E '\["status"\]|\.get\("status"\)' -- src</code>
+— <code>harvest.py:218</code> (accepted only) and
+<code>lessons.py:165</code>, <code>:198</code>, <code>:396</code>,
+<code>:455-478</code>; nothing reads a harvest <code>rejected</code>
+value.</li>
+<li><code>git grep -n -E 'unlink|os\.remove|rmtree|\.pop\(|del ' -- src/hermeneutic/lessons.py</code>
+— the temporary file and the lock at <code>:282</code>,
+<code>:288</code>; no record is removed.</li>
+<li><code>git grep -n -i -E 'mcp|fastmcp' -- src</code> — no match;
+control <code>git grep -c -i 'argparse' -- src/hermeneutic/cli.py</code>
+returns 20.</li>
+<li><code>git grep -n -i -E 'arxiv|doi|zenodo' -- ':!evals'</code> —
+<code>.zenodo.json:26</code>, the software DOI; no paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/hermes-labs-ai/hermeneutic/commit/661d728064ac65349b282169ef4deaa951d17bdd"><code class="commit-id" title="661d728064ac65349b282169ef4deaa951d17bdd">661d7280…</code></a>
+— first report, at the merge of pull request #91 dated 13 December 2026,
+package version 0.1.16a2. Three marks: <code>trust_state</code>,
+<code>scope_enforced</code> and <code>negative_eval</code>, on the
+lesson memory; <code>tombstone</code> and <code>human_review</code>
+withheld as near-misses (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: Claude Code and Codex plugin hooks and a Gemini hook run only
+the draft gate, <code>AGENTS.md</code> and <code>CLAUDE.md</code> were
+read as data, and one dependency file is inside the cooldown. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

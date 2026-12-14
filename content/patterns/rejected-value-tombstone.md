@@ -1180,6 +1180,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 [cc-memory](../../systems/cc-memory/) keeps the value key on the retired row and filters it out of every lookup. Archiving sets `is_active = 0` and leaves the row's case-folded SHA-256 prefix in `content_hash`, and nothing deletes a memory row (`cc_memory/core/db.py:183-190`). The reconcile transaction's duplicate check, `find_by_hash` and the partial unique index all read `is_active = 1` only (`cc_memory/core/db.py:1890-1897`, `:2693-2702`, `:1313-1316`), and the extractor is shown active rows only. A sentence a person archived through `/cc-mem archive`, whose docstring names the wrong-memory case it exists for, is inserted again as an active row the next time extraction produces it (`cc_memory/cli/mem.py:1581-1592`). One more lookup, over archived rows a person retired, would make the archive a refusal; the row records no actor, so that needs a column first.
 
+[Hermeneutic](../../systems/hermeneutic/) keys the refusal on the value and on the file it was read from. A revoked lesson keeps its record, and `learn` returns it unchanged when the same content-addressed id comes back, which a test pins (`src/hermeneutic/lessons.py:154-156`, `:355-358`; `tests/test_lessons.py:55-64`). The id hashes the lesson text, scope and examples, and also `corpus_sha256`, the digest of the whole mined corpus (`lessons.py:316`). `mine` rewrites that corpus, so the same correction learned after one more session is a new id and a new candidate, as the project's own docs say. Hashing `(scope, lesson)` alone would have made it a tombstone.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a
