@@ -619,6 +619,25 @@ marks the cycle rolled back having reversed nothing
 <code>internal/dreaming/retention.go:44-104</code>). <strong>A rollback
 is only as wide as the switch that reads the log; test it against every
 operation the writer can emit.</strong></p>
+<p><strong><a href="../../systems/cross-agent-memory-kit/">Cross-Agent
+Memory Kit</a> builds the failure ladder on one trigger of three and
+keys completion on the wrong thing.</strong> Its Codex scanner records
+each failure with an attempt count, backs off from an hour doubling to a
+seven-day cap, quarantines after three attempts, trips a circuit breaker
+after three in a row, saves state atomically after each session and
+holds a <code>flock</code>
+(<code>wrappers/codex_session_scan.py:45-64</code>,
+<code>:323-327</code>, <code>:351-388</code>). The Cursor scanner
+retries a failing session every night without a cap, and the Claude hook
+gets one attempt (<code>wrappers/cursor_session_scan.py:78-80</code>).
+Completion is keyed on the session id, and the recorded
+<code>mtime</code> is never compared, so a resumed session's later turns
+are never processed
+(<code>wrappers/codex_session_scan.py:174-177</code>,
+<code>:344</code>). The schedule drains five oldest-first from a 14-day
+window, so a backlog past that rate ages out with no failure record.
+<strong>Mark done against a watermark of the input, not its name, and
+record what a window drops.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>

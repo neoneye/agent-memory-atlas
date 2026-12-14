@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 998 reports.**
+**This page covers all 999 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9303,3 +9303,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 with no rider, the default extractor under the Gemma Terms of Use; SECURITY.md asks for private reports; 9,408 commits from 27 May to 14 December 2026 under one maintainer account, 5,265 over 6,586 non-merge commits co-authored by Claude or Codex; version 0.30.0; 174,608 lines of Rust in the daemon, 4,723 Rust tests and parity harnesses with compiled-in mutants; the README's benchmarks ran on a Python engine since deleted. Three marks: `tombstone`, `trust_state`, `negative_eval`.
 - Study when: you want consolidation that cannot undo a person's graph edit, contested values that stay out of retrieval, and a forget that follows derivations back to their sources.
 - Do not copy when: a rejected fact must stay rejected, provenance must be verified rather than declared, projects or users must be kept apart, or a person must clear a review the agent cannot.
+
+### [`cross-agent-memory-kit`](../systems/cross-agent-memory-kit/)
+- Best idea: Provenance on every distilled row that names the source agent, session and ingestion path and the distiller's provider and model, so memories written by a swapped-in model stay identifiable.
+- Second idea: A run ledger, `distill_runs`, that records skipped, empty and failed runs as well as stored ones, so silent loss and token cost are the same query.
+- Biggest risk: The scanners mark a session processed by id and never compare its `mtime`, so turns added to a resumed session are never distilled; with five sessions a day against a 14-day lookback, an excess backlog ages out unrecorded.
+- Second risk: The distiller's JSON is stored unreviewed and never compared with the store, and a correction is a new `feedback` fact beside the one it corrects; the README's manual hook command runs under system Python, where storage fails after the model call is paid.
+- Most reusable component: The adapter, wrapper and engine split, with the Codex scanner's per-session state, exponential backoff, quarantine, circuit breaker and single-instance lock.
+- Maturity impression: MIT, no rider; 3,837 lines of Python in 23 files outside tests; 12 commits by one author from 3 June to 6 November 2026; 27 unittest cases, none on the storage path; MCP Memory Service installed unpinned.
+- Study when: Wiring automatic post-session capture for several coding-agent CLIs into one existing store.
+- Do not copy when: Memory has to be reviewed, corrected or kept per project; the kit has no surface for any of those.

@@ -1074,6 +1074,8 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [Jarvis](../../systems/sunnyhuihui-jarvis/) resolves exactly one scope per resume call and returns nothing when it cannot. `context` takes an explicit scope, a project short name matched case-insensitively, or a scope name found in the query, and an ambiguous or unknown match yields an empty list with a warning rather than the global scope (`jarvis/memory.py:102-118`, `:141-144`). A populated test checks three ways of naming the scope against notes in `studio-dev` and `global` (`tests/test_memory.py:34-54`). The neighbouring `find_notes` takes scope as optional and `read_note` none, and SECURITY.md states that scope only filters.
 
+[Cross-Agent Memory Kit](../../systems/cross-agent-memory-kit/) chooses a physical partition and says why in its own docs: *"Tags organize; they do not isolate"* (`MULTI-USER.md:37`). Each person runs two MCP Memory Service servers on separate SQLite caches and Cloudflare D1 databases, and the post-session distiller writes to the private one through `MCP_MEMORY_SQLITE_VEC_PATH` (`distill/storage.py:35-39`). The `owner:` and `scope:` tags it also writes are descriptive, and a model-supplied `scope:shared` on a fact sits beside the hook's `scope:private` with nothing to reconcile them (`distill/storage.py:119`). Inside one store there is no key at all: artifacts carry a `client:` tag that neither retrieval skill applies, and facts carry no project tag, so one repository's lesson is a candidate answer in every other.
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)

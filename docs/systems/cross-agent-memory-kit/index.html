@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python kit that distils Claude
+Code, Codex and Cursor sessions into facts in MCP Memory Service, with
+provenance tags and a run ledger.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Cross-Agent Memory
+Kit — Agent Memory Atlas">
+    <meta property="og:description" content="A Python kit that distils
+Claude Code, Codex and Cursor sessions into facts in MCP Memory Service,
+with provenance tags and a run ledger.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cross-Agent Memory
+Kit — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python kit that distils
+Claude Code, Codex and Cursor sessions into facts in MCP Memory Service,
+with provenance tags and a run ledger.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Cross-Agent Memory Kit — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Cross-Agent Memory Kit",
+      "description": "A Python kit that distils Claude Code, Codex and Cursor sessions into facts in MCP Memory Service, with provenance tags and a run ledger.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A post-session distiller that turns
+coding-agent transcripts into facts in MCP Memory Service</p>
+          <h1>Cross-Agent Memory Kit</h1>
+          <p class="document-deck">A Python kit that distils Claude
+Code, Codex and Cursor sessions into facts in MCP Memory Service, with
+provenance tags and a run ledger.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/internetyev/cross-agent-memory-kit">
+              <span>Source</span>
+              <strong>internetyev/cross-agent-memory-kit</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/internetyev/cross-agent-memory-kit/commit/dd0838568a797f3dcbeb6db760840c31e5410385" title="dd0838568a797f3dcbeb6db760840c31e5410385">
+              <span>Analyzed revision</span>
+              <code>dd083856…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-14</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/internetyev--cross-agent-memory-kit" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>internetyev--cross-agent-memory-kit</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, copyright 2026 internetyev; no rider. MCP Memory Service,
+which holds every memory, is a separate Apache-2.0 project installed
+unpinned</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>3,837
+lines of Python in 23 files outside tests, plus 424 lines of shell; the
+memory path is distill/engine.py (159 lines), distill/storage.py (315),
+distill/providers.py (581), distill/prompt.md (132) and the two scanners
+(392 and 162)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>12
+commits by one author from 3 June to 6 November 2026, ten of them on 3
+and 4 June; VERSION reads 0.2.0-dev and no tag is pushed</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>27
+unittest cases in four files with six JSONL fixtures, covering the
+adapters, the Codex provider call, the Codex scanner's failure state,
+identity tagging and the skill text; none exercises store_results or
+run_distillation; none run for this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Cross-Agent Memory Kit is a distillation pipeline in front of <a
+href="../mcp-memory-service/">MCP Memory Service</a>. When a Claude
+Code, Codex or Cursor session ends, it sends the user and assistant text
+to one LLM call, asks for artifacts and facts as JSON, and writes each
+one into the service's SQLite file with normalised provenance. Retrieval
+is the service's own MCP tools, driven by a skill. The notable part is
+the plumbing around one shared engine: a run ledger that keeps failures
+and skips, and a Codex scanner with a real failure ladder. The weak part
+is everything after the write. The kit stores the model's output
+unreviewed, never compares it with what is stored, and has no path that
+corrects or retires a memory.</p>
+<p>The trigger side is uneven in a way that loses memories. The scanners
+mark a session processed by its id and never look at it again, so turns
+added to a resumed session are not distilled. They drain five sessions a
+day from a 14-day window, so a heavier user's excess ages out with no
+record. The Claude hook keeps no state at all.</p>
+<p><strong>Licence.</strong> MIT, no rider. The licence covers the
+wrapper only: every memory lives in MCP Memory Service, which
+<code>scripts/install.sh:140-148</code> installs with no version, so
+what <code>SqliteVecMemoryStorage</code> and
+<code>MemoryService.store_memory</code> do at a given install is set by
+whatever release was current that day.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory here is whatever one model call says a session was worth
+keeping. There are two kinds. An <strong>artifact</strong> is a
+deliverable: a feature, script, migration or analysis, summarised in one
+to three sentences with its project slug, optional per-domain slug, type
+and path. A <strong>fact</strong> is one self-contained sentence with
+free tags and a <code>memory_type</code> from seven values:
+<code>preference</code>, <code>decision</code>, <code>reference</code>,
+<code>project</code>, <code>feedback</code>,
+<code>completed-project</code> and <code>lesson</code>
+(<code>distill/prompt.md:34-104</code>). The prompt asks for zero to two
+of each and says <em>"Be strict"</em> (<code>:50</code>,
+<code>:79</code>).</p>
+<p>The model's answer is treated as true. Nothing in the kit gives a
+stored item a state, a confidence or a way to be doubted. Identity is
+MCP Memory Service's content hash, so only a verbatim repeat collides
+with an existing row.</p>
+<p>A memory stops being acted on in only two ways, neither of them the
+kit's. A person or agent deletes it through the server's tools, or it
+ranks too low to be retrieved. A correction does not replace anything:
+the prompt routes <em>"a correction the user gave the agent"</em> to
+<code>feedback</code> (<code>distill/prompt.md:94</code>), which is
+stored as a new row beside the decision it corrects. The retrieval skill
+asks the agent to <em>"mention"</em> stale or contradictory results so
+the user can decide
+(<code>skills/mcp-memory-query/SKILL.md:177-178</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — three triggers feed one distiller whose JSON is stored unreviewed; the scanners mark a session done by id, so later turns of the same session never reach the model</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: three triggers feed one distiller whose JSON is stored unreviewed; the scanners mark a session done by id, so later turns of the same session never reach the model
+flowchart TD
+  subgraph triggers [&quot; &quot;]
+    direction TB
+    claude[&quot;Claude Code SessionEnd&lt;br/&gt;async hook, no state&quot;]
+    codex[&quot;Codex scanner&lt;br/&gt;04:00 daily, five a run,&lt;br/&gt;14-day lookback&quot;]
+    cursor[&quot;Cursor scanner&lt;br/&gt;same schedule,&lt;br/&gt;no backoff&quot;]
+    claude ~~~ codex ~~~ cursor
+  end
+  triggers --&gt; adapt[&quot;Adapter keeps user and&lt;br/&gt;assistant text only&quot;]
+  adapt --&gt; gate{&quot;500 chars&lt;br/&gt;or more?&quot;}
+  gate --&gt;|&quot;no&quot;| skip[&quot;distill_runs row,&lt;br/&gt;skipped&quot;]
+  gate --&gt;|&quot;yes&quot;| trunc[&quot;Keep the last&lt;br/&gt;80,000 chars&quot;]
+  trunc --&gt; llm[&quot;One LLM call:&lt;br/&gt;prompt.md, registry,&lt;br/&gt;transcript, no store read&quot;]
+  llm --&gt; json{&quot;JSON with&lt;br/&gt;items?&quot;}
+  json --&gt;|&quot;no&quot;| failed[&quot;distill_runs row,&lt;br/&gt;failed or empty&quot;]
+  json --&gt;|&quot;yes&quot;| store[&quot;store_memory per item:&lt;br/&gt;provenance, owner and&lt;br/&gt;scope tags, model tags&quot;]
+  store --&gt; db[&quot;MCP Memory Service&lt;br/&gt;SQLite file&quot;]
+  db --&gt; runs[&quot;distill_runs row,&lt;br/&gt;stored, counts only&quot;]
+  runs --&gt; mark[&quot;Scanner marks the&lt;br/&gt;session id processed;&lt;br/&gt;later turns never read&quot;]
+  mark ~~~ recall
+  recall[&quot;Next session: agent calls&lt;br/&gt;memory_search when&lt;br/&gt;the skill says to&quot;]
+  db -.-&gt; recall</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The repository is a Python package, <code>distill/</code>, plus entry
+points around it. <code>hooks/distill_session.py</code> is the Claude
+Code <code>SessionEnd</code> wrapper. The two scanners in
+<code>wrappers/</code> are pull-based CLIs for Codex and Cursor,
+installed as launchd jobs from
+<code>launchd/memory-distill.plist.template</code>. Two wizards,
+<code>onboard.py</code> and <code>onboard_multiuser.py</code>, write
+<code>.env</code> and <code>config/providers.yaml</code> and print MCP
+server blocks for the user to paste.
+<code>scripts/setup_multiuser_cloudflare.sh</code> creates Cloudflare D1
+databases and Vectorize indexes.</p>
+<p>The engine is three layers (<code>README.md:403-413</code>). An
+adapter turns a raw transcript into a <code>NormalizedTranscript</code>
+(<code>distill/transcript_schema.py:18-35</code>). The engine renders
+the prompt, calls the provider and orchestrates storage
+(<code>distill/engine.py:31-130</code>). Storage opens MCP Memory
+Service in-process (<code>distill/storage.py:32-40</code>). Eight
+providers sit behind one dispatcher: four vendor CLIs as subprocesses
+and four APIs through LangChain
+(<code>distill/providers.py:111-131</code>).</p>
+<p>Everything durable is in two places. Memories and the
+<code>distill_runs</code> table are in the MCP Memory Service SQLite
+file, at the OS default path or <code>MCP_MEMORY_SQLITE_VEC_PATH</code>
+(<code>distill/storage.py:16-21</code>, <code>:35</code>). Scanner state
+is JSON under <code>~/.local/state/cross-agent-memory-kit/</code>
+(<code>wrappers/codex_session_scan.py:27-30</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>An operator needs MCP Memory Service in a venv at
+<code>~/.local/share/mcp-memory-service-venv/</code>, Python 3.10 or
+newer, and one LLM provider. The default is the <code>claude</code> CLI
+on a subscription with <code>claude-haiku-4-5-20251001</code>
+(<code>distill/providers.py:27-36</code>, <code>:71-90</code>). The kit
+stores nothing without a model call; an agent's own
+<code>memory_store</code> through the server needs none. Multi-device
+and multi-user modes add a Cloudflare account with D1, Vectorize and
+Workers AI. The scanner installers call <code>launchctl</code>
+(<code>scripts/install_codex_watcher.sh:41-43</code>), so on Linux the
+Codex and Cursor paths run only by hand. Install is
+<code>python3 onboard.py</code>, which delegates to
+<code>scripts/install.sh</code>; nothing edits an agent's configuration.
+The store is SQLite, readable with <code>sqlite3</code>, and the README
+tells agents never to delete or recreate it
+(<code>README.md:131-151</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Trigger, Claude Code.</strong> <code>main</code> reads the
+hook's JSON from stdin, falls back to
+<code>~/.claude/projects/&lt;cwd slug&gt;/&lt;session&gt;.jsonl</code>
+when no transcript path is given, and calls
+<code>run_distillation</code>
+(<code>hooks/distill_session.py:32-55</code>). It keeps no
+processed-session state and does not consult
+<code>distill_runs</code>.</li>
+<li><strong>Trigger, Codex.</strong> <code>run_scan</code> takes quiet
+files from <code>~/.codex/sessions</code> and
+<code>archived_sessions</code>, oldest first, skips any session id
+already in <code>processed</code>, and writes state after each session
+through a temp file and <code>replace</code>
+(<code>wrappers/codex_session_scan.py:107-257</code>,
+<code>:289-305</code>, <code>:323-327</code>). <code>ScannerLock</code>
+takes a non-blocking <code>flock</code> (<code>:45-64</code>).</li>
+<li><strong>Trigger, Cursor.</strong> The same shape without the failure
+state: a failed session is logged and retried at every run
+(<code>wrappers/cursor_session_scan.py:30-99</code>,
+<code>:78-80</code>).</li>
+<li><strong>Adapters.</strong> Each keeps only <code>user</code> and
+<code>assistant</code> text blocks and builds provenance with
+<code>build_source_provenance</code>
+(<code>distill/adapters/claude.py:25-73</code>,
+<code>distill/adapters/codex.py:27-96</code>,
+<code>distill/provenance.py:9-39</code>).</li>
+<li><strong>Extraction.</strong> <code>run_distillation</code> skips
+under 500 characters, keeps the last 80,000, loads the optional client
+registry and renders the prompt (<code>distill/engine.py:17-18</code>,
+<code>:40-62</code>, <code>:133-135</code>). The prompt contains the
+registry and the transcript; it holds nothing read from the store.</li>
+<li><strong>Provider call.</strong> Codex gets the prompt on stdin with
+<code>--ephemeral</code>, <code>--sandbox read-only</code>,
+<code>--ignore-user-config</code> and a JSON schema
+(<code>distill/providers.py:195-260</code>, <code>:263-299</code>). The
+Claude, Gemini and Cursor CLIs get it as an argument, and their answers
+go through <code>_extract_json_object</code>, which returns the first
+balanced object (<code>:134-158</code>, <code>:161-191</code>,
+<code>:308-348</code>).</li>
+<li><strong>Write.</strong> <code>store_results</code> opens
+<code>SqliteVecMemoryStorage</code>, wraps it in
+<code>MemoryService</code>, and calls <code>store_memory</code> once per
+artifact and once per fact
+(<code>distill/storage.py:24-132</code>).</li>
+<li><strong>Run ledger.</strong> <code>record_distill_run</code> creates
+<code>distill_runs</code> if absent and inserts one row per run for
+<code>stored</code>, <code>empty</code>, <code>skipped</code> and
+<code>failed</code> (<code>distill/storage.py:135-232</code>,
+<code>:280-315</code>; callers at <code>distill/engine.py:45-53</code>,
+<code>:72-81</code>, <code>:88-98</code>, <code>:111-123</code>).</li>
+<li><strong>Retrieval.</strong> None in code.
+<code>skills/mcp-memory-query/SKILL.md:96-179</code> and
+<code>skills/mcp-memory-multiuser/SKILL.md:37-77</code> tell the agent
+which server tools to call.</li>
+<li><strong>Correction.</strong> None.
+<code>wrappers/provenance_backfill.py:35-74</code> is the one writer
+that changes an existing row, and it changes metadata and tags
+only.</li>
+<li><strong>Tests.</strong>
+<code>tests/test_transcript_adapters.py</code>,
+<code>tests/test_codex_provider.py</code>,
+<code>tests/test_codex_scanner.py</code>,
+<code>tests/test_memory_query_skill.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>artifact  content  &quot;ARTIFACT: &lt;type&gt; for &lt;slug&gt; (domain: &lt;d&gt;)\npath: &lt;p&gt;\n&lt;summary&gt;&quot;
+          memory_type artifact
+          tags  artifact, agent:, surface:, provider:, ingestion:, distiller:,
+                owner:, scope:, client:&lt;slug&gt;, type:&lt;type&gt;, session-&lt;8 hex&gt;, domain:&lt;d&gt;
+fact      content  one sentence from the model
+          memory_type  model&#39;s choice, default &quot;note&quot;
+          tags  model&#39;s tags + the provenance, identity and session tags above
+metadata  provenance_version, source_agent, source_surface, source_provider,
+          source_model, source_transcript_path, source_session_id, source_cwd,
+          source_started_at, source_ended_at, ingestion_method,
+          distiller_provider, distiller_model, owner, memory_scope,
+          plus aliases agent, session_id, source_path, source = &quot;session-distill&quot;
+distill_runs  one row per run: times, source, provider, model, token counts,
+          status, reason, character counts, returned and stored counts</code></pre>
+<p>The provenance fields come from
+<code>distill/provenance.py:24-39</code> and <code>:52-69</code>, the
+tags from <code>:72-80</code> and <code>distill/storage.py:84-93</code>,
+<code>:119</code>. A fact's <code>memory_type</code> is passed through
+as the model wrote it, defaulting to <code>note</code>
+(<code>distill/storage.py:123</code>); only the Codex schema constrains
+its type to a string (<code>distill/providers.py:290</code>). Facts
+carry no project tag, by design: the prompt calls them <em>"durable
+cross-project insights"</em> (<code>distill/prompt.md:4</code>).</p>
+<p>There is no validity time, version, status or supersession link. The
+source session's start and end times are the only temporal fields the
+kit adds. <code>distill_runs</code> stores counts, not content hashes,
+so a memory joins back to its run only through
+<code>source_session_id</code>, and ambiguously when a session was
+distilled twice.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The kit retrieves nothing itself. The single-user skill tells the
+agent to call <code>memory_search</code> in semantic mode with a limit
+of 10, <code>quality_boost: 0.3</code> when precision matters, and
+<code>max_response_chars: 30000</code>
+(<code>skills/mcp-memory-query/SKILL.md:148-155</code>). It sends tag
+and type questions to <code>memory_list</code>, and <em>"before starting
+a task"</em> questions to <code>mistake_note_search</code>
+(<code>:98-109</code>). Retrieval is on demand, and the skill says
+stored memories <em>"are not injected automatically when a session
+starts"</em> (<code>:59-60</code>).</p>
+<p>Nothing narrows a search to the current project. Artifacts carry
+<code>client:&lt;slug&gt;</code>, but neither skill mentions it, and
+facts carry no project tag at all. A fact about one repository's test
+setup is a candidate answer in every other repository. The multi-user
+skill tells the agent to query both servers, merge, de-duplicate and
+label hits private or shared
+(<code>skills/mcp-memory-multiuser/SKILL.md:37-47</code>). The merge and
+the de-duplication are the model's.</p>
+<p>The skill tells the agent how to read an empty result: <em>"no
+matching memories were returned"</em>, never a global absence, because a
+hybrid backend may still be syncing
+(<code>skills/mcp-memory-query/SKILL.md:67-69</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Writes never block the agent.</strong> The Claude hook runs
+with <code>async: true</code> and a 300-second timeout, and
+<code>LESSONS_LEARNED.md:35-37</code> records that without it the
+session-close UI waits 30 to 60 seconds on the model. A Claude session's
+memories are retrievable once that call returns. A Codex or Cursor
+session's are retrievable after its file has been quiet for 30 minutes
+and the next 04:00 run reaches it, so typically within a day
+(<code>launchd/memory-distill.plist.template:21-26</code>,
+<code>:39-45</code>).</p>
+<p><strong>The daily drain is capped by count against a sliding
+window.</strong> Both installers render the same template with
+<code>--limit 5</code> and <code>--lookback-days 14</code>. Candidates
+are sorted oldest first and already-processed ids do not use a slot
+(<code>wrappers/codex_session_scan.py:174-177</code>,
+<code>:305</code>). A user who averages more than five quiet sessions a
+day accumulates a backlog. Its oldest entries pass the 14-day edge and
+leave the candidate set with no <code>processed</code> or
+<code>failures</code> entry. The README says the Cursor job uses
+<code>--limit 0</code> to drain everything (<code>README.md:274</code>);
+the installer renders the template's <code>5</code>
+(<code>scripts/install_cursor_watcher.sh:32-38</code>).</p>
+<p><strong>A scanned session is done by id.</strong> Both scanners write
+the transcript's <code>mtime</code> into the processed record and never
+compare it (<code>wrappers/codex_session_scan.py:344</code>,
+<code>wrappers/cursor_session_scan.py:88</code>). A session resumed
+after its first distillation keeps its id, so the turns added later are
+never distilled unless someone passes <code>--reprocess</code>. That
+flag re-distils the whole transcript and stores a second paraphrase of
+everything the first pass kept.</p>
+<p><strong>No deduplication against the store.</strong> The prompt tells
+the model to exclude <em>"Duplicates of facts you would expect to
+already exist"</em> and anything already in <code>CLAUDE.md</code> or
+<code>AGENTS.md</code> (<code>distill/prompt.md:75-76</code>). The model
+is shown neither. A decision restated in three sessions becomes three
+facts unless the model's wording repeats exactly.</p>
+<p><strong>Per-item failures are counted, not retried.</strong> A failed
+<code>store_memory</code> is logged and skipped
+(<code>distill/storage.py:107-111</code>, <code>:126-130</code>), the
+run is still <code>stored</code> with the lower count, and the scanner
+marks the session processed
+(<code>wrappers/codex_session_scan.py:239-248</code>).</p>
+<p><strong>Operational cost.</strong> One model call per eligible
+session, on at most 80,000 characters of its tail plus a 132-line
+prompt. Nothing re-reads or rewrites the store. The read side injects
+nothing by default; a skill-driven search returns up to 30,000
+characters into the conversation where the agent asked, after any cached
+prefix.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Each agent gets the same MCP server and a copy of a skill; only
+Claude Code gets an automatic writer. The README carries config blocks
+for Claude Code, Codex, Cursor, Windsurf, Gemini CLI, Kiro and Hermes,
+and explains that Lovable needs the server reachable over HTTPS
+(<code>README.md:153-373</code>). The skill is the agent's whole
+contract with memory: when to search, which tool, how to present
+provenance (<code>skills/mcp-memory-query/SKILL.md:174-175</code>), and
+to store on <em>"remember this"</em> (<code>:183-198</code>).</p>
+<p>The agent keeps full write and delete reach on the server. The
+skill's <code>memory_harvest</code> step is a request to preview with
+<code>dry_run: true</code> and ask the user
+(<code>skills/mcp-memory-query/SKILL.md:207-208</code>); the tool itself
+takes the flag from the agent. In multi-user mode the choice between
+private and shared store is the agent's, guided by prose that says to
+ask one question when a note <em>"might be sensitive"</em>
+(<code>skills/mcp-memory-multiuser/SKILL.md:81-105</code>).</p>
+<p>Adapting to another agent is the advertised path: a new adapter
+emitting <code>NormalizedTranscript</code> and a wrapper that owns
+triggering and state (<code>LESSONS_LEARNED.md:63-67</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance is the kit's strongest property.</strong> Every
+row names the source agent, surface, session, transcript path, ingestion
+method and the distiller's provider and model
+(<code>distill/provenance.py:52-69</code>). The skill asks the agent to
+print it with each hit. What provenance cannot say is whether the model
+read the session correctly, and nothing else in the kit can either.</p>
+<p><strong>The distiller's output is the memory.</strong> Tags and
+<code>memory_type</code> pass through from the model
+(<code>distill/storage.py:117-125</code>). Only the Codex call
+constrains the shape with a schema; the others accept the first balanced
+JSON object in the reply. Text in the transcript, including web content
+an assistant quoted, reaches a model whose answer is stored without
+review. Only the Codex call names a sandbox for the distiller
+(<code>distill/providers.py:212-214</code>). The Cursor call passes
+<code>--trust</code> and <code>--mode ask</code>
+(<code>:326-332</code>), and the Claude and Gemini calls run with the
+CLI's default tool policy.</p>
+<p><strong>Secret exclusion is an instruction.</strong> The prompt
+excludes <em>"Secrets of any kind"</em>
+(<code>distill/prompt.md:77</code>); no code redacts. The transcript
+goes to the chosen provider and, when <code>LANGSMITH_TRACING</code> is
+on, to LangSmith (<code>README.md:428-432</code>). The scanners force
+tracing off unless set
+(<code>wrappers/codex_session_scan.py:16-17</code>); the Claude hook
+follows <code>.env</code>.</p>
+<p><strong>The README's hook command loses runs.</strong> The manual
+block runs the script directly (<code>README.md:184</code>) and says its
+shebang points at the venv (<code>README.md:195</code>). The shebang is
+<code>#!/usr/bin/env python3</code>
+(<code>hooks/distill_session.py:1</code>), and
+<code>LESSONS_LEARNED.md:9</code> says that shebang makes the storage
+import fail. With the default <code>claude-cli</code> provider nothing
+before storage imports a third-party package, so the model call runs and
+is paid. Then <code>from mcp_memory_service...</code> raises inside
+<code>store_results</code> (<code>distill/storage.py:32-33</code>),
+before any <code>distill_runs</code> row is written. The wizard prints
+<code>&lt;venv python&gt; &lt;hook&gt;</code>
+(<code>onboard.py:218-230</code>) and avoids this.</p>
+<p><strong>The hook writes the cache, whatever the backend.</strong>
+<code>store_results</code> always constructs
+<code>SqliteVecMemoryStorage</code> on the local file
+(<code>distill/storage.py:35-39</code>), also when the server runs the
+hybrid backend. <code>MULTI-USER.md:274-276</code> says the
+<code>memory-private</code> server <em>"syncs up"</em> what the hook
+wrote. Whether the hybrid backend picks up rows another process inserted
+is decided in MCP Memory Service at an unpinned version, and this
+reading could not confirm it.</p>
+<p><strong>The backfill bypasses the service.</strong>
+<code>provenance_backfill.py --apply</code> issues
+<code>UPDATE memories SET metadata, tags</code> directly and leaves
+<code>updated_at</code> unchanged whenever it is set
+(<code>wrappers/provenance_backfill.py:62-66</code>). Nothing records
+the change.</p>
+<p><strong>Multi-user isolation is a database boundary, and the project
+says so.</strong> <em>"Tags organize; they do not isolate"</em>
+(<code>MULTI-USER.md:37</code>). The private and shared stores are
+separate files and separate D1 databases, and the hook's target is
+<code>MCP_MEMORY_SQLITE_VEC_PATH</code> from one <code>.env</code> per
+checkout (<code>distill/providers.py:20-25</code>). The threat model
+names the two ways it fails: one Cloudflare token with D1-edit across
+every database, and several people on one OS login
+(<code>MULTI-USER.md:58-74</code>). The <code>owner:</code> and
+<code>scope:</code> tags are descriptive, and a model-supplied
+<code>scope:shared</code> on a fact sits beside the hook's
+<code>scope:private</code> with nothing to reconcile them
+(<code>distill/storage.py:119</code>).</p>
+<p><strong>Failure handling is good on one scanner of three
+triggers.</strong> The Codex scanner records each failure with an
+attempt count, backs off from an hour doubling to a seven-day cap,
+quarantines after three attempts, trips after three consecutive failures
+and holds a lock (<code>wrappers/codex_session_scan.py:351-388</code>,
+<code>:164-167</code>, <code>:233-236</code>). The Cursor scanner
+retries a failing session at every run with no cap. The Claude hook gets
+one attempt; a provider error leaves a <code>failed</code> row and the
+session is not revisited.</p>
+<p>No SECURITY.md is in the tree, at the root or under
+<code>.github/</code>.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>27 <code>unittest</code> cases in four files, 504 lines, with six
+JSONL fixtures. I ran none of them and installed, built and ran
+nothing.</p>
+<ul>
+<li><code>tests/test_transcript_adapters.py</code> (13): the three
+adapters and the fake one against fixtures, empty and malformed
+transcripts, usage parsing, a <code>distill_runs</code> insert with
+missing metadata, the usage report, and identity tagging from
+environment variables.</li>
+<li><code>tests/test_codex_provider.py</code> (7): the Codex call with
+<code>subprocess.run</code> mocked: stdin transport, the flags, empty,
+malformed, failing and timed-out output, and tracing off by
+default.</li>
+<li><code>tests/test_codex_scanner.py</code> (6): backoff and quarantine
+timing, state migration, the circuit breaker, the scan limit, a
+persisted parse failure and the lock.</li>
+<li><code>tests/test_memory_query_skill.py</code> (1): the skill text
+says retrieval is read-only and no longer tells the agent to scan before
+every query.</li>
+</ul>
+<p>Nothing tests <code>store_results</code> or
+<code>run_distillation</code>, so the write into MCP Memory Service, the
+tag merge and the partial-failure path are untested. No test stores a
+memory and reads it back. The <code>assertNotIn</code> cases assert
+about a tag list and a skill file, not a retrieval result. No benchmark,
+eval harness or paper is in the repository.</p>
+<p>Before trusting it I would want a test that a resumed session's new
+turns are distilled, one that a backlog over the daily cap is not
+dropped, and one that a correction makes the corrected fact
+unretrievable.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the distiller's model and provider on every row it
+writes.</strong> When a cheaper model is swapped in, the memories it
+wrote stay identifiable.</li>
+<li><strong>Log skipped, empty and failed runs as rows, not only
+successes.</strong> Token cost and silent loss are then the same
+query.</li>
+<li><strong>Mark existing history as baseline when a watcher is
+installed,</strong> so turning capture on does not distil years of
+sessions in one night.</li>
+<li><strong>Run a CLI distiller ephemeral, schema-bound and isolated
+from the user's configuration,</strong> so it cannot create input for
+its own scanner.</li>
+<li><strong>Separate the per-agent trigger from the shared
+policy.</strong> An adapter, a wrapper that owns state, and one engine
+that never branches on the agent.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Marking a session done by its id.</strong> Store a
+watermark, a message count or an offset, and distil the increment.</li>
+<li><strong>A count cap per run against a sliding lookback
+window.</strong> Either drain to empty or record what ages out.</li>
+<li><strong>Asking a model to skip duplicates of a store it cannot
+see.</strong> Retrieve the nearest existing memories into the prompt, or
+deduplicate after.</li>
+<li><strong>Storing a correction as a new fact.</strong> Without a link
+to what it corrects, both are retrieved and the agent arbitrates.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer, or a small team or family that trusts one
+another, who already runs MCP Memory Service and wants it filled without
+anyone remembering to save. It assumes macOS for the scanners and a CLI
+subscription for the model. It does not suit anyone who needs to review
+what is kept, correct it, or keep one project's lessons out of another's
+answers. The kit has no surface for any of those, and the underlying
+service's own mechanisms are not wired in. Read <a
+href="../mcp-memory-service/">MCP Memory Service</a> for what the store
+does; this repository decides only what goes into it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does MCP Memory Service's hybrid backend sync rows that another
+process wrote into its SQLite cache, and at which release? The
+multi-device and multi-user modes depend on it.</li>
+<li>Are <code>completed-project</code>, <code>lesson</code>,
+<code>feedback</code> and <code>artifact</code> accepted by the
+service's memory-type ontology at the installed version, or rewritten to
+a default? The prompt says the type <em>"controls how it is later
+retrieved"</em> (<code>distill/prompt.md:85</code>).</li>
+<li>Does a resumed Claude Code session fire <code>SessionEnd</code>
+again with the same transcript, and so distil its first part twice?</li>
+<li>Is the Cursor job meant to run with <code>--limit 0</code>, as the
+README says, or <code>5</code>, as the template renders?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Engine and policy:</strong> <code>distill/engine.py</code>,
+<code>distill/prompt.md</code>, <code>distill/providers.py</code>,
+<code>distill/registry.py</code>.</li>
+<li><strong>Storage and provenance:</strong>
+<code>distill/storage.py</code> (<code>store_results</code>,
+<code>record_distill_run</code>,
+<code>_identity_tags_and_metadata</code>,
+<code>_DISTILL_RUNS_SCHEMA</code>), <code>distill/provenance.py</code>,
+<code>distill/transcript_schema.py</code>.</li>
+<li><strong>Adapters:</strong> <code>distill/adapters/claude.py</code>,
+<code>codex.py</code>, <code>cursor.py</code>,
+<code>fake.py</code>.</li>
+<li><strong>Triggers:</strong> <code>hooks/distill_session.py</code>,
+<code>wrappers/codex_session_scan.py</code>,
+<code>wrappers/cursor_session_scan.py</code>,
+<code>launchd/memory-distill.plist.template</code>,
+<code>scripts/install_codex_watcher.sh</code>,
+<code>scripts/install_cursor_watcher.sh</code>.</li>
+<li><strong>Retrieval contract:</strong>
+<code>skills/mcp-memory-query/SKILL.md</code>,
+<code>skills/mcp-memory-multiuser/SKILL.md</code>.</li>
+<li><strong>Maintenance and accounting:</strong>
+<code>wrappers/provenance_backfill.py</code>,
+<code>wrappers/usage_report.py</code>,
+<code>distill/usage_ingest.py</code>.</li>
+<li><strong>Install and multi-user:</strong> <code>onboard.py</code>,
+<code>onboard_multiuser.py</code>, <code>scripts/install.sh</code>,
+<code>scripts/setup_multiuser_cloudflare.sh</code>,
+<code>MULTI-USER.md</code>, <code>MULTI-DEVICE-SYNC.md</code>,
+<code>LESSONS_LEARNED.md</code>.</li>
+<li><strong>Tests:</strong> <code>tests/*.py</code>,
+<code>tests/fixtures/transcripts/*.jsonl</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> at the tree root of the pinned
+checkout. Each pattern was first run against a term it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -i -E 'delete|forget|tombstone|supersed|unlink|rmtree' -- '*.py' '*.sh'</code>
+— statements in <code>onboard.py</code>,
+<code>onboard_multiuser.py</code> and <code>scripts/install.sh</code>
+that the tools never delete the database, and a
+<code>deleted_at IS NULL</code> read in
+<code>wrappers/provenance_backfill.py:42</code>; no deleting call.
+Control: <code>git grep -c -i -E 'store_memory' -- '*.py'</code> — 2 in
+<code>distill/storage.py</code>.</li>
+<li><code>git grep -n -E 'retrieve|search_memories|memory_search|recall' -- '*.py'</code>
+— no match; the kit's code has no read path. Control:
+<code>git grep -n -E 'store_memory' -- '*.py'</code> matches
+<code>distill/storage.py:101</code>, <code>:120</code>.</li>
+<li><code>git grep -n -i -E 'redact|secret|mask' -- '*.py'</code> — no
+match. Control:
+<code>git grep -n -i 'secrets' -- distill/prompt.md</code> matches
+<code>:71</code>, <code>:77</code>.</li>
+<li><code>git grep -n 'mtime' -- wrappers/</code> — the candidate
+filters and the two processed records; no comparison against a stored
+<code>mtime</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|expires|ttl'</code>
+— no match. Control: <code>git grep -n -i -E 'started_at'</code> matches
+<code>distill/provenance.py</code>.</li>
+<li><code>git grep -n -i -E 'verified|candidate|confidence|status' -- distill/storage.py distill/prompt.md</code>
+— only the <code>distill_runs.status</code> column and its index; no
+memory status.</li>
+<li><code>grep -n -E 'client:|project|cwd' skills/*/SKILL.md</code> — no
+match; neither skill filters by project.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|citation|doi\.org'</code> — no
+match; no paper.</li>
+<li><code>git ls-files | grep -i security</code> — no match; no
+SECURITY.md.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-14</strong> — <a
+href="https://github.com/internetyev/cross-agent-memory-kit/commit/dd0838568a797f3dcbeb6db760840c31e5410385"><code class="commit-id" title="dd0838568a797f3dcbeb6db760840c31e5410385">dd083856…</code></a>
+— first report, at <code>dd08385</code> (a README author section, dated
+6 November 2026; the last code change is <code>9dc737b</code> of 29
+June). No mark: the scope tags are descriptive by the project's own
+account, <code>distill_runs</code> counts runs rather than recording
+mutations, and nothing reviews or retrieves in the kit's code (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: one auto-run surface, the <code>SessionEnd</code> hook in
+<code>hooks/</code>, wired by hand and read as data; seven unversioned
+packages in <code>scripts/install.sh</code>. Read only; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
