@@ -654,6 +654,23 @@ node, so failure degrades the context rather than losing the range
 (<code>engine/sched.go:408-419</code>). <strong>When the source can
 never change, the only race left is where the result lands; check that
 at publish.</strong></p>
+<p><strong><a href="../../systems/amemhq-amem/">amem</a> aborts a
+nightly step before it writes, and reruns it from a fresh read.</strong>
+Inside <code>runInBackground</code>, every LLM call throws
+<code>BackgroundPreempted</code> while the user's run is busy, before or
+after the call and before the caller writes from its answer, and the
+long CPU loops check between rows; the host reruns the step when the
+gateway is idle (<code>packages/amem-core/src/background.ts:1-24</code>,
+<code>:41-53</code>). The header gives the reason: a step that waited in
+place would hold notes read before the user's run changed them. Merges
+retire the absorbed note only after the merged text is written, so a
+failure leaves both
+(<code>packages/amem-core/src/memory.ts:895-907</code>,
+<code>:997-1003</code>). The gap is scope: consolidation and the
+contradiction sweep run for the default agent alone
+(<code>packages/openclaw-amem/src/index.ts:845</code>,
+<code>:863</code>). <strong>Throw before the write rather than after the
+wait, and the retry starts from what is true now.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>

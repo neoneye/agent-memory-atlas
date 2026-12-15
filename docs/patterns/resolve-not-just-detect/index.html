@@ -1090,6 +1090,24 @@ readers through <code>kgg explain</code> and never reaches the write
 path. In a scoped schema its rows carry no scope, so an apply in one
 scope resolves every other scope's open rows
 (<code>kgg/engine.py:146-153</code>).</p>
+<p><a href="../../systems/amemhq-amem/">amem</a> detects in a nightly
+batch and, by default, disposes of nothing. The sweep hands each
+category's notes to the strong model in batches of 25, marks both sides
+of a pair with <code>conflict</code>, <code>conflicts_with</code> and
+the model's reason, and stops there in <code>review</code> mode
+(<code>packages/amem-core/src/memory.ts:1213-1218</code>,
+<code>:1321-1332</code>). Search excludes only retired notes, and the
+result block does not carry the flag, so both values keep reaching the
+prompt (<code>packages/amem-core/src/storage.ts:788</code>). The review
+file renders each pair as one decision and asks the reader to hand it
+back to the assistant, which holds no verb to apply it
+(<code>packages/amem-core/src/quality.ts:147-148</code>,
+<code>:194-200</code>). <code>auto</code> mode retires the side the
+model names superseded from the wording, returns null rather than guess,
+and never retires a note an operator restored
+(<code>packages/amem-core/src/memory.ts:1335-1363</code>). <strong>A
+flag the read path ignores is a log entry, not a
+disposition.</strong></p>
 <p><a href="../../systems/n2n-memory/">n2n-memory</a> detects a
 near-duplicate on every write and resolves it by length.
 <code>deduplicateObservations</code> treats two observations as one when

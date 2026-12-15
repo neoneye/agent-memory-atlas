@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1020 reports.**
+**This page covers all 1021 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9523,3 +9523,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 (MIT until 26 October 2026); 1,788 lines of TypeScript; 71 commits from 19 December 2025 to 28 October 2026; 111 Vitest cases committed, the service and manager cases against stubbed file calls.
 - Study when: you want a per-repository graph people can review in Git and need the file-integrity details right.
 - Do not copy when: corrections must stick, writers need provenance, or isolation must hold against the path an agent supplies.
+
+### [`amemhq-amem`](../systems/amemhq-amem/)
+- Best idea: Gate a model-chosen overwrite three ways — host-attributed owner turn, speaker visibility, cosine 0.35 between the new fact and the target — and store the fact as new when any fails, so a wrong index costs a duplicate (`packages/openclaw-amem/src/index.ts:635-636`, `:749-761`).
+- Second idea: The contradiction sweep retires the side the model reads as superseded from the wording, never the older row by write time, returns null rather than guessing, and does not retire a note an operator restored (`packages/amem-core/src/memory.ts:1335-1363`).
+- Biggest risk: In the default review mode a detected contradiction stays in every search result, and the result block does not carry the flag (`packages/amem-core/src/storage.ts:788`, `packages/openclaw-amem/src/format-memories.ts:37-46`).
+- Second risk: Consolidation and the sweep run only for the default agent, and every read and maintenance pass is one unpaginated scroll capped at 10,000 notes (`packages/openclaw-amem/src/index.ts:845`, `:863`, `packages/amem-core/src/storage.ts:1034-1050`).
+- Most reusable component: `isPlausibleUpdateTarget` with the insert-instead fallback (`packages/amem-core/src/crud-guard.ts:46`, `:65-75`).
+- Maturity impression: MIT; 8,313 lines of TypeScript in 34 source files; 345 commits from 9 May to 11 November 2026, 272 by heichaowo; 638 it and it.each definitions in 67 test files, seven integration files run in CI against Qdrant; the smoke suite its docs report is not committed.
+- Study when: A model decides CRUD operations against existing memories and you need a cheap guard against it naming the wrong one, or a person scope inside one agent's store.
+- Do not copy when: A user's "forget" must remove the text, a detected contradiction must stop being served, or one store holds many agents' maintenance.

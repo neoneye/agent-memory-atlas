@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A TypeScript A-MEM engine and
+OpenClaw plugin over Qdrant: linked notes that evolve, per-agent and
+per-person read filters, soft retirement and operator recovery.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="amem — Agent Memory Atlas">
+    <meta property="og:description" content="A TypeScript A-MEM engine
+and OpenClaw plugin over Qdrant: linked notes that evolve, per-agent and
+per-person read filters, soft retirement and operator recovery.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="amem — Agent Memory Atlas">
+    <meta name="twitter:description" content="A TypeScript A-MEM engine
+and OpenClaw plugin over Qdrant: linked notes that evolve, per-agent and
+per-person read filters, soft retirement and operator recovery.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>amem — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "amem",
+      "description": "A TypeScript A-MEM engine and OpenClaw plugin over Qdrant: linked notes that evolve, per-agent and per-person read filters, soft retirement and operator recovery.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A TypeScript A-MEM engine whose
+contradiction sweep marks both sides and keeps serving them</p>
+          <h1>amem</h1>
+          <p class="document-deck">A TypeScript A-MEM engine and
+OpenClaw plugin over Qdrant: linked notes that evolve, per-agent and
+per-person read filters, soft retirement and operator recovery.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/amemhq/amem">
+              <span>Source</span>
+              <strong>amemhq/amem</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/amemhq/amem/commit/1233204ae74e8b81dc7d1ae2ef84060217a2044e" title="1233204ae74e8b81dc7d1ae2ef84060217a2044e">
+              <span>Analyzed revision</span>
+              <code>1233204a…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/amemhq--amem" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>amemhq--amem</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, repeated in two package directories and in every
+package.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>8,313
+lines of TypeScript in 34 source files across three packages; the engine
+is memory.ts (1,413 lines) and storage.ts (1,263), the OpenClaw plugin's
+index.ts is 948</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>345
+commits from 9 May to 11 November 2026, 272 by heichaowo and the rest by
+Renovate, Dependabot and the release bot; @amemhq/core and openclaw-amem
+at 2.2.0, @amemhq/api private at 0.1.7</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>638
+it and it.each definitions in 67 test files, seven of them integration
+files that CI runs against a Qdrant service; none run for this
+reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>amem is a TypeScript reimplementation of the A-MEM design (notes the
+model annotates, links and rewrites as neighbours arrive) on Qdrant,
+shipped as an engine, <code>@amemhq/core</code>, and an OpenClaw memory
+plugin, <code>openclaw-amem</code>. The notable part is the write
+discipline around the model's choices. An UPDATE lands only in the
+owner's direct chat and only on a note whose embedding is plausibly
+about the new fact. Every rewrite keeps the text it replaced, and an
+operator CLI can put it back. The weak part is what happens after
+detection. A nightly sweep finds contradicting pairs and, by default,
+marks both and keeps serving both, with nothing in the search result
+saying so.</p>
+<p>The README names the A-MEM paper (<a
+href="https://arxiv.org/abs/2502.12110">arXiv:2502.12110</a>, NeurIPS
+2025) as its basis. This is not the paper's code: the <a
+href="../a-mem/">A-MEM</a> report reads the Python reference
+implementation, while <code>memory.ts</code> calls itself a port of an
+<code>amem_client.py</code> that is not in this repository's history
+(<code>packages/amem-core/src/memory.ts:3</code>). What it adds to the
+paper is scoping by agent and by person, the CRUD hook, soft retirement,
+the contradiction sweep and the recovery CLI.</p>
+<p><strong>Licence.</strong> MIT, with the same text in the root
+<code>LICENSE</code> and the two published packages' directories, and
+<code>"license": "MIT"</code> in every <code>package.json</code>. There
+is no rider. <code>SECURITY.md</code> asks for private reports through
+GitHub's advisory form.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>note</strong>: one statement, either from the
+agent's <code>memory_add</code> call or from a fact the CRUD model
+extracted from the last exchange. At write time a model gives it
+keywords, tags, a one-line context, a category and a type
+(<code>memory</code> or <code>knowledge</code>), and the embedding
+covers all of them (<code>packages/amem-core/src/memory.ts:233</code>,
+<code>:137-143</code>). Notes link to their nearest neighbours when a
+model agrees they relate, and on every twentieth write the new note may
+rewrite up to three neighbours' tags and context (<code>:319-360</code>,
+<code>:363-400</code>,
+<code>packages/amem-core/src/evo-counter.ts:18</code>,
+<code>:40-43</code>). Memory is ground truth for the reader: a returned
+note is framed as data, not instruction, and carries no status.</p>
+<p>A note holds one of two lifecycle states, active or retired, as the
+boolean <code>is_active</code>. Five paths retire it, named in
+<code>retired_by</code>: <code>crud-delete</code>,
+<code>crud-retag</code>, <code>conflict-sweep</code>, <code>merge</code>
+and <code>consolidate</code>
+(<code>packages/amem-core/src/storage.ts:65</code>,
+<code>:123-129</code>). Retiring keeps the text and records when, by
+which path and why (<code>:1063-1076</code>). An operator's
+<code>openclaw amem restore</code> reverses it, clears those three
+fields and stamps <code>restored_at</code>
+(<code>:1083-1098</code>).</p>
+<p>Beside the lifecycle sit flags that move nothing.
+<code>conflict</code>, <code>conflicts_with</code> and
+<code>conflict_reason</code> record a contradiction;
+<code>pending_merge</code> records a near-duplicate awaiting the nightly
+judge; <code>low_quality</code> and <code>ephemeral</code> record the
+quality scan's view (<code>:105-122</code>, <code>:144-146</code>). None
+of them is read by a search filter: the only exclusion in the query
+filter is <code>is_active</code> (<code>:788</code>,
+<code>:813</code>).</p>
+<p>A note dies by retirement and never otherwise on any reachable path.
+A value that was retired and is said again passes hash dedup, because
+<code>findByHash</code> matches active notes only, and is stored as a
+new note (<code>:887-893</code>). The one record that resists an
+automatic decision points the other way: a note an operator restored is
+flagged by a later sweep and never retired again by it
+(<code>packages/amem-core/src/memory.ts:1342-1345</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — amem's write path from one turn: the CRUD model's choices pass two gates, every overwrite keeps the old text, the nightly sweep either marks a contradiction and keeps serving it or retires the side the model names, and a retired value said again is stored afresh</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: amem&#39;s write path from one turn: the CRUD model&#39;s choices pass two gates, every overwrite keeps the old text, the nightly sweep either marks a contradiction and keeps serving it or retires the side the model names, and a retired value said again is stored afresh
+flowchart TD
+  turn[&quot;agent_end: last user&lt;br/&gt;and assistant turn&quot;]
+  turn --&gt; crud[&quot;llmCrudDecision&lt;br/&gt;fast tier, 3 ops max&quot;]
+  crud --&gt;|&quot;NEW&quot;| add[&quot;addMemory: hash dedup,&lt;br/&gt;0.85 vector dedup&quot;]
+  crud --&gt;|&quot;UPDATE&quot;| gate{&quot;Owner&#39;s direct chat&lt;br/&gt;and cosine 0.35+?&quot;}
+  gate --&gt;|&quot;no&quot;| add
+  gate --&gt;|&quot;yes&quot;| over[&quot;updateNoteContent&lt;br/&gt;old text to history&quot;]
+  add --&gt; active[&quot;Active note&lt;br/&gt;agent_id, subjects&quot;]
+  over --&gt; active
+  crud --&gt;|&quot;DELETE, only if&lt;br/&gt;crudRetire auto&quot;| retired
+  active --&gt; night[&quot;02:30 job: merge,&lt;br/&gt;consolidate, sweep&quot;]
+  night --&gt;|&quot;review mode&quot;| flag[&quot;conflict true on both&lt;br/&gt;both still served&quot;]
+  night --&gt;|&quot;merge, or auto&lt;br/&gt;with a named loser&quot;| retired[&quot;is_active false&lt;br/&gt;text and reason kept&quot;]
+  retired --&gt;|&quot;amem restore&lt;br/&gt;operator CLI&quot;| active
+  retired ~~~ again
+  again[&quot;Same value said again:&lt;br/&gt;hash dedup skips&lt;br/&gt;retired notes&quot;]
+  again --&gt; add</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Three packages in a pnpm workspace. <code>@amemhq/core</code> is the
+engine: Qdrant over <code>fetch</code>, local embeddings through
+Transformers.js in a worker, LLM calls to Anthropic, OpenAI-compatible
+or Ollama endpoints on two tiers
+(<code>packages/amem-core/src/storage.ts</code>,
+<code>embedding.ts</code>, <code>llm.ts</code>).
+<code>openclaw-amem</code> registers the engine as an OpenClaw memory
+capability, five tools, an <code>agent_end</code> hook, a nightly job
+and an <code>amem</code> CLI
+(<code>packages/openclaw-amem/src/index.ts:218-310</code>).
+<code>@amemhq/api</code> is a private Fastify service with an MCP
+bridge, meant as the single writer when several processes share a store
+(<code>packages/amem-api/package.json:4</code>,
+<code>packages/amem-api/src/mcp.ts:6-20</code>).</p>
+<p>Everything is in one Qdrant collection, <code>amem_notes</code>,
+unless an agent is given its own collection in config ("mode B",
+<code>packages/openclaw-amem/src/scope.ts:153-167</code>). Structured
+fields, links and the evolution history are payload; the history is a
+JSON string because Qdrant payloads do not nest arrays of objects
+(<code>packages/amem-core/src/storage.ts:640-641</code>). The collection
+records which embedding model built it, and opening it with another
+model of the same width is refused rather than silently mixing
+geometries (<code>:207-230</code>, <code>:334-431</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>A Qdrant server must run on <code>localhost:6333</code>; the URL is a
+constant with no setting and no API key
+(<code>packages/amem-core/src/storage.ts:159</code>,
+<code>:288-293</code>). Embeddings run locally after a model download;
+every full write needs an LLM. The episodic path,
+<code>addEpisodic</code>, needs only the embedder
+(<code>packages/amem-core/src/memory.ts:515-569</code>), and it has no
+caller in the plugin. Install is <code>openclaw plugins install</code>
+or the npm package. The store is not human-readable on disk, but the
+CLI's <code>retired --json</code> prints retired notes, and
+<code>amem-migrate</code> snapshots a collection before a cutover
+(<code>packages/amem-core/src/storage.ts:580-586</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> The <code>agent_end</code> hook takes the
+last user and assistant messages, skips acknowledgements and anything
+under ten characters, searches the five nearest notes in scope, and
+keeps only those visible to the speaker
+(<code>packages/openclaw-amem/src/index.ts:612-704</code>). It asks
+<code>llmCrudDecision</code> for at most three operations on the first
+500 characters of each side
+(<code>packages/amem-core/src/llm.ts:645-699</code>). The hook runs
+under a 30-second host budget and stops starting LLM calls two seconds
+before it (<code>packages/openclaw-amem/src/index.ts:74-75</code>,
+<code>:621</code>, <code>:820</code>).</p>
+<p><strong>Write.</strong> <code>addMemory</code> runs the quality gate,
+then exact-hash dedup, then a 0.85 vector match among notes with the
+same subjects, which rewrites the match when the caller may write it
+(<code>packages/amem-core/src/memory.ts:211-264</code>). A 0.72 to 0.85
+match is stored with <code>pending_merge</code> set
+(<code>:267-271</code>). The note is saved before linking, so a failed
+link phase leaves it stored (<code>:315</code>,
+<code>:493-495</code>).</p>
+<p><strong>Update and delete.</strong> UPDATE from any turn not
+attributed by the host to the owner's own direct chat is stored as a new
+note instead (<code>packages/openclaw-amem/src/index.ts:635-636</code>,
+<code>:732-738</code>). In the owner's chat it must pass
+<code>isPlausibleUpdateTarget</code>, cosine 0.35 by default, or it is
+stored as new (<code>:749-761</code>,
+<code>packages/amem-core/src/crud-guard.ts:46</code>,
+<code>:65-75</code>). DELETE only logs unless <code>crudRetire</code> is
+<code>auto</code>
+(<code>packages/openclaw-amem/src/index.ts:788-791</code>).</p>
+<p><strong>Retrieval.</strong> <code>searchMemory</code> runs the
+filtered dense search, a BM25 pass over the scoped scroll keeping only
+notes that share a query term, reciprocal rank fusion at k 60, a boost
+of at most a few percent for heat and recency, and a two-hop link walk
+(<code>packages/amem-core/src/memory.ts:608-791</code>).</p>
+<p><strong>Background.</strong> The 02:30 job merges each owed agent's
+notes for each day it wrote, then runs consolidation and the
+contradiction sweep on the default scope
+(<code>packages/openclaw-amem/src/index.ts:830-882</code>). The engine's
+<code>runInBackground</code> makes every LLM call inside it throw
+<code>BackgroundPreempted</code> while the user's run is busy, before
+the caller writes, and the host reruns the step from a fresh read
+(<code>packages/amem-core/src/background.ts:1-24</code>).</p>
+<p><strong>Recovery.</strong> <code>openclaw amem retired</code>,
+<code>restore &lt;id&gt;</code> and <code>revert &lt;id&gt;</code> are
+registered as CLI commands, not tools, and ask on a terminal unless
+<code>--yes</code> is passed
+(<code>packages/openclaw-amem/src/cli.ts:1-5</code>,
+<code>:40-44</code>, <code>:124-165</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>MemoryNote</code> carries content, keywords, tags, context,
+links, embedding, <code>timestamp</code>, <code>agent_id</code>, an MD5
+<code>hash</code>, retrieval count and last access, the evolution
+history, category, <code>is_active</code>, <code>note_type</code>,
+topics, <code>pending_merge</code>, the conflict fields, the retirement
+fields, <code>subjects</code>, the quality flags, and
+<code>owner</code>, <code>readers</code> and <code>writers</code>
+(<code>packages/amem-core/src/storage.ts:82-151</code>).</p>
+<p><strong>Scope.</strong> <code>agent_id</code> is the agent's name or
+<code>shared</code>; <code>readers</code> is <code>[agent]</code> or
+<code>['*']</code>, and <code>writers</code> is <code>[agent]</code>
+(<code>packages/amem-core/src/memory.ts:274-275</code>).
+<code>canWrite</code> and <code>canRead</code> are three-clause checks
+on owner and those lists
+(<code>packages/amem-core/src/auth.ts:45-47</code>,
+<code>:61-63</code>). The field comment still calls write enforcement a
+TODO, while <code>auth.ts</code> enforces it at every engine write site
+that takes a caller
+(<code>packages/amem-core/src/storage.ts:150</code>).</p>
+<p><strong>Who a note is about.</strong> <code>subjects</code> is empty
+for a fact about the world or the agent, one key for a person, several
+for a shared experience
+(<code>packages/amem-core/src/storage.ts:130-143</code>). The plugin
+derives the key from the host's channel and sender id, or from the
+operator's <code>session.identityLinks</code>
+(<code>packages/openclaw-amem/src/scope.ts:86-94</code>). Dedup,
+linking, evolution, merge, consolidation and the sweep all refuse to
+cross subject sets (<code>packages/amem-core/src/memory.ts:224</code>,
+<code>:331</code>, <code>:377</code>, <code>:859</code>,
+<code>:1042</code>, <code>:1270</code>).</p>
+<p><strong>Time.</strong> <code>timestamp</code> is write time and is
+the only time on a note. The sweep's own comment says a note
+<em>"records when it was WRITTEN, not when the fact became true"</em>
+(<code>packages/amem-core/src/memory.ts:1336-1340</code>).</p>
+<p><strong>History.</strong> <code>evolution_history</code> is an array
+inside the note's payload. A content overwrite appends an entry with
+<code>oldContent</code>; neighbour evolution appends the old and new
+tags and context; a revert rewrites the last entry's action to
+<code>revert</code>
+(<code>packages/amem-core/src/storage.ts:955-970</code>,
+<code>packages/amem-core/src/memory.ts:409-418</code>,
+<code>:1405-1411</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated through <code>memory_search</code>, or
+host-mediated through the search manager and the provider runtime. The
+host-facing paths pass <code>worldOnly: true</code>, because the host
+gives them no sender, so they return only notes about nobody
+(<code>packages/openclaw-amem/src/index.ts:244-252</code>,
+<code>packages/openclaw-amem/src/provider.ts:27-32</code>).</p>
+<p>The dense pass asks for <code>max(4 × topK, 20)</code> candidates
+through the scope filter
+(<code>packages/amem-core/src/memory.ts:644-645</code>). The lexical
+pass is <code>listNotes</code> with the same scope, tokenised with Jieba
+where Han characters appear and <code>[\w]+</code> otherwise. The code
+notes that Korean and kana-only Japanese yield no tokens
+(<code>:56-78</code>, <code>:651</code>). Fusion is RRF, and the boost
+is <code>1 + 0.05 × ln(1 + retrieval_count) / (age_days + 1)</code>,
+skipped for knowledge notes (<code>:676-696</code>).</p>
+<p>The link walk adds up to eight notes within two hops, only if active,
+in scope and at least 0.25 cosine to the query; they are returned after
+the ranked matches with <code>via: "link"</code> (<code>:704-742</code>,
+<code>:761-764</code>). <code>topicsFilter</code> is applied to the
+ranked matches and not to the linked additions
+(<code>:746-754</code>).</p>
+<p><strong>Every search reads the whole scope.</strong>
+<code>listNotes</code> is one scroll with <code>limit: 10000</code> and
+no pagination, with vectors, so BM25 is rebuilt per query and a scope
+past 10,000 notes is cut at Qdrant's scroll order without a warning
+(<code>packages/amem-core/src/storage.ts:1034-1050</code>). The same
+call feeds merge, consolidation and the sweep.</p>
+<p>The result block marks notes as data and escapes tags that would
+close it
+(<code>packages/openclaw-amem/src/format-memories.ts:33-46</code>,
+<code>packages/amem-core/src/data-block.ts:11-17</code>). It carries id,
+subjects, creation date, similarity and <code>via</code>; it does not
+carry <code>conflict</code>.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path from a tool and post-turn from
+<code>agent_end</code>. A NEW costs one construction call, up to five
+link judgements and, on every twentieth write, up to three evolution
+calls (<code>packages/amem-core/src/memory.ts:233</code>,
+<code>:322-341</code>, <code>:363-400</code>). The note is retrievable
+once its upsert returns, inside the hook
+(<code>packages/amem-core/src/storage.ts:851-856</code>). Whether the
+host holds the next turn for the hook is a host question; the plugin
+declares a 30-second budget.</p>
+<p><strong>The CRUD guards are the design's best part.</strong> The
+model's index into the candidate list is checked three ways before an
+overwrite: the host-minted <code>memoryAudience</code> must say
+owner-private on a user trigger, the target must be visible to the
+speaker, and its embedding must be plausibly about the new fact
+(<code>packages/openclaw-amem/src/index.ts:635-636</code>,
+<code>:749-761</code>). Each failure stores the fact as a new note
+rather than dropping it. A fact about the speaker aimed at an untagged
+note is stored tagged and the untagged note kept unless
+<code>crudRetire</code> is <code>auto</code>
+(<code>:764-773</code>).</p>
+<p><strong>Merges retire only after the merged text is written,</strong>
+so a failed write leaves both notes
+(<code>packages/amem-core/src/memory.ts:895-907</code>,
+<code>:997-1003</code>). Consolidation keeps the longer note, rewrites
+it with the model's merge, appends the replaced text to its history and
+retires the other (<code>:1118-1175</code>).</p>
+<p><strong>Background cost.</strong> Merge visits only agents that wrote
+since the last run, recorded in a file so restarts do not lose them
+(<code>packages/openclaw-amem/src/nightly.ts:70-77</code>).
+Consolidation is pairwise cosine within each category and subject set,
+then at most 15 LLM calls
+(<code>packages/amem-core/src/memory.ts:1057-1077</code>). The sweep
+sends batches of 25 notes per category to the strong tier and skips a
+batch whose notes all carry <code>conflict_scanned_at</code>, so a quiet
+night costs about one call per batch that gained a note
+(<code>:1221</code>, <code>:1301-1304</code>).</p>
+<p><strong>Consolidation and the sweep run for one agent.</strong> Both
+are called with <code>defaultScope</code>, while merge loops over the
+owed agents (<code>packages/openclaw-amem/src/index.ts:834-838</code>,
+<code>:845</code>, <code>:863</code>). In a multi-agent install, every
+other agent's notes are merged by day and never consolidated or swept,
+and the <code>memory_consolidate</code> tool is the only way to
+consolidate them (<code>:516-549</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent holds <code>memory_search</code> and
+<code>memory_add</code>, and optionally <code>memory_list</code>,
+<code>memory_consolidate</code> and <code>memory_quality_scan</code>
+(<code>packages/openclaw-amem/src/index.ts:313-586</code>). The person
+rules are enforced in the tool, not asked of the model: in a direct chat
+a <code>subject</code> other than the speaker is refused, in a group any
+subject is refused, and the refusal names the rule so the model can
+retry (<code>:356-367</code>, <code>:442-461</code>). With no sender, as
+in cron or a heartbeat, the model's subject is honoured.</p>
+<p>The agent holds no verb that retires, restores or reverts by id.
+Retirement from a turn comes only through the CRUD hook, which the agent
+does not call. <code>memory_quality_scan</code> writes a Markdown review
+batch with checkboxes for each flagged note and pair, and tells the
+reader to <em>"ask the assistant to act on them"</em>
+(<code>packages/amem-core/src/quality.ts:147-148</code>,
+<code>:194-200</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Detection without disposition.</strong> In the default
+<code>review</code> mode a contradiction sets <code>conflict</code>,
+<code>conflicts_with</code> and the model's reason on both notes, and
+that is all (<code>packages/amem-core/src/memory.ts:1213-1218</code>,
+<code>:1321-1332</code>). Both remain in every search, and the result
+block does not mark them. The pending-merge judge's
+<code>CONFLICT</code> path sets <code>conflict</code> without
+<code>conflicts_with</code>, so those pairs render as two unrelated
+entries in the review batch, whose pairing reads
+<code>conflicts_with</code> (<code>:908-911</code>,
+<code>packages/amem-core/src/quality.ts:167-205</code>).</p>
+<p><strong>Auto mode retires on the model's wording, not on
+time.</strong> It retires the side the scan names superseded, marks only
+when the model returns null, and never retires a note with
+<code>restored_at</code>
+(<code>packages/amem-core/src/memory.ts:1335-1363</code>). The prompt
+tells the model the order is not chronological and to prefer null over a
+guess (<code>packages/amem-core/src/prompts.ts:192-226</code>).</p>
+<p><strong>The quality scan ignores the plugin's collection.</strong>
+<code>scanLowQuality</code> calls the module-level
+<code>listNotes</code> and <code>patchNotePayload</code>, which use
+<code>AMEM_COLLECTION</code> or <code>amem_notes</code>
+(<code>packages/amem-core/src/quality.ts:26</code>, <code>:56</code>,
+<code>packages/amem-core/src/storage.ts:1233-1235</code>). An agent on a
+configured or mode B collection scans and flags the default one
+instead.</p>
+<p><strong>Deletion.</strong> <code>deleteNote</code> hard-deletes a
+point and has no caller in the tree
+(<code>packages/amem-core/src/storage.ts:1052-1057</code>). Retirement
+keeps the text, and an overwrite or merge keeps every earlier text in
+the history. A user who asks the agent to forget gets, at most, a
+retirement whose content stays in Qdrant and in
+<code>retired --json</code>.</p>
+<p><strong>Injection.</strong> Stored text reaches later prompts framed
+as data and escaped against the marker tags, which
+<code>agent-isolation.md</code> says makes an injected note easier to
+ignore and does not stop it
+(<code>docs/guide/agent-isolation.md:413</code>). The CRUD prompt sees
+model-chosen text from the user's own turn, which is the intended
+writer.</p>
+<p><strong>Marks withheld.</strong> <code>human_review</code> is the
+nearest. The <code>restore</code> and <code>revert</code> commands are
+off the agent's tool surface and ask on a terminal, but they act on
+notes that were already live; no memory waits for them
+(<code>packages/openclaw-amem/src/cli.ts:71-106</code>). The conflict
+pair in <code>review</code> mode is not held either: both notes stay in
+search, and the review batch hands the decision back to the assistant.
+<code>trust_state</code> fails on usage: <code>conflict</code> is a
+discrete flag meaning one side is false, and no read excludes on it.</p>
+<p><code>audit_log</code> fails because the history lives inside the
+mutable payload. <code>updateNote</code> writes the whole point from an
+in-memory copy, and <code>restoreNote</code> blanks the retirement
+fields rather than appending a restore
+(<code>packages/amem-core/src/storage.ts:880-885</code>,
+<code>:1083-1098</code>). The one append-only file records consolidation
+merges by id and length only
+(<code>packages/amem-core/src/memory.ts:1086-1098</code>).
+<code>tombstone</code> has a mirror image here and nothing more:
+<code>restored_at</code> keeps an operator's restore from being undone
+by the sweep, keyed on the record. <code>bitemporal</code> fails on
+write time being the only time.</p>
+<p><strong>Concurrency.</strong> Retrieval tracking patches
+<code>retrieval_count</code> and <code>last_accessed</code> with
+<code>wait=false</code> and no read of the current value, while
+<code>updateNote</code> rewrites the whole point from an in-memory copy,
+so concurrent writers can drop each other's counts or history entries
+(<code>packages/amem-core/src/storage.ts:1004-1028</code>,
+<code>:880-885</code>). The private API exists to be the single writer
+for exactly this reason.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 638 <code>it</code> and <code>it.each</code> definitions
+in 67 files. Unit tests stub Qdrant at <code>fetch</code> or inject a
+mock <code>StorageContext</code>; the seven integration files run
+against a real Qdrant in CI with mocked LLM and embeddings
+(<code>.github/workflows/ci.yml:148-196</code>). Coverage follows the
+design's own risks: write authorisation, read isolation through link
+walks, subject isolation in evolution and linking, the CRUD guard, merge
+history, the retire and restore fields, and an architecture test that no
+API route calls a by-id primitive
+(<code>packages/amem-api/test/unit/no-id-addressable-routes.test.ts</code>).</p>
+<p>The negative assertions that earn the mark are the populated ones:
+the subject search against Qdrant with present controls, and the readers
+post-filter over four points
+(<code>packages/amem-core/test/integration/memory-pipeline.integration.test.ts:142-167</code>,
+<code>packages/amem-core/test/unit/read-filter.test.ts:65-70</code>).
+The agent-isolation integration case asserts an empty result and would
+pass on a broken retriever
+(<code>memory-pipeline.integration.test.ts:67-77</code>). The
+subject-isolation unit cases assert what stays out of an evolution
+prompt and a link list, which is a write path, not retrieval
+(<code>packages/amem-core/test/unit/subject-isolation.test.ts:183-231</code>).</p>
+<p>No test covers a contradiction pair in search results, or a retired
+value written again. The smoke-test page reports a 31-question
+self-authored suite and a link-walk ablation from v0.3.0; the suite and
+its results are not committed
+(<code>docs/reference/smoketest.md:1-35</code>). The README's model-tier
+figures come from external papers and blogs, which
+<code>design-rationale.md</code> labels as not measurements of amem.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Gate a model-chosen overwrite on cosine between the new fact
+and the target,</strong> and store the fact as new when it fails. A
+wrong index then costs a duplicate, not a destroyed memory.</li>
+<li><strong>Let only the host's attribution, not the model, decide whose
+turn may rewrite.</strong> A turn from anyone else appends.</li>
+<li><strong>Keep the replaced text on every overwrite and
+merge,</strong> and give the operator, not the agent, a revert that is
+itself revertible.</li>
+<li><strong>Retire on the model's reading of the wording, never on write
+time,</strong> and let a person's restore outrank the next automatic
+pass.</li>
+<li><strong>Abort background work before the write when the foreground
+moves,</strong> and rerun from a fresh read rather than waiting with
+stale notes in hand.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A contradiction flag nothing reads.</strong> Either filter
+one side, or put the flag in what the model sees.</li>
+<li><strong>A dedup check that only consults active rows.</strong>
+Retired values come back through it; key a rejection on the value if it
+must stick.</li>
+<li><strong>Maintenance bound to a default scope</strong> in a store
+built for many agents.</li>
+<li><strong>A read-everything scroll with a fixed cap</strong> feeding
+both ranking and maintenance.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one operator running OpenClaw with a few agents and a
+handful of people per agent, who wants A-MEM's linked, self-annotating
+notes with a recovery path when the model rewrites something wrong. It
+assumes a local Qdrant, a model on every write and someone who reads
+review files. It does not suit a deployment that must prove a forgotten
+fact is gone, one that needs the agent to act on a contradiction before
+a person looks, or one past ten thousand notes in a scope.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the review batch meant to be applied by the assistant, and if so
+through which tool, since none takes the batch?</li>
+<li>Should consolidation and the sweep loop over owed agents as merge
+does?</li>
+<li>Will <code>conflict</code> reach the result block, or a filter,
+before <code>review</code> stays the default?</li>
+<li>Was the smoke suite run against a version after v0.3.0, and will it
+be committed?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>packages/amem-core/src/storage.ts</code> (<code>MemoryNote</code>,
+<code>agentFilter</code>, <code>makeCrud</code>,
+<code>invalidateNote</code>, <code>restoreNote</code>,
+<code>listRetired</code>),
+<code>packages/amem-core/src/auth.ts</code>.</li>
+<li><strong>Write path:</strong>
+<code>packages/amem-core/src/memory.ts</code> (<code>addMemory</code>,
+<code>addEpisodic</code>),
+<code>packages/amem-core/src/crud-guard.ts</code>,
+<code>packages/amem-core/src/llm.ts</code>
+(<code>llmCrudDecision</code>, <code>llmConflictScan</code>),
+<code>packages/amem-core/src/prompts.ts</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>packages/amem-core/src/memory.ts</code>
+(<code>searchMemory</code>, <code>buildBM25</code>,
+<code>rrfMerge</code>),
+<code>packages/openclaw-amem/src/format-memories.ts</code>.</li>
+<li><strong>Background:</strong>
+<code>packages/amem-core/src/memory.ts</code>
+(<code>mergeSimilarNotes</code>, <code>consolidateMemories</code>,
+<code>conflictSweep</code>),
+<code>packages/amem-core/src/background.ts</code>,
+<code>packages/openclaw-amem/src/nightly.ts</code>,
+<code>packages/amem-core/src/quality.ts</code>.</li>
+<li><strong>Integration:</strong>
+<code>packages/openclaw-amem/src/index.ts</code>,
+<code>packages/openclaw-amem/src/scope.ts</code>,
+<code>packages/openclaw-amem/src/provider.ts</code>,
+<code>packages/openclaw-amem/src/cli.ts</code>,
+<code>packages/amem-api/src/app.ts</code>,
+<code>packages/amem-api/src/mcp.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>packages/amem-core/test/unit/read-filter.test.ts</code>,
+<code>packages/amem-core/test/integration/memory-pipeline.integration.test.ts</code>,
+<code>packages/amem-core/test/unit/subject-isolation.test.ts</code>,
+<code>packages/amem-core/test/unit/retire-audit.test.ts</code>,
+<code>packages/amem-api/test/unit/no-id-addressable-routes.test.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the root of the checkout at the pinned revision. Each
+pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E "deleteNote\(" -- packages</code> — the two
+definitions in <code>storage.ts</code> (<code>:1052</code>,
+<code>:1237-1238</code>) and nothing else; control
+<code>git grep -c -E "invalidateNote\(" -- packages/openclaw-amem/src</code>
+— 2.</li>
+<li><code>git grep -n -i -E "tombstone|rejected_value|blocklist|denylist" -- packages</code>
+— no match; control
+<code>git grep -c -i "retired" -- packages/amem-core/src/storage.ts</code>
+— 22.</li>
+<li><code>git grep -n -E "must_not" -- packages/amem-core/src</code> —
+<code>storage.ts:788</code> and <code>:813</code>, both on
+<code>is_active</code>;
+<code>git grep -n -E "key: 'conflict'" -- packages</code> — no
+match.</li>
+<li><code>git grep -n -i -E "valid_from|validFrom|valid_at|valid_until|event_time" -- packages</code>
+— no match; control
+<code>git grep -c "timestamp" -- packages/amem-core/src/storage.ts</code>
+— 10.</li>
+<li><code>git grep -n -i -E "audit|appendFileSync" -- 'packages/*/src/*'</code>
+— two comments in <code>auth.ts</code>, the sweep prompt, and
+<code>memory.ts:1094</code>, the consolidation log.</li>
+<li><code>git grep -n -i -E "amem-review" -- 'packages/*/src/*'</code> —
+<code>quality.ts</code>, <code>config.ts</code> and the tool
+description; nothing reads a batch back.</li>
+<li><code>git grep -n "next_page_offset" -- packages/amem-core/src/storage.ts</code>
+— <code>:490-493</code> and <code>:552-555</code>, the migration
+helpers;
+<code>git grep -n -E "limit: 10000" -- packages/amem-core/src/storage.ts</code>
+— <code>:1039</code>, <code>:1109</code>, <code>:1133</code>.</li>
+<li><code>git ls-files | grep -c -i smoke</code> — 2, the workflow and
+the docs page; no suite or result file.</li>
+<li><code>git log --all --format=%h -- '*amem_client.py'</code> — no
+commit.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/amemhq/amem/commit/1233204ae74e8b81dc7d1ae2ef84060217a2044e"><code class="commit-id" title="1233204ae74e8b81dc7d1ae2ef84060217a2044e">1233204a…</code></a>
+— first report, at 1233204 (the release commit for
+<code>@amemhq/core</code> and <code>openclaw-amem</code> 2.2.0, dated 11
+November 2026). Two marks, <code>scope_enforced</code> and
+<code>negative_eval</code>; <code>human_review</code>,
+<code>trust_state</code>, <code>audit_log</code> and
+<code>tombstone</code> withheld for reasons in <a
+href="#2-mental-model">section 2</a> and <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: nothing runs on checkout, and four dependency surfaces are
+unpinned. Read with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
