@@ -448,6 +448,18 @@ types either passes every rule (<code>:2295</code>,
 boundaries, so a deleted owner fact or a deleted memory file goes
 through (<code>:3867-3872</code>, <code>:3921-3926</code>), and
 <code>--no-verify</code> reaches history around it.</p>
+<p><a href="../../systems/cogiforge/">Cogiforge</a> puts a stricter
+gateway in the same place, and the same place is the limit. Its hook
+judges the memory file from the index and each cited source from
+<code>HEAD</code>, blocks on any exit other than 0, and fails closed
+when it cannot tell what is staged
+(<code>.githooks/pre-commit:77-95</code>,
+<code>core/memory.py:488-562</code>). The agent writes the file with its
+own tools and <code>CLAUDE.md</code> imports it from the working tree,
+so every later session reads a line before, or without, any commit
+(<code>CLAUDE.md:25-27</code>). <strong>A gate at commit governs
+history; the gate that governs memory sits where the file is
+read.</strong></p>
 <p><a href="../../systems/atmem/">AtMem</a> puts a deterministic gateway
 between a model and the store and leaves a second door beside it. On the
 control plane, AtBot's proposals reach <code>submit_proposal</code>,

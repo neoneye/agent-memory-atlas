@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1011 reports.</strong></p>
+<p><strong>This page covers all 1012 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42194,6 +42194,51 @@ some of what it holds must be kept from some of them.</li>
 <li>Do not copy when: You need isolation between many unrelated end
 users, or a review queue with no model between the person and the
 verb.</li>
+</ul>
+<h3 id="cogiforge"><a
+href="../systems/cogiforge/"><code>cogiforge</code></a></h3>
+<ul>
+<li>Best idea: <strong>a memory line is a quote that must be found in a
+committed file.</strong> <code>judge_source</code> reads the cited file
+from <code>HEAD</code> and the line from the index, so a source edited
+on disk after commit, or born in the same commit, does not vouch for it,
+and a memory file cannot be the source of another
+(<code>core/memory.py:488-562</code>;
+<code>tests/test_memory.py:415-431</code>).</li>
+<li>Second idea: superseded lines leave what loads first, whatever their
+age: <code>cool.py --apply</code> moves them word for word to an archive
+that loads only through a pointer, and the stale report names any
+<code>superseded_by</code> line still imported
+(<code>tools/cool.py:46-57</code>,
+<code>tools/stale.py:159-160</code>).</li>
+<li>Biggest risk: <strong>the gate judges commits and the session loads
+the disk.</strong> <code>CLAUDE.md</code> imports the three files from
+the working tree, so a line the agent appends and nobody commits is
+obeyed with no shape, source or hidden-character check, and no
+session-start hook runs the checker (<code>CLAUDE.md:25-27</code>,
+<code>.githooks/pre-commit:80</code>).</li>
+<li>Second risk: the shipped <code>memory-source: warn</code> lets a
+<code>chat</code>-sourced line commit as NOT_VERIFIED, which is the
+common case for a yes given in conversation; and
+<code>tools/ask.py</code> indexes <code>people/*/private/</code>,
+<code>observations.md</code> and the archive, which the read-deny rule
+and the proposal file's own header exclude
+(<code>vault/gate.txt:26</code>, <code>tools/ask.py:134</code>).</li>
+<li>Most reusable component: <code>judge_source</code> and
+<code>judge_hidden</code> in <code>core/memory.py</code>, and
+<code>tools/cool.py</code>.</li>
+<li>Maturity impression: MIT; 11,116 lines of stdlib Python outside the
+tests, 287 commits from 3 October to 13 December 2026 by one author,
+tags up to v0.1.4; 1,397 pytest functions and a mutation harness over 32
+pieces, run in CI. No benchmark or paper; the recall check ships with an
+example bank only. One mark: <code>negative_eval</code>, on the vault
+search, not the imported files.</li>
+<li>Study when: a user model must hold only what the user said, in their
+words, with a checkable source, and a git repository is already the
+store.</li>
+<li>Do not copy when: the agent's writes must be checked before the next
+session reads them, or the memory has to learn from observation rather
+than from quotes.</li>
 </ul>
         </article>
       </div>

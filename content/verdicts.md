@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1011 reports.**
+**This page covers all 1012 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9433,3 +9433,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0-or-later with a commercial dual licence; 283,844 lines of Rust; 739 commits from 6 July to 19 September 2026 by one maintainer; 3,000 Rust test attributes committed and run in CI on three platforms.
 - Study when: Several people who know each other share one memory and some of what it holds must be kept from some of them.
 - Do not copy when: You need isolation between many unrelated end users, or a review queue with no model between the person and the verb.
+
+### [`cogiforge`](../systems/cogiforge/)
+- Best idea: **a memory line is a quote that must be found in a committed file.** `judge_source` reads the cited file from `HEAD` and the line from the index, so a source edited on disk after commit, or born in the same commit, does not vouch for it, and a memory file cannot be the source of another (`core/memory.py:488-562`; `tests/test_memory.py:415-431`).
+- Second idea: superseded lines leave what loads first, whatever their age: `cool.py --apply` moves them word for word to an archive that loads only through a pointer, and the stale report names any `superseded_by` line still imported (`tools/cool.py:46-57`, `tools/stale.py:159-160`).
+- Biggest risk: **the gate judges commits and the session loads the disk.** `CLAUDE.md` imports the three files from the working tree, so a line the agent appends and nobody commits is obeyed with no shape, source or hidden-character check, and no session-start hook runs the checker (`CLAUDE.md:25-27`, `.githooks/pre-commit:80`).
+- Second risk: the shipped `memory-source: warn` lets a `chat`-sourced line commit as NOT_VERIFIED, which is the common case for a yes given in conversation; and `tools/ask.py` indexes `people/*/private/`, `observations.md` and the archive, which the read-deny rule and the proposal file's own header exclude (`vault/gate.txt:26`, `tools/ask.py:134`).
+- Most reusable component: `judge_source` and `judge_hidden` in `core/memory.py`, and `tools/cool.py`.
+- Maturity impression: MIT; 11,116 lines of stdlib Python outside the tests, 287 commits from 3 October to 13 December 2026 by one author, tags up to v0.1.4; 1,397 pytest functions and a mutation harness over 32 pieces, run in CI. No benchmark or paper; the recall check ships with an example bank only. One mark: `negative_eval`, on the vault search, not the imported files.
+- Study when: a user model must hold only what the user said, in their words, with a checkable source, and a git repository is already the store.
+- Do not copy when: the agent's writes must be checked before the next session reads them, or the memory has to learn from observation rather than from quotes.

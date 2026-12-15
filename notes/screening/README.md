@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1010 of 1011 screened at the report's current pin.**
+**Progress: 1011 of 1012 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 491 |
+| Repositories with an auto-run surface (`RUNS`) | 492 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 464 |
-| Repositories with build-time execution (`EXEC`) | 722 |
+| Repositories with build-time execution (`EXEC`) | 723 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -112,6 +112,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`claudinio-brain`](../../content/systems/claudinio-brain.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
 | [`clickhouse-loom`](../../content/systems/clickhouse-loom.md) | `.claude-plugin/`, `.claude/hooks/`, `.claude/settings.json`, `.devcontainer/devcontainer.json`, `integrations/claude-code-plugin/.claude-plugin/plugin.json`, `integrations/claude-code-plugin/.mcp.json`, `integrations/claude-code-plugin/hooks/`, `integrations/claude-code-plugin/hooks/hooks.json` |
 | [`codemem`](../../content/systems/codemem.md) | `.claude-plugin/`, `.opencode/`, `opencode.jsonc`, `plugins/claude/.claude-plugin/plugin.json`, `plugins/claude/hooks/`, `plugins/claude/hooks/hooks.json` |
+| [`cogiforge`](../../content/systems/cogiforge.md) | `.claude-plugin/`, `.claude/settings.json`, `.githooks/`, `plugin/.claude-plugin/plugin.json` |
 | [`cognee`](../../content/systems/cognee.md) | `.devcontainer/devcontainer.json` |
 | [`cognicore`](../../content/systems/cognicore.md) | `.claude-plugin/`, `.cursor/mcp.json`, `.cursorrules`, `.vscode/mcp.json`, `plugins/cognicore-experience/.claude-plugin/plugin.json`, `plugins/cognicore-experience/.mcp.json`, `plugins/cognicore-experience/hooks/`, `plugins/cognicore-experience/hooks/hooks.json` |
 | [`cognirepo`](../../content/systems/cognirepo.md) | `.github/copilot-instructions.md`, `.vscode/settings.json`, `server.json` |

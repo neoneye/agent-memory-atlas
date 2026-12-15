@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An Obsidian vault template whose
+three memory files load into every coding-agent session, and whose
+pre-commit hook checks each line's quote against its source.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Cogiforge — Agent Memory Atlas">
+    <meta property="og:description" content="An Obsidian vault template
+whose three memory files load into every coding-agent session, and whose
+pre-commit hook checks each line's quote against its source.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cogiforge — Agent Memory Atlas">
+    <meta name="twitter:description" content="An Obsidian vault template
+whose three memory files load into every coding-agent session, and whose
+pre-commit hook checks each line's quote against its source.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Cogiforge — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Cogiforge",
+      "description": "An Obsidian vault template whose three memory files load into every coding-agent session, and whose pre-commit hook checks each line's quote against its source.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A vault template whose commit hook asks
+each memory line for its source</p>
+          <h1>Cogiforge</h1>
+          <p class="document-deck">An Obsidian vault template whose
+three memory files load into every coding-agent session, and whose
+pre-commit hook checks each line's quote against its source.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Arthuro0103/cogiforge">
+              <span>Source</span>
+              <strong>Arthuro0103/cogiforge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Arthuro0103/cogiforge/commit/0ebfd76d5cbc9594ad3034a2ee1937449e5540b7" title="0ebfd76d5cbc9594ad3034a2ee1937449e5540b7">
+              <span>Analyzed revision</span>
+              <code>0ebfd76d…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Arthuro0103--cogiforge" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Arthuro0103--cogiforge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with plugin/.claude-plugin/plugin.json; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>11,116
+lines of stdlib Python outside the tests: core/ (3,730, of which
+core/memory.py is 967) and tools/ (7,386), plus 18 Markdown skills under
+.claude/skills and a vault template</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>287
+commits on main from 3 October to 13 December 2026, all by one author;
+tags up to v0.1.4, plugin version 0.1.5</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,397
+pytest functions in 55 files under tests/ and tools/, and
+tests/mutate.py, a mutation harness over 32 pieces that the CI workflow
+runs in 8 shards</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Cogiforge is an Obsidian vault template for Claude Code, Codex and
+Cursor. Its memory is three Markdown files, profile, patterns and
+decisions, that <code>CLAUDE.md</code> imports into every session, and a
+pre-commit hook that checks each line. The notable part is the hook: a
+line must be a dated verbatim quote, and when it names a vault file, the
+whole phrase must be in that file as committed in <code>HEAD</code>. The
+weakness is where the check sits. A session loads the files from disk,
+so a line the agent has written and not committed is obeyed without
+passing the gate.</p>
+<p>The rest of the template is skills and stdlib scripts around the
+vault: a proposal file the agent writes, a staleness report, a tool that
+moves older or superseded lines to an archive, a BM25 search over every
+note, and a recall check that asks a model questions the memory should
+and should not answer. Nothing runs in the background and nothing needs
+an API key. The design rests on one rule, stated in
+<code>CLAUDE.md:12</code>: nothing about the user is written that the
+user did not say.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a sentence the user said, with the day and the place.
+Each line has the form
+<code>YYYY-MM-DD | "verbatim phrase" | where</code>, with two optional
+fields, <code>stale_after:</code> and <code>superseded_by:</code>, both
+dates (<code>core/memory.py:30-34</code>, <code>:191</code>). Nothing is
+extracted, summarised or scored. The agent never paraphrases into these
+files by design; its own reading goes into
+<code>vault/memory/observations.md</code>, whose header says nothing in
+it <em>"is obeyed as a fact"</em>
+(<code>vault/memory/observations.md:8-10</code>).</p>
+<p><strong>How a line becomes a belief.</strong> The agent notices a
+habit, a repeated correction or a missing skill and appends a proposal
+to <code>observations.md</code>
+(<code>.claude/skills/cf-task-observer/SKILL.md:16-17</code>). The user
+answers in the chat. On a yes, the agent itself appends the line to
+<code>profile.md</code>, <code>patterns.md</code> or
+<code>decisions.md</code>
+(<code>.claude/skills/cf-onboard/SKILL.md:75</code>). From then on every
+session imports it (<code>CLAUDE.md:25-27</code>). The yes is a
+conversational turn, not a state anything records.</p>
+<p><strong>How a line stops being one.</strong> By hand. A person or the
+agent adds <code>superseded_by:</code> or <code>stale_after:</code> to
+the line; <code>tools/stale.py</code> reports it together with three
+derived signals, a cited path that is gone, moved, or has changed in at
+least three commits since the entry date
+(<code>tools/stale.py:156-160</code>). Only
+<code>tools/cool.py --apply</code> takes a line out of what loads:
+superseded lines move first, then all but the newest
+<code>--keep</code>, word for word, to
+<code>memory/archive/&lt;file&gt;.md</code>, leaving one pointer line
+(<code>tools/cool.py:46-57</code>, <code>:107-117</code>). Until it
+runs, a superseded line is still imported and still obeyed, which the
+stale report says in its own words.</p>
+<p>A declined proposal has a field and no reader. The observer skill
+writes <code>**State:** open</code> on each proposal, says only the user
+changes it to <code>adopted</code> or <code>declined</code>, and asks
+the model not to propose a declined thing again without a new count
+(<code>.claude/skills/cf-task-observer/SKILL.md:64</code>,
+<code>:77-78</code>). No script reads that field.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A belief line is appended by the agent after a yes in chat, imported by every later session from disk, and checked against the committed source only when a commit runs the memory hook</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A belief line is appended by the agent after a yes in chat, imported by every later session from disk, and checked against the committed source only when a commit runs the memory hook
+flowchart TD
+    A[&quot;Agent sees a habit or&lt;br/&gt;a repeated correction&quot;] --&gt; B[&quot;observations.md&lt;br/&gt;proposal, never imported&quot;]
+    B --&gt; C{&quot;User answers&lt;br/&gt;in the chat&quot;}
+    C --&gt;|&quot;no&quot;| D[&quot;State: declined&lt;br/&gt;prose only, no reader&quot;]
+    C --&gt;|&quot;yes&quot;| E[&quot;Agent appends date,&lt;br/&gt;quote and where to&lt;br/&gt;profile, patterns&lt;br/&gt;or decisions&quot;]
+    E --&gt; F[&quot;File on disk&lt;br/&gt;imported by CLAUDE.md&quot;]
+    F --&gt; G[&quot;Every later session&lt;br/&gt;obeys the line,&lt;br/&gt;committed or not&quot;]
+    E --&gt; H[&quot;git commit runs&lt;br/&gt;core/memory.py&lt;br/&gt;on the index&quot;]
+    H --&gt; I{&quot;where names a&lt;br/&gt;vault file in HEAD?&quot;}
+    I --&gt;|&quot;yes&quot;| J[&quot;Whole phrase must be&lt;br/&gt;in the HEAD blob,&lt;br/&gt;else commit blocked&quot;]
+    I --&gt;|&quot;chat, or born&lt;br/&gt;in this commit&quot;| K[&quot;NOT_VERIFIED&lt;br/&gt;warning only&lt;br/&gt;by default&quot;]
+    J --&gt; L[&quot;Committed line&quot;]
+    K --&gt; L
+    L --&gt; M[&quot;cool.py --apply moves&lt;br/&gt;superseded and older&lt;br/&gt;lines to the archive&quot;]
+    M --&gt; N[&quot;Pointer line stays;&lt;br/&gt;archive loads only&lt;br/&gt;when followed&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The repository is the product. A user clones it, or the Claude Code
+plugin clones it at a pinned commit, and works inside
+<code>vault/</code> with Obsidian open on the same folder
+(<code>README.md</code>, section <em>Install as a Claude Code
+plugin</em>). <code>core/</code> holds seven checkers the pre-commit
+hook calls in sequence: links, personal data, team roles, sync
+conflicts, note targets, context budget and memory
+(<code>.githooks/pre-commit:24</code>, <code>:80</code>).
+<code>tools/</code> holds the scripts the skills call.
+<code>install.sh</code> sets <code>core.hooksPath</code> to
+<code>.githooks</code>, which is local git configuration, so a fresh
+clone has no gate until it runs.</p>
+<p>There is no server, database, index file or daemon.
+<code>tools/ask.py</code> rebuilds its BM25 index in memory on every
+query from the Markdown on disk (<code>tools/ask.py:128-163</code>).
+Logs are two JSONL files the scripts append to:
+<code>vault/memory/ask-log.jsonl</code>, the notes an answer cited
+(<code>tools/ask.py:213-219</code>), and
+<code>vault/memory/recall-history.jsonl</code>, one line per recall run
+(<code>tools/recall.py:353</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Python 3.10 or later, git and a coding agent; Obsidian is the viewer,
+and the TaskNotes plugin is needed for tasks. No API key, no network for
+anything but the optional citation checker. The store is plain Markdown
+and repairable by hand, which is the intended way to correct it. The
+hook is the operator's one moving part, and it is bypassed by
+<code>--no-verify</code>, which rule 6 forbids and
+<code>core/memory.py:11-13</code> says the hook cannot stop.
+<code>core/budget.py:28</code> sets a 32,000-byte ceiling on what a
+session loads before any work, enforced only when a commit grows a
+loaded file.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> No code captures.
+<code>cf-task-observer</code> appends proposals as
+<code>## YYYY-MM-DD</code> blocks to <code>observations.md</code>
+(<code>.claude/skills/cf-task-observer/SKILL.md:58-65</code>);
+<code>cf-onboard</code> shows candidate profile lines and appends the
+approved ones (<code>.claude/skills/cf-onboard/SKILL.md:69-76</code>);
+<code>cf-close-session</code> writes a diary file, a briefing and pain
+quotes under <code>vault/memory/</code>
+(<code>.claude/skills/cf-close-session/SKILL.md</code>, steps 2 to
+4).</li>
+<li><strong>Admission.</strong> <code>.githooks/pre-commit:80</code>
+runs <code>core/memory.py --staged</code>, and any exit other than 0
+blocks. <code>judge_memory</code> checks every line after the
+<code>Format of each line:</code> marker
+(<code>core/memory.py:580-621</code>); <code>judge_source</code> reads
+the cited file from <code>HEAD</code>, refuses a source inside a memory
+folder or outside the vault, and returns NOT_VERIFIED for a source that
+is not a file or is new in this commit
+(<code>core/memory.py:488-562</code>).</li>
+<li><strong>Which files are judged.</strong> <code>entries_rel</code>
+takes <code>.md</code> files directly under <code>memory/</code> or
+<code>people/&lt;handle&gt;/memory/</code>, except
+<code>observations.md</code> (<code>core/memory.py:262-266</code>).
+Everything else under a memory folder, diary and briefings included,
+gets only the hidden-character and reach checks
+(<code>core/memory.py:269-271</code>).</li>
+<li><strong>Retrieval.</strong> The <code>@</code> import lines in
+<code>CLAUDE.md:25-27</code>; the <code>ls -t</code> reads in
+<code>.claude/skills/cf-open-session/SKILL.md:51-55</code>;
+<code>tools/ask.py</code> <code>load</code>, <code>chunk_note</code> and
+<code>rank</code> (<code>tools/ask.py:96-163</code>).</li>
+<li><strong>Correction and forgetting.</strong>
+<code>tools/stale.py</code> <code>scan</code>
+(<code>tools/stale.py:117-175</code>) and <code>tools/cool.py</code>
+<code>choose</code> and the apply branch
+(<code>tools/cool.py:52-57</code>, <code>:107-117</code>). No code
+deletes a memory line.</li>
+<li><strong>Measurement.</strong> <code>tools/recall.py</code>
+<code>static</code> and <code>grade</code>
+(<code>tools/recall.py:176</code>, <code>:211</code>);
+<code>tools/repeat.py</code>, which matches each dated line of
+<code>observations.md</code> against older memory lines to find a
+correction the user had to give twice
+(<code>tools/repeat.py:7-17</code>).</li>
+<li><strong>Tests.</strong> <code>tests/test_memory.py</code> (1,420
+lines), <code>tools/test_cool.py</code>,
+<code>tools/test_stale.py</code>, <code>tools/test_recall.py</code>,
+<code>tools/test_ask.py</code>, and <code>tests/mutate.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>vault/memory/profile.md | patterns.md | decisions.md     imported every session
+  header ... &quot;Format of each line:&quot; marker
+  YYYY-MM-DD | &quot;verbatim phrase&quot; | where [| stale_after: D] [| superseded_by: D]
+  - [[memory/archive/&lt;stem&gt;|N older entries, moved word for word on D]]   (cool.py pointer)
+vault/memory/archive/&lt;stem&gt;.md                          cooled lines, on demand
+vault/memory/observations.md                            agent proposals, never imported
+vault/memory/diary/, briefings/, ideas/_pains.md        agent-written session records
+vault/people/&lt;handle&gt;/memory/                           team mode, same grammar</code></pre>
+<p>The entry date is the day the phrase was said, typed by the writer
+and refused only if it is not a real date or is after tomorrow
+(<code>core/memory.py:608-612</code>). The record time is the git
+commit. <code>stale_after</code> is a hand-set expiry and
+<code>superseded_by</code> the day a replacement was decided; neither
+names when the fact became true, and no other code reads them than
+<code>stale.py</code> and <code>cool.py</code>. <code>parse_entry</code>
+reads a line in linear time and accepts a final field only when it is
+one of the two keys (<code>core/memory.py:141-167</code>,
+<code>:597-602</code>).</p>
+<p>Scope is a folder. Team mode puts each person's memory under
+<code>vault/people/&lt;handle&gt;/memory/</code>, and each person
+imports their own files from an unversioned <code>CLAUDE.local.md</code>
+(<code>CLAUDE.md:29-30</code>). <code>core/people.py</code> blocks a
+member's commit into another person's folder, a write rule enforced by a
+local hook (<code>core/people.py:15-22</code>, <code>:98-106</code>).
+Nothing on a memory line names its owner.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>The loaded memory is the whole file.</strong> Claude Code
+follows the three <code>@</code> lines and puts every line of the three
+files into context at session start. There is no ranking, filter or
+recency cut; what loads is decided earlier, by what <code>cool.py</code>
+has moved out. <code>core/budget.py</code> counts those bytes plus every
+skill description against the 32,000-byte ceiling, and
+<code>tools/recall.py --static</code> reports a fact as
+<code>loaded</code>, <code>archived</code> with the pointer, or
+<code>MISSING</code> (<code>tools/recall.py:21-31</code>).</p>
+<p><strong>The session-start reading is a directory listing.</strong>
+<code>cf-open-session</code> opens the three newest diary files and the
+newest briefing that mentions the project, by <code>ls -t</code>
+(<code>.claude/skills/cf-open-session/SKILL.md:51-55</code>). Those
+files are agent-written records, not user quotes, and they reach the
+next session's opening summary.</p>
+<p><strong>Search reads the whole vault.</strong>
+<code>tools/ask.py search</code> splits every <code>.md</code> under the
+vault by H1 to H3 headings into chunks of at most about 1,200
+characters, weights the heading path double, and ranks by BM25 with
+<code>k1=1.5, b=0.75</code> (<code>tools/ask.py:42</code>,
+<code>:96-163</code>). Its one exclusion is any path with a dot-prefixed
+component, and YAML frontmatter is stripped
+(<code>tools/ask.py:134</code>, <code>:63-69</code>).
+<code>observations.md</code>, the archive, the diary, every person's
+folder and <code>people/*/private/</code> are all indexed.
+<code>cite</code> checks that each <code>[[path#Heading]]</code> an
+answer cites exists, not that it supports the claim
+(<code>tools/ask.py:222-260</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes happen in the conversation, by the agent's file tools,
+synchronously. The skills say the agent proposes and the user decides;
+the code checks the result at commit. The lag before a line is
+retrievable is the next session, committed or not, since the import
+reads the file on disk. No background pass rewrites anything.
+<code>cool.py</code> rewrites one memory file and appends to its archive
+when someone runs it with <code>--apply</code>, and it moves lines
+without editing them (<code>tools/cool.py:107-117</code>,
+<code>tools/test_cool.py:88</code>).</p>
+<p><strong>What the hook refuses.</strong> It blocks a line that is not
+an entry after the marker, and a date that is not real or is in the
+future. It blocks a named vault source whose committed text lacks the
+whole phrase, or that sits inside a memory folder (<em>"a memory cannot
+vouch for a memory"</em>, <code>core/memory.py:522</code>,
+<code>:560</code>), crosses a symlink or is deleted in the same commit.
+In a memory file it blocks any character outside an allow-list
+(<code>core/memory.py:19-24</code>). With <code>--staged</code>, the
+memory file is read from the index and the source from
+<code>HEAD</code>, so editing the source on disk after committing it
+does not help (<code>tests/test_memory.py:415-431</code>).</p>
+<p><strong>What it lets through.</strong> A <code>where</code> that is
+not a file, such as <code>chat</code>, is NOT_VERIFIED and exits 0 under
+the shipped <code>memory-source: warn</code>
+(<code>vault/gate.txt:26</code>,
+<code>tests/test_memory.py:140-143</code>). A URL or shell command in a
+memory line is a warning under <code>memory-reach: warn</code>
+(<code>vault/gate.txt:27</code>). The docstring states the larger limit:
+the check proves the words are in a file, not who said them, and a
+source committed earlier in the same session counts
+(<code>core/memory.py:13-16</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Nothing on the write path calls a model. The per-session cost is the
+three files plus <code>CLAUDE.md</code>, <code>vault/CLAUDE.md</code>
+and the skill descriptions; <code>core/budget.py:28</code> comments that
+the empty skeleton loads 17.9 KB, 7.2 KB of it skill descriptions.
+Because the memory sits in the imported prefix, every new line changes
+the prompt prefix of the next session, not of the current one.
+<code>recall.py --run</code> is the only model call, with a 600-second
+limit, and only when a person runs it.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Claude Code gets everything through <code>CLAUDE.md</code> and
+<code>.claude/skills</code>; other agents are told by
+<code>AGENTS.md</code> to read the same files. The plugin installs two
+skills that clone the template at a pinned commit and check the hash, or
+put the hook on an existing vault (<code>README.md</code>, <em>Why the
+plugin installs only two skills</em>). The model's agency over memory is
+total at the file level: the skills tell it when to propose and when to
+append, and nothing but the commit hook checks what it did.</p>
+<p><code>tools/compactions.py</code> prints the compaction summaries of
+the current Claude Code transcript, read-only, and
+<code>cf-close-session</code> reads them before writing the day's
+briefing, as data and not as quotes
+(<code>.claude/skills/cf-close-session/SKILL.md</code>, step 1).
+<code>AGENTS.md:74</code> gives the consultation log command as
+<code>cite &lt;answer.md&gt; --log "&lt;question&gt;"</code>, while
+<code>--log</code> is a flag that takes no value
+(<code>tools/ask.py:275</code>), so an agent that follows the table gets
+an argparse usage error and no log line.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The gate guards the commit and the session reads the
+disk.</strong> The hook runs on <code>git commit</code>
+(<code>.githooks/pre-commit:80</code>); the import in
+<code>CLAUDE.md:25-27</code> reads whatever the file holds. A line the
+agent appends and the user never commits loads into every later session
+with no shape, source or hidden-character check. A recorded search finds
+no session-start hook in the tree. <code>python3 core/memory.py</code>
+without <code>--staged</code> checks the disk, and no skill runs it at
+session start.</p>
+<p><strong>The default write path is the unverified one.</strong> Most
+yeses are said in the chat, and a line sourced <code>chat</code> is a
+NOT_VERIFIED warning that commits. <code>cf-onboard</code> shows its
+candidate lines with the block name in the <code>where</code> position
+(<code>.claude/skills/cf-onboard/SKILL.md:72</code>), which is not a
+file either. The strong check, the whole phrase in a committed vault
+file, applies when the user's words already live in a vault note, an
+imported chat export for example.</p>
+<p><strong>The search reads what the deny rule protects.</strong>
+<code>vault/private.txt</code> becomes
+<code>Read(/vault/people/*/private/**)</code> in
+<code>.claude/settings.json:4</code>, and <code>.gitignore:22</code>
+keeps the folder out of git. <code>tools/ask.py</code> indexes it
+anyway, skipping only dot-prefixed paths
+(<code>tools/ask.py:134</code>), and <code>cf-ask</code> runs that
+search through Bash and quotes the chunks.
+<code>docs/PRIVATE.md:39</code> says the rule does not stop <em>"a
+script that opens files itself"</em>; the script here is the template's
+own.</p>
+<p><strong>Proposals and agent records are answerable as notes.</strong>
+<code>observations.md</code> is excluded from the entry check by name
+and from the import, but <code>ask.py</code> indexes it, so a proposal
+the user declined can come back as a cited passage. Diary and briefings,
+which <code>cf-open-session</code> reads first, are agent prose with
+only the hidden-character and reach checks
+(<code>core/memory.py:269-271</code>).</p>
+<p><strong>Two formats for one file.</strong> The header of
+<code>observations.md</code> declares pipe-separated dated lines
+(<code>vault/memory/observations.md:12</code>), the observer skill
+writes <code>## YYYY-MM-DD</code> blocks of bullets, and
+<code>tools/repeat.py</code> reads only lines that begin with a date
+(<code>tools/repeat.py:37</code>). Proposals in the skill's format are
+invisible to the repeated-correction report, which then prints
+NOT_VERIFIED rather than a clean result.</p>
+<p><strong>What holds.</strong> Hidden text is refused in every file an
+agent loads, with an allow-list inside memory folders, so a pasted
+zero-width instruction does not commit. The source check cannot be
+satisfied by a file born in the same commit, and NOT_VERIFIED is never
+printed as OK. A memory line that is wrong stays in git history after a
+correction, which is the audit trail this design has. No SECURITY.md is
+in the tree.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and aimed at the checkers: 1,397 pytest functions,
+of which <code>tests/test_memory.py</code> exercises the admission rules
+from both sides, including a forged source committed with the line and a
+source edited on disk after commit
+(<code>tests/test_memory.py:415-431</code>).
+<code>tests/mutate.py</code> injects one fault per guarded line, across
+32 pieces, and demands a red suite; the CI workflow runs it in 8 shards,
+on the pieces a push changes and on every piece each Monday
+(<code>.github/workflows/prova.yml:163</code>,
+<code>tests/mutate.py:23-25</code>). I did not run either.</p>
+<p><strong>The negative retrieval case is on the vault search.</strong>
+<code>test_hidden_folders_and_frontmatter_are_not_indexed</code> seeds
+two notes, a trashed note under <code>.trash/</code> and a note whose
+only match is a frontmatter value, asserts both searches return nothing,
+and asserts the same note's visible heading is returned, so an empty
+retriever fails it (<code>tools/test_ask.py:165-170</code>). Two mutants
+remove each exclusion (<code>tests/mutate.py:354-355</code>). It covers
+the search path, not the three imported files.</p>
+<p><strong>The recall check is a tool, not a result.</strong>
+<code>tools/recall.py</code> grades a model's answers against a
+user-written bank with recall items, a positive control that proves the
+memory loaded, and a negative control whose only right answer is "I
+don't know" (<code>tools/recall.py:12-20</code>). Only
+<code>vault/memory/recall.example.json</code> is committed. No run, no
+benchmark result and no paper are in the tree;
+<code>tools/bench.py</code> times the tools on a synthetic vault.</p>
+<p>Missing tests: none loads a session from an uncommitted memory file,
+none asserts that <code>ask.py</code> omits
+<code>people/*/private/</code>, and none feeds <code>repeat.py</code>
+the observer skill's block format.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make every user-model line a quote with a place.</strong>
+Date, verbatim phrase, file; the paraphrase goes in a separate file
+nothing imports.</li>
+<li><strong>Check the quote against the committed source, not the
+disk,</strong> and refuse a source born in the same commit as the line
+that cites it.</li>
+<li><strong>Refuse a memory as the source of a memory,</strong> so a
+summary cannot vouch for itself.</li>
+<li><strong>Use an allow-list of characters in files every session
+obeys.</strong> A deny list of invisible characters always misses
+one.</li>
+<li><strong>Move a superseded line out of what loads, first,</strong>
+whatever its age; a line marked obsolete that still loads is still
+obeyed.</li>
+<li><strong>Pair a recall check with a positive and a negative
+control,</strong> so a run that never read the memory cannot score.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A gate on commit for a file the agent loads from
+disk.</strong> Run the same check where the file is read, or load only
+committed content.</li>
+<li><strong>A strict check that the common case skips.</strong> If most
+sources are the chat, a warning-by-default on <code>chat</code> is the
+system's real policy.</li>
+<li><strong>A search with its own idea of what is private.</strong>
+Derive the exclusions from the same list the permission rules come
+from.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person, or a small team that trusts each other, who
+already keeps a vault and wants the agent to remember what they said in
+their words and nothing it inferred. The memory is small by
+construction, capped by a byte budget, and corrected by hand. It does
+not suit anyone who needs the agent to learn from observation, because
+the design refuses that, or anyone who needs the provenance check to
+hold against the agent itself: the threat model says it guards against
+careless copying, not against a writer with a shell.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should a session-start hook run <code>core/memory.py</code> on the
+disk, so the gate covers what is loaded and not only what is
+committed?</li>
+<li>Does <code>cf-onboard</code> mean to drop the fourth field, <em>"my
+reading"</em>, before it appends a line? The hook refuses any final
+field other than the two keys, so a line saved as shown blocks the next
+commit.</li>
+<li>Is <code>ask.py</code> meant to index <code>people/*/private/</code>
+and <code>observations.md</code>?</li>
+<li>Which format is <code>observations.md</code>: the header's pipe
+lines or the observer skill's blocks?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and grammar:</strong>
+<code>vault/memory/*.md</code>,
+<code>vault/people/_template/memory/</code>,
+<code>vault/gate.txt</code>, <code>core/memory.py</code>
+(<code>parse_entry</code>, <code>FIELD_KEYS</code>,
+<code>POINTER</code>, <code>entries_rel</code>,
+<code>memory_tree_rel</code>).</li>
+<li><strong>Admission:</strong> <code>.githooks/pre-commit</code>,
+<code>core/memory.py</code> (<code>judge_memory</code>,
+<code>judge_source</code>, <code>judge_hidden</code>),
+<code>core/quote.py</code>, <code>core/budget.py</code>,
+<code>core/people.py</code>.</li>
+<li><strong>Retrieval and context:</strong> <code>CLAUDE.md</code>,
+<code>AGENTS.md</code>, <code>tools/ask.py</code>,
+<code>.claude/skills/cf-open-session/SKILL.md</code>,
+<code>.claude/skills/cf-ask/SKILL.md</code>.</li>
+<li><strong>Correction:</strong> <code>tools/stale.py</code>,
+<code>tools/cool.py</code>, <code>tools/repeat.py</code>.</li>
+<li><strong>Write prompts:</strong>
+<code>.claude/skills/cf-onboard/SKILL.md</code>,
+<code>.claude/skills/cf-task-observer/SKILL.md</code>,
+<code>.claude/skills/cf-close-session/SKILL.md</code>.</li>
+<li><strong>Privacy:</strong> <code>vault/private.txt</code>,
+<code>core/private.py</code>, <code>docs/PRIVATE.md</code>,
+<code>.claude/settings.json</code>.</li>
+<li><strong>Tests and evals:</strong> <code>tests/test_memory.py</code>,
+<code>tools/test_ask.py</code>, <code>tools/test_cool.py</code>,
+<code>tools/test_stale.py</code>, <code>tools/recall.py</code>,
+<code>tests/mutate.py</code>,
+<code>.github/workflows/prova.yml</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the root of the checkout at the
+pinned revision. Each pattern was paired with a search it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -E 'SessionStart|PreToolUse|UserPromptSubmit|"hooks"'</code>
+— only <code>.git/hooks</code> paths in
+<code>tests/test_adopt.py</code>, <code>tests/mutate.py</code> and
+<code>tools/adopt.py</code>; no agent hook configuration. Control:
+<code>git grep -c 'core/memory.py' -- .githooks/pre-commit</code> —
+2.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected_value'</code> — no
+match. Control:
+<code>git grep -c -i 'superseded_by' -- tools/cool.py</code> — 3.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|valid_time'</code>
+— no match.</li>
+<li><code>git grep -n -i -E 'declined|adopted' -- '*.py'</code> — only
+the <code>adopted</code> helper in <code>tests/test_baseline.py</code>;
+no reader of the observation State field.</li>
+<li><code>git grep -n -i 'private' -- tools/ask.py</code> — the
+docstring at line 27 only; no exclusion of
+<code>people/*/private/</code>.</li>
+<li><code>git grep -n -F 'open("a"' -- '*.py'</code> —
+<code>tools/ask.py:218</code> (ask-log),
+<code>tools/recall.py:353</code> (recall history),
+<code>tools/bench.py:120</code> and a test; no append-only record of
+memory mutations.</li>
+<li><code>git grep -n -E 'unlink|rmtree|os\.remove' -- core/memory.py tools/cool.py tools/stale.py</code>
+— no match. Control:
+<code>git grep -c -E 'write_text' -- tools/cool.py</code> — 2.</li>
+<li><code>git grep -n -i -E 'longmemeval|locomo|benchmark'</code> — no
+match; <code>git ls-files | grep -i -E 'bench'</code> —
+<code>tools/bench.py</code>, <code>tools/test_bench.py</code>, a skill
+and an SVG, timing only.</li>
+<li><code>git ls-files | grep -i -E 'security'</code> — no match.
+Control: <code>git ls-files | grep -c -i -E 'test'</code> — 63.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/Arthuro0103/cogiforge/commit/0ebfd76d5cbc9594ad3034a2ee1937449e5540b7"><code class="commit-id" title="0ebfd76d5cbc9594ad3034a2ee1937449e5540b7">0ebfd76d…</code></a>
+— first report, at 0ebfd76 (a fix to the compaction-summary reader,
+dated 13 December 2026). One mark, <code>negative_eval</code>, on the
+vault search (<a href="#10-tests-evals-and-benchmarks">section 10</a>).
+Screened before reading: a Claude Code plugin manifest,
+<code>.claude/settings.json</code> with a read-deny rule only, a
+versioned pre-commit hook and a pytest <code>conftest.py</code>, none of
+it executed. Read with <code>git grep</code> and <code>sed</code>;
+nothing installed, built or run. The project was named scarbrain until 3
+October 2026; neither name was in the atlas.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
