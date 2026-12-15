@@ -1137,6 +1137,22 @@ deleted since is absent at every past instant
 (<code>src/ContextMemory.Infrastructure/Wiki/FileGlobalWikiStore.cs:298-342</code>,
 <code>:451-465</code>). The project's comparison page calls these
 <em>"bi-temporal markdown revisions"</em>.</p>
+<p><a href="../../systems/mwe-mcp/">mwe-mcp</a> dates the closure well
+and loses it on the read. <code>mark_superseded</code> stamps
+<code>superseded_at</code> from the wall clock and sets the
+predecessor's <code>valid_to</code> to the successor's
+<code>valid_from</code>, falling back to the instant the caller passes
+(<code>crates/mwe-core/src/fact_index.rs:674-730</code>); the dashboard
+chat's supersede passes <code>Utc::now()</code> and copies the old
+<code>valid_from</code> onto the successor
+(<code>crates/mwe-dashboard/src/agentic.rs:1534</code>,
+<code>:1634</code>). The MCP <code>wiki_search</code> takes
+<code>scope.valid_at</code> for "what was true on" a date, but the
+filter it reaches keeps
+<code>superseded_at IS NULL AND deleted_at IS NULL</code>, so a fact
+superseded after that date is missing from the answer
+(<code>crates/mwe-core/src/fact_index.rs:2850-2852</code>,
+<code>:2887-2895</code>). No read is as-of on record time.</p>
 <p><a href="../../systems/kgai/">kgai</a> keeps one clock and lets an
 import overwrite it. <code>recorded_at</code> is stamped at append, and
 a decision's <code>date</code>, offered for importing past decisions,

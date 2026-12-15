@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1010 reports.**
+**This page covers all 1011 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9423,3 +9423,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 11,036 lines of Python in the provider package, 4,268 lines of engine patches and a 3,621-line lite store; 2,292 commits, the first 1,550 a retired Rust product; 57 Python files under tests/ with 706 test_ functions, run in CI with the engine required, none run here. Two marks: `scope_enforced`, `negative_eval`.
 - Study when: you vendor or patch a memory dependency and need every divergence recorded, gated and auditable, or you mirror a host's built-in memory into a provider.
 - Do not copy when: you need a complete mutation history, an approval the agent cannot clear, or a memory engine you own rather than patch.
+
+### [`mwe-mcp`](../systems/mwe-mcp/)
+- Best idea: Read access as subject, audience and author, with an exclusion list subtracted first, applied as a SQL predicate and re-checked per row on every recall slot.
+- Second idea: A value that contradicts somebody else's identity-card slot is held out of every read until that person answers, and silence keeps the stored value.
+- Biggest risk: Proposals and votes are applied only through the dashboard's chat model, gated by its system prompt, and open-in-chat runs that model before the person types.
+- Second risk: A plain capture leaves no mutation receipt; the tool-call log holds an argument hash and is pruned after 90 days by default.
+- Most reusable component: The ACL written once as `readable_by_sql` and once as `can_read`, with a named bind count and a test that the predicate admits every axis the row check admits.
+- Maturity impression: AGPL-3.0-or-later with a commercial dual licence; 283,844 lines of Rust; 739 commits from 6 July to 19 September 2026 by one maintainer; 3,000 Rust test attributes committed and run in CI on three platforms.
+- Study when: Several people who know each other share one memory and some of what it holds must be kept from some of them.
+- Do not copy when: You need isolation between many unrelated end users, or a review queue with no model between the person and the verb.

@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted Rust MCP server that
+keeps a household's or team's shared memory as Markdown pages, governed
+and redacted fact by fact.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="mwe-mcp — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted Rust MCP
+server that keeps a household's or team's shared memory as Markdown
+pages, governed and redacted fact by fact.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="mwe-mcp — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted Rust MCP
+server that keeps a household's or team's shared memory as Markdown
+pages, governed and redacted fact by fact.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>mwe-mcp — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "mwe-mcp",
+      "description": "A self-hosted Rust MCP server that keeps a household's or team's shared memory as Markdown pages, governed and redacted fact by fact.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A self-hosted Markdown wiki whose every
+fact carries its own subject, audience, author and validity window</p>
+          <h1>mwe-mcp</h1>
+          <p class="document-deck">A self-hosted Rust MCP server that
+keeps a household's or team's shared memory as Markdown pages, governed
+and redacted fact by fact.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Fr4nZ82/mwe-mcp">
+              <span>Source</span>
+              <strong>Fr4nZ82/mwe-mcp</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Fr4nZ82/mwe-mcp/commit/a06b98aed02e687b3848a6fed6a97d3bb339212c" title="a06b98aed02e687b3848a6fed6a97d3bb339212c">
+              <span>Analyzed revision</span>
+              <code>a06b98ae…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Fr4nZ82--mwe-mcp" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Fr4nZ82--mwe-mcp</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0-or-later
+in LICENSE (unmodified text), agreeing with Cargo.toml; dual-licensed
+with a commercial licence per LICENSING.md, and CONTRIBUTING.md asks
+contributors for a relicensing grant; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>283,844
+lines of Rust in four crates, inline tests included: mwe-core 199,427
+(ingest.rs 38,727, rem.rs 19,370), mwe-dashboard 43,431, mwe-mcp-server
+14,500; 86 SQL migrations and 29 prompt files</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>739
+commits from 6 July to 19 September 2026, all by the one maintainer;
+version 2.2.0, released 12 September 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>3,000
+Rust test attributes, most of them inline beside the code; integration
+suites in crates/mwe-dashboard/tests and crates/mwe-mcp-server/tests;
+TypeScript tests for the NanoClaw bridge; CI runs cargo test on Linux,
+macOS and Windows</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>mwe-mcp, the Memory Wiki Engine, is a self-hosted Rust MCP server for
+a household or a small team. Every agent the group uses sends each user
+message to one tool, and the engine files what was said as facts on
+Markdown pages. What is notable is that each fact is governed on its
+own: who it is about, who said it, who else may read it and who it is
+kept from. A page is redacted per reader before an agent sees it. The
+weak point is the review surface. A contested value is held out of
+memory until the person it concerns answers, and that answer reaches the
+engine only through a dashboard chat model whose gate is its system
+prompt.</p>
+<p>The design treats a memory several people share as a governance
+problem rather than an isolation problem. The README says so plainly,
+and places itself against per-user partitions: <em>"the boundaries drawn
+inside the page rather than around it"</em>. Each fact has a validity
+window beside its record stamps, and a supersede closes the old window
+at the date its replacement began when the replacement states one. No
+read reconstructs the record axis as of a date. It is also expensive to
+run: six model slots are required, a turn costs two classifier calls and
+a navigator call, and a nightly pass rewrites prose.</p>
+<p><strong>Licence.</strong> The contribution terms are the finding:
+item 3 of <code>CONTRIBUTING.md</code>'s <em>Licensing of
+contributions</em> grants the maintainer <em>"a perpetual, worldwide,
+non-exclusive, royalty-free right to also license your
+contribution"</em> under commercial terms, so a contributor's code may
+ship in a proprietary product while the contributor receives the AGPL
+only. The repository itself is AGPL-3.0-or-later with the standard
+661-line text and no added terms. <code>LICENSING.md</code> states that
+revisions before the relicensing were
+<code>MIT OR Apache-2.0</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>fact</strong>: one sentence-sized span of
+prose, marked <code>{{f=&lt;uuid&gt;}}…{{/}}</code> on a page, whose
+governance lives in <code>fact_index</code> rather than in the marker.
+The classifier decides, per fact, its subject, the audience it was told
+to, its type, an identity-card slot if it fills one, and a validity
+interval. The speaker is recorded as the sender and is never the same
+field as the subject
+(<code>crates/mwe-core/src/acl.rs:15-21</code>).</p>
+<p>Most facts are believed on arrival. A claim passes through the
+capture buffer as <code>buffered</code>, is readable at once through the
+fresh slot, and becomes a <code>fact_index</code> row when the light
+dream places it on a page. It then stops being current in one of four
+ways, stamped in <code>decay_reason</code>: <code>completed</code>,
+<code>retracted</code>, <code>contradicted</code>, or expiry with no
+reason (<code>crates/mwe-core/src/fact_index.rs:620-637</code>). A
+closed fact stays on the page and in recall, down-ranked, because
+<em>"the deviant/stale fact is often the gold"</em>
+(<code>migrations/0033_fact_index_validity.sql</code>). A forgotten fact
+gets <code>deleted_at</code> and leaves the page.</p>
+<p><strong>One kind of claim is not believed.</strong> When a turn
+states a different value for a slot on somebody else's identity card,
+and the speaker has no standing to rewrite that card, the engine parks
+the claim with status <code>held</code> and asks the card's owner
+(<code>crates/mwe-core/src/capture_buffer.rs:455-485</code>). Nothing
+reads a held row. <em>Keep</em>, or silence until the question times
+out, deletes it; <em>retire</em> or <em>both</em> releases it into the
+queue (<code>crates/mwe-core/src/proposals.rs:1554-1656</code>). A
+speaker who may read the stored value is asked first, on the turn, to
+keep it or replace it, and <em>replace</em> opens the same question to
+the owner when the speaker may not rewrite that card
+(<code>crates/mwe-core/src/ingest.rs:68-78</code>,
+<code>migrations/0078_fact_slot.sql</code>).</p>
+<p><strong><code>trust_state</code> is withheld.</strong>
+<code>held</code> is a status on a capture-buffer row before any fact
+exists, and it covers this one conflict shape; nothing on
+<code>fact_index</code> carries a state that reads honour. It is
+resolved by the card's owner, or an admin with reveal on, through the
+dashboard chat model's <code>structure_proposal_apply</code> tool, or by
+the question timing out
+(<code>crates/mwe-core/src/proposals.rs:957-996</code>,
+<code>crates/mwe-dashboard/src/agentic.rs:1117-1150</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A fact is filed with subject, audience and window; a value contradicting somebody else's card is held out of every read until that person answers, through a chat model</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A fact is filed with subject, audience and window; a value contradicting somebody else&#39;s card is held out of every read until that person answers, through a chat model
+flowchart TD
+  turn[&quot;wiki_ingest_message&lt;br/&gt;sender from the token&quot;]
+  turn --&gt; cls[&quot;Classifier model:&lt;br/&gt;subject, audience,&lt;br/&gt;slot, valid_from&quot;]
+  cls --&gt; vet{&quot;Another value on&lt;br/&gt;someone&#39;s card slot?&quot;}
+  vet --&gt;|&quot;no&quot;| buf[&quot;capture_buffer&lt;br/&gt;status buffered&quot;]
+  vet --&gt;|&quot;speaker may&lt;br/&gt;rewrite it&quot;| sup[&quot;Supersede: old valid_to&lt;br/&gt;= new valid_from&quot;]
+  vet --&gt;|&quot;speaker may not&quot;| held[&quot;capture_buffer&lt;br/&gt;status held&lt;br/&gt;read by nothing&quot;]
+  sup --&gt; buf
+  held --&gt; prop[&quot;slot_conflict proposal&lt;br/&gt;to the card&#39;s owner&quot;]
+  prop --&gt; chat[&quot;Dashboard chat model&lt;br/&gt;holds the apply tool;&lt;br/&gt;gate is its prompt&quot;]
+  chat --&gt;|&quot;keep or timeout&quot;| gone[&quot;held row deleted&quot;]
+  chat --&gt;|&quot;retire or both&quot;| buf
+  buf --&gt; light[&quot;Light dream: hourly&lt;br/&gt;or 20 waiting&quot;]
+  light --&gt; fi[&quot;fact_index row:&lt;br/&gt;subject, allow, sender,&lt;br/&gt;excluded, window&quot;]
+  fi --&gt; rd[&quot;Recall: ACL in SQL,&lt;br/&gt;then can_read per row&quot;]
+  rd --&gt; ctx[&quot;Context block:&lt;br/&gt;closed windows&lt;br/&gt;down-ranked&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Rust workspace builds one binary, <code>mwe-mcp</code>, serving
+the MCP endpoint and an HTML dashboard on one port, 8742 by default.
+<code>mwe-core</code> holds the engine, <code>mwe-mcp-server</code> the
+MCP transport, OAuth and schedulers, <code>mwe-dashboard</code> the web
+console with its agentic chat, and <code>mwe-mcp-tray</code> a tray
+icon.</p>
+<p>State is one workdir. <code>wikis/</code> holds the Markdown pages,
+and a per-wiki <code>_captures.md</code> journal is the durable copy of
+the buffer (<code>migrations/0031_capture_buffer.sql</code>).
+<code>engine.db</code> is SQLite, vendored, with 86 migrations:
+<code>fact_index</code> with embeddings as BLOBs, the buffer, proposals
+and their votes, receipts, recall traces, tokens and users. Embeddings
+run locally through a bundled Candle build of bge-m3. Generation goes to
+any of five backends per slot, Anthropic and Ollama among them.</p>
+<p>Three schedulers run in-process: the light dream every 3,600 seconds
+or at 20 waiting captures, REM every 86,400 seconds, and housekeeping
+(<code>crates/mwe-core/src/config.rs:1698-1712</code>). Project wikis,
+written by a "smart" consumer through <code>wiki_admin_push</code>, are
+a second kind of store, indexed as sections with FTS5 and governed per
+wiki rather than per fact.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing besides the binary and a model provider has to run. An
+all-local profile on Ollama keeps everything on the machine. All six
+slots must be filled before memory works, so storing anything needs a
+model, local or hosted. Install is a shell script or a release zip, then
+a browser setup wizard. The pages are readable Markdown, but they are
+compiled output: a correction is a margin comment the night applies, not
+an edit. Export writes self-describing pages with the governance inline,
+and <code>crates/mwe-core/src/export.rs:11-13</code> states that no
+importer exists.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Per-turn entry.</strong>
+<code>call_wiki_ingest_message</code> refuses a <code>sender_id</code>
+that differs from the token's
+(<code>crates/mwe-mcp-server/src/mcp/tools.rs:474-482</code>) and calls
+<code>wiki_ingest_message</code>
+(<code>crates/mwe-core/src/ingest.rs:12735</code>). The module header
+lists eight steps, with two <code>ingest</code>-slot model calls, the
+classifier and the reconciler
+(<code>crates/mwe-core/src/ingest.rs:9-45</code>).</li>
+<li><strong>Capture.</strong> The classifier's extractions become
+<code>CaptureRequest</code>s with validity normalised by
+<code>normalize_capture_bound</code>
+(<code>crates/mwe-core/src/ingest.rs:3509-3510</code>,
+<code>:7817-7829</code>), then
+<code>capture_buffer::buffer_capture*</code>
+(<code>crates/mwe-core/src/capture_buffer.rs:389-450</code>).</li>
+<li><strong>Slot conflict.</strong> <code>vet_slot_conflict</code>
+(<code>crates/mwe-core/src/ingest.rs:11491</code>) detects it;
+<code>emit_slot_conflict</code> and <code>park_capture</code> open the
+question and hold the claim (<code>:6092-6125</code>).</li>
+<li><strong>Promotion.</strong> <code>dream_light::screen_queue</code>
+dedups by jaccard 6-gram, <code>materialise</code> inserts into
+<code>fact_index</code> and applies supersede hints
+(<code>crates/mwe-core/src/dream_light.rs:174</code>,
+<code>:268</code>).</li>
+<li><strong>Recall.</strong> <code>search_inner</code>
+(<code>crates/mwe-core/src/recall.rs:932-1021</code>), the fresh slot
+(<code>:2446</code>), the due-soon slot (<code>:2555</code>), and the
+navigator (<code>crates/mwe-core/src/recall_nav.rs:229</code>,
+<code>:1053</code>).</li>
+<li><strong>Supersede and closure.</strong>
+<code>fact_index::mark_superseded</code>
+(<code>crates/mwe-core/src/fact_index.rs:674-730</code>) and
+<code>close_validity</code> (<code>:1029</code>).</li>
+<li><strong>Proposals.</strong> <code>apply_proposal</code> checks the
+addressee and dispatches by kind
+(<code>crates/mwe-core/src/proposals.rs:957-996</code>); the only
+non-test caller in the dashboard is the chat tool
+<code>dispatch_proposal_apply</code>
+(<code>crates/mwe-dashboard/src/agentic.rs:1117-1150</code>).</li>
+<li><strong>Nightly.</strong> <code>rem::run_cycle</code> orders the
+sub-jobs; <code>compiler::compile_dirty_pages</code> rewrites prose
+(<code>crates/mwe-core/src/compiler.rs:272</code>).</li>
+<li><strong>Erasure.</strong> <code>gdpr::forget_user</code> and
+<code>fact_index::erase</code>
+(<code>crates/mwe-core/src/fact_index.rs:1655-1680</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>fact_index</code> began as one row per marked region with
+<code>owner_id</code>, <code>allow_ids</code>, <code>sender_id</code>,
+<code>created_at</code>, <code>updated_at</code>,
+<code>superseded_at</code>, <code>superseded_by</code>,
+<code>deleted_at</code> and <code>deleted_reason</code>
+(<code>migrations/0001_fact_index.sql</code>). Migrations add
+<code>valid_from</code>, <code>valid_to</code> and
+<code>decay_reason</code> (0033), <code>successor_fact_id</code> for a
+closed fact still on the page (0056), <code>slot</code> and
+<code>slot_value</code> (0078, 0079), the rename of owner to subject
+(0070), and <code>excluded_ids</code> (0086).</p>
+<p><strong><code>bitemporal</code> is withheld.</strong> Valid time is
+stored apart from record time, and the ingest classifier supplies
+<code>valid_from</code> from the message against its
+<code>occurred_at</code>, leaving an unparseable bound open
+(<code>crates/mwe-core/src/ingest.rs:3509-3510</code>,
+<code>:7811-7829</code>). <code>mark_superseded</code> closes the old
+window at the successor's <code>valid_from</code>, and when the
+successor has none, which its own comment says is common, at the instant
+the caller passes
+(<code>crates/mwe-core/src/fact_index.rs:674-730</code>). The dashboard
+chat's <code>wiki_supersede</code> copies the old fact's
+<code>valid_from</code> onto the successor and passes
+<code>Utc::now()</code>, so its closures land on the wall clock or on
+the fact's own start
+(<code>crates/mwe-dashboard/src/agentic.rs:1534</code>,
+<code>:1634</code>).</p>
+<p>The reads fall short on both axes. <code>wiki_search</code> accepts
+<code>scope.valid_at</code> for <em>"what was true on June 4th?"</em>
+(<code>crates/mwe-mcp-server/src/mcp/tools.rs:1112-1157</code>), but
+<code>find_by_filters</code> keeps
+<code>superseded_at IS NULL AND deleted_at IS NULL</code> unless
+<code>include_inactive</code> is set, which that tool never sets. A fact
+superseded after the date is dropped from the answer about the date
+(<code>crates/mwe-core/src/fact_index.rs:2850-2852</code>,
+<code>:2887-2895</code>). On record time, the only date filter is
+<code>created_before</code>, with no comparison against
+<code>superseded_at</code> (<code>:2873-2876</code>).</p>
+<p><strong>Read access has four terms.</strong> Subject, audience and
+sender each grant; <code>excluded</code> subtracts first, so <em>"a fact
+ABOUT the parents is readable by every parent"</em> no longer defeats a
+wish that one of them not know it
+(<code>crates/mwe-core/src/acl.rs:87-117</code>,
+<code>migrations/0086_an_exclusion_is_the_fourth_term_of_a_permission.sql</code>).
+<code>is_admin</code> does not bypass the check; the admin's widening
+lens is a separate, explicit reveal mode.</p>
+<p>The capture buffer mirrors the fact columns and adds
+<code>status</code> (<code>buffered</code>, <code>promoted</code>,
+<code>skipped_dup</code>, <code>held</code>).
+<code>structure_proposals</code> carries both open questions
+(<code>slot_conflict</code>, <code>fact_forget</code>,
+<code>card_retype</code>, <code>dedup_merge</code>) and born-applied
+receipts of what the engine did on its own (<code>page_create</code>,
+<code>rail_add</code>, <code>page_judged</code>, comment refusals)
+(<code>crates/mwe-core/src/proposals.rs:57-140</code>).
+<code>disclosure_audit</code> logs every ACL change made from a
+conversation, with the before and after read sets and a
+<code>widening</code> flag
+(<code>migrations/0043_disclosure_audit.sql</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Fact recall embeds the query, puts the reader's principals into the
+SQL as a predicate, scores by cosine, takes the better of the fact's own
+score and a link-clause key, and multiplies by validity and subject
+coverage (<code>crates/mwe-core/src/recall.rs:932-1060</code>). The row
+check <code>row_visible_to</code> runs again on every candidate; the
+comment calls the SQL a narrowing optimisation and the row check the
+authority (<code>:944-957</code>).</p>
+<p>The navigator then opens pages. Seeds come from the flat hits, page
+descriptions, topic cards and host-supplied situational strings, with no
+model call; a navigator model reads pages rendered for the reader and
+follows wikilinks (<code>crates/mwe-core/src/recall_nav.rs:1-60</code>).
+Card metadata is built only from default-visibility facts, so a
+restricted fact's topic cannot open a door. Project wikis are searched
+by FTS5 and vector over sections, fused by lexical rank
+(<code>crates/mwe-core/src/recall.rs:1380-1395</code>).</p>
+<p>Every section of the context block is bounded by a character budget:
+rules 1,500, sender identity 2,500, recent window 1,200, project docs
+3,000 (<code>crates/mwe-core/src/ingest.rs:782-832</code>). Behaviour
+rules are the one channel that filters on validity, so a retracted rule
+stops steering
+(<code>crates/mwe-core/src/fact_index.rs:2997-3001</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and model-driven. The agent sends the raw
+message; the classifier returns intent and a plan in one JSON object;
+capture and dedup are deterministic. A fact the speaker may rewrite is
+superseded in the same turn; a forget of one's own fact tombstones it; a
+forget of a fact someone else said opens a vote of its readers in which
+silence consents (<code>crates/mwe-core/src/proposals.rs:65-71</code>).
+ACL changes said in conversation apply at once and leave a
+<code>disclosure_audit</code> row
+(<code>crates/mwe-core/src/capture.rs:597</code>,
+<code>:730</code>).</p>
+<p>The classifier may not overwrite a stated slot.
+<code>normalize_capture_bound</code> refuses to substitute the turn's
+instant for an unparsed date: <em>"not the turn's own instant, which
+would fabricate a start/expiry the user never stated"</em>
+(<code>crates/mwe-core/src/ingest.rs:7811-7816</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The turn blocks on two <code>ingest</code>-slot calls and, when
+configured, a navigator call. A capture is recallable on the next turn
+through the fresh slot, before promotion; promotion follows within the
+hour. REM runs daily: its sweeps read the fact set, the compile rewrites
+pages marked dirty, and its confirmers memoise negative verdicts by a
+hash of model, prompt and content so settled questions are not re-bought
+(<code>migrations/0064_rem_verdicts.sql</code>). Injection per turn is
+bounded per section; where the block sits in the prompt, and so what a
+provider's prefix cache keeps, is the consumer's choice.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface is fixed in <code>dispatch</code>
+(<code>crates/mwe-mcp-server/src/mcp/mod.rs:265-365</code>):
+<code>wiki_ingest_message</code>, <code>wiki_search</code>,
+<code>wiki_read</code>, <code>wiki_navigate</code>,
+<code>wiki_forget</code>, <code>wiki_forget_bulk</code>,
+<code>events_poll</code> and <code>events_ack</code>, the
+<code>wiki_admin_*</code> family for project wikis, skill fetches, and
+two smart-consumer primitives. Every call passes a rate limiter and a
+read-only guard and is logged to <code>tool_executions</code> with a
+hash of its arguments. No proposal verb is on it, and a test asserts the
+name is refused
+(<code>crates/mwe-mcp-server/tests/dispatcher.rs:587-598</code>).</p>
+<p>Bridges ship for Claude Code (OAuth plus a SessionStart hook),
+NanoClaw and Hermes, and skills are compiled into the binary. The
+agent's job is narrow: send the message, render the returned context and
+draft. Moving to another agent means implementing the per-turn contract
+in <code>INTEGRATING.md</code>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Scope is the strongest part.</strong> The same predicate is
+written once in SQL and once in Rust, <code>READABLE_BY_BINDS</code>
+names the bind count so the two cannot drift silently, and a test checks
+that the predicate admits every axis the row check admits
+(<code>crates/mwe-core/src/fact_index.rs:3393-3424</code>,
+<code>crates/mwe-core/src/recall.rs:6017</code>). The sender comes from
+the verified token. Proposals are scoped to their addressee, and the
+dashboard module states that this scope is the only thing between two
+people's rows
+(<code>crates/mwe-dashboard/src/routes/proposals.rs:44-50</code>).</p>
+<p><strong>The review surface ends in a model.</strong>
+<code>apply_proposal</code> admits only the addressee or an admin with
+reveal on. But the dashboard has no form that calls it: acting on one
+<em>"is the chat"</em>
+(<code>crates/mwe-dashboard/src/routes/proposals.rs:19-24</code>). The
+chat's model holds <code>structure_proposal_apply</code> and
+<code>structure_proposal_vote</code>, and the module says the gate is
+<em>"the operator's authorship of the prompt, not a whitelist veto"</em>
+(<code>crates/mwe-dashboard/src/agentic.rs:19-23</code>).
+<code>open_in_chat</code> runs that model on a primer, with write tools
+available, before the person types; the primer's <em>"Apply nothing … in
+this turn"</em> is prose
+(<code>crates/mwe-dashboard/src/routes/proposals.rs:365-375</code>).</p>
+<p><strong>Mutation history is partial.</strong> Structural changes,
+page judgements, ACL changes and validity edits leave receipts. A plain
+capture leaves only its <code>tool_executions</code> row, which holds an
+argument hash and is deleted after <code>retention.audit_days</code>, 90
+by default (<code>crates/mwe-core/src/audit.rs:13-16</code>,
+<code>crates/mwe-core/src/housekeeping.rs:164</code>). Erasure removes
+rows outright by design
+(<code>crates/mwe-core/src/gdpr.rs:10-14</code>), and keeps only the
+spent id in <code>forgotten_user_ids</code>.</p>
+<p>Prompt injection reaches the store the way it reaches any extractor:
+a message is classified and believed. What contains it is the
+governance. A fact lands with the speaker as sender, cannot change a
+slot on another person's card, and an audience change said in
+conversation leaves a <code>disclosure_audit</code> row flagged when it
+widens.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The repository commits 3,000 Rust test attributes, most inline. CI
+runs <code>cargo test --workspace --all-targets</code> on three
+platforms (<code>.github/workflows/ci.yml:64</code>). I ran none of
+them.</p>
+<p>The scope negatives are populated.
+<code>wiki_search_drops_rows_invisible_to_sender</code> seeds a private
+and a public fact with the same vector and asserts one hit, the public
+one (<code>crates/mwe-core/src/recall.rs:5970-6006</code>).
+<code>facts_on_pages_returns_the_whole_page_and_only_what_the_reader_may_see</code>
+asserts three hits and none of the other user's
+(<code>:6335-6396</code>). One link-key test asserts an empty result
+with no readable control in the fixture, so it would also pass on a
+retriever returning nothing (<code>:4259-4308</code>).</p>
+<p>The supersede-dating rule has a direct test
+(<code>crates/mwe-core/src/fact_index.rs:6510-6551</code>), as does the
+held path end to end
+(<code>crates/mwe-core/src/ingest.rs:30694-30740</code>). Retrieval
+quality is measured by example binaries over a replay corpus
+(<code>crates/mwe-core/examples/</code>) and a dogfood script in
+<code>tests/dogfood-standard/</code>; no result file is committed. No
+paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep subject, author and audience as three columns, plus a
+deny list checked first.</strong> A fact about a group is readable by
+its members by default; an exclusion is the only way to honour "don't
+tell her".</li>
+<li><strong>Write the ACL as one SQL predicate and one row function, and
+test that they agree.</strong> The predicate saves vector reads; the row
+check stays the authority.</li>
+<li><strong>Close a superseded window at the successor's start, and fall
+back to the correction's instant, never the wall clock.</strong> Replays
+then date history correctly. Pair it with an as-of read that also
+includes rows retired after the date.</li>
+<li><strong>Hold a contested value out of every read until the person it
+is about answers</strong>, and make the default answer
+<em>keep</em>.</li>
+<li><strong>Memoise negative verdicts of background judges by a content
+hash</strong>, so the budget goes to unasked questions.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An approval that exists only as a chat model's
+tool.</strong> Put a deterministic route beside it that a person reaches
+without a model in the loop.</li>
+<li><strong>An as-of query that keeps the active-only
+predicate.</strong> A dated read must include rows superseded after the
+date, or it answers about the date with today's set.</li>
+<li><strong>Leaving creation out of the receipts.</strong> A log of what
+the engine changed on its own is not a record of why memory holds a
+fact.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a household or a small team that wants one memory several
+people legitimately share, is willing to run a server, and will pay for
+six model slots or run them on local hardware. It is not built for many
+mutually invisible end users, and the README says to use something else
+for that. It is a large codebase with one maintainer and dense design
+comments. Adopting it means adopting its governance model whole, because
+the pages are compiled output rather than an editable store. Anyone
+needing an auditable change log of every fact, or a review queue with no
+model in it, should plan to add one.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will the proposal surface gain a form route that applies an answer
+without the chat model, for deployments that do not want a model holding
+the verb?</li>
+<li>Is a capture receipt planned, so that the creation of a fact is as
+visible as its retirement?</li>
+<li>What do the replay-corpus examples report for recall, and on which
+commit?</li>
+<li>How does the fresh slot behave when other users' captures fill its
+newest-first scan window?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>migrations/0001_fact_index.sql</code>,
+<code>0031_capture_buffer.sql</code>,
+<code>0033_fact_index_validity.sql</code>,
+<code>0043_disclosure_audit.sql</code>,
+<code>0064_rem_verdicts.sql</code>,
+<code>0086_an_exclusion_is_the_fourth_term_of_a_permission.sql</code>;
+<code>crates/mwe-core/src/fact_index.rs</code>,
+<code>capture_buffer.rs</code>.</li>
+<li><strong>Write path:</strong>
+<code>crates/mwe-core/src/ingest.rs</code>, <code>capture.rs</code>,
+<code>dream_light.rs</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>crates/mwe-core/src/recall.rs</code>, <code>recall_nav.rs</code>,
+<code>acl.rs</code>, <code>render.rs</code>,
+<code>sections.rs</code>.</li>
+<li><strong>Background:</strong>
+<code>crates/mwe-core/src/rem.rs</code>, <code>compiler.rs</code>,
+<code>planner.rs</code>, <code>housekeeping.rs</code>.</li>
+<li><strong>Review and governance:</strong>
+<code>crates/mwe-core/src/proposals.rs</code>, <code>votes.rs</code>,
+<code>gdpr.rs</code>; <code>crates/mwe-dashboard/src/agentic.rs</code>,
+<code>routes/proposals.rs</code>,
+<code>prompts/agentic-chat-panel.md</code>.</li>
+<li><strong>MCP:</strong>
+<code>crates/mwe-mcp-server/src/mcp/mod.rs</code>,
+<code>tools.rs</code>.</li>
+<li><strong>Tests:</strong> inline modules in the files above;
+<code>crates/mwe-mcp-server/tests/dispatcher.rs</code>,
+<code>crates/mwe-dashboard/tests/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision with
+<code>git grep</code>.</p>
+<ul>
+<li><code>git grep -n 'apply_proposal(' -- crates/mwe-dashboard crates/mwe-mcp-server</code>
+— <code>crates/mwe-dashboard/src/agentic.rs:1128</code> only; the
+dashboard's apply route is the chat tool.</li>
+<li><code>git grep -n 'cast_vote' -- crates/mwe-dashboard crates/mwe-mcp-server</code>
+— the chat tool at <code>agentic.rs:2371</code> and comments; control
+<code>git grep -c 'cast_vote' -- crates/mwe-core/src/votes.rs</code>
+matches.</li>
+<li><code>git grep -n -E 'proposals::|disclosure_audit::|INSERT INTO structure_proposals' -- crates/mwe-core/src/capture.rs crates/mwe-core/src/capture_buffer.rs crates/mwe-core/src/dream_light.rs</code>
+— <code>capture.rs:597</code> and <code>:730</code>, both
+<code>disclosure_audit::record</code> for ACL changes; no receipt on the
+capture or promotion path.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected' -- 'migrations/*.sql'</code>
+— an archive-proposal status, comments on <code>superseded_at</code>,
+and <code>forgotten_user_ids</code>, which keys a spent user id; no
+table keyed on a rejected value.</li>
+<li><code>git grep -n 'FROM capture_buffer' -- 'crates/*/src/*.rs' 'crates/*/src/**/*.rs'</code>
+— every read that returns rows to recall or promotion filters
+<code>status = 'buffered'</code>; the unfiltered reads are by id, the
+erasure sweep and a hash map in <code>rem.rs:7838</code>.</li>
+<li><code>git grep -n -E 'superseded_at (&lt;|&gt;)|deleted_at (&lt;|&gt;)' -- crates</code>
+— a doc comment on the contradiction sweep's
+<code>superseded_at &gt;= since</code> (<code>fact_index.rs:2516</code>)
+and the trash sweep (<code>housekeeping.rs:242</code>); no as-of read on
+record time.</li>
+<li><code>git grep -n -E 'valid_at: (Some|valid_at)' -- 'crates/*/src/*.rs' 'crates/*/src/**/*.rs'</code>
+— two test fixtures in <code>recall.rs</code>; the live caller is
+<code>wiki_search</code>, which passes it by shorthand at
+<code>tools.rs:1155</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|doi\.org'</code>
+— no match; control
+<code>git grep -c -i 'citation' -- CHANGELOG.md</code> matches.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/Fr4nZ82/mwe-mcp/commit/a06b98aed02e687b3848a6fed6a97d3bb339212c"><code class="commit-id" title="a06b98aed02e687b3848a6fed6a97d3bb339212c">a06b98ae…</code></a>
+— first report, at a06b98a (an ingest fix to the permissions verb, dated
+19 September 2026, after the 2.2.0 release). Two marks:
+<code>scope_enforced</code>, <code>negative_eval</code>.
+<code>human_review</code> is withheld because the apply verb sits on the
+dashboard chat model (<a href="#9-reliability-safety-and-trust">section
+9</a>); <code>trust_state</code> because <code>held</code> is a staging
+status on the capture buffer, not on stored facts (<a
+href="#2-mental-model">section 2</a>); <code>bitemporal</code> because
+the dated read drops superseded rows and no read is as-of on record time
+(<a href="#5-memory-data-model">section 5</a>). Screened before reading:
+<code>server.json</code> and <code>CLAUDE.md</code> are data, no
+auto-run surface. Read only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -1077,6 +1077,8 @@ that matches only through `LIKE`'s `_` wildcard.
 
 [Cross-Agent Memory Kit](../../systems/cross-agent-memory-kit/) chooses a physical partition and says why in its own docs: *"Tags organize; they do not isolate"* (`MULTI-USER.md:37`). Each person runs two MCP Memory Service servers on separate SQLite caches and Cloudflare D1 databases, and the post-session distiller writes to the private one through `MCP_MEMORY_SQLITE_VEC_PATH` (`distill/storage.py:35-39`). The `owner:` and `scope:` tags it also writes are descriptive, and a model-supplied `scope:shared` on a fact sits beside the hook's `scope:private` with nothing to reconcile them (`distill/storage.py:119`). Inside one store there is no key at all: artifacts carry a `client:` tag that neither retrieval skill applies, and facts carry no project tag, so one repository's lesson is a candidate answer in every other.
 
+[mwe-mcp](../../systems/mwe-mcp/) scopes the fact rather than the store, and adds a term that only takes away. Subject, audience and author each grant read, and `excluded_ids` is subtracted first, because a fact about a group is otherwise readable by every member (`crates/mwe-core/src/acl.rs:87-117`). The rule is written twice, as `readable_by_sql` in the store and `can_read` per row; `READABLE_BY_BINDS` names the bind count so the two cannot drift silently, and a test checks that the predicate admits every axis the row check admits (`crates/mwe-core/src/fact_index.rs:3393-3424`, `crates/mwe-core/src/recall.rs:6017`). The fresh-capture and due-soon slots carry the same row check, and pages are redacted per reader before a navigator reads them.
+
 ## Tests to require
 
 The first of these need not be written by hand. [promptfoo](https://github.com/promptfoo/promptfoo)

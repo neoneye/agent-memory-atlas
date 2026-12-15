@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1009 of 1010 screened at the report's current pin.**
+**Progress: 1010 of 1011 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 490 |
+| Repositories with an auto-run surface (`RUNS`) | 491 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 464 |
 | Repositories with build-time execution (`EXEC`) | 722 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -342,6 +342,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`muninn`](../../content/systems/muninn.md) | `.claude/settings.json` |
 | [`muninndb`](../../content/systems/muninndb.md) | `.claude/hooks/`, `.claude/settings.json` |
 | [`mushroomdb`](../../content/systems/mushroomdb.md) | `.claude-plugin/`, `packaging/plugin/.claude-plugin/plugin.json`, `packaging/plugin/.mcp.json`, `packaging/plugin/hooks/`, `packaging/plugin/hooks/hooks.json`, `server.json` |
+| [`mwe-mcp`](../../content/systems/mwe-mcp.md) | `server.json` |
 | [`nano-brain`](../../content/systems/nano-brain.md) | `.claude/hooks/`, `.claude/settings.json`, `.opencode/` |
 | [`nanoclaw`](../../content/systems/nanoclaw.md) | `.claude/settings.json`, `.mcp.json` |
 | [`nemoclaw`](../../content/systems/nemoclaw.md) | `.gitmodules` |

@@ -172,13 +172,13 @@ Where the atlas has an exact count — the seven mechanisms on
 <!-- BEGIN GENERATED SPREAD -->
 | Mechanism | Systems carrying it |
 | --- | --- |
-| Negative retrieval assertion | 681 of 1010 |
-| Scope enforced in retrieval | 455 of 1010 |
-| Append-only mutation audit | 345 of 1010 |
-| Explicit trust state | 257 of 1010 |
-| Bi-temporal validity | 182 of 1010 |
-| Human review surface | 127 of 1010 |
-| Rejected-value tombstone | 98 of 1010 |
+| Negative retrieval assertion | 682 of 1011 |
+| Scope enforced in retrieval | 456 of 1011 |
+| Append-only mutation audit | 345 of 1011 |
+| Explicit trust state | 257 of 1011 |
+| Bi-temporal validity | 182 of 1011 |
+| Human review surface | 127 of 1011 |
+| Rejected-value tombstone | 98 of 1011 |
 <!-- END GENERATED SPREAD -->
 
 Read the bottom two rows as what they are: PLACEHOLDER_PATTERN_HUMAN_REVIEW_COUNT

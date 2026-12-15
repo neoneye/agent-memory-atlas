@@ -2428,6 +2428,19 @@ hook's <code>scope:private</code> with nothing to reconcile them
 at all: artifacts carry a <code>client:</code> tag that neither
 retrieval skill applies, and facts carry no project tag, so one
 repository's lesson is a candidate answer in every other.</p>
+<p><a href="../../systems/mwe-mcp/">mwe-mcp</a> scopes the fact rather
+than the store, and adds a term that only takes away. Subject, audience
+and author each grant read, and <code>excluded_ids</code> is subtracted
+first, because a fact about a group is otherwise readable by every
+member (<code>crates/mwe-core/src/acl.rs:87-117</code>). The rule is
+written twice, as <code>readable_by_sql</code> in the store and
+<code>can_read</code> per row; <code>READABLE_BY_BINDS</code> names the
+bind count so the two cannot drift silently, and a test checks that the
+predicate admits every axis the row check admits
+(<code>crates/mwe-core/src/fact_index.rs:3393-3424</code>,
+<code>crates/mwe-core/src/recall.rs:6017</code>). The fresh-capture and
+due-soon slots carry the same row check, and pages are redacted per
+reader before a navigator reads them.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a
