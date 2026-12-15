@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1018 reports.**
+**This page covers all 1019 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9503,3 +9503,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 135 commits from 31 October to 18 November 2026 by one account; a 953-line memory crate with 82 tests and a main crate with 433, both run in CI; no committed test loads E5 weights.
 - Study when: You are packaging a small local vector store for an agent and want its operational edges (embedding pinning, snapshots, backup of a live SQLite file) handled.
 - Do not copy when: You need memories that can be corrected, scoped to a Bot or tenant, or forgotten from backups.
+
+### [`stratavell`](../systems/stratavell/)
+- Best idea: Persist the frontier per view generation and publish background summaries by compare-and-swap at the request boundary, so a running request never changes and a restart reassembles identical bytes.
+- Second idea: Content-addressed blobs shared across sessions but resolved only through a reference row the caller may see, with a refused id answered exactly like a missing one.
+- Biggest risk: A note the model archives through the passive MCP server is stored as a tool result, so a later run's search ranks and labels it a tool observation.
+- Second risk: No verb retracts a pinned user directive, and a conflict row is rendered into the prompt with a warning rather than withheld.
+- Most reusable component: `engine/view.go` (`publishReady`, `commitView`) with `engine/sched.go` (`requeueRecovered`).
+- Maturity impression: Apache-2.0; 16,200 lines of Go outside tests; 111 commits from 26 to 30 November 2026 under one GitHub account, no co-author trailer; 85 Go test functions in 27 files; committed benchmark rows recompute to the README's means, and every benchmark measures one session's compaction.
+- Study when: you own the agent loop and want long tasks to survive compaction and process restarts with exact recovery and predictable cache cost.
+- Do not copy when: you need memory that outlives a session id, corrects facts across projects, or isolates tenants behind credentials.

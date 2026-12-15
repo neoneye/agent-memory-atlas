@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1017 of 1018 screened at the report's current pin.**
+**Progress: 1018 of 1019 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 495 |
+| Repositories with an auto-run surface (`RUNS`) | 496 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 466 |
-| Repositories with build-time execution (`EXEC`) | 726 |
+| Repositories with build-time execution (`EXEC`) | 727 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -465,6 +465,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`stancsz-second-brain`](../../content/systems/stancsz-second-brain.md) | `hooks/` |
 | [`state-memory-mcp`](../../content/systems/state-memory-mcp.md) | `.cursor/mcp.json`, `.cursor/rules/`, `.github/copilot-instructions.md`, `server.json` |
 | [`stella`](../../content/systems/stella.md) | `.claude/hooks/`, `.claude/settings.json`, `.githooks/` |
+| [`stratavell`](../../content/systems/stratavell.md) | `server.json` |
 | [`superlocalmemory`](../../content/systems/superlocalmemory.md) | `.claude-plugin/`, `.gitattributes`, `codex-plugin/.claude-plugin/plugin.json`, `codex-plugin/.mcp.json`, `codex-plugin/hooks/`, `codex-plugin/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json` |
 | [`surreal-memory`](../../content/systems/surreal-memory.md) | `.claude-plugin/`, `.claude-plugin/plugin.json` |
 | [`swafra`](../../content/systems/swafra.md) | `.claude/hooks/` |

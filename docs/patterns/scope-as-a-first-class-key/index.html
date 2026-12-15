@@ -1630,6 +1630,20 @@ asserts each sees their own companion and not the other's
 In Community the user is a config-file string over an unauthenticated
 loopback Memgraph; the Enterprise edition replaces the key with a
 database per member under Memgraph's grants.</p>
+<p><strong><a href="../../systems/stratavell/">Stratavell</a>
+deduplicates blobs across sessions and scopes them by
+reference.</strong> Any part over 2 KiB is stored once under its
+SHA-256, and <code>blob_refs</code> records each session and event that
+points at it. A lookup by full hash, or by a prefix of at least 8 hex
+characters, resolves only through a reference from an event the caller
+may see, and a refused id gets the same not-found reply as a missing one
+(<code>engine/retrieve.go:694-711</code>, <code>:754-783</code>,
+<code>engine/refs.go:22-46</code>, <code>:55-81</code>). A committed
+test stores a secret in one session and asserts another session's fetch
+by the same hash fails while the owner's succeeds
+(<code>engine/engine_test.go:308-349</code>). <code>DeleteSession</code>
+drops the session's references and collects only blobs with none left.
+<strong>Deduplicate below the key, and resolve above it.</strong></p>
 <p><strong><a href="../../systems/billion-context/">billion-context</a>
 removed the cross-session parameter from the schema and left it in the
 handler.</strong> Each session's compression state is its own partition,

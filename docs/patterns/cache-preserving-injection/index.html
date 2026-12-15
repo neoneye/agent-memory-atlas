@@ -549,6 +549,19 @@ every append (<code>workers/notebook_tiers.py:289-306</code>). The state
 card, which changes most, goes in the uncached tail with the recalled
 snippet (<code>daemon_api.py:713-774</code>,
 <code>workers/closure_check.py:782-836</code>).</p>
+<p><strong><a href="../../systems/stratavell/">Stratavell</a> measures
+its own layout against the one it rejected.</strong> Summaries sit in
+the first user message after the system prompt and are only ever
+extended, the task-state snapshot and pinned instructions change only
+when the summary frontier does, and task-state changes and retrieved
+evidence ride in the last user message after the final breakpoint
+(<code>engine/assemble.go:476-493</code>). The project keeps the other
+order as an ablation: on its generated 64k sessions it costs $11.25
+against $5.50 per session, at a 50.3% cache hit rate against 77.8%,
+recomputable from
+<code>bench/results/2026-11-30/ablation64k/runs.jsonl</code>. The cost
+is that a summary publish rewrites everything after the summaries, so
+publication is batched to request boundaries.</p>
 <h2 id="the-same-constraint-one-layer-down">The same constraint, one
 layer down</h2>
 <p>Everything above is about where a <em>memory system</em> puts its

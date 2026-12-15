@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Go context engine for
+long-running agents that keeps every event in SQLite, summarises in the
+background, and reopens a session's view after restart.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Stratavell — Agent Memory Atlas">
+    <meta property="og:description" content="A Go context engine for
+long-running agents that keeps every event in SQLite, summarises in the
+background, and reopens a session's view after restart.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Stratavell — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Go context engine for
+long-running agents that keeps every event in SQLite, summarises in the
+background, and reopens a session's view after restart.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Stratavell — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Stratavell",
+      "description": "A Go context engine for long-running agents that keeps every event in SQLite, summarises in the background, and reopens a session's view after restart.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A context engine whose journal, summaries
+and task state outlive the process and reopen by session id</p>
+          <h1>Stratavell</h1>
+          <p class="document-deck">A Go context engine for long-running
+agents that keeps every event in SQLite, summarises in the background,
+and reopens a session's view after restart.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/TobiasLogic/stratavell">
+              <span>Source</span>
+              <strong>TobiasLogic/stratavell</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/TobiasLogic/stratavell/commit/94bb1a42608a816ccad6389b983367a809048fca" title="94bb1a42608a816ccad6389b983367a809048fca">
+              <span>Analyzed revision</span>
+              <code>94bb1a42…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/TobiasLogic--stratavell" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>TobiasLogic--stratavell</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE with a NOTICE, agreeing with both client packages' manifests
+and LICENSE files; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>16,200
+lines of Go outside tests in 47 files, 9,315 of them in engine/; Python
+and TypeScript HTTP clients; committed benchmark harness and result
+files under bench/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>111
+commits from 26 to 30 November 2026, 14 of them pull-request merges,
+under two author names on one GitHub account; no Co-authored-by trailer;
+version 0.2.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>85
+Go test functions in 27 files, plus fuzz and benchmark functions; CI
+runs go test on Linux, macOS and Windows with the race detector on
+Linux</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Stratavell is a Go context engine for long-running agents. It keeps
+every message and tool output in an immutable SQLite journal and builds
+each model request as a view of it: recent turns verbatim, older ones
+summarised in the background, user instructions pinned, and the rest
+retrievable by id. The view, the summaries and a versioned task state
+are rows, so reopening a session id after a restart rebuilds the same
+context, and an MCP host that restarts on the same session reads its
+earlier archive back. The notable part is the engineering of that view:
+publication by compare-and-swap, a cache-aware layout, and scope checks
+on every read path. The weak part is the memory inside it: provenance
+labels the model can launder, and no way to retract a standing
+instruction.</p>
+<p>The engine never calls the primary model. Its own benchmarks compare
+compaction strategies within one generated session; nothing in the tree
+measures what a later run gains from an earlier one. The README states
+that real coding-task success has not been evaluated, and
+<code>docs/limitations.md</code> lists the reconstructed baselines and
+simulated costs.</p>
+<p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>, with a
+<code>NOTICE</code> and a generated <code>THIRD_PARTY_NOTICES.md</code>
+for release binaries; the Python and TypeScript clients carry the same
+licence in their manifests and files. Nothing restricts use.
+<code>SECURITY.md</code> asks for private reports through GitHub's
+advisory form.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Three kinds of row outlive the process, and only one of them can turn
+out to be false in the way this atlas asks about.</p>
+<p><strong>Events are a record of what happened.</strong> A user
+message, an assistant message or one tool result becomes an event with a
+per-agent sequence number and a SHA-256 of its canonical JSON
+(<code>internal/store/schema.go:44-72</code>). Events are not edited.
+They leave only through <code>DeleteSession</code>, or through
+<code>Agent.Purge</code>, which nulls the body and keeps the id,
+sequence and hash (<code>engine/lifecycle.go:163-209</code>).</p>
+<p><strong>Summaries are derived and replaceable.</strong> A leaf
+summary covers a contiguous event range of one agent; a condensed node
+covers adjacent nodes. Each has a <code>state</code>
+(<code>pending</code>, <code>published</code>, <code>superseded</code>,
+<code>stale</code>) and a <code>validation</code> field
+(<code>internal/store/schema.go:87-110</code>). These states describe
+whether a node still fits the frontier, not whether its text is true. A
+summary that fails validation becomes a deterministic pointer node
+listing the event ids it covers.</p>
+<p><strong>Task items are claims with an identity.</strong> Each has a
+<code>kind</code>, a <code>key</code>, a <code>status</code>, a
+<code>provenance</code> and a <code>version</code>
+(<code>internal/store/schema.go:157-177</code>). Every user message
+becomes a <code>directive</code>, the first one also a
+<code>goal</code>; tool results produce <code>file</code>,
+<code>test</code> and <code>failure</code> items; the model writes
+<code>plan</code>, <code>decision</code>, <code>rejected</code>,
+<code>finding</code>, <code>note</code>, <code>symbol</code> and
+<code>goal</code> items through <code>memory_update_task</code>
+(<code>engine/taskstate.go:149-239</code>, <code>:326-350</code>). A
+finding such as <em>"parser.go:88 uses &lt; instead of &lt;="</em> can
+be wrong, and is the part of the store this report treats as memory.</p>
+<p>A task item moves in one way. A write with the same kind and key
+either appends the next version and points the old row's
+<code>superseded_by</code> at it, or is stored beside it with status
+<code>conflict</code>. It is a conflict when its provenance ranks below
+the current holder's (<code>system</code> 5, <code>user</code> 4,
+<code>tool</code> 3, <code>model</code> 2, <code>inferred</code> 1),
+except for file, test and failure items, or when its
+<code>expected_version</code> is stale
+(<code>engine/taskstate.go:48</code>, <code>:93-140</code>). A conflict
+row is not used as the current value for supersession. It is still
+rendered into the prompt, tagged <em>"CONFLICT: disagrees with another
+entry for the same key; check provenance"</em>
+(<code>engine/taskstate.go:398-447</code>).</p>
+<p>Nothing retracts a directive or constraint. <code>UpdateTask</code>
+refuses those kinds from the model (<code>engine/taskstate.go:50</code>,
+<code>:327-329</code>), and the only writers are the append path and
+<code>AddConstraint</code>. The README's example instruction, <em>"Never
+edit vendor/"</em>, therefore stays pinned for the life of the session,
+and a later message relaxing it is pinned beside it rather than over it
+(<code>engine/view.go:422-465</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Stratavell's write paths into one SQLite session, the two outcomes of a task-item write, and what a later run reads back after a restart</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Stratavell&#39;s write paths into one SQLite session, the two outcomes of a task-item write, and what a later run reads back after a restart
+flowchart TD
+  subgraph writers[&quot;Writers into one session&quot;]
+    direction TB
+    u[&quot;User message:&lt;br/&gt;directive pinned,&lt;br/&gt;first is also a goal&quot;]
+    t[&quot;Tool result:&lt;br/&gt;file, test and&lt;br/&gt;failure items&quot;]
+    m[&quot;memory_update_task:&lt;br/&gt;plan, decision,&lt;br/&gt;finding, note&quot;]
+    ar[&quot;MCP memory_archive:&lt;br/&gt;model note stored&lt;br/&gt;as a tool result&quot;]
+    u ~~~ t ~~~ m ~~~ ar
+  end
+  writers --&gt; j[&quot;Immutable journal&lt;br/&gt;rows keyed by session,&lt;br/&gt;agent and seq&quot;]
+  j --&gt; put{&quot;putTask: same&lt;br/&gt;kind and key held?&quot;}
+  put --&gt;|&quot;rank equal or higher&quot;| sup[&quot;New version;&lt;br/&gt;old row superseded_by&quot;]
+  put --&gt;|&quot;rank lower or&lt;br/&gt;stale version&quot;| conf[&quot;Row kept with&lt;br/&gt;status conflict&quot;]
+  j --&gt; bg[&quot;Background leaf and&lt;br/&gt;condense summaries&quot;]
+  bg --&gt; pub{&quot;Sources still&lt;br/&gt;at the frontier?&quot;}
+  pub --&gt;|&quot;yes&quot;| dag[&quot;Published in a&lt;br/&gt;new view generation&quot;]
+  pub --&gt;|&quot;no&quot;| stale[&quot;Marked stale,&lt;br/&gt;never rendered&quot;]
+  sup --&gt; re[&quot;Restart: OpenSession&lt;br/&gt;same id reloads view,&lt;br/&gt;items and jobs&quot;]
+  conf --&gt; re
+  dag --&gt; re
+  re --&gt; ctx[&quot;Next request: summaries,&lt;br/&gt;pinned directives, task&lt;br/&gt;state, conflicts labelled&quot;]
+  re --&gt; srch[&quot;memory_search: sid token&lt;br/&gt;and visibility per row;&lt;br/&gt;archived notes ranked as&lt;br/&gt;tool observations&quot;]
+  srch ~~~ del
+  del[&quot;DeleteSession: rows&lt;br/&gt;removed, hashed receipt&lt;br/&gt;in deletions&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Go module with no cgo, 16,200 lines of Go outside tests.
+<code>engine</code> is the SDK (journal, views, masking, summary DAG,
+scheduler, assembler, task state, retrieval, memory tools, deletion,
+verification); <code>internal/store</code> holds one writer connection
+and a read pool over pure-Go SQLite; <code>summarize</code> provides an
+extractive summarizer and an LLM one; <code>server</code>,
+<code>mcp</code> and <code>cmd/stratavell</code> expose it
+(<code>docs/architecture.md</code>). The engine imports none of the
+adapters or servers.</p>
+<p>Everything durable is one SQLite file: the schema is a single
+migration (<code>internal/store/schema.go:9-255</code>). The engine
+reopens state lazily. Opening the engine requeues jobs left
+<code>running</code> and abandons any past <code>max_attempts</code>
+(<code>engine/engine.go:168-175</code>). Opening a session reads its
+stored policy (<code>engine/engine.go:189-241</code>). Opening an agent
+loads the newest view generation, its frontier summaries and every event
+past the boundary, then rebuilds queued jobs from the current view or
+marks them abandoned (<code>engine/view.go:33-125</code>,
+<code>engine/sched.go:493-540</code>).</p>
+<p>What does not survive a restart: the scheduler's in-memory queue
+(rebuilt from <code>jobs</code>), the token calibration ratio, which a
+fresh <code>tokens.NewCalibrator()</code> replaces, and the per-turn
+retrieval loop state (<code>engine/engine.go:374-394</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>One static binary, a Docker image, or <code>go install</code>.
+<code>stratavell serve --db demo.db</code> listens on
+<code>127.0.0.1:7077</code> and refuses a non-loopback address without a
+bearer token; <code>stratavell mcp</code> serves stdio. No API key,
+embedding model or external database is needed: the default summarizer
+is extractive (<code>cmd/stratavell/main.go:180-181</code>). The store
+is SQLite, inspectable with <code>stratavell inspect</code>,
+<code>show</code>, <code>search</code> and <code>verify</code>, which
+re-hashes every event and checks summary lineage. One process per
+database file.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>Agent.Append</code> validates tool
+pairing, infers a content type, computes a log digest, symbols, paths
+and a preview, writes blobs, the event, path and symbol rows and task
+items in one transaction, then queues indexing
+(<code>engine/append.go:131</code>). Indexing is a background goroutine;
+search waits up to 250 ms for it.</li>
+<li><strong>Task state.</strong> <code>extractTaskState</code> derives
+items from user and tool events; <code>putTask</code> decides
+supersession or conflict (<code>engine/taskstate.go:93-140</code>,
+<code>:149-239</code>).</li>
+<li><strong>Consolidation.</strong> Leaf jobs cover the oldest raw
+events outside the recent window; condense jobs merge runs of frontier
+nodes. <code>publishReady</code> appends a leaf only if it starts at
+<code>boundary + 1</code>, upgrades a pointer only over the exact same
+range, and condenses only an unchanged run of nodes, marking anything
+else stale (<code>engine/view.go:295-350</code>).
+<code>commitView</code> writes the new generation and the state changes
+in one transaction (<code>engine/view.go:206-245</code>).</li>
+<li><strong>Assembly.</strong> <code>Agent.Assemble</code> publishes
+ready results under the agent lock, measures the parts, starts a masking
+epoch at the aggressive threshold, runs the emergency ladder at the
+emergency threshold, and builds the message list with cache breakpoints
+(<code>engine/assemble.go:118</code>, <code>:408-494</code>).</li>
+<li><strong>Retrieval.</strong> <code>Search</code> gathers FTS5,
+symbol, path, id and optional vector candidates under
+<code>visibility</code>, then fuses them
+(<code>engine/retrieve.go:213-273</code>,
+<code>engine/extend.go:130-166</code>).</li>
+<li><strong>Deletion.</strong> <code>DeleteSession</code> runs sixteen
+<code>DELETE</code> statements for a session, garbage-collects orphan
+blobs and writes a <code>deletions</code> row
+(<code>engine/lifecycle.go:100-153</code>); the CLI vacuums afterwards
+by default (<code>cmd/stratavell/main.go:428-459</code>).</li>
+<li><strong>Integration.</strong> Nine memory tools
+(<code>engine/tools.go:17-28</code>), handled in <code>handleTool</code>
+(<code>engine/tools.go:121-252</code>); the MCP server adds
+<code>memory_archive</code> in passive mode
+(<code>mcp/mcp.go:56-66</code>, <code>:160-192</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>Every row carries <code>session_id</code>. Events, summaries, paths,
+symbols and docs also carry <code>agent_id</code>; events and docs carry
+<code>scope</code> (<code>private</code> or <code>shared</code>);
+<code>grants</code> lists event ids handed to an agent
+(<code>internal/store/schema.go:179-186</code>). Task items carry
+<code>owner_agent</code> and <code>scope</code>. Sessions have a
+<code>project</code> column that no read path filters on.</p>
+<p>Provenance is explicit. A task item's <code>provenance</code> is set
+by the writer, never by the caller: the append path stamps
+<code>user</code> or <code>tool</code>, <code>UpdateTask</code> stamps
+<code>model</code>, and subagent completion stamps <code>system</code>
+(<code>engine/taskstate.go:336</code>,
+<code>engine/multiagent.go:141-189</code>). <code>inferred</code> is
+ranked and documented in the rendered note, and no writer produces
+it.</p>
+<p>Time is one clock. Events have <code>ts</code>; summaries and task
+items <code>created_at</code>. Nothing records when a decision or
+finding was true as distinct from when it was written.</p>
+<p>Versions are kept. A superseded task item stays in the table with
+<code>superseded_by</code> set; <code>liveTaskItems</code> and
+<code>memory_get_task_state</code> return only rows with
+<code>superseded_by IS NULL</code>
+(<code>engine/taskstate.go:300-324</code>), so the history is readable
+with SQL and not through a tool.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated. The model calls
+<code>memory_search</code>, which runs an AND query over FTS5 with
+porter stemming, then an OR query when fewer than 12 chunks match, after
+dropping terms present in more than 5% of chunks. Symbol, path and
+exact-id lists join it, and reciprocal rank fusion with k = 60 merges
+them (<code>engine/extend.go:130-166</code>). The priors are small: a
+candidate with reliability 2 is multiplied by 0.97 and one below by
+0.94, a file read whose file was written later by 0.9, and the agent's
+own recent events rise by up to 3%.</p>
+<p>Reliability comes from the event's role: user and tool rows are 3,
+assistant rows 1 (<code>engine/index.go:289-299</code>). Each hit is
+labelled <code>tool observation</code>, <code>user message</code>,
+<code>assistant message (model-generated)</code> or
+<code>derived summary</code> (<code>engine/retrieve.go:445-456</code>).
+Results are snippets with ids under a token budget, and an identical
+request repeated while its result is still in context is answered with a
+pointer to it (<code>engine/tools.go:61-108</code>).</p>
+<p>Evidence also arrives without a call. Once anything has been
+summarised or masked, <code>refreshEvidence</code> searches with the
+latest user message as the query and injects the top hits not already in
+context, with their provenance labels, after the last cache breakpoint
+(<code>engine/lifecycle.go:15-75</code>). Every block is wrapped as
+archived data.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The host appends every message; the agent blocks only on the
+transaction. A small event appends in under a millisecond with
+<code>fsync</code> per commit, by the project's own measurement; a 160
+KB log took about 36 ms (<code>docs/limitations.md</code>). Indexing is
+asynchronous, so a new event is searchable within the 250 ms the search
+waits.</p>
+<p>Summaries are deferred. Background compaction starts at 75% of
+effective capacity and aims for 55%; nothing is summarised until the
+agent has called <code>assemble</code> at least once, so a passive MCP
+host gets no summaries (<code>CHANGELOG.md</code>, v0.2.0). A finished
+summary appears at the next <code>Assemble</code>, never mid-request. No
+pass rewrites the whole store: jobs cover the oldest raw range or the
+oldest run of frontier nodes.</p>
+<p>The model writes task items through <code>memory_update_task</code>
+with a free-text <code>status</code>; the default is <code>open</code>.
+In passive MCP mode it archives notes, findings and decisions with
+<code>memory_archive</code>, which appends a synthetic assistant tool
+call and a tool result carrying the note
+(<code>mcp/mcp.go:160-192</code>). That second event has the tool role,
+so the index stores it at reliability 3 and search labels it
+<code>tool observation</code>, the label the task-state note calls
+<em>"tool (verified observation)"</em>. A model's own note from an
+earlier run therefore comes back ranked and labelled as a tool's
+output.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Per turn the engine adds a fixed engine notice, the published
+summaries, pinned instructions and a task-state snapshot, all inside a
+budget it enforces. The summaries and snapshot sit in the cached prefix
+and change only when the frontier changes; task-state changes and
+evidence go in the last user message, after the final breakpoint
+(<code>engine/assemble.go:476-493</code>). The project's ablation puts
+the cost of the other order at $11.25 against $5.50 per generated 64k
+session, with cache hit rates of 50.3% and 77.8%.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Full integration routes every request through <code>assemble</code>:
+the host sends the rendered body to its provider, reports usage, and
+appends the reply. The Go <code>agentloop.Step</code> does one such
+turn. Over HTTP the same loop is under
+<code>/v1/sessions/{sid}/agents/{aid}/</code>
+(<code>server/server.go:84-109</code>).</p>
+<p>Passive integration is the MCP server. It is bound to one session and
+agent by flags, defaulting to session <code>default</code>, agent
+<code>mcp</code> and passive mode
+(<code>cmd/stratavell/main.go:252-254</code>), and it cannot see or
+compact the host's context. Its cross-run memory is the archive: a host
+restarted on the same session and database searches what it archived
+before.</p>
+<p>Subagents get a protected handoff brief, not the parent transcript.
+Children see their own events, shared items and grants; parents see
+descendants'; siblings see nothing of each other's
+(<code>engine/multiagent.go:28-97</code>). <code>Complete</code> records
+findings as shared model items and grants the parent the child's
+evidence.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Scope.</strong> Every read path checks the session and the
+agent. The FTS5 query carries a hashed session token, and every
+candidate passes <code>allows</code>, which refuses a foreign session
+and admits another agent's row only when shared, a descendant's or
+granted (<code>engine/retrieve.go:151-197</code>,
+<code>:241-273</code>). Blobs are content-addressed across sessions, and
+<code>visibleBlob</code> returns one only through a
+<code>blob_refs</code> row of a visible event in the caller's session
+(<code>engine/retrieve.go:754-783</code>). A refused id gets the same
+not-found answer as a missing one.
+<code>memory_get_summary_lineage</code> lacked the check for summary ids
+until commit <code class="commit-id" title="0b3acbd7a34ee733f62d4fafacdeb8b40976e5b5">0b3acbd7…</code> on 28
+November 2026, and three committed tests pin it.</p>
+<p><strong>Authentication.</strong> A bearer token, when set, reaches
+every session; there are no per-session credentials, which
+<code>SECURITY.md</code> states as the threat model. The session id in
+the URL is the scope.</p>
+<p><strong>Provenance.</strong> The task-item rank stops a model write
+from overwriting a user directive, and tool output never creates a
+constraint (<code>engine/engine_test.go:514-553</code>). The archive
+path above is the gap: a model-authored note is ranked and labelled as a
+tool observation.</p>
+<p><strong>Trust state, withheld.</strong>
+<code>status = 'conflict'</code> is a discrete stored state, and two
+reads exclude it when choosing the current version
+(<code>engine/taskstate.go:103</code>, <code>:276</code>). The read that
+builds the prompt does not: <code>liveTaskItems</code> has no status
+predicate, and <code>renderTaskState</code> prints the conflict with a
+warning (<code>engine/taskstate.go:300-324</code>,
+<code>:429-431</code>). The model is told the row disagrees and is shown
+it anyway, so nothing is withheld from being acted on.</p>
+<p><strong>Audit log, withheld.</strong> <code>DeleteSession</code>
+writes a <code>deletions</code> row with a truncated hash of the session
+id and the counts removed (<code>engine/lifecycle.go:145-147</code>), a
+receipt that keeps no content. It is the only writer of that table.
+<code>Purge</code> deletes index rows and nulls bodies with no receipt,
+summary state changes overwrite in place
+(<code>engine/view.go:224-236</code>), and a superseding task write is
+an <code>UPDATE</code> of <code>superseded_by</code>. Purge has no
+caller and no test in the tree, and <code>docs/architecture.md</code>
+calls both removals <em>"explicit and logged"</em>.</p>
+<p><strong>Human review, tombstone, bitemporal, withheld.</strong> No
+state waits for a person. <code>rejected</code> is a kind of model note
+(<em>"Rejected approaches"</em>), not a record that blocks re-assertion
+of a value. No field holds valid time.</p>
+<p><strong>Durability.</strong> <code>TestCrashRecovery</code> kills a
+child process at three points mid-run and checks the reopened store,
+<code>Verify</code> re-hashes events, and
+<code>TestDeterministicReplayAfterRestart</code> closes the engine and
+asserts the reopened agent assembles the identical request
+(<code>engine/engine_test.go:482-511</code>). The crash test is skipped
+under <code>-short</code>, so the macOS and Windows CI jobs do not run
+it.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>85 Go test functions in 27 files, plus fuzz and benchmark functions.
+The memory-relevant ones: cross-session isolation for events, blobs and
+hash prefixes (<code>engine/engine_test.go:308-349</code>,
+<code>engine/retrieval_test.go:186-230</code>), summary lineage and
+expansion across sessions and siblings over the engine, HTTP and MCP
+(<code>engine/engine_test.go:912-1032</code>,
+<code>server/isolation_test.go:88-108</code>,
+<code>mcp/isolation_test.go:18-82</code>), subagent visibility
+(<code>:352-411</code>), deletion completeness with a check that another
+session survives (<code>:672-698</code>), and restart replay. Most
+negative cases carry a positive control on the same fixture; the search
+loop in <code>TestCrossSessionIsolation</code> does not and passes on an
+empty result.</p>
+<p>No test calls <code>Purge</code> or <code>UpdateTask</code>, or
+exercises a task-item conflict.</p>
+<p>The benchmark harness under <code>bench/</code> replays generated
+300-turn coding sessions against eight strategies and eleven ablations
+with a simulated Anthropic cache. I recomputed the 64k component-matched
+means from <code>bench/results/2026-11-30/matched64k/runs.jsonl</code>
+with my own script: Stratavell $5.50 ± 0.27, async progressive summaries
+with retrieval $13.48 ± 0.25, sync with retrieval $11.52 ± 0.58,
+matching the README. Every figure measures one session's compaction;
+none measures recall in a later run.</p>
+<p>Two LOCA-bench agent studies are committed with protocols frozen
+before the runs (<code>bench/review/protocol-agent-loca-v2.md</code>).
+In v2, 13 runs passed among 60, split 3, 4, 3 and 3 across trim, trim
+with files, compact and Stratavell with export; every McNemar p-value
+was 1, and the write-up calls the comparison inconclusive
+(<code>docs/agent-test-v2.md</code>). No paper of the project's own is
+in the tree or linked from the README;
+<code>docs/research/README.md</code> records which published work each
+mechanism came from.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Publish background results by compare-and-swap at the
+request boundary.</strong> A leaf appends only at
+<code>boundary + 1</code>, a condense only over an unchanged run,
+everything else is stale; a running request never changes.</li>
+<li><strong>Persist the view generation, not just the data.</strong>
+Storing the frontier per generation is what makes a reopened session
+assemble the same bytes.</li>
+<li><strong>Rank provenance for overwrite and store the loser.</strong>
+A lower-ranked write becomes a conflict row rather than a silent
+overwrite or a silent drop.</li>
+<li><strong>Scope content-addressed storage by reference.</strong>
+Deduplicate blobs globally, resolve them only through a reference row
+the caller can see, and answer refusals exactly like misses.</li>
+<li><strong>Put what changes every turn after the last cache
+breakpoint,</strong> and measure the alternative layout as an
+ablation.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Storing a model's note through the tool-result
+path.</strong> The role decides the label and the ranking; give
+self-authored notes their own role.</li>
+<li><strong>Rendering a conflict into the prompt.</strong> A labelled
+disagreement is still in the context the model acts on; filter it, or
+show only the holder.</li>
+<li><strong>Pinning every user message with no retraction verb.</strong>
+Standing instructions need a way to end.</li>
+<li><strong>A retention verb with no caller and no receipt</strong>
+while the documentation says removals are logged.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is a context engine whose durable store happens to make it a
+memory. It suits a team that owns its agent loop, wants predictable cost
+and exact recovery within long tasks, and will reopen the same session
+id across process restarts. As a cross-project memory it is thin: no
+extraction across sessions, no correction of a finding except by writing
+the same key again, and scope that is whatever id the caller names. A
+multi-tenant service needs its own authentication in front. A store of
+facts about a user is a different design from this one.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>memory_archive</code> content carry a provenance of its
+own, so a later search does not label it a tool observation?</li>
+<li>Is <code>Agent.Purge</code> meant to reach the HTTP API or CLI, and
+will it write a <code>deletions</code> row?</li>
+<li>Is there a planned way for a user to retract a pinned directive, or
+to resolve a conflict row?</li>
+<li>Does anyone run one session id across many host runs in practice,
+and how does the pinned-directive budget behave there?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>internal/store/schema.go</code>,
+<code>internal/store/store.go</code>,
+<code>internal/store/blob.go</code>, <code>docs/schema.md</code>.</li>
+<li><strong>Write path:</strong> <code>engine/append.go</code>,
+<code>engine/taskstate.go</code>, <code>engine/index.go</code>,
+<code>mcp/mcp.go</code> (<code>archive</code>).</li>
+<li><strong>Retrieval:</strong> <code>engine/retrieve.go</code>,
+<code>engine/extend.go</code>, <code>engine/query.go</code>,
+<code>engine/tools.go</code>.</li>
+<li><strong>Context assembly:</strong> <code>engine/assemble.go</code>,
+<code>engine/view.go</code>, <code>engine/render.go</code>,
+<code>engine/emergency.go</code>, <code>engine/lifecycle.go</code>
+(<code>refreshEvidence</code>).</li>
+<li><strong>Background work:</strong> <code>engine/sched.go</code>,
+<code>engine/plan.go</code>, <code>engine/summary.go</code>,
+<code>summarize/summarize.go</code>.</li>
+<li><strong>Lifecycle and deletion:</strong>
+<code>engine/engine.go</code>, <code>engine/lifecycle.go</code>,
+<code>cmd/stratavell/main.go</code>.</li>
+<li><strong>API and MCP:</strong> <code>server/server.go</code>,
+<code>mcp/mcp.go</code>, <code>docs/openapi.yaml</code>.</li>
+<li><strong>Tests and benchmarks:</strong>
+<code>engine/engine_test.go</code>,
+<code>engine/retrieval_test.go</code>,
+<code>engine/crash_test.go</code>,
+<code>server/isolation_test.go</code>,
+<code>mcp/isolation_test.go</code>, <code>bench/</code>,
+<code>docs/benchmarks.md</code>,
+<code>docs/agent-test-v2.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each pattern was first run against a term it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist' -- '*.go'</code>
+— no match; control
+<code>git grep -n -i -E 'superseded_by' -- '*.go'</code> — 6 lines.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|valid_until|as_of|effective_at' -- '*.go'</code>
+— no match; control <code>created_at</code> — 31 lines.</li>
+<li><code>git grep -n -i -E 'approve|approval|pending_review|needs_review' -- '*.go'</code>
+— no match; control <code>conflict</code> — 21 lines.</li>
+<li><code>git grep -n 'INSERT INTO deletions' -- '*.go'</code> — one
+writer, <code>engine/lifecycle.go:147</code>.</li>
+<li><code>git grep -n -E '\.Purge\(' -- '*.go'</code> — no match, tests
+included; control
+<code>git grep -n -E '\.DeleteSession\(' -- '*.go'</code> —
+<code>cmd/stratavell/main.go:446</code>,
+<code>server/server.go:201</code> and tests.</li>
+<li><code>git grep -n 'ProvInferred' -- '*.go'</code> — the constant and
+the rank map only (<code>engine/taskstate.go:44</code>,
+<code>:48</code>).</li>
+<li><code>git grep -n 'kindDirective' -- '*.go'</code> — one writer,
+<code>engine/taskstate.go:188</code>; the rest are reads.</li>
+<li><code>git grep -n 'insertTaskItem(' -- '*.go'</code> — the
+definition only (<code>engine/taskstate.go:86</code>);
+<code>insertTaskItemSession</code> is the live writer.</li>
+<li><code>git grep -n "status != 'conflict'" -- '*.go'</code> —
+<code>engine/taskstate.go:103</code>, <code>:276</code>;
+<code>liveTaskItems</code> at <code>:300-324</code> has no status
+predicate.</li>
+<li><code>git grep -n -i 'embedder' -- cmd server mcp</code> — no match;
+control <code>git grep -n -i 'Summarizer' -- cmd</code> — 28 lines.</li>
+<li><code>git grep -n -w 'project' -- engine server mcp</code> — the
+column is written and read into the <code>Session</code> struct
+(<code>engine/engine.go:185-232</code>) and accepted by the HTTP request
+type (<code>server/server.go:170</code>); no query filters on it.</li>
+<li><code>git grep -n -E 'statusConflict|ErrVersionConflict' -- '*_test.go'</code>
+— no match; control the same pattern outside tests — 10 lines.
+<code>git grep -n -E 'UpdateTask|memory_update_task' -- '*_test.go'</code>
+— one line, a tool-name list
+(<code>engine/retrieval_test.go:557</code>).</li>
+<li><code>git grep -n -E 'OpenSession' -- bench</code> — one call,
+<code>bench/strategies.go:155</code>, opening session <code>bench</code>
+once per run on a fresh database file;
+<code>git grep -n -i -E 'reopen|restart' -- bench</code> — LOCA protocol
+prose only. No harness under <code>bench/</code> reopens a session in a
+second run.</li>
+<li><code>git ls-files | grep -c -i 'citation'</code> — 0;
+<code>git grep -n -i -E 'bibtex|@article|@misc|citation' -- README.md docs</code>
+— two lines in research notes about other papers; the project's own
+paper is not in the tree.</li>
+<li><code>git ls-files | grep -c -E '_test\.go$'</code> — 27;
+<code>git ls-files | grep -c -E '^bench/'</code> — 572.</li>
+<li><code>git log --format=%B | grep -c -i 'co-authored-by'</code> — 0;
+control
+<code>git log --format=%B | grep -c -i 'merge pull request'</code> —
+14.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/TobiasLogic/stratavell/commit/94bb1a42608a816ccad6389b983367a809048fca"><code class="commit-id" title="94bb1a42608a816ccad6389b983367a809048fca">94bb1a42…</code></a>
+— first report, at a README commit dated 30 November 2026, after the
+v0.2.1 release the same day. Admitted because the journal, summaries and
+model-written task items persist in SQLite and a session reopened after
+a restart, or an MCP host restarted on the same session, reads them
+back. Two marks, <code>scope_enforced</code> and
+<code>negative_eval</code>. The history is 111 commits over five days:
+39 on 26 November, the first adding 11,670 lines in 38 files at 09:48
+and the next 2,943 lines twelve minutes later, then 14 merged pull
+requests; no commit carries a co-author trailer. Screened before
+reading: <code>server.json</code> is an MCP manifest,
+<code>clients/typescript/package.json</code> runs at build time. Read
+with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run. I recomputed the benchmark means from committed rows with
+my own script.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

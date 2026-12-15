@@ -638,6 +638,22 @@ are never processed
 window, so a backlog past that rate ages out with no failure record.
 <strong>Mark done against a watermark of the input, not its name, and
 record what a window drops.</strong></p>
+<p><strong><a href="../../systems/stratavell/">Stratavell</a> keeps the
+input immutable and makes publication the checked step.</strong> Summary
+jobs are rows; at engine open, <code>running</code> jobs return to
+<code>queued</code> with an attempt added and any past
+<code>max_attempts</code> are abandoned, and at agent load each queued
+job is rebuilt from the current view or marked abandoned
+(<code>engine/engine.go:168-175</code>,
+<code>engine/sched.go:493-540</code>). A finished summary publishes only
+if it starts at the boundary, replaces a pointer over the exact range,
+or condenses an unchanged run; anything else is marked stale
+(<code>engine/view.go:295-350</code>). A summary that still fails
+validation after one stricter retry becomes a deterministic pointer
+node, so failure degrades the context rather than losing the range
+(<code>engine/sched.go:408-419</code>). <strong>When the source can
+never change, the only race left is where the result lands; check that
+at publish.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>
