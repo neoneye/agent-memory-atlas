@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **1021 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **1022 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -935,6 +935,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/resonant/"><span class="az-id">Resonant</span><span class="az-what">Self-hosted companion over a searchable conversation archive</span><code class="az-repo">nekyialabs/resonant</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/resonant-archive/"><span class="az-id">Resonant Archive</span><span class="az-what">A Claude Code compaction mod that swaps context for its own signed memories only when it can prove they cover it</span><code class="az-repo">nekyialabs/resonant-archive</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/resonant-mind/"><span class="az-id">Resonant Mind</span><span class="az-what">Single-mind MCP memory with a subconscious daemon</span><code class="az-repo">nekyialabs/resonant-mind</code><span class="az-caps"></span></a></li>
+<li><a class="az-row" href="../systems/resurface/"><span class="az-id">Resurface</span><span class="az-what">A leaderboard Add/Search service that keeps every turn verbatim per user and hands back evidence, never an answer</span><code class="az-repo">lilysttail/Resurface</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/retrodict/"><span class="az-id">Retrodict</span><span class="az-what">A briefing for the successor</span><code class="az-repo">ryanbbrown/Retrodict</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/rightmemory/"><span class="az-id">RightMemory</span><span class="az-what">Model-curated Markdown memory in git, with a shared-view hub</span><code class="az-repo">RightL/RightMemory</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/ripwire/"><span class="az-id">ripwire</span><span class="az-what">Heal the two sidecars, and every consumer is rename-aware</span><code class="az-repo">redhat-et/ripwire</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>

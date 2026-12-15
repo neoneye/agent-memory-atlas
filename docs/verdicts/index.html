@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1021 reports.</strong></p>
+<p><strong>This page covers all 1022 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42550,6 +42550,44 @@ a person scope inside one agent's store.</li>
 <li>Do not copy when: A user's "forget" must remove the text, a detected
 contradiction must stop being served, or one store holds many agents'
 maintenance.</li>
+</ul>
+<h3 id="resurface"><a
+href="../systems/resurface/"><code>resurface</code></a></h3>
+<ul>
+<li>Best idea: <strong>record how the index was written and refuse to
+start under anything else.</strong> <code>core_write_settings</code>
+holds the tokenizer id, the write-format version and the stemming
+switch, and <code>WriteSettingsMismatch</code> names each difference
+instead of letting an index built under one tokenizer answer queries cut
+by another.</li>
+<li>Second idea: change counters bumped in the same transaction as every
+write, read in one statement before an in-memory dense index is trusted;
+and a dense switch-on rule fixed in code before a held-out set was
+opened, claimed through an exclusive-create ledger.</li>
+<li>Biggest risk: <strong>nothing can be corrected or forgotten per
+user.</strong> There is no update or delete route;
+<code>valid = 0</code> is honoured by every read and set by no service
+path; <code>replace_space_snapshot</code> has no caller; the only
+deletion is a wipe of every user at once.</li>
+<li>Second risk: one shared API key with the user named in the request
+body; and with the dense path on and a user holding <code>top_k</code>
+or more vectors, the neighbour expansion runs after the cut and adds
+nothing.</li>
+<li>Most reusable component: <code>core/</code> — <code>Store</code>,
+<code>write_settings</code> and <code>DenseIndex</code>, with
+<code>tests/test_core_is_clean.py</code> holding the core free of the
+shell and the environment.</li>
+<li>Maturity impression: MIT, with a CC BY-NC 4.0 judge prompt committed
+under eval/; 2,694 lines of Python in core/ and 948 in app/; 9 commits
+from 26 October to 19 November 2026; 744 test functions in 67 files,
+which no CI job runs. Two marks, <code>scope_enforced</code> and
+<code>negative_eval</code>; no benchmark result file is committed.</li>
+<li>Study when: you are implementing the same Add/Search contract, or
+want a transplantable verbatim-turn retriever with operational guards
+around tokenizer drift, index staleness and lock contention.</li>
+<li>Do not copy when: users must correct or delete what was stored,
+several clients share a deployment, or the neighbour context must
+survive a full result list.</li>
 </ul>
         </article>
       </div>

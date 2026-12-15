@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1021 reports.**
+**This page covers all 1022 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9533,3 +9533,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 8,313 lines of TypeScript in 34 source files; 345 commits from 9 May to 11 November 2026, 272 by heichaowo; 638 it and it.each definitions in 67 test files, seven integration files run in CI against Qdrant; the smoke suite its docs report is not committed.
 - Study when: A model decides CRUD operations against existing memories and you need a cheap guard against it naming the wrong one, or a person scope inside one agent's store.
 - Do not copy when: A user's "forget" must remove the text, a detected contradiction must stop being served, or one store holds many agents' maintenance.
+
+### [`resurface`](../systems/resurface/)
+- Best idea: **record how the index was written and refuse to start under anything else.** `core_write_settings` holds the tokenizer id, the write-format version and the stemming switch, and `WriteSettingsMismatch` names each difference instead of letting an index built under one tokenizer answer queries cut by another.
+- Second idea: change counters bumped in the same transaction as every write, read in one statement before an in-memory dense index is trusted; and a dense switch-on rule fixed in code before a held-out set was opened, claimed through an exclusive-create ledger.
+- Biggest risk: **nothing can be corrected or forgotten per user.** There is no update or delete route; `valid = 0` is honoured by every read and set by no service path; `replace_space_snapshot` has no caller; the only deletion is a wipe of every user at once.
+- Second risk: one shared API key with the user named in the request body; and with the dense path on and a user holding `top_k` or more vectors, the neighbour expansion runs after the cut and adds nothing.
+- Most reusable component: `core/` — `Store`, `write_settings` and `DenseIndex`, with `tests/test_core_is_clean.py` holding the core free of the shell and the environment.
+- Maturity impression: MIT, with a CC BY-NC 4.0 judge prompt committed under eval/; 2,694 lines of Python in core/ and 948 in app/; 9 commits from 26 October to 19 November 2026; 744 test functions in 67 files, which no CI job runs. Two marks, `scope_enforced` and `negative_eval`; no benchmark result file is committed.
+- Study when: you are implementing the same Add/Search contract, or want a transplantable verbatim-turn retriever with operational guards around tokenizer drift, index staleness and lock contention.
+- Do not copy when: users must correct or delete what was stored, several clients share a deployment, or the neighbour context must survive a full result list.

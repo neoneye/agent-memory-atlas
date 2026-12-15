@@ -2466,6 +2466,22 @@ predicate admits every axis the row check admits
 <code>crates/mwe-core/src/recall.rs:6017</code>). The fresh-capture and
 due-soon slots carry the same row check, and pages are redacted per
 reader before a navigator reads them.</p>
+<p><a href="../../systems/resurface/">Resurface</a> shows which
+isolation test can fail. <code>space_id</code>, taken from the request's
+<code>user_id</code>, is a predicate in the FTS join, the row fetch, the
+neighbour query and the per-user dense index
+(<code>core/store.py:398</code>, <code>:447</code>, <code>:528</code>,
+<code>:482-485</code>). Its eval writes the same marker under two users,
+runs sixteen concurrent searches, and passes only if neither sees the
+other's row and each sees its own
+(<code>eval/local_load/test_concurrent_isolation.py:15-52</code>).
+Beside it, <code>T6</code> and <code>T11</code> query single CJK tokens
+no other user's text contains, so they would pass with the predicate
+removed, and the contract test asserts an empty foreign result with no
+positive control (<code>core/tests/test_core_store.py:45-51</code>,
+<code>tests/test_contract.py:90-101</code>). The key itself is not
+bound: one shared API key, and the body names the user
+(<code>app/auth.py:16-28</code>).</p>
 <p><a href="../../systems/amemhq-amem/">amem</a> scopes a note by agent
 and by the person it is about, and takes the person from the host.
 <code>agentFilter</code> puts <code>agent_id</code> and, when asked, a

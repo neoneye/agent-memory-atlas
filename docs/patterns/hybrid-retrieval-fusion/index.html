@@ -545,6 +545,21 @@ multiple-choice options are appended to the BM25 query, so a
 distractor's words pull up chunks that mention the wrong answer.
 <strong>Make one arm fail on purpose, and assert the fusion
 recovers.</strong></p>
+<p><a href="../../systems/resurface/">Resurface</a> shows what a dense
+arm does to an expansion placed after the cut. BM25 over an OR query and
+an exact dense scan of one user's vectors are fused by RRF at k 60 and
+cut to <code>top_k</code>, and the shell then appends same-session
+neighbours only while fewer than <code>top_k</code> items are out
+(<code>core/engine.py:355-395</code>, <code>app/main.py:338-359</code>).
+The dense arm returns up to <code>max(top_k * 5, 50)</code> of the
+user's vectors for any query (<code>core/recall.py:124</code>), so once
+a user holds <code>top_k</code> vectors the list is full and the switch
+the image turns on adds nothing. Its neighbour gain was measured
+keyword-only (<code>METHODS.md:71-90</code>). The decision to switch
+dense on is the part to copy: gates fixed as constants before a held-out
+set was opened, and a ledger of exclusive-create files allowing each
+version one run (<code>eval/ruler/split.py:100-101</code>,
+<code>:188</code>, <code>:217-233</code>).</p>
 <p><strong><a href="../../systems/lrc/">LRC</a> applies its privacy
 filter on every arm and its lifecycle filter on two of three.</strong>
 <code>is_visible</code> runs in the TF-IDF, geometric and

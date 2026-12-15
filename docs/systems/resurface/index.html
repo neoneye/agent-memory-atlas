@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A FastAPI service for the Agent
+Memory Leaderboard's Add/Search contract: verbatim turns per user in
+SQLite, ranked by BM25 fused with dense vectors.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Resurface — Agent Memory Atlas">
+    <meta property="og:description" content="A FastAPI service for the
+Agent Memory Leaderboard's Add/Search contract: verbatim turns per user
+in SQLite, ranked by BM25 fused with dense vectors.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Resurface — Agent Memory Atlas">
+    <meta name="twitter:description" content="A FastAPI service for the
+Agent Memory Leaderboard's Add/Search contract: verbatim turns per user
+in SQLite, ranked by BM25 fused with dense vectors.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Resurface — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Resurface",
+      "description": "A FastAPI service for the Agent Memory Leaderboard's Add/Search contract: verbatim turns per user in SQLite, ranked by BM25 fused with dense vectors.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A leaderboard Add/Search service that keeps
+every turn verbatim per user and hands back evidence, never an
+answer</p>
+          <h1>Resurface</h1>
+          <p class="document-deck">A FastAPI service for the Agent
+Memory Leaderboard's Add/Search contract: verbatim turns per user in
+SQLite, ranked by BM25 fused with dense vectors.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/lilysttail/Resurface">
+              <span>Source</span>
+              <strong>lilysttail/Resurface</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/lilysttail/Resurface/commit/2e56bdbc9908b3798b08fde87f03a17ef9e4bc7a" title="2e56bdbc9908b3798b08fde87f03a17ef9e4bc7a">
+              <span>Analyzed revision</span>
+              <code>2e56bdbc…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/lilysttail--Resurface" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>lilysttail--Resurface</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE; the committed LoCoMo-Refined judge prompt, and the judge
+code adapted from it, are CC BY-NC 4.0 by
+THIRD_PARTY_NOTICES.md</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>2,694
+lines of Python in core/ and 948 in app/, tests excluded; 5,790 in
+eval/, 853 in scripts/ and 1,028 in tools/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>9
+commits from 26 October to 19 November 2026 under two author names;
+core/ and app/ are unchanged since the commit tagged submission-1, dated
+29 October 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>744
+test functions in 67 files under tests/ and core/tests/, network-free
+with fake embedders apart from one opt-in smoke file; the one CI
+workflow runs a publication gate, not the suite; none run for this
+reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Resurface is a FastAPI service for the Agent Memory Leaderboard's
+Add/Search contract. It stores each conversation turn verbatim under the
+caller's <code>user_id</code> and returns ranked turns as evidence for
+the platform's own answer model. What is notable is the engineering
+around a deliberately plain memory: a retrieval core with a test that it
+reads no environment variable, a database that refuses to start under a
+tokenizer it was not written with, and a pre-registered, once-only rule
+for switching the dense path on. What is weak is everything after the
+write. Nothing can be corrected or forgotten per user, the core's
+soft-delete flag has no producer, and any holder of the one key reads
+any user.</p>
+<p>The service code at the pin, <code>core/</code> and
+<code>app/</code>, is byte-identical to the commit tagged
+<code>submission-1</code>, <a
+href="https://github.com/lilysttail/Resurface/commit/89fcdbb85f7cb28df5a8a956f70c617a0797e1bb"><code class="commit-id" title="89fcdbb85f7cb28df5a8a956f70c617a0797e1bb">89fcdbb8…</code></a>.
+The four files changed since are the README, a badge image, one deploy
+script and the publication gate's configuration. There is no paper.</p>
+<p><strong>Licence.</strong> The MIT grant in <code>LICENSE</code>
+covers a tree that also commits a non-commercial file:
+<code>eval/ruler/refined_judge_prompt.txt</code> is the LoCoMo-Refined
+judge prompt <em>"byte for byte"</em>, and
+<code>eval/ruler/judge.py</code> adapts that project's judge code, both
+CC BY-NC 4.0 by the project's own notice
+(<code>THIRD_PARTY_NOTICES.md:122-126</code>). The README's licence
+section states only that <em>"the service code is MIT"</em>
+(<code>README.md:114-118</code>), so a reader taking the repository
+under MIT does not get the evaluation package on those terms. The HTTP
+shell also follows an MIT entry whose licence file the authors say they
+could not read (<code>THIRD_PARTY_NOTICES.md:28-32</code>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is one message. The core's only data structure is
+<code>Record</code>: who said it, the event time if the source gave one,
+the session, the turn index, and the text exactly as written
+(<code>core/models.py:11-39</code>). Nothing is extracted, summarised,
+merged or scored for importance. The engine's docstring puts the
+boundary in one sentence: conflict resolution, <em>"newest wins"</em>,
+is <em>"the answering side's business"</em>
+(<code>core/engine.py:10-13</code>).</p>
+<p>So a stored turn is candidate evidence, never a belief. The service
+ranks turns and the platform's answer model decides what they mean. The
+<code>options</code> of a multiple-choice question are accepted and
+never passed to the core (<code>app/main.py:323-325</code>), which the
+README justifies as not fitting the test.</p>
+<p>The state machine has one live state. An Add writes rows with
+<code>valid = 1</code>, the <code>Record</code> default, and they are
+searchable when the 200 returns. They leave only when an operator runs
+<code>scripts/wipe.py</code>, which clears every user's rows at once
+(<code>core/db.py:174-226</code>). The core declares two more ways out.
+<code>valid = 0</code> is a soft delete that every read path honours
+(<code>core/models.py:21-22</code>, <code>core/store.py:399</code>,
+<code>:528</code>), and <code>replace_space_snapshot</code> rebuilds one
+user's rows atomically (<code>core/store.py:252-295</code>). Neither has
+a caller in the service.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every Add lands verbatim in one user's rows; Search ranks only those rows, and the two core paths that would remove a row have no caller in the service</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every Add lands verbatim in one user&#39;s rows; Search ranks only those rows, and the two core paths that would remove a row have no caller in the service
+flowchart TD
+  add[&quot;POST /add&lt;br/&gt;request_id, user_id,&lt;br/&gt;session_id, messages&quot;]
+  add --&gt; batch{&quot;core_batches:&lt;br/&gt;user and batch key&lt;br/&gt;seen before?&quot;}
+  batch --&gt;|&quot;yes&quot;| replay[&quot;200, nothing written&quot;]
+  batch --&gt;|&quot;no&quot;| rows[&quot;core_records + core_fts&lt;br/&gt;text verbatim,&lt;br/&gt;valid = 1 always&quot;]
+  rows --&gt; vec[&quot;Embed at write time,&lt;br/&gt;fail-open to a&lt;br/&gt;pending row&quot;]
+  vec ~~~ search
+  search[&quot;POST /search&lt;br/&gt;query, user_id, top_k&quot;]
+  search --&gt; arms[&quot;BM25 and dense scan,&lt;br/&gt;each on space_id&quot;]
+  arms --&gt; rrf[&quot;RRF k = 60,&lt;br/&gt;cut to top_k&quot;]
+  rrf --&gt; full{&quot;Fewer hits&lt;br/&gt;than top_k?&quot;}
+  full --&gt;|&quot;yes&quot;| nb[&quot;Same-session&lt;br/&gt;neighbours fill&lt;br/&gt;the gap, score 0&quot;]
+  full --&gt;|&quot;no&quot;| out[&quot;Hits only,&lt;br/&gt;grouped by session&quot;]
+  nb --&gt; out
+  out ~~~ dead
+  dead[&quot;valid = 0 and&lt;br/&gt;replace_space_snapshot:&lt;br/&gt;no caller in app/&quot;]
+  dead -.-&gt;|&quot;would remove from&quot;| arms
+  dead ~~~ wipe
+  wipe[&quot;scripts/wipe.py:&lt;br/&gt;every table,&lt;br/&gt;every user&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The repository has two layers and an evaluation package.
+<code>core/</code> is the retrieval core, written to be lifted out for a
+second consumer; <code>app/</code> is the shell that holds the HTTP
+contract, the API key, the field mapping, the rendering and the
+embedding provider. Three tests enforce the boundary: the core names no
+contest-specific word, imports nothing from <code>app</code>, and reads
+no environment variable
+(<code>tests/test_core_is_clean.py:47-89</code>). The core's comments
+are in Chinese, the shell's in English.</p>
+<p>The runtime is one uvicorn worker over one SQLite file in WAL mode
+(<code>Dockerfile:30</code>, <code>core/db.py:164</code>). Writers are
+serialised by one in-process lock with a bounded wait, readers open
+their own connections, and a lock wait past its budget answers 503
+(<code>core/db.py:116-122</code>, <code>:140-158</code>). The dense path
+calls DashScope <code>text-embedding-v4</code> over HTTP, or a local
+bge-small model for development (<code>app/main.py:139-152</code>).</p>
+<p>Dense search runs against an in-memory index per user, held in a byte
+budget and kept current by change counters. Every writer bumps
+<code>space:&lt;id&gt;</code>, <code>vectors:&lt;model&gt;</code> or
+<code>epoch</code> in <code>core_generations</code> in the same
+transaction as its change, and each search reads the three counters in
+one statement before it trusts the copy (<code>core/db.py:62-86</code>,
+<code>core/dense_index.py:1-45</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>A local run is keyword-only and needs no embedding key;
+<code>API_KEY</code> defaults to a development placeholder
+(<code>app/config.py:192</code>). The image fixes the submitted
+configuration in <code>ENV</code> lines: keyword plus dense, DashScope,
+no rerank, no stemming, neighbours on, and
+<code>REQUIRE_REAL_API_KEY=1</code>, which refuses to start without a
+real key (<code>Dockerfile:21</code>, <code>:28</code>,
+<code>app/config.py:177-183</code>). <code>/health</code> reports the
+running configuration and a 12-character digest of the built tree, so a
+deployment can be checked against a tag
+(<code>app/main.py:204-239</code>).</p>
+<p>The store is a plain SQLite file and readable by hand. The embedding
+key is the one external dependency, and a provider outage degrades a
+search to keywords rather than failing it
+(<code>core/engine.py:377-383</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Write.</strong> <code>add</code> in
+<code>app/main.py:273-312</code> normalises each message, skips one with
+no text rather than refusing the batch, and builds <code>Record</code>s
+with <code>record_id = "&lt;batch key&gt;#&lt;position&gt;"</code>. An
+empty <code>request_id</code> is replaced by a hash of the batch's own
+content, and an empty <code>session_id</code> by the batch key
+(<code>app/main.py:98-105</code>, <code>:286-289</code>).
+<code>Core.write</code> calls <code>Store.write</code>, which claims
+<code>(space_id, batch_id)</code> in <code>core_batches</code> and
+inserts rows and FTS entries in one <code>BEGIN IMMEDIATE</code>
+transaction (<code>core/engine.py:185-201</code>,
+<code>core/store.py:203-250</code>, <code>:312-340</code>).</p>
+<p><strong>Embedding.</strong> After the commit,
+<code>_compute_vectors_for</code> embeds the new texts once per content
+hash. A provider error or a full gate writes a
+<code>core_pending_vectors</code> row and leaves the write a success;
+any other exception propagates
+(<code>core/engine.py:203-297</code>).</p>
+<p><strong>Retrieval.</strong> <code>search</code> in
+<code>app/main.py:314-360</code> calls <code>Core.search</code>, which
+asks each recall path for <code>max(top_k * 5, 50)</code> candidates,
+fuses them by RRF, optionally reranks, cuts to <code>top_k</code>,
+attaches neighbours and groups by session
+(<code>core/engine.py:355-450</code>). The paths are
+<code>KeywordRecall</code> and <code>DenseRecall</code>
+(<code>core/recall.py:34-125</code>).</p>
+<p><strong>Context assembly.</strong> The shell renders each hit as
+<code>[YYYY-MM-DD HH:MM] role: text</code>, or <code>[role] text</code>
+with no time, and appends neighbours as candidates of their own with
+score 0 (<code>app/main.py:262-271</code>, <code>:338-359</code>).</p>
+<p><strong>Update and delete.</strong> None over HTTP: the app registers
+one GET and two POST routes. <code>replace_space_snapshot</code> and
+<code>rebuild_fts_index</code> are core APIs with no caller in
+<code>app/</code>, <code>scripts/</code> or <code>eval/</code>
+(<code>core/engine.py:42-84</code>, <code>:315-317</code>).
+<code>scripts/wipe.py</code> calls <code>Database.wipe</code>
+(<code>scripts/wipe.py:60</code>).</p>
+<p><strong>Schema.</strong> <code>TABLES</code> in
+<code>core/db.py:18-69</code>, with three indexes on
+<code>core_records</code> (<code>core/db.py:88-98</code>).</p>
+<p><strong>Tests and evals.</strong> <code>tests/</code> for the
+service, <code>core/tests/</code> for the core,
+<code>eval/local_load/</code> for scripts against a container,
+<code>eval/ruler/</code> for the evidence-recall ruler.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>core_records</code> is keyed
+<code>(space_id, record_id)</code>, so two users may reuse a record id.
+Each row carries <code>session_id</code>, <code>turn_index</code>,
+<code>speaker</code>, <code>direction</code>, <code>line</code>,
+<code>ts</code>, <code>created_at</code>, <code>text</code>,
+<code>sec_flag</code>, <code>valid</code>, <code>state</code>,
+<code>meta</code> and <code>batch_id</code>
+(<code>core/db.py:21-27</code>). The service fills five of them;
+<code>direction</code>, <code>line</code>, <code>sec_flag</code>,
+<code>state</code> and <code>meta</code> are for the absent second
+consumer (<code>core/README.md</code>, the <em>Record</em> table).</p>
+<p>Two time columns exist and they are not two axes. <code>ts</code> is
+the event time from the message's timestamp. <code>created_at</code> is
+the ingestion time only when the message had no timestamp; otherwise the
+shell writes the event time into both, and <code>Record.to_row</code>
+defaults <code>created_at</code> to <code>ts</code> as well
+(<code>app/main.py:295-302</code>, <code>core/models.py:51</code>). That
+is the near-miss for <code>bitemporal</code>: record time is kept only
+for rows that lack an event time.</p>
+<p><code>core_vectors</code> is keyed <code>(model, content_hash)</code>
+with no user column (<code>core/db.py:31-33</code>). The same text
+written by two users shares one vector, and the per-user index decides
+which record ids may use it.</p>
+<p><code>core_batches</code> holds every
+<code>(space_id, batch_id)</code> ever claimed, including batches with
+no records (<code>core/store.py:216-217</code>, <code>:238-243</code>).
+It is an idempotency key, not a log: it names no content and no
+time.</p>
+<p><code>core_write_settings</code> records the tokenizer id, the
+write-format version and the stemming switch, and a start against a
+database holding data under other settings raises
+<code>WriteSettingsMismatch</code>
+(<code>core/write_settings.py:19-49</code>). A wipe deliberately keeps
+this table and <code>core_generations</code>
+(<code>core/db.py:45-51</code>, <code>:62-68</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The lexical arm tokenizes with <code>\w+</code> under Unicode,
+lower-cased, minus English function words, deduplicated and capped at
+128 terms. Month names are never stop words
+(<code>core/store.py:26-78</code>). Each row's event time adds three
+index terms, the ISO date, <code>8 may 2023</code> and
+<code>may 2023</code>, to the FTS body only
+(<code>core/store.py:111-125</code>, <code>:175-195</code>). The query
+is an OR of quoted terms, and BM25 is mapped to
+<code>-bm25 / (1 - bm25)</code> so higher is better
+(<code>core/store.py:128-157</code>, <code>:375-429</code>). A run of
+CJK characters is one token, so a CJK substring does not match without a
+tokenizer plug.</p>
+<p>The dense arm is an exact numpy scan over every vector in the user's
+index, under a 3-second deadline for the query vector, plus a backfill
+of up to eight rows still lacking a vector inside a 2-second budget
+(<code>core/recall.py:84-125</code>). Both arms feed
+<code>merge_rrf</code> at k 60 (<code>core/rerank.py:19-32</code>). The
+cosine rerank exists and is off in the image
+(<code>Dockerfile:21</code>).</p>
+<p>The ranked list is then regrouped: within a session, hits are sorted
+by event time; sessions are ordered by their best hit
+(<code>core/engine.py:432-450</code>). The response is therefore not
+strictly score-descending.</p>
+<p><strong>The neighbour switch can only fill a short list.</strong> The
+shell adds neighbours after the hits and stops at <code>top_k</code>
+(<code>app/main.py:344-347</code>). The dense arm returns up to
+<code>max(top_k * 5, 50)</code> of a user's vectors whatever the query
+(<code>core/engine.py:364</code>, <code>core/recall.py:124</code>). So
+with the dense path up and a user holding at least <code>top_k</code>
+vectors, the hits already fill <code>top_k</code> and no neighbour is
+handed over. This is read from the code, not run. The 3.98-point
+neighbour gain the README cites was measured keyword-only
+(<code>METHODS.md:71-90</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes happen on the hot path of the platform's Add, synchronously.
+The 200 returns after the rows are committed and after the embedding
+call has finished or failed, so a new turn is keyword-searchable at once
+and dense-searchable at once unless the provider failed
+(<code>core/engine.py:185-201</code>). A failed vector is recovered by
+the next searches of that user, eight at a time, or by
+<code>scripts/backfill_vectors.py</code>. No background pass reads or
+rewrites the store.</p>
+<p>The write is append-only by construction.
+<code>INSERT OR IGNORE</code> on the primary key means a repeated record
+id is silently kept as first written, and a repeated batch key writes
+nothing and still answers 200 (<code>core/store.py:239-243</code>,
+<code>:324-334</code>). A platform that reused a <code>request_id</code>
+with new content would lose the second batch without an error.</p>
+<p>Messages in a batch are written in event-time order, untimed ones
+after in arrival order, and the session cursor in
+<code>core_sessions</code> hands out turn numbers in the same
+transaction (<code>core/store.py:297-371</code>). That is what keeps
+neighbours in time order across batches of one session.</p>
+<p>The input check was loosened on 29 October 2026 to the contract's
+minimum: a missing required field is a 422 logged by field name and type
+only, and anything else is coerced message by message
+(<code>app/models.py:13-25</code>, <code>app/main.py:192-202</code>).
+Nothing filters content. A turn is stored and later rendered verbatim,
+instructions included.</p>
+<p>On the read side the service returns at most <code>top_k</code> items
+and has no character budget; the platform chooses <code>top_k</code> and
+places the result.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>There is no agent-facing surface. The platform calls
+<code>POST /add</code> per chunk and <code>POST /search</code> per
+question, and does the answering and scoring itself
+(<code>README.md:10-22</code>). There is no MCP server, no tool and no
+prompt. Adapting it to an agent means writing a shell over
+<code>core/</code>, which is what the core's README invites, with
+<code>write</code>, <code>search</code> and
+<code>replace_space_snapshot</code> as the interface.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Authentication does not bind the user.</strong> One
+<code>API_KEY</code> guards Add and Search, and the space is whatever
+<code>user_id</code> the body names, the empty string included
+(<code>app/auth.py:16-28</code>, <code>app/models.py:38</code>). Any key
+holder reads and writes any user. That is the contract's shape and fits
+a single platform client; it is not a multi-tenant boundary. The key is
+compared with <code>==</code> rather than a constant-time comparison
+(<code>app/auth.py:21</code>, <code>:25</code>).</p>
+<p><strong>The deployment guard misses its own example.</strong>
+<code>REQUIRE_REAL_API_KEY</code> refuses the placeholders
+<code>dev-key-change-me</code> and <code>change-me</code>
+(<code>app/config.py:31</code>, <code>:177-180</code>).
+<code>.env.example</code> ships <code>change-me-before-deploy</code>,
+which is not in that set (<code>.env.example:1</code>), so a copied
+example passes the guard.</p>
+<p><strong>Deletion is all or nothing.</strong> No route deletes, and
+<code>scripts/wipe.py</code> clears every evaluation table for every
+user (<code>core/db.py:174-226</code>). The METHODS promise to delete
+evaluation data within 30 days rests on an operator running it
+(<code>METHODS.md:64-66</code>). The core's whole-space
+<code>replace_snapshot</code> would delete a user's rows, FTS entries,
+sessions and pending notes, and leaves <code>core_vectors</code>, so the
+removed texts' embeddings and hashes stay
+(<code>core/store.py:274-278</code>).</p>
+<p><strong>Write-time settings are enforced at start.</strong> Changing
+the tokenizer or the stemming switch on a populated database stops the
+service with a message naming each difference
+(<code>core/write_settings.py:33-49</code>). This closes the
+silent-recall-loss failure that an index built under one tokenizer and
+queried under another produces.</p>
+<p><strong>Concurrency is bounded.</strong> Writes serialise behind one
+lock with a timeout, and the dense index's heavy work runs under a
+semaphore that turns an overrun into a 503 rather than a hung search
+(<code>core/dense_index.py:148-157</code>). Logging avoids content:
+refusals log field names and kinds, and skipped messages are logged as a
+count (<code>app/main.py:192-202</code>, <code>:303-304</code>).</p>
+<p>Nothing represents uncertainty. A stored turn is shown as written,
+and the answering side is left to notice contradictions.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 744 test functions in 67 files, network-free with fake
+embedders. <code>tests/test_dashscope_smoke.py</code> is the opt-in
+exception, skipped without <code>RUN_DASHSCOPE_SMOKE=1</code> and a key
+(<code>tests/test_dashscope_smoke.py:19-21</code>). The one workflow,
+<code>.github/workflows/public-gate.yml</code>, runs the project's
+publication gate over history and does not run pytest.</p>
+<p><strong>The boundary eval is the strong case.</strong>
+<code>eval/local_load/test_concurrent_isolation.py</code> writes one row
+for each of two users carrying the same marker, runs sixteen concurrent
+searches for the marker, and passes only if no result belongs to the
+other user and each user's own search is non-empty
+(<code>eval/local_load/test_concurrent_isolation.py:15-52</code>). The
+shared marker makes a missing filter visible, and the non-empty check
+rules out the empty-result pass. It drives a Docker container under WSL
+and is a script, not a pytest case
+(<code>eval/local_load/common.py:1-22</code>).</p>
+<p><strong>The core's removal cases.</strong> T8 writes a row with
+<code>valid=False</code> between two valid ones and asserts the next
+valid row, not it, is the neighbour; T12 replaces a snapshot without one
+row and asserts it is gone from search and from the neighbour list
+(<code>core/tests/test_core_neighbors.py:32-66</code>). Both assert an
+exact neighbour list on a populated result. Both exercise core paths the
+service never calls.</p>
+<p><strong>Three isolation tests are weaker than they look.</strong>
+<code>tests/test_contract.py:90-101</code> asserts that another user's
+search is empty and never asserts the owner's is not, so a search that
+returned nothing would pass. <code>T6</code> and <code>T11</code> use
+texts whose single CJK tokens cannot match across users, so they would
+pass with the space predicate removed from <code>keyword_search</code>
+(<code>core/tests/test_core_store.py:45-51</code>,
+<code>:100-111</code>).</p>
+<p><strong>The ruler and the dense decision.</strong>
+<code>eval/ruler/</code> measures evidence recall on LoCoMo-Refined
+through the real <code>/add</code> and <code>/search</code>, by turn id.
+It holds out five conversations behind an <code>O_EXCL</code> ledger
+that allows each declared version one run, with the switch-on gates
+fixed in code as constants (<code>eval/ruler/split.py:92-101</code>,
+<code>:119-169</code>, <code>:188</code>, <code>:217-233</code>). The
+data is never committed and no result file is, so every figure in
+<code>METHODS.md</code> and <code>eval/ruler/README.md</code>, including
+the locked comparison, is a documentation claim at this pin. The
+answering models and judge there are stand-ins, as
+<code>METHODS.md:114-116</code> says.</p>
+<p>Before trusting it as a memory, I would want a test that a reused
+<code>request_id</code> with different content is reported, a test of
+neighbours with the dense path on, and a positive control in the
+contract isolation test.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Record the index's write-time settings in the database and
+refuse to start on a mismatch.</strong> A tokenizer change otherwise
+loses recall silently.</li>
+<li><strong>Bump a change counter in the same transaction as each
+write</strong> and have any in-memory index read the counters before
+use. A wipe bumps an epoch that never goes back.</li>
+<li><strong>Fix the decision rule and its thresholds in code before
+opening the held-out set,</strong> and make the claim an exclusive file
+create so it cannot be rerun quietly.</li>
+<li><strong>Index the event time's spellings beside the text</strong> so
+"in May 2023" finds a turn whose text never says it.</li>
+<li><strong>Write an isolation eval with a shared marker and a non-empty
+control.</strong></li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A soft-delete flag every reader honours and no writer
+sets.</strong> It reads as a correction path and is not one.</li>
+<li><strong>A neighbour expansion that runs after the cut.</strong>
+Expand inside the candidate budget, or it disappears exactly when the
+list is full.</li>
+<li><strong>An idempotency key that drops a changed payload with a
+200.</strong> Store a content hash beside the key and refuse a
+mismatch.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is a contest entry built to one contract, and at that size it is
+careful work: one SQLite file, one worker, one provider key. It suits
+someone implementing the same Add/Search contract, or wanting a
+transplantable verbatim-turn retriever with sound operational guards. It
+is the wrong base for any memory a user must be able to correct or
+delete, for more than one client sharing a deployment, or for anything
+an agent writes on its own behalf. None of that is in scope for the
+design, and it would have to be built rather than configured.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Was the neighbour switch meant to contribute under the submitted
+dense configuration, given that it can only fill slots the hits
+leave?</li>
+<li>Does the second consumer the core is written for, a conversation-log
+library, set <code>valid</code> and call
+<code>replace_space_snapshot</code>, and will it ship here?</li>
+<li>Should a reused <code>request_id</code> with different content be
+refused rather than acknowledged?</li>
+<li>Will the ruler's locked-run outputs be committed in an id-only form,
+so the <code>METHODS.md</code> figures can be recomputed?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>core/db.py</code>
+(<code>TABLES</code>, <code>Database</code>, <code>wipe</code>,
+<code>bump_generation</code>), <code>core/models.py</code>
+(<code>Record</code>, <code>SearchHit</code>),
+<code>core/write_settings.py</code>.</li>
+<li><strong>Write path:</strong> <code>app/main.py</code>
+(<code>add</code>, <code>normalize_message</code>,
+<code>content_batch_key</code>), <code>core/engine.py</code>
+(<code>Core.write</code>, <code>_compute_vectors_for</code>),
+<code>core/store.py</code> (<code>write</code>, <code>_insert</code>,
+<code>_next_turn_index</code>).</li>
+<li><strong>Retrieval path:</strong> <code>core/store.py</code>
+(<code>keyword_search</code>, <code>fts_query</code>,
+<code>neighbors</code>), <code>core/recall.py</code>,
+<code>core/rerank.py</code>, <code>core/dense_index.py</code>,
+<code>core/engine.py</code> (<code>search</code>, <code>enrich</code>,
+<code>_group_by_session</code>).</li>
+<li><strong>Context assembly:</strong> <code>app/main.py</code>
+(<code>search</code>, <code>_render</code>).</li>
+<li><strong>API and configuration:</strong> <code>app/main.py</code>,
+<code>app/auth.py</code>, <code>app/config.py</code>,
+<code>app/models.py</code>, <code>Dockerfile</code>,
+<code>.env.example</code>.</li>
+<li><strong>Operations:</strong> <code>scripts/wipe.py</code>,
+<code>scripts/backfill_vectors.py</code>,
+<code>scripts/verify_deploy.py</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>tests/test_contract.py</code>,
+<code>tests/test_core_is_clean.py</code>,
+<code>core/tests/test_core_neighbors.py</code>,
+<code>core/tests/test_core_store.py</code>,
+<code>eval/local_load/test_concurrent_isolation.py</code>,
+<code>eval/ruler/split.py</code>, <code>eval/ruler/README.md</code>,
+<code>METHODS.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git ls-files | grep -i -c -E '(^|/)security'</code> — 0;
+control <code>git ls-files | grep -i -c -E '(^|/)licen'</code> — 1.</li>
+<li><code>git grep -n -E '@app\.(delete|put|patch)'</code> — no match;
+control <code>git grep -c -E '@app\.(get|post)' -- app</code> — 3 in
+<code>app/main.py</code>.</li>
+<li><code>git grep -n -E 'valid=False' -- ':!core/tests' ':!tests'</code>
+— no match; the two hits are
+<code>core/tests/test_core_neighbors.py:36</code> and
+<code>core/tests/test_write_time_embedding.py:738</code>.</li>
+<li><code>git grep -n -E 'replace_space_snapshot\(|replace_snapshot\(' -- app scripts eval</code>
+— no match; control
+<code>git grep -c -E 'core\.write\(|\.write\(records' -- app</code> —
+1.</li>
+<li><code>git grep -n -E 'core_vectors' -- core/store.py</code> — no
+match, so <code>replace_snapshot</code> deletes no vector; control
+<code>git grep -c -E 'core_vectors' -- core/db.py</code> — 2.</li>
+<li><code>git grep -n -i -E 'audit|event_log|history' -- core app</code>
+— two test strings in <code>core/tests/test_keyword_english.py</code>;
+no table or writer.</li>
+<li><code>git grep -n -E 'compare_digest'</code> — no match; control
+<code>git grep -c -E 'api_key' -- app/auth.py</code> — 7.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org|CITATION'</code>
+— one hit, the LoCoMo paper in <code>THIRD_PARTY_NOTICES.md:112</code>;
+no paper of this project.</li>
+<li><code>git ls-files | grep -i -E 'result|rows_|report_.*json|\.jsonl$|picks\.json|spend\.json'</code>
+— no result file; control
+<code>git ls-files | grep -c -i -E 'ruler'</code> — 58.</li>
+<li><code>grep -c -i -E 'pytest' .github/workflows/public-gate.yml</code>
+— 0; control
+<code>grep -c -i -E 'public_gate' .github/workflows/public-gate.yml</code>
+— 11.</li>
+<li><code>git diff --stat 89fcdbb85f7cb28df5a8a956f70c617a0797e1bb HEAD</code>
+— <code>README.md</code>, one PNG under <code>docs/</code>,
+<code>scripts/verify_deploy.py</code>,
+<code>tools/public_gate.config.json</code>; nothing under
+<code>core/</code> or <code>app/</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/lilysttail/Resurface/commit/2e56bdbc9908b3798b08fde87f03a17ef9e4bc7a"><code class="commit-id" title="2e56bdbc9908b3798b08fde87f03a17ef9e4bc7a">2e56bdbc…</code></a>
+— first report, at the "Update to version 6" commit dated 19 November
+2026, whose service code equals the <code>submission-1</code> tag. Two
+marks, <code>scope_enforced</code> and <code>negative_eval</code> (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>). Screened before
+reading: two <code>conftest.py</code> files with build-time execution,
+not run, and three unpinned dependency surfaces; no SECURITY.md. Read
+only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
