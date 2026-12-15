@@ -1497,6 +1497,22 @@ each decision and its date and recording nothing about the replacement
 (<code>src/internal/remote/objectsync.go:190-231</code>). The actor is
 the install's configured name, and a decision's <code>author</code> is
 whatever the payload says.</p>
+<p><a href="../../systems/marrow/">Marrow</a> guards a prepend-only log
+with a prefix check. <code>HistoryMdIntegrityHook</code> promises that
+past entries in <code>sessions/history.md</code> <em>"can never be
+silently edited, truncated, or overwritten"</em>, and accepts any patch
+whose <code>old_str</code> is a prefix of the file
+(<code>marrow_server/src/tools/utils/history_integrity.py:7-22</code>,
+<code>:58-65</code>). The whole file is a prefix of itself, so a patch
+naming it can replace every entry, and the server's own writer passes
+exactly that shape
+(<code>marrow_server/src/tools/session_pipeline.py:157-173</code>).
+Every save also copies the old file to <code>.history</code> under a
+name accurate to the second, through <code>shutil.copy2</code>, so a
+second save within that second overwrites the first one's snapshot
+(<code>marrow_server/src/tools/utils/filesystem_utils.py:59-74</code>).
+<strong>An append-only check has to test that the new content ends with
+the old, not that the old begins it.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

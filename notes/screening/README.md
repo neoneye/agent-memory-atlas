@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1021 of 1022 screened at the report's current pin.**
+**Progress: 1022 of 1023 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 496 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 466 |
-| Repositories with build-time execution (`EXEC`) | 729 |
+| Repositories with an auto-run surface (`RUNS`) | 497 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 467 |
+| Repositories with build-time execution (`EXEC`) | 730 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -280,6 +280,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`mainline`](../../content/systems/mainline.md) | `.cursor/rules/`, `.github/copilot-instructions.md` |
 | [`maka`](../../content/systems/maka.md) | `.github/copilot-instructions.md` |
 | [`mama`](../../content/systems/mama.md) | `.claude-plugin/`, `.gitmodules`, `packages/claude-code-plugin/.claude-plugin/plugin.json`, `packages/claude-code-plugin/.mcp.json` |
+| [`marrow`](../../content/systems/marrow.md) | `smithery.yaml` |
 | [`marsnme`](../../content/systems/marsnme.md) | `server.json` |
 | [`mastra-observational-memory`](../../content/systems/mastra-observational-memory.md) | `.claude/settings.json`, `.cursor/mcp.json`, `.opencode/` |
 | [`matrix-os`](../../content/systems/matrix-os.md) | `.agents/skills/clerk-custom-ui/.claude-plugin/plugin.json`, `.agents/skills/clerk-nextjs-patterns/.claude-plugin/plugin.json`, `.agents/skills/clerk-orgs/.claude-plugin/plugin.json`, `.agents/skills/clerk-setup/.claude-plugin/plugin.json`, `.agents/skills/clerk-testing/.claude-plugin/plugin.json`, `.agents/skills/clerk-webhooks/.claude-plugin/plugin.json`, `.agents/skills/clerk/.claude-plugin/plugin.json`, `.claude-plugin/` |

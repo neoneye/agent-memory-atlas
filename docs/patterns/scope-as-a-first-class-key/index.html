@@ -2466,6 +2466,21 @@ predicate admits every axis the row check admits
 <code>crates/mwe-core/src/recall.rs:6017</code>). The fresh-capture and
 due-soon slots carry the same row check, and pages are redacted per
 reader before a navigator reads them.</p>
+<p><a href="../../systems/marrow/">Marrow</a> partitions by project and
+binds the partition to a credential on one transport only. Each project
+has its own folder and LanceDB database; on REST the project in the path
+must match a key in that project's <code>.settings</code>, compared as
+digests against every entry with a uniform 401 for another project's key
+(<code>marrow_server/src/services/api_key_service.py:80-89</code>,
+<code>:128-134</code>,
+<code>marrow_server/tests/integration/rest/test_rest_auth.py:23-36</code>).
+On MCP one server token reaches every project and the project is a tool
+argument
+(<code>marrow_server/src/transport/middleware.py:151-227</code>). Two
+tables also carry a <code>project</code> column that some reads filter
+on, repeating the partition, and the artifact tables, where the agent's
+memory lives, carry none. A physical partition is only as strong as the
+step that picks which partition a caller reaches.</p>
 <p><a href="../../systems/resurface/">Resurface</a> shows which
 isolation test can fail. <code>space_id</code>, taken from the request's
 <code>user_id</code>, is a predicate in the FTS join, the row fetch, the

@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted MCP and REST server
+that keeps a coding agent's session state, specs, decisions and tasks as
+versioned Markdown per project, with semantic search.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Marrow — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted MCP and REST
+server that keeps a coding agent's session state, specs, decisions and
+tasks as versioned Markdown per project, with semantic search.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Marrow — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted MCP and REST
+server that keeps a coding agent's session state, specs, decisions and
+tasks as versioned Markdown per project, with semantic search.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Marrow — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Marrow",
+      "description": "A self-hosted MCP and REST server that keeps a coding agent's session state, specs, decisions and tasks as versioned Markdown per project, with semantic search.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Versioned Markdown, a task backlog and a
+code index behind one MCP server</p>
+          <h1>Marrow</h1>
+          <p class="document-deck">A self-hosted MCP and REST server
+that keeps a coding agent's session state, specs, decisions and tasks as
+versioned Markdown per project, with semantic search.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/desikai-lab/Marrow">
+              <span>Source</span>
+              <strong>desikai-lab/Marrow</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/desikai-lab/Marrow/commit/a0e78b39d37c1414625edd51f849e57c83b91bd4" title="a0e78b39d37c1414625edd51f849e57c83b91bd4">
+              <span>Analyzed revision</span>
+              <code>a0e78b39…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/desikai-lab--Marrow" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>desikai-lab--Marrow</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, Copyright 2026 Desikai-Lab, agreeing with the README; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>12,777
+lines of Python in marrow_server/src, 1,222 in marrow_worker and 48 in
+marrow_common, tests excluded</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>131
+commits from 11 May to 11 December 2026, 114 by desikai-lab, 13 by
+Pavelko Denis and 4 by dependabot[bot]; CHANGELOG at
+1.1.5-rc1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>972
+test functions in 152 test modules across the server, the worker and a
+root tree; CI runs the server's unit, MCP and REST suites</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Marrow is a self-hosted MCP server that gives a coding agent a
+per-project workspace: a <code>session.md</code> naming the next agent
+role, a spec, decision records, role guidelines and a task backlog, all
+as Markdown, plus a semantic index of the source tree fed by a
+tree-sitter worker. Every save snapshots the previous file first and is
+re-embedded before the call returns, so a person can read, diff and
+restore the store by hand. The weak part is the index's lifecycle: a
+deleted artifact stays in chunk search until a 30-minute pruner runs, a
+restore is never re-embedded, and the one log it calls immutable accepts
+a full rewrite.</p>
+<p>The design is a workflow engine as much as a memory.
+<code>get_session_context</code> reads <code>next_agent_role</code> from
+<code>session.md</code>, loads that role's guideline and decision
+summaries, and closes with either an auto-advance line or <em>"HARD STOP
+— await explicit human GO before proceeding"</em>. That gate is a
+sentence for the model; the files that choose it are on the agent's
+write surface.</p>
+<p><strong>Licence.</strong> MIT, and the tree withholds the decisions
+its code is written against. The source cites 18 distinct ADR labels,
+among them ADR-0043 for ghost pruning and ADR-0053 for the REST keys,
+and names an <code>architecture.md</code> for several of them. No ADR
+file is committed outside the empty template folder
+<code>project-template/artifacts/docs/decisions/adr/</code>, so a reader
+checking why a mechanism is shaped as it is finds a docstring pointing
+at a document that is not in the repository.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory here is a file, and its identity is its path inside one
+project's <code>artifacts/</code> folder. Nothing is extracted from
+conversation: the agent writes what it wants kept, guided by the
+guidelines the session context hands it. There is no epistemic state. A
+file is current until it is overwritten, moved or deleted, and a version
+is current until the next save replaces it.</p>
+<p><strong>Session state is a handoff, not a belief.</strong>
+<code>session.md</code> holds the current task, the phase and
+<code>next_agent_role</code>; <code>session_service.load</code> refuses
+to build a context without that line
+(<code>marrow_server/src/services/session_service.py:43-71</code>). When
+a save changes the role, <code>SessionPipeline</code> prepends a dated
+handover entry to <code>sessions/history.md</code>
+(<code>marrow_server/src/tools/session_pipeline.py:139-183</code>). The
+pipeline of roles,
+<code>discovery → architecture → planning → execution</code>, comes from
+<code>docs/manuals/role_profiles.yaml</code> in the same writable
+folder.</p>
+<p><strong>Correction is overwrite with a backup.</strong>
+<code>DefaultPipeline.run</code> copies the old file into
+<code>.history/artifacts/&lt;path&gt;/&lt;YYYYmmdd_HHMMSS&gt;.md</code>
+and then writes the new text
+(<code>marrow_server/src/tools/artifact_pipeline.py:82-95</code>,
+<code>marrow_server/src/tools/utils/filesystem_utils.py:59-74</code>).
+<code>restore_backup</code> copies a snapshot back, taking one more
+snapshot first (<code>:150-190</code>). Delete moves the file to
+<code>.recycle_bin</code> with a timestamp (<code>:115-128</code>).
+Nothing records who made a change or why, and nothing marks a file as
+doubted.</p>
+<p><strong>Tasks have a lifecycle, not a truth value.</strong>
+<code>open</code>, <code>in_progress</code>, <code>paused</code>,
+<code>done</code> and <code>closed</code> are workflow states
+(<code>marrow_server/src/domain/enums.py:4-9</code>);
+<code>complete_tasks</code> closes a batch and removes the closed keys
+from every open task's <code>blocked_by</code>
+(<code>marrow_server/src/storage/uow.py:171-211</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every save snapshots and re-embeds the file; delete and restore change the file and leave the chunk index behind until the pruner or the next save</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every save snapshots and re-embeds the file; delete and restore change the file and leave the chunk index behind until the pruner or the next save
+flowchart TD
+  agent[&quot;Agent over MCP:&lt;br/&gt;one token, project&lt;br/&gt;as an argument&quot;]
+  agent --&gt; save[&quot;save_project_artifacts&quot;]
+  save --&gt; hook{&quot;sessions/history.md:&lt;br/&gt;is old_str a prefix?&quot;}
+  hook --&gt;|&quot;no&quot;| refuse[&quot;ValidationError&quot;]
+  hook --&gt;|&quot;yes, even the&lt;br/&gt;whole file&quot;| snap
+  save --&gt;|&quot;any other file&quot;| snap[&quot;.history snapshot,&lt;br/&gt;named to the second&quot;]
+  snap --&gt; file[&quot;artifacts/ Markdown&lt;br/&gt;overwritten&quot;]
+  file --&gt; embed[&quot;Synchronous re-embed:&lt;br/&gt;file vector, chunks&quot;]
+  embed --&gt; chunks[&quot;artifact_chunks,&lt;br/&gt;one LanceDB per project&quot;]
+  chunks --&gt; search[&quot;semantic_search,&lt;br/&gt;optional directory scopes&quot;]
+  search --&gt; hydrate[&quot;Text read from the&lt;br/&gt;live file at the range&quot;]
+  agent --&gt; del[&quot;delete_project_artifact&quot;]
+  del --&gt; bin[&quot;.recycle_bin; only the&lt;br/&gt;whole-file vector dropped&quot;]
+  bin -.-&gt;|&quot;chunk rows remain&quot;| chunks
+  prune[&quot;Ghost pruner,&lt;br/&gt;every 1,800 s&quot;] --&gt;|&quot;file missing&quot;| chunks
+  agent --&gt; rest[&quot;restore_project_artifact&quot;]
+  rest --&gt; stale[&quot;Snapshot bytes copied;&lt;br/&gt;chunks keep replaced text&quot;]
+  file --&gt; ctx[&quot;get_session_context:&lt;br/&gt;session.md, spec, ADRs&quot;]
+  ctx --&gt; gate[&quot;requires_approval:&lt;br/&gt;a HARD STOP sentence&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Three packages. <code>marrow_server</code> is a FastAPI and FastMCP
+application serving Streamable HTTP MCP at <code>/mcp</code>, with a
+REST sub-application under <code>/api/v1</code> behind a
+<code>PrefixDispatcher</code>
+(<code>marrow_server/src/transport/app_factory.py:172-197</code>).
+<code>marrow_worker</code> watches source directories, extracts classes,
+methods and namespaces with tree-sitter, embeds them locally and posts
+them to <code>/api/vectorize</code> through a SQLite outbox that
+survives restarts
+(<code>marrow_worker/src/transport/outbox.py:1-35</code>).
+<code>marrow_common</code> holds the skeleton schema version both sides
+check.</p>
+<p>Per project, <code>TASKS_DIR/projects/&lt;name&gt;/</code> holds
+<code>artifacts/</code>, <code>.history/</code>,
+<code>.recycle_bin/</code>, <code>.settings</code>, task blobs under
+<code>.db/blobs/{active,paused,done}</code> and one LanceDB database
+with five tables (<code>marrow_server/src/storage/db.py:156-161</code>,
+<code>:237-248</code>). Embeddings come from local sentence-transformer
+models, 384 dimensions by default. A lifespan hook starts debounced
+<code>optimize</code> workers for two tables and a maintenance loop
+(<code>app_factory.py:99-124</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The supported path is <code>docker compose up</code> with a
+<code>.env</code> holding <code>SECRET_TOKEN</code>; the server refuses
+to start without it (<code>marrow_server/src/config.py:9-11</code>). No
+model API key is needed: embedding and parsing are local, and the first
+start downloads the model. Code intelligence needs the worker and a
+<code>SOURCE_ROOT</code> in the project's <code>.settings</code> that
+matches the worker's <code>--repo-dir</code>; without them the artifact
+and task tools still work. The store is Markdown and LanceDB on disk.
+The Markdown is repairable by hand, and
+<code>marrow-admin reindex-chunks</code> rebuilds the index from it.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Write.</strong> <code>save_project_artifacts_logic</code>
+chains <code>ValidationHandler</code>, <code>GroupingHandler</code>,
+<code>PersistHandler</code> and <code>VectorizationHandler</code>
+(<code>marrow_server/src/tools/artifact_pipeline.py:300-316</code>).
+<code>PersistHandler</code> dispatches <code>session.md</code> to
+<code>SessionPipeline</code> and every other path to
+<code>DefaultPipeline</code>
+(<code>marrow_server/src/tools/pipeline_dispatcher.py:30-33</code>).
+Modes are <code>ReplaceFileStrategy</code>,
+<code>AppendSectionStrategy</code>, <code>ReplaceSectionStrategy</code>,
+<code>ReplaceChunkStrategy</code>, <code>PatchStrategy</code> and
+<code>DeleteSectionStrategy</code>
+(<code>marrow_server/src/tools/utils/artifact_strategies.py:295-498</code>).</li>
+<li><strong>Integrity hooks.</strong>
+<code>ArtifactIntegrityRegistry</code> keys hooks by basename
+(<code>marrow_server/src/tools/utils/artifact_integrity_hooks.py:24-39</code>);
+the one registered is <code>HistoryMdIntegrityHook</code> for
+<code>history.md</code>
+(<code>marrow_server/src/tools/utils/history_integrity.py:7-69</code>).</li>
+<li><strong>Indexing.</strong> <code>VectorizationHandler</code>
+re-reads each saved file, strips changelogs and comments, upserts a
+whole-file vector and re-chunks it, then extracts keywords when
+<code>LITERAL_EXTRACTION</code> is on
+(<code>artifact_pipeline.py:248-297</code>,
+<code>marrow_server/src/storage/repositories/artifact_repository.py:140-174</code>).</li>
+<li><strong>Retrieval.</strong>
+<code>search_artifact_sections_logic</code> validates scopes as
+directories under <code>artifacts/</code>, calls
+<code>ArtifactChunkRepository.semantic_search</code> and hydrates each
+hit from the live file
+(<code>marrow_server/src/services/artifact_query_service.py:115-152</code>,
+<code>:48-72</code>). <code>search_project_artifacts_logic</code> runs a
+whole-file vector search and a substring grep
+(<code>marrow_server/src/tools/artifacts.py:152-221</code>).</li>
+<li><strong>Context assembly.</strong>
+<code>get_session_context_logic</code> and
+<code>ContextBundleBuilder</code>
+(<code>marrow_server/src/tools/session_context.py:68-148</code>).</li>
+<li><strong>Delete, move, restore.</strong>
+<code>delete_project_artifact_logic</code>,
+<code>move_project_artifact_logic</code>
+(<code>marrow_server/src/tools/artifacts.py:98-148</code>) and
+<code>restore_backup</code>
+(<code>filesystem_utils.py:150-190</code>).</li>
+<li><strong>Tasks.</strong> <code>UnitOfWork</code> writes the blob,
+then the LanceDB row, and restores the blob from a snapshot on failure
+(<code>marrow_server/src/storage/uow.py:68-149</code>).</li>
+<li><strong>Background.</strong> <code>maintenance_loop</code> and
+<code>GhostPruner.prune</code> (<code>app_factory.py:26-96</code>,
+<code>marrow_server/src/storage/ghost_pruner.py:57-73</code>).</li>
+<li><strong>Auth.</strong> <code>TokenAuthMiddleware</code> for MCP
+(<code>marrow_server/src/transport/middleware.py:151-227</code>);
+<code>authenticate_project_key</code> and
+<code>ApiKeyService.verify</code> for REST
+(<code>marrow_server/src/transport/rest/auth.py:18-30</code>,
+<code>marrow_server/src/services/api_key_service.py:128-134</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>TASKS_DIR/projects/&lt;project&gt;/
+  artifacts/session.md, spec.md, docs/..., sessions/history.md
+  .history/artifacts/&lt;path&gt;/&lt;YYYYmmdd_HHMMSS&gt;.&lt;ext&gt;     one copy per save
+  .history/tasks/&lt;blob path&gt;/&lt;timestamp&gt;.md
+  .recycle_bin/&lt;name&gt;_&lt;timestamp&gt;.&lt;ext&gt;
+  .db/blobs/{active,paused,done/&lt;year&gt;}/&lt;KEY&gt;.md
+  .db/index.lancedb:
+    task_index            id, key, title, type, status, priority, file_path, updated, project, vector
+    artifact_index        path, updated, vector
+    artifact_chunks       path, section, start_line, end_line, updated, vector
+    artifact_chunk_keywords  path, start_line, end_line, keywords, extracted_at
+    code_skeleton_index   path, project, chunk_type, chunk_name, skeleton_text, lines, updated, is_test, vector</code></pre>
+<p>The schemas are in
+<code>marrow_server/src/storage/entities.py:8-205</code>. Every time
+field is a write time. <code>task_index</code> and
+<code>code_skeleton_index</code> carry a <code>project</code> column
+inside a database that already belongs to one project; the artifact
+tables carry none. A snapshot is a whole copy with no operation, writer
+or reason beside it. <code>HISTORY_TIMESTAMP_FORMAT</code> is
+<code>%Y%m%d_%H%M%S</code>
+(<code>marrow_server/src/common/path_resolver.py:120</code>), and
+<code>FileAccessor.copy</code> is <code>shutil.copy2</code>
+(<code>marrow_server/src/common/file_accessor.py:54-56</code>). A second
+save to the same file within one second overwrites the snapshot the
+first save took, and the text from before the first save is lost.</p>
+<p><code>VALID_TRANSITIONS</code> names statuses the enum does not have,
+<code>analysis</code> and <code>blocked</code>, and lacks
+<code>in_progress</code> and <code>done</code>
+(<code>uow.py:26-32</code>). Its only reader is
+<code>move_task_status_atomically</code> (<code>:151-169</code>), which
+nothing calls; <code>update_task</code> instead requires a resolution of
+five characters on any status change
+(<code>marrow_server/src/domain/validators/status_change.py:13-26</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The <code>semantic_search</code> tool is the main read. It embeds the
+query with <code>paraphrase-multilingual-MiniLM-L12-v2</code>,
+prefilters <code>artifact_chunks</code> by
+<code>path LIKE '&lt;scope&gt;/%'</code> for each requested scope, and
+returns <code>limit</code> hits
+(<code>artifact_repository.py:303-351</code>). With
+<code>LITERAL_EXTRACTION=on</code> a BM25 lane over
+<code>artifact_chunk_keywords</code> runs with the same scope filter,
+and the two lists are fused by reciprocal rank with <code>k=60</code>
+(<code>:34-68</code>). The scope builder escapes backslash, quote,
+<code>%</code> and <code>_</code> before building the <code>LIKE</code>
+(<code>:20-31</code>). Each hit's text is then read from the file on
+disk at the stored line range, so a stale row returns current text under
+an old range, or a warning when the file is gone.</p>
+<p><code>search_project_artifacts</code> is a cascade: ten whole-file
+vector hits with a 300-character snippet, then a case-insensitive
+substring grep over <code>artifacts/</code> and the project root that
+skips dotfiles and anything under <code>.db</code> or
+<code>.history</code>
+(<code>marrow_server/src/tools/artifacts.py:152-221</code>).
+<code>search_tasks</code> is a filter on status, priority and type,
+returned in table order with no ranking
+(<code>marrow_server/src/services/task_query_service.py:14-40</code>).
+The README lists it as <em>"Semantic search over tasks"</em>; the vector
+path, <code>semantic_search_tasks_logic</code>
+(<code>artifact_query_service.py:16-44</code>), has no caller.</p>
+<p>Session context is injected whole, not retrieved: role header, core
+and phase guidelines, <code>session.md</code>, <code>spec.md</code>, the
+foundational ADR summaries a role lists, playbooks and the next-step
+line (<code>session_context.py:98-114</code>). <code>session.md</code>
+and <code>spec.md</code> are read in <code>full</code> mode
+(<code>marrow_server/src/services/session_service.py:50-51</code>),
+which returns the whole file and raises above 1 MB rather than
+truncating
+(<code>marrow_server/src/tools/utils/artifact_strategies.py:168-185</code>).
+The bundle as a whole has no budget.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit tool calls. The agent blocks on the whole chain:
+snapshot, write, re-read, whole-file embedding, chunking with one
+embedding per chunk, optional keyword extraction, and a
+<code>VECT_DEBOUNCE_SECONDS</code> sleep per path, 0.5 seconds by
+default (<code>artifact_pipeline.py:248-297</code>,
+<code>marrow_server/src/config.py:48</code>). A saved artifact is
+searchable when the call returns. The LanceDB ANN index is rebuilt 20
+seconds after writes go quiet
+(<code>marrow_server/src/storage/db.py:112-153</code>,
+<code>app_factory.py:112-113</code>).</p>
+<p><strong>Delete leaves the chunks.</strong>
+<code>delete_project_artifact_logic</code> recycles the file and calls
+<code>ArtifactRepository.delete</code>, which removes the
+<code>artifact_index</code> row only
+(<code>marrow_server/src/tools/artifacts.py:137-148</code>,
+<code>artifact_repository.py:103-105</code>). The
+<code>artifact_chunks</code> and keyword rows stay until
+<code>maintenance_loop</code> runs <code>GhostPruner</code>, which
+sleeps 1,800 seconds before its first pass
+(<code>app_factory.py:39-44</code>, <code>ghost_pruner.py:61-73</code>).
+Until then the deleted path is returned by <code>semantic_search</code>
+with its section name and a "no longer exists" warning in place of
+content. Move rewrites chunk paths directly and is covered
+(<code>artifact_repository.py:191-234</code>).</p>
+<p><strong>Restore leaves the index on the replaced text.</strong>
+<code>restore_backup</code> writes the snapshot's bytes straight to disk
+(<code>filesystem_utils.py:182-188</code>) and never reaches
+<code>VectorizationHandler</code>. Chunks, vectors and line ranges stay
+those of the version that was replaced until the next save of that file
+or a manual <code>reindex-chunks</code>. Hydration then reads the
+restored file at the old ranges.</p>
+<p><strong>The prepend-only log accepts a rewrite.</strong>
+<code>HistoryMdIntegrityHook</code> says it guarantees <em>"past entries
+can never be silently edited, truncated, or overwritten"</em>
+(<code>history_integrity.py:7-22</code>). Its check is that
+<code>old_str</code> is a prefix of the file (<code>:58-65</code>). A
+patch whose <code>old_str</code> is the entire file is a prefix, and
+<code>PatchStrategy</code> replaces it with any non-empty content
+(<code>artifact_strategies.py:433-452</code>). The system's own writer
+uses that shape: <code>_decide_and_append_history</code> passes the
+whole file as <code>old_str</code>, in a variable named
+<code>existing_first_line</code>
+(<code>session_pipeline.py:157-173</code>). The snapshot taken before
+the save keeps the prior text, and <code>delete_project_artifact</code>
+reaches the file with no hook at all.</p>
+<p><code>ValidationHandler</code> protects
+<code>memory/decisions.md</code> to append-only
+(<code>artifact_pipeline.py:194-198</code>). The template keeps
+decisions under <code>docs/decisions/</code> and creates no
+<code>memory/</code> folder, and <code>uow.py</code>'s
+<code>_check_domain_protection</code> has no caller
+(<code>uow.py:35-37</code>, <code>:58</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface is 24 tools in five groups, each switchable by a
+<code>TOOL_GROUP_*_ENABLED</code> flag
+(<code>marrow_server/src/transport/tool_registry.py</code>). The agent
+holds every verb: save, move, delete and restore artifacts, add, update
+and complete tasks, create projects, and run build manifests. The
+guidelines ask it to call <code>get_session_context</code> first and to
+write <code>session.md</code> with the next role and a handover note at
+the end of a session
+(<code>marrow_server/project-template/artifacts/docs/manuals/guidelines/core.md</code>).
+There is no hook into a host's lifecycle: context arrives when the model
+calls for it.</p>
+<p>The REST API mirrors the operations layer for scripts and CI,
+excluding <code>list_projects</code>, <code>init_project</code> and
+<code>run_project_build</code>, and a unit test compares each MCP tool's
+parameters with the matching REST operation
+(<code>marrow_server/tests/unit/transport/test_rest_mcp_parity.py</code>).
+Adapting it to another agent means any MCP client with a bearer header;
+the handoff protocol lives in the template's Markdown, which a project
+can rewrite.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The boundary is the folder.</strong> Each project has its own
+directory and LanceDB database, chosen by name through
+<code>_project_root</code>, which takes the basename and checks
+containment under <code>PROJECTS_ROOT</code>
+(<code>marrow_server/src/common/path_resolver.py:145-152</code>). On MCP
+one server-wide <code>SECRET_TOKEN</code> reaches every project, and the
+project is a tool argument
+(<code>marrow_server/src/transport/middleware.py:151-227</code>). On
+REST the project in the path must match a key in that project's
+<code>.settings</code>, compared as SHA-256 digests against every entry
+with no early exit, and a key for another project returns the same 401
+(<code>api_key_service.py:80-89</code>, <code>:128-134</code>,
+<code>marrow_server/tests/integration/rest/test_rest_auth.py:23-36</code>).
+Keys live outside <code>artifacts/</code>, so the agent's tools cannot
+write them.</p>
+<p><strong><code>scope_enforced</code> is withheld.</strong> The
+boundary is a physical partition: one database per project with no
+predicate needed. <code>task_index</code> and
+<code>code_skeleton_index</code> do store <code>project</code> and some
+reads filter on it
+(<code>marrow_server/src/storage/repositories/task_repository.py:114-119</code>,
+<code>marrow_server/src/storage/repositories/skeleton_repository.py:189-201</code>),
+but the filter repeats the partition, and on MCP its value is the
+caller's argument. The artifact tables, where the agent's memory lives,
+have no project column. The <code>scopes</code> on
+<code>semantic_search</code> are directory filters the caller chooses,
+not an identity.</p>
+<p><strong><code>human_review</code> is withheld.</strong>
+<code>requires_approval</code> selects between two template sentences,
+<em>"HARD STOP — await explicit human GO before proceeding"</em> and
+<em>"Auto-advance — no approval gate"</em>
+(<code>session_context.py:13-42</code>). Nothing in code waits on a
+person. The role advances when the agent writes a new
+<code>next_agent_role</code> into <code>session.md</code>, and
+<code>role_profiles.yaml</code>, which sets
+<code>requires_approval</code>, is an artifact the same
+<code>save_project_artifacts</code> call can patch. The init guideline
+tells the agent to do exactly that when a person agrees a new role
+(<code>marrow_server/project-template/artifacts/docs/manuals/guidelines/init.md:19-22</code>).</p>
+<p><strong><code>audit_log</code> is withheld.</strong>
+<code>.history</code> is a version store: whole copies keyed by second,
+with no operation, writer or reason, none for delete or move, and an
+overwrite inside one second. <code>sessions/history.md</code> records
+role handoffs, not store mutations, and its hook accepts a rewrite
+(section 7).</p>
+<p><strong>No tombstone, trust state or validity time.</strong> The
+recycle bin holds deleted files by name and timestamp, keyed on a
+record; nothing stores a rejected value. Task status and the ADR index
+carry no epistemic state: <code>adr_service.load</code> reads every ADR
+the index lists under <em>Foundational ADRs</em> with no status check
+(<code>marrow_server/src/services/adr_service.py:14-38</code>).</p>
+<p><strong>Concurrency.</strong> Skeleton writes and batch task moves
+take per-table <code>asyncio.Lock</code>s in one process
+(<code>marrow_server/src/storage/db.py:23-92</code>). Artifact saves
+take none: two saves of one file in flight both read the old text and
+the later write wins.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suites are substantial: 972 test functions, and CI runs the
+server's unit tests, the MCP integration tests and the REST integration
+tests (<code>.github/workflows/ci.yml:39-60</code>). I ran none of
+them.</p>
+<p><strong>The scope tests earn <code>negative_eval</code>.</strong>
+<code>test_artifact_chunk_scope_search.py</code> indexes chunks inside
+and outside a scope in a real LanceDB table, every one under the same
+patched vector so ranking cannot select, and asserts set equality with
+the in-scope paths
+(<code>marrow_server/tests/unit/services/test_artifact_chunk_scope_search.py:48-104</code>).
+The sibling folder <code>F40002020-other-feature</code> and a neighbour
+of a <code>%</code> scope are asserted absent from a non-empty result.
+The rename test asserts the old path absent beside the new one
+(<code>test_artifact_chunk_change_path.py:51-70</code>). Both assert
+about a directory filter and a path, not about a corrected value.</p>
+<p><strong>What is not pinned.</strong> No test searches after
+<code>delete_project_artifact</code> before pruning, or after
+<code>restore_project_artifact</code>. The history hook's tests cover a
+replace, a non-prefix patch and a true prepend; none tries a patch whose
+<code>old_str</code> is the whole file
+(<code>marrow_server/tests/unit/tools/test_history_integrity.py:36-96</code>).
+<code>test_embedding_drift.py</code> checks embedding stability against
+committed baseline vectors. No retrieval-quality benchmark is committed
+and no paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Snapshot before the write, inside the same call.</strong> A
+whole-file copy taken only when the update has validated is a cheap undo
+for an agent that edits Markdown.</li>
+<li><strong>Hydrate hits from the live file.</strong> Returning the
+current text at the stored range means a stale index row cannot serve
+deleted words.</li>
+<li><strong>Bind the credential to the partition.</strong> A per-project
+key compared as a digest against every entry, with one uniform 401, is a
+small amount of code.</li>
+<li><strong>Test a filter with a fixture it must exclude.</strong> Same
+vector for every row, a sibling prefix, a wildcard character, and set
+equality.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A prefix check as an append-only guard.</strong> Check that
+the new content ends with the old file, or append through a verb that
+takes only the entry.</li>
+<li><strong>Second-resolution version names with an overwriting
+copy.</strong> Add a counter or refuse to overwrite.</li>
+<li><strong>Index maintenance on a different clock from the
+file.</strong> Delete and restore should touch the index in the same
+call that changes the file.</li>
+<li><strong>An approval gate written as a sentence in the context the
+model reads,</strong> configured in a file the model can edit.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Marrow suits one developer, or a small team behind one token, who
+wants coding agents on different models to hand work to each other
+through files a person can open. The operator stands up Docker and a
+worker per source tree, and pays no model bill. It does not suit anyone
+who needs a person's approval to hold, a record of who changed a
+decision, or deletion that takes effect in search at once. Treat its
+role pipeline as a convention the agent follows.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Are ADR-0043, ADR-0053 and the other decision records the code cites
+kept in a private repository, and do they say why delete leaves chunk
+rows to the pruner?</li>
+<li>Is <code>semantic_search_tasks_logic</code> meant to back
+<code>search_tasks</code>, as the README says?</li>
+<li>Is the HARD STOP meant to be enforced anywhere outside the prompt,
+for example by a client?</li>
+<li>Should <code>restore_project_artifact</code> run the vectorization
+step?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>marrow_server/src/storage/entities.py</code>,
+<code>storage/db.py</code>, <code>storage/uow.py</code>,
+<code>storage/blobs.py</code>,
+<code>storage/repositories/{artifact,task,skeleton}_repository.py</code>,
+<code>common/path_resolver.py</code>,
+<code>common/file_accessor.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>tools/artifact_pipeline.py</code>,
+<code>tools/session_pipeline.py</code>,
+<code>tools/pipeline_dispatcher.py</code>,
+<code>tools/utils/artifact_strategies.py</code>,
+<code>tools/utils/artifact_integrity_hooks.py</code>,
+<code>tools/utils/history_integrity.py</code>,
+<code>tools/utils/filesystem_utils.py</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>services/artifact_query_service.py</code>,
+<code>services/task_query_service.py</code>,
+<code>tools/artifacts.py</code>, <code>tools/session_context.py</code>,
+<code>services/session_service.py</code>,
+<code>services/adr_service.py</code>,
+<code>services/role_profile_service.py</code>.</li>
+<li><strong>Background:</strong> <code>transport/app_factory.py</code>,
+<code>storage/ghost_pruner.py</code>,
+<code>services/maintenance_service.py</code>;
+<code>marrow_worker/src/transport/outbox.py</code>.</li>
+<li><strong>MCP and REST:</strong>
+<code>transport/modules/*/tools.py</code>,
+<code>transport/modules/*/routes.py</code>,
+<code>transport/middleware.py</code>,
+<code>transport/rest/auth.py</code>,
+<code>services/api_key_service.py</code>,
+<code>transport/vectorize_router.py</code>.</li>
+<li><strong>Template:</strong>
+<code>marrow_server/project-template/artifacts/</code> (guidelines,
+<code>role_profiles.yaml</code>, <code>session.md</code>).</li>
+<li><strong>Tests:</strong>
+<code>tests/unit/services/test_artifact_chunk_scope_search.py</code>,
+<code>test_artifact_chunk_change_path.py</code>,
+<code>tests/unit/tools/test_history_integrity.py</code>,
+<code>tests/integration/rest/test_rest_auth.py</code>,
+<code>test_rest_isolation.py</code>.</li>
+</ul>
+<p>Paths under <code>marrow_server/src</code> are abbreviated from the
+second line of each item.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the repository root at the pinned revision with
+<code>git grep</code>. Each pattern was checked to be able to match.</p>
+<ul>
+<li><code>git grep -n "semantic_search_tasks_logic"</code> — the
+definition at
+<code>marrow_server/src/services/artifact_query_service.py:16</code> and
+a docstring in <code>domain/responses.py:64</code>; no caller.</li>
+<li><code>git grep -n "move_task_status_atomically"</code> — the
+definition at <code>marrow_server/src/storage/uow.py:151</code> only; no
+caller.</li>
+<li><code>git grep -n "_check_domain_protection" -- marrow_server/src</code>
+— the definition at <code>uow.py:58</code> only.</li>
+<li><code>git grep -n "delete_chunks_by_path" -- marrow_server/src</code>
+— the repository method and <code>GhostPruner</code>; no call from the
+delete tool.</li>
+<li><code>git grep -n -E "upsert_chunks\(|VectorizationHandler\(" -- marrow_server/src</code>
+— the save pipeline, the move fallback and
+<code>reindex_chunks.py</code>; nothing on the restore path.</li>
+<li><code>git grep -n -i -E "audit|event_log|mutation_log"</code> —
+<code>pip-audit</code> in <code>ci.yml</code> and one test comment; no
+mutation record. Control: the same pattern matches the CI step.</li>
+<li><code>git grep -n -i -E "tombstone"</code> — no match; control
+<code>git grep -c -i -E "reject" -- marrow_server/src</code> matches
+seven files.</li>
+<li><code>git grep -n -i -E "valid_from|valid_to|valid_until|valid_at|invalid_at"</code>
+— only <code>invalid_token</code> in the auth middleware and two tests;
+no validity field.</li>
+<li><code>git grep -n -i -E "verified|unverified|confidence|trust_level" -- marrow_server/src marrow_worker</code>
+— <code>delete_unverified=True</code> in two LanceDB cleanup calls; no
+trust field.</li>
+<li><code>git grep -n "requires_approval" -- marrow_server/src</code> —
+the role record migration, the profile loader and the two template
+choices in <code>session_context.py:32</code>, <code>:35</code>; no
+check that waits.</li>
+<li><code>git grep -n "memory/" -- marrow_server/project-template</code>
+— no match; control
+<code>git grep -c "decisions/" -- marrow_server/project-template</code>
+matches three files.</li>
+<li><code>git ls-files | grep -i -E 'adr|decision|0043|0053'</code> —
+the template's empty <code>decisions/adr/.keep</code>, its
+<code>0000-index.md</code> and <code>adr_template.md</code>,
+<code>adr_service.py</code> and its test; no decision record.</li>
+<li><code>git grep -o -h -E 'ADR-?[0-9]{2,4}' -- marrow_server/src | sort -u</code>
+— 18 labels, ADR-01 through ADR-0057.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|citation\.cff|@article'</code>
+— test fixture strings in two keyword tests; no paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/desikai-lab/Marrow/commit/a0e78b39d37c1414625edd51f849e57c83b91bd4"><code class="commit-id" title="a0e78b39d37c1414625edd51f849e57c83b91bd4">a0e78b39…</code></a>
+— first report, at a0e78b3 (a Dependabot bump of fastapi in
+<code>marrow_server</code>, dated 11 December 2026). One mark,
+<code>negative_eval</code>, on the chunk scope tests (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>);
+<code>scope_enforced</code>, <code>human_review</code> and
+<code>audit_log</code> withheld in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: <code>smithery.yaml</code> is an auto-run surface, the
+<code>conftest.py</code> files execute at test time, two dependency
+files are inside the cooldown and six surfaces are unpinned; none was
+run. Read with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1022 reports.**
+**This page covers all 1023 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9543,3 +9543,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, with a CC BY-NC 4.0 judge prompt committed under eval/; 2,694 lines of Python in core/ and 948 in app/; 9 commits from 26 October to 19 November 2026; 744 test functions in 67 files, which no CI job runs. Two marks, `scope_enforced` and `negative_eval`; no benchmark result file is committed.
 - Study when: you are implementing the same Add/Search contract, or want a transplantable verbatim-turn retriever with operational guards around tokenizer drift, index staleness and lock contention.
 - Do not copy when: users must correct or delete what was stored, several clients share a deployment, or the neighbour context must survive a full result list.
+
+### [`marrow`](../systems/marrow/)
+- Best idea: a whole-file snapshot taken before every validated save, with list and restore verbs, so an agent's edit to a spec or decision is one call from undone.
+- Second idea: chunk hits hydrated from the live file at the stored line range, behind directory scopes escaped against LIKE wildcards and tested with sibling-prefix and wildcard fixtures.
+- Biggest risk: the index lags the file on two paths: a deleted artifact stays in chunk search until the 1,800-second pruner runs, and a restored one keeps the replaced text's vectors and line ranges until its next save.
+- Second risk: the mechanisms that read as governance are prose or prefix checks: the HARD STOP is a sentence chosen by a file the agent can patch, and the prepend-only history hook accepts a patch whose old_str is the whole file.
+- Most reusable component: `_build_scope_filter` in `artifact_repository.py` with `test_artifact_chunk_scope_search.py`, the escaped directory filter and the fixtures that prove what it excludes.
+- Maturity impression: MIT; 12,777 lines of Python in marrow_server/src; 131 commits from 11 May to 11 December 2026; 972 test functions committed, the scope tests against a real LanceDB table.
+- Study when: you want self-hosted, human-readable Markdown memory for handing coding work between agents on different models, with a per-project REST key.
+- Do not copy when: a person's approval has to bind, a deletion has to leave search at once, or the record has to say who changed a decision.
