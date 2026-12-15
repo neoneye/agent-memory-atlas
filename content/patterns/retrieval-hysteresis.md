@@ -90,8 +90,10 @@ state can produce different context depending on history. That is the point, and
 it makes behaviour harder to reproduce in a test.
 
 Cross-turn state has to live somewhere. If it is held in memory rather than
-persisted, a reload silently resets every cooldown — which is what
-[AIPass](../../systems/aipass/)'s per-session state dict does.
+persisted, a reload silently resets every cooldown. Persisting it is not the
+end of the question either: [AIPass Playground](../../systems/aipass/) keeps
+its state in a file per session, resets the counts at each new context window,
+and starts every new session from zero.
 
 Four interacting knobs plus recursion and a budget is a lot of surface. In
 [SillyTavern](../../systems/sillytavern/) it is seven interacting mechanisms with
@@ -124,14 +126,16 @@ a system that adopts them should know which of those two it is.
 
 ### Holding back what was just surfaced — reported
 
-**[AIPass](../../systems/aipass/)** makes surfacing a rate question with state.
-`should_surface(item_id, relevance_score, state, config)` refuses a memory that
-cleared the relevance threshold when five have already surfaced this session,
-when fewer than ten messages have passed, or when 300 seconds have not elapsed,
-and its `surfaced_ids` list keeps an item from surfacing twice in one session.
-Every refusal returns a reason; none is logged. The state starts at zero in
-`new_state()` and is not persisted, so a restart resets the cooldown and the
-list.
+**[AIPass Playground](../../systems/aipass/)** makes surfacing a rate question with state.
+`should_surface(item_id, relevance_score, state, config)` refuses a stored
+decision that cleared the relevance threshold when the budget is spent (five
+by default, ten in the repository's own hooks config), when fewer than ten
+messages have passed, or when 300 seconds have not elapsed, and its
+`surfaced_ids` list keeps an item from surfacing twice in one session. Every
+refusal returns a reason; the engine logs only what it surfaced, and its caller
+logs the budget, spacing and cooldown refusals. The state lives in a temp file
+keyed by session id: a new context window resets the counts and keeps the list,
+and a new session starts fresh.
 
 **[qwen-code](../../systems/qwen-code/)** excludes auto-memory documents already
 surfaced in the session before selection (`excludedFilePaths`, fed from the

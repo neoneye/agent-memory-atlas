@@ -2519,28 +2519,44 @@ be read; at over a million lines the traced fraction is small</td>
 </tr>
 <tr>
 <td><a href="../systems/aipass/"><code>aipass</code></a></td>
-<td>A JSON entry in a per-branch memory file, capped by type, plus
-symbolic fragments in ChromaDB</td>
-<td>JSON files per branch as the hot tier, ChromaDB as the archive, with
-a subprocess isolation layer</td>
-<td>Semantic search across branch archives, gated by a surfacing
-governance function</td>
-<td>Entries appended to branch files under a character cap; rollover
-archives what exceeds the limit</td>
-<td>An AUDN dedup pattern — add, update, delete or noop — decided per
-fragment by an LLM</td>
-<td>branch is the scope key throughout, on files, limits, templates,
-search filters and lint</td>
-<td>A drone CLI with per-module commands, hooks, a daemon and
-cross-branch template push</td>
-<td>A rollover watcher daemon, a monitor/detector pair and template
-synchronisation</td>
-<td>A relevance score plus governance state; nothing epistemic on an
-entry</td>
-<td>Memory files have declared entry limits and a read-only linter that
-audits violations</td>
-<td>The dedup verdict is an LLM call per fragment, with delete among the
-actions it may return</td>
+<td>A typed JSON entry in a branch's .trinity/local.json or
+observations.json (key learning, session, todo, observation) with a
+per-field character cap; rolled entries become vectors in ChromaDB;
+separately, a rated Compass decision in devpulse's SQLite store</td>
+<td>JSON files per branch as the hot tier; on rollover, a ChromaDB store
+in each branch's own .chroma and a global store at memory/.chroma,
+written through a subprocess; Compass in one SQLite FTS5 file</td>
+<td>Semantic search of the caller's own branch store by default; the
+global store for the @memory seat and the verified admin only; a plan-ID
+pin by metadata. Compass decisions reach manager seats through
+should_surface, a pure rate function</td>
+<td>Agents edit their own .trinity files under a hook that refuses
+over-cap entries and over-budget files; a session-start child rolls
+entries past the keep-count into both stores and trims the file after
+the global write</td>
+<td>Entries are edited or rolled out of the JSON file; vectors are
+upserted by content hash and no product path deletes one; Compass
+supersedes by archiving the corrected decision</td>
+<td>Branch: a directory and a store per branch, chosen by the verified
+caller's name; a branch metadata predicate where the global store
+doubles as @memory's own; admin-only global reads with an optional
+branch filter</td>
+<td>A drone @memory CLI, Claude Code, Codex and OpenCode hooks that gate
+.trinity writes and inject Compass decisions, a session-start background
+child, a watcher and a cross-branch template push</td>
+<td>One detached rollover and pool run per session behind a
+single-flight lock, an optional file watcher, and plan
+vectorisation</td>
+<td>Entry caps and file budgets gate shape and size; nothing on an entry
+is epistemic; Compass carries a rating and an active or archived
+status</td>
+<td>Typed per-field caps enforced at the edit hook and audited read-only
+by lint; a surfacing rate function that returns its reason; a write
+fence; the default search reads only the caller's own store</td>
+<td>A rollover trims the file even when its local write fails, so the
+branch's own search misses those entries until backfill-local runs;
+surfacing budgets reset per context window and session, so one decision
+resurfaced 46 times in 28 days</td>
 </tr>
 <tr>
 <td><a href="../systems/ais/"><code>ais</code></a></td>
@@ -48778,7 +48794,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>696 of 1029:</em> <a
+<p><em>697 of 1029:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -48825,6 +48841,7 @@ href="../systems/aidememo/"><code>aidememo</code></a>, <a
 href="../systems/aigent-os/"><code>aigent-os</code></a>, <a
 href="../systems/aikito/"><code>aikito</code></a>, <a
 href="../systems/aimee/"><code>aimee</code></a>, <a
+href="../systems/aipass/"><code>aipass</code></a>, <a
 href="../systems/ais/"><code>ais</code></a>, <a
 href="../systems/akashic-aurora/"><code>akashic-aurora</code></a>, <a
 href="../systems/alexandria/"><code>alexandria</code></a>, <a
@@ -49516,7 +49533,7 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-696 repositories of
+697 repositories of
 1029 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together

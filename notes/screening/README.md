@@ -18,7 +18,7 @@ Neither counts as screened.
 | Result | Count |
 | --- | ---: |
 | Repositories with an auto-run surface (`RUNS`) | 500 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 467 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 466 |
 | Repositories with build-time execution (`EXEC`) | 732 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -59,7 +59,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`aidememo`](../../content/systems/aidememo.md) | `.claude-plugin/`, `.mcp.json`, `plugins/claude/.claude-plugin/plugin.json`, `plugins/claude/.mcp.json`, `plugins/claude/hooks/`, `plugins/claude/hooks/hooks.json` |
 | [`aigent-os`](../../content/systems/aigent-os.md) | `.claude-plugin/`, `hooks/`, `plugins/fleet-band/.claude-plugin/plugin.json`, `plugins/fleet-band/hooks/`, `plugins/fleet-band/hooks/hooks.json`, `plugins/fleet-delivery/.claude-plugin/plugin.json`, `plugins/fleet-delivery/hooks/`, `plugins/fleet-delivery/hooks/hooks.json` |
 | [`aimee`](../../content/systems/aimee.md) | `.claude/hooks/` |
-| [`aipass`](../../content/systems/aipass.md) | `.claude/hooks/`, `.claude/settings.json`, `.claude/settings.local.json` |
+| [`aipass`](../../content/systems/aipass.md) | `.claude/hooks/`, `.claude/settings.json`, `.opencode/` |
 | [`ais`](../../content/systems/ais.md) | `.claude/settings.json` |
 | [`akashic-aurora`](../../content/systems/akashic-aurora.md) | `.claude/settings.json`, `.codex/config.toml`, `.cursor/rules/`, `.mcp.json` |
 | [`akb`](../../content/systems/akb.md) | `.claude-plugin/`, `.claude/settings.json`, `.codex/config.toml`, `plugins/claude/akb-claude-code/.claude-plugin/plugin.json`, `plugins/claude/akb-claude-code/hooks/`, `plugins/claude/akb-claude-code/hooks/hooks.json`, `plugins/claude/akb-sessions/.claude-plugin/plugin.json`, `plugins/claude/akb-wiki/.claude-plugin/plugin.json` |
