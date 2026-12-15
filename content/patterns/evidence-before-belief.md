@@ -289,6 +289,8 @@ new fact — see [rejected-value tombstone](../rejected-value-tombstone/).
 
 [CheeseDB](../../systems/cheesedb/) makes the derivation a precondition of the write, in the storage engine. A memory must name at least one leg of live parents, each leg needing all of its ids, and a recall kills a memory only when its last leg has a dead parent in `Fair` mode, or everything below the target in `Strict` (`internal/ledger/state.go:426-441`, `:510-550`). The recall is one appended record, and every read skips the dead from then on. The legs are declared by the caller, over MCP by the model, and nothing compares them with what the text was learned from, so a recall is complete only with respect to the citations.
 
+[TRACE](../../systems/pruvcode-trace/) binds a finding to the code it names rather than to its source text. A finding linked to a file stores the SHA-256 of the file and of the named definition's lines, and recall labels it `current`, `moved`, `deleted` or `stale` by recomputing both (`memory/freshness.py:41-95`); Git evidence is compared blob to blob with HEAD and the working file (`memory/evidence.py:60-80`). Evidence is a transcript row id or a commit and path, never a copy. A stale finding is labelled and ranked last, not withheld, and `verified` is a flag on the CLI the agent can run (`trace_memory/cli.py:225-226`).
+
 ### Related: admission gates rather than evidence
 
 These decide what may become a belief — a shared derivation, a confirmation turn,

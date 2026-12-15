@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1008 reports.</strong></p>
+<p><strong>This page covers all 1009 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42085,6 +42085,44 @@ lexical recall over a small graph.</li>
 <li>Do not copy when: a recorded decision must be removable, its author
 trusted, or unrelated projects must share one store without seeing each
 other.</li>
+</ul>
+<h3 id="pruvcode-trace"><a
+href="../systems/pruvcode-trace/"><code>pruvcode-trace</code></a></h3>
+<ul>
+<li>Best idea: <strong>a finding carries a digest of the code it depends
+on.</strong> <code>freshness.capture</code> stores the SHA-256 of the
+linked file and of the named definition's lines, and recall labels the
+finding current, moved, deleted or stale from them
+(<code>memory/freshness.py:41-95</code>).</li>
+<li>Second idea: rules take their authority from a Git ref, and the
+loader names its own weak default, recording that on a local-branch
+fallback <em>"any local commit counts as approval"</em>
+(<code>memory/rules.py:192-213</code>, <code>:243-245</code>).</li>
+<li>Biggest risk: <strong><code>verified</code> is refused on one
+surface and a flag on the other.</strong> MCP <code>record_event</code>
+rejects it because it outranks other history in recall;
+<code>trace record --status verified</code> accepts it with no terminal
+check, from any shell (<code>memory/mcp_server.py:261-266</code>,
+<code>trace_memory/cli.py:225-226</code>).</li>
+<li>Second risk: prompt-time rule injection checks only
+<code>approval_errors</code> and not that warning, so a commit on local
+<code>main</code> approves a rule when <code>origin/HEAD</code> is unset
+(<code>memory/session_context.py:750</code>).</li>
+<li>Most reusable component: <code>memory/freshness.py</code>, which
+snapshots a file and a definition at write time and classifies drift at
+read time, detecting a move by finding the old digest at a new
+path.</li>
+<li>Maturity impression: MIT in <code>LICENSE</code>, no rider;
+<code>SECURITY.md</code> asks for private reports. 174 commits from 20
+September to 13 December 2026; 53,979 lines of Python, the memory 17,065
+of them; 747 test functions in 85 files, run in CI on Linux, Windows and
+macOS. The research tree publishes preregistered comparisons, including
+a tie with a plain notes file. Two marks.</li>
+<li>Study when: you want code-anchored findings that know when the code
+under them moved, evidence kept as pointers, and a notes-file baseline
+in the evaluation.</li>
+<li>Do not copy when: a person's verdict must be something the agent
+cannot write, or memory must be deleted record by record.</li>
 </ul>
         </article>
       </div>

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1008 reports.**
+**This page covers all 1009 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9403,3 +9403,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider, no SECURITY.md; 10,719 lines of non-test Go; 203 commits from 28 June 2026 to 13 December 2026; 140 Go test functions run in CI; a vendor SDE-bench run whose summary recomputes from the committed run files. Two marks.
 - Study when: a team's coding agents need the reasons behind structural decisions to survive sessions and people, with no server and lexical recall over a small graph.
 - Do not copy when: a recorded decision must be removable, its author trusted, or unrelated projects must share one store without seeing each other.
+
+### [`pruvcode-trace`](../systems/pruvcode-trace/)
+- Best idea: **a finding carries a digest of the code it depends on.** `freshness.capture` stores the SHA-256 of the linked file and of the named definition's lines, and recall labels the finding current, moved, deleted or stale from them (`memory/freshness.py:41-95`).
+- Second idea: rules take their authority from a Git ref, and the loader names its own weak default, recording that on a local-branch fallback *"any local commit counts as approval"* (`memory/rules.py:192-213`, `:243-245`).
+- Biggest risk: **`verified` is refused on one surface and a flag on the other.** MCP `record_event` rejects it because it outranks other history in recall; `trace record --status verified` accepts it with no terminal check, from any shell (`memory/mcp_server.py:261-266`, `trace_memory/cli.py:225-226`).
+- Second risk: prompt-time rule injection checks only `approval_errors` and not that warning, so a commit on local `main` approves a rule when `origin/HEAD` is unset (`memory/session_context.py:750`).
+- Most reusable component: `memory/freshness.py`, which snapshots a file and a definition at write time and classifies drift at read time, detecting a move by finding the old digest at a new path.
+- Maturity impression: MIT in `LICENSE`, no rider; `SECURITY.md` asks for private reports. 174 commits from 20 September to 13 December 2026; 53,979 lines of Python, the memory 17,065 of them; 747 test functions in 85 files, run in CI on Linux, Windows and macOS. The research tree publishes preregistered comparisons, including a tie with a plain notes file. Two marks.
+- Study when: you want code-anchored findings that know when the code under them moved, evidence kept as pointers, and a notes-file baseline in the evaluation.
+- Do not copy when: a person's verdict must be something the agent cannot write, or memory must be deleted record by record.
