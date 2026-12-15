@@ -269,6 +269,19 @@ host's built-in memory additions into its own SQLite store, but
 implements only the <code>add</code> action — so removing an entry from
 the host's <code>MEMORY.md</code> leaves the mirrored fact in place,
 with no reconciliation path.</p>
+<p><a href="../../systems/mnemosyne-hermes/">Mnemosyne Hermes</a> closes
+that gap by recording ownership. <code>on_memory_write</code> handles
+<code>add</code>, <code>replace</code> and <code>remove</code>, writes a
+mirror row with its own content prefix so it never merges with an equal
+user-written row, and records a mapping keyed on the
+database-and-profile owner, the Hermes session and the native entry id
+(<code>hermes_memory_provider/__init__.py:6446-6530</code>,
+<code>:6560-6564</code>). A <code>remove</code> invalidates the engine
+row only through an exact mapping, only once no other mapping points at
+it, and refuses to delete by text when the session mapping is missing
+(<code>:6624-6730</code>). A failed replacement keeps the previous
+mirror. <code>tests/test_provider_lifecycle.py:177-470</code> pins each
+case, including two profiles sharing one database.</p>
 <p><a href="../../systems/pi/">Pi</a> is the strongest form of the
 argument, because it has no memory contract at all. Its
 <code>ExtensionAPI</code> exposes more than twenty lifecycle events —

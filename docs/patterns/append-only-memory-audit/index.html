@@ -1243,6 +1243,17 @@ deletes events older than 90 days or beyond 100,000 per user, a
 vault-root reassignment deletes the user's events, and a user deletion
 purges them (<code>src/services/change_feed.py:482-589</code>). An event
 holds a hash, never content, and a tool's own event is best-effort.</p>
+<p><a href="../../systems/mnemosyne-hermes/">Mnemosyne Hermes</a> shows
+the per-handler version of the same gap. Its <code>audit_log</code>
+table sits in the engine's own SQLite file, stores ids and allowlisted
+metadata, and fails reads loudly; writes are <em>"best-effort so audit
+trouble never breaks memory mutations"</em>, and the wrapper swallows
+every exception (<code>hermes_memory_provider/audit.py:67-73</code>,
+<code>__init__.py:2286-2295</code>). The call is made per tool handler.
+Remember, update, validate, invalidate, forget and import emit one; turn
+capture, batch writes, approved writes, triples, mirror retirement and
+the nightly cron consolidation do not. The paths that skip it are the
+automatic ones. The mark is withheld.</p>
 <p><a href="../../systems/memos-markgatcha/">MemOS (Markgatcha)</a>
 hashes the whole node and then verifies it through the read path. Each
 store, import, update and forget appends the operation, node id and a

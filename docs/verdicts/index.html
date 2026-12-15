@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1009 reports.</strong></p>
+<p><strong>This page covers all 1010 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42123,6 +42123,48 @@ under them moved, evidence kept as pointers, and a notes-file baseline
 in the evaluation.</li>
 <li>Do not copy when: a person's verdict must be something the agent
 cannot write, or memory must be deleted record by record.</li>
+</ul>
+<h3 id="mnemosyne-hermes"><a
+href="../systems/mnemosyne-hermes/"><code>mnemosyne-hermes</code></a></h3>
+<ul>
+<li>Best idea: <strong>carry a downstream patch layer as a ledger the
+tests enforce.</strong> Every vendored file that differs from upstream
+carries a <code># LOCAL PATCH:</code> marker and a
+<code>PATCHES.md</code> entry with date, reason and upstream status, and
+<code>tests/test_vendored_provider.py</code> fails on an undeclared hash
+change; <code>doctor</code> hashes the resolved engine against the
+audited patch manifest and names the repair.</li>
+<li>Second idea: a native-memory mirror retired by ownership: a mapping
+table keyed on profile owner, session and native entry id lets a Hermes
+<code>replace</code> or <code>remove</code> invalidate exactly the
+engine row it produced, and only once no other mapping points at
+it.</li>
+<li>Biggest risk: <strong>the audit table is best-effort and skipped by
+the automatic paths.</strong> <code>_audit_event</code> swallows every
+error, and <code>sync_turn</code>, <code>_handle_batch</code>,
+<code>_handle_apply_pending</code>, the triple tools, mirror retirement
+and the cron sleep write no event.</li>
+<li>Second risk: with <code>write_approval</code> on, the staged reply
+tells the model to call <code>mnemosyne_apply_pending</code>, a
+registered tool that commits the write; the store and its main read
+predicate live in a dependency this tree only patches.</li>
+<li>Most reusable component:
+<code>integrations/hermes-provider/PATCHES.md</code> with
+<code>tests/test_vendored_provider.py</code>, and
+<code>on_memory_write</code> with <code>_retire_native_mirror</code> in
+<code>hermes_memory_provider/__init__.py:6446-6730</code>.</li>
+<li>Maturity impression: MIT; 11,036 lines of Python in the provider
+package, 4,268 lines of engine patches and a 3,621-line lite store;
+2,292 commits, the first 1,550 a retired Rust product; 57 Python files
+under tests/ with 706 test_ functions, run in CI with the engine
+required, none run here. Two marks: <code>scope_enforced</code>,
+<code>negative_eval</code>.</li>
+<li>Study when: you vendor or patch a memory dependency and need every
+divergence recorded, gated and auditable, or you mirror a host's
+built-in memory into a provider.</li>
+<li>Do not copy when: you need a complete mutation history, an approval
+the agent cannot clear, or a memory engine you own rather than
+patch.</li>
 </ul>
         </article>
       </div>

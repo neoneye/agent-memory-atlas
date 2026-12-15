@@ -857,6 +857,19 @@ presenting its own key
 review skill tells the agent to approve. A gateway whose approve verb
 authenticates the producer's credential is a queue, and the fix is a
 different door, not a stronger key.</p>
+<p><a href="../../systems/mnemosyne-hermes/">Mnemosyne Hermes</a>
+inherits the same shape from its upstream provider and says so to the
+model. With <code>memory.write_approval</code> on,
+<code>mnemosyne_remember</code> and <code>mnemosyne_batch</code> stage a
+JSON file under <code>pending/memory/</code> and answer <em>"Write
+staged for approval. Use mnemosyne_apply_pending to commit."</em>;
+<code>mnemosyne_apply_pending</code> is a registered tool whose
+docstring says it bypasses the gate
+(<code>hermes_memory_provider/__init__.py:4515-4532</code>,
+<code>:5557-5562</code>). The local patch on it, an exclusive
+<code>.applying</code> claim so two applies cannot commit one record
+twice, hardens the exit without moving it. Under the default four tools
+nothing in the tree drains the queue.</p>
 <p><a href="../../systems/lemory/">Lemory</a> has a gateway the agent
 cannot open and several it can walk around. With
 <code>memory_approval</code> on, <code>save_memory</code> writes the

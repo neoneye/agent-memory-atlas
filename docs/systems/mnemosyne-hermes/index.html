@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Hermes memory-provider
+distribution that vendors and patches the Mnemosyne provider and engine,
+gates every edit by hash, and ships a small keyword store.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Mnemosyne
+Hermes — Agent Memory Atlas">
+    <meta property="og:description" content="A Hermes memory-provider
+distribution that vendors and patches the Mnemosyne provider and engine,
+gates every edit by hash, and ships a small keyword store.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mnemosyne
+Hermes — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Hermes memory-provider
+distribution that vendors and patches the Mnemosyne provider and engine,
+gates every edit by hash, and ships a small keyword store.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Mnemosyne Hermes — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Mnemosyne Hermes",
+      "description": "A Hermes memory-provider distribution that vendors and patches the Mnemosyne provider and engine, gates every edit by hash, and ships a small keyword store.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A downstream Hermes provider distribution:
+a vendored, heavily patched provider over a patched engine, plus a
+standalone SQLite store</p>
+          <h1>Mnemosyne Hermes</h1>
+          <p class="document-deck">A Hermes memory-provider distribution
+that vendors and patches the Mnemosyne provider and engine, gates every
+edit by hash, and ships a small keyword store.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/juanmackie/mnemosyne-hermes">
+              <span>Source</span>
+              <strong>juanmackie/mnemosyne-hermes</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/juanmackie/mnemosyne-hermes/commit/31fe48b7081142fd7d4ad29f8146d82c440d34b1" title="31fe48b7081142fd7d4ad29f8146d82c440d34b1">
+              <span>Analyzed revision</span>
+              <code>31fe48b7…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/juanmackie--mnemosyne-hermes" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>juanmackie--mnemosyne-hermes</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE (Copyright (c) 2025 Mnemosyne Contributors); the vendored
+provider and the engine patches are MIT, Abdias J (AxDSan), per NOTICE
+and integrations/hermes-provider/LICENSE.upstream; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>Python:
+11,036 lines in the vendored provider package (6,833 in its
+<strong>init</strong>.py), 11 engine patches of 4,268 lines against
+mnemosyne-memory 3.15.1, and 3,621 lines in the standalone lite store;
+the engine itself is a pinned dependency and is not in the
+tree</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>2,292
+commits from 26 October 2025 to 14 December 2026. The first 1,550, by
+Rand Arete to 23 November 2025, build a Rust product; none follow until
+20 August 2026, after which 742 commits under Juan Mackie identities, a
+pi-agent identity and other agent identities turn it into a Hermes
+provider distribution (3.0.0 on 27 September 2026, 3.1.0 on 14 December
+2026)</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>57
+Python files under tests/ (24,886 lines, 706 test_ functions); the CI
+engine-contract job installs the pinned engine, applies the patches and
+runs them with the engine required, plus a 14-case prefetch
+evaluation</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Mnemosyne Hermes is a distribution layer, not a memory engine. It
+ships a vendored, heavily patched copy of the Hermes provider from
+<code>mnemosyne-memory</code> 3.15.1, eleven audited patches to that
+engine, an installer, and a separate keyword store with an MCP server.
+The engine itself, reviewed as <a href="../mnemosyne/">Mnemosyne</a>, is
+a pinned dependency. The notable part is the discipline around a
+downstream fork: every local edit is a dated, hash-gated ledger entry,
+and the engine is refused unless its bytes match audited digests. The
+weak part is what the provider adds to the memory itself: an audit table
+that most write paths skip, and a write-approval queue the agent drains
+with its own tool.</p>
+<p>The history has two products in 2,292 commits. The first 1,550, from
+26 October to 23 November 2025, are a Rust memory and orchestration
+system by Rand Arete. Nothing follows until 20 August 2026, when commits
+under Juan Mackie's identities begin, joined from 23 August by a
+<code>pi-agent</code> identity. The 3.0.0 release on 27 September 2026
+removes the Rust tree and the orchestration code
+(<code>CHANGELOG.md:386-476</code>). The README calls
+<code>rand/mnemosyne</code> <em>"a different project that shares the
+name"</em> and, in the same item, the Rust product this repository was a
+rewrite of (<code>README.md:379-381</code>). Only the Python
+distribution is at the pin.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is an engine row. Three producers write rows: the provider's
+<code>sync_turn</code> after every turn, the agent through
+<code>mnemosyne_remember</code> and its siblings, and Hermes's built-in
+memory through <code>on_memory_write</code>. A turn is stored as its
+first 500 user and 800 assistant characters, at importance 0.5 and 0.15
+(<code>integrations/hermes-provider/hermes_memory_provider/__init__.py:525-550</code>,
+<code>:4016-4044</code>). Nothing is believed or doubted:
+<code>veracity</code> and <code>trust_tier</code> are labels the
+prefetch prints beside a row (<code>:3880-3884</code>) and the engine
+uses to rank.</p>
+<p>A row is visible to its session and to every session once its scope
+is <code>global</code>; the default scope is <code>session</code>
+(<code>:2209</code>). It stops being served when it is superseded,
+expired, deleted, or consolidated into an episodic summary by the
+engine's sleep. A Hermes <code>MEMORY.md</code> entry the user removes
+retires only the engine row whose mapping the provider recorded for it
+(<code>:6446-6480</code>, <code>:6700-6722</code>).</p>
+<p>With <code>memory.write_approval</code> on, a tool write is staged as
+a JSON file and waits (<code>:136-167</code>, <code>:4515-4532</code>).
+The staged reply tells the model to call
+<code>mnemosyne_apply_pending</code>, which commits it. The review CLI
+proposes a correction for one memory against a supplied transcript
+excerpt, records the operator's verdict in a JSONL ledger, and applies
+nothing
+(<code>integrations/hermes-provider/PATCHES.md:640-648</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every write lands in the engine's session-scoped store; the audit row is written on some paths and skipped on others, and the approval queue's exit is an agent tool</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every write lands in the engine&#39;s session-scoped store; the audit row is written on some paths and skipped on others, and the approval queue&#39;s exit is an agent tool
+flowchart TD
+  turn[&quot;sync_turn&lt;br/&gt;every turn, first&lt;br/&gt;500 and 800 chars&quot;]
+  tool[&quot;mnemosyne_remember&lt;br/&gt;agent tool&quot;]
+  native[&quot;on_memory_write&lt;br/&gt;Hermes MEMORY.md&quot;]
+  tool --&gt; gate{&quot;write_approval&lt;br/&gt;on?&quot;}
+  gate --&gt;|&quot;yes&quot;| staged[&quot;pending/memory/&lt;br/&gt;id.json&quot;]
+  staged --&gt; apply[&quot;mnemosyne_apply_pending&lt;br/&gt;agent tool&quot;]
+  gate --&gt;|&quot;no&quot;| row
+  apply --&gt;|&quot;no audit row&quot;| row
+  turn --&gt;|&quot;one deferred&lt;br/&gt;transaction,&lt;br/&gt;no audit row&quot;| row
+  native --&gt;|&quot;mapping row&quot;| row
+  row[&quot;Engine working_memory&lt;br/&gt;scope session&lt;br/&gt;or global&quot;]
+  row --&gt; sleep[&quot;Engine sleep:&lt;br/&gt;every 10th turn,&lt;br/&gt;nightly cron&quot;]
+  sleep --&gt; epi[&quot;Episodic summary&quot;]
+  row --&gt; read{&quot;session_id = ?&lt;br/&gt;OR scope global&quot;}
+  epi --&gt; read
+  read --&gt; pre[&quot;Prefetch block&lt;br/&gt;8,000 chars max&quot;]
+  pre --&gt; prompt[&quot;Next Hermes turn&quot;]
+  tool --&gt;|&quot;best-effort&quot;| audit[&quot;audit_log row&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Two things ship and they share no code. The provider
+(<code>integrations/hermes-provider/</code>) is a Hermes
+<code>MemoryProvider</code> with id <code>mnemosyne</code>, installed as
+a plugin directory under <code>$HERMES_HOME/plugins</code>. It imports
+the engine (<code>mnemosyne.core.beam.BeamMemory</code>) from the Hermes
+virtualenv, where <code>install.sh</code> installs
+<code>mnemosyne-memory[embeddings]&gt;=3.15.1,&lt;3.16</code> and
+applies the eleven patches
+(<code>integrations/hermes-provider/pyproject.toml:16</code>,
+<code>scripts/apply_engine_patches.py</code>). The lite surface
+(<code>src/mnemosyne_lite/</code>) is a standalone SQLite FTS5 store
+with a CLI and an MCP stdio server, and is not a Hermes provider
+(<code>SECURITY.md:5-10</code>). The provider package is 11,036 lines of
+Python, 6,833 of them in <code>__init__.py</code>; the eleven engine
+patches are 4,268 lines; the lite store is 3,621.</p>
+<p>The engine's SQLite file holds working, episodic, embedding, entity
+and triple tables. The provider adds <code>audit_log</code>
+(<code>hermes_memory_provider/audit.py:37-51</code>) and
+<code>mnemosyne_hermes_native_mirror_mappings</code>
+(<code>__init__.py:6560-6564</code>) to the same file, writes
+<code>&lt;db&gt;.review-ledger.jsonl</code> beside it
+(<code>review_ledger.py:50-53</code>), and stages approvals under
+<code>$HERMES_HOME/pending/memory</code>.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides Hermes. No API key is needed to store or
+recall; the engine's consolidation uses the model Hermes is already
+configured with. <code>./install.sh --dry-run</code> then
+<code>./install.sh</code> installs the provider, the engine and its
+patches, registers seven cron jobs, and runs
+<code>hermes mnemosyne doctor --no-fix</code> before committing
+(<code>README.md:69-110</code>). <code>doctor</code> hashes the resolved
+engine files against
+<code>integrations/engine-patches/manifest.json</code> and fails on
+drift (<code>PATCHES.md:651-660</code>). The store is one SQLite file,
+backed up daily with fourteen snapshots retained; it is repairable with
+SQLite tools, not by hand in an editor.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Turn capture.</strong> <code>sync_turn</code>
+(<code>__init__.py:3979-4077</code>) skips cron, subagent and background
+contexts, then writes the user and assistant text, and tool messages
+when opted in, inside <code>_atomic_sync_turn_writes</code> under the
+Beam lock (P38, <code>PATCHES.md:586-595</code>). Every tenth turn it
+starts the engine's sleep in a thread (<code>:4071-4073</code>,
+<code>:4319</code>).</li>
+<li><strong>Tool writes.</strong> <code>_handle_remember</code> stages
+or calls <code>beam.remember</code> (<code>:4515-4549</code>);
+<code>_handle_batch</code>, <code>_handle_triple_add</code>
+(<code>:5405-5421</code>), <code>_handle_scratchpad_write</code> and the
+canonical and persona tools write through engine helpers.</li>
+<li><strong>Native mirror.</strong> <code>on_memory_write</code>
+(<code>:6446-6530</code>) writes a mirror row and a mapping keyed on
+profile owner, session and native entry id;
+<code>_retire_native_mirror</code> (<code>:6624-6730</code>) invalidates
+only an owned row, and only once no other mapping points at it.</li>
+<li><strong>Retrieval.</strong> <code>_handle_recall</code>
+(<code>:4629</code>) calls <code>beam.recall</code>, then label
+narrowing and a zero-result retry (P48 to P53). <code>prefetch</code>
+(<code>:3299</code>) and <code>_prefetch_bank</code>
+(<code>:3728</code>) build the injected block.</li>
+<li><strong>Correction.</strong> <code>_handle_update</code>,
+<code>_handle_invalidate</code>, <code>_handle_validate</code>
+(<code>:5281-5330</code>) and <code>_handle_forget</code>
+(<code>:5937-5953</code>) act by id behind
+<code>_visible_memory_clause</code> (<code>:5899-5908</code>) or the
+patched engine's own clause.</li>
+<li><strong>Approval.</strong> <code>_stage_pending_write</code>
+(<code>:151-167</code>) and <code>_handle_apply_pending</code>
+(<code>:5557</code>), with an exclusive <code>.applying</code> claim
+(P36).</li>
+<li><strong>Engine patches.</strong>
+<code>integrations/engine-patches/*.patch</code>, applied by
+<code>scripts/apply_engine_patches.py</code> only to source matching the
+manifest's original digests.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The engine's <code>working_memory</code> row carries <code>id</code>,
+<code>content</code>, <code>source</code>, <code>session_id</code>,
+<code>scope</code>, <code>importance</code>, <code>veracity</code>,
+<code>trust_tier</code>, <code>valid_until</code>,
+<code>superseded_by</code>, <code>metadata_json</code> and timestamps;
+the provider reads those columns directly
+(<code>__init__.py:479-487</code>). The schema is the engine's and is
+not in this tree.</p>
+<p>The provider's own tables:</p>
+<pre class="text"><code>audit_log(event_id, timestamp, action, memory_id, bank, scope, profile,
+          session_id, source_tool, tokens_used, reason, metadata_json)
+mnemosyne_hermes_native_mirror_mappings(mapping_id, target, source,
+          hermes_session_id, owner_id, native_entry_id, content_sha256,
+          engine_memory_id)
+lite memories(id, content, namespace, importance, context, summary,
+          keywords, created_at, access_count, last_accessed)</code></pre>
+<p><code>audit_log</code> holds ids, hashes and bounded metadata from an
+allowlist, never content (<code>audit.py:22-27</code>). The review
+ledger holds review and outcome events with SHA-256 hashes of the
+original, the evidence and the replacement, and no memory text
+(<code>PATCHES.md:646</code>).</p>
+<p>Time is <code>valid_until</code> on a row, an expiry date the agent
+may supply. The triple tools take <code>valid_from</code> and
+<code>valid_until</code>, and <code>_handle_triple_add</code> passes
+<code>None</code> when the agent omits <code>valid_from</code>, leaving
+the default to the engine (<code>:5409</code>, <code>:5417</code>). The
+triple tools are outside the default exposure.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Recall is the engine's hybrid of FTS5 and sqlite-vec with importance
+and recency. The patches change it materially: calibrated
+distance-to-cosine across int8, float32 and bit stores, a vector
+admission threshold of 0.80 for rows with no lexical match, prefix
+matching for FTS terms of four or more characters, and a vector arm that
+resolves the caller's visible rowids first so that <code>k</code> means
+k of the visible rows
+(<code>integrations/engine-patches/README.md:11-60</code>).</p>
+<p>The prefetch, which Hermes injects every turn, merges the memory bank
+with a recent-session source: up to two of this session's latest
+<code>[USER]</code> rows that share a token with the query or clear a
+cosine of 0.45 (<code>__init__.py:467-490</code>, P61 to P66). A
+relative score floor of 0.45 drops weak trailing rows (P58). The whole
+block is capped at 8,000 characters, identity and model context included
+(<code>:704-716</code>), and raw tool and delegation captures are
+excluded by default.</p>
+<p>Each P-entry carries its own measured reason in
+<code>PATCHES.md</code>, and several record a development and a holdout
+figure. Those are the project's synthetic fixtures, not production
+traffic, and the results files say so
+(<code>bench/HERMES_PREFETCH_RESULTS.md:3</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Turn capture is synchronous on Hermes's sync executor: the turn's
+rows and their entity enrichment commit together or not at all, and a
+row is retrievable as soon as the transaction commits. The engine's
+sleep runs in a background thread every tenth turn, with the provider
+lock released during model calls (P22), and nightly from cron with
+<code>--all-sessions</code>
+(<code>scripts/maintenance/mnemosyne-maintain.py:953-975</code>). That
+nightly pass runs database-wide, so its model cost follows the day's
+unconsolidated rows across every session.</p>
+<p>Writes are additive. The engine merges an exact duplicate within the
+same session; the patch comment states that this lookup <em>"selects
+only this session"</em>
+(<code>integrations/engine-patches/core-beam.py.patch:1368-1370</code>).
+A value written again in another session is a new row.</p>
+<p>Deletion is by id: <code>mnemosyne_forget</code> calls
+<code>forget_working</code>, and <code>mnemosyne_validate</code> with
+<code>action='delete'</code> issues a <code>DELETE</code> behind the
+visibility clause (<code>__init__.py:5314-5318</code>). The lite store's
+<code>consolidate</code> deletes byte-identical rows within a namespace,
+and only with <code>auto_apply</code>
+(<code>src/mnemosyne_lite/storage.py:1355-1435</code>).</p>
+<p>Nothing filters what the agent writes beyond a secret-redaction pass
+on the lite store's turn capture
+(<code>src/mnemosyne_lite/redact.py</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The provider exposes four tools by default:
+<code>mnemosyne_remember</code>, <code>mnemosyne_recall</code>,
+<code>mnemosyne_stats</code> and <code>mnemosyne_forget</code>
+(<code>__init__.py:1950-1955</code>).
+<code>memory.mnemosyne.tools: ["*"]</code> exposes all of
+<code>ALL_TOOL_SCHEMAS</code>, including
+<code>mnemosyne_validate</code>, <code>mnemosyne_apply_pending</code>,
+the shared-surface tools and the triple tools (<code>:1935-1946</code>,
+<code>:2641-2667</code>). Hermes calls <code>prefetch</code> before a
+turn, <code>sync_turn</code> after it, and <code>on_pre_compress</code>,
+<code>on_session_end</code>, <code>on_delegation</code> and
+<code>on_memory_write</code> at their events.</p>
+<p>The engine's own <code>mnemosyne mcp</code> server is a second door
+to the same file. One patch narrows its <code>tools/list</code> to the
+28 MCP-callable tools
+(<code>integrations/engine-patches/README.md:18</code>). It runs outside
+the provider, so none of the provider's audit or mirror logic applies to
+it.</p>
+<p>The lite MCP server offers four tools over its own file and takes the
+namespace from the call
+(<code>src/mnemosyne_lite/tools.py:153-166</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The audit table is best-effort, and most write paths do not
+call it.</strong> <code>AuditLog</code> describes itself as append-only
+with writes that are <em>"best-effort so audit trouble never breaks
+memory mutations"</em> (<code>audit.py:67-73</code>), and
+<code>_audit_event</code> swallows every exception
+(<code>__init__.py:2286-2295</code>). Remember, shared remember and
+forget, sleep, invalidate, validate, update, forget, import, canonical
+remember and task progress record an event. <code>sync_turn</code>,
+<code>_handle_batch</code>, <code>_handle_apply_pending</code>, the
+triple tools, <code>_handle_forget_canonical</code>, the scratchpad
+tools, native-mirror retirement and the cron sleep record none. A forget
+whose owner cannot be resolved deletes with no event
+(<code>:5942-5949</code>). This is why <code>audit_log</code> is
+withheld.</p>
+<p><strong>The approval queue's exit is on the producer's
+surface.</strong> With <code>write_approval</code> on,
+<code>_handle_remember</code> stages the write and answers <em>"Write
+staged for approval. Use mnemosyne_apply_pending to commit."</em>
+(<code>:4531</code>). <code>mnemosyne_apply_pending</code> is a
+registered tool that <em>"bypass[es] the write_approval gate"</em>
+(<code>:5557-5562</code>). The tree holds no other drain of
+<code>pending/memory</code>. Under the default four tools nothing in
+this tree drains the queue at all. Either way <code>human_review</code>
+is withheld.</p>
+<p><strong>Trust is a label.</strong> <code>veracity</code> and
+<code>trust_tier</code> reach the prefetch as a printed tag
+(<code>:3880-3884</code>) and the engine's ranking; no read in this tree
+excludes a row by either. The engine's recall takes a veracity filter
+(<code>bench/PRECISION_SCOPE_ANALYSIS.md:11</code>), and
+<code>_handle_recall</code> forwards only <code>top_k</code>, the
+temporal arguments, <code>explain</code> and three weights
+(<code>:4644-4654</code>). <code>trust_state</code> is withheld.</p>
+<p><strong>The fork discipline is the strongest thing here.</strong>
+Every vendored file that differs from upstream must carry a
+<code># LOCAL PATCH:</code> marker and a ledger entry, and
+<code>tests/test_vendored_provider.py</code> fails on an undeclared hash
+change (<code>PATCHES.md:8-18</code>). The ledger records 4,109 net
+added lines, 78.8% of the upstream provider's 5,217, that a
+patch-regeneration commit once dropped a hunk and left <code>main</code>
+red for two weeks, and a decision dated 2026-11-10 to become a formal
+fork (<code>PATCHES.md:520-560</code>).</p>
+<p><strong>Scope is a conversation boundary for one user.</strong> The
+session id comes from Hermes, not from a tool argument. The agent can
+publish any fact to every session with <code>scope='global'</code>, and
+<code>MNEMOSYNE_CROSS_SESSION</code> turns the engine's clause off for
+the whole store.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree holds 57 Python files under <code>tests/</code>, with 706
+<code>test_</code> functions. The engine-contract CI job installs the
+provider and its pinned engine, applies the patches, and runs
+<code>./test-all.sh --require-engine</code>,
+<code>scripts/checks.sh</code> and
+<code>bench/hermes_prefetch_eval.py --require-pass</code>
+(<code>.github/workflows/python-ci.yml:80-145</code>). Without the
+engine the engine-backed files print a skip and pass, so a local run
+without it asserts less than CI does.</p>
+<p>The negative cases are real and populated.
+<code>tests/test_engine_recall_precision.py:195-208</code> writes a
+high-importance matching row from another session and asserts it absent
+from a recall whose three expected ids are asserted present, then
+repeats the assertion under the score floor and the polyphonic path
+(<code>:244</code>, <code>:304</code>).
+<code>tests/test_engine_recall_scope.py:96-115</code> asserts a
+cross-domain lexical hit is present without the floor and gone with it.
+The prefetch evaluation's fourteen cases fail on any forbidden label
+(<code>bench/hermes_prefetch_eval.py:37-42</code>).</p>
+<p><code>tests/test_provider_lifecycle.py:177-470</code> pins native
+mirror retirement, including owner separation and the refusal to delete
+by text alone. <code>tests/test_provider_pending.py:71</code> pins the
+single-apply claim. The engine contract lane asserts that one memory's
+history holds <code>remember</code>, <code>update</code> and
+<code>validate_attest</code> events and a worker thread's event
+(<code>tests/test_provider_engine_contract.py:1529-1555</code>); it
+drives only paths that call <code>_audit_event</code>.
+<code>tests/test_provider_audit.py</code> tests the table's reads,
+bounds and refusals.</p>
+<p>There is no paper. The <code>bench/</code> results are the project's
+own synthetic fixtures, recorded with commits and fixture hashes. I read
+them and ran nothing.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Carry a downstream patch layer as a ledger the tests
+enforce.</strong> A marker at each changed site, an entry with date,
+reason and upstream status, and a hash gate that fails on anything
+undeclared.</li>
+<li><strong>Refuse an engine you have not audited.</strong> Hash the
+dependency's files at install and at every health check, and name the
+repair in the failure.</li>
+<li><strong>Retire a mirror by ownership, not by text.</strong> Record
+which source entry produced which row, and remove the row only when its
+last mapping goes.</li>
+<li><strong>Write a turn's rows in one transaction</strong>, so a retry
+starts clean.</li>
+<li><strong>Put a hard character ceiling on the whole injected
+block</strong>, identity context included.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An audit table that is best-effort and opt-in per
+handler.</strong> The paths that skip it here are the automatic ones,
+which are the ones a person most needs to reconstruct.</li>
+<li><strong>A staged-approval reply that names the commit tool to the
+model.</strong> If the model holds the verb, the queue is a delay.</li>
+<li><strong>A second process on the same store</strong> whose writes
+bypass the first one's bookkeeping.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person running Hermes who wants the Mnemosyne engine
+with operational hardening: installer, health checks, crons, backups,
+bounded injection. It assumes a maintainer willing to carry additions of
+78.8% over a snapshot and to re-audit every engine release. Anyone who
+needs to explain why the store believes something, or to keep the agent
+from approving its own writes, should not adopt it as is. Anyone forking
+a memory dependency should read <code>PATCHES.md</code> first.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does Hermes itself drain <code>pending/memory/</code> through a
+person-facing command, as the record's <code>subsystem: "memory"</code>
+field suggests? Nothing in this tree does.</li>
+<li>What default does the engine 3.15.1 give a triple's
+<code>valid_from</code> when the provider passes <code>None</code>?</li>
+<li>Will the planned formal fork move audit writes into the engine's own
+transaction?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Provider:</strong>
+<code>integrations/hermes-provider/hermes_memory_provider/__init__.py</code>
+(<code>sync_turn</code>, <code>prefetch</code>,
+<code>_prefetch_recent_session_users</code>, tool handlers,
+<code>on_memory_write</code>, <code>_retire_native_mirror</code>),
+<code>audit.py</code>, <code>review_ledger.py</code>,
+<code>source_check.py</code>, <code>evidence.py</code>,
+<code>cli.py</code>.</li>
+<li><strong>Ledger and provenance:</strong>
+<code>integrations/hermes-provider/PATCHES.md</code>,
+<code>VENDORED_FROM.json</code>, <code>NOTICE</code>.</li>
+<li><strong>Engine patches:</strong>
+<code>integrations/engine-patches/*.patch</code>,
+<code>manifest.json</code>, <code>README.md</code>,
+<code>scripts/apply_engine_patches.py</code>.</li>
+<li><strong>Operations:</strong> <code>install.sh</code>,
+<code>scripts/maintenance/mnemosyne-maintain.py</code>,
+<code>scripts/maintenance/install-crons.sh</code>.</li>
+<li><strong>Lite store:</strong>
+<code>src/mnemosyne_lite/storage.py</code>, <code>schema.py</code>,
+<code>tools.py</code>, <code>mcp.py</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>tests/test_engine_recall_precision.py</code>,
+<code>tests/test_engine_recall_scope.py</code>,
+<code>tests/test_provider_db_path.py</code>,
+<code>tests/test_provider_lifecycle.py</code>,
+<code>tests/test_provider_pending.py</code>,
+<code>bench/hermes_prefetch_eval.py</code>,
+<code>bench/hermes_prefetch_cases.json</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -E '_audit_event\(' -- integrations/hermes-provider/hermes_memory_provider/__init__.py</code>
+— the definition and twelve call sites, in the remember, shared remember
+and forget, sleep, invalidate, validate, remember-canonical,
+task-progress, update, forget and import handlers; none in
+<code>sync_turn</code>, <code>_handle_batch</code>,
+<code>_handle_apply_pending</code>, <code>_handle_triple_add</code>,
+<code>_handle_triple_end</code>, <code>_handle_forget_canonical</code>,
+the scratchpad handlers or <code>_retire_native_mirror</code>.</li>
+<li><code>git grep -n -E 'pending" / "memory"|pending/memory' -- .</code>
+— <code>__init__.py:134</code>, <code>:155</code>, <code>:1557</code>,
+<code>:5570</code> and <code>tests/test_provider_pending.py:74</code>;
+the stager and <code>_handle_apply_pending</code> are the only code that
+touches the directory.</li>
+<li><code>git grep -n -E 'veracity' -- integrations/hermes-provider/hermes_memory_provider</code>
+— schema text, argument passing and one SELECT list (<code>:481</code>);
+no WHERE clause on it.
+<code>git grep -n -E 'trust_tier' -- integrations/hermes-provider/hermes_memory_provider</code>
+— the same SELECT and the prefetch tag at <code>:3880</code>.</li>
+<li><code>git grep -n -i -E 'delete from audit_log|drop table.*audit_log' -- integrations scripts src</code>
+— no match; control
+<code>git grep -c -i 'audit_log' -- integrations/hermes-provider</code>
+matches.</li>
+<li><code>git grep -n -i -c 'audit' -- src/mnemosyne_lite</code> — no
+match; control
+<code>git grep -c 'namespace' -- src/mnemosyne_lite</code> matches.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@misc' -- .</code> —
+citations of others' papers in <code>docs/levelup/C_embeddings.md</code>
+and <code>PATCHES.md:769</code>; no paper of this project's own.</li>
+<li><code>git ls-files 'tests/*.py' | wc -l</code> — 57; control
+<code>git ls-files 'bench/*' | wc -l</code> — 64.</li>
+<li><code>git grep -c -E '^def test_|^    def test_' -- 'tests/*.py'</code>,
+summed — 706.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/juanmackie/mnemosyne-hermes/commit/31fe48b7081142fd7d4ad29f8146d82c440d34b1"><code class="commit-id" title="31fe48b7081142fd7d4ad29f8146d82c440d34b1">31fe48b7…</code></a>
+— first report, at the 3.1.0 release commit dated 14 December 2026. Two
+marks, <code>scope_enforced</code> and <code>negative_eval</code>;
+<code>audit_log</code>, <code>human_review</code> and
+<code>trust_state</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: an <code>AGENTS.md</code> addressed to agents, read as data,
+and four unpinned dependency surfaces. Read with <code>git grep</code>
+and <code>sed</code>; nothing installed, built or run. The engine is
+read through this tree's patches and the existing <a
+href="../mnemosyne/">Mnemosyne</a> report, not cloned.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
