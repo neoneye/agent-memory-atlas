@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1014 reports.**
+**This page covers all 1015 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9463,3 +9463,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 15,498 lines of JavaScript in 69 modules; 313 commits from 26 February to 9 November 2026; 35 vitest files with 355 cases, run by CI on Linux, Windows and macOS against a committed dist/ it rebuilds and compares.
 - Study when: you want a team's coding agents to share short project facts through the repository and need the cheap protections, such as redaction, staleness against code and provenance stamps, done properly.
 - Do not copy when: memory from an untrusted contributor must be held back until a person approves it, or corrections must leave an auditable record.
+
+### [`agent-memory-kit`](../systems/agent-memory-kit/)
+- Best idea: Three caps on the hot cache, line count, bytes and longest line, each named for the failure it catches, with a manual compaction blocked until the cache is fresh and inside all three.
+- Second idea: Injection split into six parallel hook runs that each build the whole text and print one part under the host's 10,000-character cap, with a test that the joined parts equal the unsplit output and a CI canary that the cache is injected.
+- Biggest risk: Every gate on memory content is an instruction to the model; the agent that proposes a rule or a knowledge article writes it with the same Edit tool, and nothing checks the yes.
+- Second risk: Deleted handoffs and pruned cache lines are justified by "git keeps the past" while the default gitignore excludes the hot cache and handoffs, and the kit's own logs record hook runs rather than memory changes.
+- Most reusable component: `session-start.py`'s parts transport and handoff cut, which injects the opening section whole and first when the note is over its cap.
+- Maturity impression: MIT, no rider; 2,045 lines of Python and 226 lines of shell; 234 commits from 26 March to 4 December 2026, one author; 70 unittest cases in 8 files, covering the hooks and no memory write.
+- Study when: A file-based coding-agent memory has to reach the model reliably through a host's hook limits, or a hot cache keeps growing past usefulness.
+- Do not copy when: Promotion to an always-loaded rule must be gated, client material must not cross between projects, or corrections need a history.

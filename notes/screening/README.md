@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1013 of 1014 screened at the report's current pin.**
+**Progress: 1014 of 1015 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 493 |
+| Repositories with an auto-run surface (`RUNS`) | 494 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 464 |
 | Repositories with build-time execution (`EXEC`) | 725 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -37,6 +37,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`agent-memory-doctrine`](../../content/systems/agent-memory-doctrine.md) | `.github/copilot-instructions.md` |
 | [`agent-memory-dotnet`](../../content/systems/agent-memory-dotnet.md) | `.github/copilot-instructions.md`, `.vscode/settings.json`, `.vscode/tasks.json` |
 | [`agent-memory-guard`](../../content/systems/agent-memory-guard.md) | `.devcontainer/devcontainer.json` |
+| [`agent-memory-kit`](../../content/systems/agent-memory-kit.md) | `.claude-plugin/`, `plugins/memory-kit/.claude-plugin/plugin.json`, `plugins/memory-kit/hooks/`, `plugins/memory-kit/hooks/hooks.json` |
 | [`agent-memory-mcp`](../../content/systems/agent-memory-mcp.md) | `server.json` |
 | [`agent-memory-os-yamantaka`](../../content/systems/agent-memory-os-yamantaka.md) | `server.json`, `smithery.yaml` |
 | [`agent-working-memory`](../../content/systems/agent-working-memory.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |

@@ -1458,6 +1458,18 @@ rewrite the active row in place, and supersession rewrites the old row's
 No row names a writer beyond a caller-supplied <code>sourceId</code>.
 The listing answers which revisions exist, not what changed or who
 changed it.</p>
+<p><a href="../../systems/agent-memory-kit/">Claude Memory Kit</a> hands
+its mutation history to git and gitignores the layers it prunes. Old
+handoffs are deleted because <em>"git keeps the past"</em>
+(<code>docs/ARCHITECTURE.md:84</code>), and promoted or merged cache
+lines go the same way. The setup skill's default <code>.gitignore</code>
+excludes <code>.claude/memory/MEMORY.md</code> and
+<code>context/handoffs/*.md</code>
+(<code>plugins/memory-kit/skills/setup/SKILL.md:119-129</code>), and the
+kit's own logs record hook runs, not memory changes
+(<code>plugins/memory-kit/hooks/session-end.sh:52</code>). History
+delegated to version control covers only the files version control is
+allowed to see.</p>
 <p><a href="../../systems/kgai/">kgai</a> has no state but its log, so
 coverage is structural. Every graph mutation is a decision event
 appended to a per-install NDJSON shard with the previous event's hash as

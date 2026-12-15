@@ -270,6 +270,8 @@ never surfaces. Promotion succeeded; usefulness did not follow.
 
 [COORD-Harness](../../systems/coord-harness/) fills the lower tier on a fenced schedule and has no move out of it. At session close-out, each current ruling the agent marked `memory_candidate` becomes a `proposed` row in `memory_proposals`, after a near-duplicate check against the accepted-memory mirror (`src/coordharness/coord/coord_db.py:12196-12250`, `src/coordharness/knowledge/proposal_producer.py:88-137`, `:180-196`). `review_proposal` and `promote_proposal_to_fact` hold the move to the fact ledger, and neither has a caller on the CLI, the MCP server or the board (`src/coordharness/knowledge/memory_proposals.py:343-427`). Meanwhile `knowledge_search` serves the `proposed` rows, so the unreviewed tier is the one agents read (`src/coordharness/knowledge/context_federator.py:745-756`).
 
+[Claude Memory Kit](../../systems/agent-memory-kit/) has a rule a person can check by eye and a gate the agent holds. A hot-cache pattern becomes a candidate for a knowledge article or a rule when its dated lines show it on three or more distinct dates, and the close-session skill tells the agent to ask in the chat before writing (`plugins/memory-kit/skills/close-session/SKILL.md:33-47`). The agent that asks also writes, with the Edit tool the skill pre-approves for `knowledge/**` (`:4`). The promoted lines are then deleted from a cache the default gitignore keeps out of git (`plugins/memory-kit/skills/setup/SKILL.md:119-129`), so nothing records which yes admitted which rule.
+
 ## Tests to require
 
 - State the rule, then compute it by hand for ten promoted records and ten that

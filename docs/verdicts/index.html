@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1014 reports.</strong></p>
+<p><strong>This page covers all 1015 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42303,6 +42303,37 @@ properly.</li>
 <li>Do not copy when: memory from an untrusted contributor must be held
 back until a person approves it, or corrections must leave an auditable
 record.</li>
+</ul>
+<h3 id="agent-memory-kit"><a
+href="../systems/agent-memory-kit/"><code>agent-memory-kit</code></a></h3>
+<ul>
+<li>Best idea: Three caps on the hot cache, line count, bytes and
+longest line, each named for the failure it catches, with a manual
+compaction blocked until the cache is fresh and inside all three.</li>
+<li>Second idea: Injection split into six parallel hook runs that each
+build the whole text and print one part under the host's
+10,000-character cap, with a test that the joined parts equal the
+unsplit output and a CI canary that the cache is injected.</li>
+<li>Biggest risk: Every gate on memory content is an instruction to the
+model; the agent that proposes a rule or a knowledge article writes it
+with the same Edit tool, and nothing checks the yes.</li>
+<li>Second risk: Deleted handoffs and pruned cache lines are justified
+by "git keeps the past" while the default gitignore excludes the hot
+cache and handoffs, and the kit's own logs record hook runs rather than
+memory changes.</li>
+<li>Most reusable component: <code>session-start.py</code>'s parts
+transport and handoff cut, which injects the opening section whole and
+first when the note is over its cap.</li>
+<li>Maturity impression: MIT, no rider; 2,045 lines of Python and 226
+lines of shell; 234 commits from 26 March to 4 December 2026, one
+author; 70 unittest cases in 8 files, covering the hooks and no memory
+write.</li>
+<li>Study when: A file-based coding-agent memory has to reach the model
+reliably through a host's hook limits, or a hot cache keeps growing past
+usefulness.</li>
+<li>Do not copy when: Promotion to an always-loaded rule must be gated,
+client material must not cross between projects, or corrections need a
+history.</li>
 </ul>
         </article>
       </div>
