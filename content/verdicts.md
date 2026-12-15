@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1013 reports.**
+**This page covers all 1014 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9453,3 +9453,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 20,341 lines of Go; 132 commits from 18 July to 4 November 2026 under one maintainer's two names; 292 Go test functions in 65 files, run with the race detector in CI; the memory benchmark's fixtures and harness are not committed.
 - Study when: you want a model-free, budgeted injection path for coding conventions shared by Claude Code and Codex, with a store a person can read, diff and revert.
 - Do not copy when: learned memory must wait for a person, or a rejection must stay rejected.
+
+### [`infernoflow`](../systems/infernoflow/)
+- Best idea: Stamp each file-specific memory with the commit it was written at and flag it *may be stale* whenever `git diff --quiet` says the file has changed since, with no background job.
+- Second idea: Track review locally on a hash of the content a model will be shown, never on the id or author a committed line claims, so an in-place edit of a reviewed entry reappears as new.
+- Biggest risk: The review labels and does not withhold: entries from a teammate's pull request are injected before anyone reviews them, and `--mark-reviewed` is a flag any caller can pass.
+- Second risk: `resolve` is the one stored state, and `ask` (behind `amp_search`) and `switch` (behind `amp_handoff`) return resolved entries unmarked; `forget` and `resolve` rewrite files whole with git as the only record.
+- Most reusable component: `isStale` and `entryKey` in `lib/memoryView.mjs` and `lib/amp/io.mjs`, with `templates/hooks/infernoflow-agent-guard.mjs`.
+- Maturity impression: MIT; 15,498 lines of JavaScript in 69 modules; 313 commits from 26 February to 9 November 2026; 35 vitest files with 355 cases, run by CI on Linux, Windows and macOS against a committed dist/ it rebuilds and compares.
+- Study when: you want a team's coding agents to share short project facts through the repository and need the cheap protections, such as redaction, staleness against code and provenance stamps, done properly.
+- Do not copy when: memory from an untrusted contributor must be held back until a person approves it, or corrections must leave an auditable record.

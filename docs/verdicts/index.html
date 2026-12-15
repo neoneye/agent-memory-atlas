@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1013 reports.</strong></p>
+<p><strong>This page covers all 1014 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42269,6 +42269,40 @@ coding conventions shared by Claude Code and Codex, with a store a
 person can read, diff and revert.</li>
 <li>Do not copy when: learned memory must wait for a person, or a
 rejection must stay rejected.</li>
+</ul>
+<h3 id="infernoflow"><a
+href="../systems/infernoflow/"><code>infernoflow</code></a></h3>
+<ul>
+<li>Best idea: Stamp each file-specific memory with the commit it was
+written at and flag it <em>may be stale</em> whenever
+<code>git diff --quiet</code> says the file has changed since, with no
+background job.</li>
+<li>Second idea: Track review locally on a hash of the content a model
+will be shown, never on the id or author a committed line claims, so an
+in-place edit of a reviewed entry reappears as new.</li>
+<li>Biggest risk: The review labels and does not withhold: entries from
+a teammate's pull request are injected before anyone reviews them, and
+<code>--mark-reviewed</code> is a flag any caller can pass.</li>
+<li>Second risk: <code>resolve</code> is the one stored state, and
+<code>ask</code> (behind <code>amp_search</code>) and
+<code>switch</code> (behind <code>amp_handoff</code>) return resolved
+entries unmarked; <code>forget</code> and <code>resolve</code> rewrite
+files whole with git as the only record.</li>
+<li>Most reusable component: <code>isStale</code> and
+<code>entryKey</code> in <code>lib/memoryView.mjs</code> and
+<code>lib/amp/io.mjs</code>, with
+<code>templates/hooks/infernoflow-agent-guard.mjs</code>.</li>
+<li>Maturity impression: MIT; 15,498 lines of JavaScript in 69 modules;
+313 commits from 26 February to 9 November 2026; 35 vitest files with
+355 cases, run by CI on Linux, Windows and macOS against a committed
+dist/ it rebuilds and compares.</li>
+<li>Study when: you want a team's coding agents to share short project
+facts through the repository and need the cheap protections, such as
+redaction, staleness against code and provenance stamps, done
+properly.</li>
+<li>Do not copy when: memory from an untrusted contributor must be held
+back until a person approves it, or corrections must leave an auditable
+record.</li>
 </ul>
         </article>
       </div>

@@ -161,6 +161,8 @@ lands at all.
 
 [coding-os](../../systems/coding-os/) moves the destination instead of naming it, in the direction [ais](../../systems/ais/) refuses. A SessionStart hook turns Claude Code's per-machine memory directory into a symlink onto the repository's committed `.agents/memory`, so the harness's own writer, which takes no destination, lands in a folder every clone shares (`src/adapters/claude/hooks/ensure-agent-memory-link.sh:10-46`). On a machine that already held notes, the hook first moves them into that folder and prints that they are now version-controlled (`:32-43`). The write still names nothing; what changed is where nothing resolves to, and a person's stored preferences follow it into the repository. **Redirecting an implicit destination changes the audience of every write already made, so migrate behind a review rather than a notice.**
 
+[infernoflow](../../systems/infernoflow/) lets the checkout choose and reports the choice afterwards. Its MCP `amp_write` takes no destination: a `preference` goes to the personal file, and anything else to the file of whichever git branch is checked out when the call lands (`lib/amp/io.mjs:396-402`). The `target` override exists in `appendEntry` and is not on the tool. A `file` argument inside another open workspace folder moves the entry to that folder's store (`templates/cursor/inferno-mcp-server.mjs:630-648`). Each reply names the store and branch written, so a wrong destination is visible on the first call (`:718-720`). **Naming the destination in the reply makes a misroute visible; it does not stop one, because the agent cannot name the store before the write.**
+
 ## Implementation checklist
 
 - Make the destination a required argument of every write and mutate call, and

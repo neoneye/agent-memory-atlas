@@ -1039,6 +1039,25 @@ treats the row as informational
 (<code>internal/dreaming/rollback.go:151-154</code>). A second detector
 in enrichment, <code>NewConflictDetector</code>, is constructed only in
 its tests.</p>
+<p><a href="../../systems/infernoflow/">infernoflow</a> detects drift
+against code rather than contradiction between memories, and its
+disposition misses two reads. A file-specific entry carries the commit
+it was written at, and every injected read flags it <em>may be
+stale</em> when <code>git diff --quiet</code> reports the file changed
+since (<code>lib/memoryView.mjs:39-55</code>). Automatic maintenance
+never disposes of these; it suggests
+(<code>lib/maintenance.mjs:7-8</code>). The disposition is
+<code>infernoflow resolve &lt;id&gt; --note</code>, which stamps
+<code>meta.resolved</code> with a time and a note and no actor, in every
+copy (<code>lib/commands/resolve.mjs:27-32</code>). The session context
+and rule files drop the entry. <code>ask</code>, behind
+<code>amp_search</code>, and <code>switch</code>, behind
+<code>amp_handoff</code>, read without the predicate and return it
+unmarked (<code>lib/commands/ask.mjs:156</code>,
+<code>lib/commands/switch.mjs:62-66</code>). Two entries that disagree
+are never detected at all. <strong>A disposition belongs in the one read
+function every surface calls, or each new surface reopens the
+finding.</strong></p>
 <p><a href="../../systems/pruvcode-trace/">TRACE</a> detects and
 declines to resolve, by design. <code>decision_conflicts</code> parses
 <code>name = value unit</code> settings among active decisions in one
