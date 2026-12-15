@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1019 reports.</strong></p>
+<p><strong>This page covers all 1020 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42483,6 +42483,33 @@ cache cost.</li>
 <li>Do not copy when: you need memory that outlives a session id,
 corrects facts across projects, or isolates tenants behind
 credentials.</li>
+</ul>
+<h3 id="n2n-memory"><a
+href="../systems/n2n-memory/"><code>n2n-memory</code></a></h3>
+<ul>
+<li>Best idea: refusing to read an existing but unparseable memory file
+as empty, so the next write cannot overwrite it with an empty
+graph.</li>
+<li>Second idea: a store that is sorted, atomically written JSON inside
+the repository, so a person reviews memory changes as diffs.</li>
+<li>Biggest risk: the observation merge keeps the longer of two similar
+strings, so a correction that removes a negation or a version component
+is discarded while the reply reports zero added.</li>
+<li>Second risk: the session protocol lives in tool descriptions
+<code>registerAll</code> never passes to the server, and a cloned
+repository's committed memory is served with no handshake and no
+provenance.</li>
+<li>Most reusable component: <code>MemoryManager.readGraph</code> with
+<code>atomicWriteJson</code> and <code>normalizeGraphForStorage</code>,
+the corrupt-file refusal and sorted atomic write.</li>
+<li>Maturity impression: Apache-2.0 (MIT until 26 October 2026); 1,788
+lines of TypeScript; 71 commits from 19 December 2025 to 28 October
+2026; 111 Vitest cases committed, the service and manager cases against
+stubbed file calls.</li>
+<li>Study when: you want a per-repository graph people can review in Git
+and need the file-integrity details right.</li>
+<li>Do not copy when: corrections must stick, writers need provenance,
+or isolation must hold against the path an agent supplies.</li>
 </ul>
         </article>
       </div>

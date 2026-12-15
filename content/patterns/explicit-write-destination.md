@@ -163,6 +163,8 @@ lands at all.
 
 [infernoflow](../../systems/infernoflow/) lets the checkout choose and reports the choice afterwards. Its MCP `amp_write` takes no destination: a `preference` goes to the personal file, and anything else to the file of whichever git branch is checked out when the call lands (`lib/amp/io.mjs:396-402`). The `target` override exists in `appendEntry` and is not on the tool. A `file` argument inside another open workspace folder moves the entry to that folder's store (`templates/cursor/inferno-mcp-server.mjs:630-648`). Each reply names the store and branch written, so a wrong destination is visible on the first call (`:718-720`). **Naming the destination in the reply makes a misroute visible; it does not stop one, because the agent cannot name the store before the write.**
 
+[n2n-memory](../../systems/n2n-memory/) requires the destination on every call and accepts any directory as one. Each tool takes an absolute `projectPath`, a directory without a project marker is refused, and a directory with a marker but no store is refused until `confirmNewProjectRoot` repeats the root the server detected (`src/handlers/mcp-handlers.ts:46-85`, `src/utils/path-utils.ts:43-77`). The same agent supplies both values, so the handshake stops a write to a subdirectory by mistake and does not stop a write to another project. `.mcp` is itself a root marker, so a cloned repository's committed store is accepted with no handshake, which [ais](../../systems/ais/) refuses (`src/utils/path-utils.ts:9`). **A destination the caller must name is only as narrow as the set of values it may name.**
+
 ## Implementation checklist
 
 - Make the destination a required argument of every write and mutate call, and

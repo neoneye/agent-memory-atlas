@@ -1090,6 +1090,18 @@ readers through <code>kgg explain</code> and never reaches the write
 path. In a scoped schema its rows carry no scope, so an apply in one
 scope resolves every other scope's open rows
 (<code>kgg/engine.py:146-153</code>).</p>
+<p><a href="../../systems/n2n-memory/">n2n-memory</a> detects a
+near-duplicate on every write and resolves it by length.
+<code>deduplicateObservations</code> treats two observations as one when
+the normalised text is equal, one contains the other at word boundaries,
+or word Jaccard reaches 0.7, and keeps whichever string is longer
+(<code>src/utils/similarity.ts:74-113</code>). No finding is typed and
+no disposition is recorded. <em>"The cache is thread-safe"</em> written
+after <em>"The cache is not thread-safe"</em> scores 0.8 and is
+discarded, and the tool replies that zero observations were added; the
+reverse order overwrites. <strong>A similarity threshold cannot tell a
+restatement from a correction, so a merge that picks a winner silently
+is a resolution with neither an actor nor a reason.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert

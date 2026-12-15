@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A TypeScript MCP server that keeps
+a coding agent's knowledge graph in each project's .mcp/memory.json,
+choosing the file from a path the agent supplies.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="n2n-memory — Agent Memory Atlas">
+    <meta property="og:description" content="A TypeScript MCP server
+that keeps a coding agent's knowledge graph in each project's
+.mcp/memory.json, choosing the file from a path the agent supplies.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="n2n-memory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A TypeScript MCP server
+that keeps a coding agent's knowledge graph in each project's
+.mcp/memory.json, choosing the file from a path the agent supplies.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>n2n-memory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "n2n-memory",
+      "description": "A TypeScript MCP server that keeps a coding agent's knowledge graph in each project's .mcp/memory.json, choosing the file from a path the agent supplies.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">The reference knowledge-graph memory server
+moved into each repository, with a deduplicator that settles corrections
+by length</p>
+          <h1>n2n-memory</h1>
+          <p class="document-deck">A TypeScript MCP server that keeps a
+coding agent's knowledge graph in each project's .mcp/memory.json,
+choosing the file from a path the agent supplies.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/n2ns/n2n-memory">
+              <span>Source</span>
+              <strong>n2ns/n2n-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/n2ns/n2n-memory/commit/70c0af07c1bd995eda80dddabde41395a7c0cfb3" title="70c0af07c1bd995eda80dddabde41395a7c0cfb3">
+              <span>Analyzed revision</span>
+              <code>70c0af07…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/n2ns--n2n-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>n2ns--n2n-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with package.json; MIT until the relicensing commit
+of 26 October 2026; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>1,788
+lines of TypeScript in 11 modules under src outside src/test; the memory
+is memory-service.ts (517 lines), memory-manager.ts (179), similarity.ts
+(203) and the handlers in mcp-handlers.ts (469)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>71
+commits from 19 December 2025 to 28 October 2026 under four author
+names, 44 of them under one; version 1.2.2</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>111
+Vitest cases in 5 files under src/test (1,485 lines), run in CI on Node
+20 and 22; the service and manager cases stub fs-extra, proper-lockfile
+and MemoryManager with sinon</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>n2n-memory is a stdio MCP server that gives a coding agent a
+knowledge graph of entities, observations and relations, stored as JSON
+inside each repository it works on. It shares the reference MCP memory
+server's data model and its nine graph operations, and moves the file
+from one configured path to <code>.mcp/memory.json</code> under the
+project root the agent names on every call. What it adds is file hygiene
+and a near-duplicate merge: sorted atomic writes, cross-process locks,
+and an observation deduplicator that keeps the longer of two similar
+strings. That merge is the weakness. A correction that removes a word,
+<em>"The cache is thread-safe"</em> after <em>"The cache is not
+thread-safe"</em>, is judged a duplicate and discarded, and the reply
+reports zero added.</p>
+<p>The isolation the project is named for is physical: one file per
+directory, no scope key, and the directory is whatever absolute path the
+agent passes. There is no time, author, status or history on anything
+stored; the design document says so and delegates audit to Git. The tool
+descriptions that tell the agent to read memory first and update it
+before every commit sit in a definitions file the running server never
+registers. No mark is awarded.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is an observation string attached to a named entity. The
+agent writes it, nothing extracts it, and from the moment it lands it is
+served as true to every later read of that directory. There is no
+candidate state, no confidence, no validity time and no record of who
+wrote it (<code>src/types.ts:3-18</code>); the design document states
+that <code>memory.json</code> holds no <em>"version numbers, metadata,
+author info, or timestamps"</em> and that auditing is <em>"achieved via
+Git history"</em> (<code>docs/DESIGN.md:33</code>).</p>
+<p>An observation stops being served in three ways. The agent deletes it
+by exact string (<code>src/core/memory-service.ts:402-416</code>),
+deletes its entity, which takes the entity's relations with it
+(<code>:390-400</code>), or writes a similar observation that is longer,
+which replaces it in place
+(<code>src/utils/similarity.ts:93-113</code>). The third is the only
+in-place correction the system has, and it is decided by string length
+rather than by order or by the agent.</p>
+<p>The context record is a second kind of state: a task with a status of
+<code>IN_PROGRESS</code>, <code>COMPLETED</code>, <code>BLOCKED</code>
+or <code>PLANNING</code>, next steps and a last commit
+(<code>src/types.ts:20-27</code>). It is overwritten field by field and
+stamped <code>updatedAt</code> on each write
+(<code>src/core/memory-manager.ts:57-66</code>). It is working state,
+not belief, and nothing reads its status to withhold anything.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — the agent names the directory, a new directory needs only the agent's own echo, and a similar observation replaces or is discarded by length with no record</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: the agent names the directory, a new directory needs only the agent&#39;s own echo, and a similar observation replaces or is discarded by length with no record
+flowchart TD
+  call[&quot;Tool call with a&lt;br/&gt;projectPath the&lt;br/&gt;agent chose&quot;]
+  call --&gt; root{&quot;Project marker&lt;br/&gt;in that directory?&quot;}
+  root --&gt;|&quot;none&quot;| refuse[&quot;Refused,&lt;br/&gt;nothing created&quot;]
+  root --&gt;|&quot;marker, no .mcp&quot;| hs{&quot;confirmNewProjectRoot&lt;br/&gt;equals detectedRoot?&quot;}
+  root --&gt;|&quot;.mcp present,&lt;br/&gt;cloned or not&quot;| graph
+  hs --&gt;|&quot;absent&quot;| wait[&quot;AWAITING_CONFIRMATION,&lt;br/&gt;nothing written&quot;]
+  hs --&gt;|&quot;echoed by&lt;br/&gt;the same agent&quot;| graph
+  graph[(&quot;root/.mcp/memory.json&lt;br/&gt;no time, no status,&lt;br/&gt;no author&quot;)]
+  graph --&gt; obs{&quot;New observation&lt;br/&gt;like a stored one?&lt;br/&gt;whole-word containment&lt;br/&gt;or Jaccard 0.7&quot;}
+  obs --&gt;|&quot;no&quot;| kept[&quot;Appended&quot;]
+  obs --&gt;|&quot;yes, longer&quot;| over[&quot;Replaces the&lt;br/&gt;stored text&quot;]
+  obs --&gt;|&quot;yes, shorter&quot;| lost[&quot;Discarded;&lt;br/&gt;reply says 0 added&quot;]
+  kept --&gt; write[&quot;Locked rewrite of&lt;br/&gt;the whole file,&lt;br/&gt;sorted, atomic rename&quot;]
+  over --&gt; write
+  lost --&gt; write
+  write --&gt; read[&quot;read_graph, search,&lt;br/&gt;open_nodes: served&lt;br/&gt;as written&quot;]
+  read ~~~ del
+  del[&quot;delete_*: filtered&lt;br/&gt;out of the JSON;&lt;br/&gt;Git is the only history&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Node.js process per MCP client, started with
+<code>npx -y n2n-memory</code>, speaking stdio through the SDK's
+<code>McpServer</code> (<code>src/index.ts:20-31</code>,
+<code>:33-50</code>). It keeps a singleton <code>MemoryService</code>
+with per-project snapshot caches keyed by the resolved root, refreshed
+when the file's <code>mtimeMs</code> changes, and evicts the least
+recently used project after twenty
+(<code>src/core/memory-service.ts:27-87</code>, <code>:105-123</code>).
+<code>MemoryManager</code> does the file I/O: schema-validated reads
+that throw on a corrupt file rather than returning an empty graph, and
+writes that sort entities, observations and relations before an atomic
+rename (<code>src/core/memory-manager.ts:14-26</code>,
+<code>:125-157</code>).</p>
+<p>Writes serialise twice: an <code>async-mutex</code> per project
+inside the process, and a <code>proper-lockfile</code> lock on the file,
+or on the <code>.mcp</code> directory before the file exists, across
+processes (<code>src/core/memory-service.ts:289-325</code>). The lock is
+taken with five retries and the failure surfaces to the agent as an
+execution error.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run except the server process; no model, key or
+database is involved. Start-up spawns <code>npm -v</code> once to warn
+about an old npm (<code>src/utils/env.ts:16</code>). The store is two
+pretty-printed JSON files a person can read, diff and repair with an
+editor, and the README recommends committing <code>memory.json</code> to
+share it with a team and ignoring <code>context.json</code>
+(<code>README.md:75</code>). The repository's own
+<code>.gitignore</code> ignores <code>.mcp/</code> whole
+(<code>.gitignore:10</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Root resolution, every call.</strong> Each handler parses
+its arguments with Zod, then calls <code>resolveRootWithHandshake</code>
+(<code>src/handlers/mcp-handlers.ts:46-85</code>).
+<code>findProjectRoot</code> checks only the given directory for one of
+eleven strong markers, <code>.mcp</code>, <code>.git</code>,
+<code>.gitignore</code> and <code>.vscode</code> among them, and refuses
+a directory with none (<code>src/utils/path-utils.ts:7-19</code>,
+<code>:43-77</code>). A directory holding <code>.mcp</code> is accepted
+at once (<code>mcp-handlers.ts:62-64</code>); otherwise the call fails
+with <code>AWAITING_CONFIRMATION</code> until
+<code>confirmNewProjectRoot</code> equals the detected root
+(<code>:67-84</code>).</li>
+<li><strong>Capture.</strong> <code>n2n_add_entities</code> merges
+observations into an existing entity of the same name and keeps its
+stored <code>entityType</code>, or appends a new entity after
+deduplicating its own list
+(<code>src/core/memory-service.ts:327-344</code>).
+<code>n2n_add_observations</code> merges into named entities and
+silently skips a name that does not exist (<code>:346-363</code>).
+<code>n2n_create_relations</code> refuses the whole batch if either end
+is missing and skips exact duplicates (<code>:365-388</code>).</li>
+<li><strong>Retrieval.</strong> <code>n2n_read_graph</code> returns
+graph and context together, with optional <code>limit</code>,
+<code>offset</code> and a <code>summaryMode</code> that blanks
+observations (<code>:222-260</code>). <code>n2n_search</code> scores and
+sorts entities (<code>:432-516</code>). <code>n2n_open_nodes</code>
+returns named entities and the relations between them
+(<code>src/core/memory-manager.ts:68-83</code>).
+<code>n2n_get_graph_summary</code> lists names and types
+(<code>src/core/memory-service.ts:262-285</code>).</li>
+<li><strong>Context.</strong> <code>n2n_update_context</code> spreads
+the given fields over the stored record under its own mutex and lock
+(<code>:158-192</code>). On read, <code>injectProtocolReminder</code>
+prepends an <code>[N2N-SYNC]</code> step to <code>nextSteps</code> in
+the returned copy only (<code>:200-220</code>).</li>
+<li><strong>Delete.</strong> Three tools filter the arrays and rewrite
+the file (<code>:390-430</code>). <code>n2n_export_markdown</code>
+renders the graph to a file under the root
+(<code>src/core/memory-manager.ts:85-123</code>).</li>
+<li><strong>Registration.</strong> <code>registerAll</code> registers
+twelve tools with <code>server.tool(name, shape, callback)</code> and
+one resource (<code>src/handlers/mcp-handlers.ts:365-469</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>Three Zod schemas define everything stored
+(<code>src/types.ts:3-27</code>). An entity is
+<code>{name, entityType, observations[]}</code>; the name is the
+identity, and the type is free text. A relation is
+<code>{from, to, relationType}</code> and is identified by all three.
+The context record carries <code>activeTask</code>, <code>status</code>,
+<code>reason</code>, <code>nextSteps</code>, <code>lastCommit</code> and
+<code>updatedAt</code>. The graph has no other field: no id, no
+timestamp, no source, no session and no owner.</p>
+<p><strong>Derivation.</strong> The shapes, the nine graph operations
+and several bodies match the reference server in
+<code>modelcontextprotocol/servers</code> at <a
+href="https://github.com/modelcontextprotocol/servers/commit/b84637314f61cd4a244d3e5641207770c8239298"><code class="commit-id" title="b84637314f61cd4a244d3e5641207770c8239298">b8463731…</code></a>,
+the last commit to <code>src/memory/index.ts</code> before this
+repository's first. The entity-delete cascade, the observation and
+relation deletes, and <code>openNodes</code> are the same filters
+(reference <code>src/memory/index.ts:142-168</code>,
+<code>:201-221</code>). The repository does not name the reference. What
+it changes is the storage path, the root handshake, the context file,
+the locks and atomic writes, pagination, a scored search, the similarity
+merge, an existence check on relation ends, and the export. The
+reference ignores a re-created entity name and throws on an observation
+for a missing entity (<code>:107-113</code>, <code>:127-140</code>);
+n2n-memory merges the first and skips the second. None of these changes
+adds a scope key, a status, a time or a record, so none bears on a
+mark.</p>
+<p><strong>Scope</strong> is the directory. Two projects never share a
+file, which is a real boundary, and it is a partition rather than a key:
+nothing on a record names its project and no read filters by one. The
+directory is the agent's argument
+(<code>src/tools/schemas.ts:3-6</code>), so a read of another project's
+memory is a call with another path, accepted without a handshake once
+that directory has <code>.mcp</code>.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is lexical and runs over the whole graph in memory.
+<code>search</code> takes the best of three per-field scores for each
+entity: the name at full weight, the type at 0.8 and each observation at
+0.9, keeping entities at or above <code>minScore</code>, 0.3 by default
+(<code>src/core/memory-service.ts:443-479</code>).
+<code>fuzzyMatchScore</code> returns 0.8 to 1.0 for a substring, from
+0.6 up when every query word overlaps a target word, Jaccard times 0.6
+above 0.3, and Levenshtein times 0.5 for queries of twenty characters or
+fewer (<code>src/utils/similarity.ts:162-203</code>). The scorer is a
+heuristic, and the substring tier treats any query contained in a longer
+word as a strong hit.</p>
+<p>Relations come back if either end is a returned entity, or if the
+relation's own names or type match
+(<code>src/core/memory-service.ts:495-509</code>). The reference server
+returns only relations with both ends matched, so a search here can
+return edges to entities it did not return.
+<code>getCompleteState</code> and <code>search</code> both default
+<code>limit</code> to the full count, so an unpaginated
+<code>read_graph</code> returns every observation in the file. Nothing
+is injected automatically; the agent must call a tool.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every write is synchronous and model-free: lock, read the whole file,
+apply, write the whole file, release
+(<code>src/core/memory-service.ts:289-325</code>). A memory is
+retrievable as soon as the call returns, and nothing in the background
+rereads or rewrites the store. Cost grows with file size, since each
+write rewrites the graph and each search scans it.</p>
+<p>The similarity merge runs on every <code>add_entities</code> and
+<code>add_observations</code>. <code>deduplicateObservations</code>
+walks the stored list followed by the new strings; for each, it looks
+for an earlier kept string that <code>isSimilarObservation</code>
+matches, by equal normalised text, whole-word containment either way, or
+word Jaccard of 0.7 or more, and keeps whichever is longer
+(<code>src/utils/similarity.ts:74-83</code>, <code>:93-113</code>).
+Whole-word containment was added on 28 October 2026 so <em>port 80</em>
+and <em>port 8080</em> stay apart, with a regression test
+(<code>src/utils/similarity.ts:44-52</code>,
+<code>src/test/similarity.test.ts:71-75</code>,
+<code>:145-151</code>).</p>
+<p>The merge is a correction policy without a record. Against <em>"The
+cache is not thread-safe"</em>, the correction <em>"The cache is
+thread-safe"</em> scores Jaccard 0.8, is shorter, and is discarded;
+<code>add_observations</code> then returns <em>"Added 0 observation
+fragments"</em>. In the other direction the longer correction silently
+overwrites the stored text. <em>"Pinned to version 2.4"</em> after
+<em>"Pinned to version 2.4.1"</em> is whole-word contained, because the
+boundary check treats <code>.</code> as a separator, and is discarded
+the same way. <em>"Auth no longer uses JWT tokens"</em> after <em>"Auth
+uses JWT tokens"</em> scores 0.67 and both are kept, so the
+contradiction is served side by side. The agent is told none of
+this.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The surface is twelve tools, all prefixed <code>n2n_</code>, and a
+resource (<code>src/handlers/mcp-handlers.ts:365-469</code>). Every tool
+takes <code>projectPath</code> and an optional
+<code>confirmNewProjectRoot</code>. Replies to writes and reads carry a
+<code>_protocol</code> object reminding the agent to call
+<code>n2n_update_context</code> before <code>git commit</code> and to
+read the graph at session start (<code>:20-36</code>).</p>
+<p><strong>The protocol descriptions do not reach the client.</strong>
+<code>TOOL_DEFINITIONS</code> holds the descriptions tagged
+<code>[MANDATORY PROTOCOL]</code>, <code>[START HERE]</code> and
+<code>[SYNC RULE]</code> (<code>src/tools/definitions.ts:12-73</code>).
+Its one reader is <code>Handlers.listTools</code>
+(<code>src/handlers/mcp-handlers.ts:357-359</code>), which only
+<code>src/test/server.test.ts:13-30</code> calls.
+<code>registerAll</code> passes each tool a name, a parameter shape and
+a callback and no description string (<code>:366-466</code>). The
+initial commit, <a
+href="https://github.com/n2ns/n2n-memory/commit/a94c5f0baf7298285d777843ad65b3fc9716d3c5"><code class="commit-id" title="a94c5f0baf7298285d777843ad65b3fc9716d3c5">a94c5f0b…</code></a>,
+served its definitions through a <code>ListToolsRequestSchema</code>
+handler; the move to <code>McpServer</code> in <a
+href="https://github.com/n2ns/n2n-memory/commit/5485381b55c7c12abf73cf952d0905f3b6c40065"><code class="commit-id" title="5485381b55c7c12abf73cf952d0905f3b6c40065">5485381b…</code></a>,
+dated 26 December 2025, left the definitions behind. An agent therefore
+learns to read memory first only from the reply to a call it has already
+made.</p>
+<p>The resource is registered at the fixed URI
+<code>mcp://memory/graph</code>
+(<code>src/handlers/mcp-handlers.ts:468</code>), and
+<code>readResource</code> refuses any URI without a <code>path</code>
+query parameter (<code>:259-262</code>), which a test asserts
+(<code>src/test/server.test.ts:151-158</code>). The template that would
+supply one is returned only by <code>Handlers.listResources</code>
+(<code>:340-355</code>), which nothing outside the tests calls.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>File integrity is the strongest part.</strong> A memory file
+that exists and fails to parse or validate raises an error instead of
+reading as empty, so a corrupt file is never overwritten by an empty
+graph (<code>src/core/memory-manager.ts:14-26</code>). Writes go through
+a temporary file and a rename, and the temporary file is removed on
+failure (<code>:143-157</code>).</p>
+<p><strong>Provenance is absent by design, and the design invites shared
+input.</strong> The README recommends committing
+<code>memory.json</code> for teammates (<code>README.md:75</code>). A
+cloned repository whose history includes one is accepted on the first
+call, because <code>.mcp</code> is itself a root marker and skips the
+handshake (<code>src/utils/path-utils.ts:9</code>,
+<code>src/handlers/mcp-handlers.ts:62-64</code>). Its observations then
+reach the agent indistinguishable from the agent's own, with nothing
+recording who wrote which.</p>
+<p><strong>The handshake guards against a slip, not a decision.</strong>
+The confirmation value is the root the server just returned, echoed by
+the same caller (<code>src/handlers/mcp-handlers.ts:67-69</code>). It
+stops memory being created in a subdirectory by accident. It does not
+involve a person.</p>
+<p><strong>Deletion is by exact text after a merge that rewrites
+text.</strong> An agent that deletes the observation it wrote misses
+when the merge has since replaced it with a longer one
+(<code>src/core/memory-service.ts:402-416</code>). Deletes leave nothing
+behind, so a fact deleted can be re-added unchanged.</p>
+<p><strong>Export overwrites in-project files.</strong>
+<code>n2n_export_markdown</code> refuses absolute paths and paths
+escaping the root, then writes with <code>fs.writeFile</code>, so an
+<code>outputPath</code> naming an existing file in the project replaces
+it (<code>src/core/memory-manager.ts:121</code>,
+<code>:164-178</code>).</p>
+<p><strong>Marks considered.</strong> <code>scope_enforced</code> is
+withheld: the boundary is a file per directory chosen by an argument,
+with no key and no predicate. <code>audit_log</code> is withheld: there
+is no event record, and Git history of a committed file is a different
+mechanism. <code>human_review</code> is withheld: the only confirmation
+is the agent's own echo, and the README's advice that deletes
+<em>"should be governed by review workflows"</em> is prose
+(<code>README.md:115</code>). <code>trust_state</code> is withheld: the
+context <code>status</code> is a task state and nothing filters on it.
+No tombstone or validity time exists.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 111 Vitest cases in five files, run by CI on Node 20 and
+22 (<code>.github/workflows/ci.yml</code>). The similarity cases call
+the real functions (<code>src/test/similarity.test.ts</code>). The
+root-discovery cases use a real temporary directory
+(<code>src/test/path-utils.test.ts:7-17</code>). The
+<code>MemoryService</code> and <code>MemoryManager</code> cases stub
+<code>fs-extra</code>, <code>proper-lockfile</code> and the manager's
+read and write with sinon, and assert on the argument passed to the
+stubbed writer
+(<code>src/test/memory-service.test.ts:188-251</code>).</p>
+<p>What is covered: sorting, atomic writes, refusal of a corrupt file,
+relation end checks, deduplication including the port regression, search
+ordering and pagination, the handshake reply and export path
+containment. What is not: two processes writing at once against the real
+lock, a read after a delete, a read from one project after writing
+another, and a merge that changes a statement's meaning.</p>
+<p><code>negative_eval</code> is withheld. The nearest cases are
+<code>should exclude relations where only one node matches</code>
+(<code>src/test/memory-manager.test.ts:272-291</code>), which asserts an
+<code>openNodes</code> result leaves out a dangling relation, and
+<code>should delete entities and their relations</code>
+(<code>src/test/memory-service.test.ts:229-250</code>), which asserts
+the graph handed to a stubbed writer lacks the deleted names. The first
+is ordinary precision on a populated result; the second asserts a write
+argument, not a read. No benchmark or paper is committed or cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Refuse to read a corrupt store as empty.</strong> Throw on
+an existing file that fails to parse or validate, so the next write
+cannot replace it with nothing.</li>
+<li><strong>Sort before you serialise</strong> a store people will diff
+and review, and write through a temporary file and a rename.</li>
+<li><strong>Refuse to create a store in a directory without a project
+marker,</strong> and ask once before creating one in a directory with a
+marker.</li>
+<li><strong>Pin a near-duplicate rule with the counterexample that broke
+it,</strong> as the port 80 and port 8080 case does.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A merge rule that picks a winner by length.</strong>
+Similarity cannot tell a restatement from a correction; negation,
+version numbers and qualifiers all sit inside the threshold. Store both
+and let a reader or a person resolve, or record what was merged.</li>
+<li><strong>Reporting a discarded write as a successful call.</strong>
+Return what was dropped and why.</li>
+<li><strong>Keeping the tool descriptions in a file the server does not
+register.</strong> A test of the description list proves the list
+exists, not that a client sees it.</li>
+<li><strong>Treating a store found in a cloned checkout as already
+confirmed.</strong> A committed memory file is input from whoever
+committed it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who wants a reviewable, committable graph of
+facts about each repository and is willing to read the diffs, because
+Git is the only history and review. It is a small, well-kept file store,
+not a memory system that knows anything about its contents' truth. A
+team sharing <code>memory.json</code> through Git gets merge conflicts
+instead of provenance. Anyone who needs corrections to stick, a record
+of change, or isolation that does not depend on the path the agent types
+should not adopt it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Was dropping the tool descriptions in the <code>McpServer</code>
+migration intended, and should <code>registerAll</code> pass them, or
+<code>registerTool</code> with a description?</li>
+<li>Does the SDK route a resource read for
+<code>mcp://memory/graph?path=...</code> to the fixed-URI registration,
+or is the resource unreachable from a real client?</li>
+<li>Should the similarity merge report what it merged, or keep both
+strings when they differ by a negation or a version component?</li>
+<li>Is a committed <code>memory.json</code> from a cloned repository
+meant to load without the handshake?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>src/types.ts</code>,
+<code>src/core/memory-manager.ts</code> (<code>readGraph</code>,
+<code>writeGraph</code>, <code>atomicWriteJson</code>,
+<code>normalizeGraphForStorage</code>).</li>
+<li><strong>Write path:</strong> <code>src/core/memory-service.ts</code>
+(<code>executeWrite</code>, <code>addEntities</code>,
+<code>addObservations</code>, <code>createRelations</code>,
+<code>updateContext</code>, the three deletes),
+<code>src/utils/similarity.ts</code>
+(<code>deduplicateObservations</code>,
+<code>isSimilarObservation</code>,
+<code>containsWholeWords</code>).</li>
+<li><strong>Retrieval:</strong> <code>src/core/memory-service.ts</code>
+(<code>search</code>, <code>getCompleteState</code>,
+<code>getGraphSummary</code>), <code>src/core/memory-manager.ts</code>
+(<code>openNodes</code>), <code>src/utils/similarity.ts</code>
+(<code>fuzzyMatchScore</code>).</li>
+<li><strong>Root and scope:</strong>
+<code>src/utils/path-utils.ts</code>,
+<code>src/handlers/mcp-handlers.ts</code>
+(<code>resolveRootWithHandshake</code>).</li>
+<li><strong>MCP surface:</strong>
+<code>src/handlers/mcp-handlers.ts</code> (<code>registerAll</code>,
+<code>Handlers</code>), <code>src/tools/schemas.ts</code>,
+<code>src/tools/definitions.ts</code>, <code>src/index.ts</code>.</li>
+<li><strong>Tests:</strong> <code>src/test/*.test.ts</code>,
+<code>vitest.config.ts</code>,
+<code>.github/workflows/ci.yml</code>.</li>
+<li><strong>Docs:</strong> <code>docs/DESIGN.md</code>,
+<code>docs/TOOLS_REFERENCE.md</code>, <code>CHANGELOG.md</code>,
+<code>ROADMAP.md</code>, <code>SECURITY.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each pattern was first
+checked against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'audit|journal|append' -- src</code> — one
+hit, the <code>n2n_add_observations</code> description; no event record.
+Control <code>git grep -c -i -E 'atomic' -- src</code> matches three
+files.</li>
+<li><code>git grep -n -E 'createdAt|timestamp|validFrom|valid_from|validAt|expires' -- src</code>
+— only <code>src/types.ts:26</code>, the context's
+<code>updatedAt</code> description. Control
+<code>git grep -n -E 'updatedAt' -- src</code> matches
+<code>memory-manager.ts:61</code>.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|suppress|rejected' -- .</code>
+— documentation about rejected roots and orphan relations only.</li>
+<li><code>git grep -n -i -E 'verified|confidence|trust|pending|approve' -- src</code>
+— one hit, <em>Trusted Publishing</em> in
+<code>src/utils/env.ts:25</code>. Control
+<code>git grep -c -E 'BLOCKED' -- src</code> matches.</li>
+<li><code>git grep -n -i -E 'userId|tenant|agentId|namespace' -- src</code>
+— no match. Control
+<code>git grep -c 'projectPath' -- src/core/memory-service.ts</code> —
+69.</li>
+<li><code>git grep -n -i -E 'embedding|vector' -- .</code> —
+<code>ROADMAP.md</code>, <code>docs/DESIGN.md</code>,
+<code>docs/README_zh.md</code> and <code>llms.txt</code> only; no
+code.</li>
+<li><code>git grep -n -E 'listTools|TOOL_DEFINITIONS|listResources|readResource|callTool'</code>
+— <code>src/handlers/mcp-handlers.ts</code> and
+<code>src/test/server.test.ts</code> only.</li>
+<li><code>git grep -n -E 'server[.]tool[(]|registerTool|server[.]resource[(]'</code>
+— twelve <code>server.tool</code> calls and one
+<code>server.resource</code> in <code>mcp-handlers.ts</code>.</li>
+<li><code>git grep -n -i -E 'modelcontextprotocol/servers|server-memory|reference server|official memory'</code>
+— no match. Control <code>git grep -c -i 'modelcontextprotocol'</code>
+matches <code>README.md</code> and <code>src/index.ts</code>.</li>
+<li><code>git grep -n -E 'delete(Entities|Observations|Relations)[(]' -- src/test</code>
+— three cases, each asserting on the stubbed writer's argument; none
+reads after the delete.</li>
+<li><code>git grep -n -E 'service[.]search[(]|getCompleteState[(]|openNodes[(]' -- src/test</code>
+— every read uses one <code>mockProjectPath</code>; no case reads a
+second project.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/n2ns/n2n-memory/commit/70c0af07c1bd995eda80dddabde41395a7c0cfb3"><code class="commit-id" title="70c0af07c1bd995eda80dddabde41395a7c0cfb3">70c0af07…</code></a>
+— first report, at 70c0af0 (a lockfile refresh after the whole-word
+deduplication fix, dated 28 October 2026). No mark. Screened before
+reading: build-time execution in <code>package.json</code> and one
+unpinned surface, neither run; <code>SECURITY.md</code> asks for private
+reporting. Read with <code>git grep</code> and <code>sed</code>; nothing
+from the repository installed, built or run. The deduplication outcomes
+in <a href="#7-write-mechanics">section 7</a> were checked by running a
+hand transcription of <code>similarity.ts</code> in Node, not the
+repository's file. The reference server was read at
+<code class="commit-id" title="b84637314f61cd4a244d3e5641207770c8239298">b8463731…</code>.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1019, generated from each report's frontmatter —
+1020, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1019, generated from each report's frontmatter —
+1020, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1019, generated from each report's frontmatter —
+1020, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1019, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1020, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1019, generated from each report's frontmatter —
+1020, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1019 systems by the seven mechanisms
+filters all 1020 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -29717,6 +29717,52 @@ pruned after 90 days; six model slots required and two to three model
 calls per turn; one maintainer and a large surface</td>
 </tr>
 <tr>
+<td><a href="../systems/n2n-memory/"><code>n2n-memory</code></a></td>
+<td>An entity with a name, a free-text entityType and a list of
+observation strings; a typed relation between two entity names; and one
+project context record holding the active task, a task status, next
+steps and the last commit</td>
+<td>Two JSON files under the project root, .mcp/memory.json for the
+graph and .mcp/context.json for the context, each rewritten whole
+through a temporary file and a rename, sorted for stable git diffs,
+under an in-process mutex and a proper-lockfile lock</td>
+<td>Tool-driven: read_graph returns the whole graph and context,
+paginated on request; search scores every entity by substring, word
+overlap, Jaccard and Levenshtein against name, type and observations,
+keeps scores of 0.3 or more and adds relations touching a hit;
+open_nodes fetches by exact name</td>
+<td>The agent calls add_entities, add_observations, create_relations and
+update_context; each write is a locked read-modify-write of the whole
+file, with near-duplicate observations merged on the way in, and no
+model call</td>
+<td>Observations merge by similarity, the longer string winning, so a
+correction lands or is discarded by length; delete_entities,
+delete_observations and delete_relations remove from the JSON with no
+trace; update_context overwrites fields</td>
+<td>One store per project directory, chosen by the absolute projectPath
+the agent passes on every call; a directory needs a project marker, and
+a new one needs the agent to echo the detected root once. No key on any
+record and no predicate on any read</td>
+<td>Stdio MCP server, run with npx: twelve n2n_ tools and one resource;
+replies carry a _protocol reminder to update context before a commit,
+and read_graph prepends an N2N-SYNC reminder to nextSteps</td>
+<td>None</td>
+<td>Every stored observation is served as written; no field records
+time, author, source or status on the graph, and the context status is a
+task state. Git history of a committed memory.json is the only record of
+change</td>
+<td>A store a person can read, diff, review and commit beside the code;
+atomic sorted writes that refuse to treat a corrupt file as empty; a
+refusal to create memory in a directory without a project marker; a
+whole-word guard that keeps port 80 and port 8080 apart, with its
+regression test</td>
+<td>The near-duplicate merge keeps whichever string is longer, so a
+correction that drops a word is discarded with a reply saying none was
+added; the tool descriptions carrying the session protocol are never
+registered with the server; a cloned repository's committed memory is
+served with no handshake and no provenance</td>
+</tr>
+<tr>
 <td><a href="../systems/nano-brain/"><code>nano-brain</code></a></td>
 <td>A document row: title, content, tags, free JSON metadata, collection
 (memory for agent notes, sessions for harvested transcripts or their
@@ -46770,7 +46816,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>98 of 1019:</em> <a
+<p><em>98 of 1020:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -46872,7 +46918,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>258 of 1019:</em> <a
+<p><em>258 of 1020:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -47140,7 +47186,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>182 of 1019:</em> <a
+<p><em>182 of 1020:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -47333,7 +47379,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>458 of 1019:</em> <a
+<p><em>458 of 1020:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -47814,7 +47860,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>345 of 1019:</em> <a
+<p><em>345 of 1020:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -48172,7 +48218,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>128 of 1019:</em> <a
+<p><em>128 of 1020:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -48305,7 +48351,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>689 of 1019:</em> <a
+<p><em>689 of 1020:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -49036,7 +49082,7 @@ href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
 689 repositories of
-1019 assert that particular material must
+1020 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -49109,7 +49155,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1019 is the real figure for the second kind, and
+of 1020 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

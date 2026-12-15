@@ -359,6 +359,20 @@ reply names the store and branch written, so a wrong destination is
 visible on the first call (<code>:718-720</code>). <strong>Naming the
 destination in the reply makes a misroute visible; it does not stop one,
 because the agent cannot name the store before the write.</strong></p>
+<p><a href="../../systems/n2n-memory/">n2n-memory</a> requires the
+destination on every call and accepts any directory as one. Each tool
+takes an absolute <code>projectPath</code>, a directory without a
+project marker is refused, and a directory with a marker but no store is
+refused until <code>confirmNewProjectRoot</code> repeats the root the
+server detected (<code>src/handlers/mcp-handlers.ts:46-85</code>,
+<code>src/utils/path-utils.ts:43-77</code>). The same agent supplies
+both values, so the handshake stops a write to a subdirectory by mistake
+and does not stop a write to another project. <code>.mcp</code> is
+itself a root marker, so a cloned repository's committed store is
+accepted with no handshake, which <a href="../../systems/ais/">ais</a>
+refuses (<code>src/utils/path-utils.ts:9</code>). <strong>A destination
+the caller must name is only as narrow as the set of values it may
+name.</strong></p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Make the destination a required argument of every write and mutate

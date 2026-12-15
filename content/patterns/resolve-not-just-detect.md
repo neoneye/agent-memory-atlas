@@ -402,6 +402,8 @@ wired: the row changes status and the losing edge is still served
 
 [kgg](../../systems/knowledge-graph-governance/) declines to resolve as a stated position. A deterministic negation and antonym detector records two active claims in one slot as a ledger row, both stay current, and *"It never picks a winner"* is the design; a row resolves only when a later apply no longer finds the pair, and resolution keeps both snapshots (`kgg/contradictions.py:259-291`). The ledger is advisory to readers through `kgg explain` and never reaches the write path. In a scoped schema its rows carry no scope, so an apply in one scope resolves every other scope's open rows (`kgg/engine.py:146-153`).
 
+[n2n-memory](../../systems/n2n-memory/) detects a near-duplicate on every write and resolves it by length. `deduplicateObservations` treats two observations as one when the normalised text is equal, one contains the other at word boundaries, or word Jaccard reaches 0.7, and keeps whichever string is longer (`src/utils/similarity.ts:74-113`). No finding is typed and no disposition is recorded. *"The cache is thread-safe"* written after *"The cache is not thread-safe"* scores 0.8 and is discarded, and the tool replies that zero observations were added; the reverse order overwrites. **A similarity threshold cannot tell a restatement from a correction, so a merge that picks a winner silently is a resolution with neither an actor nor a reason.**
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

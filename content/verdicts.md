@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1019 reports.**
+**This page covers all 1020 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9513,3 +9513,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 16,200 lines of Go outside tests; 111 commits from 26 to 30 November 2026 under one GitHub account, no co-author trailer; 85 Go test functions in 27 files; committed benchmark rows recompute to the README's means, and every benchmark measures one session's compaction.
 - Study when: you own the agent loop and want long tasks to survive compaction and process restarts with exact recovery and predictable cache cost.
 - Do not copy when: you need memory that outlives a session id, corrects facts across projects, or isolates tenants behind credentials.
+
+### [`n2n-memory`](../systems/n2n-memory/)
+- Best idea: refusing to read an existing but unparseable memory file as empty, so the next write cannot overwrite it with an empty graph.
+- Second idea: a store that is sorted, atomically written JSON inside the repository, so a person reviews memory changes as diffs.
+- Biggest risk: the observation merge keeps the longer of two similar strings, so a correction that removes a negation or a version component is discarded while the reply reports zero added.
+- Second risk: the session protocol lives in tool descriptions `registerAll` never passes to the server, and a cloned repository's committed memory is served with no handshake and no provenance.
+- Most reusable component: `MemoryManager.readGraph` with `atomicWriteJson` and `normalizeGraphForStorage`, the corrupt-file refusal and sorted atomic write.
+- Maturity impression: Apache-2.0 (MIT until 26 October 2026); 1,788 lines of TypeScript; 71 commits from 19 December 2025 to 28 October 2026; 111 Vitest cases committed, the service and manager cases against stubbed file calls.
+- Study when: you want a per-repository graph people can review in Git and need the file-integrity details right.
+- Do not copy when: corrections must stick, writers need provenance, or isolation must hold against the path an agent supplies.
