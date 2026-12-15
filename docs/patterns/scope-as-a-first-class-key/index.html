@@ -2588,6 +2588,23 @@ board posts and session search, not the join
 (<code>src/board.rs:162-182</code>,
 <code>tests/integration.rs:224-284</code>). <strong>Put the scope key on
 the memory, not only on what it is joined to.</strong></p>
+<p><a href="../../systems/pcs/">PCS</a> keys an owner-approved allowlist
+on a digest of the activity and replaces search with it. For a game,
+book, film or series with spoiler limits, the owner approves up to eight
+exact memory revisions, stored under a SHA-256 of every scope field
+(<code>source/pcs/activity_memory.py:20-27</code>,
+<code>:186-212</code>). With that scope active,
+<code>recall_memory</code> returns the approved bundle and never enters
+search, and <code>read_memory</code> and
+<code>read_recall_original</code> refuse anything else
+(<code>source/pcs/memory_recall.py:401-421</code>,
+<code>source/pcs/session_tools.py:183-200</code>,
+<code>source/pcs/session.py:629-638</code>). A test patches unrestricted
+search to raise and asserts the unapproved account is absent
+(<code>source/tests/test_activity_memory_approvals.py:136-158</code>).
+The formation pass never reads the scope, so the boundary covers the
+conversation model only. <strong>When the boundary is hard, serve a
+bundle rather than filter a ranking.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

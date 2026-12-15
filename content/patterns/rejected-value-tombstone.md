@@ -574,6 +574,8 @@ first row's reason and time.
 
 **[culi](../../systems/culi/) keeps the rejected card and hides it from the check that would need it.** Rejecting a mined candidate sets `retired` on its file, which stays on disk (`internal/learn/mine/cards.go:219-235`). Mining compares a new card against existing cards of its type with retired ones excluded, so the same lesson mined again is written as a fresh candidate file, suffixed when the title repeats, and a second matching session confirms it (`internal/carddedup/carddedup.go:116-124`, `internal/learn/mine/cards.go:101-107`). Its style synthesiser goes one step further and refuses to reinforce a retired style card under the same slug (`internal/learn/style/synth.go:199-204`), which is still a key on the model's chosen name rather than on the value.
 
+**[PCS](../../systems/pcs/) names its deletion record a tombstone and keys it on the gap.** Deleting a turn writes its id, deletion time and conversation position, no text, and the commit refuses a turn deletion without one (`source/pcs/source_omissions.py:30-37`, `:90-92`). Its job is to stop episode reconstruction from joining passages across the hole. Formation never consults it, and the deletion preview tells the owner that *"future conversations are outside this deletion"* (`source/pcs/memory_corrections.py:52`). The only value-adjacent defence is that the owner may also delete the rest of the conversation, which a test pins (`source/tests/test_deleted_context_0163.py:74-99`).
+
 ### Sorted by what actually stops the value
 
 The mark covers four different mechanisms. The table sorts the holders this page

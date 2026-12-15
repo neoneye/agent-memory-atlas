@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Windows desktop AI companion
+keeping conversations and model-written memories in an encrypted local
+vault, with owner corrections, linked forgetting and per-activity memory
+approvals.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="PCS (Personal Continuity
+System) — Agent Memory Atlas">
+    <meta property="og:description" content="A Windows desktop AI
+companion keeping conversations and model-written memories in an
+encrypted local vault, with owner corrections, linked forgetting and
+per-activity memory approvals.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PCS (Personal Continuity
+System) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Windows desktop AI
+companion keeping conversations and model-written memories in an
+encrypted local vault, with owner corrections, linked forgetting and
+per-activity memory approvals.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>PCS (Personal Continuity System) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "PCS (Personal Continuity System)",
+      "description": "A Windows desktop AI companion keeping conversations and model-written memories in an encrypted local vault, with owner corrections, linked forgetting and per-activity memory approvals.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Windows desktop companion whose encrypted
+vault keeps every memory tied to the words it came from</p>
+          <h1>PCS (Personal Continuity System)</h1>
+          <p class="document-deck">A Windows desktop AI companion
+keeping conversations and model-written memories in an encrypted local
+vault, with owner corrections, linked forgetting and per-activity memory
+approvals.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/PCS-PersonalContinuitySystem/PCS">
+              <span>Source</span>
+              <strong>PCS-PersonalContinuitySystem/PCS</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/PCS-PersonalContinuitySystem/PCS/commit/4b2f66353d125f6268f09e731515f7509c42cd36" title="4b2f66353d125f6268f09e731515f7509c42cd36">
+              <span>Analyzed revision</span>
+              <code>4b2f6635…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/PCS-PersonalContinuitySystem--PCS" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>PCS-PersonalContinuitySystem--PCS</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>GPL-3.0-only
+in LICENSE and COPYRIGHT (Courtney Dickson), agreeing with
+source/pyproject.toml; no rider. Vendored third-party components keep
+their own terms, listed in THIRD_PARTY.md</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>121,235
+lines of Python in 388 modules under source/pcs and 40,092 lines of
+browser JavaScript; the memory core is storage.py (2,286 lines),
+vault_backend.py (1,830), memory_formation.py (1,412), memory_threads.py
+(1,170), memory.py (1,111), retrieval_index.py (913), memory_recall.py
+(870) and storage_memories.py (680)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>41
+commits from 20 September to 15 December 2026; 40 upload the README,
+images and release files through the web interface, and the pin adds the
+PCS 1.0.0 source as one commit of 2,185 files</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,044
+Python and 224 JavaScript test files under source/tests, 9,208 Python
+test functions by a grep for def test_; the CI recipe sits at
+source/.github/workflows, a path GitHub does not run</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>PCS is a single-user Windows desktop companion that sits between a
+person and a chosen conversation model, cloud or local, and keeps the
+conversation, the memories a model draws from it and the person's notes
+in one encrypted vault on the PC. The notable part is provenance and
+custody. Every memory names the saved turns it came from and keeps its
+earlier wording, automated rewrites within a twenty-revision window, and
+the host checks every model draft against what it actually supplied. The
+weak part is belief. A model-written memory is live the moment it is
+committed, and a forgotten fact comes back the next time it is said.</p>
+<p>The design treats the model as an untrusted writer and the host as
+the owner of identity, revision and permission. Formation runs in the
+background through a separately chosen memory model. Corrections are the
+owner's own words, attributed to the owner, and the formation pass
+refuses to revise them (<code>source/pcs/memory_formation.py:944</code>,
+<code>:489-490</code>). Deletion is previewed, bound by a digest, and
+reaches revisions and derived reflections. Under a story activity with
+spoiler limits, recall is replaced by a bundle the owner approved for
+that exact scope.</p>
+<p>The weaknesses are the ones that follow from that division. There is
+no candidate state between a model's draft and a memory the next
+conversation reads. The only review queue is for links and lessons
+between memories, not for memories. Forgetting removes the source turns
+and records a text-free tombstone keyed on the turn, so nothing stops
+re-extraction from a later conversation, and the preview says so in as
+many words (<code>source/pcs/memory_corrections.py:52</code>).</p>
+<p><strong>Licence.</strong> GPL-3.0-only, and the tree states that what
+it ships is not enough to reproduce or test the release. The developer
+README names the owner's build and test scripts and marks them
+<em>"private; these scripts are not in the source"</em>
+(<code>source/docs/developer/README.md:15</code>), and marks its own
+rebuild steps <strong>not confirmed</strong> where they go beyond the
+files (<code>:35</code>, <code>:45</code>). The test workflow skips six
+suites because their <em>"Frozen workspace-only controls are not part of
+a source checkout"</em>
+(<code>source/.github/workflows/tests.yml:43-44</code>). That workflow
+sits under <code>source/</code>, where GitHub does not run it. The whole
+application arrived in one commit of 2,185 files on 15 December 2026, so
+no history behind any line is public.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A saved turn is evidence. A memory is a model's account of some of
+those turns, with a pointer back to them. Neither carries a truth
+status, and the host's own docstring says it does not grade meaning
+(<code>source/pcs/memory.py:1-8</code>).</p>
+<p><strong>How a memory comes to exist.</strong> A turn is saved as a
+source record when the conversation is a saving one. Later, at a quiet
+moment or at Stop, a formation pass hands a batch of pending turns and
+candidate existing memories to the memory model. The model proposes new
+memories or revisions, each citing source ids it was given. The host
+refuses a draft that cites an id it did not supply, cites only assistant
+turns, revises an owner-written memory, or shrinks an account past a
+guard, and commits the rest atomically against an epoch
+(<code>source/pcs/memory_formation.py:470-540</code>,
+<code>source/pcs/storage_processing.py:169-190</code>). A committed
+memory carries the writer tag <code>model</code> with its provider and
+model (<code>source/pcs/memory_authorship.py:69-83</code>).</p>
+<p><strong>How it changes.</strong> Every revision keeps its predecessor
+as a history row (<code>source/pcs/storage.py:2083</code>). The owner
+corrects through a preview of kind <code>incorrect</code>,
+<code>changed</code> or <code>scope</code>. The commit stores the
+owner's exact words as the new revision under writer <code>owner</code>,
+recording which previous revision it replaces and whether that account
+was wrong or merely historical
+(<code>source/pcs/memory_corrections.py:65-67</code>,
+<code>source/pcs/storage_memories.py:557-567</code>). From then on
+formation may cite it but not revise it.</p>
+<p><strong>How it stops.</strong> Forgetting is deletion. The memory,
+its retained revisions, dependent reflections and, by default, its
+linked turns are removed in one transaction. Optionally so are the other
+saved turns of the conversations those turns belonged to
+(<code>source/pcs/storage_memories.py:597-659</code>). A deleted turn
+leaves a tombstone holding its id, deletion time and conversation
+position, and no text
+(<code>source/pcs/source_omissions.py:30-37</code>). Nothing else ends a
+memory. The one function that removes memory records,
+<code>remove_memories</code>, is called only by the two deletion paths,
+and there is no expiry, decay or rejected state
+(<code>source/pcs/memory_dependencies.py:227</code>).</p>
+<p><strong>A second, owner-kept layer.</strong> The memory-threads
+journal holds the owner's links between memories
+(<code>changed_into</code>, <code>because_of</code>), settled marks on
+exact revisions and named lessons
+(<code>source/pcs/memory_threads.py:1-11</code>). The conversation model
+can only suggest a link or lesson. A suggestion stays out of recall
+until the owner accepts it in the browser.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A model's draft becomes a live memory after host checks with no candidate state; the owner's corrections are protected, forgetting is keyed on turns, and only suggested links and lessons wait for the owner</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A model&#39;s draft becomes a live memory after host checks with no candidate state; the owner&#39;s corrections are protected, forgetting is keyed on turns, and only suggested links and lessons wait for the owner
+flowchart TD
+  turn[&quot;Saved turn&lt;br/&gt;source record&quot;]
+  turn --&gt; form[&quot;Formation pass&lt;br/&gt;memory model drafts&quot;]
+  form --&gt; checks{&quot;Host validators:&lt;br/&gt;supplied ids only,&lt;br/&gt;owner revision protected&quot;}
+  checks --&gt;|&quot;refused&quot;| none[&quot;Nothing committed&lt;br/&gt;turn stays pending&quot;]
+  checks --&gt;|&quot;accepted&quot;| mem[&quot;Live memory&lt;br/&gt;writer: model&quot;]
+  mem --&gt; fix[&quot;Owner correction&lt;br/&gt;writer: owner&quot;]
+  fix --&gt; kept[&quot;Formation may cite&lt;br/&gt;but not revise&quot;]
+  kept ~~~ scope
+  scope{&quot;Story scope with&lt;br/&gt;spoiler limits?&quot;}
+  scope --&gt;|&quot;no&quot;| search[&quot;BM25 + vector&lt;br/&gt;model selects&quot;]
+  scope --&gt;|&quot;yes&quot;| approved[&quot;Owner-approved&lt;br/&gt;revisions only&quot;]
+  approved ~~~ forget
+  forget[&quot;Forget: memory,&lt;br/&gt;revisions, turns&quot;]
+  forget --&gt; tomb[&quot;Turn tombstone:&lt;br/&gt;id, time, position&quot;]
+  tomb --&gt; again[&quot;Same fact said later&lt;br/&gt;is learned again&quot;]
+  again ~~~ sugg
+  sugg[&quot;suggest_memory_thread&lt;br/&gt;link or lesson&quot;]
+  sugg --&gt; queue[&quot;Suggestions list&lt;br/&gt;not read by recall&quot;]
+  queue --&gt;|&quot;owner Accept&lt;br/&gt;in browser&quot;| lesson[&quot;Link or lesson&lt;br/&gt;reaches recall&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>PCS is a Python 3.12+ FastAPI host started by a C# launcher, serving
+a browser UI on localhost (<code>source/pcs/server.py</code>). The
+browser exchanges a single-use launch code for an in-memory bearer token
+(<code>source/pcs/launch_auth.py:1-14</code>). Conversation runs over
+each provider's own transport: Gemini Live, OpenAI Realtime and text,
+ChatGPT sign-in, Claude, Meta, Qwen, OpenRouter, or a pinned local Gemma
+model, downloaded separately. A separately configurable memory model
+does formation and recall selection.</p>
+<p>Everything durable is one vault file. <code>vault_backend.py</code>
+stores encrypted JSON records in an ordinary SQLite container whose four
+tables hold only a header, an encrypted root, 256 encrypted catalogue
+shards and ciphertext rows in random slots
+(<code>source/pcs/vault_backend.py:1-12</code>, <code>:79-84</code>).
+Names are namespaced: <code>memory/</code>, <code>source/</code>,
+<code>tombstone/</code> and others
+(<code>source/pcs/storage.py:300</code>). The lexical and vector indexes
+are rebuilt in process memory on unlock and never written as plaintext
+(<code>source/pcs/retrieval_index.py:1-22</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The release is a 43 MB Windows ZIP with an offline Python runtime and
+pinned wheels. Storing a turn needs no key. Forming memories needs the
+memory model, which is a cloud API key or the local runtime. The vault
+is not human-readable; <em>Export everything</em> writes an unencrypted
+ZIP of plain text that PCS cannot restore from, per the README. The
+backend's own docstring states two limits: replacing the vault with an
+older valid copy is not detected, and deletion removes current rows, not
+backups or remnants on disk
+(<code>source/pcs/vault_backend.py:9-12</code>). Linux and macOS builds
+are archived experiments, per the README.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>Vault.add_source</code> saves one
+turn with its session, role, origin and conversation order
+(<code>source/pcs/storage.py:1951</code>).</li>
+<li><strong>Formation.</strong> <code>FormationWorkflow</code> builds a
+batch, asks the memory model under <code>FORMATION_INSTRUCTION</code>
+(<code>source/pcs/memory_contracts.py</code>), validates proposals in
+<code>_formation_proposals</code>
+(<code>source/pcs/memory_formation.py:459-540</code>), runs a placement
+check by a second model call
+(<code>source/pcs/memory_formation.py:638-676</code>,
+<code>source/pcs/formation_placement.py:1-11</code>), and commits
+through <code>commit_processing</code>, which refuses a stale epoch or a
+consumed turn
+(<code>source/pcs/storage_processing.py:169-190</code>).</li>
+<li><strong>Explicit remember.</strong>
+<code>remember_current_input</code> takes no arguments; an independent
+worker interprets the current human input and commits through
+<code>put_requested_interpretation</code>, which records a
+<code>requested_revision</code> intent from the host, not from the model
+(<code>source/pcs/requested_memory.py:1-6</code>,
+<code>source/pcs/storage_memories.py:494-555</code>).</li>
+<li><strong>Retrieval.</strong> <code>RecallWorkflow.recall</code>
+searches the index, ranks owner-settled revisions first
+(<code>source/pcs/memory_recall.py:543-544</code>), inspects candidates
+within byte and count budgets, and lets the memory model select with
+required corrections attached
+(<code>source/pcs/memory_recall.py:32-97</code>,
+<code>:387</code>).</li>
+<li><strong>Correction.</strong> <code>memory_corrections.preview</code>
+and <code>commit</code>, behind
+<code>/api/memories/{id}/correction/preview</code> and
+<code>/commit</code>
+(<code>source/pcs/memory_corrections.py:40-115</code>,
+<code>source/pcs/memory_routes.py:160</code>, <code>:179</code>).</li>
+<li><strong>Forgetting.</strong> <code>delete_memory</code> and
+<code>delete_source</code> require a deletion preview whose scope they
+recompute (<code>source/pcs/storage_memories.py:597-680</code>,
+<code>source/pcs/learning_store.py:1064</code>); every turn removal goes
+through <code>_forget_source</code>, which writes the tombstone
+(<code>source/pcs/storage_memories.py:18-25</code>), and the commit
+validator refuses a turn deletion without one
+(<code>source/pcs/source_omissions.py:90-92</code>).</li>
+<li><strong>Threads.</strong> <code>MemoryThreadStore</code> mutations
+and the <code>suggest</code> queue
+(<code>source/pcs/memory_threads.py:868-1088</code>), the browser route
+(<code>source/pcs/memory_thread_routes.py:48-60</code>) and the model's
+tool (<code>source/pcs/memory_threads.py:1091-1170</code>).</li>
+<li><strong>Activity approvals.</strong>
+<code>activity_memory.preview</code>, <code>commit</code>,
+<code>revoke</code> and <code>projection</code>
+(<code>source/pcs/activity_memory.py</code>), behind
+<code>/api/companion/memory-approvals/*</code>
+(<code>source/pcs/activity_memory_routes.py:39-123</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>memory/&lt;mem_id&gt;   {id, revision, created_at, updated_at, payload (free JSON),
+                   source_ids[], search_text, embedding, embedding_model,
+                   authorship {kind: model|owner|unknown, provider, model},
+                   revision_intent?, memory_dependencies?, startup_anchor?}
+revisions         &lt;mem_id&gt;/&lt;n&gt;: the previous record, minus embedding
+source/&lt;src_id&gt;   {id, revision, session_id, role, origin, text, sequence,
+                   conversation_order?, created_at}
+tombstone/&lt;src&gt;   {id, deleted_at, omission {session_id, sequence, order?}}
+memory_threads    {links[], settled[], lessons[], suggestions[], operations[]}
+settings          activity_memory_permissions: {scope, scope_sha256,
+                   memory_refs[], closure_refs[], bundle_sha256} x 8</code></pre>
+<p>The payload has no schema; the model chooses its fields and the host
+never removes them
+(<code>source/pcs/memory_output_schema.py:1-5</code>). An owner
+correction adds an <code>owner_correction</code> envelope with the kind
+and previous revision
+(<code>source/pcs/memory_corrections.py:65-67</code>). Timestamps are
+record times only, and the recall instruction says so: <em>"All
+timestamps are saved times, not event dates or the dates a belief
+applied"</em> (<code>source/pcs/memory_threads.py:68-69</code>).</p>
+<p>Revision history is bounded. The original and the latest twenty
+predecessors are always kept. An older automated revision is pruned when
+nothing depends on it and its sources stay represented; owner and
+requested revisions are never pruned
+(<code>source/pcs/revision_history.py:12-19</code>,
+<code>source/pcs/storage.py:2101-2105</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The index scores current payload words by BM25 and stored embeddings
+by exact cosine within a model and dimension partition, and fuses the
+two candidate lists by reciprocal rank. History and source text are not
+indexed, and the host's owner-correction envelope is not searchable
+(<code>source/pcs/retrieval_index.py:1-22</code>). The memory model then
+plans queries, inspects whole candidate records with their source turns,
+and selects; a selected record must bring its current correction
+ancestry with it
+(<code>source/pcs/memory_contracts.py:426-445</code>).</p>
+<p>Two other paths deliver memory without a tool call. <em>Arriving
+memory</em> adds at most three saved memories or turns that share
+distinctive words with the user's turn, by BM25 with no model call
+(<code>source/pcs/arriving_memory.py:1-25</code>). It is off under any
+activity scope (<code>source/pcs/arriving_delivery.py:91-98</code>). A
+bounded startup map and the prepared continuity summary go into each
+conversation's instructions
+(<code>source/pcs/startup_context.py</code>).</p>
+<p>After a correction the old wording and vectors leave the index at
+once (<code>source/tests/test_retrieval_index.py:30-41</code>). The new
+revision has no vector until a maintenance pass embeds it, which the
+correction preview tells the owner
+(<code>source/pcs/memory_inspection.py:22-26</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Formation does not block the conversation. It runs over saved turns
+at quiet moments or at Stop, defers when a turn arrives, and leaves
+turns pending when it fails, so the lag before a memory is retrievable
+is one quiet interval or one session
+(<code>source/pcs/memory_formation.py:1235</code>). No pass rewrites the
+whole store; each takes a batch of pending turns and at most eight
+proposals (<code>source/pcs/storage_processing.py:176</code>).</p>
+<p>The host's checks are mechanical and specific. A draft may cite only
+supplied turn ids, may not rest on assistant turns alone, may not revise
+an owner-written memory, may not repeat an update, and may not shrink an
+existing account past a size guard
+(<code>source/pcs/memory_formation.py:470-540</code>). A second model
+call checks whether new passages were filed under an unrelated account,
+and its verdict is <em>"never evidence, never stored"</em>
+(<code>source/pcs/formation_placement.py:1-11</code>). Deduplication is
+the memory model's job: it is shown candidate memories and told to
+revise rather than duplicate.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The conversation model has five memory verbs:
+<code>recall_memory</code>, <code>read_memory</code>,
+<code>read_recall_original</code>, <code>remember_current_input</code>
+and <code>suggest_memory_thread</code>
+(<code>source/pcs/provider_tools.py:116-124</code>, <code>:113</code>,
+<code>:126</code>). None deletes, settles or approves.
+<code>remember_current_input</code> carries no text; the host interprets
+the user's own recent words in a separate call, and only that
+interpretation can create or revise a memory. Writing is otherwise the
+background pass's job, not the conversation model's.</p>
+<p>Disclosure of original turns to a cloud model needs a consent receipt
+that names the conversation and memory provider and model; a change of
+destination voids it
+(<code>source/pcs/evidence_admission.py:18-69</code>). Formation itself
+sends turns and candidate memories to the memory provider whenever
+memory is on, and the processor's docstring treats every candidate as
+provider disclosure (<code>source/pcs/memory.py:5-8</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance holds end to end.</strong> A memory cites turn ids
+the host supplied, the writer tag is set by the host and never read from
+the payload, and a memory whose turns were later forgotten reports them
+as unavailable rather than dropping the link
+(<code>source/pcs/storage_memories.py:126-135</code>). The instruction
+to every memory model repeats that an authorship field inside a payload
+is unverified content
+(<code>source/pcs/memory_authorship.py:102-110</code>).</p>
+<p><strong>Nothing withholds a model-written memory.</strong> The writer
+tag distinguishes model from owner, and the owner's settled mark ranks a
+revision first, but both are used for ranking and prose framing only
+(<code>source/pcs/memory_threads.py:489-504</code>). A wrong model
+memory is recalled until a later pass revises it or the owner corrects
+or forgets it.</p>
+<p><strong>The trust state lives one layer up, on PCS's own
+views.</strong> The Perspective store, off by default
+(<code>source/pcs/perspective_store.py:28</code>), keeps views,
+interests and inquiries that PCS forms about the person, each citing the
+memories or turns it rests on. Each carries a stored state and a
+<code>needs_review</code> latch (<code>:26</code>). Every vault commit
+runs the reconciler (<code>source/pcs/storage.py:1387</code>), which
+latches a view when a cited memory or turn is corrected, and latches its
+descendants in turn (<code>:500-532</code>). Search and the startup
+frontier leave latched, parked and retired views out (<code>:768</code>,
+<code>:901</code>). That is the <code>trust_state</code> mark, and it
+reaches only these views. A memory the views rest on has no such
+state.</p>
+<p><strong>A forgotten fact can come back.</strong> The tombstone holds
+the turn's id and position so that episode reconstruction does not join
+passages across the gap
+(<code>source/pcs/source_omissions.py:1-5</code>). It holds no value,
+and formation does not consult it. The deletion preview states the
+limit: <em>"unlinked copies and future conversations are outside this
+deletion"</em> (<code>source/pcs/memory_corrections.py:52</code>). Owner
+protection is keyed on the memory id, so a new memory restating a
+corrected value is admissible. This is why <code>tombstone</code> is
+withheld.</p>
+<p><strong>The strict scope stops at the conversation model.</strong>
+<code>memory_formation.py</code>, <code>memory.py</code>,
+<code>storage_processing.py</code> and <code>background.py</code> never
+reference the activity scope, so a formation pass during a story session
+reads unapproved memories as candidates. That pass goes to the memory
+model, not to the conversation, so the spoiler boundary holds; the
+disclosure boundary is the memory provider's.</p>
+<p><strong>Encryption covers the device, not rollback.</strong> Rows are
+AES-GCM under a key derived from the passphrase; an older valid copy of
+the vault opens without complaint
+(<code>source/pcs/vault_backend.py:9-12</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific to the mechanisms above. The
+memory-threads tests assert that a suggestion leaves links and lessons
+empty until accepted
+(<code>source/tests/test_memory_threads_0_9_106.py:91-109</code>). The
+activity tests assert that no approval transfers across a changed scope
+field
+(<code>source/tests/test_activity_memory_approvals.py:89-95</code>), and
+that strict recall never enters unrestricted search and never carries an
+unapproved account (<code>:136-158</code>). The deletion tests seed a
+name across a memory, its conversation and a second conversation, and
+assert after forgetting that the name survives only in the second
+(<code>source/tests/test_deleted_context_0163.py:74-99</code>).</p>
+<p>The CI recipe runs Python on Ubuntu and Windows, the JavaScript
+suite, a Playwright journey and ruff, skipping six suites
+(<code>source/.github/workflows/tests.yml:43-53</code>). It lives under
+<code>source/</code>, so GitHub runs none of it for this repository. I
+ran nothing.</p>
+<p><code>source/support/</code> holds evaluation harnesses with
+synthetic cases: memory quality, behaviour quality, memory navigation,
+semantic formation and conversation quality. They prepare prompts and
+blank review sheets; a pass needs an identified reviewer
+(<code>source/docs/developer/MEMORY_QUALITY_EVALUATION.md</code>). No
+scored run is committed, and the release notes describe live results in
+prose. No paper is associated with the project.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the writer outside the payload and let the host stamp
+it.</strong> A model cannot relabel its draft as the owner's, and every
+read can tell the two apart.</li>
+<li><strong>Make the owner's correction a revision automatic passes may
+not touch.</strong> Keep the replaced wording in history and record
+whether it was wrong or only out of date.</li>
+<li><strong>Bind a destructive action to the preview the person
+read.</strong> Recompute the scope at commit and refuse on any
+difference.</li>
+<li><strong>Replace search, not filter it, under a hard
+boundary.</strong> An approved bundle keyed by a digest of the scope
+cannot leak through a ranker, a planner or a paging path.</li>
+<li><strong>Give the model a suggest verb and no accept verb</strong>
+for anything a person should own.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A tombstone keyed on the deleted record.</strong> It answers
+"where was the gap" and not "never again"; key the rejection on the
+value if forgetting must hold across conversations.</li>
+<li><strong>A model draft that is live on commit</strong> when the
+product promises that the person is in charge of what it remembers. A
+candidate state costs one filter.</li>
+<li><strong>A boundary that covers the conversation and not the
+background pass</strong> without saying so to the person who set
+it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is a finished consumer product for one person on Windows, not a
+memory library. It suits a reader studying provenance, correction
+custody and disclosure control in a companion, and the code is unusually
+explicit about what each guarantee does not cover. It does not suit
+anyone wanting a component: the memory layer is woven through a
+120,000-line application, the history is one commit, and the build and
+test workflow is partly private. A team that needs memory to stay
+forgotten, or a review gate on what the model believes, has to add
+both.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Was a value-keyed refusal considered for forgetting, given that the
+deletion preview already names the gap?</li>
+<li>Will a candidate state for automatic memories follow the suggestion
+queue that links and lessons already have?</li>
+<li>Is the CI recipe run anywhere, and what do the six excluded suites
+cover?</li>
+<li>Does the formation pass need to respect a strict story scope when
+the memory provider differs from the conversation provider?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>source/pcs/vault_backend.py</code>,
+<code>source/pcs/storage.py</code> (<code>_put</code>,
+<code>_retention_prune</code>),
+<code>source/pcs/storage_memories.py</code>,
+<code>source/pcs/source_omissions.py</code>,
+<code>source/pcs/revision_history.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>source/pcs/memory_formation.py</code>,
+<code>source/pcs/memory_contracts.py</code>,
+<code>source/pcs/formation_placement.py</code>,
+<code>source/pcs/storage_processing.py</code>,
+<code>source/pcs/requested_memory.py</code>,
+<code>source/pcs/memory_authorship.py</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>source/pcs/retrieval_index.py</code>,
+<code>source/pcs/memory_recall.py</code>,
+<code>source/pcs/arriving_memory.py</code>,
+<code>source/pcs/arriving_delivery.py</code>.</li>
+<li><strong>Correction and forgetting:</strong>
+<code>source/pcs/memory_corrections.py</code>,
+<code>source/pcs/learning_store.py</code>
+(<code>require_deletion_preview</code>),
+<code>source/pcs/memory_routes.py</code>.</li>
+<li><strong>Owner layer and scope:</strong>
+<code>source/pcs/memory_threads.py</code>,
+<code>source/pcs/memory_thread_routes.py</code>,
+<code>source/pcs/activity_memory.py</code>,
+<code>source/pcs/companion_scope.py</code>,
+<code>source/pcs/evidence_admission.py</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>source/tests/test_memory_threads_0_9_106.py</code>,
+<code>source/tests/test_activity_memory_approvals.py</code>,
+<code>source/tests/test_retrieval_index.py</code>,
+<code>source/tests/test_deleted_context_0163.py</code>,
+<code>source/support/memory_quality_eval.py</code>,
+<code>source/.github/workflows/tests.yml</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the repository root at the pin.
+Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E '"name": "(accept|approve|settle|resolve|dismiss)' -- source/pcs</code>
+— no match; control
+<code>git grep -c -E '"name": "suggest_memory_thread"' -- source/pcs</code>
+— 1, in <code>memory_threads.py</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_until|valid_at|occurred_at|effective_at' -- source/pcs</code>
+— <code>costs.py</code>, <code>cost_catalog.py</code> and
+<code>cost_meter.py</code> only, all price-card validity.</li>
+<li><code>git grep -n -i -E 'append-only|audit log|audit trail' -- source/pcs</code>
+— prompt-assembly comments and <code>storage_episodes.py:70</code> on
+saved turns; no mutation log. Control
+<code>git grep -c -i -E 'tombstone' -- source/pcs/source_omissions.py</code>
+— 12.</li>
+<li><code>git grep -n -E 'strict_scope|companion_scope' -- source/pcs/memory_formation.py source/pcs/memory.py source/pcs/storage_processing.py source/pcs/background.py</code>
+— no match; control
+<code>git grep -c -E 'strict_scope' -- source/pcs/memory_recall.py</code>
+— 2.</li>
+<li><code>git grep -n -E 'source_tombstones"\]\[' -- source/pcs</code> —
+one writer, <code>source_omissions.py:36</code>.</li>
+<li><code>git grep -n -E 'settled_first|settled_ids' -- source/pcs</code>
+— <code>memory_recall.py:543-544</code> for ordering and
+<code>memory_areas.py</code> for counts; no read excludes an unsettled
+record.</li>
+<li><code>git grep -n -i -E '(^|[^[:alnum:]_])(ttl|decay|expires_at)([^[:alnum:]_]|$)' -- source/pcs/storage.py source/pcs/storage_memories.py source/pcs/memory_formation.py source/pcs/memory_recall.py source/pcs/retrieval_index.py</code>
+— no match; control with <code>expired</code> against
+<code>source/pcs/memory_threads.py</code> — 9.</li>
+<li><code>git grep -n -E 'remove_memories\(' -- source/pcs</code> — the
+definition and <code>storage_memories.py:629</code>, <code>:674</code>,
+inside <code>delete_memory</code> and <code>delete_source</code>.</li>
+<li><code>git ls-files | grep -E '(^|/)\.github/workflows/'</code> —
+<code>source/.github/workflows/linux-preview.yml</code> and
+<code>tests.yml</code> only; the root <code>.github</code> holds
+<code>FUNDING.yml</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/PCS-PersonalContinuitySystem/PCS/commit/4b2f66353d125f6268f09e731515f7509c42cd36"><code class="commit-id" title="4b2f66353d125f6268f09e731515f7509c42cd36">4b2f6635…</code></a>
+— first report, at the commit adding the PCS 1.0.0 source, dated 15
+December 2026. Four marks: <code>scope_enforced</code> and
+<code>negative_eval</code> on the story-activity approvals,
+<code>human_review</code> on suggested links and lessons,
+<code>trust_state</code> on the opt-in Perspective store (<a
+href="#9-reliability-safety-and-trust">section 9</a> carries the
+withheld ones). Screened before reading: no auto-run surface,
+<code>source/tests/conftest.py</code> executes under pytest,
+<code>source/pyproject.toml</code> inside the cooldown. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

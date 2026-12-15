@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1029 reports.**
+**This page covers all 1030 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9613,3 +9613,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 67,713 lines of Go; 645 commits from 26 July 2025 to 29 October 2026; 1,622 Go test functions in 264 files, run in CI with the race detector on two packages. No capability marks; no benchmark is committed.
 - Study when: you are giving agents a shared, human-curated notebook and need per-task focus, optimistic concurrency and a trash that remembers why.
 - Do not copy when: the cap must hold against the agent itself, corrections must leave a record, or you need to audit the server that stores the data.
+
+### [`pcs`](../systems/pcs/)
+- Best idea: The host owns identity and the model owns meaning, enforced at commit: a draft may cite only turn ids the host supplied, may not rest on assistant turns alone, and may not revise an owner-written memory (`source/pcs/memory_formation.py:470-540`, `:944`).
+- Second idea: Under a hard boundary, replace search rather than filter it: a story activity with spoiler limits serves only the revisions the owner approved for a SHA-256 digest of that exact scope, and refuses every other read (`source/pcs/activity_memory.py:186-212`, `source/pcs/memory_recall.py:401-421`).
+- Biggest risk: A model-written memory is live at commit with no candidate state, and nothing withholds it until a later pass or the owner changes it (`source/pcs/storage_processing.py:169-190`, `source/pcs/memory_threads.py:489-504`).
+- Second risk: Forgetting is keyed on the deleted turn, not the value, so the same fact said in a later conversation is learned again (`source/pcs/source_omissions.py:30-37`, `source/pcs/memory_corrections.py:52`).
+- Most reusable component: The previewed, digest-bound correction and deletion pair, with the writer stamped outside the payload (`source/pcs/memory_corrections.py:40-115`, `source/pcs/memory_authorship.py:69-83`).
+- Maturity impression: GPL-3.0-only; 121,235 lines of Python in 388 modules plus 40,092 lines of browser JavaScript; 41 commits from 20 September to 15 December 2026, the source arriving as one commit of 2,185 files; 1,044 Python and 224 JavaScript test files, with a CI recipe under `source/.github/workflows` that GitHub does not run from that path and six suites that need private workspace controls.
+- Study when: You are building a single-person companion whose memory must stay attributable, correctable in the person's own words, and disclosed to cloud models only under explicit consent.
+- Do not copy when: You need a reusable memory component, memory that stays forgotten across conversations, or a review gate before a model's interpretation is used.

@@ -265,6 +265,8 @@ In [marm-memory](../../systems/marm-memory/) the bundled console is not the seco
 
 **[Graphium](../../systems/graphium/) lets an outside assistant propose an edit and gives only the person the verb that applies it.** `propose_note_revision` applies replace, insert and delete by block id to a copy, writes the copy to `appdata/` and leaves the note byte-identical; the app shows the diff, the person adopts selected changes as a new version or dismisses the offer, and an unadopted offer expires after 14 days (`src/mcp/note-revision-offer.ts:310-400`, `src/note-app.tsx:8520-8557`). No MCP tool adopts. The surface covers edits to existing notes only: `create_note` writes a new note at once under `source: "human"`, so a correction the assistant files as a new note bypasses it.
 
+**[PCS](../../systems/pcs/) types the owner's correction and puts it out of the background writer's reach.** The owner chooses `incorrect`, `changed` or `scope`, reads a preview whose digest the commit recomputes, and the new revision stores the owner's exact words under writer `owner`, recording whether the replaced account was wrong or only historical (`source/pcs/memory_corrections.py:40-115`). The formation pass may cite an owner-written memory and may not revise it (`source/pcs/memory_formation.py:944`, `:489-490`). A model can still write a new memory restating the corrected value, since the protection is keyed on the record. **Protecting the corrected record is not the same as protecting the correction.**
+
 ## Tests to write first
 
 - Edit a unit, then run the automatic pass, and assert the edit survives.
