@@ -182,6 +182,18 @@ LOCKFILES = [
     "Cargo.lock", "go.sum", "composer.lock", "Gemfile.lock",
     "bun.lock", "bun.lockb",
 ]
+# Lockfiles named by a pattern rather than a fixed name: rye and `uv pip
+# compile` write requirements.lock and requirements-dev.lock, and PEP 751
+# names pylock.toml or pylock.<name>.toml. Matched in one directory only.
+LOCKFILE_GLOBS = ["requirements*.lock", "pylock.toml", "pylock.*.toml"]
+
+
+def lockfiles_in(directory: Path) -> list:
+    """Every lockfile directly inside `directory`, by fixed name or pattern."""
+    found = [lf for lf in LOCKFILES if (directory / lf).is_file()]
+    for pattern in LOCKFILE_GLOBS:
+        found += sorted(p.name for p in directory.glob(pattern) if p.is_file() and p.name not in found)
+    return found
 
 # A requirement line that does not pin to an exact version.
 UNPINNED_REQ = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*(.*)$")
@@ -358,6 +370,41 @@ def plugin_self_test() -> int:
     return 0
 
 
+def lockfile_self_test() -> int:
+    """A Python manifest beside a pattern-named lockfile is not FLOAT."""
+    import tempfile
+    def build(files: dict) -> list:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            for name, body in files.items():
+                path = base / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(body)
+            out: list = []
+            scan_python(base, out)
+            return sorted(p for kind, p, _ in out if kind == "FLOAT")
+    pyproject = '[project]\nname = "x"\ndependencies = ["requests"]\n'
+    locked = "requests==2.32.5 --hash=sha256:00\n"
+    cases = [
+        ("a pyproject alone floats", {"pyproject.toml": pyproject}, ["pyproject.toml"]),
+        ("rye/uv requirements.lock pins it", {"pyproject.toml": pyproject, "requirements.lock": locked}, []),
+        ("a variant requirements-dev.lock pins it",
+         {"src/pyproject.toml": pyproject, "src/requirements-dev.lock": locked}, []),
+        ("a PEP 751 pylock.toml pins it", {"pyproject.toml": pyproject, "pylock.toml": locked}, []),
+        ("a lockfile in another directory does not",
+         {"a/pyproject.toml": pyproject, "b/requirements.lock": locked}, ["a/pyproject.toml"]),
+        ("a directory named like a lockfile does not",
+         {"pyproject.toml": pyproject, "requirements.lock/x": ""}, ["pyproject.toml"]),
+    ]
+    for name, files, expected in cases:
+        got = build(files)
+        if got != sorted(expected):
+            print(f"self-test failed: {name}: got {got}, expected {sorted(expected)}", file=sys.stderr)
+            return 1
+    print(f"self-test: {len(cases)} lockfile controls passed")
+    return 0
+
+
 def scan_agent_text(root: Path, out: list) -> int:
     scanned = 0
     for name in AGENT_FILES:
@@ -397,7 +444,7 @@ def scan_npm(root: Path, out: list) -> int:
         if remote:
             out.append(("FLOAT", where, f"{len(remote)} dependenc(ies) from a non-registry source: {', '.join(remote[:6])}"))
         if floating:
-            lock = any((pkg.parent / lf).exists() for lf in LOCKFILES)
+            lock = bool(lockfiles_in(pkg.parent))
             note = "no lockfile beside it" if not lock else "lockfile present, so resolution is reproducible today"
             out.append(("FLOAT", where, f"{len(floating)} floating range(s) — {note}: {', '.join(floating[:6])}"))
     return scanned
@@ -427,7 +474,7 @@ def scan_python(root: Path, out: list) -> int:
             if any(part in ("node_modules", ".venv", "venv") for part in p.parts):
                 continue
             scanned += 1
-            if not any((p.parent / lf).exists() for lf in LOCKFILES):
+            if not lockfiles_in(p.parent):
                 out.append(("FLOAT", rel(root, p), "declares dependencies with no lockfile beside it"))
     return scanned
 
@@ -591,7 +638,7 @@ def scan_dependency_age(root: Path, out: list) -> int:
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(days=COOLDOWN_DAYS)
     scanned = 0
-    for name in LOCKFILES + DEP_MANIFESTS:
+    for name in LOCKFILES + LOCKFILE_GLOBS + DEP_MANIFESTS:
         for p in sorted(root.rglob(name)):
             if any(part in ("node_modules", ".venv", "venv", ".git") for part in p.parts):
                 continue
@@ -601,12 +648,14 @@ def scan_dependency_age(root: Path, out: list) -> int:
                 continue
             scanned += 1
             age = (now - when).days
-            locked = name in LOCKFILES
+            locked = name in LOCKFILES or name in LOCKFILE_GLOBS
             if when > cutoff:
                 out.append((
                     "FRESH", relpath,
                     f"changed {age} day(s) ago, inside the {COOLDOWN_DAYS}-day cooldown"
-                    + (" — `npm ci` would install exactly what this pins, however new that is"
+                    + ((" — `npm ci` would install exactly what this pins, however new that is"
+                        if name in ("package-lock.json", "npm-shrinkwrap.json")
+                        else " — installing from it reproduces exactly what it pins, however new that is")
                        if locked else " — resolution may pick up something published this week"),
                 ))
             elif locked:
@@ -618,7 +667,7 @@ def scan_dependency_age(root: Path, out: list) -> int:
 
 
 def scan_lockfiles(root: Path, out: list) -> None:
-    present = [lf for lf in LOCKFILES if (root / lf).exists()]
+    present = lockfiles_in(root)
     if present:
         out.append(("NOTE", "-", f"lockfile(s) present: {', '.join(present)}"))
 
@@ -628,7 +677,7 @@ SEVERITY = {"RUNS": 0, "FRESH": 1, "EXEC": 2, "FLOAT": 3, "AGENT": 4, "NOTE": 5}
 
 def main() -> int:
     if "--self-test" in sys.argv[1:]:
-        return plugin_self_test()
+        return plugin_self_test() or lockfile_self_test()
     ap = argparse.ArgumentParser()
     ap.add_argument("checkout")
     ap.add_argument("--json", action="store_true")
