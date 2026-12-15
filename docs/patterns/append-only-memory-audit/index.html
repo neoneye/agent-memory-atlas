@@ -1447,6 +1447,21 @@ rewrite the active row in place, and supersession rewrites the old row's
 No row names a writer beyond a caller-supplied <code>sourceId</code>.
 The listing answers which revisions exist, not what changed or who
 changed it.</p>
+<p><a href="../../systems/kgai/">kgai</a> has no state but its log, so
+coverage is structural. Every graph mutation is a decision event
+appended to a per-install NDJSON shard with the previous event's hash as
+parent, and the Kuzu graph is a projection replay rebuilds, skipping any
+event whose hash or decision id does not verify
+(<code>src/internal/store/store.go:910-947</code>,
+<code>src/internal/engine/engine.go:608-616</code>). Pulled S3 segments
+must continue each foreign shard's chain
+(<code>src/internal/store/store.go:732-776</code>). One path rewrites
+history: sync replaces a copied store's retired shard with the remote's
+version and re-records the unpushed tail under the new identity, keeping
+each decision and its date and recording nothing about the replacement
+(<code>src/internal/remote/objectsync.go:190-231</code>). The actor is
+the install's configured name, and a decision's <code>author</code> is
+whatever the payload says.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

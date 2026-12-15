@@ -640,6 +640,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [ContextMemory](../../systems/contextmemory/) names a route `/wiki/audit` and serves the revision table through it. The export lists an app's Global Wiki rows by `UpdatedAt` (`src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresGlobalWikiStore.cs:437-455`). A content change appends a revision, but a metadata-only change, an upsert with `overwrite: true` and the LLM digest rebuild all rewrite the active row in place, and supersession rewrites the old row's `UpdatedAt` (`:104-181`, `src/ContextMemory.Core/GlobalWiki/GlobalWikiService.cs:127-141`). No row names a writer beyond a caller-supplied `sourceId`. The listing answers which revisions exist, not what changed or who changed it.
 
+[kgai](../../systems/kgai/) has no state but its log, so coverage is structural. Every graph mutation is a decision event appended to a per-install NDJSON shard with the previous event's hash as parent, and the Kuzu graph is a projection replay rebuilds, skipping any event whose hash or decision id does not verify (`src/internal/store/store.go:910-947`, `src/internal/engine/engine.go:608-616`). Pulled S3 segments must continue each foreign shard's chain (`src/internal/store/store.go:732-776`). One path rewrites history: sync replaces a copied store's retired shard with the remote's version and re-records the unpushed tail under the new identity, keeping each decision and its date and recording nothing about the replacement (`src/internal/remote/objectsync.go:190-231`). The actor is the install's configured name, and a decision's `author` is whatever the payload says.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

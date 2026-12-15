@@ -345,6 +345,8 @@ date *"never decides which of two contradicting edges the graph retires"*
 
 [ContextMemory](../../systems/contextmemory/) keeps every revision under one window and writes its own actions into it. New content marks the active revision `superseded` and sets its `ValidTo` to the new `ValidFrom`, which the writer may backdate, and a delete sets `ValidTo` to now (`src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresGlobalWikiStore.cs:183-214`, `:231-254`). Search, grep and the MCP tools select `ValidFrom <= t < ValidTo`. `UpdatedAt` is overwritten at supersession and `CreatedAt` is the document's first insert, so no revision keeps its record time and no read asks what the store held on a date. On the default File store the as-of search prefilters on a token index built from current revisions, so a document deleted since is absent at every past instant (`src/ContextMemory.Infrastructure/Wiki/FileGlobalWikiStore.cs:298-342`, `:451-465`). The project's comparison page calls these *"bi-temporal markdown revisions"*.
 
+[kgai](../../systems/kgai/) keeps one clock and lets an import overwrite it. `recorded_at` is stamped at append, and a decision's `date`, offered for importing past decisions, replaces it; the Lamport number keeps ingest order but no time (`src/internal/store/store.go:929-931`, `src/internal/engine/engine.go:174-183`). `kg as-of` replays events whose `recorded_at` falls on or before the date (`src/internal/engine/reads.go:695-699`), so an ADR imported in December with a March date appears in an as-of-March graph, and no read can say what the store held in March.
+
 ## A third clock
 
 Two clocks answer *what was true* and *what did we believe*. The temporal

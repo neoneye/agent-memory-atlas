@@ -1137,6 +1137,17 @@ deleted since is absent at every past instant
 (<code>src/ContextMemory.Infrastructure/Wiki/FileGlobalWikiStore.cs:298-342</code>,
 <code>:451-465</code>). The project's comparison page calls these
 <em>"bi-temporal markdown revisions"</em>.</p>
+<p><a href="../../systems/kgai/">kgai</a> keeps one clock and lets an
+import overwrite it. <code>recorded_at</code> is stamped at append, and
+a decision's <code>date</code>, offered for importing past decisions,
+replaces it; the Lamport number keeps ingest order but no time
+(<code>src/internal/store/store.go:929-931</code>,
+<code>src/internal/engine/engine.go:174-183</code>).
+<code>kg as-of</code> replays events whose <code>recorded_at</code>
+falls on or before the date
+(<code>src/internal/engine/reads.go:695-699</code>), so an ADR imported
+in December with a March date appears in an as-of-March graph, and no
+read can say what the store held in March.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

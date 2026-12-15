@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1007 reports.**
+**This page covers all 1008 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9393,3 +9393,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 4,577 lines of Python in 19 modules, 11 commits from 3 July to 29 September 2026 by one author, version 0.2.0; 54 pytest functions in five files and 20 conformance cases across 16 guarantees committed with a CI workflow. Its calibration figures rest on private data. Two marks: `scope_enforced`, `negative_eval`; the hash-chained audit omits `--approve-all` and gap resolutions, so `audit_log` is withheld.
 - Study when: model extractions land in a graph you already run and every refusal needs a named reason, a proposal file and a versioned prior belief.
 - Do not copy when: the writer can run the CLI or set its own item fields and review must bind it, tenants share one store, or memory must be forgotten.
+
+### [`kgai`](../systems/kgai/)
+- Best idea: **supersession computed from authority.** A decision supersedes the heads only of elements it structurally changes; a bare upsert of an existing element attaches as a note or dead end and unseats nothing, so recording a rejected approach never resolves or forks a branch (`src/internal/engine/engine.go:337-345`, `:390-405`).
+- Second idea: the graph is a disposable projection of per-install hash-chained shards, replayed in `(lamport, hash)` order with unverified events skipped, and synced as write-once S3 segments so parallel writers cannot conflict textually (`src/internal/engine/engine.go:564-623`, `src/internal/remote/s3.go:126-135`).
+- Biggest risk: **`kg search` returns superseded decisions with no status**, while `kg context` filters them; the skill sends the agent to both before a change (`src/internal/engine/reads.go:739-781`).
+- Second risk: nothing can be erased or authenticated. There is no delete verb, segments are write-once, `author` is caller-supplied text, and `kg trust`, which approves a cloned repository's config, has no terminal check (`src/internal/engine/engine.go:297`).
+- Most reusable component: the reference resolver that binds a bare name to the existing element and refuses a contradicting kind unless the write declares `new_element` (`src/internal/engine/engine.go:212-288`).
+- Maturity impression: MIT, no rider, no SECURITY.md; 10,719 lines of non-test Go; 203 commits from 28 June 2026 to 13 December 2026; 140 Go test functions run in CI; a vendor SDE-bench run whose summary recomputes from the committed run files. Two marks.
+- Study when: a team's coding agents need the reasons behind structural decisions to survive sessions and people, with no server and lexical recall over a small graph.
+- Do not copy when: a recorded decision must be removable, its author trusted, or unrelated projects must share one store without seeing each other.

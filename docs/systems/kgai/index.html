@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Claude Code, Codex and Gemini
+CLI plugin that records coding decisions as hash-chained events and
+projects them into an element graph the agent queries.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="kgai — Agent Memory Atlas">
+    <meta property="og:description" content="A Claude Code, Codex and
+Gemini CLI plugin that records coding decisions as hash-chained events
+and projects them into an element graph the agent queries.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="kgai — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Claude Code, Codex and
+Gemini CLI plugin that records coding decisions as hash-chained events
+and projects them into an element graph the agent queries.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>kgai — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "kgai",
+      "description": "A Claude Code, Codex and Gemini CLI plugin that records coding decisions as hash-chained events and projects them into an element graph the agent queries.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A coding-agent decision log, event-sourced
+into a Kuzu element graph and synced through write-once S3 segments</p>
+          <h1>kgai</h1>
+          <p class="document-deck">A Claude Code, Codex and Gemini CLI
+plugin that records coding decisions as hash-chained events and projects
+them into an element graph the agent queries.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/kgaidev/kgai">
+              <span>Source</span>
+              <strong>kgaidev/kgai</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/kgaidev/kgai/commit/189a0637e4ffad72839a1afee113b77860799800" title="189a0637e4ffad72839a1afee113b77860799800">
+              <span>Analyzed revision</span>
+              <code>189a0637…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/kgaidev--kgai" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>kgaidev--kgai</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, copyright 2026 kgai maintainers; no rider. The README states
+the bundled Kuzu Go binding and libkuzu are MIT</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>10,719
+lines of non-test Go under src (the largest files are reads.go at 1,193
+lines, store.go at 987 and engine.go at 864), five shell hooks, a
+TypeScript Claude Code mod and a read-only VS Code
+extension</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>203
+commits from 28 June 2026 to 13 December 2026, 202 of them authored as
+kgai maintainers; plugin version 1.8.6</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>140
+Go test functions in 17 files, run by CI with go test ./...; shell
+suites for the installer and hooks; TypeScript tests for the mod and the
+editor extension</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>kgai is a team decision memory for coding agents. The agent records
+each structural choice as a decision: a title, a rationale and mutations
+over a small graph of domain elements such as
+<code>feature:Invoice</code>. Each decision is one hash-chained event in
+an append-only per-install NDJSON shard, projected into an embedded Kuzu
+graph, and synced between teammates as write-once S3 objects. The
+notable part is that the engine computes supersession itself: a decision
+that changes an element supersedes that element's current head
+decisions, and the recall path serves heads only, under a committed
+test. The weak part is the second read path. <code>kg search</code>
+returns superseded decisions with no status, the log keeps one clock,
+and nothing can erase a recorded rationale.</p>
+<p>It ships as a plugin for Claude Code and Codex from one manifest,
+plus a Gemini CLI extension. A skill and a Stop hook make the agent
+record without asking. Reading is tool-mediated: the skill tells the
+agent to run <code>kg search</code> or <code>kg context</code> before a
+non-trivial change, and no hook injects decisions at session start. The
+repository ships a vendor run on SDE-bench whose committed per-task
+files reproduce its summary.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A decision is the memory unit, and it is a command, not a
+fact.</strong> It carries mutations over the element graph, and the live
+graph is whatever the log's decisions leave behind
+(<code>src/internal/event/event.go:45-63</code>). An element is
+identified by a hash of normalised kind and name, so two writers naming
+<code>feature:Invoice</code> converge on one node
+(<code>event.go:131-135</code>). A decision's id hashes its title,
+rationale, author and mutations, so an identical re-recording is a no-op
+(<code>event.go:137-146</code>).</p>
+<p><strong>Authority decides what a decision governs.</strong>
+<code>set_prop</code>, an <code>upsert_element</code> that creates the
+element or sets props, and the <code>from</code> side of a link make a
+decision the new authority on that element. A bare upsert of an existing
+element is provenance only: a note or recorded dead end that supersedes
+nothing (<code>src/internal/engine/engine.go:337-345</code>). At ingest
+the engine supersedes every head decision of every target element,
+computed against the writer's local graph
+(<code>engine.go:390-405</code>).</p>
+<p><strong>A decision has three derived states and none is
+stored.</strong> It is a head on an element while no later authority
+decision on that element supersedes it (<code>engine.go:502-518</code>).
+It is superseded once one does. An element with two heads is a conflict,
+which arises when teammates decide concurrently and sync
+(<code>src/internal/engine/reads.go:55-84</code>). One decision taking
+authority again supersedes both heads and resolves it, and the branch
+stays in history. Nothing in the system ever rejects, expires or deletes
+a decision.</p>
+<p><strong>Truth is the head.</strong> <code>kg context</code> shows an
+element's head decisions with their rationale as the reason the code
+looks as it does (<code>reads.go:575-611</code>).
+<code>kg history</code> shows all of them, current and superseded, and
+<code>kg as-of</code> replays the log to a date
+(<code>reads.go:662-735</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — a decision supersedes the heads of the elements it takes authority over; context serves heads only, while search returns every decision with no status</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: a decision supersedes the heads of the elements it takes authority over; context serves heads only, while search returns every decision with no status
+flowchart TD
+  agent[&quot;Agent shell:&lt;br/&gt;kg ingest&quot;]
+  agent --&gt; resolve[&quot;Resolve names,&lt;br/&gt;refuse a kind clash&quot;]
+  resolve --&gt; auth{&quot;Takes authority&lt;br/&gt;on an element?&quot;}
+  auth --&gt;|&quot;set_prop, props,&lt;br/&gt;new element, link from&quot;| sup[&quot;Supersede that&lt;br/&gt;element&#39;s heads&quot;]
+  auth --&gt;|&quot;bare upsert&lt;br/&gt;of existing&quot;| prov[&quot;Provenance only:&lt;br/&gt;note or dead end&quot;]
+  sup --&gt; append[&quot;Append event:&lt;br/&gt;parent hash, Lamport,&lt;br/&gt;recorded_at now or date&quot;]
+  prov --&gt; append
+  append --&gt; shard[&quot;log/installId.ndjson&lt;br/&gt;one writer per shard&quot;]
+  shard --&gt; proj[&quot;Replay into graph.kuzu,&lt;br/&gt;unverified events skipped&quot;]
+  proj --&gt; ctx[&quot;kg context:&lt;br/&gt;head decisions only&quot;]
+  proj --&gt; srch[&quot;kg search:&lt;br/&gt;every decision,&lt;br/&gt;no status shown&quot;]
+  proj --&gt; hist[&quot;kg history:&lt;br/&gt;all, head marked&quot;]
+  s3[&quot;kg sync: write-once&lt;br/&gt;S3 segments per install&quot;]
+  shard --&gt; s3
+  s3 --&gt;|&quot;retired shard diverged&quot;| rew[&quot;Rewrite retired shard,&lt;br/&gt;re-emit unpushed tail&quot;]
+  rew --&gt; shard</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Go binary, <code>kg</code>, does everything, with every command
+printing JSON (<code>src/main.go:51-101</code>). The store is a
+directory: <code>log/&lt;installId&gt;.ndjson</code> shards,
+<code>kg.config.json</code> with the install id, actor and remote, and
+<code>graph.kuzu</code>, the derived Kuzu database
+(<code>src/internal/store/store.go:1-11</code>). Writes take a
+store-wide <code>flock</code>; reads open the graph read-only
+(<code>src/internal/engine/engine.go:80-101</code>). By default the
+store is <code>&lt;project&gt;/.kgai/store</code>, added to the
+project's <code>.gitignore</code> (<code>store.go:155-170</code>,
+<code>:270-272</code>).</p>
+<p>Sync transports are chosen by URL scheme. S3 is the supported one:
+each push uploads
+<code>segments/&lt;install&gt;/&lt;seq&gt;-&lt;count&gt;.ndjson</code>
+with <code>If-None-Match: *</code>, so a segment is written once
+(<code>src/internal/remote/s3.go:126-135</code>). A git transport
+commits the store and union-merges, documented as experimental
+(<code>src/internal/remote/git.go:11-16</code>). A hosted broker is in
+closed beta.</p>
+<p>The plugin layer is shell: a SessionStart hook installs the engine
+from a release, a PostToolUse hook marks edits, the Stop hook continues
+a turn that edited code without recording, and a sync hook runs
+<code>kg sync --auto</code> (<code>hooks/hooks.json:3-54</code>).
+<code>editors/vscode</code> and <code>src/cmd/kgread</code> are a
+read-only viewer over an in-memory replay
+(<code>src/internal/replay/</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides the process: no server, no database service, no
+model call inside the engine. Storing needs no key. The first session
+downloads a prebuilt engine and <code>libkuzu</code> for Linux or macOS
+into <code>~/.kgai</code>; Windows runs it only under WSL, per the
+README. The log is human-readable NDJSON and the graph can be deleted
+and rebuilt with <code>kg rebuild</code>
+(<code>engine.go:530-542</code>). Hand-editing a line breaks its hash,
+and replay then drops that event.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>cmdIngest</code> reads a JSON
+payload from stdin or a file (<code>src/main.go:212-250</code>).
+<code>Engine.Ingest</code> locks the store, opens the graph, resolves
+references, builds one event per decision, skips any decision whose id
+is already in the graph, applies a <code>date</code> if given, and
+appends then projects each
+(<code>src/internal/engine/engine.go:105-203</code>).</li>
+<li><strong>Reference resolution.</strong>
+<code>refResolver.resolve</code> binds a bare name to the existing
+element carrying it and refuses a kind that contradicts an existing
+same-named element unless the upsert says <code>new_element</code>
+(<code>engine.go:257-288</code>).</li>
+<li><strong>Supersession.</strong> <code>buildDecisionEvent</code> sorts
+mutations into touched and target elements and supersedes the targets'
+heads (<code>engine.go:290-415</code>); <code>headDecisions</code> is
+the anti-join (<code>:502-518</code>).</li>
+<li><strong>Append.</strong> <code>Store.Append</code> sets the parent
+to the shard's tail hash, the actor from config,
+<code>recorded_at</code> to now when empty, and the content hash
+(<code>src/internal/store/store.go:910-947</code>).</li>
+<li><strong>Projection.</strong> <code>Graph.ApplyEvent</code> MERGEs
+the decision node, applies the mutations, writes <code>SHAPES</code>
+with an authority flag and <code>SUPERSEDES</code> edges, and marks the
+hash applied (<code>src/internal/graph/graph.go:181-238</code>).
+<code>retire_link</code> deletes the live edge
+(<code>:277-281</code>).</li>
+<li><strong>Retrieval.</strong> <code>Engine.Context</code>
+(<code>src/internal/engine/reads.go:403-568</code>) with
+<code>attachWhy</code> (<code>:575-611</code>);
+<code>Engine.Search</code> (<code>:751-788</code>) with
+<code>scoreDocs</code>
+(<code>src/internal/engine/search.go:137-198</code>);
+<code>Engine.History</code> (<code>reads.go:135-241</code>);
+<code>Engine.AsOf</code> (<code>:662-735</code>);
+<code>Engine.Query</code>, read-only Cypher with file and database
+statements refused (<code>:798-823</code>).</li>
+<li><strong>Sync.</strong> <code>objectRemote.Sync</code> checks the
+local shard against the remote, reconciles retired shards, pushes the
+tail and pulls others' tails through <code>AppendForeign</code>, which
+enforces each foreign shard's hash chain
+(<code>src/internal/remote/objectsync.go:29-156</code>,
+<code>src/internal/store/store.go:732-776</code>).</li>
+<li><strong>Hooks.</strong> <code>hooks/auto-capture-stop.sh</code>
+(turn continuation), <code>hooks/inject-prompt.sh</code> (capture
+rules), <code>hooks/auto-sync.sh</code>.</li>
+<li><strong>Tests.</strong>
+<code>src/internal/event/event_test.go</code>
+(<code>TestEventHashVerify</code>),
+<code>src/internal/remote/remote_test.go</code>
+(<code>TestObjectSyncRejectsTamperedSegment</code>),
+<code>src/internal/engine/*_test.go</code>,
+<code>src/internal/remote/fork_test.go</code>,
+<code>src/internal/replay/replay_test.go</code>,
+<code>src/internal/store/*_test.go</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>Event     {hash, op: assert, actor, install_id, lamport, recorded_at, parents[1], decision}
+Decision  {id, title, rationale, author, refs, summary, supersedes[], shapes[], targets[],
+           mutations[], provenance_only}
+Mutation  {op: upsert_element | add_link | retire_link | set_prop, element_id, kind, name,
+           props, from_id, to_id, link_kind, key, value}
+graph.kuzu: Element(id, kind, name, props)  Decision(... recorded_at, lamport, install_id, event_hash)
+            LINK(kind, created_by)  SHAPES(authority)  SUPERSEDES  _Applied(hash)</code></pre>
+<p>The event and decision types are
+<code>src/internal/event/event.go:31-90</code>; the graph schema is
+<code>src/internal/graph/graph.go:142-152</code>. Every value is a
+string; props are one sorted blob per element.</p>
+<p>There is <strong>one clock</strong>. <code>recorded_at</code> is
+stamped now by <code>Append</code> (<code>store.go:929-931</code>) or
+replaced by the decision's <code>date</code>, which exists for importing
+past decisions (<code>engine.go:174-183</code>). The Lamport number
+keeps ingest order and carries no time. <code>kg as-of</code> filters on
+<code>recorded_at</code> (<code>reads.go:695-699</code>).</p>
+<p><strong>Scope is the directory.</strong> No event, decision or
+element carries a project, repository or user key. Several repositories
+reach one graph by naming the same <code>store</code> in a committed
+<code>.kgairc</code>, which takes effect only after the person on that
+machine runs <code>kg trust</code>
+(<code>src/internal/store/trust.go:14-36</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is lexical and deterministic. <code>tokenize</code> splits
+camelCase and drops stopwords; <code>matchStrength</code> grants prefix
+and one-edit matches; <code>scoreDocs</code> weights tokens by IDF and
+favours documents matching more distinct query words
+(<code>src/internal/engine/search.go:30-198</code>). There are no
+embeddings and no model. The skill tells the agent it is the semantic
+layer and should rephrase before concluding there is no record
+(<code>skills/knowledge-graph/SKILL.md:71-77</code>).</p>
+<p><strong><code>kg context</code> filters; <code>kg search</code> does
+not.</strong> Context ranks elements by path globs against a
+<code>paths</code> prop and by <code>--about</code> text, then attaches
+only head decisions, at most four per element, each rationale clipped at
+1,000 bytes (<code>reads.go:575-611</code>, <code>:1135</code>). Search
+ranks every decision node, superseded ones included, and its hit carries
+kind, id, title, rationale and elements with no head flag
+(<code>reads.go:739-746</code>, <code>:766-781</code>). Context's
+<code>--about</code> relevance also scores superseded decision texts, so
+a dead end can rank an element without appearing in it
+(<code>reads.go:436-464</code>).</p>
+<p>Output is bounded: 15 elements by default, ten links per element with
+a command for the rest (<code>reads.go:380</code>,
+<code>:404-406</code>). The skill asks the agent to run
+<code>kg search</code> and <code>kg context</code> before a change;
+nothing injects them.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous and hot-path. The agent runs
+<code>kg ingest</code> at the end of a task, told by the skill to record
+<em>"automatically"</em> and that it does <em>"NOT need to ask
+permission"</em> (<code>skills/knowledge-graph/SKILL.md:85-90</code>).
+When a turn edited code and recorded nothing, the Stop hook continues
+the turn with an instruction to record now or stop
+(<code>hooks/auto-capture-stop.sh:118-143</code>). That costs one more
+model turn after every editing turn. The optional <code>kgai-mod</code>
+asks the same question as a forked, tool-less side query instead, and
+records its answer after a <code>--dry-run</code> check
+(<code>mods/kgai-mod/hooks/register.tsx:126-135</code>).</p>
+<p>A decision is in the graph when <code>kg ingest</code> returns. The
+extraction is the agent's own judgment against the skill's DO/DON'T
+list; the engine adds reference resolution, supersession and
+idempotency. Two writes are refused or ignored by design: a kind that
+contradicts an existing same-named element, and a decision whose content
+hash already exists, which returns a warning and records nothing
+(<code>engine.go:167-173</code>).</p>
+<p>No background pass rewrites decisions. Auto-sync runs after every
+turn with a 60-second cooldown and skips when the store is locked
+(<code>engine.go:641-673</code>, <code>src/main.go:489-505</code>). A
+sync replays the whole log when pulled events sort before projected
+ones, when a large tail arrives, or when a retired shard was rewritten
+(<code>engine.go:700-811</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>One <code>hooks.json</code> serves Claude Code and Codex, and
+<code>hosts/gemini/</code> packages a Gemini CLI extension. The agent's
+surface is the shell: the skill documents <code>kg search</code>,
+<code>context</code>, <code>history</code>, <code>as-of</code>,
+<code>conflicts</code>, <code>ingest</code> and <code>query</code>, and
+eight slash commands wrap them (<code>commands/</code>). The tree holds
+no MCP server; the README lists one under the hosted roadmap.</p>
+<p>The agent holds every verb. Recording is unprompted, resolving a
+conflict is one more ingest, and <code>kg trust</code>, which approves a
+cloned repository's config, is a CLI command it can run. The
+SessionStart hook passes the approved <code>prompt</code> setting inside
+a per-session random delimiter, labelled as configuration data, and
+truncates it at 8,000 bytes
+(<code>hooks/inject-prompt.sh:89-118</code>). Adapting the engine to
+another agent means teaching it the CLI; the engine has no host-specific
+code.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Integrity is strong and provenance is
+unauthenticated.</strong> Each event's hash covers its content, each
+shard is a hash chain, replay drops an event whose hash or decision id
+does not verify (<code>engine.go:608-616</code>), and a pulled segment
+is rejected whole if an event fails or names another install
+(<code>objectsync.go:255-278</code>). But <code>author</code> is
+whatever the payload says, falling back to the git user name
+(<code>engine.go:297</code>, <code>store.go:960-973</code>). Anyone who
+can write the bucket prefix can publish a valid shard under a new
+install id. Decision signing is on the README's roadmap.</p>
+<p><strong><code>kg search</code> serves superseded decisions as if
+current.</strong> The README's own example is the case: after
+<em>"Search hides sold-out products"</em> is superseded, a search
+phrased in its words returns it with its rationale and no marker
+(<code>reads.go:739-781</code>). Among the agent's commands,
+<code>kg history</code> labels each decision current or superseded
+(<code>src/pretty.go:141-147</code>); a search hit has no field that
+could.</p>
+<p><strong>The config gate has no actor check.</strong>
+<code>kg trust</code> writes the approval of a cloned
+<code>.kgairc</code>, which can set the store path the engine writes
+into and the rules injected each session. The skill says <em>"never on
+your own initiative"</em> (<code>SKILL.md:40-43</code>); the command
+makes no terminal check (see Recorded searches), so an agent persuaded
+by repository text can approve it.</p>
+<p><strong>Correction has two gaps.</strong> A decision byte-identical
+to a superseded one is a no-op, so reverting to an earlier wording
+cannot reinstate it (<code>engine.go:167-173</code>). Elements are never
+removed; a misnamed twin is repaired by an <code>ALIAS_OF</code> link
+that <code>kg history</code> folds (<code>reads.go:286-323</code>).</p>
+<p><strong>Nothing can be erased.</strong> There is no delete verb, S3
+segments are write-once, and a hand-edited line fails verification and
+silently leaves replay. A credential pasted into a rationale is
+permanent on every synced machine.</p>
+<p><strong>Copied stores are handled loudly.</strong> An install id is
+bound to a machine fingerprint; a copy rotates identity, and a
+same-length fork is caught by comparing the remote's last event hash
+with the local one (<code>objectsync.go:158-188</code>,
+<code>src/internal/store/machine.go:83-90</code>). The git transport
+merges foreign shards with git and checks no chain;
+<code>kg doctor</code> checks only the local shard's
+(<code>reads.go:1022-1029</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The Go suite has 140 test functions, run in CI with
+<code>go test ./...</code>
+(<code>.github/workflows/test.yml:115-120</code>). The memory case is
+<code>TestContextReturnsOnlyHeadDecisions</code>: it supersedes a
+decision and asserts the element is returned with exactly the new head
+and that history keeps both
+(<code>src/internal/engine/context_test.go:16-75</code>). Beside it are
+<code>TestReplayMatchesKuzuProjection</code>, the in-memory replay
+against Kuzu (<code>replay_equivalence_test.go:21</code>), the identity
+tests for kind clashes and twins (<code>identity_test.go:42-253</code>),
+and three fork tests, one of which follows a copied store's unpushed
+tail to a teammate
+(<code>src/internal/remote/fork_test.go:61-210</code>). I ran none of
+them.</p>
+<p><strong>What is missing.</strong> No test covers
+<code>kg search</code> with a superseded decision, <code>kg as-of</code>
+with a back-dated import, or a conflict's appearance in context. No
+paper is cited.</p>
+<p><strong>SDE-bench.</strong> <code>bench/sde-bench/</code> holds a
+vendor run on 61 tasks: kgai's <code>kg context</code> output appended
+to each bug report, three runs at 47, 48 and 51 first-try fixes, against
+published baselines from the harness authors. I recomputed
+<code>results/summary.json</code> from the three committed
+<code>run-*.jsonl.gz</code> files with <code>jq</code>: first-try
+counts, solved counts, mean interventions and cost all match. The runs
+used engine commit <code>2216ac6</code>, dated 22 October 2026; the only
+<code>src/</code> change from there to the pin is one line of
+<code>go.mod</code>. The README states SDE-bench is not on AMB's public
+leaderboard and the numbers are self-reported.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Let the engine compute supersession from authority.</strong>
+Separate the elements a decision changes from the ones it merely
+mentions, and supersede the heads of the first set at write time. A note
+can then attach without unseating anything.</li>
+<li><strong>Make the projection disposable.</strong> One append-only
+log, a projection that any machine rebuilds in canonical
+<code>(lamport, hash)</code> order, and a digest to compare two
+machines' results.</li>
+<li><strong>One writer per shard, write-once objects.</strong>
+Per-install files and <code>If-None-Match</code> remove sync conflicts
+instead of resolving them.</li>
+<li><strong>Refuse the silent fork at write time.</strong> Bind a bare
+name to the existing element and refuse a contradicting kind with the
+candidates listed.</li>
+<li><strong>Test the filter against a correction.</strong> Supersede,
+then assert the old decision is absent and history still holds it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A second read path without the status filter.</strong> If
+one path hides superseded rows, every path the agent is taught to use
+must hide or label them.</li>
+<li><strong>Back-dating by overwriting the only timestamp.</strong> Keep
+the import date and the record time as two fields, or as-of answers what
+was decided, not what was known.</li>
+<li><strong>An approval verb on the agent's own shell.</strong> Gate a
+config approval on a terminal or an out-of-band channel, not on skill
+text.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team of developers running coding agents who want the
+reasons behind structural choices to survive sessions and people, and
+who can live with lexical recall over a deliberately small graph. It
+needs no service and syncs through a bucket the team already owns. It is
+a poor fit where a decision must be retracted for legal or security
+reasons, where recorded authorship must be trusted, or where unrelated
+projects share one store and must not see each other's decisions.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>kg search</code> hits carry <code>is_head</code>, or
+exclude superseded decisions unless asked, as <code>kg context</code>
+does?</li>
+<li>Is a back-dated decision meant to change what <code>kg as-of</code>
+reports for dates before it was recorded?</li>
+<li>Is there a planned path to remove a decision's text, given
+write-once segments, for a leaked secret?</li>
+<li>Will <code>kg trust</code> require a terminal, as the skill's
+wording implies?</li>
+<li>How often do real conflicts arise on teams using the S3 transport,
+and how are they resolved in practice?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage/schema:</strong>
+<code>src/internal/event/event.go</code>,
+<code>src/internal/store/store.go</code>,
+<code>src/internal/graph/graph.go</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/internal/engine/engine.go</code> (<code>Ingest</code>,
+<code>buildDecisionEvent</code>, <code>refResolver</code>),
+<code>src/internal/engine/model.go</code>.</li>
+<li><strong>Retrieval path:</strong>
+<code>src/internal/engine/reads.go</code>,
+<code>src/internal/engine/search.go</code>,
+<code>src/internal/replay/</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>skills/knowledge-graph/SKILL.md</code>,
+<code>hooks/inject-prompt.sh</code>,
+<code>hooks/session-start.sh</code>.</li>
+<li><strong>Background workers:</strong>
+<code>hooks/auto-sync.sh</code>,
+<code>hooks/auto-capture-stop.sh</code>,
+<code>src/internal/remote/objectsync.go</code>,
+<code>src/internal/remote/git.go</code>,
+<code>src/internal/remote/s3.go</code>.</li>
+<li><strong>Config and trust:</strong>
+<code>src/internal/store/settings.go</code>,
+<code>src/internal/store/trust.go</code>,
+<code>docs/CONFIGURATION.md</code>,
+<code>docs/SHARED-STORE.md</code>.</li>
+<li><strong>Integration:</strong> <code>hooks/hooks.json</code>,
+<code>commands/</code>, <code>hosts/gemini/</code>,
+<code>mods/kgai-mod/hooks/register.tsx</code>,
+<code>editors/vscode/src/</code>.</li>
+<li><strong>Tests/evals:</strong>
+<code>src/internal/engine/context_test.go</code>,
+<code>src/internal/remote/fork_test.go</code>,
+<code>src/internal/replay/replay_test.go</code>,
+<code>bench/sde-bench/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each was paired with a
+control search that matches.</p>
+<ul>
+<li><code>git grep -n -E 'os\.Remove|RemoveAll|Truncate|RewriteShard' -- src</code>
+— the projection directory, temporary as-of graphs, turn-mark files and
+the retired-shard rewrite; no verb removes a decision or an
+element.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|validfrom|valid_at|valid_until' -- src</code>
+— no match; control
+<code>git grep -c -E 'recorded_at' -- src/internal/event/event.go</code>
+— 1.</li>
+<li><code>git grep -n -i -E 'repo|project|tenant|user_id|scope' -- src/internal/event/event.go src/internal/graph/graph.go</code>
+— comments using the word projection only; no key on an event, decision
+or graph node.</li>
+<li><code>git grep -n -i -E 'isatty|/dev/tty|IsTerminal' -- src</code> —
+no match; control <code>git grep -c -E 'os\.Stdin' -- src/main.go</code>
+— 3.</li>
+<li><code>grep -n -i -E 'head|supersed|status' src/internal/engine/search.go</code>
+— no match; control
+<code>grep -c tokenize src/internal/engine/search.go</code> — 10.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected|dead[ -]end' -- src ':!*_test.go'</code>
+— comments describing provenance-only notes and a rejected segment; no
+write-path check against a recorded dead end.</li>
+<li><code>git ls-files | grep -i -E 'security'</code> — no match; no
+SECURITY.md at the root or in <code>.github/</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|citation|doi\.org'</code>
+— no match; control <code>git grep -c -i 'kuzu' -- README.md</code>
+matches.</li>
+<li><code>git grep -n -E 'Ingest\(|Append\(|AppendForeign\(|ReEmit\(|RewriteShard\(' -- src</code>
+— outside tests and fixtures, the only log writers are
+<code>Ingest</code>, <code>AppendForeign</code>, <code>ReEmit</code> and
+<code>RewriteShard</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/kgaidev/kgai/commit/189a0637e4ffad72839a1afee113b77860799800"><code class="commit-id" title="189a0637e4ffad72839a1afee113b77860799800">189a0637…</code></a>
+— first report, at the 1.8.6 release commit dated 13 December 2026. Two
+marks, <code>audit_log</code> and <code>negative_eval</code> (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>). Screened before
+reading: two Claude Code plugins with hooks, three dependency files
+inside the cooldown and one unpinned surface; no SECURITY.md. Read with
+<code>git grep</code> and <code>sed</code>, and the committed benchmark
+files with <code>jq</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
