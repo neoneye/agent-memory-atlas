@@ -1196,6 +1196,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 [Jarvis](../../systems/sunnyhuihui-jarvis/) makes the archived draft its own tombstone, for the writer that proposes and not the one that saves. An unconfirmed `capture` walks the scope's notes and, when an archived suggestion has the same kind, title, body and occurrence date, returns `dismissed` and writes nothing (`jarvis/capture.py:184-206`). A test pins it for a recurring event whose rejected third occurrence stays out while a fourth date is accepted (`tests/test_capture.py:213-227`). A confirmed write skips archived rows and creates a new active note, so `remember_memory` restores what the person dismissed. The key is exact text, and restoring the archived draft lifts it.
 
+**[VERA (KKloudTarus)](../../systems/kkloudtarus-vera/) gets the key right and checks it on one side of the trust line.** A fact's identity is a SHA-256 of scope, subject, predicate, object and qualifiers, and a rejected or self-retracted fact keeps its row. A second agent proposal of that value is refused as `conflicted`, and reconciliation from a tier that does not publish lands on the retracted row and leaves it retracted (`src/vera/entrypoints/knowledge/service.py:972-991`, `src/vera/application/curation/reconciliation.py:272-275`). A tier-1 or tier-2 source walks past it, because `upsert` looks only for an active row with the key and inserts a new active fact (`src/vera/adapters/persistence/repositories/fabric.py:274-277`). The value is refused by the writers the review gate already holds back, not by the ones that publish.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

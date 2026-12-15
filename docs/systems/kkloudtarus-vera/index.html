@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted Postgres memory
+service whose facts carry a review state, two clocks and evidence, fed
+by connectors and agent proposals over MCP.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="VERA
+(KKloudTarus) — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted Postgres
+memory service whose facts carry a review state, two clocks and
+evidence, fed by connectors and agent proposals over MCP.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="VERA
+(KKloudTarus) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted Postgres
+memory service whose facts carry a review state, two clocks and
+evidence, fed by connectors and agent proposals over MCP.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>VERA (KKloudTarus) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "VERA (KKloudTarus)",
+      "description": "A self-hosted Postgres memory service whose facts carry a review state, two clocks and evidence, fed by connectors and agent proposals over MCP.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A governed fact store with two clocks and a
+review queue the agent's credential cannot reach</p>
+          <h1>VERA (KKloudTarus)</h1>
+          <p class="document-deck">A self-hosted Postgres memory service
+whose facts carry a review state, two clocks and evidence, fed by
+connectors and agent proposals over MCP.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/KKloudTarus/vera">
+              <span>Source</span>
+              <strong>KKloudTarus/vera</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/KKloudTarus/vera/commit/75f925e856f0a07dff2cd8d05d096fcb9fc48a29" title="75f925e856f0a07dff2cd8d05d096fcb9fc48a29">
+              <span>Analyzed revision</span>
+              <code>75f925e8…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/KKloudTarus--vera" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>KKloudTarus--vera</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml and NOTICE; no rider.
+SECURITY.md asks for private vulnerability reports</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>27,381
+lines of Python in 207 modules under src/vera, 20,856 lines of tests,
+15,850 lines of evaluation harness under evals/, and 40 Alembic
+migrations</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>75
+commits from 27 August to 4 September 2026 by three authors; the pin is
+the 0.2.2 release commit, and nothing was committed after it up to this
+reading</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>658
+test functions in 96 files under tests/ and evals/tests; integration
+cases need Postgres and Neo4j and skip when the database is unreachable,
+and llm-marked cases need an OpenAI key and are excluded from
+CI</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>6</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>VERA (Verified Episodic Recall for Agents) is a self-hosted Python
+service: a FastAPI API, an MCP server and an ingestion worker over one
+Postgres database. It keeps a shared, multi-tenant fact store for
+agents, fed by source connectors and by agent proposals. What is notable
+is how the store is governed. Every fact carries a lifecycle state that
+reads honour. System time is written by a database trigger the
+application roles cannot write. The approve verb is a REST route behind
+an admin role that no MCP profile exposes and the MCP token cannot
+authenticate to. What is weak is the wiring: in the default
+<code>legacy</code> write mode no source fact reaches that store, tier-3
+claims with clean provenance wait in a table nothing drains, and raw
+passages from every tier reach the agent's context unfiltered.</p>
+<p>Agent proposals and the default MCP reads use the fact store in every
+write mode, so the lifecycle, scope, event and review marks hold on the
+default path. Writer-supplied valid time does not: it arrives only with
+source facts, behind the documented
+<code>VERA_MEMORY__FABRIC_WRITE_MODE</code> switch.</p>
+<p>The repository is one week of work: 75 commits from 27 August to 4
+September 2026, the last being the 0.2.2 release commit. Nothing was
+committed between that date and this reading on 15 December 2026, three
+months later. Its own <code>docs/remaining-risks.md</code> calls the
+cutover to the authoritative fact store <em>"an explicit rollout
+decision"</em>. The design documents (<code>docs/adr/</code>) are
+numbered phases of a migration from a legacy episode model to a
+Fact/Assertion/Evidence model, and both models are live in the tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>Fact</strong>: a subject entity, a predicate
+from a governed ontology, an object and qualifiers. Its identity is
+content-derived: <code>fact_key</code> is a SHA-256 over scope, subject
+entity id, predicate, normalised object and canonical qualifiers, and
+<code>slot_key</code> drops the object so a single-valued predicate can
+detect a replacement (ADR 0002,
+<code>src/vera/domain/knowledge/fabric.py:134-170</code>). A fact is
+supported or refuted by <strong>Assertions</strong>, one per source
+version, and an assertion's <strong>Evidence</strong> must quote an
+exact span of a stored chunk or carry a structured record
+(<code>src/vera/adapters/persistence/models/fabric.py:221-326</code>).</p>
+<p>The state is <code>facts.lifecycle_state</code>:
+<code>proposed</code>, <code>active</code>, <code>disputed</code>,
+<code>superseded</code>, <code>retracted</code> or <code>expired</code>
+(<code>src/vera/domain/knowledge/fabric.py:35-41</code>).</p>
+<pre class="text"><code>source claim, tier 1-2 ──auto──▶ active ──newer valid time / higher authority──▶ superseded
+source claim, tier 3-4, or      ──equal authority / refuting source──▶ disputed
+  failed quote / rule violation   ──last supporting assertion withdrawn──▶ retracted | expired | disputed
+agent proposal (personal) ──▶ proposed ──REST promote (admin)──▶ active
+                                       ──REST reject (admin) / agent retract──▶ retracted
+active ──ontology TTL──▶ expired</code></pre>
+<p>How a thing becomes a belief is decided by the <strong>source's trust
+tier</strong>, not by the claim: tiers 1 and 2 publish automatically,
+tier 3 needs review and tier 4 may only propose
+(<code>src/vera/domain/curation/trust.py:26-31</code>). Reconciliation
+makes a fact <code>active</code> only when its source is auto-publishing
+and the proposition passed the quote and ontology checks; otherwise it
+is <code>proposed</code>
+(<code>src/vera/application/curation/reconciliation.py:237-241</code>).
+A single-valued slot is settled by authority first and valid time
+second: a lower-authority newcomer is <code>proposed</code>, a later
+<code>valid_from</code> supersedes and closes the rival's
+<code>valid_to</code> at its own start, and a tie disputes both
+(<code>:282-347</code>).</p>
+<p>How it stops being one: supersession, dispute, retraction when the
+last supporting assertion is withdrawn (or expiry, or dispute, by the
+predicate's absence policy), ontology TTL expiry, a reviewer's reject,
+or the proposer's own retraction (<code>:584-632</code>). Nothing is
+hard-deleted except by erasure.</p>
+<p>The legacy model runs beside it. A published claim becomes a row in
+<code>published_episodes</code> with <code>invalid_at</code> and
+<code>retracted_at</code> and is written to Graphiti, which the
+<code>/memory</code> routes and the <code>memory_*</code> MCP tools
+search. In the default write mode that is the only place a source claim
+goes.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Source claims are routed by trust tier, reach the governed fact store only outside the default legacy write mode, and wait in a review queue whose verbs sit on REST behind an admin role</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Source claims are routed by trust tier, reach the governed fact store only outside the default legacy write mode, and wait in a review queue whose verbs sit on REST behind an admin role
+flowchart TD
+  conn[&quot;Connector record&lt;br/&gt;source tier 1 to 4&quot;]
+  conn --&gt; route{&quot;Trust tier and&lt;br/&gt;quote alignment&quot;}
+  route --&gt;|&quot;tier 1-2,&lt;br/&gt;quote ok&quot;| pub[&quot;published_episodes&lt;br/&gt;stamped human_verified&quot;]
+  route --&gt;|&quot;tier 3,&lt;br/&gt;quote ok&quot;| stuck[&quot;candidate_claims pending&lt;br/&gt;no route drains it&quot;]
+  route --&gt;|&quot;quote failed&quot;| revjob[&quot;Outbox review job&quot;]
+  pub --&gt; mode{&quot;Write mode&lt;br/&gt;default legacy&quot;}
+  revjob --&gt; mode
+  mode --&gt;|&quot;legacy&quot;| graph[&quot;Graphiti projection only&quot;]
+  mode --&gt;|&quot;dual or fabric&quot;| rec[&quot;Reconcile into facts&quot;]
+  rec --&gt; facts[&quot;facts.lifecycle_state&quot;]
+  facts ~~~ agent
+  agent[&quot;Agent over MCP&lt;br/&gt;knowledge_propose&quot;]
+  agent --&gt;|&quot;personal scope&quot;| facts
+  facts --&gt; queue[&quot;GET /v2/knowledge/review&lt;br/&gt;proposed facts&quot;]
+  queue --&gt; admin{&quot;REST only, ADMIN&lt;br/&gt;on the fact&#39;s group&quot;}
+  admin --&gt;|&quot;promote&quot;| active[&quot;active&quot;]
+  admin --&gt;|&quot;reject&quot;| retr[&quot;retracted&lt;br/&gt;valid_to set to now&quot;]
+  active --&gt; cur[&quot;Current read:&lt;br/&gt;active, disputed&quot;]
+  retr --&gt; hist[&quot;as_of read: any state&lt;br/&gt;but proposed&quot;]
+  hist ~~~ trig
+  trig[&quot;Every fact write:&lt;br/&gt;trigger appends&lt;br/&gt;fact_revisions&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A hexagonal modular monolith (<code>domain</code>,
+<code>application</code>, <code>adapters</code>,
+<code>entrypoints</code>, enforced by import-linter) with three
+deployables from one image: <code>vera-api</code> (FastAPI),
+<code>vera-mcp</code> and <code>vera-worker</code>. Postgres and S3 are
+authoritative; Graphiti on Neo4j or FalkorDB is a projection rebuilt by
+<code>reprocess</code> (ADR 0003). Writes commit to Postgres with an
+outbox row, and a hash-routed lane pool serialises each group's jobs
+under an advisory lock
+(<code>src/vera/entrypoints/worker/lane_pool.py:244-307</code>).
+Embeddings come from a deterministic offline hash, OpenAI or Voyage;
+extraction uses <code>gpt-4.1-nano</code> and entity judging
+<code>gpt-4.1-mini</code> by default.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The full stack is Postgres 18 with pgvector (the compose file pins
+<code>pgvector/pgvector:pg18</code>, and migrations call
+<code>uuidv7()</code>), MinIO or S3, Neo4j or FalkorDB, Valkey, and the
+three processes. <code>docker compose --profile app up</code> or the
+Helm chart stands it up. Defaults are conservative and dark: the memory
+engine is <code>null</code>, vector search is off, the embedder is the
+non-semantic hash, and <code>fabric_write_mode</code> is
+<code>legacy</code> (<code>src/vera/config/settings.py:332-361</code>).
+Storing nothing needs no key; extracting free text and judging entities
+needs an OpenAI key. The store is relational and inspectable with SQL;
+the graph is disposable.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>ConnectorService</code> turns each
+connector record into an <code>IngestArtifact</code>
+(<code>src/vera/application/connectors/service.py:86-100</code>).
+<code>CurationService.ingest_artifact</code> stores raw bytes in S3,
+appends an artifact version whose <code>reference_time</code> is the
+source's own timestamp or else now
+(<code>src/vera/application/curation/service.py:294</code>), chunks the
+body and writes chunks (<code>:367</code>), then extracts claims.</li>
+<li><strong>Tier routing.</strong> A claim whose quote does not align is
+held <code>pending</code> and queued for fabric review; tier 1-2 claims
+are verified and published; tier 3 claims are set <code>pending</code>
+and nothing else (<code>:425-465</code>). <code>publish_claim</code>
+writes the episode with <code>verification="human_verified"</code>
+whatever the tier (<code>:655-667</code>).</li>
+<li><strong>Reconciliation.</strong>
+<code>LanePool._reconcile_to_fabric</code> builds an
+<code>ArtifactReconciliation</code> with <code>valid_from</code> from
+the version's <code>reference_time</code>
+(<code>src/vera/entrypoints/worker/lane_pool.py:421-437</code>,
+<code>:504-527</code>) and runs only when the write mode is not
+<code>legacy</code> (<code>:295</code>).
+<code>ReconciliationService.reconcile</code> withdraws dropped
+assertions, creates or reaffirms facts, settles slots and appends events
+(<code>src/vera/application/curation/reconciliation.py:174-283</code>).</li>
+<li><strong>Proposals.</strong> <code>KnowledgeService.propose</code>
+writes a <code>proposed</code> fact and a <code>pending</code> assertion
+into the caller's personal group, with a daily or per-task quota and a
+refusal when the slot already holds another live value
+(<code>src/vera/entrypoints/knowledge/service.py:772-1102</code>).</li>
+<li><strong>Review.</strong> <code>promote_fact</code> and
+<code>reject_fact</code> call <code>_transition_fact</code>, which
+checks ADMIN on the fact's group, requires <code>proposed</code>, sets
+the lifecycle and appends <code>FACT_ACTIVATED</code> or
+<code>FACT_RETRACTED</code> with the principal as actor
+(<code>:1268-1346</code>).</li>
+<li><strong>Retrieval.</strong> <code>ContextAssembler.assemble</code>
+runs fact, passage and code candidate searches in one task group,
+blends, diversifies and packs
+(<code>src/vera/application/retrieval/context_assembler.py:324-420</code>).</li>
+<li><strong>Retraction and erasure.</strong>
+<code>RetractionService.retract_source</code> withdraws the source's
+assertions, retracts facts left unsupported, writes events and an
+<code>audit_events</code> row, and on erase calls
+<code>erase_artifact_retrieval_inputs</code>
+(<code>src/vera/adapters/persistence/retraction.py:157-375</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>facts            fact_key, slot_key, subject_entity_id, predicate, object, qualifiers,
+                 lifecycle_state, authority, confidence,
+                 valid_from, valid_to, expires_at, system_from, system_to
+fact_revisions   one row per change of state, authority, confidence or validity;
+                 system_from / system_to written by trigger only
+assertions       fact_id, polarity, source, artifact version, verification_state,
+                 state (active | needs_review | withdrawn), valid_from, recorded_at, withdrawn_at
+evidence         assertion_id, chunk_id, quote_start, quote_end, quote_hash, excerpt
+knowledge_events event_type, actor, previous_state, next_state, reason, policy_version
+candidate_claims, reviews, published_episodes   the legacy pipeline</code></pre>
+<p>Scope is one <code>group_id</code> string with a prefix per level
+(<code>o:</code>, <code>w:</code>, <code>p:</code>, <code>u:</code>).
+The knowledge tables enforce it twice: a <code>WHERE group_id</code> on
+every query and a forced row-level-security policy on
+<code>vera.group_id</code>
+(<code>migrations/versions/f3a1b2c4d5e6_knowledge_fabric_phase1.py:308-317</code>).
+Only one active fact may exist per <code>fact_key</code> in a group, by
+a partial unique index
+(<code>src/vera/adapters/persistence/models/fabric.py:171-177</code>);
+retracted and superseded rows with the same key may coexist with it.</p>
+<p>System time is the strongest part of the model.
+<code>fact_revisions</code> is filled by
+<code>record_fact_revision()</code>, a <code>SECURITY DEFINER</code>
+function owned by a <code>NOLOGIN</code> role, fired after every insert
+and every update that changes state, authority, confidence or validity.
+The runtime roles hold <code>SELECT</code> only
+(<code>migrations/versions/3e5f6a7b8c9d_fact_transaction_history.py:107-126</code>,
+<code>migrations/versions/5a7b8c9d0e1f_harden_fact_revision_history.py:58-93</code>).
+The application cannot rewrite what it believed and when.</p>
+<p>The event ledger is append-only by code rather than by grant. Every
+lifecycle path appends to <code>knowledge_events</code>, and no
+statement in the tree updates or deletes it, but the migration grants
+the app role <code>UPDATE</code> and <code>DELETE</code> on the table
+(<code>migrations/versions/f3a1b2c4d5e6_knowledge_fabric_phase1.py:308-317</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The <code>/v2/knowledge</code> surface and the default MCP tools
+assemble context from three candidate sources: facts, passages (chunks)
+and code chunks. Facts match Postgres full-text under the
+<code>simple</code> configuration; with
+<code>vector_search_enabled</code> a pgvector arm is fused in.
+Candidates are scored on relevance, authority, verification, recency,
+feedback and confidence, then packed under a token budget of 100 to
+32,000
+(<code>src/vera/entrypoints/api/routers/knowledge.py:38-54</code>).</p>
+<p>The fact query reads each fact's revision current at
+<code>known_as_of</code>, or the open revision when that is absent, and
+then applies the valid-time window
+(<code>src/vera/adapters/persistence/repositories/passage_index.py:133-145</code>,
+<code>:303-312</code>). With no <code>as_of</code> it admits
+<code>active</code> and <code>disputed</code> facts valid now. With
+<code>as_of</code> it admits every state except <code>proposed</code>. A
+disputed fact is returned with <code>conflict: true</code> unless the
+caller excludes conflicts.</p>
+<p>Passages are not gated by trust. The passage query filters scope, the
+newest visible artifact version and optional source filters; it reads no
+claim status and no tier unless the caller passes
+<code>max_trust_tier</code> (<code>:40-64</code>). A passage enters the
+blend at verification 0.7, above the 0.4 given to any non-active fact
+(<code>src/vera/application/retrieval/context_assembler.py:116-117</code>,
+<code>:160-162</code>). The text of a tier-4 Slack message, or of a
+tier-3 page whose claims await review, reaches the agent as a
+passage.</p>
+<p><code>_target_group</code> searches one group per call: the project
+named, else the caller's only shared group, else the personal group
+(<code>src/vera/entrypoints/knowledge/service.py:279-294</code>). A
+caller with one shared workspace therefore does not see its own personal
+proposals, even promoted ones, unless it names its personal group.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Source writes are asynchronous. The API or the connector scheduler
+ingests and commits an outbox row; the worker reconciles and projects
+when it drains that row, so the lag is the queue depth plus extraction
+time. Free text costs one LLM extraction per chunk; entity resolution
+adds an embedding blocker and an LLM judge for candidates between 0.55
+and 0.86 cosine. Re-ingesting an unchanged record is a content-hash
+no-op. Nothing rewrites the whole store except <code>reprocess</code>,
+which an operator runs per group. Proposals are synchronous and visible
+on return.</p>
+<p>Deduplication is structural: the same proposition from two sources is
+one fact with two assertions. Contradiction in the fact store is the
+slot rule above, with no model in it; the legacy publish path runs
+<code>SupersedePolicy</code>, which consults an LLM contradiction judge
+for multi-valued predicates when one is wired
+(<code>src/vera/application/curation/supersede.py:1-21</code>). A
+misaligned quote sends the claim to review without synthetic evidence,
+and an ontology type or qualifier violation does the same
+(<code>src/vera/application/curation/reconciliation.py:633-648</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers 29 tools. The default <code>coding</code>
+profile shows ten <code>knowledge_*</code> tools: bootstrap, context,
+context pack, search, explain, evidence, feedback, propose, retract
+proposal and proposal report
+(<code>src/vera/entrypoints/mcp/profiles.py:11-20</code>). Each tool has
+an authorisation class (read, propose, feedback, snapshot) that the
+token's scopes must grant, input bounds and a per-principal quota
+(<code>src/vera/entrypoints/mcp/policy.py:23-38</code>). The server is
+an OAuth 2.1 resource server; a REST-authenticated user may mint a
+non-expiring MCP token for itself, read-only by default.
+<code>examples/integrations/</code> ships hook adapters for Claude Code,
+Codex and OpenCode and a setup skill that exchanges a REST key for an
+MCP token without writing the key into project configuration.</p>
+<p>The agent's agency over memory is small by design: it reads, gives
+feedback and proposes into its personal scope. It cannot publish,
+promote, reject or retract anything but its own pending proposal. The
+review routes are on REST, which authenticates an API key or an OIDC
+token under its own issuer and audience settings
+(<code>src/vera/bootstrap.py:132-146</code>); an agent reaches them only
+if it is handed that credential. The MCP token cannot serve as that
+credential, as section 9 sets out.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The governed store is dark by default.</strong> With
+<code>fabric_write_mode</code> at its default <code>legacy</code>, the
+worker writes source claims to Graphiti and never to <code>facts</code>
+(<code>src/vera/entrypoints/worker/lane_pool.py:295-307</code>). The
+<code>/v2</code> routes and the default MCP profile read
+<code>facts</code>, so in a default deployment they return passages and
+promoted proposals, and no source fact unless an operator has run the
+<code>migrate_to_fabric</code> backfill. The project states the gate in
+<code>docs/remaining-risks.md</code>; its evaluation configs set
+<code>fabric</code> (<code>evals/docker-compose.eval.yml:14</code>).</p>
+<p><strong>Tier-3 review has no reviewer.</strong> A tier-3 claim with
+an aligned quote is set <code>pending</code> in
+<code>candidate_claims</code> and nothing else
+(<code>src/vera/application/curation/service.py:460-465</code>). The
+method that approves it, <code>review_claim</code>, is called only from
+tests and the evaluation adapter, and no REST or MCP route reaches it.
+The README's "Tier 3 holds the claim for human review" describes a queue
+nothing drains. Apart from agent proposals, the fabric queue receives
+only claims whose quote failed, rule violations and outranked
+values.</p>
+<p><strong>The verification label does not record verification.</strong>
+<code>publish_claim</code> stamps every published episode
+<code>human_verified</code>, so tier-1 and tier-2 auto-publishes carry
+it, and the <code>auto</code> label that the ranker scores at 0.8 has no
+writer (<code>:655-667</code>,
+<code>src/vera/application/queries/search_memory.py:60</code>). The
+legacy ranker's verification signal is constant across published
+facts.</p>
+<p><strong>A rejected value is true in the past.</strong>
+<code>reject_fact</code> sets <code>retracted</code>, and
+<code>set_lifecycle</code> closes <code>valid_to</code> at the rejection
+time when it is open
+(<code>src/vera/adapters/persistence/repositories/fabric.py:364-384</code>).
+A proposal has no <code>valid_from</code>. The <code>as_of</code> branch
+admits any state but <code>proposed</code>
+(<code>passage_index.py:309-312</code>), so by the SQL a search with an
+<code>as_of</code> before the rejection returns the rejected value as
+valid, scored 0.4 and with no lifecycle in the response. Retraction
+writes a system-time instant onto the valid-time axis.</p>
+<p><strong>Promotion changes one column.</strong>
+<code>_transition_fact</code> sets the lifecycle and appends an event
+(<code>src/vera/entrypoints/knowledge/service.py:1314-1340</code>). It
+does not reconcile the slot, so promoting a value that was
+<code>proposed</code> because a higher-authority rival held a
+single-valued slot leaves two active values there. It also leaves a
+<code>needs_review</code> assertion in that state, and the current view
+cites only <code>active</code> assertions
+(<code>passage_index.py:282-286</code>), so the promoted fact is served
+without a citation.</p>
+<p><strong>Review holds at the credential boundary.</strong> Every agent
+write is a proposal: <code>knowledge_propose</code>, and the
+compatibility <code>memory_propose</code> that calls it, writes a
+<code>proposed</code> fact into the caller's personal group in every
+write mode (<code>src/vera/entrypoints/knowledge/service.py:811</code>,
+<code>:1027-1041</code>), and search and context exclude
+<code>proposed</code> on both views. Promotion needs ADMIN on the fact's
+group, which for a personal group is its owner
+(<code>src/vera/adapters/persistence/repositories/scope.py:86-92</code>),
+on REST. The MCP JWT is HS256 with audience
+<code>https://mcp.vera.local</code>
+(<code>src/vera/entrypoints/api/routers/identity.py:244-251</code>);
+REST takes an API key with the vera prefix or an OIDC token for
+<code>https://api.vera.local</code> under RS256
+(<code>src/vera/adapters/identity/composite.py:22-29</code>,
+<code>src/vera/adapters/identity/oidc.py:99-107</code>). No MCP tool
+sets a fact active. The check is a credential boundary, not an actor
+check: the event records one principal for proposal and approval.</p>
+<p><strong>SECURITY.md describes a path the code does not have.</strong>
+It says <em>"Promotion to shared memory requires human review"</em>.
+Promotion is in place, in the fact's own group, and nothing copies a
+personal proposal into a shared scope; the integration guide states
+<code>shared_promotion: forbidden</code>.</p>
+<p><strong>Erasure is explicit about its reach.</strong> It deletes
+evidence, chunks, snapshots, context packs, candidate claims and raw
+bytes
+(<code>migrations/versions/7c9d0e1f2a3b_erase_candidate_claims.py:1-8</code>).
+The fact row is retracted, not deleted, so its subject, predicate and
+object stay, as do the <code>knowledge_events</code> rows.</p>
+<p><strong>Rejected-value tombstone: withheld, and close.</strong> A
+rejected or self-retracted fact keeps its content-derived
+<code>fact_key</code>. A second proposal of the same value in that scope
+is refused as <code>conflicted</code> (<code>service.py:972-991</code>),
+and reconciliation from a non-publishing tier lands on the retracted row
+and leaves it retracted
+(<code>src/vera/application/curation/reconciliation.py:272-275</code>).
+A tier-1 or tier-2 source walks past it: <code>upsert</code> looks only
+for an active row with the key and inserts a new active fact
+(<code>fabric.py:274-277</code>). The block holds against the writers
+the review gate already holds back, and not against the ones that
+publish.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific: 658 test functions across unit,
+integration, characterisation and evaluator tests. Integration cases run
+against Postgres, Neo4j, FalkorDB, Valkey and MinIO in CI, and skip when
+the database is unreachable
+(<code>tests/integration/conftest.py:55</code>). The bitemporal
+supersession case in <code>tests/integration/test_temporal.py</code> is
+marked <code>llm</code> and excluded from CI because Graphiti reconciles
+the edges.</p>
+<p>The negative cases that matter are populated and paired. Two
+workspaces each hold one fact, and each caller's search asserts its own
+present and the other's absent
+(<code>tests/integration/test_api_identity.py:342-343</code>). A fact
+searched with <code>known_as_of</code> before it was recorded is
+asserted absent beside the same search after recording, which finds it
+(<code>tests/integration/test_knowledge_api.py:178-199</code>).
+Promotion, the review queue and the admin check are pinned in
+<code>tests/integration/test_governance.py:166-226</code>. No case
+asserts that a <code>proposed</code> fact stays out of a read, that a
+rejected fact stays out of an <code>as_of</code> read, or that a tier-3
+claim is reachable by a reviewer.</p>
+<p><code>evals/</code> holds a scenario-and-checklist harness with
+judging rubrics and two dated drift artifacts reporting search metrics
+(hit@5 0.987 on 1,416 samples,
+<code>evals/fixtures/drift/20260831-search-metrics.json</code>); the
+baselines directory is empty.
+<code>datasets/retrieval/golden.json</code> is a 39-line golden set for
+the CI retrieval gate. No public memory benchmark is run, and no paper
+is cited. I ran none of it.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Record system time in the database, under a role the
+application cannot assume.</strong> A <code>SECURITY DEFINER</code>
+trigger into a history table the runtime roles can only read makes "what
+did we believe then" a fact the application cannot edit.</li>
+<li><strong>Expose both clocks on the public read.</strong>
+<code>as_of</code> and <code>known_as_of</code> as separate parameters,
+answered by one query, stop the two questions from collapsing into
+one.</li>
+<li><strong>Key fact identity on content, and slot identity on content
+minus the object.</strong> Re-statement reaffirms, and single-valued
+replacement is detectable without a model.</li>
+<li><strong>Refuse evidence that does not quote an exact span.</strong>
+A misaligned quote goes to review instead of being stored as
+support.</li>
+<li><strong>Keep the approve verb off the agent's protocol
+entirely,</strong> not behind a flag on it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Gating facts and serving their raw text unfiltered.</strong>
+A review state on the extracted claim means little if the passage it
+came from is retrieved beside it.</li>
+<li><strong>Writing system time onto the valid axis.</strong> Closing
+<code>valid_to</code> at the moment of a rejection says the value was
+true until then.</li>
+<li><strong>A trust label set by the publish path rather than by who
+verified.</strong></li>
+<li><strong>An approval event that records the principal and not the
+channel.</strong> When an owner approves their own agent's proposal, the
+log shows one actor for both.</li>
+<li><strong>A review state with a writer and no route.</strong> Check
+that every queue a README names has a caller on a reachable
+surface.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is infrastructure for an organisation that wants agents to read
+curated knowledge from Confluence, Jira, Git and a CMDB, with tenants,
+admins and an operator who will run Postgres, a graph database, object
+storage and a worker. It is not a personal memory, and an agent's own
+observations are deliberately second-class. Adopt it only with the write
+mode switched to <code>fabric</code> and the tier-3 path wired, and
+budget for owning it: the history is one week long and ends on 4
+September 2026.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Was tier-3 review meant to move to the fabric queue, as tier-1 and
+tier-2 claims with failed quotes already do?</li>
+<li>Is the <code>legacy</code> default a rollout stage or the intended
+production mode, given that the default MCP profile reads the store it
+leaves empty?</li>
+<li>Should <code>reject_fact</code> set <code>valid_to</code> at all,
+given that a rejected value was never valid?</li>
+<li>Should promotion run the slot rule, or refuse while a
+higher-authority rival is active?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Schema:</strong>
+<code>src/vera/adapters/persistence/models/fabric.py</code>,
+<code>models/knowledge.py</code>,
+<code>migrations/versions/3e5f6a7b8c9d_fact_transaction_history.py</code>,
+<code>5a7b8c9d0e1f_harden_fact_revision_history.py</code>,
+<code>7c9d0e1f2a3b_erase_candidate_claims.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/vera/application/curation/service.py</code>,
+<code>application/curation/reconciliation.py</code>,
+<code>entrypoints/worker/lane_pool.py</code>,
+<code>adapters/connectors/</code>.</li>
+<li><strong>Review and proposals:</strong>
+<code>src/vera/entrypoints/knowledge/service.py</code>,
+<code>entrypoints/api/routers/knowledge.py</code>,
+<code>domain/curation/trust.py</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>src/vera/adapters/persistence/repositories/passage_index.py</code>,
+<code>repositories/pgvector_index.py</code>,
+<code>application/retrieval/context_assembler.py</code>.</li>
+<li><strong>MCP:</strong> <code>src/vera/entrypoints/mcp/main.py</code>,
+<code>mcp/profiles.py</code>, <code>mcp/policy.py</code>.</li>
+<li><strong>Retraction:</strong>
+<code>src/vera/adapters/persistence/retraction.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/integration/test_governance.py</code>,
+<code>test_api_identity.py</code>, <code>test_mcp.py</code>,
+<code>test_knowledge_api.py</code>, <code>test_retrieval.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision; each pattern was
+checked against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n 'review_claim('</code> — the definition at
+<code>src/vera/application/curation/service.py:542</code>,
+<code>evals/vera_local_adapter.py:4452</code>, and two tests; no route
+or tool calls it.</li>
+<li><code>git grep -n -i -E 'promote|reject_fact|review_queue' -- src/vera/entrypoints/mcp</code>
+— no match; control
+<code>git grep -c -i -E 'knowledge_propose' -- src/vera/entrypoints/mcp</code>
+matches in <code>main.py</code> and <code>profiles.py</code>.</li>
+<li><code>git grep -n -i -E 'promot' -- src</code> — docstrings and the
+REST promote route only; no path into a shared scope.</li>
+<li><code>git grep -n -E "\"auto\"|'auto'" -- src</code> — only the
+ranker's score table, <code>search_memory.py:60</code>; no writer of the
+label.</li>
+<li><code>git grep -n -i -E '(update|delete from)[[:space:]]+knowledge_events'</code>
+— no match; control
+<code>git grep -n -i -E 'insert into knowledge_events'</code> matches
+<code>snapshot.py:219</code>.</li>
+<li><code>git grep -n -i -E 'FABRIC_ENABLED|FABRIC_WRITE_MODE|fabric_write_mode|fabric_enabled' -- . ':!src/vera/config'</code>
+— <code>docs/remaining-risks.md</code>, evaluation configs and tests; no
+deployment manifest sets it.</li>
+<li><code>git ls-files | grep -i -E 'bench'</code> —
+<code>dedup_benchmark.py</code>, <code>benchmark_fabric.py</code> and
+its test; <code>git grep -c -i -E 'longmemeval|locomo'</code> — no
+match.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@misc|doi\.org'</code>
+— no match; no <code>CITATION</code> file in
+<code>git ls-files</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/KKloudTarus/vera/commit/75f925e856f0a07dff2cd8d05d096fcb9fc48a29"><code class="commit-id" title="75f925e856f0a07dff2cd8d05d096fcb9fc48a29">75f925e8…</code></a>
+— first report, at 75f925e (the 0.2.2 release commit, dated 4 September
+2026). Six marks; the tombstone is withheld as a near-miss (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: a Makefile and three <code>conftest.py</code> files, no
+auto-run surface found. Read only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

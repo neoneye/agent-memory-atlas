@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1004 reports.**
+**This page covers all 1005 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9363,3 +9363,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 124,988 lines of Python; 3,428 commits from 19 April to 3 December 2026, 3,400 under the maintainer's name and no agent co-author trailer; 5,039 test functions, 21 on the memory lint and 7 on the memory hooks; the file-based memory dates from 24 October 2026.
 - Study when: you want Claude Code and Codex to share a small set of curated lessons per repository through the review process the code already has.
 - Do not copy when: notes may hold personal data, or memory must hold facts that change and be corrected with a record of what was believed.
+
+### [`kkloudtarus-vera`](../systems/kkloudtarus-vera/)
+- Best idea: system time in a revision table filled by a `SECURITY DEFINER` trigger that the application roles can only read, with both clocks exposed on the public search route.
+- Second idea: every agent write is a `proposed` fact in the proposer's personal scope, excluded from search and context in every write mode until promoted on a REST route the MCP token cannot authenticate to.
+- Biggest risk: the governed fact store receives source facts only when an operator moves `fabric_write_mode` off its `legacy` default, while the default MCP profile reads that store.
+- Second risk: tier-3 "review required" claims with clean provenance wait in `candidate_claims` with no route to approve them, and their raw text is retrievable as passages meanwhile.
+- Most reusable component: the `fact_revisions` trigger and role grants in `migrations/versions/5a7b8c9d0e1f_harden_fact_revision_history.py`.
+- Maturity impression: Apache-2.0; 27,381 lines of Python; 75 commits from 27 August to 4 September 2026 and none after; 658 test functions, integration cases run in CI against Postgres and Neo4j.
+- Study when: you need "what was true then" and "what did we believe then" as two answerable questions over a relational store.
+- Do not copy when: you would gate extracted facts and serve the source text they came from unfiltered, or close `valid_to` at the moment a value is rejected.

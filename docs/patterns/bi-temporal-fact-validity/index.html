@@ -1106,6 +1106,21 @@ through <code>event add --ts</code>, a doc's ingest date or the date
 fact recorded in December with a 2025 date answers an as-of-2025
 question the docstring calls <em>"the graph as the Captain would have
 known it then"</em>.</p>
+<p><a href="../../systems/kkloudtarus-vera/">VERA (KKloudTarus)</a> puts
+the system clock where the application cannot reach it. Every insert,
+and every update that changes a fact's state, authority, confidence or
+validity, fires a <code>SECURITY DEFINER</code> trigger that closes the
+open row in <code>fact_revisions</code> and opens a new one, and the
+runtime roles hold <code>SELECT</code> on that table only
+(<code>migrations/versions/5a7b8c9d0e1f_harden_fact_revision_history.py:58-93</code>).
+Search picks the revision current at <code>known_as_of</code>, then
+applies <code>as_of</code> to its valid window. The valid clock is
+weaker: <code>valid_from</code> is the source record's own timestamp, or
+the ingest time when the source gives none, and a rejection or
+retraction closes <code>valid_to</code> at the moment it happens
+(<code>src/vera/adapters/persistence/repositories/fabric.py:364-384</code>).
+A rejected proposal therefore reads as valid for every
+<code>as_of</code> before its rejection.</p>
 <p><a href="../../systems/contextmemory/">ContextMemory</a> keeps every
 revision under one window and writes its own actions into it. New
 content marks the active revision <code>superseded</code> and sets its
