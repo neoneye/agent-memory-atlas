@@ -91,6 +91,8 @@ so depth is never bought back.
 [agentmemory](../../systems/agentmemory/) caps results at three per session inside
 its weighted-RRF hybrid search — a per-source cap with the session as the source.
 
+[dsh-neo4j-memory](../../systems/dsh-neo4j-memory/) ships the same per-session cap and leaves it off. `sessionDiverse` lets at most `cap` of the eight evidence slots share one source session before filling the rest in rank order, and the default is 0, meaning no cap (`src/evidence.ts:95-106`, `src/config.ts:33-34`); its committed benchmark run set it to 2. Diversity by content comes from MMR, which treats shared source-chunk hashes as redundancy.
+
 [OpenViking](../../systems/openviking/) keys the quota on memory category rather
 than document: its context assembler (`retrieve/context_assembler/gather.py`) runs
 one search per bucket — events, entities, preferences, experiences, resources,

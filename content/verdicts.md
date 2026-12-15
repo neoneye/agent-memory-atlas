@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1023 reports.**
+**This page covers all 1024 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9553,3 +9553,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 12,777 lines of Python in marrow_server/src; 131 commits from 11 May to 11 December 2026; 972 test functions committed, the scope tests against a real LanceDB table.
 - Study when: you want self-hosted, human-readable Markdown memory for handing coding work between agents on different models, with a per-project REST key.
 - Do not copy when: a person's approval has to bind, a deletion has to leave search at once, or the record has to say who changed a decision.
+
+### [`dsh-neo4j-memory`](../systems/dsh-neo4j-memory/)
+- Best idea: Keep the verbatim passage, chunked and embedded, as a second retrieval route beside the extracted summary, fused locally by reciprocal rank and MMR.
+- Second idea: Concept equivalence groups: a second spelling joins a group as its own node, events keep their original edge, an uncertain judge creates a separate node, and detaching is a field change.
+- Biggest risk: No tool, route or UI deletes or edits an event; a memory saved by mistake or from injected content stays.
+- Second risk: One store for every session, profile and project, and a newer `HAS_ATTITUDE` sentiment overwrites the older with no record.
+- Most reusable component: `rerankEvents` in `src/retrieval.ts` with the per-route filter test in `tests/evidence-integration.test.mjs:43-77`.
+- Maturity impression: MIT; 2,094 lines of TypeScript plus compiled `lib/`; 15 commits from 24 October to 11 November 2026; 68 node:test cases, seven gated on a real Neo4j; a benchmark result committed without its ingestion harness.
+- Study when: You want summary-plus-source hybrid recall over an event graph, or a reversible way to merge entity spellings.
+- Do not copy when: Memory must be forgettable, scoped per user or project, or must keep a history of changed preferences.

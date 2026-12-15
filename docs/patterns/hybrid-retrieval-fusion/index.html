@@ -659,6 +659,20 @@ record enters the fusion (<code>src/mcp-server.ts:303-455</code>,
 <code>src/lib/memory.ts:463-465</code>, <code>:716-725</code>).
 <strong>Every predicate the keyword leg applies belongs in the function
 the vector leg calls.</strong></p>
+<p><strong><a
+href="../../systems/dsh-neo4j-memory/">dsh-neo4j-memory</a> makes the
+verbatim passage its second arm and tests each arm before
+fusing.</strong> Both routes are exact cosine scans over Neo4j Events,
+one on the extracted summary's vector and one on the best 800-character
+chunk of the stored source, sharing one filter predicate and taking 40
+each; they fuse by reciprocal rank at k = 60 with a 0.10 query-term
+bonus, and MMR at lambda 0.75 counts shared chunk hashes as redundancy
+(<code>src/store.ts:392-414</code>,
+<code>src/retrieval.ts:31-68</code>). The integration case captures each
+route's rows before fusion and asserts every one is inside the requested
+session, with the comment that fusion must not hide an out-of-scope
+candidate (<code>tests/evidence-integration.test.mjs:69-73</code>). The
+scans make every query linear in the store.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Exact identifiers, paraphrases, dates, negation, and typo

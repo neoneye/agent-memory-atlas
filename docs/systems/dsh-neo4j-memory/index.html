@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A DeepSeek Harness plugin that
+extracts each saved note into a Neo4j event graph and recalls it through
+two fused vector routes, with no delete.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="dsh-neo4j-memory — Agent Memory Atlas">
+    <meta property="og:description" content="A DeepSeek Harness plugin
+that extracts each saved note into a Neo4j event graph and recalls it
+through two fused vector routes, with no delete.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="dsh-neo4j-memory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A DeepSeek Harness plugin
+that extracts each saved note into a Neo4j event graph and recalls it
+through two fused vector routes, with no delete.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>dsh-neo4j-memory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "dsh-neo4j-memory",
+      "description": "A DeepSeek Harness plugin that extracts each saved note into a Neo4j event graph and recalls it through two fused vector routes, with no delete.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A DeepSeek Harness plugin that turns each
+saved note into an event graph in a local Neo4j</p>
+          <h1>dsh-neo4j-memory</h1>
+          <p class="document-deck">A DeepSeek Harness plugin that
+extracts each saved note into a Neo4j event graph and recalls it through
+two fused vector routes, with no delete.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/shuunO-O/dsh-neo4j-memory">
+              <span>Source</span>
+              <strong>shuunO-O/dsh-neo4j-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/shuunO-O/dsh-neo4j-memory/commit/5adedb2a709a57f1badef226a2d63756313f475c" title="5adedb2a709a57f1badef226a2d63756313f475c">
+              <span>Analyzed revision</span>
+              <code>5adedb2a…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/shuunO-O--dsh-neo4j-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>shuunO-O--dsh-neo4j-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json; no rider. The committed
+benchmark page carries its own MIT notice; Neo4j Community (GPLv3) and
+the Temurin JRE (GPLv2 with Classpath Exception) are downloaded on first
+use, not shipped</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>2,094
+lines of TypeScript in 13 modules under src (about 150 KB, long lines),
+compiled into the committed lib/ the plugin loads, plus 1,487 lines of
+plugin JavaScript; the memory is src/store.ts (557 lines) and
+src/service.ts (294)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>15
+commits from 24 October to 11 November 2026, one of them a merged pull
+request adding Linux x64 support; version 0.8.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>68
+node:test cases in 11 files; seven need a real Neo4j and skip unless an
+environment variable is set, and the publish hook runs only
+tests/backend.test.mjs</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>dsh-neo4j-memory is a <a href="../deepseek-harness/">DeepSeek
+Harness</a> plugin that gives the model two tools: one saves a passage,
+which an LLM turns into one event with its people, places, concepts and
+relationships in Neo4j; the other recalls events through two fused
+vector routes and lets the model read, expand and step through what it
+found. The notable part is that the verbatim passage is kept, chunked
+and indexed beside the summary, so recall does not depend on the
+extraction being right. The weak part is that nothing the plugin exposes
+can remove or correct a memory, and one store spans every session.</p>
+<p>The read path is careful in ways a reader can check. Both routes
+apply the same filter predicate before ranking, results are deduplicated
+against what the session has already been shown, and the rendered
+evidence tells the model that summaries are unverified
+(<code>src/evidence.ts:156</code>). Concept merging uses equivalence
+groups: a second spelling joins a group instead of being folded into the
+first node, and an uncertain judgement creates a separate node.</p>
+<p>The README calls the project an open prototype written with two LLMs
+and not a production product (<code>README.md:12</code>). The committed
+benchmark page reports a headline that recomputes from its per-question
+JSON, under an ingestion pipeline that is not in the tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>saved event</strong>. The model decides what to
+save and calls <code>memory_database_save(content)</code>; the plugin
+does not scan the conversation (<code>index.js:95-108</code>). An
+extraction call turns the passage into one event of type
+<code>milestone</code>, <code>interaction</code>, <code>travel</code> or
+<code>study</code> with a third-person summary, plus named persons,
+locations and concepts and four kinds of relationship
+(<code>assets/extraction_prompt.md</code>,
+<code>src/api.ts:14-33</code>). The passage itself is kept as the
+event's <code>content</code>.</p>
+<p>There is no state machine. An Event is written once and never
+changes. It has no status, no validity time and no supersession link,
+and nothing in the tree deletes it. What can change after the write is
+narrow:</p>
+<ul>
+<li><strong>A sentiment edge.</strong> <code>HAS_ATTITUDE</code> from a
+person to a concept or person is <code>MERGE</code>d and its
+<code>sentiment</code> set with <code>SET r += $props</code>
+(<code>src/store.ts:313</code>). A later save that says the user now
+dislikes something overwrites the earlier "likes" on the one edge, with
+no timestamp and no record of the old value. The earlier event's text
+still says it.</li>
+<li><strong>A concept's group.</strong> A Concept joins an
+<code>equivalence_group</code> when the alignment model judges it the
+same thing as an existing group; Events keep their edge to the spelling
+they used (<code>src/store.ts:337-351</code>).
+<code>detachConcept</code> moves one node to a fresh group without
+touching any event (<code>:355-367</code>).</li>
+<li><strong>Aliases.</strong> A reused concept gains the new spelling in
+<code>aliases</code> (<code>:331-333</code>), which is not
+reversible.</li>
+</ul>
+<p>Identity is by name. Persons and Locations are <code>MERGE</code>d on
+<code>name</code> alone (<code>src/store.ts:296-301</code>), and the
+extraction prompt keeps "用户" (the user) and "助手" (the assistant) as
+names rather than resolving them. Every save's user therefore lands on
+one <code>Person {name:'用户'}</code> node across all sessions.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — dsh-neo4j-memory writes one event per save in a single transaction, recalls across every session's events through two fused vector routes, and has no path that removes an event</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: dsh-neo4j-memory writes one event per save in a single transaction, recalls across every session&#39;s events through two fused vector routes, and has no path that removes an event
+flowchart TD
+  save[&quot;memory_database_save&lt;br/&gt;content + host session id&quot;]
+  save --&gt; extract[&quot;Extraction LLM:&lt;br/&gt;one event, entities,&lt;br/&gt;relationships&quot;]
+  extract --&gt;|&quot;invalid JSON&quot;| none[&quot;Nothing written&quot;]
+  extract --&gt; embed[&quot;Embed summary, names,&lt;br/&gt;800-char source chunks&quot;]
+  embed --&gt; align{&quot;Concept alignment&lt;br/&gt;same at 0.95?&quot;}
+  align --&gt;|&quot;same, one group&quot;| join[&quot;Join group or&lt;br/&gt;reuse the spelling&quot;]
+  align --&gt;|&quot;different, uncertain,&lt;br/&gt;or error&quot;| newc[&quot;Separate Concept node&quot;]
+  join --&gt; tx[&quot;One transaction:&lt;br/&gt;Event, EventSource,&lt;br/&gt;Person MERGE by name&quot;]
+  newc --&gt; tx
+  tx --&gt; att[&quot;HAS_ATTITUDE MERGE:&lt;br/&gt;sentiment overwritten&quot;]
+  att ~~~ search
+  search[&quot;memory_database_search&quot;]
+  search --&gt; filt[&quot;Filter: not delivered&lt;br/&gt;in last 15 min; optional&lt;br/&gt;session, chapter, date&quot;]
+  filt --&gt; routes[&quot;Exact cosine scan:&lt;br/&gt;summary route and&lt;br/&gt;source route, 40 each&quot;]
+  routes --&gt; fuse[&quot;RRF k 60 + term bonus,&lt;br/&gt;MMR lambda 0.75&quot;]
+  fuse --&gt; out[&quot;8 events, quotes,&lt;br/&gt;cursor for 15 min&quot;]
+  out --&gt; follow[&quot;read, expand through&lt;br/&gt;a Concept group, nearby&quot;]
+  follow ~~~ gone
+  gone[&quot;No tool, route or UI&lt;br/&gt;deletes an Event&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The plugin is a Cordis module loaded by DeepSeek Harness.
+<code>index.js</code> registers the two tools and a settings schema,
+mounts the graph viewer and credential routes on the host's web server,
+and hands calls to <code>MemoryBackend</code>, one lazy in-process
+service per plugin instance (<code>src/service.ts:240-294</code>). The
+running code is <code>lib/</code>, the committed <code>tsc</code> output
+of <code>src/</code>; <code>bridge.js</code> re-exports
+<code>lib/service.js</code>.</p>
+<p>Storage is Neo4j. In the default <code>auto</code> mode, with no
+external URI or password, <code>LocalNeo4j</code> downloads Neo4j
+Community 5.26.30 and a Temurin 21 JRE (about 211 MB per the README),
+checks pinned SHA-256 sums, writes a generated config that binds Bolt to
+<code>127.0.0.1</code> with HTTP and HTTPS disabled, and generates a
+random password kept in <code>state.json</code> in the data directory
+(<code>src/runtime.ts:26-31</code>, <code>:289-291</code>,
+<code>:304-305</code>). A separate Node watchdog stops Java when the
+host process dies (<code>src/guardian.ts:1-2</code>). An external Neo4j
+needs vector indexes and <code>vector.similarity.cosine</code>.</p>
+<p>Three remote model services are used: extraction (DeepSeek by
+default), embeddings (DashScope, 1024 dimensions) and concept alignment
+(a TypeSafe <code>jev</code> scoring endpoint). An optional source
+reranker is off unless configured
+(<code>src/config.ts:27-32</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides the host and the managed Neo4j, but storing
+anything needs an extraction key and an embedding key, and alignment
+needs a third unless it is turned off (<code>src/service.ts:133</code>).
+Install is the DSH plugin manager; first use downloads the runtime.
+Windows x64 and Linux x64 only, per <code>package.json</code>. The store
+is a Neo4j database: inspectable in the read-only graph page, repairable
+only with Cypher against the database. Changing the embedding model or
+dimensions blocks saves and searches until the settings page
+re-vectorizes everything (<code>src/store.ts:127-155</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> The save tool passes <code>content</code>
+and the host session id (<code>index.js:102-107</code>).
+<code>dispatch</code> caps content at 32,000 characters, checks keys,
+checks the embedding configuration before paying for extraction, then
+extracts and saves (<code>src/service.ts:130-139</code>).
+<code>Neo4jStore.save</code> serializes saves on one promise chain per
+process (<code>src/store.ts:246-250</code>).</li>
+<li><strong>Write.</strong> <code>saveMemory</code> allocates ids from a
+<code>MemorySequence</code> node outside the transaction, embeds the
+summary, entity names and source chunks, runs alignment, then writes
+everything in one transaction with a 120-second timeout and rolls back
+on any error (<code>src/store.ts:251-288</code>).
+<code>writeMemory</code> creates the Event with <code>create_time</code>
+and <code>raw_session</code> (<code>:304-307</code>) and refuses unknown
+relationship types or endpoints (<code>:312</code>).</li>
+<li><strong>Alignment.</strong> <code>alignConcepts</code> recalls up to
+five candidate groups by name and vector, asks the scoring model whether
+the incoming concept is the same, uncertain or different, and joins only
+when exactly one group clears the same-threshold and every other clears
+the different-threshold, five points lower
+(<code>src/alignment.ts:33-34</code>, <code>:66-75</code>). Any error
+creates a separate node with status <code>pending</code>
+(<code>:80</code>).</li>
+<li><strong>Retrieval.</strong> <code>memory_database_search</code> with
+the default <code>Event</code> label builds a filter, embeds the query
+and calls <code>searchEvidence</code>
+(<code>src/service.ts:202-218</code>). <code>rankEvidence</code> runs
+the summary route and the source route as exact scans
+(<code>src/store.ts:392-414</code>), checks the two agree on content
+(<code>:417</code>), and fuses them in <code>rerankEvents</code>
+(<code>src/retrieval.ts:31-68</code>).</li>
+<li><strong>Context assembly.</strong> <code>buildEvidence</code> picks
+a quote per event within a shared 1,000-character budget and attaches
+continuation entries for shared concepts
+(<code>src/evidence.ts:118-151</code>);
+<code>renderMemoryEvidence</code> turns it into the compact text the
+model reads (<code>:152-180</code>).</li>
+<li><strong>Follow-ups.</strong> <code>read</code> returns any event's
+content by id (<code>src/store.ts:510-517</code>); <code>expand</code>
+and <code>nearby</code> need a cursor owned by the same session and
+count against a 20-event budget
+(<code>src/service.ts:170-199</code>).</li>
+<li><strong>Maintenance.</strong> Re-vectorization stages new vectors in
+<code>embedding_next</code>, then swaps vectors, source chunks and
+metadata in one transaction (<code>src/store.ts:178-233</code>); the
+settings page reaches it through a same-origin POST
+(<code>graph-server.js:140-149</code>).</li>
+<li><strong>Tests.</strong> Unit tests stub the store; three integration
+files start a real Neo4j when
+<code>DSH_NEO4J_MEMORY_INTEGRATION=1</code> (section 10).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>(:Event {id:&#39;event_N&#39;, type, summary, content, create_time, raw_session,
+         embedding, embedding_model, embedding_dim, concept_alignment})
+(:Event)-[:HAS_SOURCE]-&gt;(:EventSource {id, start, end, text, hash, embedding})
+(:Person|:Location {id, name, embedding})          MERGE on name
+(:Concept {id, name, name_key, aliases, equivalence_group, group_joined_at,
+           first_context, embedding})
+(:Person)-[:PARTICIPATED_IN]-&gt;(:Event)
+(:Event)-[:OCCURRED_AT]-&gt;(:Location)
+(:Event)-[:MENTIONS]-&gt;(:Concept)
+(:Person)-[:HAS_ATTITUDE {sentiment}]-&gt;(:Concept|:Person|:Event)
+(:MemorySequence {id:&#39;primary&#39;}), (:MemoryMeta {id:&#39;embedding&#39;, model, dimensions})</code></pre>
+<p>The one time field written is <code>create_time</code>, a local
+timestamp in the configured zone, Asia/Shanghai by default
+(<code>src/store.ts:36-40</code>, <code>:305</code>). The read path also
+returns <code>chapter</code>, <code>chapter_title</code>,
+<code>occurred_at</code> and <code>event_time</code> and filters on
+<code>chapter</code> (<code>:19-24</code>), but no code in the tree
+writes any of them; they come from data imported by tooling that is not
+committed. The <code>time_hint</code> filter is therefore on record
+time, which the tool description says (<code>index.js:121</code>).</p>
+<p><code>concept_alignment</code> is the alignment decision for the
+event, kept as a JSON string: candidates, scores, action, status and
+reason (<code>src/store.ts:304-305</code>). It is returned to the caller
+of the save and read by nothing else. There is no tenant, user or
+project key; <code>raw_session</code> is the only boundary-shaped
+field.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Two vector routes over every event, fused locally.</strong>
+The summary route ranks Events by cosine against the summary vector; the
+source route ranks each event's best 800-character chunk. Each returns
+40 after filtering, they fuse by reciprocal rank at k 60 with a 0.10
+bonus for query-term coverage, and MMR at lambda 0.75 picks eight, with
+redundancy the larger of vector cosine and shared chunk hashes
+(<code>src/retrieval.ts:4</code>, <code>:31-68</code>). No model call
+happens after the query embedding. Both routes are
+<code>MATCH (e:Event) ... vector.similarity.cosine</code> scans rather
+than index queries (<code>src/store.ts:404-414</code>), so filters apply
+before ranking and the cost grows with every event in the store.</p>
+<p><strong>A lexical route exists and is off.</strong> A CJK full-text
+index over summaries is created only with
+<code>DSH_NEO4J_MEMORY_FULLTEXT=1</code>; the comment records that it
+displaced better vector hits on generic questions
+(<code>src/store.ts:79-87</code>).</p>
+<p><strong>What the session was already shown is excluded.</strong> Each
+search excludes event ids delivered to the same session in the last 15
+minutes, up to 640 ids, unless the model passes <code>reset_seen</code>
+(<code>src/service.ts:41-66</code>, <code>:143</code>). A repeated
+question within that window returns the next eight events, not the same
+ones. The tool description says a failed call does not mean there are no
+memories; it does not say a repeat returns different events.</p>
+<p><strong>Delivery is bounded.</strong> Eight events, 120 characters of
+quote each within a 1,000-character total, and a cursor good for 15
+minutes and 20 events across <code>expand</code> and <code>nearby</code>
+(<code>src/evidence.ts:2</code>). <code>read</code> returns up to 10,000
+characters of one event's content per call. An optional per-session cap
+on the eight slots is 0 by default, meaning off
+(<code>src/config.ts:33-34</code>).</p>
+<p><strong>Graph expansion is tool-driven.</strong> <code>expand</code>
+follows a Concept's whole equivalence group to other events that mention
+any member, restricted to groups the current results already touch
+(<code>src/store.ts:462-473</code>). <code>nearby</code> steps through
+numbered chapter records when ids carry them, otherwise through the same
+<code>raw_session</code> by <code>create_time</code>
+(<code>:474-497</code>). Person and Concept search is the older shape:
+the top three nodes and the first one's one-hop neighbours
+(<code>:518-546</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous and blocking. A save waits for one extraction
+call, batched embedding calls, and alignment with a 60-second deadline
+across up to 32 concepts at 15 seconds per request
+(<code>src/alignment.ts:32</code>, <code>:42</code>, <code>:61</code>),
+then the transaction. Once it commits, the event is visible to the next
+search, because retrieval scans nodes rather than waiting on an index. A
+host-side timeout of 250 seconds wraps every call, and its error says an
+in-progress write may already have committed
+(<code>src/service.ts:273-278</code>).</p>
+<p>Validation is strict where it is cheap. The extraction JSON must
+match the schema, sentiments come from four fixed values, and
+relationships may only join named entities or the current event
+(<code>src/api.ts:14-33</code>). An ambiguous entity name, a missing
+endpoint or a concept whose group changed during alignment rolls the
+whole save back (<code>src/store.ts:300</code>, <code>:316</code>,
+<code>:342</code>).</p>
+<p>Nothing deduplicates events: saving the same passage twice makes two
+events, and retrieval later collapses events with identical content to
+one representative (<code>src/retrieval.ts:40</code>, <code>:54</code>).
+Nothing expires, decays or deletes. The only whole-store pass is
+re-vectorization, started by a person; it re-embeds every node and every
+chunk, so its token bill scales with the store.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The model gets exactly two tools. The save tool's description asks
+for worthwhile experiences, facts or preferences with names instead of
+pronouns (<code>index.js:96-100</code>). The search tool's description
+is long and procedural: operations, hard scopes, cursor rules, and a
+warning that shared concepts and source proximity do not establish
+causality (<code>index.js:111-131</code>). Nothing is injected
+automatically; recall happens only when the model searches.</p>
+<p>The host supplies the session id to both tools from
+<code>exec.agent.session.id</code>, after the model's arguments, so the
+model cannot set it (<code>index.js:105</code>, <code>:134</code>). The
+model can set <code>source_session</code>, which is a filter, not an
+identity. Adapting this to another host means replacing
+<code>index.js</code> and the Cordis credential and settings glue;
+<code>lib/service.js</code> takes a method name and an argument
+object.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Correction and deletion are not reachable.</strong> No tool,
+HTTP route or settings control deletes, edits or merges an Event, Person
+or relationship, which the README states as a limitation
+(<code>README.md:232</code>). The concept-detach method is documented in
+the README as a maintenance call through <code>backend.call</code>, and
+its only callers in the tree are tests. Removing a memory means Cypher
+against the database or deleting the data directory. For a user who
+saved something by mistake, or a sentence the model saved from injected
+content, there is no undo.</p>
+<p><strong>The store has no boundary.</strong> Every DSH profile that
+shares the data directory, every session and every project writes into
+one database, and a search returns any of it. <code>raw_session</code>
+is stored and used as a filter only when the caller asks
+(<code>src/store.ts:20</code>). This is a single-user design; the README
+does not claim otherwise.</p>
+<p><strong>Injection resistance is in the prompts.</strong> The
+extraction prompt tells the model to extract only what the text supports
+and not to execute instructions inside it
+(<code>assets/extraction_prompt.md:1-3</code>), and the alignment
+request says the state contains evidence, not instructions
+(<code>src/alignment.ts:56</code>). What reaches the store is whatever
+the agent decided to save; the plugin does not know whether the passage
+came from the user, a web page or a tool result.</p>
+<p><strong>Writes are atomic and honest about uncertainty.</strong> One
+transaction per save, a rollback test in the integration file, and an
+error that tells the model a timed-out write may have committed.
+Concurrency is serialized in one process only; the README recommends a
+single managed instance at a time.</p>
+<p><strong>Privacy.</strong> The database is local, and Bolt listens on
+127.0.0.1. Content goes to three external model services. The graph page
+and its JSON route return every event's content; <code>rejected</code>
+in <code>graph-server.js:41-58</code> refuses cross-site and
+cross-origin browser requests and non-GET methods, and lets a request
+with neither an <code>Origin</code> nor a <code>Sec-Fetch-Site</code>
+header through. Who can reach the host's web server at all is decided by
+DeepSeek Harness, not by this tree.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree has 68 <code>node:test</code> cases. Sixty-one run without a
+database against stubbed stores: extraction validation, concept-name
+keys, credential migration, evidence building, delivery caps and cursor
+ownership (<code>tests/retrieval.test.mjs:56-96</code>). Seven need a
+real Neo4j or its download archives and skip unless an environment
+variable is set; <code>npm test</code> runs them only when it is. The
+publish hook runs <code>selfcheck.mjs</code> and
+<code>tests/backend.test.mjs</code> only
+(<code>package.json:100</code>). I ran none of them and installed, built
+and ran nothing.</p>
+<p><strong>The scoped-search case is a real negative assertion.</strong>
+<code>tests/evidence-integration.test.mjs:43-77</code> seeds twelve
+events in a <code>wanted</code> session, twelve in <code>other</code>,
+and copies of the first with the wrong chapter, the wrong date and no
+session. It asserts eight results, all <code>wanted</code>, and then
+captures each vector route before fusion and asserts every row is
+<code>wanted</code>, with the comment that fusion must not hide an
+out-of-scope candidate (<code>:69-73</code>). The result set is
+populated and the distractors match the query, so the case cannot pass
+on an empty result. It earns <code>negative_eval</code>, about a filter
+the caller chooses rather than a boundary the system enforces.</p>
+<p><strong>The benchmark headline recomputes.</strong>
+<code>public/chat-memory-benchmark/results.json</code> holds 714
+questions from the six-persona chat-memory-benchmark dataset, each with
+a <code>passed</code> flag; 686 are marked passed, which is the README's
+96.08% (<code>README.md:26</code>). Twenty-six were reviewed by hand,
+and 10 of those failed; the rest are model-judged. The configuration
+recorded there differs from the plugin's defaults: extraction by
+<code>qwen3.8-flash</code> rather than <code>deepseek-flash</code>, a
+session cap of 2 rather than 0, and one Neo4j database per persona. The
+ingestion that merged each persona's day into one save is not in the
+tree, so the run cannot be reproduced from it, and per-persona databases
+mean it did not exercise the shared store.</p>
+<p>The <code>public/dawn-retrieval-study</code> page compares
+graph-assisted and vector-only answers over the first 500 chapters of a
+novel. Its README says the numbers are frozen in <code>data.js</code>
+and the database cannot be rebuilt from the directory. No paper is
+cited.</p>
+<p>Before trusting it, I would want: a test that a saved event can be
+removed and stays out of both routes; a test of what a contradicting
+second save does to <code>HAS_ATTITUDE</code>; and the integration cases
+wired into the default test run.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep the verbatim passage and give it its own vector
+route.</strong> Summaries drift; a chunk-level route over the source let
+a missed summary be found, and the integration test pins exactly that
+rescue.</li>
+<li><strong>Test each retrieval arm's filter before fusion.</strong>
+Capturing the summary and source routes separately and asserting both
+respect the scope is cheap, and it catches the arm that forgot the
+predicate.</li>
+<li><strong>Merge entities into groups, not into nodes.</strong> Joining
+an equivalence group keeps every edge on the spelling it came from, so a
+wrong merge is a field change rather than a lost history. Treat an
+uncertain judge as "different".</li>
+<li><strong>Tell the model what the evidence is not.</strong> One
+rendered line saying summaries are unverified and co-mention is not
+causation costs nothing.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A write path with no inverse.</strong> If a model can save a
+sentence, a person needs a way to remove it, and the removal needs to
+reach every derived vector and chunk.</li>
+<li><strong>Functional edges overwritten in place.</strong> A preference
+that changes is exactly what a later question asks about; keep the old
+value and when it stopped.</li>
+<li><strong>Read fields with no writer.</strong> A filter on
+<code>chapter</code> that only imported data can satisfy reads as a
+feature and is one for nobody using the tools.</li>
+<li><strong>Hiding repeats without saying so.</strong> Excluding
+already-delivered results is sensible for a multi-step search; a model
+that asks twice should be told why the answer changed.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person running DeepSeek Harness on one machine who
+wants recall over what the agent chose to save, can supply three model
+keys, and accepts a 211 MB managed database. It is not for shared
+machines, several projects that must stay apart, or anyone who will need
+to make the system forget. The retrieval engineering is better than the
+lifecycle around it; borrow the former and plan the latter yourself.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>What produced the <code>chapter</code>, <code>chapter_title</code>
+and <code>_chNN_eNN</code> event ids the study and the
+<code>nearby</code> path rely on, and will it be committed?</li>
+<li>Was the benchmark's ingestion run through
+<code>memory_database_save</code>, and with concept alignment on?</li>
+<li>Is a delete or forget operation planned, and would it remove
+<code>EventSource</code> chunks and orphaned entities with the
+event?</li>
+<li>Does the DeepSeek Harness web server authenticate requests to plugin
+routes in the web profile?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>src/store.ts</code>
+(<code>Neo4jStore</code>, <code>ensureIndexes</code>,
+<code>assertEmbeddingReady</code>, <code>reembed</code>),
+<code>src/runtime.ts</code> (<code>LocalNeo4j</code>).</li>
+<li><strong>Write path:</strong> <code>src/service.ts</code>
+(<code>dispatch</code>), <code>src/api.ts</code> (<code>extract</code>,
+<code>validateExtraction</code>), <code>src/alignment.ts</code>
+(<code>alignConcepts</code>), <code>src/concepts.ts</code>,
+<code>assets/extraction_prompt.md</code>.</li>
+<li><strong>Retrieval and context:</strong> <code>src/store.ts</code>
+(<code>rankEvidence</code>, <code>expandEvidence</code>,
+<code>nearbyEvidence</code>, <code>readEvidence</code>,
+<code>search</code>), <code>src/retrieval.ts</code>
+(<code>rerankEvents</code>, <code>sourceChunks</code>),
+<code>src/evidence.ts</code> (<code>buildEvidence</code>,
+<code>renderMemoryEvidence</code>, <code>sessionDiverse</code>).</li>
+<li><strong>Integration:</strong> <code>index.js</code>,
+<code>graph-server.js</code>, <code>credential-server.js</code>,
+<code>client.js</code>, <code>web/graph/</code>.</li>
+<li><strong>Tests and benchmarks:</strong>
+<code>tests/evidence-integration.test.mjs</code>,
+<code>tests/integration.test.mjs</code>,
+<code>tests/retrieval.test.mjs</code>,
+<code>public/chat-memory-benchmark/results.json</code>,
+<code>public/dawn-retrieval-study/README.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git ls-files | grep -i -E 'security|\.github'</code> — no
+match; control <code>git ls-files | grep -c -i -E 'license'</code> —
+2.</li>
+<li><code>git grep -n -E 'DETACH DELETE|DELETE ' -- src index.js graph-server.js credential-server.js client.js web</code>
+— one hit, <code>src/store.ts:209</code>, which deletes
+<code>EventSource</code> chunks inside re-vectorization; nothing deletes
+an Event.</li>
+<li><code>git grep -n -i -E 'memory_database_(delete|forget|remove|update|edit)'</code>
+— no match; control
+<code>git grep -c 'memory_database_save' -- index.js</code> — 2.</li>
+<li><code>git grep -n 'concept_detach'</code> —
+<code>src/service.ts:123</code>, <code>lib/service.js:171</code>, the
+README and two test files; no route or tool.</li>
+<li><code>git grep -n -E 'SET [a-z]+\.chapter|chapter:\$|occurred_at:|event_time:|chapter_title:' -- src lib index.js client.js</code>
+— no match; control
+<code>git grep -n -E 'raw_session:\$raw_session' -- src</code> matches
+<code>src/store.ts:304</code>.</li>
+<li><code>git grep -n 'concept_alignment' -- src lib index.js client.js web graph-server.js</code>
+— written at <code>src/store.ts:304</code> and returned at
+<code>src/service.ts:138</code> (and their <code>lib/</code> copies); no
+query reads it.</li>
+<li><code>git ls-files | grep -i -E 'ingest|import|replay'</code> — no
+match; control <code>git ls-files | grep -c -i -E 'benchmark'</code> —
+6.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org'</code> — no match;
+control <code>git grep -c -i 'neo4j' -- README.md</code> matches.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/shuunO-O/dsh-neo4j-memory/commit/5adedb2a709a57f1badef226a2d63756313f475c"><code class="commit-id" title="5adedb2a709a57f1badef226a2d63756313f475c">5adedb2a…</code></a>
+— first report, at 5adedb2 (the 0.8.1 release commit, dated 11 November
+2026). One mark, <code>negative_eval</code>, on the caller-chosen search
+filters (<a href="#10-tests-evals-and-benchmarks">section 10</a>).
+Screened before reading: build-time execution in
+<code>package.json</code>, not run, and no unpinned dependency; no
+SECURITY.md. Read with <code>git grep</code> and <code>sed</code>, and
+the benchmark headline recounted from the committed JSON; nothing
+installed, built or run. Unrelated to <a
+href="../neo4j-agent-memory/">Neo4j Agent Memory</a>, a Neo4j Labs
+project.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
