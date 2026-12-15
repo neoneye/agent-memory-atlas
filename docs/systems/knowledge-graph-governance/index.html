@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A write gate that checks an
+agent's proposed graph facts against a schema and vocabulary, holds
+ambiguous ones, versions changed beliefs and hash-chains every apply.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="knowledge-graph-governance
+(kgg) — Agent Memory Atlas">
+    <meta property="og:description" content="A write gate that checks an
+agent's proposed graph facts against a schema and vocabulary, holds
+ambiguous ones, versions changed beliefs and hash-chains every apply.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="knowledge-graph-governance
+(kgg) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A write gate that checks
+an agent's proposed graph facts against a schema and vocabulary, holds
+ambiguous ones, versions changed beliefs and hash-chains every apply.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>knowledge-graph-governance (kgg) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "knowledge-graph-governance (kgg)",
+      "description": "A write gate that checks an agent's proposed graph facts against a schema and vocabulary, holds ambiguous ones, versions changed beliefs and hash-chains every apply.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A write gate with its own graph store that
+holds, versions and hash-chains what agents propose</p>
+          <h1>knowledge-graph-governance (kgg)</h1>
+          <p class="document-deck">A write gate that checks an agent's
+proposed graph facts against a schema and vocabulary, holds ambiguous
+ones, versions changed beliefs and hash-chains every apply.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/kkrlstrm/knowledge-graph-governance">
+              <span>Source</span>
+              <strong>kkrlstrm/knowledge-graph-governance</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/kkrlstrm/knowledge-graph-governance/commit/1e39f39e682ff1dbdb436656a60474b32f33bcda" title="1e39f39e682ff1dbdb436656a60474b32f33bcda">
+              <span>Analyzed revision</span>
+              <code>1e39f39e…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/kkrlstrm--knowledge-graph-governance" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>kkrlstrm--knowledge-graph-governance</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE and NOTICE, agreeing with pyproject.toml; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>4,577
+lines of Python in 19 modules under kgg/, the SQLite backend 323 lines
+and the check registry 628; 1,066 lines of tests and 20 YAML conformance
+cases</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>11
+commits from 3 July to 29 September 2026, all by Kai Karlstrom; version
+0.2.0 in pyproject.toml</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>54
+pytest functions in five files and 20 conformance cases across 16
+guarantees, both run by the committed CI workflow; none run for this
+report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>kgg is a deterministic write gate for knowledge graphs that agents
+write to. A writer emits a YAML file of proposed nodes; the gate checks
+it against a schema and a controlled vocabulary, grades every item,
+holds the ambiguous ones, versions changed beliefs and hash-chains each
+apply. It ships its own SQLite store and a Neo4j adapter, so the
+proposal state, the validation and the versioned write the later reads
+see are all in this tree. The strong part is the grading: approvals bind
+to the file's content hash and the schema fingerprint, and every README
+guarantee is a conformance case. The weak part is who clears a hold. The
+writer's own <code>supersede: true</code> skips the changed-belief hold,
+<code>--approve-all</code> skips the rest without an audit record, and
+in a scoped schema the contradiction ledger crosses scopes.</p>
+<p>The memory is a GTM example: accounts, personas and "insights" from
+sales calls, under a taxonomy in <code>examples/gtm/</code>. The engine
+is domain-neutral and imports no database
+(<code>kgg/engine.py:1-18</code>). Nothing in the tree calls a model;
+contradiction detection, near-duplicate detection and gap slugs are
+lexical and deterministic. There is no retrieval beyond reading one node
+by id.</p>
+<p><strong>Licence.</strong> Apache-2.0 with a NOTICE, matching
+<code>pyproject.toml</code>, and no rider. The text grants everything;
+what the tree withholds is the evidence behind its calibrations. The
+README says the code is extracted from a private GTM platform whose
+tenant data and policy stay private. Measurements the design rests on,
+such as 280 untagged observations producing 223 distinct slugs, and
+reasons growing about 65% longer (<code>kgg/gaps.py:21-35</code>),
+cannot be recomputed from anything committed.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a graph node: a kind, a key and a property bag, created
+only by passing the gate. A writer's observation becomes a belief in one
+of four ways. It is <strong>remembered</strong> when every check allows
+it. It is <strong>versioned</strong> when a node with the same identity
+exists with different content fields and either the item says
+<code>supersede: true</code> or a person approved the conflict
+(<code>kgg/checks.py:380-408</code>). It is <strong>held</strong> when a
+check returns <code>REQUIRE_APPROVAL</code>: an unmapped category, a
+near-duplicate key, a deprecated term, or a changed belief without the
+flag. It is <strong>refused</strong> on <code>BLOCK</code> or a
+run-level <code>HALT</code>, which floors every item in the file
+(<code>kgg/checks.py:566-628</code>).</p>
+<p>A held item never touches the graph. It lives as a line in
+<code>proposals/&lt;run_id&gt;.json</code> with verdict
+<code>REQUIRE_APPROVAL</code> and <code>approved: false</code> until an
+approval record naming it is appended, and a later
+<code>ingest --apply</code> of the identical file under the identical
+schema writes it (<code>kgg/proposals.py:127-150</code>,
+<code>kgg/engine.py:180-190</code>). Editing either file orphans the
+approval.</p>
+<p>A stored node is <code>active</code>, or <code>unmapped</code> when
+it landed without a vocabulary term; supersession resets it to
+<code>active</code> (<code>kgg/backends/sqlite.py:220</code>). Nothing
+writes any other status and nothing deletes a node. A belief stops being
+current only by being superseded, and the prior version remains in
+<code>node_revisions</code> with the run that replaced it. Disagreement
+is kept beside the belief, not resolved: two active nodes in the same
+claim slot whose text trips a negation or antonym detector get a ledger
+row, and the ledger never picks a winner. Trust is computed at read
+time. <code>kgg explain</code> calls a node verified, unverified or
+invalidated from its run id and the audit chain, and stores none of it
+(<code>kgg/explain.py:57-86</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every item in a writer's file is graded; held items wait in a proposal file that any named approver or one ingest flag clears, a changed belief the writer marks supersede: true is allowed outright, and an apply lands in one transaction before one audit entry is chained</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every item in a writer&#39;s file is graded; held items wait in a proposal file that any named approver or one ingest flag clears, a changed belief the writer marks supersede: true is allowed outright, and an apply lands in one transaction before one audit entry is chained
+flowchart TD
+  file[&quot;Ingest YAML from&lt;br/&gt;an agent or a script&quot;]
+  file --&gt; checks[&quot;Kernel and schema&lt;br/&gt;checks, graded per item&quot;]
+  checks --&gt;|&quot;BLOCK or HALT&quot;| refused[&quot;Not written&quot;]
+  checks --&gt;|&quot;REQUIRE_APPROVAL&quot;| held[&quot;Held in&lt;br/&gt;proposals/run_id.json&quot;]
+  checks --&gt;|&quot;ALLOW&quot;| plan[&quot;Planned write.&lt;br/&gt;A changed belief the&lt;br/&gt;writer marks supersede:&lt;br/&gt;true arrives here&quot;]
+  held --&gt; approve{&quot;kgg approve&lt;br/&gt;--approver any string&quot;}
+  approve --&gt; rerun[&quot;Same file, same schema,&lt;br/&gt;ingest --apply&quot;]
+  rerun --&gt; plan
+  held -.-&gt;|&quot;ingest --approve-all,&lt;br/&gt;not in the audit&quot;| plan
+  plan --&gt; tx[&quot;One transaction:&lt;br/&gt;create fails closed,&lt;br/&gt;supersede snapshots&quot;]
+  tx --&gt; ledger[&quot;Contradiction ledger&lt;br/&gt;reconciled; unscoped&quot;]
+  ledger --&gt; audit[&quot;audit.jsonl entry&lt;br/&gt;chained after commit&quot;]
+  audit --&gt; explain[&quot;kgg explain derives&lt;br/&gt;verified, unverified&lt;br/&gt;or invalidated per read&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Python 3.10+ package, <code>knowledge-graph-governance</code>, with
+one runtime dependency, PyYAML, and an optional <code>neo4j</code>
+driver. The <code>kgg</code> CLI dispatches eight commands
+(<code>kgg/cli.py:479-488</code>). <code>engine.py</code> orchestrates;
+<code>checks.py</code> holds the kernel registry;
+<code>plugins.py</code> imports schema-declared domain check packs by
+module name or by file path beside the schema, executing them
+(<code>kgg/plugins.py:75-87</code>); <code>proposals.py</code>,
+<code>audit.py</code>, <code>explain.py</code>,
+<code>contradictions.py</code>, <code>gaps.py</code> and
+<code>similarity.py</code> each own one mechanism.</p>
+<p>A <code>Backend</code> has five required write methods and an
+optional read surface that raises <code>ReadSurfaceMissing</code> rather
+than returning empty (<code>kgg/backends/base.py:1-29</code>). The
+SQLite backend keeps six tables in one file
+(<code>kgg/backends/sqlite.py:20-89</code>); the Neo4j backend uses
+<code>:KggNode</code>, <code>:KggRevision</code> via
+<code>[:SUPERSEDES]</code>, <code>[:REL]</code> edges, and a composite
+uniqueness constraint on scope, kind and key. Proposals and the audit
+log are files in the working directory by default.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs but the CLI. SQLite needs no server and no key; Neo4j
+needs a reachable server and <code>NEO4J_PASSWORD</code>. Install is
+<code>pip install -e .</code> from a clone. Every store is
+human-readable: SQLite rows with JSON props, JSON proposals, a JSONL
+audit, and each can be repaired by hand. There is no daemon, scheduler
+or model provider.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Write.</strong> <code>ingest</code>
+(<code>kgg/engine.py:156-217</code>): structural halt on missing
+<code>source</code>, <code>date</code> or body; load and validate the
+schema; load domain check packs; <code>read_existing</code> for the
+scope; run checks; look up a prior proposal by content hash and schema
+fingerprint; <code>resolve_actions</code>; save the proposal; on
+<code>--apply</code>, one <code>backend.transaction()</code> running
+<code>apply_plans</code>, <code>record_gap_observations</code> and
+<code>reconcile_contradictions</code> (<code>:197-200</code>).</li>
+<li><strong>Checks.</strong> Fourteen kernel checks in
+<code>CORE_CHECKS</code> (<code>kgg/checks.py:481-496</code>), after
+<code>normalize_vocab</code> folds declared synonyms.
+<code>check_collision</code> decides no-op, supersede, block or hold
+(<code>:380-408</code>); <code>check_near_duplicate_key</code> holds a
+new key above a trigram Jaccard threshold, gated on entropy
+(<code>:341-377</code>); <code>check_protected_guard</code> blocks a
+foreign owner (<code>:411-425</code>).</li>
+<li><strong>Approval.</strong> <code>cmd_approve</code>
+(<code>kgg/cli.py:118-190</code>) finds the proposal by run id or by the
+file's content hash, refuses an ambiguous match across schemas,
+<code>record_approval</code> appends
+<code>{items, approver, note, schema_hash, content_hash, ts}</code>
+(<code>kgg/proposals.py:191-207</code>), and the CLI appends an
+<code>approve</code> audit entry (<code>kgg/cli.py:176-180</code>).</li>
+<li><strong>Versioning.</strong> <code>SqliteBackend.supersede</code>
+copies the current row into <code>node_revisions</code> with
+<code>valid_until</code> and <code>superseded_by_run</code>, then
+updates the node in place with <code>revision + 1</code>
+(<code>kgg/backends/sqlite.py:205-227</code>). <code>create</code> is a
+plain <code>INSERT</code> that raises on an existing identity
+(<code>:193-203</code>).</li>
+<li><strong>Read.</strong> <code>explain</code>
+(<code>kgg/explain.py:89-205</code>): <code>read_node</code> by identity
+scope, the audit index, three-state integrity, up to 200 revisions,
+edges, every ledger row naming the node, and the gap slug for an
+unmapped node.</li>
+<li><strong>Contradictions.</strong> <code>scan</code> buckets active
+and unmapped nodes by kind and claim slot and runs <code>detect</code>
+pairwise; <code>declared</code> adds <code>contradicts:</code> pairs;
+<code>reconcile</code> upserts, reactivates, and resolves every stored
+active row it did not find again
+(<code>kgg/contradictions.py:178-291</code>).</li>
+<li><strong>Gaps.</strong> Landed unmapped items become
+<code>gap_observations</code> (<code>kgg/gaps.py:167-193</code>);
+<code>aggregate</code> ranks by distinct scopes; <code>known_gaps</code>
+drops rejected and promoted slugs (<code>:233-256</code>);
+<code>kgg gaps promote</code> prints a vocabulary entry for a person to
+paste and records the resolution with <code>--apply</code>
+(<code>kgg/cli.py:340-387</code>).</li>
+<li><strong>Tests.</strong> <code>tests/</code> and
+<code>examples/conformance/</code>, section 10.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>nodes            (scope, kind, key) PK, props JSON, is_protected, owner, status,
+                 revision, ingest_run_id, provenance_ts, valid_from, slot
+node_revisions   scope, kind, key, props, revision, owner, valid_until,
+                 superseded_by_run, ingest_run_id
+edges            scope, src_kind, src_key, field, dst_kind, dst_key  UNIQUE
+contradictions   pair_key PK = sorted(left_id, right_id) + slot; snapshots,
+                 owners, sources, run ids, state active|resolved, resolution
+gap_observations slug, means, kind, key, item_id, scope, source, run_id
+gap_resolutions  slug PK, status open|promoted|rejected, promoted_to, actor
+proposals/&lt;run_id&gt;.json   items with verdict, action, approved; approvals[]
+audit.jsonl      {prev_hash, ...payload, ts, hash}</code></pre>
+<p>Scope is a column on nodes, revisions and edges; it is <code>*</code>
+in a global schema (<code>kgg/backends/base.py:7-10</code>). Ledger ids
+are <code>kind:key</code> with no scope
+(<code>kgg/contradictions.py:154-162</code>). Provenance is the stamp
+<code>owner</code>, <code>ingest_run_id</code>, <code>source</code>,
+<code>ingested_by</code> and <code>provenance_ts</code>
+(<code>kgg/provenance.py:27-48</code>); the owner defaults to
+<code>$KGG_OWNER</code> or <code>$USER</code>.</p>
+<p>Both temporal columns are record time. <code>valid_from</code> is
+<code>date.today()</code> at create and supersede, and
+<code>valid_until</code> is <code>date.today()</code> when a revision is
+snapshotted (<code>kgg/backends/sqlite.py:202</code>,
+<code>:216-217</code>). The ingest's own <code>date</code> field reaches
+the date-format check and gap observations only
+(<code>kgg/gaps.py:191</code>). The README says as-of reads are
+unimplemented.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>There is no recall. The read surface answers one question about one
+node: what is believed, what was believed before, who disagrees, and
+whether the audit backs it. <code>kgg explain</code> exits 0, 4 or 5 for
+verified, unverified and invalidated, so a script cannot read an
+unverifiable node as success (<code>kgg/cli.py:259-260</code>).
+Revisions are capped at 200 and truncation is reported
+(<code>kgg/explain.py:106</code>, <code>:160-161</code>).</p>
+<p>An agent's recall happens wherever the adopter reads the graph,
+outside this tree. The one read meant for a model is
+<code>kgg gaps known</code>, a slug and meaning list for the next
+extraction prompt (<code>kgg/cli.py:331-338</code>). It spans every
+scope by design, because promotion counts independent scopes.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit, synchronous and batched per file. Nothing
+extracts: the writer, a model or a script, produces the YAML, and the
+gate does not see the source text. A run is graded per item, so one bad
+item is refused while its siblings apply, and a run-level finding floors
+every item (<code>kgg/checks.py:571-579</code>). A node is readable as
+soon as the transaction commits. No background pass exists.</p>
+<p>Dedup is exact identity plus an opt-in near-duplicate check that
+holds and never merges. Conflict is a hold unless the item opts into
+supersession. Nothing deletes, expires or retracts. Gap promotion edits
+nothing: it prints the vocabulary entry and a person edits the file,
+which changes the schema fingerprint and orphans approvals granted under
+the old vocabulary (<code>kgg/model.py:275-289</code>).</p>
+<p>Operational cost is one SQLite transaction and one file append per
+apply, plus a pairwise lexical scan within each claim slot of every node
+in the scope, re-run on each apply
+(<code>kgg/engine.py:146-153</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>None in the tree. There is no MCP server, no tool definition and no
+prompt; a search for the usual markers finds nothing (recorded
+searches). The contract with an agent is a file format: the agent writes
+YAML, and a host runs <code>kgg ingest</code>. The README's own diagram
+routes "Hold for review" to "Human decision", and the CLI prints the
+<code>kgg approve</code> command line to whoever ran the ingest
+(<code>kgg/cli.py:88-98</code>). If the host that runs ingest for an
+agent is the agent's own shell, it also holds <code>approve</code> and
+<code>--approve-all</code>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p>No <code>SECURITY.md</code> is in the tree, so findings are stated
+here. Each was found by reading; I ran nothing.</p>
+<p><strong>The changed-belief hold is cleared by the writer's own
+file.</strong> An item whose content changed is held with <em>"set
+supersede:true or approve"</em>, and with <code>supersede: true</code>
+it is ALLOW (<code>kgg/checks.py:399-407</code>). The flag is a key in
+the same item the model produced, and the shipped conformance case uses
+it to revise a claim with no approval
+(<code>examples/conformance/contradiction-resolution.yaml:38-51</code>).
+<code>check_protected_guard</code> still blocks a different owner's
+protected node, and that owner is the <code>--owner</code> string,
+<code>$USER</code> by default (<code>kgg/cli.py:60</code>).</p>
+<p><strong>The other holds are cleared by whoever runs the CLI.</strong>
+<code>kgg approve</code> requires <code>--approver</code> and records it
+unverified, with no terminal or caller check
+(<code>kgg/cli.py:127</code>, <code>:173-180</code>).
+<code>kgg ingest --apply --approve-all</code> approves every held item
+in the same call (<code>kgg/checks.py:587</code>), and the apply's audit
+entry has no field saying so (<code>kgg/engine.py:203-210</code>). The
+proposal file is plain JSON whose approvals are honoured when their
+hashes match (<code>kgg/proposals.py:127-150</code>), so an edit to it
+is an approval. <code>human_review</code> is withheld on all three: the
+queue is real and durable, and nothing separates the reviewer from the
+producer.</p>
+<p><strong>In a scoped schema the contradiction ledger crosses
+scopes.</strong> Ledger rows carry <code>kind:key</code> ids and no
+scope, and <code>read_contradictions</code> has no scope predicate
+(<code>kgg/backends/sqlite.py:236-243</code>).
+<code>reconcile_contradictions</code> scans the current scope's nodes
+and compares them with every stored row
+(<code>kgg/engine.py:146-148</code>). Any active row not re-found is
+resolved with <em>"one side changed, was superseded, or no longer
+conflicts"</em> (<code>kgg/contradictions.py:285-290</code>). So an
+apply in scope B resolves scope A's open disagreements, and A's next
+apply reactivates them. Explain in scope B lists every row naming the
+same <code>kind:key</code>, including A's claim text and source
+(<code>kgg/explain.py:178-195</code>). No test or case runs
+contradictions under <code>identity: scoped</code>.</p>
+<p><strong>Provenance merges differently per backend.</strong> SQLite
+stores <code>{**prov, **props}</code>, so an item's own
+<code>source</code> or <code>ingested_by</code> replaces the stamp
+(<code>kgg/backends/sqlite.py:310-323</code>), and <code>explain</code>
+shows that <code>source</code>. Neo4j stores
+<code>{**props, **prov}</code>, so the stamp wins
+(<code>kgg/backends/neo4j.py:242</code>, <code>:254</code>). The SQLite
+docstring says merging there makes the two backends answer
+<code>explain</code> the same way; they do not on this key.</p>
+<p><strong>The audit is tamper-evident on one writer.</strong>
+<code>append</code> reads the last hash, then opens the file for append,
+with no lock (<code>kgg/audit.py:48-59</code>). Two concurrent applies
+can chain to the same predecessor, and <code>verify</code> then reports
+a break that no edit caused. The README lists cross-process concurrency
+as not yet handled. The audit is written after commit, so a failed
+append leaves landed nodes that <code>explain</code> calls unverified,
+which is the designed reading. The chain covers its own file and not the
+graph: <code>explain</code> checks that a node's run id resolves to an
+intact entry and hashes none of the node's props, so an edit to a stored
+row after the apply still reads as verified.</p>
+<p><strong>Explain's status branch has no producer.</strong>
+<code>_integrity</code> invalidates a node whose status is not
+<code>active</code> or <code>unmapped</code>
+(<code>kgg/explain.py:65-67</code>). No path in the tree writes another
+status, so the branch fires only for rows written outside kgg.</p>
+<p><strong>Domain check packs execute code from the schema
+directory.</strong> A schema's <code>checks:</code> entry can name a
+sibling <code>.py</code> file, which is imported and run
+(<code>kgg/plugins.py:75-87</code>). Its path is inside the fingerprint
+and its body is not, as the README says.</p>
+<p><strong>Marks withheld.</strong> <code>trust_state</code>: the three
+integrity states are derived per read and stored nowhere, and the stored
+<code>unmapped</code> status is read by explain as current and scanned
+by the contradiction detector, so nothing withholds it.
+<code>bitemporal</code>: both dates are record time (section 5).
+<code>tombstone</code>: a rejected gap slug leaves
+<code>kgg gaps known</code> and is not refused on the next ingest, and
+no value-keyed record exists for a rejected node.
+<code>human_review</code>: above.</p>
+<p><strong><code>audit_log</code> is withheld on what the record leaves
+out.</strong> <code>audit.jsonl</code> is hash-chained and append-only,
+with one entry per apply written after commit and one per named
+<code>kgg approve</code> (<code>kgg/audit.py:48-92</code>,
+<code>kgg/engine.py:197-210</code>, <code>kgg/cli.py:176-180</code>).
+The apply entry lists each create and supersede, and carries no field
+for <code>--approve-all</code>, so items cleared by that flag land with
+no approval anywhere in the chain (<code>kgg/engine.py:203-210</code>).
+It does not say whether a supersede was approved or was the writer's own
+<code>supersede: true</code> (<code>kgg/engine.py:110</code>,
+<code>kgg/checks.py:399-402</code>). <code>kgg gaps promote</code> and
+<code>reject</code> write the gap registry with no entry
+(<code>kgg/cli.py:352-353</code>, <code>:384-385</code>). Edits to
+stored nodes go unrecorded and undetected, because <code>explain</code>
+resolves a run id and hashes no props
+(<code>kgg/explain.py:57-86</code>). A record that some mutation paths
+skip does not hold the mark.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p><code>tests/</code> holds 54 pytest functions in five files: the hash
+chain, proposals, SQLite apply paths, hardening (composite identity,
+scoped identity, rollback, fail-closed create, approval binding to the
+schema), and extensions (vocabulary, gaps, contradictions, explain,
+near-duplicates). <code>tests/test_conformance.py:14-19</code> runs
+<code>kgg conformance</code>, which executes the 20 cases in
+<code>examples/conformance/</code> and fails an empty run. CI runs
+pytest on Python 3.10, 3.11 and 3.12 and the conformance suite as its
+own job. Neo4j is not exercised in CI, as the README says. I installed
+and ran nothing.</p>
+<p>The cases are written as refusals with expected per-item actions at
+each step, and several pair a negative with a positive on the same
+store. <code>contradiction-resolution.yaml</code> asserts zero active
+rows after supersession and then one resolved row on the all-state read
+(<code>:62-67</code>). <code>held-for-approval.yaml</code> asserts the
+held claim does not exist on explain's read after an unapproved apply,
+then that it does after approval (<code>:31-48</code>).
+<code>silent-overwrite.yaml</code> asserts the prior claim is read back
+from the version chain. The first two earn
+<code>negative_eval</code>.</p>
+<p>Missing: a case running the ledger and explain under
+<code>identity: scoped</code>; a case that <code>--approve-all</code>
+leaves a trace; an audit append under concurrency. No paper or benchmark
+is referenced (recorded searches).</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Bind an approval to the bytes it approved and the policy it
+was granted under.</strong> Hash the proposal file and the schema plus
+vocabulary; an edit to either orphans the approval instead of riding
+it.</li>
+<li><strong>Grade per item, with a run-level floor.</strong> One bad
+item is refused while the rest apply, and a malformed file refuses
+everything.</li>
+<li><strong>Write the audit only after the transaction commits,</strong>
+and let the reader report a node with no audit entry as unverified
+rather than fine.</li>
+<li><strong>Hold near-duplicate keys; never merge them.</strong> Gate on
+entropy before similarity, and pin the calibration pairs in a test.</li>
+<li><strong>Make every README guarantee an executable case</strong> that
+names the claim it discharges, and run it as its own CI job.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A conflict hold the producer clears with a field in its own
+output.</strong> Put the override where the producer cannot write.</li>
+<li><strong>An approve-all switch on the write command,</strong> or at
+least record its use in the audit entry it skips.</li>
+<li><strong>A derived ledger keyed without the partition key</strong>
+that the rows it derives from carry.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>kgg suits a team that writes model extractions into a graph it
+already runs and wants refusals with reasons, and a proposal file a
+person reads before a held item lands. It assumes the person and the
+writer are separated by process, not by code: the approval is a CLI verb
+any operator can run under any name. It is not a memory system for
+recall, and it has no forget. Multi-tenant use should wait for a scoped
+ledger. A single-tenant GTM graph fed by batch extraction is the shape
+it was built for.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>supersede: true</code> meant to stay writable by the model,
+or is it a trusted-writer field the host should strip?</li>
+<li>Should the ledger's ids and <code>reconcile</code> take the identity
+scope, as nodes do?</li>
+<li>Will <code>--approve-all</code> be recorded in the apply's audit
+entry?</li>
+<li>Which backend's provenance merge is intended, item fields over the
+stamp or the reverse?</li>
+<li>Are the gap-slug and reason-length measurements reproducible from
+any published data?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>kgg/backends/base.py</code>, <code>kgg/backends/sqlite.py</code>,
+<code>kgg/backends/neo4j.py</code>, <code>kgg/model.py</code>.</li>
+<li><strong>Write path:</strong> <code>kgg/engine.py</code>,
+<code>kgg/checks.py</code>, <code>kgg/proposals.py</code>,
+<code>kgg/provenance.py</code>, <code>kgg/plugins.py</code>,
+<code>kgg/similarity.py</code>.</li>
+<li><strong>Read path:</strong> <code>kgg/explain.py</code>,
+<code>kgg/contradictions.py</code>, <code>kgg/gaps.py</code>.</li>
+<li><strong>Audit:</strong> <code>kgg/audit.py</code>.</li>
+<li><strong>CLI:</strong> <code>kgg/cli.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/</code>,
+<code>kgg/conformance.py</code>, <code>examples/conformance/</code>,
+<code>.github/workflows/ci.yml</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each pattern was first run against a term it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -E 'DELETE|\.delete|remove_node|def forget' -- .</code>
+— no match; control <code>git grep -c -E 'INSERT|UPDATE' -- kgg</code>
+matches <code>kgg/backends/sqlite.py</code> 12 times.</li>
+<li><code>git grep -n -E "status='[a-z]+'|status=\"[a-z]+\"" -- kgg</code>
+— <code>status='active'</code> in each backend's supersede only;
+<code>create</code>'s status comes from <code>kgg/engine.py:112</code>,
+<code>active</code> or <code>unmapped</code>.</li>
+<li><code>git grep -n -w -E 'flock|fcntl|lockf|filelock|FileLock' -- .</code>
+— no match; control
+<code>git grep -c -w -E 'sqlite3|hashlib' -- kgg</code> matches four
+files.</li>
+<li><code>git grep -n -E 'WHERE scope' -- kgg</code> — seven lines, all
+in <code>kgg/backends/sqlite.py</code> on nodes, revisions and edges;
+none on contradictions or gaps.</li>
+<li><code>git grep -n -i -E 'mcp|tool_call|@tool|register_tool' -- .</code>
+— no match; control <code>git grep -c -i 'agent' -- README.md</code>
+matches 15 lines.</li>
+<li><code>git grep -n -E 'approve_all' -- kgg/engine.py</code> — the
+signature and the <code>resolve_actions</code> call; not in the audit
+payload.</li>
+<li><code>git grep -n -E 'audit\.append' -- .</code> —
+<code>kgg/cli.py:176</code>, <code>kgg/conformance.py:200</code>,
+<code>kgg/engine.py:203</code> and <code>tests/test_kernel.py</code>;
+none in <code>cmd_gaps</code>.</li>
+<li><code>git grep -n -E 'identity:[[:space:]]*scoped' -- .</code> —
+<code>README.md:226</code> and <code>tests/test_hardening.py:49</code>;
+no conformance case.</li>
+<li><code>git grep -n -i -E 'arxiv|doi|bibtex|citation' -- .</code> — no
+match; control as the <code>agent</code> search above.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected_value|blocklist|denylist' -- kgg</code>
+— one comment, <code>kgg/gaps.py:68</code>, on non-naming slugs.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/kkrlstrm/knowledge-graph-governance/commit/1e39f39e682ff1dbdb436656a60474b32f33bcda"><code class="commit-id" title="1e39f39e682ff1dbdb436656a60474b32f33bcda">1e39f39e…</code></a>
+— first report, at 1e39f39 (a README commit adding a platform layer
+label and status line over v0.2.0, dated 29 September 2026). Two marks:
+<code>scope_enforced</code>, <code>negative_eval</code>;
+<code>human_review</code> and <code>audit_log</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading with nothing executed: no auto-run surface and one unpinned
+dependency surface. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

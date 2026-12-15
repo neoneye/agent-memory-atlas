@@ -362,6 +362,8 @@ runtime's own rules, does not.
 
 [Lumina](../../systems/lumina/) puts the gate inside the writers instead of in front of them. `_store_in_conn` and `_store_hall_in_conn` take no admission argument and refuse any layer below 2 before writing a row, so no caller can ask for a privileged layer; only `_insert_closet_row` and `_insert_hall_row` accept a `PrivilegedAdmission`, an object a module-private token constructs and a weak set registers (`tools/palace.py:294-424`). Its own docstring states the limit: the capability closes the tool and argument path, *"not hostile in-process Python or direct database access"* (`core/palace_promotion.py:32-34`), and the agent holds `run_command`. A gateway inside the writer closes every caller in the process and none outside it.
 
+[kgg](../../systems/knowledge-graph-governance/) is a gateway that sits in front of someone else's store and ships one of its own. Every item in a writer's YAML file is graded by fourteen deterministic checks; held items wait in a proposal file whose approvals count only under the same file content hash and schema fingerprint, and an apply writes in one transaction before one hash-chained audit entry (`kgg/engine.py:156-217`, `kgg/proposals.py:127-150`). Its override is the part to avoid: the changed-belief hold lifts on `supersede: true`, a key in the item the producer wrote, and `--approve-all` on the writing command lifts the others with nothing in the audit entry (`kgg/checks.py:399-407`, `:587`, `kgg/engine.py:203-210`).
+
 ## Tests to require
 
 - Exercise every adapter against the same invariant suite.

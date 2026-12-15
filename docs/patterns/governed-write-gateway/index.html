@@ -904,6 +904,19 @@ hostile in-process Python or direct database access"</em>
 (<code>core/palace_promotion.py:32-34</code>), and the agent holds
 <code>run_command</code>. A gateway inside the writer closes every
 caller in the process and none outside it.</p>
+<p><a href="../../systems/knowledge-graph-governance/">kgg</a> is a
+gateway that sits in front of someone else's store and ships one of its
+own. Every item in a writer's YAML file is graded by fourteen
+deterministic checks; held items wait in a proposal file whose approvals
+count only under the same file content hash and schema fingerprint, and
+an apply writes in one transaction before one hash-chained audit entry
+(<code>kgg/engine.py:156-217</code>,
+<code>kgg/proposals.py:127-150</code>). Its override is the part to
+avoid: the changed-belief hold lifts on <code>supersede: true</code>, a
+key in the item the producer wrote, and <code>--approve-all</code> on
+the writing command lifts the others with nothing in the audit entry
+(<code>kgg/checks.py:399-407</code>, <code>:587</code>,
+<code>kgg/engine.py:203-210</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Exercise every adapter against the same invariant suite.</li>

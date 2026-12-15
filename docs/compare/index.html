@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1006, generated from each report's frontmatter —
+1007, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1006, generated from each report's frontmatter —
+1007, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1006, generated from each report's frontmatter —
+1007, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1006, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1007, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1006, generated from each report's frontmatter —
+1007, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1006 systems by the seven mechanisms
+filters all 1007 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -20152,6 +20152,54 @@ a model can label its own note human-reviewed through the write tool or
 the worker; the correction log keeps the new fact but not the old value;
 the hosted log is best effort and the worker's entry names one path for
 a batch</td>
+</tr>
+<tr>
+<td><a
+href="../systems/knowledge-graph-governance/"><code>knowledge-graph-governance</code></a></td>
+<td>A typed graph node keyed by kind and key, or scope, kind and key in
+a scoped schema, whose props come from a writer's YAML ingest file;
+edges named by reference fields; prior revisions; a ledger of
+contradicting node pairs; gap observations naming a missing vocabulary
+term</td>
+<td>SQLite file with nodes, node_revisions, edges, contradictions,
+gap_observations and gap_resolutions, or Neo4j with KggNode, KggRevision
+and ledger nodes; proposals as one JSON file per run; audit.jsonl beside
+them</td>
+<td>No search. kgg explain reads one node by composite id with its
+revisions, edges, competing claims and audit entry; kgg contradictions
+lists the ledger by state; kgg gaps known prints open gap slugs for an
+extraction prompt</td>
+<td>A writer, model or script, emits an ingest YAML; kgg ingest runs
+kernel and schema-declared checks, grades each item ALLOW,
+REQUIRE_APPROVAL, BLOCK or HALT, saves a proposal and on --apply writes
+in one transaction</td>
+<td>A changed node is held unless the item carries supersede: true or is
+approved, then snapshotted to node_revisions and updated in place;
+identical re-ingest is a no-op; no path deletes, retracts or expires a
+node</td>
+<td>identity: global by default, where scope is run metadata; identity:
+scoped partitions nodes by the ingest's scope and filters node reads on
+it. The contradiction ledger and gap registry are unscoped</td>
+<td>CLI and Python package: ingest, approve, explain, contradictions,
+gaps, validate-schema, verify-audit, conformance. No MCP server, model
+call or agent tool; the writer's only interface is the file it
+produces</td>
+<td>None. Contradiction reconciliation and gap recording run inside each
+apply's transaction</td>
+<td>Graded verdicts at write; held items wait in a proposal file for kgg
+approve with a free-text approver name or an --approve-all flag; explain
+derives verified, unverified or invalidated per read from the audit
+chain; node status is active or unmapped and filters nothing</td>
+<td>Per-item graded verdicts with a run-level floor; approvals bound to
+the ingest file's content hash and the schema fingerprint; fail-closed
+create inside one transaction with the audit written only after commit;
+near-duplicate keys and changed beliefs held, never merged or
+overwritten; every README guarantee a runnable conformance case</td>
+<td>The writer's own supersede: true skips the changed-belief hold and
+--approve-all skips every hold unrecorded in the audit; the approver is
+any string; in a scoped schema the contradiction ledger crosses scopes,
+one scope's apply resolving another's disagreements; no delete; audit
+appends unlocked</td>
 </tr>
 <tr>
 <td><a
@@ -46132,7 +46180,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>98 of 1006:</em> <a
+<p><em>98 of 1007:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -46234,7 +46282,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>257 of 1006:</em> <a
+<p><em>257 of 1007:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -46501,7 +46549,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>182 of 1006:</em> <a
+<p><em>182 of 1007:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -46694,7 +46742,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>452 of 1006:</em> <a
+<p><em>453 of 1007:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -46896,7 +46944,8 @@ href="../systems/kkloudtarus-vera/"><code>kkloudtarus-vera</code></a>,
 <a href="../systems/klarlabs-mnemos/"><code>klarlabs-mnemos</code></a>,
 <a href="../systems/kleos/"><code>kleos</code></a>, <a
 href="../systems/knowl/"><code>knowl</code></a>, <a
-href="../systems/kube-coder/"><code>kube-coder</code></a>, <a
+href="../systems/knowledge-graph-governance/"><code>knowledge-graph-governance</code></a>,
+<a href="../systems/kube-coder/"><code>kube-coder</code></a>, <a
 href="../systems/langmem/"><code>langmem</code></a>, <a
 href="../systems/leankg/"><code>leankg</code></a>, <a
 href="../systems/lerim/"><code>lerim</code></a>, <a
@@ -47168,7 +47217,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>344 of 1006:</em> <a
+<p><em>344 of 1007:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -47525,7 +47574,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>127 of 1006:</em> <a
+<p><em>127 of 1007:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -47657,7 +47706,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>677 of 1006:</em> <a
+<p><em>678 of 1007:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -47959,6 +48008,8 @@ href="../systems/kkloudtarus-vera/"><code>kkloudtarus-vera</code></a>,
 href="../systems/klypix-mcp/"><code>klypix-mcp</code></a>, <a
 href="../systems/knowl/"><code>knowl</code></a>, <a
 href="../systems/knowledge-compiler/"><code>knowledge-compiler</code></a>,
+<a
+href="../systems/knowledge-graph-governance/"><code>knowledge-graph-governance</code></a>,
 <a href="../systems/kube-coder/"><code>kube-coder</code></a>, <a
 href="../systems/kyb/"><code>kyb</code></a>, <a
 href="../systems/langgraph/"><code>langgraph</code></a>, <a
@@ -48373,8 +48424,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-677 repositories of
-1006 assert that particular material must
+678 repositories of
+1007 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -48447,7 +48498,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1006 is the real figure for the second kind, and
+of 1007 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1006 reports.**
+**This page covers all 1007 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9383,3 +9383,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 157,270 lines of Go; 981 commits from 12 April to 9 December 2026, tagged v0.140.2; 615 Go test files with negative cases that carry positive controls; benchmark harness committed with seed-sized runs only.
 - Study when: You need to withdraw what memory believes by withdrawing a source, or to answer what the system believed at an earlier recorded instant.
 - Do not copy when: "Forget this" must survive the next capture of the same sentence, or a person must approve beliefs before the agent acts on them.
+
+### [`knowledge-graph-governance`](../systems/knowledge-graph-governance/)
+- Best idea: **bind an approval to the bytes and the policy it was granted under.** A held item clears only when an approval record carries the ingest file's content hash and the schema-plus-vocabulary fingerprint, so editing either orphans it, and a vocabulary promotion is a policy change that re-opens review (`kgg/proposals.py:127-150`, `kgg/model.py:275-289`).
+- Second idea: every README guarantee is a runnable conformance case with per-item expected actions, several pairing a refusal with the positive read on the same store, run as its own CI job (`examples/conformance/`, `tests/test_conformance.py:14-19`).
+- Biggest risk: **the producer can clear its own hold.** An item's `supersede: true` makes a changed belief ALLOW, `ingest --approve-all` approves every held item in the writing call and the audit entry does not record it, and `kgg approve --approver` takes any name (`kgg/checks.py:399-407`, `:587`, `kgg/engine.py:203-210`, `kgg/cli.py:127`).
+- Second risk: in a scoped schema the contradiction ledger has no scope, so an apply in one scope resolves every other scope's open disagreements and explain shows another scope's claim text; the audit chain covers its own file and not the stored rows; nothing deletes a node.
+- Most reusable component: `resolve_actions` and `CORE_CHECKS` in `kgg/checks.py`, `kgg/proposals.py`, and `kgg/audit.py`.
+- Maturity impression: Apache-2.0; 4,577 lines of Python in 19 modules, 11 commits from 3 July to 29 September 2026 by one author, version 0.2.0; 54 pytest functions in five files and 20 conformance cases across 16 guarantees committed with a CI workflow. Its calibration figures rest on private data. Two marks: `scope_enforced`, `negative_eval`; the hash-chained audit omits `--approve-all` and gap resolutions, so `audit_log` is withheld.
+- Study when: model extractions land in a graph you already run and every refusal needs a named reason, a proposal file and a versioned prior belief.
+- Do not copy when: the writer can run the CLI or set its own item fields and review must bind it, tenants share one store, or memory must be forgotten.

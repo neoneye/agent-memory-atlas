@@ -394,6 +394,8 @@ wired: the row changes status and the losing edge is still served
 
 [Neural Ram](../../systems/nram/) resolves every detected contradiction by model verdict, and the threshold it checks is one a new memory already passes. The dream cycle's contradiction phase asks an LLM which of a pair wins, haircuts both sides by a factor that diminishes with repeated detection, and supersedes the loser when the winner's confidence before the haircut exceeds 0.85 (`internal/dreaming/phase_contradictions.go:337-418`). User memories are stored at 1.0 by default (`internal/service/settings.go:1467`), so the first verdict between two of them hides the loser from recall at once. A `conflicts_with` lineage row records the pair; the dream log records the factors with a null before state, and the cycle rollback treats the row as informational (`internal/dreaming/rollback.go:151-154`). A second detector in enrichment, `NewConflictDetector`, is constructed only in its tests.
 
+[kgg](../../systems/knowledge-graph-governance/) declines to resolve as a stated position. A deterministic negation and antonym detector records two active claims in one slot as a ledger row, both stay current, and *"It never picks a winner"* is the design; a row resolves only when a later apply no longer finds the pair, and resolution keeps both snapshots (`kgg/contradictions.py:259-291`). The ledger is advisory to readers through `kgg explain` and never reaches the write path. In a scoped schema its rows carry no scope, so an apply in one scope resolves every other scope's open rows (`kgg/engine.py:146-153`).
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

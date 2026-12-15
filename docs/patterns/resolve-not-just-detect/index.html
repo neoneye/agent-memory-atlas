@@ -1039,6 +1039,17 @@ treats the row as informational
 (<code>internal/dreaming/rollback.go:151-154</code>). A second detector
 in enrichment, <code>NewConflictDetector</code>, is constructed only in
 its tests.</p>
+<p><a href="../../systems/knowledge-graph-governance/">kgg</a> declines
+to resolve as a stated position. A deterministic negation and antonym
+detector records two active claims in one slot as a ledger row, both
+stay current, and <em>"It never picks a winner"</em> is the design; a
+row resolves only when a later apply no longer finds the pair, and
+resolution keeps both snapshots
+(<code>kgg/contradictions.py:259-291</code>). The ledger is advisory to
+readers through <code>kgg explain</code> and never reaches the write
+path. In a scoped schema its rows carry no scope, so an apply in one
+scope resolves every other scope's open rows
+(<code>kgg/engine.py:146-153</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert
