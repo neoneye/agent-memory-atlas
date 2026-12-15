@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1016 reports.**
+**This page covers all 1017 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9483,3 +9483,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 412,213 lines of TypeScript, 6,707 commits on main from 23 March to 15 December 2026, version 0.220.3; 1,290 test files committed and a knowledge-pipeline benchmark under `bench/`. Two marks: `human_review` for note revisions, `negative_eval` for the MCP search population.
 - Study when: several assistants should read and write one person's notes, and the person must decide every change to what they wrote.
 - Do not copy when: the store serves more than one user, the change record must survive a year, or doubted claims must stay out of answers.
+
+### [`stancsz-second-brain`](../systems/stancsz-second-brain/)
+- Best idea: **prove the index matches the files on every write.** `canonical_mutation` takes a lock, writes a dirty marker, exports the changed Markdown, rebuilds a scratch database from the Bundle, compares semantic hashes, then commits and records a receipt that makes the next open refuse on any drift (`scripts/store.py:750-817`, `:540-559`, `:128-136`).
+- Second idea: a Skill Memory lesson is born `active` only from a trial run whose verifier passed, is set `failed` by the run that later fails it, and `recover()` runs nothing that is not `active` (`scripts/skill_memory/__init__.py:118-166`, `:236-262`).
+- Biggest risk: **a superseded fact is still recalled at full weight.** Validity lives in its own table and only `recall --as-of` reads it; `search`, `brain_search` and the prompt hook filter on `deleted_at` alone (`scripts/brain.py:1016-1039`, `hooks/recall_memories.py:149-184`), and the taught correction is an in-place update.
+- Second risk: no mutation record and no receipt for hard delete, archive or import `--replace`; a hand edit to a canonical file blocks every open until a rebuild, and the prompt hook then goes silent.
+- Most reusable component: `canonical_mutation`, `open_brain` and `_verify_bundle_projection` in `scripts/store.py`, and the `lessons` state machine in `scripts/skill_memory/__init__.py`.
+- Maturity impression: MIT; 9,204 lines of Python in 26 files; 203 commits from 1 June to 11 December 2026; 302 test methods in 15 unittest files, run in CI on three operating systems; committed benchmark receipts whose medians recompute, with the adjudicated claim gate recorded as not passed. One mark, `negative_eval`; `bitemporal` withheld because `update` keeps no record-time history, `trust_state` because no shipped surface calls `recover()`.
+- Study when: memory must stay human-readable files and a crash or an outside edit must never leave the index and the files disagreeing.
+- Do not copy when: agents sharing the store need separate scopes, or the system must answer what was believed before a correction.

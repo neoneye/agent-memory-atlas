@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Python memory shared by
+coding agents: Markdown files are canonical, SQLite is a rebuildable
+FTS5 index, and every write is verified against both.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Second Brain
+(stancsz) — Agent Memory Atlas">
+    <meta property="og:description" content="A local Python memory
+shared by coding agents: Markdown files are canonical, SQLite is a
+rebuildable FTS5 index, and every write is verified against both.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Second Brain
+(stancsz) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Python memory
+shared by coding agents: Markdown files are canonical, SQLite is a
+rebuildable FTS5 index, and every write is verified against both.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Second Brain (stancsz) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Second Brain (stancsz)",
+      "description": "A local Python memory shared by coding agents: Markdown files are canonical, SQLite is a rebuildable FTS5 index, and every write is verified against both.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Markdown memory shared by coding agents,
+with a SQLite index it refuses to let drift</p>
+          <h1>Second Brain (stancsz)</h1>
+          <p class="document-deck">A local Python memory shared by
+coding agents: Markdown files are canonical, SQLite is a rebuildable
+FTS5 index, and every write is verified against both.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/stancsz/second-brain">
+              <span>Source</span>
+              <strong>stancsz/second-brain</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/stancsz/second-brain/commit/f21e3d7ede8bcb28b254da549200876b59e2ecb4" title="f21e3d7ede8bcb28b254da549200876b59e2ecb4">
+              <span>Analyzed revision</span>
+              <code>f21e3d7e…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/stancsz--second-brain" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>stancsz--second-brain</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, copyright second-brain contributors; no rider.
+pyproject.toml declares no licence field; the Skill Memory vendoring
+script copies LICENSE with the package</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>9,204
+lines of Python in 26 files under scripts/ and hooks/; the store is
+scripts/brain.py (1,952 lines), store.py (856), bundle.py (670),
+brain_mcp.py (359) and skill_memory/<strong>init</strong>.py
+(291)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>203
+commits from 1 June to 11 December 2026, most by meowju, stancsz and
+Stan Chen, with some by Stan(AI) and Claude; v0.4.0 is the latest tag
+and the pin is 25 commits after it</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>302
+test methods in 15 unittest files under tests/ (5,093 lines), run by CI
+on Ubuntu, Windows and macOS under Python 3.10 and 3.14; benchmark
+receipts and adjudicated summaries are committed under
+benchmarks/evidence</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Second Brain is a local Python memory that several coding agents
+share: one directory of OKF Markdown files is the record, and SQLite is
+a full-text index rebuilt from it. The notable part is how hard it holds
+the two together. Every write takes a lock, leaves a crash marker,
+exports the changed Markdown, rebuilds a scratch database from the files
+to check them, and stores a hash of both. The weak part is correction.
+The workflow the README and skill teach is to overwrite a note by id,
+and the validity window that would keep the old value is read by one
+point-in-time command and ignored by search and by the prompt hook.</p>
+<p>It carries one mark, <code>negative_eval</code>, on the Concept
+store. Two came close and are withheld: the validity window keeps no
+record-time history, and Skill Memory's lesson states are honoured by a
+read no shipped surface calls. The "multi-agent" in the project
+description means one store opened by Claude Code, Codex and any MCP
+client, with no agent key anywhere in the store.</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, with no rider
+and nothing in the tree withheld from the grant. The one gap is in the
+manifest: <code>pyproject.toml</code> declares no <code>license</code>
+field (<code>pyproject.toml:5-11</code>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>Concept</strong>: a title, a Markdown body
+whose <code>[[wikilinks]]</code> become relations, tags, sources and an
+optional collection directory. The agent writes it on purpose. Nothing
+in the code extracts memories from a conversation. The capture hook
+archives the raw transcript to <code>~/.secondbrain/logs/</code> and
+computes whether the session looks worth distilling, then prints nothing
+(<code>hooks/capture_conversation.py:406-435</code>). Its own docstring
+still says it returns a <code>block</code> decision asking the agent to
+distill (<code>hooks/capture_conversation.py:11-17</code>). The Codex
+checkpoint hook is documented as registered by
+<code>.codex/hooks.json</code> (<code>docs/HOST_SETUP.md:59-64</code>),
+and that file's <code>hooks</code> object has been empty since commit <a
+href="https://github.com/stancsz/second-brain/commit/7e3101526a7073dd033058e917dd9c599ee6e51e"><code class="commit-id" title="7e3101526a7073dd033058e917dd9c599ee6e51e">7e310152…</code></a>
+of 10 December 2026. At the pin, every write is the model following
+<code>SKILL.md</code> or a person at the CLI.</p>
+<p>A Concept holds no epistemic state. It is live or soft-deleted
+(<code>deleted_at</code>), and that is the one predicate every read
+shares (<code>scripts/brain.py:1016-1039</code>,
+<code>:1041-1058</code>). It stops being believed in one of three
+ways:</p>
+<ul>
+<li><strong>Overwritten.</strong>
+<code>brain update &lt;id&gt; --content</code> or the
+<code>brain_update</code> MCP tool replaces the body in place
+(<code>scripts/brain.py:897-963</code>). The README's correction recipe
+is this path. The old value survives only in Git history, if the user
+syncs, or in a snapshot.</li>
+<li><strong>Bounded in time.</strong> A Concept may carry
+<code>valid_from</code> and <code>valid_to</code>, and
+<code>supersede()</code> closes the old window and opens a linked
+replacement (<code>scripts/brain.py:715-733</code>). Only
+<code>recall --as-of</code> honours the window.</li>
+<li><strong>Deleted.</strong> Soft delete moves the file to
+<code>.trash/</code> and restore brings it back; hard delete,
+<code>archive</code> and <code>import --replace</code> remove rows and
+files.</li>
+</ul>
+<p>Skill Memory is the one place with a state machine, and it is about
+procedures, not facts. A lesson says that handler H at revision R fixed
+error E, verified by run X. It is born <code>active</code> only from a
+trial run whose verifier passed, becomes <code>failed</code> when a
+later run of it fails, and becomes <code>disabled</code> when a
+maintainer says so. Only <code>active</code> lessons run
+(<code>scripts/skill_memory/__init__.py:236-262</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Three ways to correct a Concept, and which reads see the correction; every write is checked against the Markdown before it is reported</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Three ways to correct a Concept, and which reads see the correction; every write is checked against the Markdown before it is reported
+flowchart TD
+  agent[&quot;Agent via SKILL.md,&lt;br/&gt;MCP client, or person&quot;]
+  agent --&gt; gate[&quot;canonical_mutation:&lt;br/&gt;lock, dirty marker&quot;]
+  gate --&gt; sql[&quot;SQLite changed,&lt;br/&gt;commit deferred&quot;]
+  sql --&gt; md[&quot;Changed Markdown&lt;br/&gt;exported&quot;]
+  md --&gt; verify{&quot;Scratch rebuild&lt;br/&gt;equals database?&quot;}
+  verify --&gt;|&quot;no&quot;| refuse[&quot;Rolled back,&lt;br/&gt;marker kept&quot;]
+  verify --&gt;|&quot;yes&quot;| receipt[&quot;Commit, then pair&lt;br/&gt;receipt of both hashes&quot;]
+  receipt --&gt; fix{&quot;How the value&lt;br/&gt;is corrected&quot;}
+  fix --&gt;|&quot;update by id,&lt;br/&gt;the taught path&quot;| over[&quot;Body replaced,&lt;br/&gt;old value gone&lt;br/&gt;from the store&quot;]
+  fix --&gt;|&quot;supersede from Python,&lt;br/&gt;or update valid-to&quot;| win[&quot;Old window closed,&lt;br/&gt;new Concept linked&quot;]
+  fix --&gt;|&quot;delete&quot;| trash[&quot;deleted_at set,&lt;br/&gt;file to .trash&quot;]
+  over --&gt; live[&quot;search, list,&lt;br/&gt;brain_search,&lt;br/&gt;prompt hook&quot;]
+  win --&gt;|&quot;window ignored&quot;| live
+  win --&gt; asof[&quot;recall as-of:&lt;br/&gt;window honoured&quot;]
+  trash --&gt;|&quot;filtered out&quot;| live</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Everything runs in the caller's Python process from the standard
+library. The core modules are <code>scripts/brain.py</code> (the
+<code>SecondBrain</code> class over SQLite),
+<code>scripts/store.py</code> (the pairing protocol),
+<code>scripts/bundle.py</code> (export and rebuild),
+<code>scripts/okf.py</code> (the Markdown serializer) and
+<code>scripts/sync.py</code> (Git). <code>brain_cli.py</code>,
+<code>brain_mcp.py</code> and the hooks are thin front ends.</p>
+<p>The canonical store is <code>~/.secondbrain/okf/</code>, one file per
+Concept under its collection directory, with generated
+<code>index.md</code> and <code>log.md</code>
+(<code>scripts/bundle.py:278-421</code>).
+<code>~/.secondbrain/brain.db</code> holds <code>concepts</code>, an
+external-content FTS5 table kept by triggers, <code>relations</code>,
+<code>pending_links</code>, and three side tables derived from
+frontmatter: <code>subjects</code>, <code>affect</code> and
+<code>validity</code>
+(<code>scripts/second_brain_data/schema.sql:16-184</code>). A custom
+database path gets its own sibling Bundle so tests cannot overwrite the
+default (<code>scripts/store.py:63-85</code>).</p>
+<p>Beside the Bundle sit a lock file, <code>.secondbrain-dirty</code>,
+<code>.secondbrain-sync</code> and <code>.secondbrain-state.json</code>.
+<code>open_brain</code> rebuilds SQLite from Markdown when the database
+is missing or a Git pull left the sync marker, finishes an interrupted
+export when the dirty marker is present, and otherwise refuses to open
+when either side's hash differs from the receipt
+(<code>scripts/store.py:88-162</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run. Python 3.10, no dependencies, no key and no
+network for the core; <code>cryptography</code> is optional for Fernet
+encryption of private Concepts and <code>opentelemetry-proto</code> for
+Skill Memory export (<code>pyproject.toml:11-15</code>). Install is
+<code>pip install .</code> or copying the skill directory into a host's
+skills folder. The store is human-readable Markdown, but it is not
+hand-repairable in place: a hand edit makes the next open refuse with
+"out of sync" until the user rebuilds, a refusal the suite pins
+(<code>tests/test_canonical_store.py:289-301</code>). Git sync, rclone
+and Postgres snapshots are opt-in.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Write.</strong> CLI <code>add</code> opens the pair, finishes
+any interrupted export, then calls <code>SecondBrain.add</code> inside
+<code>canonical_mutation</code>
+(<code>scripts/brain_cli.py:245-280</code>). <code>add</code> validates
+the validity fields first, inserts the row, sets tags, resolves
+wikilinks to frozen target ids or parks them in
+<code>pending_links</code>, and fills the side tables
+(<code>scripts/brain.py:287-321</code>). The MCP <code>brain_add</code>
+handler does the same with title, content, collection, tags and sources
+only (<code>scripts/brain_mcp.py:180-193</code>).</p>
+<p><strong>Durability.</strong> <code>canonical_mutation</code> takes
+the lock, refuses if a Git sync is unfinished, validates the existing
+pair, writes the dirty marker and defers SQLite commits. On exit it
+exports, verifies by rebuilding a scratch database from the Bundle and
+comparing a semantic hash, commits, writes the receipt and clears the
+marker. A failure before commit rolls back and re-exports
+(<code>scripts/store.py:750-817</code>, <code>:540-559</code>). A
+body-only correction rewrites just the note and its index line when the
+rest of the Bundle is byte-identical to the receipt
+(<code>scripts/bundle.py:201-253</code>,
+<code>scripts/store.py:688-746</code>).</p>
+<p><strong>Retrieval.</strong> <code>search</code> compiles the query
+into quoted terms joined by <code>OR</code>, matches FTS5, joins back to
+<code>concepts</code>, drops soft-deleted rows and orders by
+<code>rank</code> (<code>scripts/brain.py:64-71</code>,
+<code>:1016-1039</code>). <code>recall_as_of</code> adds a
+<code>LEFT JOIN validity</code> and the window predicate
+(<code>scripts/brain.py:735-784</code>). <code>subject_subgraph</code>
+and <code>recall_by_affect</code> read the other side tables.</p>
+<p><strong>Injection.</strong> On Claude Code's
+<code>UserPromptSubmit</code>, <code>recall_memories.py</code> strips
+stopwords, keeps up to ten terms, calls <code>search</code> for four
+times the limit, drops the legacy <code>Conversations</code> collection,
+and prints three titles by default with 100-character snippets and
+8-character ids (<code>hooks/recall_memories.py:121-205</code>,
+<code>:220-245</code>).</p>
+<p><strong>Correction and deletion.</strong> <code>update</code> merges
+unset fields, rewrites the row and re-syncs tags, links and side tables
+(<code>scripts/brain.py:897-963</code>). <code>delete</code>
+soft-deletes, or with <code>hard=True</code> deletes the row and
+cascades (<code>scripts/brain.py:965-981</code>). <code>export</code>
+moves a soft-deleted file to <code>.trash/</code> and unlinks the file
+of a hard-deleted one (<code>scripts/bundle.py:311</code>,
+<code>:413-416</code>). <code>archive</code> copies a subset to another
+database and hard-deletes it here
+(<code>scripts/brain.py:1744-1822</code>).</p>
+<p><strong>Skill Memory.</strong> <code>Run.recover</code> looks up the
+lesson for an error, handler and revision, refuses one that is not
+<code>active</code> or has no Markdown note, runs the handler and its
+verifier; <code>Run.finish</code> writes the run row and, in the same
+transaction, promotes a verified trial or quarantines a failed lesson
+(<code>scripts/skill_memory/__init__.py:118-166</code>,
+<code>:236-291</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>concepts</code> is the only table a person would recognise:
+<code>id</code> (a UUID hex), <code>title</code>, <code>content</code>,
+<code>collection</code>, <code>sources</code> as JSON,
+<code>created_at</code>, <code>updated_at</code>,
+<code>deleted_at</code> and a <code>metadata</code> JSON blob that
+carries the OKF type and every <code>sb_*</code> field
+(<code>scripts/second_brain_data/schema.sql:16-26</code>). The side
+tables are projections of that blob and are rebuilt from it
+(<code>scripts/brain.py:679-701</code>).</p>
+<p><code>validity</code> holds <code>valid_from</code>,
+<code>valid_to</code> and <code>supersedes</code> per Concept. Its
+schema comment says a Concept with no row is "valid from its created_at"
+(<code>scripts/second_brain_data/schema.sql:170</code>), and so does the
+<code>recall_as_of</code> docstring
+(<code>scripts/brain.py:737-745</code>). The predicate the code runs has
+no lower bound for such a row (<code>scripts/brain.py:767-772</code>),
+the test asserts a note written at test time is returned for 2000-01-01
+(<code>tests/test_brain.py:1419-1423</code>), and the slash-command text
+agrees with the code (<code>commands/brain.md:50-52</code>). The schema
+comment and the docstring are the stale ones.</p>
+<p>There is no user, agent, project or tenant key.
+<code>sb_subject</code> names who a memory is about, defaulting to
+<code>/people/self.md</code>, and <code>collection</code> is a folder.
+Skill Memory has its own SQLite file per skill: <code>runs</code>
+(append-only by use, one row per invocation) and <code>lessons</code>
+with <code>state</code>, <code>learned_from</code> and
+<code>disabled_by</code>
+(<code>scripts/skill_memory/__init__.py:33-47</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is lexical only. FTS5 runs with BM25 <code>rank</code> over
+title and body, each term quoted so user text cannot inject operators.
+There is no vector arm, and semantic recall is a task file whose status
+is <code>blocked</code>
+(<code>docs/tasks/T003-semantic-vector-recall.md:1-8</code>). Relations
+are listed and walked from a known id, not used for ranking.</p>
+<p>The prompt hook is broad and small: any surviving term matches, three
+results by default, no score threshold. It reads <code>deleted_at</code>
+and nothing else, so a Concept whose validity window closed in 2023 is
+injected on the same footing as its replacement. When the pair is out of
+sync, <code>open_brain</code> raises, <code>_recall</code> catches it,
+logs it and returns nothing, so recall goes silent rather than warning
+the model (<code>hooks/recall_memories.py:162-169</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit and synchronous. The agent blocks on a write for
+the export and a full scratch rebuild of the Bundle, which is the price
+of the pairing guarantee. The committed confirmation run measured 50
+corrections at a median of 3.72 s on its workstation
+(<code>benchmarks/evidence/serial-performance/optimized-confirmation/summary.json</code>).
+A Concept is searchable as soon as the call returns. No background pass
+rewrites the store; <code>summary</code> recommends and
+<code>distill</code> and <code>archive</code> act only when called.</p>
+<p>Deduplication is the model's job: the skill tells it to search before
+adding. Wikilink resolution is frozen at write time, so a later Concept
+with the same title never re-points an old link
+(<code>scripts/brain.py:232-283</code>). Skill lessons written through
+<code>skill_lessons.py</code> are validated field by field, rejected if
+they look like a path, URL, token or wikilink, and deduplicated by a
+content hash in the title (<code>scripts/skill_lessons.py:21-42</code>,
+<code>:110-129</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server is a stdlib JSON-RPC loop with nine tools:
+<code>brain_add</code>, <code>brain_update</code>,
+<code>brain_search</code>, <code>brain_show</code>,
+<code>brain_list</code>, <code>brain_related</code>,
+<code>brain_recall_subject</code>, <code>brain_recall_as_of</code> and
+<code>brain_stats</code> (<code>scripts/brain_mcp.py:57-177</code>). It
+exposes no delete, no relate and no validity field on either write. Each
+call opens a fresh pair so a long-lived server never holds a stale
+SQLite file across a rebuild
+(<code>scripts/brain_mcp.py:309-323</code>).</p>
+<p>The Agent Skill teaches the CLI: save on explicit intent, search
+before answering, cite Concept ids, soft-delete by default, never pass
+<code>--hard</code> or <code>--allow-plaintext-private</code> without
+explicit consent (<code>SKILL.md:28-101</code>). The slash command
+describes validity windows and tells the agent to call
+<code>SecondBrain.supersede</code> from Python
+(<code>commands/brain.md:50-61</code>); <code>SKILL.md</code> does not
+mention either.</p>
+<p>Adapting it to another host is a matter of pointing the host at
+<code>brain_cli.py</code> or <code>brain_mcp.py</code>. The hooks use
+Claude Code's lifecycle API only, and <code>SKILL.md</code> says so.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The pairing survives crashes, pulls and outside
+edits.</strong> A writer interrupted after the SQLite commit leaves the
+dirty marker and the next open re-exports; a Git pull leaves the sync
+marker and the next open rebuilds from Markdown; an outside edit during
+export fails verification and the marker records a conflict that
+automatic recovery will not overwrite
+(<code>scripts/store.py:582-662</code>, <code>:750-817</code>). Tests
+pin each case, including a process exit at the commit boundary
+(<code>tests/test_canonical_store.py:170-224</code>,
+<code>:361-436</code>).</p>
+<p><strong>Multi-agent means shared, not scoped.</strong> Every client
+that opens a database path reads and writes all of it. Writers are
+serialised by an OS lock with a 30-second timeout
+(<code>scripts/store.py:178-228</code>), and a stale writer is refused
+by the receipt check rather than allowed to overwrite
+(<code>scripts/store.py:514-526</code>). Nothing records which agent
+wrote a Concept.</p>
+<p><strong>Correction has no memory of itself.</strong> No table records
+a mutation. <code>log.md</code> is regenerated from live Concepts on
+every export as a list of creation dates
+(<code>scripts/bundle.py:459-472</code>). Hard delete,
+<code>archive</code> and <code>import --replace</code> remove rows and
+files with no receipt (<code>scripts/brain.py:971-973</code>,
+<code>:1801-1804</code>, <code>:1468-1469</code>). Git sync is the
+history, and only if the user configures a remote.</p>
+<p><strong>Recall content is untrusted input,</strong> and the skill
+says so (<code>SKILL.md:93</code>). Remote snapshots refuse recognised
+private plaintext unless the caller opts in
+(<code>scripts/storage.py:670-741</code>). The recall hook appends the
+first 60 characters of each recalled-for prompt to
+<code>recall_memories.log</code> beside the hook's own source, which
+<code>.gitignore:38-39</code> excludes, while the capture hook moved its
+log into the data directory (<code>hooks/recall_memories.py:69</code>,
+<code>:244</code>,
+<code>hooks/capture_conversation.py:114-119</code>).</p>
+<p><strong>Near-misses on the marks.</strong> <code>audit_log</code> is
+withheld: there is no mutation record in the Concept store, and in Skill
+Memory the <code>runs</code> table records every promotion and
+quarantine but <code>disable</code> writes no run
+(<code>scripts/skill_memory/__init__.py:168-175</code>).
+<code>scope_enforced</code> is withheld: <code>subject_subgraph</code>
+filters on <code>sb_subject</code> and a test asserts no leakage
+(<code>tests/test_brain.py:1225-1240</code>), but the subject is what a
+memory is about, <code>search</code> ignores it, and no agent or user
+key exists. Skill lessons are partitioned by directory per skill, and
+<code>recall</code> raises when a row's embedded skill differs, a
+consistency check inside a partition rather than a predicate
+(<code>scripts/skill_lessons.py:80-107</code>).
+<code>human_review</code> and <code>tombstone</code> have nothing to
+stand on: no Concept waits in a state, and <code>.trash/</code> is keyed
+on the record.</p>
+<p><strong><code>bitemporal</code> is withheld because record time is
+not kept.</strong> Valid time is caller-supplied and separate from the
+clocks (<code>scripts/second_brain_data/schema.sql:175-181</code>), and
+<code>recall --as-of</code> reads it
+(<code>scripts/brain.py:767-772</code>). But <code>update</code>
+rewrites <code>content</code>, <code>metadata</code> and
+<code>updated_at</code> in place
+(<code>scripts/brain.py:939-943</code>), <code>_sync_validity_for</code>
+upserts the window over the previous one
+(<code>scripts/brain.py:660-677</code>), and no revision table keeps
+what was believed before. No read asks what the store held at a past
+instant: the <code>updated_at &lt;= ?</code> clause in
+<code>distill</code> and <code>archive</code> filters the current value
+(<code>scripts/brain.py:1575</code>).</p>
+<p><strong><code>trust_state</code> is withheld because no shipped
+surface reaches the read.</strong> Skill Memory lessons carry
+<code>active</code>, <code>disabled</code> or <code>failed</code>, and
+<code>Run.recover()</code> refuses one that is not <code>active</code>
+(<code>scripts/skill_memory/__init__.py:33-47</code>,
+<code>:244-246</code>). Nothing in the tree calls <code>recover()</code>
+or constructs <code>Run</code> outside
+<code>tests/test_skill_memory.py</code>. The <code>skill-memory</code>
+CLI offers <code>report</code>, <code>export-otlp</code>,
+<code>recall</code> and <code>disable</code>
+(<code>scripts/skill_memory/cli.py:41-64</code>), and the MCP server has
+no Skill Memory tool. The state is honoured only by library code an
+adopting skill would call.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is broad and specific. <code>test_brain.py</code> alone has
+121 methods covering FTS correctness across update and delete, wikilink
+freezing, ID-prefix ambiguity, validity validation, as-of boundaries and
+supersession. <code>test_canonical_store.py</code> covers the pairing
+failure modes above, and <code>test_sync_security.py</code> and
+<code>test_storage.py</code> cover restore traversal and privacy
+refusal. CI runs all of it on three operating systems and two Python
+versions, plus once with encryption installed
+(<code>.github/workflows/ci.yml</code>).</p>
+<p>The negative cases that earn the mark carry controls. The
+supersession test asserts the replacement present and the superseded
+fact absent at each date (<code>tests/test_brain.py:1460-1471</code>),
+and the soft-delete list test asserts a visible sibling present
+(<code>tests/test_brain.py:99-107</code>). One update test asserts only
+that the old keyword no longer finds the note, which an empty result
+would also satisfy (<code>tests/test_brain.py:396-405</code>). No test
+asserts what <code>search</code> or the prompt hook return after a
+supersession.</p>
+<p>The benchmark is a timing comparison against Engram, Basic Memory and
+plain Markdown on 300 synthetic cases per round. The README's medians
+recompute from the committed summary: 0.70 s to the first verified
+answer after restore, against Engram's 2.67 s and Basic Memory's 60.42
+s, with Markdown at 0.34 s. The same summary records
+<code>claim_passed: false</code>, because recall did not beat Engram in
+every round, and <code>docs/market-position.md</code> says the gate
+stayed open (<code>docs/market-position.md:129-135</code>). It measures
+speed and recoverability, not retrieval quality, and says so.</p>
+<p>The paper under <code>paper/</code> is an unpublished draft dated 23
+November 2026 with no arXiv identifier (<code>paper/main.tex:8</code>).
+Its reference for OKF cites the Open Knowledge Foundation's Frictionless
+Data specifications (<code>paper/main.md:42</code>), while the code
+implements the Open Knowledge Format from
+<code>GoogleCloudPlatform/knowledge-catalog</code>
+(<code>scripts/okf.py:2-5</code>).</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make the human-readable store canonical and prove the index
+matches it on every write.</strong> Rebuild a scratch index from the
+files and compare a semantic hash before you report success; refuse to
+open when either side drifted from the receipt.</li>
+<li><strong>Journal the direction of authority.</strong> One marker says
+"SQLite is ahead, re-export"; another says "Markdown is ahead after a
+pull, rebuild". Crash recovery then never guesses.</li>
+<li><strong>Keep validity in caller-supplied fields and leave it absent
+when unknown,</strong> rather than stamping the write clock into
+it.</li>
+<li><strong>Promote a procedure only from a run whose verifier
+passed,</strong> and quarantine it by the run that failed it, as Skill
+Memory does.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A validity window that only one command reads.</strong> If
+the default search and the prompt-time injector ignore it, a closed fact
+is recalled at full weight.</li>
+<li><strong>Teaching overwrite as the correction.</strong> If the store
+has supersession, the skill text should route corrections through
+it.</li>
+<li><strong>A hook that silently returns nothing when the store refuses
+to open.</strong> The model cannot tell "no memory" from "memory
+unavailable".</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who moves between Claude Code, Codex and
+other MCP clients and wants their decisions in files they can read, diff
+and sync with Git. It assumes a small store, a single user account and
+an agent that writes deliberately. Teams needing per-agent or
+per-project boundaries, anyone who needs to answer what was believed
+before a correction, and anyone who expects to edit the Markdown live in
+Obsidian should look elsewhere or plan to add those layers.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the in-place <code>update</code> meant to stay the taught
+correction, or will <code>supersede</code> get a CLI verb and MCP
+tool?</li>
+<li>Should <code>search</code> and the recall hook exclude Concepts
+whose <code>valid_to</code> has passed, or label them?</li>
+<li>Will the Codex checkpoint hook return to
+<code>.codex/hooks.json</code>, or will <code>docs/HOST_SETUP.md</code>
+drop the claim?</li>
+<li>Does any adopting skill outside this tree exercise
+<code>Run.recover</code> in production, and is the external Spot Advisor
+quickstart the reference?</li>
+<li>What is the intended path for a person who edits a Concept in
+Obsidian: rebuild every time, or a merge that accepts the edit?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>scripts/second_brain_data/schema.sql</code>,
+<code>scripts/brain.py</code> (<code>SecondBrain</code>,
+<code>add</code>, <code>update</code>, <code>delete</code>,
+<code>supersede</code>, <code>recall_as_of</code>, <code>search</code>),
+<code>scripts/okf.py</code>.</li>
+<li><strong>Pairing and durability:</strong>
+<code>scripts/store.py</code> (<code>open_brain</code>,
+<code>canonical_mutation</code>, <code>bundle_lock</code>,
+<code>_verify_bundle_projection</code>), <code>scripts/bundle.py</code>
+(<code>export</code>, <code>rebuild</code>,
+<code>BodyCorrection</code>), <code>scripts/sync.py</code>.</li>
+<li><strong>Agent surfaces:</strong> <code>scripts/brain_cli.py</code>,
+<code>scripts/brain_mcp.py</code>, <code>SKILL.md</code>,
+<code>commands/brain.md</code>, <code>hooks/recall_memories.py</code>,
+<code>hooks/capture_conversation.py</code>,
+<code>hooks/task_checkpoint.py</code>,
+<code>.codex/hooks.json</code>.</li>
+<li><strong>Skill Memory:</strong>
+<code>scripts/skill_memory/__init__.py</code>,
+<code>scripts/skill_memory/cli.py</code>,
+<code>scripts/skill_lessons.py</code>.</li>
+<li><strong>Tests and evidence:</strong>
+<code>tests/test_brain.py</code>,
+<code>tests/test_canonical_store.py</code>,
+<code>tests/test_skill_memory.py</code>,
+<code>tests/test_recall_hook.py</code>, <code>benchmarks/</code>,
+<code>docs/market-position.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root of the checkout at the pinned revision. Each
+pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E '\.supersede\(' -- scripts hooks</code> — no
+match; control
+<code>git grep -n -E '\.supersede\(' -- tests commands</code> — 8
+lines.</li>
+<li><code>git grep -n -E 'agent_id|tenant|user_id|namespace' -- scripts hooks</code>
+— two comment hits on the word "namespaced"; control
+<code>git grep -n -E 'sb_subject' -- scripts</code> — 39 lines.</li>
+<li><code>git grep -n -i -E 'audit|mutation_log|event_log' -- scripts/brain.py scripts/store.py scripts/bundle.py scripts/second_brain_data/schema.sql</code>
+— no match; control
+<code>git grep -n -i -E 'deleted_at' -- scripts/brain.py</code> — 40
+lines.</li>
+<li><code>git grep -n -i -E 'embedding|sqlite-vec|vector' -- scripts hooks</code>
+— no match; control
+<code>git grep -c -i 'fts5' -- scripts/brain.py</code> — 12.</li>
+<li><code>sed -n 1016,1039p scripts/brain.py | grep -c -E 'validity|valid_'</code>
+— 0; control on <code>recall_as_of</code>,
+<code>sed -n 735,784p scripts/brain.py | grep -c validity</code> —
+5.</li>
+<li><code>git grep -n -i -E 'approve|pending_review|review_state' -- scripts hooks</code>
+— no match; control
+<code>git grep -n -i 'pending' -- scripts/brain.py</code> — 34
+lines.</li>
+<li><code>grep -c -i -E 'valid-from|valid_from|supersede|as-of' SKILL.md</code>
+— 0; control <code>grep -c -i -E 'delete' SKILL.md</code> — 4.</li>
+<li><code>git grep -n -E '\.recover\(|Run\(' -- scripts hooks examples</code>
+— no match; control <code>git grep -c -E '\.recover\(' -- tests</code> —
+13 in <code>tests/test_skill_memory.py</code>.</li>
+<li><code>git grep -n -E 'as_known|known_at|updated_at &lt;=' -- scripts</code>
+— only <code>scripts/brain.py:1575</code> and two CLI help strings for
+<code>distill</code> and <code>archive</code>.</li>
+<li><code>git ls-files | grep -c -i -E 'test'</code> — 15;
+<code>git ls-files | grep -c -i -E 'bench'</code> — 229.</li>
+<li><code>git log --format='%H %ci %s' -- .codex/hooks.json</code> — two
+commits, the later removing the hooks on 10 December 2026.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/stancsz/second-brain/commit/f21e3d7ede8bcb28b254da549200876b59e2ecb4"><code class="commit-id" title="f21e3d7ede8bcb28b254da549200876b59e2ecb4">f21e3d7e…</code></a>
+— first report, at the commit promoting the bilingual README recovery
+demo, dated 11 December 2026, 25 commits after v0.4.0. One mark,
+<code>negative_eval</code>; <code>bitemporal</code> and
+<code>trust_state</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: <code>hooks/</code> is an auto-run surface,
+<code>AGENTS.md</code> and <code>CLAUDE.md</code> are addressed to
+agents and were read as data, one dependency file is inside the cooldown
+and one surface is unpinned. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

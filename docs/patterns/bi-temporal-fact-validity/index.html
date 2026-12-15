@@ -1137,6 +1137,26 @@ deleted since is absent at every past instant
 (<code>src/ContextMemory.Infrastructure/Wiki/FileGlobalWikiStore.cs:298-342</code>,
 <code>:451-465</code>). The project's comparison page calls these
 <em>"bi-temporal markdown revisions"</em>.</p>
+<p><a href="../../systems/stancsz-second-brain/">Second Brain
+(stancsz)</a> leaves validity absent when the caller gives none and then
+reads it on one path only. <code>valid_from</code> and
+<code>valid_to</code> sit in a <code>validity</code> table beside
+<code>created_at</code>, come only from <code>brain add</code> and
+<code>brain update</code>, and are refused when malformed or inverted
+(<code>scripts/brain.py:287-321</code>, <code>:614-658</code>).
+<code>recall --as-of</code> honours them and treats a Concept with no
+row as valid at every date, which the test pins and the schema comment
+contradicts (<code>scripts/brain.py:767-772</code>,
+<code>scripts/second_brain_data/schema.sql:170</code>).
+<code>supersede()</code> closes the old window and links the
+replacement, and has no caller outside tests
+(<code>scripts/brain.py:715-733</code>). Record time is not kept:
+<code>update</code> rewrites the row and upserts the window in place,
+with no revision table (<code>scripts/brain.py:939-943</code>,
+<code>:660-677</code>). <code>search</code>, the MCP
+<code>brain_search</code> and the prompt-time recall hook never join the
+table, so a fact whose window closed is injected beside its replacement
+(<code>scripts/brain.py:1016-1039</code>).</p>
 <p><a href="../../systems/mwe-mcp/">mwe-mcp</a> dates the closure well
 and loses it on the read. <code>mark_superseded</code> stamps
 <code>superseded_at</code> from the wall clock and sets the

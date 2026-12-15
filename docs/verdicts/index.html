@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1016 reports.</strong></p>
+<p><strong>This page covers all 1017 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42378,6 +42378,50 @@ notes, and the person must decide every change to what they wrote.</li>
 <li>Do not copy when: the store serves more than one user, the change
 record must survive a year, or doubted claims must stay out of
 answers.</li>
+</ul>
+<h3 id="stancsz-second-brain"><a
+href="../systems/stancsz-second-brain/"><code>stancsz-second-brain</code></a></h3>
+<ul>
+<li>Best idea: <strong>prove the index matches the files on every
+write.</strong> <code>canonical_mutation</code> takes a lock, writes a
+dirty marker, exports the changed Markdown, rebuilds a scratch database
+from the Bundle, compares semantic hashes, then commits and records a
+receipt that makes the next open refuse on any drift
+(<code>scripts/store.py:750-817</code>, <code>:540-559</code>,
+<code>:128-136</code>).</li>
+<li>Second idea: a Skill Memory lesson is born <code>active</code> only
+from a trial run whose verifier passed, is set <code>failed</code> by
+the run that later fails it, and <code>recover()</code> runs nothing
+that is not <code>active</code>
+(<code>scripts/skill_memory/__init__.py:118-166</code>,
+<code>:236-262</code>).</li>
+<li>Biggest risk: <strong>a superseded fact is still recalled at full
+weight.</strong> Validity lives in its own table and only
+<code>recall --as-of</code> reads it; <code>search</code>,
+<code>brain_search</code> and the prompt hook filter on
+<code>deleted_at</code> alone (<code>scripts/brain.py:1016-1039</code>,
+<code>hooks/recall_memories.py:149-184</code>), and the taught
+correction is an in-place update.</li>
+<li>Second risk: no mutation record and no receipt for hard delete,
+archive or import <code>--replace</code>; a hand edit to a canonical
+file blocks every open until a rebuild, and the prompt hook then goes
+silent.</li>
+<li>Most reusable component: <code>canonical_mutation</code>,
+<code>open_brain</code> and <code>_verify_bundle_projection</code> in
+<code>scripts/store.py</code>, and the <code>lessons</code> state
+machine in <code>scripts/skill_memory/__init__.py</code>.</li>
+<li>Maturity impression: MIT; 9,204 lines of Python in 26 files; 203
+commits from 1 June to 11 December 2026; 302 test methods in 15 unittest
+files, run in CI on three operating systems; committed benchmark
+receipts whose medians recompute, with the adjudicated claim gate
+recorded as not passed. One mark, <code>negative_eval</code>;
+<code>bitemporal</code> withheld because <code>update</code> keeps no
+record-time history, <code>trust_state</code> because no shipped surface
+calls <code>recover()</code>.</li>
+<li>Study when: memory must stay human-readable files and a crash or an
+outside edit must never leave the index and the files disagreeing.</li>
+<li>Do not copy when: agents sharing the store need separate scopes, or
+the system must answer what was believed before a correction.</li>
 </ul>
         </article>
       </div>
