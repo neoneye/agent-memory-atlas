@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1002 reports.</strong></p>
+<p><strong>This page covers all 1003 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -41867,6 +41867,51 @@ a credit signal that does not reward mere exposure, without a model or
 an index.</li>
 <li>Do not copy when: a lesson must be correctable with its history
 kept, or writers and voters cannot all be trusted.</li>
+</ul>
+<h3 id="contextmemory"><a
+href="../systems/contextmemory/"><code>contextmemory</code></a></h3>
+<ul>
+<li>Best idea: <strong>supersede by closing a window and read by the
+window.</strong> A correction marks the old revision
+<code>superseded</code> with <code>ValidTo</code> at the new
+<code>ValidFrom</code>, nothing hard-deletes a revision, and FTS, grep,
+the agent's <code>wiki_search</code> and the MCP
+<code>memory_search</code> all take <code>asOf</code>
+(<code>src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresGlobalWikiStore.cs:183-214</code>,
+<code>:367-375</code>).</li>
+<li>Second idea: storage-only ingest, idempotent by content hash, with
+LLM digests in a separate pass and searched through their own index so
+the per-turn injection never matches body-only text
+(<code>src/ContextMemory.Core/GlobalWiki/GlobalWikiService.cs:76-166</code>).</li>
+<li>Biggest risk: <strong>one time axis presented as two.</strong>
+Supersede and delete write the store's action time into
+<code>ValidTo</code>, <code>UpdatedAt</code> is overwritten, and on the
+default File store an as-of search prefilters on an index of current
+revisions, missing documents deleted since
+(<code>src/ContextMemory.Infrastructure/Wiki/FileGlobalWikiStore.cs:298-342</code>,
+<code>:451-465</code>).</li>
+<li>Second risk: the <code>parse_pdf</code> tool's
+<code>persistToWiki</code> argument overrides an operator's false and
+writes a session's document into the app-wide wiki every user's digests
+read
+(<code>src/ContextMemory.Infrastructure/Agentic/DocumentToolsExecutor.cs:60-67</code>,
+<code>:148-176</code>).</li>
+<li>Most reusable component:
+<code>PostgresGlobalWikiStore.QueryFtsAsync</code>, one SQL statement
+carrying the app predicate, the validity window and the source filter
+beside <code>ts_rank</code>.</li>
+<li>Maturity impression: AGPL-3.0 in <code>LICENSE</code> with no rider
+and no SECURITY.md; Kortexio Cloud and a commercial licence are offered
+for closed-source use. 44,892 lines of C# in 382 files under src, 127
+commits from 15 July to 15 November 2026, 119 by Vitor Castro, version
+0.3.1-beta. 359 xUnit [Fact] and [Theory] methods in 72 files run in CI,
+all on the File stores; no test opens a Postgres store.</li>
+<li>Study when: you want revisioned documents with an as-of read on
+every surface behind a drop-in OpenAI endpoint, and a session memory a
+person can open as Markdown.</li>
+<li>Do not copy when: you need record time apart from validity, per-user
+memory across sessions, or several Postgres instances, whose session
+locks are in-process.</li>
 </ul>
         </article>
       </div>

@@ -1435,6 +1435,18 @@ segment without the content and keeps every header, structure and chain
 hash, so the log still says what existed, when, and why it went
 (<code>internal/logfile/redact.go:15-31</code>). There is no actor: the
 key and signer fields are reserved at zero.</p>
+<p><a href="../../systems/contextmemory/">ContextMemory</a> names a
+route <code>/wiki/audit</code> and serves the revision table through it.
+The export lists an app's Global Wiki rows by <code>UpdatedAt</code>
+(<code>src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresGlobalWikiStore.cs:437-455</code>).
+A content change appends a revision, but a metadata-only change, an
+upsert with <code>overwrite: true</code> and the LLM digest rebuild all
+rewrite the active row in place, and supersession rewrites the old row's
+<code>UpdatedAt</code> (<code>:104-181</code>,
+<code>src/ContextMemory.Core/GlobalWiki/GlobalWikiService.cs:127-141</code>).
+No row names a writer beyond a caller-supplied <code>sourceId</code>.
+The listing answers which revisions exist, not what changed or who
+changed it.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

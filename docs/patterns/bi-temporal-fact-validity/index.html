@@ -1106,6 +1106,22 @@ through <code>event add --ts</code>, a doc's ingest date or the date
 fact recorded in December with a 2025 date answers an as-of-2025
 question the docstring calls <em>"the graph as the Captain would have
 known it then"</em>.</p>
+<p><a href="../../systems/contextmemory/">ContextMemory</a> keeps every
+revision under one window and writes its own actions into it. New
+content marks the active revision <code>superseded</code> and sets its
+<code>ValidTo</code> to the new <code>ValidFrom</code>, which the writer
+may backdate, and a delete sets <code>ValidTo</code> to now
+(<code>src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresGlobalWikiStore.cs:183-214</code>,
+<code>:231-254</code>). Search, grep and the MCP tools select
+<code>ValidFrom &lt;= t &lt; ValidTo</code>. <code>UpdatedAt</code> is
+overwritten at supersession and <code>CreatedAt</code> is the document's
+first insert, so no revision keeps its record time and no read asks what
+the store held on a date. On the default File store the as-of search
+prefilters on a token index built from current revisions, so a document
+deleted since is absent at every past instant
+(<code>src/ContextMemory.Infrastructure/Wiki/FileGlobalWikiStore.cs:298-342</code>,
+<code>:451-465</code>). The project's comparison page calls these
+<em>"bi-temporal markdown revisions"</em>.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

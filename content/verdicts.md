@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1002 reports.**
+**This page covers all 1003 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9343,3 +9343,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0 in `LICENSE`, unmodified, no rider; no `SECURITY.md`. 3,369 commits from 15 April to 2 November 2026 under one author identity, written largely by agent seats per the README; 516,543 lines of Python in 1,975 files, most of it outside memory; 917 test_*.py files, run against Redis in CI. The lesson corpus and the counters the README's figures come from are not committed. Two marks.
 - Study when: you want lessons pushed at the moment of a tool call and a credit signal that does not reward mere exposure, without a model or an index.
 - Do not copy when: a lesson must be correctable with its history kept, or writers and voters cannot all be trusted.
+
+### [`contextmemory`](../systems/contextmemory/)
+- Best idea: **supersede by closing a window and read by the window.** A correction marks the old revision `superseded` with `ValidTo` at the new `ValidFrom`, nothing hard-deletes a revision, and FTS, grep, the agent's `wiki_search` and the MCP `memory_search` all take `asOf` (`src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresGlobalWikiStore.cs:183-214`, `:367-375`).
+- Second idea: storage-only ingest, idempotent by content hash, with LLM digests in a separate pass and searched through their own index so the per-turn injection never matches body-only text (`src/ContextMemory.Core/GlobalWiki/GlobalWikiService.cs:76-166`).
+- Biggest risk: **one time axis presented as two.** Supersede and delete write the store's action time into `ValidTo`, `UpdatedAt` is overwritten, and on the default File store an as-of search prefilters on an index of current revisions, missing documents deleted since (`src/ContextMemory.Infrastructure/Wiki/FileGlobalWikiStore.cs:298-342`, `:451-465`).
+- Second risk: the `parse_pdf` tool's `persistToWiki` argument overrides an operator's false and writes a session's document into the app-wide wiki every user's digests read (`src/ContextMemory.Infrastructure/Agentic/DocumentToolsExecutor.cs:60-67`, `:148-176`).
+- Most reusable component: `PostgresGlobalWikiStore.QueryFtsAsync`, one SQL statement carrying the app predicate, the validity window and the source filter beside `ts_rank`.
+- Maturity impression: AGPL-3.0 in `LICENSE` with no rider and no SECURITY.md; Kortexio Cloud and a commercial licence are offered for closed-source use. 44,892 lines of C# in 382 files under src, 127 commits from 15 July to 15 November 2026, 119 by Vitor Castro, version 0.3.1-beta. 359 xUnit [Fact] and [Theory] methods in 72 files run in CI, all on the File stores; no test opens a Postgres store.
+- Study when: you want revisioned documents with an as-of read on every surface behind a drop-in OpenAI endpoint, and a session memory a person can open as Markdown.
+- Do not copy when: you need record time apart from validity, per-user memory across sessions, or several Postgres instances, whose session locks are in-process.

@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A .NET chat gateway that keeps an
+LLM-maintained Markdown wiki per session and a revisioned,
+point-in-time-queryable wiki per app.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="ContextMemory — Agent Memory Atlas">
+    <meta property="og:description" content="A .NET chat gateway that
+keeps an LLM-maintained Markdown wiki per session and a revisioned,
+point-in-time-queryable wiki per app.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ContextMemory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A .NET chat gateway that
+keeps an LLM-maintained Markdown wiki per session and a revisioned,
+point-in-time-queryable wiki per app.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>ContextMemory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "ContextMemory",
+      "description": "A .NET chat gateway that keeps an LLM-maintained Markdown wiki per session and a revisioned, point-in-time-queryable wiki per app.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An OpenAI-compatible gateway that keeps a
+Markdown wiki per chat session and a revisioned wiki per app</p>
+          <h1>ContextMemory</h1>
+          <p class="document-deck">A .NET chat gateway that keeps an
+LLM-maintained Markdown wiki per session and a revisioned,
+point-in-time-queryable wiki per app.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Kortexio/ContextMemory">
+              <span>Source</span>
+              <strong>Kortexio/ContextMemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Kortexio/ContextMemory/commit/aaed851b8bf32c77a2554ddacea2d851d4de661b" title="aaed851b8bf32c77a2554ddacea2d851d4de661b">
+              <span>Analyzed revision</span>
+              <code>aaed851b…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Kortexio--ContextMemory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Kortexio--ContextMemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0
+in LICENSE, the GNU text with no rider, agreeing with the Python, npm
+and MCP manifests; the hosted Kortexio Cloud and a commercial licence
+are offered for closed-source use</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>44,892
+lines of C# in 382 files under src plus a 210-line Node MCP server; the
+memory is src/ContextMemory.Core/GlobalWiki,
+src/ContextMemory.Core/Session and the File and Postgres stores under
+src/ContextMemory.Infrastructure</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>127
+commits from 15 July to 15 November 2026, 119 by Vitor Castro, six by a
+Kortexio account and two by github-actions[bot]; version
+0.3.1-beta</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>359
+xUnit [Fact] and [Theory] methods in 72 files under
+tests/ContextMemory.Api.Tests, run by CI; every store test uses the File
+stores and no test opens a Postgres store</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>ContextMemory is a .NET 9 gateway that sits in front of any
+OpenAI-compatible model. It keeps two memories: a Markdown wiki per chat
+session that a model rewrites after each exchange, and a Global Wiki per
+app whose documents are kept as revisions with a validity window and can
+be queried as of a past instant. The revision store is the notable part:
+every prior value survives a correction and the as-of read is on every
+surface. The weakness is that this is one time axis, not two.
+Supersession and deletion write the system's action time into
+<code>ValidTo</code>, and the as-of search on the default File store
+misses anything the current index no longer holds.</p>
+<p>Cross-session memory is the Global Wiki alone. The chat path appends
+messages and maintains the session wiki, and reads the Global Wiki on
+every turn, but it writes the Global Wiki only through the document
+tools. The rest of the tree is an agent harness for weak models:
+tool-call recovery for many model families, guardrails, a finish gate,
+an MCP client and a sandbox. Its benchmark measures that harness, not
+memory.</p>
+<p><strong>Licence.</strong> The licence is the standard AGPL-3.0, and
+the project's terms for anyone who cannot meet it sit outside the tree.
+<code>docs/license-and-support.md</code> directs a closed-source
+embedder to Kortexio Cloud or a commercial licence, and the Cloud's keys
+(<code>cmk_live_…</code>), whose tenant binding the README describes,
+have no validator in <code>src</code>. The blueprint upstream note says
+the coding-specific phases live in a separate CodeMemory repository. The
+mechanism read here is complete in the tree; what a Cloud tenant runs is
+not.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A session wiki page is the wiki model's latest
+rewrite.</strong> After a turn the gateway appends the user and
+assistant messages, keeping the last six
+(<code>src/ContextMemory.Core/Engine/ChatPostProcessor.cs:43-57</code>),
+and queues a job. The job asks the wiki model for JSON naming up to
+three pages to replace whole
+(<code>src/ContextMemory.Core/Localization/LlmPrompts.cs:53-92</code>).
+The schema asks it to keep durable facts as lines tagged
+<code>[active]</code> or <code>[superseded]</code> with
+<code>valid_from</code> and <code>valid_to</code>, and never to delete
+one
+(<code>src/ContextMemory.Core/Session/SessionDefaults.cs:16-21</code>).
+That is a request to the model. Injection drops any line starting
+<code>- [superseded]</code>
+(<code>src/ContextMemory.Core/Session/SessionWikiCompiler.cs:166-184</code>).
+A page dies when the model rewrites it, when the compaction model lists
+it in <code>delete_pages</code>, or when an operator deletes the
+session.</p>
+<p><strong>A Global Wiki document is a chain of revisions.</strong> One
+<code>documentId</code> per app has at most one <code>active</code>
+revision. New content marks the active row <code>superseded</code>, sets
+its <code>ValidTo</code> to the new row's <code>ValidFrom</code>, and
+inserts the new row <code>active</code> with a pointer back
+(<code>src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresGlobalWikiStore.cs:183-214</code>).
+<code>ValidFrom</code> is the writer's <code>validFrom</code> or now.
+Delete marks the active row <code>superseded</code> with
+<code>ValidTo</code> now (<code>:231-254</code>). Search and grep select
+by window, not by status: a row is returned at instant <em>t</em> when
+<code>ValidFrom &lt;= t &lt; ValidTo</code> (<code>:256-281</code>,
+<code>:367-375</code>). <code>GetAsync</code> and the list select
+<code>active</code> instead (<code>:21-61</code>), so a revision written
+with a future <code>validFrom</code> is what <code>get</code> returns
+while search still returns its predecessor.</p>
+<p>The two states are lifecycle, not belief. Nothing marks a document
+unverified, disputed or doubted, and the writer is recorded only as a
+caller-supplied <code>sourceId</code>
+(<code>src/ContextMemory.Infrastructure/Persistence/Postgres/ContextMemoryDbContext.cs:241-259</code>).
+Three writes leave no revision: identical content with a changed title
+or summary, any upsert with <code>overwrite: true</code>, and the LLM
+digest that replaces <code>Summary</code>
+(<code>PostgresGlobalWikiStore.cs:104-181</code>,
+<code>src/ContextMemory.Core/GlobalWiki/GlobalWikiService.cs:127-141</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Global Wiki writes either supersede with a validity window or rewrite in place; reads select by window; session pages are rewritten by a background model</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Global Wiki writes either supersede with a validity window or rewrite in place; reads select by window; session pages are rewritten by a background model
+flowchart TD
+  subgraph writers [&quot;Global Wiki writers, app-keyed&quot;]
+    direction TB
+    rest[&quot;REST PUT or batch,&lt;br/&gt;validFrom from caller&quot;]
+    mcp[&quot;MCP memory_save,&lt;br/&gt;id from title or hash&quot;]
+    pdf[&quot;parse_pdf tool,&lt;br/&gt;persistToWiki from model&quot;]
+    rest ~~~ mcp ~~~ pdf
+  end
+  writers --&gt; up{&quot;UpsertAsync:&lt;br/&gt;content hash same?&quot;}
+  up --&gt;|&quot;same, title or&lt;br/&gt;summary differs&quot;| inplace[&quot;Row rewritten&lt;br/&gt;in place&quot;]
+  up --&gt;|&quot;overwrite: true&quot;| inplace
+  up --&gt;|&quot;new content&quot;| sup[&quot;Old row superseded,&lt;br/&gt;ValidTo = new ValidFrom&quot;]
+  sup --&gt; act[&quot;New row active,&lt;br/&gt;ValidFrom = request or now&quot;]
+  digest[&quot;Digest rebuild:&lt;br/&gt;LLM text into Summary&quot;] --&gt; inplace
+  del[&quot;DELETE route:&lt;br/&gt;superseded, ValidTo = now&quot;]
+  act --&gt; read[&quot;Read at t, default now:&lt;br/&gt;AppId, ValidFrom at or&lt;br/&gt;before t, ValidTo after t&quot;]
+  del --&gt; read
+  read --&gt; inject[&quot;Top 3 digests in&lt;br/&gt;every system prompt&quot;]
+  read --&gt; tools[&quot;wiki_search, wiki_grep,&lt;br/&gt;memory_search, asOf optional&quot;]
+  tools ~~~ turn
+  turn[&quot;Chat turn in&lt;br/&gt;one session&quot;] --&gt; hist[&quot;Messages trimmed&lt;br/&gt;to the last six&quot;]
+  hist --&gt; job[&quot;Queued job: wiki model&lt;br/&gt;when assistant count&lt;br/&gt;mod N is zero&quot;]
+  job --&gt; pages[&quot;Up to three pages&lt;br/&gt;replaced whole&quot;]
+  pages --&gt; drop[&quot;Injection drops lines&lt;br/&gt;tagged superseded&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One ASP.NET Core process, <code>src/ContextMemory.Api</code>, serves
+<code>/v1/chat/completions</code>, Ollama's <code>/api/chat</code> and
+<code>/api/generate</code>, the Global Wiki REST routes, a
+session-recall route and master-key admin routes.
+<code>src/ContextMemory.Core</code> holds the context engine, the agent
+loop and both wikis; <code>src/ContextMemory.Infrastructure</code> holds
+the stores, LLM adapters and tool executors. A Blazor admin console, a
+Node MCP server (<code>mcp-server/server.mjs</code>), a sandbox runtime
+and an MCP runtime are separate processes.</p>
+<p>Persistence is chosen by
+<code>ContextMemory:PersistenceProvider</code>, default
+<code>File</code>
+(<code>src/ContextMemory.Core/Configuration/ContextMemoryOptions.cs:60</code>).
+File registers a directory store for sessions, artifacts, pending
+confirmations and the Global Wiki; Postgres swaps all four for EF Core
+stores
+(<code>src/ContextMemory.Infrastructure/Extensions/InfrastructureServiceCollectionExtensions.cs:25-28</code>,
+<code>:59-62</code>). The Postgres Global Wiki table is keyed on app,
+document and revision with a generated <code>tsvector</code> and a GIN
+index
+(<code>src/ContextMemory.Infrastructure/Migrations/20260803120000_AddGlobalWikiTemporalAndFts.cs:64-98</code>).
+There is no embedding or vector store anywhere.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>A chat turn needs a model endpoint; storing to the Global Wiki over
+REST does not call a model. The README's path is a Docker compose file
+with llama.cpp, or one <code>docker run</code> against an existing
+endpoint, and the File store needs nothing else. The File store is
+human-readable Markdown and JSON and can be repaired by hand. Postgres
+is the documented choice for several instances, but every session lock
+is an in-process <code>SemaphoreSlim</code>, so instances do not exclude
+each other
+(<code>src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresSessionStore.cs:330-331</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture, session.</strong> <code>ContextEngine</code> calls
+<code>ChatRequestEnricher.EnrichAsync</code>, which initialises the
+session (the File store writes <code>meta.json</code> with app and user
+here) and loads it
+(<code>src/ContextMemory.Core/Engine/ChatRequestEnricher.cs:59-62</code>).
+After the answer, <code>ChatPostProcessor</code> appends two messages,
+trimmed to <code>MaxHistoryMessages</code> (default 6,
+<code>src/ContextMemory.Core/Models/AppRuntimeConfig.cs:39</code>), and
+enqueues a <code>WikiUpdateJob</code>
+(<code>ChatPostProcessor.cs:43-57</code>).</li>
+<li><strong>Consolidation, session.</strong>
+<code>WikiUpdateBackgroundService</code> drains a bounded channel of 512
+with one reader
+(<code>src/ContextMemory.Api/Hosting/WikiUpdateBackgroundService.cs:24-32</code>,
+<code>src/ContextMemory.Core/Session/WikiUpdateQueue.cs:8-14</code>).
+<code>WikiUpdateProcessor</code> runs the maintainer when
+<code>ShouldRunWikiLlm</code> says so, applies the update, and compacts
+when <code>ShouldCompact</code> says so
+(<code>src/ContextMemory.Core/Session/WikiUpdateProcessor.cs:59-99</code>).</li>
+<li><strong>Capture, Global Wiki.</strong>
+<code>GlobalWikiEndpoint</code> maps PUT, batch, DELETE, GET, list,
+revisions, audit, query and digest rebuild under
+<code>/apps/{appId}/wiki</code>
+(<code>src/ContextMemory.Api/Endpoints/GlobalWikiEndpoint.cs:12-20</code>).
+<code>GlobalWikiService.UpsertAsync</code> passes straight to the store
+(<code>src/ContextMemory.Core/GlobalWiki/GlobalWikiService.cs:31-39</code>).
+The MCP <code>memory_save</code> calls the PUT route with
+<code>sourceId: "mcp:memory"</code> and a document id
+<code>memory:&lt;slug of title&gt;</code> or
+<code>memory:&lt;first 12 hex of SHA-256&gt;</code>
+(<code>mcp-server/server.mjs:75-118</code>).
+<code>DocumentToolsExecutor</code> is the one chat-path writer
+(<code>src/ContextMemory.Infrastructure/Agentic/DocumentToolsExecutor.cs:148-176</code>).</li>
+<li><strong>Retrieval.</strong> Every turn
+<code>TryLoadGlobalDigestsAsync</code> runs a digest-only query on the
+user's message (<code>ChatRequestEnricher.cs:149-180</code>);
+<code>SystemPromptBuilder</code> assembles persona, rules, rolling
+summary, the compiled session wiki and the digests into one system
+message
+(<code>src/ContextMemory.Core/Engine/SystemPromptBuilder.cs:42-110</code>).
+The agent's <code>wiki_search</code> and <code>wiki_grep</code> call
+<code>QueryAsync</code> and <code>GrepAsync</code> with an optional
+<code>asOf</code>
+(<code>src/ContextMemory.Infrastructure/Agentic/GlobalWikiToolExecutor.cs:61-107</code>).</li>
+<li><strong>Update, delete.</strong>
+<code>PostgresGlobalWikiStore.UpsertAsync</code> and
+<code>DeleteAsync</code> (<code>:78-254</code>);
+<code>FileGlobalWikiStore.UpsertAsync</code> and
+<code>DeleteAsync</code>
+(<code>src/ContextMemory.Infrastructure/Wiki/FileGlobalWikiStore.cs:68-280</code>);
+<code>AdminSessionsEndpoint</code> deletes sessions by age or by user
+under the master key
+(<code>src/ContextMemory.Api/Endpoints/AdminSessionsEndpoint.cs:10-44</code>).</li>
+<li><strong>Tests.</strong>
+<code>tests/ContextMemory.Api.Tests/GlobalWikiServiceTests.cs</code>,
+<code>SessionWikiCompilerTests.cs</code>,
+<code>SessionWikiSettingsTests.cs</code>,
+<code>IntegrationTests.cs</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>GlobalWikiDocument</code> carries app, document, revision and
+slug ids, title, content, summary, source id, a string metadata map, a
+content hash, <code>ValidFrom</code>, <code>ValidTo</code>,
+<code>Status</code> (<code>active</code> or <code>superseded</code>),
+<code>SupersedesRevisionId</code>, <code>CreatedAt</code> and
+<code>UpdatedAt</code>
+(<code>src/ContextMemory.Core/Models/GlobalWikiModels.cs:5-38</code>).
+<code>CreatedAt</code> is the document's first insert, copied onto every
+later revision (<code>PostgresGlobalWikiStore.cs:212</code>).
+<code>UpdatedAt</code> is rewritten whenever a row changes, including
+when it is superseded (<code>:190-191</code>). Two reserved documents,
+<code>wiki:catalog</code> and <code>wiki:glossary</code>, hold a
+generated catalog and the alias pairs that drive query expansion
+(<code>src/ContextMemory.Core/GlobalWiki/GlobalWikiCatalog.cs:5-19</code>).</p>
+<p>A session is <code>index.md</code>, <code>log.md</code>,
+<code>schema.md</code>, <code>pages/*.md</code>, the trimmed messages
+and an artifact map for tool output and the rolling summary; on Postgres
+all of it is one JSONB document
+(<code>PostgresSessionStore.cs:334-347</code>).
+<code>WorkingMemory</code>, with objective, plan, blockers and items
+ranked by <code>MemoryImportance</code>, is declared, persisted by the
+Postgres store and read by the page ranker
+(<code>src/ContextMemory.Core/Session/WorkingMemory.cs:19-26</code>,
+<code>src/ContextMemory.Core/Session/SessionWikiCompiler.cs:99</code>).
+No code constructs one, so it is always null.</p>
+<p>Scope is the app id for the Global Wiki, and app, user and session
+for a session. The Global Wiki is shared by every user of an app.</p>
+<p><strong><code>bitemporal</code> is withheld, and it is the nearest
+miss.</strong> The window is valid time and it can be backdated, but the
+system's own actions are written into it: supersession sets the old
+row's <code>ValidTo</code>, delete sets it to now, and neither keeps a
+separate time for when the store changed its mind. Record time is not
+kept per revision either, since <code>UpdatedAt</code> is overwritten at
+supersession and <code>CreatedAt</code> is the document's. So "what did
+the store hold on 1 March" has no query, and a backdated correction ends
+its predecessor before the predecessor was recorded.
+<code>docs/compare.md:24</code> calls these <em>"bi-temporal markdown
+revisions"</em>.</p>
+<p><strong>The other marks.</strong> <code>trust_state</code>:
+<code>active</code> and <code>superseded</code> record replacement, not
+doubt. <code>audit_log</code>: the <code>/wiki/audit</code> route lists
+revision rows by <code>UpdatedAt</code>, rows that overwrite, metadata
+changes and digests rewrite in place
+(<code>PostgresGlobalWikiStore.cs:437-455</code>).
+<code>tombstone</code>: nothing is keyed on a rejected value, and saving
+the same text again under a hash id makes it active again.
+<code>human_review</code>: the confirmation flow in
+<code>docs/hitl.md</code> gates destructive tool calls, not memory
+writes.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is lexical and deliberately without embeddings. On
+Postgres, <code>SearchAsync</code> expands the query through the alias
+lexicon, runs a strict <code>to_tsquery</code> and falls back to an OR
+query, both filtered by app, window and source and ranked by
+<code>ts_rank</code>, then re-scores in process
+(<code>PostgresGlobalWikiStore.cs:283-375</code>). Digest-only queries
+search a separate digest vector, so a term only in a body does not pull
+a document into the prompt. A database error returns an empty list
+(<code>:336-339</code>).</p>
+<p>On the File store, <code>SearchAsync</code> takes the revisions valid
+at <em>t</em> and keeps only those whose id appears in a token index
+(<code>FileGlobalWikiStore.cs:298-342</code>).
+<code>RebuildIndexAsync</code> builds that index from the revisions
+valid now, after every write (<code>:451-465</code>). So a past query
+cannot find a revision by a word only it held, and cannot find a
+document deleted since at all. <code>wiki_grep</code> reads the window
+directly and does find them
+(<code>GlobalWikiService.cs:357-448</code>).</p>
+<p>Session pages are ranked by query-token overlap with the page and
+index, recency and inferred importance, packed into 4,000 characters by
+default, and the last page truncated
+(<code>SessionWikiCompiler.cs:20-147</code>). Digests are capped at
+three matches and 2,500 characters
+(<code>ContextMemoryOptions.cs:34-37</code>). Everything is in the
+system message, after the persona, and changes with each query, so a
+provider's prefix cache holds only the persona and rules.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Global Wiki ingest is storage only: no model is called, and identical
+content is a no-op reported as <code>unchanged</code>. Digests are
+generated by <code>RebuildDigestsAsync</code> when a client calls the
+rebuild route, one LLM call per document lacking a
+<code>Keywords:</code> summary, or every document with
+<code>force</code> (<code>GlobalWikiService.cs:76-166</code>). The
+digest overwrites <code>Summary</code> in place, including the first 200
+characters <code>memory_save</code> stored there.</p>
+<p>A correction through MCP supersedes only if the model reuses the
+title or the document id. With no title the id is a content hash, so a
+corrected fact is a second <code>active</code> document beside the first
+(<code>mcp-server/server.mjs:75-79</code>). With a title, two unrelated
+facts under one title replace each other.</p>
+<p>The session maintainer runs on the turns where the count of assistant
+messages in the stored history is a multiple of
+<code>WikiUpdateEveryNTurns</code>, default 3
+(<code>src/ContextMemory.Core/Session/SessionWikiSettings.cs:97-108</code>,
+<code>AppRuntimeConfig.cs:24</code>). The history it counts is trimmed
+to six messages, so the count stops at three. With the defaults the
+maintainer runs on every turn from the third, and any N above three
+never fires.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<ul>
+<li><strong>Blocking.</strong> The message append is synchronous; the
+wiki model runs after the response. The enqueue waits when 512 jobs are
+pending, and one reader serves every app.</li>
+<li><strong>Lag.</strong> A session fact reaches the wiki after one
+wiki-model call, on the next qualifying turn; the raw messages are in
+the next turn's prompt at once. A Global Wiki write is searchable at
+once, its digest only after a rebuild.</li>
+<li><strong>Whole-store passes.</strong> The File Global Wiki rewrites
+the app's token indexes on every write. Session compaction runs on the
+File store above eight pages and 512 KiB; it never runs on Postgres,
+because it measures a directory at the path
+<code>postgres://sessions/&lt;id&gt;</code>
+(<code>SessionWikiSettings.cs:76-85</code>,
+<code>src/ContextMemory.Core/Session/SessionWikiHelpers.cs:51-79</code>,
+<code>PostgresSessionStore.cs:318</code>).</li>
+<li><strong>Per turn.</strong> One digest query, up to 4,000 characters
+of session wiki, 2,500 of digests, six messages and the rolling
+summary.</li>
+</ul>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>A client needs no memory code: it sends the new message with
+<code>X-App-Id</code>, <code>X-User-Id</code>, <code>X-Session-Id</code>
+and the app key, and the gateway builds the prompt. The model's memory
+affordances are reads: <code>wiki_search</code>, <code>wiki_grep</code>,
+<code>session_log_search</code> and <code>artifact_read</code>. Its one
+write into the Global Wiki is <code>parse_pdf</code> or
+<code>read_document</code> with <code>persistToWiki</code>, offered only
+when the app enables document tools
+(<code>src/ContextMemory.Core/Agentic/Tools/AgenticDocumentTools.cs:14-33</code>).</p>
+<p>The MCP server gives Cursor or Claude Desktop the other direction:
+the client model saves and searches facts in the app's Global Wiki, so
+its memory spans chats (<code>mcp-server/server.mjs:86-157</code>).
+<code>session_recall</code> takes a user id and session id as arguments
+and reads that session's compiled wiki (<code>:185-207</code>). Adapting
+the gateway to another agent means pointing its base URL here; adapting
+the memory alone means the REST routes.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The model can widen a user's document into the app's memory
+against the operator's setting.</strong> <code>parse_pdf</code> reads
+<code>persistToWiki</code> from the model's arguments and uses it in
+preference to the app's <code>PersistToWiki</code>, which defaults to
+false (<code>DocumentToolsExecutor.cs:60-67</code>, <code>:148</code>,
+<code>src/ContextMemory.Core/Agentic/Models/AgenticModels.cs:183-196</code>).
+The extract then lands in the Global Wiki, which every user's digests
+and <code>wiki_search</code> read. A PDF in one user's session, or an
+instruction inside it, becomes context for all of them. Its document id
+is <code>pdf-</code> plus the artifact id, with no user or session in
+it, so an extract from another session under the same artifact id
+supersedes it.</p>
+<p><strong>Scope stops at the app.</strong> The app id is authenticated
+by its key and checked against the route
+(<code>src/ContextMemory.Api/Middleware/AuthMiddleware.cs:116-122</code>,
+<code>GlobalWikiEndpoint.cs:199-213</code>,
+<code>src/ContextMemory.Api/Endpoints/SessionRecallEndpoint.cs:25-31</code>).
+The user id is whatever <code>X-User-Id</code> says
+(<code>AuthMiddleware.cs:88-98</code>), so any holder of the app key
+reads any user's session. That is the design for a server-side key; an
+app that hands its key to a client gives every user every other user's
+sessions.</p>
+<p><strong>Session storage.</strong>
+<code>FileSessionArtifactStore</code> discards the app and user and
+reads <code>sessions/&lt;sessionId&gt;/pages/_artifacts</code>
+(<code>src/ContextMemory.Infrastructure/Session/FileSessionArtifactStore.cs:30-31</code>,
+<code>:56-57</code>, <code>:90-91</code>). Every artifact read in the
+tree runs after <code>EnrichAsync</code>, whose <code>meta.json</code>
+check throws for another owner
+(<code>src/ContextMemory.Infrastructure/Session/FileSessionStore.cs:332-347</code>),
+so the isolation rests on that call order. On Postgres the session store
+and the artifact store rewrite the same JSONB row under two separate
+lock maps, so a background wiki update and an artifact write can each
+drop the other's change
+(<code>src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresSessionArtifactStore.cs:20</code>,
+<code>:39-65</code>, <code>PostgresSessionStore.cs:22</code>). If the
+artifact store fails to parse the row it substitutes an empty record and
+writes it back, replacing the session's pages and messages
+(<code>PostgresSessionArtifactStore.cs:122-136</code>).</p>
+<p><strong>Global Wiki integrity.</strong> No unique index covers the
+active revision and the Postgres upsert takes no lock, so two concurrent
+writes to one document can leave two <code>active</code> rows
+(<code>AddGlobalWikiTemporalAndFts.cs:69-72</code>,
+<code>PostgresGlobalWikiStore.cs:87-93</code>). The batch route skips
+the reserved <code>wiki:glossary</code> and <code>wiki:catalog</code>;
+the single PUT does not, so a client can rewrite the alias table every
+query expands through (<code>GlobalWikiService.cs:31-39</code>,
+<code>:51</code>).</p>
+<p><strong>Deletion.</strong> A Global Wiki delete is soft and keeps
+every revision; no code removes one. Deleting a user removes their
+sessions and pending confirmations, not anything they caused to be
+written into the Global Wiki, which records no user
+(<code>PostgresSessionStore.cs:208-241</code>). Nothing filters
+prompt-injected content on any write path; the guardrails act on answers
+and tool calls.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 359 xUnit [Fact] and [Theory] methods in 72 files, run
+by <code>.github/workflows/dotnet-tests.yml</code>. The memory tests
+cover idempotent upsert, digest rebuild and glossary refresh,
+digest-only packing, supersession with an as-of query, overwrite, the
+superseded-line filter, page ranking, index repair, JSON parsing, the
+wiki cadence and session isolation. The test factory pins the File
+provider
+(<code>tests/ContextMemory.Api.Tests/ContextMemoryWebApplicationFactory.cs:27</code>),
+and no test opens a Postgres store, so the FTS SQL, the AppId predicate
+there and the JSONB session store are untested.</p>
+<p>Two negative assertions are populated.
+<code>Upsert_SupersedesPreviousRevision_ByDefault</code> queries as of 1
+March 2026 and asserts <code>pending</code> present and
+<code>approved</code> absent
+(<code>GlobalWikiServiceTests.cs:475-482</code>). Its current-time query
+asserts <code>approved</code> present and never <code>pending</code>
+absent (<code>:484-489</code>). Its query words occur in both revisions,
+so it does not reach the File index gap in <a
+href="#6-retrieval-mechanics">section 6</a>.
+<code>SessionMemory_IsolatesSessions</code> asserts each session's own
+message present and the other's absent
+(<code>IntegrationTests.cs:65-92</code>). The app-isolation test queries
+words the other app's document lacks, so it would pass without isolation
+(<code>GlobalWikiServiceTests.cs:108-144</code>). The cadence test
+builds histories of up to twelve messages, which the trimmed store never
+holds
+(<code>tests/ContextMemory.Api.Tests/SessionWikiSettingsTests.cs:60-83</code>).</p>
+<p>The benchmark in <code>benchmarks/</code> is an adversarial A/B of
+the weak-model harness on five tasks over fixture wiki pages, harness
+off against on with one model. The README reports a mean of 13.5 off and
+100 on for run <code>qwen35b-suite-2026-11-15T20-47-56-653Z</code>; the
+result JSON it names is gitignored and not committed
+(<code>.gitignore:74-75</code>). No task varies what memory holds or
+asserts what it must not return. No paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Supersede by closing a window, and select reads by
+window.</strong> Keep the old row, end it where the new one starts, and
+let an as-of read fall out of one predicate on every surface.</li>
+<li><strong>Make ingest storage-only and idempotent by content
+hash.</strong> Summarisation is a separate, explicit pass a caller can
+re-run with <code>force</code>.</li>
+<li><strong>Search digests and bodies through separate indexes,</strong>
+so the per-turn injection never matches on text it will not show.</li>
+<li><strong>Put the scope predicate inside the SQL that ranks,</strong>
+next to the window, rather than filtering after retrieval.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Writing the system's action time into the validity
+column.</strong> A delete or a correction is a fact about the store;
+keep its time apart from when the value held, and never overwrite the
+insert time.</li>
+<li><strong>Letting a model argument override an operator's off
+switch</strong> for a write into a store other users read.</li>
+<li><strong>A cadence counted over a capped history,</strong> or any
+trigger computed from data a retention rule has already trimmed.</li>
+<li><strong>An as-of search prefiltered by an index of the
+present.</strong></li>
+<li><strong>Two stores that rewrite one serialized row under different
+locks.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team that wants a drop-in OpenAI endpoint with
+per-session memory it can read as files, and an app-wide document store
+it controls through REST. The Global Wiki is a good shape for ingested
+documents where the source system owns correctness and a past state must
+be answerable. It is not a store of user beliefs: nothing distinguishes
+a doubted fact, writers are not recorded, and per-user memory beyond one
+session has no home. Anyone who needs the second time axis, or several
+Postgres instances, should plan to add both.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the Global Wiki meant to hold per-user facts from
+<code>memory_save</code>, and if so, where would a user dimension
+go?</li>
+<li>Should the as-of search on the File store build its index from every
+revision, or fall back to a scan when <code>asOf</code> is set?</li>
+<li>Does Kortexio Cloud run this tree, the Postgres stores, or another
+service, and how does a <code>cmk_live_</code> key bind a tenant?</li>
+<li>Is <code>WorkingMemory</code> meant to be written by a tool or by
+the loop?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/ContextMemory.Core/Models/GlobalWikiModels.cs</code>,
+<code>src/ContextMemory.Infrastructure/Persistence/Postgres/ContextMemoryDbContext.cs</code>,
+<code>src/ContextMemory.Infrastructure/Migrations/20260803120000_AddGlobalWikiTemporalAndFts.cs</code>,
+<code>src/ContextMemory.Core/Session/SessionModels.cs</code>,
+<code>WorkingMemory.cs</code>.</li>
+<li><strong>Global Wiki:</strong>
+<code>src/ContextMemory.Core/GlobalWiki/GlobalWikiService.cs</code>,
+<code>GlobalWikiScoring.cs</code>,
+<code>GlobalWikiAliasLexicon.cs</code>,
+<code>GlobalWikiDigestGenerator.cs</code>;
+<code>src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresGlobalWikiStore.cs</code>,
+<code>src/ContextMemory.Infrastructure/Wiki/FileGlobalWikiStore.cs</code>.</li>
+<li><strong>Session memory:</strong>
+<code>src/ContextMemory.Core/Session/</code> (maintainer, compactor,
+compiler, settings, queue, processor),
+<code>src/ContextMemory.Infrastructure/Session/</code>,
+<code>PostgresSessionStore.cs</code>,
+<code>PostgresSessionArtifactStore.cs</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>src/ContextMemory.Core/Engine/ChatRequestEnricher.cs</code>,
+<code>SystemPromptBuilder.cs</code>, <code>ChatPostProcessor.cs</code>,
+<code>ContextEngine.cs</code>.</li>
+<li><strong>API and MCP:</strong>
+<code>src/ContextMemory.Api/Endpoints/GlobalWikiEndpoint.cs</code>,
+<code>SessionRecallEndpoint.cs</code>,
+<code>AdminSessionsEndpoint.cs</code>,
+<code>src/ContextMemory.Api/Middleware/AuthMiddleware.cs</code>,
+<code>mcp-server/server.mjs</code>,
+<code>src/ContextMemory.Infrastructure/Agentic/GlobalWikiToolExecutor.cs</code>,
+<code>DocumentToolsExecutor.cs</code>.</li>
+<li><strong>Tests and benchmark:</strong>
+<code>tests/ContextMemory.Api.Tests/GlobalWikiServiceTests.cs</code>,
+<code>IntegrationTests.cs</code>,
+<code>SessionWikiSettingsTests.cs</code>,
+<code>SessionWikiCompilerTests.cs</code>;
+<code>benchmarks/README.md</code>, <code>benchmarks/tasks/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each pattern was first
+run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'cmk_' -- src</code> — no match; control
+<code>git grep -c -E 'cm_live' -- src</code> matches
+<code>appsettings.json</code> and <code>ApiKeyGenerator.cs</code>.</li>
+<li><code>git grep -n -E 'new WorkingMemory|\.WorkingMemory|RecordTool\(|WorkingMemoryItem' -- src</code>
+— the budget weight, the ranker's read and the Postgres snapshot copy;
+no constructor call.</li>
+<li><code>git grep -n -E 'GlobalWikiDocuments\.Remove|ExecuteDelete|DELETE FROM global_wiki' -- src</code>
+— no match; control
+<code>git grep -n -E 'SessionRecords\.Remove' -- src</code> matches
+<code>PostgresSessionStore.cs:193</code>, <code>:228</code>.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected_value' -- src</code>
+— only the admin UI's MCP tool denylist.</li>
+<li><code>git grep -n -i -E 'unique|IsUnique' -- src/ContextMemory.Infrastructure</code>
+filtered to <code>wiki</code> — no match; control
+<code>git grep -c -i -E 'CreateIndex' -- src/ContextMemory.Infrastructure</code>
+matches two migrations.</li>
+<li><code>git grep -l -E 'PostgresGlobalWikiStore|PostgresSessionStore|PostgresSessionArtifactStore' -- tests</code>
+— no match; control
+<code>git grep -l -E 'FileGlobalWikiStore' -- tests</code> matches
+<code>GlobalWikiServiceTests.cs</code>.</li>
+<li><code>git ls-files benchmarks/results</code> — only
+<code>.gitkeep</code>; control
+<code>git ls-files benchmarks | grep -c -i -E 'bench'</code> — 18.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|citation'</code> — no match;
+control <code>git grep -c -i -E 'agpl'</code> matches
+<code>LICENSE</code>.</li>
+<li><code>git ls-files | grep -c -i -E 'security\.md'</code> — 0;
+control <code>git ls-files | grep -c -i -E 'readme\.md'</code> —
+10.</li>
+<li><code>git grep -n -i -E 'audit' -- src</code> — the audit route, its
+service and store listings over revision rows, comments, and
+<code>AgentTrace</code>; no mutation-event table.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/Kortexio/ContextMemory/commit/aaed851b8bf32c77a2554ddacea2d851d4de661b"><code class="commit-id" title="aaed851b8bf32c77a2554ddacea2d851d4de661b">aaed851b…</code></a>
+— first report, at the 0.3.1-beta launch-hardening commit dated 15
+November 2026. Two marks, <code>scope_enforced</code> and
+<code>negative_eval</code>; <code>bitemporal</code> is withheld for the
+reason in <a href="#5-memory-data-model">section 5</a>. Screened before
+reading: two unpinned dependency surfaces, nothing executed, no
+SECURITY.md. Read only, with <code>git grep</code> and <code>sed</code>;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

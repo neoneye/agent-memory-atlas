@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1002, generated from each report's frontmatter —
+1003, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1002, generated from each report's frontmatter —
+1003, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1002, generated from each report's frontmatter —
+1003, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1002, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1003, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1002, generated from each report's frontmatter —
+1003, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1002 systems by the seven mechanisms
+filters all 1003 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -8550,6 +8550,63 @@ read and never executed</td>
 <td>The scope predicate lives in the UI rather than the query, so any
 second consumer of the memory API inherits no boundary; a trashed memory
 is kept forever and cannot be purged</td>
+</tr>
+<tr>
+<td><a
+href="../systems/contextmemory/"><code>contextmemory</code></a></td>
+<td>Two kinds. A session wiki: Markdown pages an LLM rewrites from each
+exchange, with fact lines tagged active or superseded by prompt, beside
+the last six messages. A Global Wiki document: Markdown with a title, a
+summary or LLM digest, a source id and metadata, stored as revisions
+under one document id per app</td>
+<td>File by default: a directory per session and per app under the data
+path, one Markdown file per page or revision and JSON metadata; Postgres
+optionally: one JSONB row per app, user and session, and a
+global_wiki_documents table keyed on app, document and revision with a
+generated tsvector</td>
+<td>Lexical only. Session pages are ranked by query-token overlap,
+recency and importance into a 4,000-character budget; Global Wiki
+digests are searched by Postgres FTS or an in-process token index with
+alias expansion, top 3 into every prompt; wiki_search, wiki_grep and
+memory_search hydrate on demand, optionally as of a past instant</td>
+<td>Messages appended synchronously and trimmed to six; a queued
+background job asks the wiki model for up to three page rewrites; Global
+Wiki written only by an app-keyed REST upsert or batch, by the MCP
+memory_save tool through that REST route, or by the parse_pdf tool when
+the model passes persistToWiki</td>
+<td>A Global Wiki upsert with new content marks the old revision
+superseded and closes its ValidTo at the new ValidFrom; overwrite true
+and metadata-only changes rewrite the row in place; delete marks the
+active revision superseded with ValidTo now and nothing hard-deletes a
+revision. Session pages are replaced whole and may be deleted by the
+compaction model; an admin route deletes a user's sessions</td>
+<td>App id authenticated by its API key and checked against the route on
+every Global Wiki and session-recall request; user and session ids are
+caller-supplied headers. The Global Wiki is shared by every user and
+session of an app</td>
+<td>OpenAI-compatible /v1/chat/completions and Ollama /api/chat, so
+memory needs no client change; a stdio MCP server with memory_save,
+memory_search, memory_get, wiki_search and session_recall; REST for
+ingest, query, revisions and an audit listing; npm and PyPI header
+helpers</td>
+<td>One in-process channel reader runs the session-wiki maintainer and,
+on the File store, an LLM compaction pass; Global Wiki digests are
+rebuilt only when a client calls the rebuild route</td>
+<td>None as a state. Revisions are active or superseded, which is
+lifecycle; session fact lines carry the same two tags as text the model
+writes; no writer identity is stored on a Global Wiki row</td>
+<td>Supersession that keeps every prior revision with a validity window
+and an as-of read on HTTP, MCP and the agent's tools; storage-only
+ingest with idempotence by content hash; a Postgres FTS search whose SQL
+carries the app predicate and the window; memory a person can open as
+Markdown files</td>
+<td>One time axis: supersede and delete write the system's action time
+into ValidTo and record time is overwritten, though the docs call the
+revisions bi-temporal; the File store's as-of search prefilters on an
+index of current revisions; the parse_pdf model argument overrides an
+operator's persistToWiki false into the app-wide wiki; the maintainer
+cadence counts a history trimmed to six messages; Postgres stores are
+untested</td>
 </tr>
 <tr>
 <td><a
@@ -45924,7 +45981,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>98 of 1002:</em> <a
+<p><em>98 of 1003:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -46026,7 +46083,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>255 of 1002:</em> <a
+<p><em>255 of 1003:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -46291,7 +46348,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>181 of 1002:</em> <a
+<p><em>181 of 1003:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -46483,7 +46540,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>449 of 1002:</em> <a
+<p><em>450 of 1003:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -46582,6 +46639,7 @@ href="../systems/contextcore/"><code>contextcore</code></a>, <a
 href="../systems/contextdb-atomsai/"><code>contextdb-atomsai</code></a>,
 <a href="../systems/contextlattice/"><code>contextlattice</code></a>, <a
 href="../systems/contextmeld/"><code>contextmeld</code></a>, <a
+href="../systems/contextmemory/"><code>contextmemory</code></a>, <a
 href="../systems/contextstream-mcp/"><code>contextstream-mcp</code></a>,
 <a href="../systems/coord-harness/"><code>coord-harness</code></a>, <a
 href="../systems/core-memory/"><code>core-memory</code></a>, <a
@@ -46954,7 +47012,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>343 of 1002:</em> <a
+<p><em>343 of 1003:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -47310,7 +47368,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>126 of 1002:</em> <a
+<p><em>126 of 1003:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -47440,7 +47498,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>673 of 1002:</em> <a
+<p><em>674 of 1003:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -47574,6 +47632,7 @@ href="../systems/contextdb/"><code>contextdb</code></a>, <a
 href="../systems/contextdb-atomsai/"><code>contextdb-atomsai</code></a>,
 <a href="../systems/contextlattice/"><code>contextlattice</code></a>, <a
 href="../systems/contextmeld/"><code>contextmeld</code></a>, <a
+href="../systems/contextmemory/"><code>contextmemory</code></a>, <a
 href="../systems/core-memory/"><code>core-memory</code></a>, <a
 href="../systems/cortana/"><code>cortana</code></a>, <a
 href="../systems/cortexdb/"><code>cortexdb</code></a>, <a
@@ -48152,8 +48211,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-673 repositories of
-1002 assert that particular material must
+674 repositories of
+1003 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -48226,7 +48285,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1002 is the real figure for the second kind, and
+of 1003 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

@@ -638,6 +638,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [CheeseDB](../../systems/cheesedb/) has no update verb, so the store is its own mutation record. Lots, memories, scopes and recalls are appended to a hash-chained log, and a removal is a RECALL record carrying target, mode, reason and the cause that showed the item wrong (`internal/ledger/ledger.go:440-501`). Erasure rewrites a segment without the content and keeps every header, structure and chain hash, so the log still says what existed, when, and why it went (`internal/logfile/redact.go:15-31`). There is no actor: the key and signer fields are reserved at zero.
 
+[ContextMemory](../../systems/contextmemory/) names a route `/wiki/audit` and serves the revision table through it. The export lists an app's Global Wiki rows by `UpdatedAt` (`src/ContextMemory.Infrastructure/Persistence/Postgres/PostgresGlobalWikiStore.cs:437-455`). A content change appends a revision, but a metadata-only change, an upsert with `overwrite: true` and the LLM digest rebuild all rewrite the active row in place, and supersession rewrites the old row's `UpdatedAt` (`:104-181`, `src/ContextMemory.Core/GlobalWiki/GlobalWikiService.cs:127-141`). No row names a writer beyond a caller-supplied `sourceId`. The listing answers which revisions exist, not what changed or who changed it.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.
