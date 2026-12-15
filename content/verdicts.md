@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1025 reports.**
+**This page covers all 1026 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9573,3 +9573,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: No licence file, Cargo.toml declares MIT; 5,055 lines of Rust in 20 files under src/; 55 commits from 15 June to 24 November 2026 under one author name, 50 of them in June; 56 Rust test functions, two integration tests self-skipping without the author's own session data; version 0.6.4.
 - Study when: you want several coding agents on one machine to share per-repository handoff notes without running a model or a service.
 - Do not copy when: summaries must stay inside one project, must be correctable with history, or the shell history may hold secrets.
+
+### [`obsidian-cli-memory-bank-skill`](../systems/obsidian-cli-memory-bank-skill/)
+- Best idea: **drop what the asking session already holds.** Each run note records the session that wrote it, and both the CLI search and the prompt hook leave those notes out of that session's recall, letting them back after a compaction (`scripts/obsidian_memory.py:572-577`, `claude-code/hooks/obsidian_preprompt_hook.py:762-775`).
+- Second idea: a prompt hook bounded by wall clock: the Jev request runs in a daemon thread with its own limit, a search is cut at 5 seconds, and an `ITIMER_REAL` exits the whole hook at 8 (`scripts/obsidian_memory.py:3448-3472`, `claude-code/hooks/obsidian_preprompt_hook.py:108-112`, `:946-971`).
+- Biggest risk: **the project boundary is a folder the read path crosses.** The first vault mapped becomes the default for every workspace, so every repository is captured and searched, and the prompt hook searches all projects and injects another project's top hit when it ranks first (`scripts/obsidian_memory.py:264-268`, `:276-281`; `claude-code/hooks/obsidian_preprompt_hook.py:894-918`).
+- Second risk: the Codex and Cursor adapters store prompts unredacted (`scripts/hook_common.py:136-180`); archiving resets a run's `created` (`scripts/obsidian_memory.py:2474-2484`); topic rules are hardcoded to video-tooling vocabulary (`:157-185`).
+- Most reusable component: `_drop_own_session` in `claude-code/hooks/obsidian_preprompt_hook.py` with `_written_by` in `scripts/obsidian_memory.py`, and `_merge_target` for folding pending saves.
+- Maturity impression: MIT; 8,196 lines of Python in 14 non-test files; 171 commits by one author from 14 February to 27 November 2026, version 0.2.0; 302 unittest cases in 11 files, run in CI. One mark: `negative_eval`.
+- Study when: one developer wants turns from several coding agents kept in a vault they already use, with no model cost on capture.
+- Do not copy when: one vault holds more than one client's or person's work, or a reversed decision must stop being served.

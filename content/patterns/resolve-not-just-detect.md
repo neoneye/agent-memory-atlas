@@ -406,6 +406,8 @@ wired: the row changes status and the losing edge is still served
 
 [n2n-memory](../../systems/n2n-memory/) detects a near-duplicate on every write and resolves it by length. `deduplicateObservations` treats two observations as one when the normalised text is equal, one contains the other at word boundaries, or word Jaccard reaches 0.7, and keeps whichever string is longer (`src/utils/similarity.ts:74-113`). No finding is typed and no disposition is recorded. *"The cache is thread-safe"* written after *"The cache is not thread-safe"* scores 0.8 and is discarded, and the tool replies that zero observations were added; the reverse order overwrites. **A similarity threshold cannot tell a restatement from a correction, so a merge that picks a winner silently is a resolution with neither an actor nor a reason.**
 
+[Obsidian CLI Memory Bank](../../systems/obsidian-cli-memory-bank-skill/) detects a possible reversal only at question time and leaves the disposition to the agent reading it. `obmem ask` reads the notes that match a question, then lists the `Decisions.md` entries recorded after each run note it read, the next three runs plus later ones on the same subject within seven days, under *"check none replaces the answer above"* (`scripts/obsidian_memory.py:3761-3819`, `:3893`). Nothing is written back: the earlier decision keeps its place in the register and in the distilled notes' capped lists, and the prompt hook, which does not call `ask`, serves it without the check.
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

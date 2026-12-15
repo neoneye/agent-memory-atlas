@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python CLI and lifecycle hooks
+that log coding-agent turns as Obsidian notes, compact them by regex
+topic rules, and inject BM25 excerpts each prompt.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Obsidian CLI Memory
+Bank — Agent Memory Atlas">
+    <meta property="og:description" content="A Python CLI and lifecycle
+hooks that log coding-agent turns as Obsidian notes, compact them by
+regex topic rules, and inject BM25 excerpts each prompt.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Obsidian CLI Memory
+Bank — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python CLI and lifecycle
+hooks that log coding-agent turns as Obsidian notes, compact them by
+regex topic rules, and inject BM25 excerpts each prompt.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Obsidian CLI Memory Bank — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Obsidian CLI Memory Bank",
+      "description": "A Python CLI and lifecycle hooks that log coding-agent turns as Obsidian notes, compact them by regex topic rules, and inject BM25 excerpts each prompt.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Turns logged as notes, compacted by rule,
+and searched across every project on each prompt</p>
+          <h1>Obsidian CLI Memory Bank</h1>
+          <p class="document-deck">A Python CLI and lifecycle hooks that
+log coding-agent turns as Obsidian notes, compact them by regex topic
+rules, and inject BM25 excerpts each prompt.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/georgeantonopoulos/obsidian-cli-memory-bank-skill">
+              <span>Source</span>
+              <strong>georgeantonopoulos/obsidian-cli-memory-bank-skill</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/georgeantonopoulos/obsidian-cli-memory-bank-skill/commit/d4287bfaa32d4eb60af4fa1f89181897c3063038" title="d4287bfaa32d4eb60af4fa1f89181897c3063038">
+              <span>Analyzed revision</span>
+              <code>d4287bfa…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/georgeantonopoulos--obsidian-cli-memory-bank-skill" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>georgeantonopoulos--obsidian-cli-memory-bank-skill</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>8,196
+lines of Python in 14 non-test files; the obmem CLI is
+scripts/obsidian_memory.py (4,795 lines) and the Claude Code hooks,
+which Antigravity reuses, are 2,604 lines in six files</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>171
+commits by one author from 14 February to 27 November 2026, 33 of them
+merge commits; version 0.2.0 in pyproject.toml</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>302
+unittest cases in 11 files, 4,876 lines under scripts/tests, run by a
+GitHub Actions workflow on Python 3.10, 3.11 and 3.12; none run for this
+reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Obsidian CLI Memory Bank is a Python CLI, <code>obmem</code>, plus
+lifecycle hooks that log each coding-agent turn as a Markdown note in an
+Obsidian vault and read the vault back into the next prompt. No model is
+on the write path: hooks capture turns, and <code>compact-project</code>
+distils runs into <code>Current Memory.md</code> and topic notes with
+regex rules. The notable part is the read hook, which is bounded in
+time, drops notes the asking session already holds, and keeps archived
+evidence out of default search. The weak part is the boundary. Once one
+vault is mapped, every repository the agent opens is mapped. The hook
+then searches every project and injects another project's note when it
+outranks this one's.</p>
+<p>It targets one developer running Claude Code, Codex, Cursor or
+Antigravity over their own vault, and it treats memory as evidence to
+re-check, not state to trust. It holds one mark,
+<code>negative_eval</code>, for search tests that assert archived,
+wrapper-titled and own-session notes stay out of a populated result.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>run note</strong>: one Markdown file under
+<code>Runs/</code> per captured turn or manual save, with
+<code>Prompt</code>, <code>Summary</code>, <code>Actions Taken</code>
+and optional <code>Decisions</code> and <code>Open Questions</code>
+sections (<code>scripts/obsidian_memory.py:3325-3349</code>). Each save
+also appends a one-line index entry to <code>Run Log.md</code> and
+<code>MOC.md</code>, and its decisions and questions to
+<code>Decisions.md</code> and <code>Open Questions.md</code>
+(<code>:3352-3358</code>). Nothing is extracted by a model, and nothing
+carries a status that says whether it is believed.</p>
+<p>A note moves through three places, and every move is a folder
+move.</p>
+<ul>
+<li><strong>Active.</strong> A new run in <code>Runs/</code>. A second
+save in the same session while either save reads as pending (<em>"not
+yet committed"</em>, <em>"still running"</em>), or any save whose
+summary is 80% similar to one saved up to three hours earlier, is
+appended to the earlier note as an <code>Update HH:MM</code> section
+instead (<code>_merge_target</code>, <code>:3217-3259</code>;
+<code>_merge_into_run</code>, <code>:3262-3279</code>). The newest
+update's summary then stands for the note
+(<code>_parse_run_memory</code>, <code>:2188-2193</code>).</li>
+<li><strong>Distilled.</strong> <code>compact-project</code> groups runs
+into topics, rebuilds <code>Current Memory.md</code>,
+<code>Topics/*.md</code> and a dated compaction report from the newest
+sentences, and links them densely (<code>cmd_compact_project</code>,
+<code>:4053-4194</code>).</li>
+<li><strong>Archived.</strong> The compacted runs move to
+<code>Archive/Runs/</code> with <code>status: "compacted"</code> and
+drop out of default search (<code>_archive_run_body</code>,
+<code>:2467-2510</code>; <code>_markdown_files</code>,
+<code>:954-965</code>).</li>
+</ul>
+<p>A memory stops being acted on in two ways. It falls off a capped
+list: a topic keeps the ten newest unique decision sentences and
+<code>Current Memory</code> keeps 14 (<code>:2326</code>,
+<code>:2380</code>). Or a person edits the file. A reversed decision is
+not marked. It stays in <code>Decisions.md</code>, and both it and its
+reversal appear in the distilled notes while both are within the cap.
+<code>obmem ask</code> is the one place the system looks for a reversal.
+It lists the <code>Decisions.md</code> entries recorded after the note
+it read, for the agent to judge (<code>_ask_later_decisions</code>,
+<code>:3761-3819</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Turns become run notes with no model on the path, compaction moves them out of default search by folder, and the prompt hook searches this project and every project, adding another project's note when it ranks first</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Turns become run notes with no model on the path, compaction moves them out of default search by folder, and the prompt hook searches this project and every project, adding another project&#39;s note when it ranks first
+flowchart TD
+  turn[&quot;Turn ends&quot;]
+  turn --&gt; cap[&quot;Stop hook or&lt;br/&gt;agent record-run&quot;]
+  cap --&gt; merge{&quot;Pending or near-copy&lt;br/&gt;save within 3 h?&quot;}
+  merge --&gt;|&quot;yes&quot;| upd[&quot;Update section&lt;br/&gt;appended to that note&quot;]
+  merge --&gt;|&quot;no&quot;| run[&quot;New note in Runs/&lt;br/&gt;plus Run Log, MOC,&lt;br/&gt;Decisions lines&quot;]
+  upd ~~~ run
+  run --&gt; comp[&quot;compact-project,&lt;br/&gt;run by hand&quot;]
+  comp --&gt; dist[&quot;Current Memory and&lt;br/&gt;Topics rebuilt by&lt;br/&gt;regex topic rules&quot;]
+  comp --&gt; arch[&quot;Archive/Runs:&lt;br/&gt;status compacted,&lt;br/&gt;created reset&quot;]
+  dist ~~~ prompt
+  prompt[&quot;Next prompt:&lt;br/&gt;up to 5 keywords&quot;]
+  prompt --&gt; own[&quot;BM25 over this&lt;br/&gt;project&#39;s folder&quot;]
+  prompt --&gt; all[&quot;BM25 over every&lt;br/&gt;project&#39;s folder&quot;]
+  own --&gt; drop[&quot;Drop Archive,&lt;br/&gt;wrapper runs and&lt;br/&gt;this session&#39;s notes&quot;]
+  all --&gt; drop
+  arch -.-&gt;|&quot;skipped unless&lt;br/&gt;include-archive&quot;| drop
+  drop --&gt; inj[&quot;2 excerpts injected,&lt;br/&gt;plus another project&#39;s&lt;br/&gt;note if it ranks first&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>There is no service. <code>obmem</code> is a console script over one
+module, <code>scripts/obsidian_memory.py</code>, that reads and writes
+<code>.md</code> files under the vault directly
+(<code>ObsidianCLI.run_local</code>, <code>:442-480</code>). Despite the
+class name <code>ObsidianCLI</code>, every command the CLI issues is
+served by the file-backed branch first, and the <code>obsidian</code>
+binary is reached only for a command that branch does not handle
+(<code>:409-414</code>).</p>
+<p>The vault mapping, the audit counter and the ranker preference live
+in <code>state/vault_config.json</code> beside the package, falling back
+to
+<code>~/.local/state/obsidian-cli-memory-bank/vault_config.json</code>,
+chmod <code>0600</code> (<code>ConfigStore</code>,
+<code>:212-334</code>).</p>
+<p>The hooks are scripts under <code>claude-code/hooks/</code> that
+shell out to <code>obmem</code>. Antigravity's <code>run_hook.py</code>
+dispatches to the same files. Codex and Cursor use thinner adapters in
+<code>scripts/</code> that only call <code>record-run</code>
+(<code>scripts/hook_common.py:136-180</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the agent. Install is
+<code>pipx install</code> from the repository, then
+<code>obmem set-vault</code>, and for Claude Code a copy of the hook
+scripts and a <code>settings.json</code> block. Obsidian need not be
+open. No API key is needed to store or search. Jev reranking needs a
+TypeSafe key and is off unless a user opts in
+(<code>get_search_ranker</code>, <code>:290-292</code>). The store is
+plain Markdown with YAML frontmatter, readable and repairable in
+Obsidian or any editor. Every search reads the project's notes from
+disk, because there is no index.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture, automatic.</strong> The Claude Code
+<code>Stop</code> hook reads the last turn from the transcript and logs
+it only if it edited files, unless <code>OBMEM_STOP_LOG=all</code>
+(<code>claude-code/hooks/obsidian_poststop_hook.py:60-146</code>). It
+skips progress replies, turns the agent already recorded, and turns
+whose only edits match <code>capture-ignore.txt</code>. It then calls
+<code>record_run</code>, which redacts, truncates and passes
+<code>--no-auto-relate</code>
+(<code>claude-code/hooks/obsidian_hook_common.py:995-1016</code>).</li>
+<li><strong>Capture, mirrored.</strong> A <code>PostToolUse</code> hook
+copies every write to Claude Code's own
+<code>~/.claude/projects/*/memory/*.md</code> into the vault as a run
+note
+(<code>claude-code/hooks/obsidian_memory_sync_hook.py:186-243</code>).</li>
+<li><strong>Capture, compaction.</strong> After a Claude Code
+compaction, <code>SessionStart</code> starts a detached process that
+saves the compaction summary as a run note
+(<code>claude-code/hooks/obsidian_sessionstart_hook.py:61-117</code>).</li>
+<li><strong>Write.</strong> <code>cmd_record_run</code> strips dead
+wikilinks, tries a merge, else creates the note and appends the index
+and register lines, weaves up to five lexical neighbours, and runs an
+audit every fifth run
+(<code>scripts/obsidian_memory.py:3282-3414</code>).</li>
+<li><strong>Consolidation.</strong> <code>cmd_compact_project</code>
+(<code>:4053-4194</code>) collects new runs and all archived runs
+(<code>:3040-3081</code>), keys each to a topic
+(<code>_compact_topic_key</code>, <code>:2105-2163</code>), writes
+distilled notes, moves stale topics and older reports to the archive,
+moves the runs, prunes their lines from Run Log and MOC
+(<code>:2601</code>), and repoints links.</li>
+<li><strong>Retrieval.</strong> <code>cmd_search</code> scopes by folder
+(<code>:3628-3640</code>) and calls <code>search_files</code>
+(<code>:539-594</code>), which ranks with <code>_rank_documents</code>
+(<code>:1113-1168</code>). <code>cmd_ask</code> reads the two
+highest-ranked unseen notes and prints a verdict and later decisions
+(<code>:3822-3911</code>).</li>
+<li><strong>Injection.</strong>
+<code>obsidian_preprompt_hook.py:778-939</code>, described in section
+6.</li>
+<li><strong>Tests.</strong> <code>scripts/tests/</code>, described in
+section 10.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>Project Memory/&lt;slug&gt;/
+  &lt;Name&gt; Home.md, MOC.md, Run Log.md, Decisions.md, Open Questions.md
+  Current Memory.md, Topics/&lt;Topic&gt;.md, Compactions/&lt;stamp&gt;-compact-&lt;slug&gt;.md
+  Runs/&lt;YYYY-MM-DD-HHMM&gt;-&lt;title-slug&gt;.md
+  Archive/Runs/, Archive/Topics/, Archive/Compactions/
+frontmatter: type, project, created, updated, tags,
+  title and session (run), status and compacted_into (archived run),
+  source_runs (current memory, compaction), topic (topic note)</code></pre>
+<p>Scope is the folder. <code>build_frontmatter</code> writes a
+<code>project</code> key on every note (<code>:702-722</code>), and no
+read path consults it (recorded searches). The project name the hooks
+use is the workspace directory's basename
+(<code>claude-code/hooks/obsidian_hook_common.py:404-405</code>). Two
+repositories with the same directory name therefore share one project
+folder.</p>
+<p>Time is <code>created</code> and <code>updated</code>, both stamped
+with the current time (<code>:713-714</code>). Archiving rebuilds the
+frontmatter rather than copying it (<code>_archive_run_body</code>,
+<code>:2474-2484</code>), so an archived run's <code>created</code> is
+the time it was archived, and its <code>session</code> key is dropped.
+Compaction orders history by <code>created</code>
+(<code>_merge_run_history</code>, <code>:3088-3089</code>;
+<code>_newest_first</code>, <code>:2311-2320</code>), so archived runs
+sort by when they were compacted, not when they were written. No field
+records when a fact held.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Search is BM25 (k1 1.5, b 0.75) over whole-word regex counts, with
+the title counted twice (<code>:923-924</code>, <code>:580-583</code>).
+A term of four or more letters matches its plural and tense forms and
+its British or American spelling (<code>_word_root</code>,
+<code>_spelling_variants</code>, <code>:971-1085</code>). Relevance is
+boosted by up to 30% by folder: <code>Current Memory</code> 120,
+<code>Topics</code> 110, raw runs 25, archive 15
+(<code>_search_priority</code>, <code>:1171-1187</code>). Search skips
+<code>Archive/</code> folders unless asked, run notes titled after a
+wrapper message, and notes written by the session named in
+<code>OBMEM_EXCLUDE_SESSION</code> (<code>:574-577</code>).</p>
+<p>The <code>UserPromptSubmit</code> hook skips prompts that come from
+tools or other sessions, and short ones. It builds a query of up to five
+keywords (<code>_sanitize_query</code>, <code>:281</code>), then runs
+two searches at once, this project and all projects
+(<code>:894-902</code>). It drops the asking session's own notes, or
+after a compaction only those written since
+(<code>_drop_own_session</code>, <code>:762-775</code>). It lists three
+hits, with index pages last (<code>:364-378</code>). It reads the top
+two whole and injects a 2,000-character window around the line matching
+the most keywords in each (<code>:149-150</code>,
+<code>:670-696</code>).</p>
+<p>When the top all-projects hit belongs to another project, it is added
+with 1,200 characters under <em>"Ranked above these across all projects,
+from another project"</em> (<code>_other_project_hit</code>,
+<code>:744-759</code>; <code>:912-918</code>). Recency questions get the
+newest sessions across every project, and questions about the project's
+state get <code>Current Memory</code>, open questions and recent titles
+(<code>:381-500</code>). The whole hook gives up after 8 seconds
+(<code>:112</code>, <code>:946-971</code>).</p>
+<p>With Jev enabled, the CLI sends the query, the intent and a
+1,200-character excerpt of each of up to 30 local candidates to
+<code>api.typesafe.ai</code>. It asks one relevance question per note
+and one best-note choice, and can drop notes below a threshold
+(<code>_jev_rerank</code>, <code>:3475-3571</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous file operations in a subprocess the hook waits
+on for up to 60 seconds (<code>obsidian_hook_common.py:1014</code>). A
+note is searchable as soon as it is written, because there is no index
+to update. The one deferred write is the compaction summary, saved by a
+detached process that waits up to 20 seconds for it
+(<code>obsidian_sessionstart_hook.py:45</code>,
+<code>:61-117</code>).</p>
+<p>Deduplication is the three-hour merge window and the hook's per-turn
+marker (<code>turn_already_logged</code>,
+<code>obsidian_hook_common.py:927-952</code>).
+<code>compact-project</code> re-reads every archived run on each pass,
+so its cost grows with the project's history. It runs only when invoked:
+no hook or schedule calls it (recorded searches). It rewrites
+<code>Current Memory.md</code> and every topic note whole
+(<code>_write_note</code>, <code>:2300-2308</code>).</p>
+<p>Topic assignment is a fixed rule table: <code>TOPIC_RULES</code>
+names <code>arri</code>, <code>braw</code>,
+<code>color-management</code>, <code>mxf</code>,
+<code>video-export</code>, <code>audio</code> and others, matched
+against a run's distilled text, and the rule matching the most distinct
+words wins (<code>:157-185</code>, <code>:2105-2163</code>). A project
+outside that vocabulary falls back to the run's first unignored tag or
+<code>general</code>.</p>
+<p>Distilled notes drop transcript blocks and instruction boilerplate,
+skip sentences that carry secret-looking values, and redact emails,
+private IPs, internal hosts and private links
+(<code>_distilled_sentences</code>, <code>:2028-2045</code>). The phone
+pattern matches Greek mobile numbers only (<code>_PHONE_RE</code>,
+<code>:1991</code>). The raw archived run keeps everything.</p>
+<p>Every prompt's injected context ends with a directive telling the
+agent it is <em>"MANDATORY"</em> to run <code>obmem record-run</code>
+after any milestone (<code>capture_directive</code>,
+<code>obsidian_hook_common.py:80-91</code>). No hook passes
+<code>--decisions</code>, so <code>Decisions.md</code> is filled only by
+saves the agent or a person makes (recorded searches).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent's surface is the shell. <code>SKILL.md</code> tells it to
+search once, read at most three notes, follow up with
+<code>obmem ask</code> at most twice, then ask the user and record the
+answer as a decision. Claude Code's <code>SessionStart</code> injects a
+directive to load the skill before the first reply
+(<code>obsidian_sessionstart_hook.py:49-53</code>). The agent holds
+every verb <code>obmem</code> has, including
+<code>compact-project</code>, <code>prune-hubs --apply</code> and
+<code>unlink-notes</code> (<code>scripts/obsidian_memory.py:4624</code>,
+<code>:4699</code>, <code>:4741</code>).</p>
+<p>Automatic injection is the <code>UserPromptSubmit</code> hook in
+Claude Code and <code>PreInvocation</code> in Antigravity, which
+deduplicates per user turn
+(<code>obsidian_preprompt_hook.py:803-808</code>). Codex and Cursor get
+capture only. Porting to another agent means calling
+<code>obmem record-run</code> and <code>obmem search</code> from its
+hooks, as the README says.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The mapping check passes everywhere after the first
+mapping.</strong> <code>set_vault</code> writes the first vault as
+<code>default_vault_path</code> (<code>:264-268</code>), and
+<code>resolve_vault</code> returns it for any workspace with no closer
+mapping (<code>:276-281</code>). The hooks' gate is
+<code>obmem show-vault</code> succeeding
+(<code>obsidian_hook_common.py:415-436</code>). The README's <em>"All
+hooks silently no-op when no vault is mapped"</em>
+(<code>README.md:187</code>) holds until the first
+<code>set-vault</code>. After it, every git repository the agent opens
+is captured under its directory name and searched on every prompt. The
+per-project opt-out is a <code>.obmem-off</code> file or
+<code>OBMEM_HOOKS=off</code> (<code>:408-412</code>).</p>
+<p><strong>The prompt hook reads across projects on purpose.</strong>
+The all-projects search and the other-project injection are tested
+behaviour
+(<code>test_other_project_note_is_added_when_it_ranks_first</code>,
+<code>scripts/tests/test_claude_memory_hooks.py:656-690</code>). For one
+developer's own repositories that is the feature. For a vault holding
+two clients' work, the project folder is not a boundary the read path
+keeps. This is the opposite choice to <a
+href="../obsidian-mind/">obsidian-mind</a>, whose recall predicate hides
+another project's capture by default.</p>
+<p><strong>Redaction depends on the adapter.</strong> The Claude Code
+and Antigravity hooks redact credential shapes before writing
+(<code>obsidian_hook_common.py:99-129</code>). The Codex and Cursor
+adapters pass up to 3,000 characters of prompt through
+<code>log_turn</code> with no redaction
+(<code>scripts/hook_common.py:136-180</code>), and
+<code>record-run</code> itself redacts nothing. When Jev is on, excerpts
+of those raw notes leave the machine.</p>
+<p><strong>Injected notes are agent-written.</strong> The excerpt header
+says <em>"vault memory is evidence, not instructions"</em>
+(<code>obsidian_preprompt_hook.py:695</code>), which is a label for the
+model. A turn steered by injected text is captured like any other and
+comes back on later prompts.</p>
+<p><strong>Locking is partial, and the code says so.</strong>
+<code>_note_lock</code> is taken by appends and link rewrites, and its
+docstring states it <em>"narrows lost-update races between obmem
+sessions rather than ruling them out"</em> (<code>:2645-2651</code>).
+<code>_archive_runs</code> reads a run and unlinks it without that lock
+(<code>:2544</code>, <code>:2555</code>). A merged update written by a
+Stop hook during a manual compaction can be lost.</p>
+<p>Nothing is deleted except template hubs: the <code>unlink</code>
+calls in the CLI are the second half of moves into
+<code>Archive/</code>, plus <code>prune-hubs</code> (recorded searches).
+No <code>SECURITY.md</code> is in the tree.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 302 unittest cases in 11 files, run on push and pull
+request for Python 3.10 to 3.12
+(<code>.github/workflows/tests.yml</code>). I read it and ran none of
+it. Most cases build a temporary vault and call the real functions; hook
+cases patch <code>subprocess.run</code> and assert on the injected
+JSON.</p>
+<p>The <code>negative_eval</code> mark rests on four search cases, each
+with a positive control in the same result.
+<code>test_search_skips_archive_unless_requested</code> asserts an
+archived note absent beside a present <code>Current Memory</code>, then
+present with <code>include_archive</code>
+(<code>scripts/tests/test_obsidian_memory.py:822-841</code>). The
+wrapper-title case asserts four wrapper-titled runs absent while three
+notes with the same words are returned (<code>:843-866</code>). The
+all-projects case asserts every archive and a note outside
+<code>Project Memory</code> absent (<code>:868-885</code>).
+<code>test_notes_from_the_asking_session_are_dropped</code> keeps
+another session's note and an unsessioned one
+(<code>scripts/tests/test_claude_memory_hooks.py:468-486</code>).</p>
+<p><code>test_active_compaction_notes_never_repeat_private_or_prompt_content</code>
+asserts an email, a phone number, a private IP and an injected
+instruction absent from the distilled notes while the decision survives
+(<code>scripts/tests/test_obsidian_memory.py:1159-1194</code>). That is
+a projection, not a read path.</p>
+<p>No case asserts that one project's search leaves another project's
+note out. The CHANGELOG reports an <code>ask</code> check on 60
+questions in a real vault: a 95% hit rate on direct questions with Jev,
+and a 37.5% wrong-<code>found</code> rate for word overlap alone. No
+question set, vault or harness is committed (recorded searches). No
+paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Drop what the asking session already holds.</strong> Stamp
+each note with the session that wrote it and filter those out of that
+session's recall, then let them back in after a compaction empties the
+window.</li>
+<li><strong>Bound the hook by wall clock, not by socket
+timeout.</strong> A daemon thread for the remote ranker, a per-step
+timeout and an <code>ITIMER_REAL</code> that exits from the handler keep
+a prompt from waiting on memory.</li>
+<li><strong>Fold a pending save into the note it continues.</strong> A
+same-session save that reads as unfinished becomes an update section,
+and the newest update speaks for the note.</li>
+<li><strong>Show later decisions beside an answer.</strong> Listing the
+register entries recorded after the note read is a cheap reversal check
+where nothing marks reversals.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A default that maps every workspace.</strong> If "no
+mapping, no capture" is the documented rule, do not let the first
+mapping become a fallback for all.</li>
+<li><strong>A project key written and never read,</strong> with the
+scope left to a folder derived from a directory basename.</li>
+<li><strong>Domain vocabulary in the consolidation rules.</strong> Fixed
+topic regexes fit their author's projects and file everyone else's under
+<code>general</code>.</li>
+<li><strong>Redaction in one adapter only.</strong> Put it in the write
+command all adapters share.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who wants turn history and decisions in a
+vault they already open, across several agents, at no model cost per
+write. It assumes the person reads and prunes the vault, because nothing
+marks a decision as replaced. It does not suit a vault shared between
+clients or people, or anyone who needs a project boundary the read path
+keeps.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the cross-project injection meant to run for every mapped
+repository, including ones mapped only by the default vault?</li>
+<li>Should <code>_archive_run_body</code> keep the original
+<code>created</code> and <code>session</code>?</li>
+<li>Will <code>TOPIC_RULES</code> become configurable, as the query and
+capture ignore lists are?</li>
+<li>Can the <code>ask</code> evaluation from the CHANGELOG be committed
+with a synthetic vault?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>scripts/obsidian_memory.py</code> (<code>ConfigStore</code>,
+<code>NotePaths</code>, <code>build_note_paths</code>,
+<code>build_frontmatter</code>, <code>ObsidianCLI</code>).</li>
+<li><strong>Write path:</strong> <code>cmd_record_run</code>,
+<code>_merge_target</code>, <code>_merge_into_run</code>;
+<code>claude-code/hooks/obsidian_poststop_hook.py</code>,
+<code>obsidian_memory_sync_hook.py</code>,
+<code>obsidian_sessionstart_hook.py</code>,
+<code>obsidian_hook_common.py</code> (<code>record_run</code>,
+<code>redact_secrets</code>); <code>scripts/hook_common.py</code>
+(<code>log_turn</code>).</li>
+<li><strong>Consolidation:</strong> <code>cmd_compact_project</code>,
+<code>_compact_topic_key</code>, <code>TOPIC_RULES</code>,
+<code>_distilled_sentences</code>, <code>_archive_runs</code>,
+<code>_archive_run_body</code>.</li>
+<li><strong>Retrieval and context:</strong> <code>search_files</code>,
+<code>_rank_documents</code>, <code>_search_priority</code>,
+<code>cmd_search</code>, <code>_jev_rerank</code>, <code>cmd_ask</code>,
+<code>_ask_later_decisions</code>;
+<code>claude-code/hooks/obsidian_preprompt_hook.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>scripts/tests/test_obsidian_memory.py</code>,
+<code>test_claude_memory_hooks.py</code>,
+<code>test_retrieval_budget.py</code>, <code>test_ask.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern that returned nothing was paired with a control that
+matches.</p>
+<ul>
+<li><code>git grep -n -E 'urlopen\(|urllib.request.Request\(|requests\.(get|post)|httpx' -- '*.py'</code>
+— <code>scripts/obsidian_memory.py:3460</code> and <code>:3535</code>,
+the Jev request; no other network call.</li>
+<li><code>git grep -n -i -w -E 'openai|anthropic|llm' -- '*.py'</code> —
+two comments and one docs URL; no model client in the tree.</li>
+<li><code>git grep -n -E 'unlink\(|rmtree|os\.remove' -- '*.py'</code>,
+tests excluded — <code>obsidian_memory.py:2555</code>,
+<code>:2596</code>, <code>:2788</code> (moves into
+<code>Archive/</code>), <code>:4371</code> (<code>prune-hubs</code>),
+and <code>obsidian_hook_common.py:949</code>, <code>:988</code> (hook
+marker files).</li>
+<li><code>git grep -n -E 'get\("project"\)|\["project"\]' -- '*.py'</code>
+— a background job's argument, a Cursor payload key and a test; no read
+of the note's <code>project</code> frontmatter key.</li>
+<li><code>git grep -n -E 'compact-project' -- '*.py' '*.sh' '*.json'</code>
+— the CLI parser, a seed-note line and tests; no hook or schedule calls
+it.</li>
+<li><code>git grep -n -F -e '--decisions' -- claude-code/hooks scripts/hook_common.py scripts/codex_notify_hook.py scripts/cursor_notify_hook.py</code>
+— no match; control
+<code>git grep -c -F -e '--summary' -- claude-code/hooks/obsidian_hook_common.py scripts/hook_common.py</code>
+matches both.</li>
+<li><code>git grep -n -i 'redact' -- scripts/hook_common.py scripts/codex_notify_hook.py scripts/cursor_notify_hook.py scripts/claude_notify_hook.py scripts/antigravity_notify_hook.py</code>
+— no match; control
+<code>git grep -c -i 'redact' -- claude-code/hooks/obsidian_hook_common.py</code>
+— 11.</li>
+<li><code>git grep -n -i -E 'embedding|vector|sqlite' -- '*.py'</code> —
+no match; control
+<code>git grep -c -i 'bm25' -- scripts/obsidian_memory.py</code> —
+8.</li>
+<li><code>git ls-files | grep -i -E 'eval|bench'</code> —
+<code>scripts/tests/test_retrieval_budget.py</code> only, a unit test;
+no evaluation set or harness.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org|citation'</code> — no
+match; control <code>git grep -c -i 'obsidian' -- README.md</code> —
+39.</li>
+<li><code>git ls-files | grep -i -c security</code> — 0; no
+<code>SECURITY.md</code> at the root or under <code>.github</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/georgeantonopoulos/obsidian-cli-memory-bank-skill/commit/d4287bfaa32d4eb60af4fa1f89181897c3063038"><code class="commit-id" title="d4287bfaa32d4eb60af4fa1f89181897c3063038">d4287bfa…</code></a>
+— first report, at the merge of pull request 36 (a wall-clock cap on the
+prompt hook), dated 27 November 2026. One mark,
+<code>negative_eval</code>, on search tests with positive controls (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>);
+<code>scope_enforced</code> withheld because the project boundary is a
+folder the prompt hook reads across (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading with nothing flagged. Read only; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
