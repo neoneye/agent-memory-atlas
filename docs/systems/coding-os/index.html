@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A coding-agent operating system
+for Claude Code and Codex whose memory is committed one-fact notes
+behind an index, beside a task board and doc search.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="coding-os — Agent Memory Atlas">
+    <meta property="og:description" content="A coding-agent operating
+system for Claude Code and Codex whose memory is committed one-fact
+notes behind an index, beside a task board and doc search.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="coding-os — Agent Memory Atlas">
+    <meta name="twitter:description" content="A coding-agent operating
+system for Claude Code and Codex whose memory is committed one-fact
+notes behind an index, beside a task board and doc search.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>coding-os — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "coding-os",
+      "description": "A coding-agent operating system for Claude Code and Codex whose memory is committed one-fact notes behind an index, beside a task board and doc search.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A coding-agent kernel whose memory is
+committed Markdown notes that the harness's own writer fills</p>
+          <h1>coding-os</h1>
+          <p class="document-deck">A coding-agent operating system for
+Claude Code and Codex whose memory is committed one-fact notes behind an
+index, beside a task board and doc search.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/kouroshez/coding-os">
+              <span>Source</span>
+              <strong>kouroshez/coding-os</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/kouroshez/coding-os/commit/b3cd2c623ab471fae67207b6ea3198aaa66cf393" title="b3cd2c623ab471fae67207b6ea3198aaa66cf393">
+              <span>Analyzed revision</span>
+              <code>b3cd2c62…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/kouroshez--coding-os" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>kouroshez--coding-os</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml and NOTICE; no rider. NOTICE
+credits the bundled Maven Wrapper, and the vendored humanizer skill
+carries its own NOTICE naming MIT and CC BY-SA 4.0
+sources</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>124,988
+lines of Python in 605 modules and 14,080 lines of shell under src
+outside src/templates and test directories; the memory surface is a
+46-line rule, two hooks of 48 and 32 lines, memory_lint.py (281) and a
+126-line Hub route, beside the doc index (453) and doc search
+(743)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>3,428
+commits on main from 19 April to 3 December 2026 on 156 distinct days,
+version 0.4.3; 3,400 under the maintainer's name, 27 by bots and one by
+another contributor. No commit carries an agent co-author trailer; of
+1,139 task files, 649 record a Claude session id</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>477
+test files with 5,039 test functions outside src/templates and the
+golden fixtures; 21 cover the memory lint and 7 the two memory
+hooks</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>coding-os is a Python and shell kernel, the <code>cos</code> CLI with
+an MCP server, hooks and a local web Hub, that scaffolds Claude Code and
+Codex projects with a task board, a code graph and doc search. Its
+memory is committed Markdown, one fact per file under
+<code>.agents/memory/</code> behind a <code>MEMORY.md</code> index, and
+coding-os writes none of it. The notable move is a SessionStart hook
+that turns Claude Code's own auto-memory directory into a symlink onto
+that folder, so the harness's writer and loader serve a store git
+versions and every agent shares. The weakness is that nothing about a
+note's truth is mechanised: no status, no retrieval, and a staleness
+warning only for files being committed.</p>
+<p>The design is a retreat. Until 24 October 2026 coding-os ran a SQLite
+memory of captured observations and learned patterns with trust tiers,
+decay, a digest and fifteen MCP tools
+(<code>docs/tasks/TASK-1074-delete-the-db-backed-agent-memory-tools-hooks-code-hub-page-.md:35</code>).
+Commit <a
+href="https://github.com/kouroshez/coding-os/commit/a90944be06567a4c7c055b512d838352b3dc136f"><code class="commit-id" title="a90944be06567a4c7c055b512d838352b3dc136f">a90944be…</code></a>,
+dated that day, deleted it, and migration v55 dropped its tables
+(<code>src/core/thinking_os/_db_migrations_sweeps.py:10-30</code>).
+Residue remains: two tables with no writer, and hook descriptions that
+still announce a memory digest. The one mark sits on the doc search
+layer, which hides a superseded document by default and has a committed
+test saying so.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is a file, and a file is believed until someone
+edits it.</strong> The rule that governs the folder separates four
+layers and gives each fact one: code, docs, tasks, and agent memory for
+<em>"decisions, failure modes, user preferences"</em> that none of the
+others holds (<code>src/core/rules/memory.md:11-18</code>). It tells the
+agent to write only what <em>"a future session cannot recover from the
+code, the docs, the board or <code>git log</code>"</em>, and ends with
+<em>"Code wins over memory"</em>: a note that disagrees with code is
+stale and should be fixed or deleted (<code>:38-42</code>).</p>
+<p>The state machine has three states and no field for any of them. A
+note is written, it is indexed by a line in <code>MEMORY.md</code> or a
+one-level sub-index, and it is loaded with the index at the next
+session. It stops being believed when a writer edits or deletes the
+file. An unindexed note is not loaded, which the lint treats as an error
+rather than a state
+(<code>src/core/scripts/memory_lint.py:183-184</code>). Nothing marks a
+note as doubted, superseded or rejected, and the lint's docstring says
+whether a claim is still true <em>"stays a human judgement"</em>
+(<code>:15</code>).</p>
+<p>The doc layer has the one lifecycle in the system. A doc whose header
+carries <code>superseded_by</code> is indexed with
+<code>is_active = 0</code>, and <code>cos_doc_search</code> hides it
+unless asked (<code>src/core/thinking_os/doc_indexer.py:181-183</code>,
+<code>src/core/thinking_os/tools/_docs_retrieval.py:63-64</code>). The
+task layer keeps progress, not beliefs: a Work Log of one-line entries
+the next agent inherits
+(<code>src/core/board_os/_mcp_worklog.py:1-5</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — coding-os redirects Claude Code's own memory writer into a committed folder and checks only its shape; the one filter on a stale record is in doc search, a different layer</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: coding-os redirects Claude Code&#39;s own memory writer into a committed folder and checks only its shape; the one filter on a stale record is in doc search, a different layer
+flowchart TD
+  cw[&quot;Claude Code auto memory&lt;br/&gt;writes a note&quot;]
+  cw --&gt; link[&quot;ensure-agent-memory-link&lt;br/&gt;harness memory dir&lt;br/&gt;becomes a symlink&quot;]
+  link --&gt; store[&quot;.agents/memory&lt;br/&gt;one note per fact&lt;br/&gt;MEMORY.md index&lt;br/&gt;committed with the repo&quot;]
+  ox[&quot;Codex or any agent&lt;br/&gt;edits the files directly&quot;]
+  ox --&gt; store
+  mig[&quot;First session on a machine:&lt;br/&gt;machine-local notes&lt;br/&gt;moved into the repo&quot;]
+  mig --&gt; store
+  store --&gt; lint{&quot;cos memory-lint&lt;br/&gt;structure only&quot;}
+  lint --&gt;|&quot;unindexed, dangling,&lt;br/&gt;status word, over&lt;br/&gt;200 lines or 25 KB&quot;| fail[&quot;FAIL in CI&quot;]
+  lint --&gt;|&quot;claims&quot;| person[&quot;truth left&lt;br/&gt;to a person&quot;]
+  store --&gt; load[&quot;Next session:&lt;br/&gt;Claude loads the index,&lt;br/&gt;Codex gets it once&quot;]
+  load --&gt; open[&quot;Agent opens the note&lt;br/&gt;a line points at&quot;]
+  open --&gt; fix[&quot;Wrong note: edit or&lt;br/&gt;delete the file,&lt;br/&gt;git is the history&quot;]
+  fix ~~~ doc
+  doc[&quot;docs/ header&lt;br/&gt;superseded_by&quot;]
+  doc --&gt; idx[&quot;Indexed is_active = 0&quot;]
+  idx --&gt; search[&quot;cos_doc_search&lt;br/&gt;hides it by default&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>coding-os is a factory and a runtime. The <code>cos</code> CLI
+scaffolds a project from YAML and Markdown layers
+(<code>src/core/</code>, <code>src/adapters/</code>,
+<code>src/templates/</code>) and re-renders it on
+<code>cos update</code>. Inside an agent session the runtime is a
+FastMCP server (<code>src/core/thinking_os/server.py</code>) with 61
+<code>cos_*</code> tools for tasks, docs, the code graph, supervision
+and logs, plus shell hooks registered in
+<code>src/core/hooks/registry.yaml</code> and per-adapter hooks under
+<code>src/adapters/claude/hooks/</code> and
+<code>src/adapters/codex/hooks/</code>. The Hub is a FastAPI and React
+app on <code>127.0.0.1:9188</code>.</p>
+<p>Subsystems are modules toggled per project
+(<code>src/core/subsystems.yaml</code>). The <code>memory</code> module
+owns two hooks, no tools and one rule (<code>:132-139</code>); the
+<code>lite</code> profile disables it with everything else but the
+kernel (<code>:38</code>). <code>board_os</code>, <code>graph_os</code>,
+<code>thinking_os</code> and <code>logging_os</code> hold the task
+board, the code graph, the MCP server with doc search, and the hook log.
+<code>src/templates/</code> holds the per-stack scaffolds for generated
+projects and carries no memory code.</p>
+<p>State lives in two places. The notes are files in the repository.
+Tasks, doc chunks, graph nodes, embeddings and logs share one SQLite
+file per project, <code>.coding-os/coding-os.db</code>, built by 56
+migrations
+(<code>src/core/thinking_os/_db_migrations.py:1947-2349</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run for the notes to work: they are files the harness
+reads. The MCP server, hooks and SQLite file come with
+<code>cos init</code>; embeddings need the optional
+<code>sentence-transformers</code> extra, and search falls back to FTS5
+without it. No API key is required to store anything. Install is
+<code>uv tool install coding-os</code> or a <code>curl … | bash</code>
+script; the hooks need Bash 4, and native Windows is unsupported. The
+store is human-readable Markdown, repairable in an editor and diffable
+in a pull request.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> coding-os has no memory writer.
+<code>cos init</code> seeds an empty <code>MEMORY.md</code> unless the
+module is disabled (<code>src/cli/init_command.py:408-413</code>). On
+Claude Code, the harness's own auto-memory writes notes into
+<code>~/.claude/projects/&lt;slug&gt;/memory</code>, which
+<code>ensure-agent-memory-link.sh</code> has made a symlink onto
+<code>.agents/memory</code>
+(<code>src/adapters/claude/hooks/ensure-agent-memory-link.sh:10-46</code>).
+Codex and other agents edit the files under the rule
+(<code>src/core/rules/memory.md:32-34</code>).</li>
+<li><strong>Migration.</strong> On a machine whose harness directory is
+a real directory, the hook moves each file into the repository unless
+the repository already has one of that name, prints that they are now
+version-controlled, and removes or renames the old directory
+(<code>ensure-agent-memory-link.sh:32-43</code>).</li>
+<li><strong>Context assembly.</strong> Claude Code loads
+<code>MEMORY.md</code> from the linked directory itself.
+<code>prime-memory-codex.sh</code> emits the index as
+<code>additionalContext</code> on the first prompt of a Codex session
+and sets a per-panel marker only after the payload is encoded
+(<code>src/adapters/codex/hooks/prime-memory-codex.sh:17-30</code>).</li>
+<li><strong>Check.</strong> <code>memory_lint.py</code> resolves every
+index link and wikilink, refuses a note linked twice or never, refuses
+status words in an index line's rule, and fails an index past 200 lines
+or 25,000 bytes (<code>src/core/scripts/memory_lint.py:42-46</code>,
+<code>:66-84</code>, <code>:153-203</code>). It runs as
+<code>cos memory-lint</code>
+(<code>src/cli/project_commands.py:46-49</code>) and inside
+<code>make docs-lint</code> in coding-os's own CI
+(<code>Makefile:331-332</code>).</li>
+<li><strong>Display.</strong> <code>GET /api/memory</code> returns the
+indexes, every note's frontmatter and body, and the lint verdict; it is
+the route's only handler
+(<code>src/core/web/routes/memory.py:80-126</code>).</li>
+<li><strong>Doc search.</strong> <code>cos_doc_search</code>
+(<code>src/core/thinking_os/_tools_docs.py:17-95</code>) calls
+<code>doc_search</code>, which applies
+<code>_build_metadata_filter</code> to the FTS5 and vector arms
+(<code>src/core/thinking_os/tools/_docs_retrieval.py:37-67</code>,
+<code>:113-120</code>, <code>:266</code>).</li>
+<li><strong>Task progress.</strong> <code>capture-work-log.sh</code>
+appends a line to the active task's Work Log on a Claude Code Write or
+Edit (<code>src/core/hooks/capture-work-log.sh:1-9</code>);
+<code>cos_work_log_append</code> does the same on request
+(<code>src/core/board_os/_mcp_worklog.py:77-129</code>). On startup the
+SessionStart hook lists in-progress tasks
+(<code>src/core/hooks/session-context.sh:232-259</code>).</li>
+<li><strong>Tests.</strong> <code>tests/test_memory_lint.py</code>,
+<code>tests/test_agent_memory_hooks.py</code>,
+<code>src/core/thinking_os/tests/test_doc_search_metadata_filters.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>.agents/memory/MEMORY.md            &quot;# Memory Index&quot; then &quot;- [Title](slug.md) — rule&quot;, one line per note
+.agents/memory/index-&lt;domain&gt;.md    one-level sub-index, linked from MEMORY.md
+.agents/memory/&lt;slug&gt;.md
+  ---
+  name, description
+  metadata: { type: user | feedback | project | reference, verified: YYYY-MM-DD,
+              originSessionId, modified }      # the last two written by Claude Code
+  ---
+  fact, then **Why:** and **How to apply:**, [[wikilinks]] to other notes
+document_chunks(source_path, heading_path, content, domain, layer, ssot, updated_iso, is_active, ...)
+tasks(task_id, status, swimlane, file_path, ...) + task_edit_history, task_status_history</code></pre>
+<p>At the pin the repository's own folder holds 40 notes and one
+sub-index; 30 are <code>feedback</code>, 6 <code>project</code> and 4
+<code>reference</code>, and 29 carry Claude Code's
+<code>originSessionId</code>, so the harness writer produced most of
+them. The only temporal fields are the harness's <code>modified</code>
+and the optional <code>verified</code>. No field names a writer, a
+source or a status.</p>
+<p>Two tables from the removed memory survive with no writer anywhere in
+the tree: <code>memory_audit</code>, created by migration v7 as an
+<em>"append-only audit log"</em>, and <code>session_summaries</code>
+(<code>src/core/thinking_os/_db_migrations.py:290-305</code>,
+<code>:2043-2053</code>). v55 dropped <code>observations</code> and
+<code>learned_patterns</code> but not these
+(<code>src/core/thinking_os/_db_migrations_sweeps.py:10-21</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The notes have none. The whole index is loaded at session start, by
+the harness for Claude and by a hook for Codex, and the agent opens a
+note when a line looks relevant. Ranking is the order of lines in
+<code>MEMORY.md</code>. The rule tells the agent to reach for the graph
+and docs first and to treat memory as <em>"have I been here
+before?"</em> (<code>src/core/rules/memory.md:20</code>). Neither the
+doc index nor the code graph reads the folder: the graph excludes it by
+default (<code>src/core/graph_os/ingest/base.py:172-174</code>), and the
+RAG config lists no such path
+(<code>.coding-os/rag-config.yaml</code>).</p>
+<p>Doc search is the system's retriever. An identifier-shaped query goes
+to FTS5 first and anything else to vectors first, each falling back to
+the other (<code>src/core/thinking_os/tools/docs.py:159-173</code>).
+Metadata pre-filters on <code>source_type</code>, <code>domain</code>,
+<code>layer</code>, <code>updated_iso</code> and <code>is_active</code>
+narrow the candidates; <code>domain</code> defaults to the active task's
+swimlane. The vector arm overfetches from the embedding table and
+applies the filter at hydration
+(<code>src/core/thinking_os/tools/_docs_retrieval.py:92-120</code>), so
+a corpus heavy with superseded chunks can return fewer hits than
+asked.</p>
+<p>The index size is the token budget. The lint holds it under Claude
+Code's load cap, and the Codex dispatcher passes up to about 10,000
+tokens of prompt-submit context in full
+(<code>src/adapters/codex/hooks.template.json:176</code>,
+<code>src/core/schemas/adapter.schema.json:313</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A note is written synchronously by whichever agent decides to write
+it, with the same file tools it uses for code; there is no extraction,
+deduplication or model call in coding-os. The rule asks the writer to
+check for an existing note and update it, which is prose. A note is
+visible to Claude Code at its next session load and to Codex at the next
+session's first prompt. Nothing rewrites the folder in the
+background.</p>
+<p>Deletion is a file deletion. The rule's correction is <em>"fix or
+delete it"</em> (<code>src/core/rules/memory.md:42</code>); git keeps
+the old text, and nothing prevents an agent from writing the deleted
+fact again in a later session.</p>
+<p>Work Log entries are synchronous appends to the task file, each cut
+to 120 characters at a word boundary with an ellipsis, then re-synced
+into SQLite (<code>src/core/board_os/_mcp_worklog.py:58-72</code>,
+<code>:126-129</code>). The cut is visible in the repository's own task
+files, where entries end mid-sentence.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No LLM is called on any memory path. Injection is the whole index
+once per session, bounded by the lint at 200 lines or 25 KB; the
+repository's own index is 37 lines. For Claude the index sits wherever
+the harness puts its memory; for Codex it arrives with the first prompt,
+after the cached prefix.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent holds no memory tool. None of the 61 registered
+<code>cos_*</code> tools reads or writes a note, and the rule says so
+(<code>src/core/rules/memory.md:7</code>). The agent's whole affordance
+is its file tools and the index in context.</p>
+<p>Integration is per adapter. Claude Code gets the symlink on
+<code>startup</code> and <code>resume</code>
+(<code>src/core/hooks/registry.yaml:1268-1287</code>); Codex gets the
+index from a UserPromptSubmit hook once per panel
+(<code>:1289-1303</code>); any other agent is told to read
+<code>MEMORY.md</code> at the start of a task. The <code>/retro</code>
+command reads the index and proposes turning a note whose rule keeps
+being broken into a hook, rule or gate, applying <em>"NOTHING without
+explicit user approval"</em>
+(<code>src/core/commands/retro.md:7</code>).</p>
+<p>Adapting this to another agent is a matter of finding where that
+agent keeps its own memory and linking it, or of delivering the index in
+a prompt hook.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The first session moves private notes into a shared
+folder.</strong> When Claude Code's memory directory for the
+repository's path already holds notes, the hook moves them into
+<code>.agents/memory</code> and prints that they are <em>"now
+version-controlled; review before committing"</em>
+(<code>src/adapters/claude/hooks/ensure-agent-memory-link.sh:32-43</code>).
+Those notes include <code>user</code> memories, which the rule's own
+taxonomy reserves for preferences. The rule says never to record
+personal data (<code>src/core/rules/memory.md:42</code>), and nothing
+checks a moved note for it.</p>
+<p><strong>A clone's notes become the harness memory of whoever opens
+it.</strong> The link points the reader's Claude Code memory at the
+checkout's committed notes, so notes written by any contributor load
+into every session, and the reader's own harness writes land in a folder
+they may push. That is the design's purpose, sharing memory through git,
+and it makes a pull request that edits <code>MEMORY.md</code> an edit to
+every collaborator's standing context.</p>
+<p><strong>Nothing records who wrote a note.</strong> The
+<code>originSessionId</code> Claude Code adds is a session, not a person
+or an agent, and Codex writes none. Concurrent agents editing
+<code>MEMORY.md</code> meet in a git merge.</p>
+<p><strong>Residue from the removed memory misleads the
+operator.</strong> The registry still describes <code>session-end</code>
+as writing <em>"per-turn summary + memory enrichment; idempotent UPSERT
+on session_summaries"</em> and shows <em>"Writing turn summary +
+enrichment to memory..."</em> at every Stop, while the script writes
+nothing to the database and its recap helper only counts dispatches
+(<code>src/core/hooks/registry.yaml:725-741</code>,
+<code>src/core/hooks/session-end.sh:81-88</code>,
+<code>src/core/hooks/_helpers/session_recap.py:41-43</code>).
+<code>session-context</code> announces a <em>"memory digest"</em>
+(<code>registry.yaml:710-720</code>) and emits none.</p>
+<p><strong>Marks withheld.</strong> <code>trust_state</code> came
+closest twice. The doc chunks' <code>is_active</code> filters on every
+read, but it has two values derived from a header at index time, active
+and superseded, which is a supersession marker and not an epistemic
+status. A note's <code>verified</code> date only produces a warning, and
+only for a staged file
+(<code>src/core/scripts/memory_lint.py:238-243</code>), so the
+repository's seven undated project and reference notes lint clean.
+<code>audit_log</code>: <code>task_edit_history</code> records
+actor-attributed field edits on tasks
+(<code>src/core/board_os/_mcp_edit.py:33-55</code>), but tasks are a
+work tracker, and a pruned task file deletes its history through
+triggers (<code>src/core/board_os/sync.py:286-293</code>,
+<code>src/core/thinking_os/_db_migrations.py:1741-1756</code>).
+<code>memory_audit</code> has no producer. <code>scope_enforced</code>:
+each repository is a physical partition, and the swimlane
+<code>domain</code> default is a topic filter.
+<code>human_review</code>: a person can review a note in a pull request,
+which is editing after the write.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The memory tooling is tested as tooling.
+<code>tests/test_memory_lint.py</code> has 21 cases covering the byte
+cap, one-level sub-indexes, a note linked twice, a dangling line, status
+words in the rule but not the title, and the <code>verified</code>
+window. <code>tests/test_agent_memory_hooks.py</code> has 7, including
+that the link follows Claude Code's slug rule for paths with dots, that
+migration does not overwrite the repository's copy, and that the Codex
+prime retries after a failed encode.</p>
+<p>The negative assertion is on doc search. A fixture seeds four chunks
+matching "audit log", one an ADR indexed inactive; the default search
+must omit it and return an active one, and
+<code>include_inactive=True</code> must return it
+(<code>src/core/thinking_os/tests/test_doc_search_metadata_filters.py:28-104</code>,
+<code>:181-197</code>). A separate test confirms a
+<code>superseded_by</code> header indexes inactive
+(<code>src/core/thinking_os/tests/test_doc_indexer_indexing.py:172-203</code>).
+Only the lexical arm is exercised.</p>
+<p>No memory benchmark is committed. The benchmarks under
+<code>src/core/graph_os/bench/</code> and <code>tests/bench/</code>
+measure the code graph's token cost and hot-path latency. No paper is
+cited for the memory design. I ran nothing; the counts above are from
+reading the files.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Redirect the harness's own memory writer instead of adding a
+store.</strong> A symlink from the agent's memory directory to a
+committed folder gives versioning, review and sharing with no new
+writer, loader or format.</li>
+<li><strong>Lint the index against the loader's real limits.</strong>
+Fail at the line and byte cap the harness truncates at, so the newest
+notes are not silently dropped.</li>
+<li><strong>Refuse status words in an index line.</strong> A one-line
+rule that says "blocked" or "done" goes stale; point at the task that
+owns the status.</li>
+<li><strong>Set a delivery marker only after the payload is
+encoded,</strong> so a failed hook retries on the next prompt instead of
+never delivering.</li>
+<li><strong>Index a superseded document inactive from its own
+header,</strong> and test the default search against a fixture where the
+superseded one matches.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Migrating machine-local notes into a committed
+folder</strong> without a check for personal data or a review step
+before the first commit.</li>
+<li><strong>A freshness date that warns only when the file is
+staged.</strong> A note that is never edited never gets the
+warning.</li>
+<li><strong>Leaving hook descriptions and status lines for a deleted
+subsystem.</strong> The operator reads them as what is happening.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team or a single developer who already lives in pull
+requests and wants Claude Code and Codex to share a small set of
+hand-curated lessons per repository. The memory costs nothing to run and
+almost nothing to adopt: the module is four files. It is not a memory
+system for facts that change, for recall over hundreds of notes, or for
+anyone who cannot have personal preferences end up in a repository. The
+rest of coding-os is a large workflow kernel with its own hooks and
+gates; adopting it for the memory alone would be carrying a great deal
+for one symlink.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will the <code>memory_audit</code> and
+<code>session_summaries</code> tables, and the registry text that still
+describes a digest and an UPSERT, be removed in a later migration?</li>
+<li>Should the link hook scan moved <code>user</code> notes, or ask,
+before they enter a version-controlled folder?</li>
+<li>Is a second writer of the same fact meant to be caught anywhere
+other than pull-request review?</li>
+<li>Two repository paths that Claude Code maps to the same project slug
+would share one harness directory; the hook re-points it at each session
+start. Is that case seen in practice?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Memory rule and module:</strong>
+<code>src/core/rules/memory.md</code>,
+<code>src/core/subsystems.yaml</code>,
+<code>src/cli/init_command.py</code>.</li>
+<li><strong>Adapter hooks:</strong>
+<code>src/adapters/claude/hooks/ensure-agent-memory-link.sh</code>,
+<code>src/adapters/codex/hooks/prime-memory-codex.sh</code>,
+<code>src/adapters/codex/hooks.template.json</code>,
+<code>src/core/hooks/registry.yaml</code>.</li>
+<li><strong>Lint and display:</strong>
+<code>src/core/scripts/memory_lint.py</code>,
+<code>src/cli/project_commands.py</code>,
+<code>src/core/web/routes/memory.py</code>, <code>Makefile</code>.</li>
+<li><strong>Doc search:</strong>
+<code>src/core/thinking_os/_tools_docs.py</code>,
+<code>src/core/thinking_os/tools/docs.py</code>,
+<code>src/core/thinking_os/tools/_docs_retrieval.py</code>,
+<code>src/core/thinking_os/doc_indexer.py</code>,
+<code>.coding-os/rag-config.yaml</code>.</li>
+<li><strong>Task board:</strong>
+<code>src/core/board_os/_mcp_worklog.py</code>,
+<code>src/core/board_os/_mcp_edit.py</code>,
+<code>src/core/board_os/sync.py</code>,
+<code>src/core/hooks/capture-work-log.sh</code>,
+<code>src/core/hooks/session-context.sh</code>.</li>
+<li><strong>Removed memory residue:</strong>
+<code>src/core/thinking_os/_db_migrations.py</code>,
+<code>src/core/thinking_os/_db_migrations_sweeps.py</code>,
+<code>src/core/hooks/session-end.sh</code>,
+<code>src/core/hooks/_helpers/session_recap.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_memory_lint.py</code>,
+<code>tests/test_agent_memory_hooks.py</code>,
+<code>src/core/thinking_os/tests/test_doc_search_metadata_filters.py</code>,
+<code>src/core/thinking_os/tests/test_doc_indexer_indexing.py</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'name="cos_(memory|search|learn|recall|remember|digest)' -- src</code>
+— no match; control
+<code>git grep -c 'name="cos_doc_search"' -- src</code> —
+<code>_tools_docs.py:1</code>.</li>
+<li><code>git grep -n -E 'INSERT (OR [A-Z]+ )?INTO (memory_audit|session_summaries)'</code>
+— no match anywhere in the tree; control
+<code>git grep -c -E 'INSERT INTO task_edit_history' -- src</code> —
+<code>_mcp_edit.py:1</code>.</li>
+<li><code>git grep -n 'agents/memory' -- .coding-os/rag-config.yaml src/templates/_base/scaffold/.coding-os/rag-config.yaml</code>
+— no match; control
+<code>git grep -c 'docs/engineering/' -- .coding-os/rag-config.yaml</code>
+— 1.</li>
+<li><code>git ls-files | grep -i -E 'bench' | grep -v -E '^docs/tasks/'</code>
+— the graph_os bench package, <code>tests/bench/test_micro.py</code>,
+<code>tests/bench/test_token_cost.py</code>,
+<code>src/scripts/bench_sdk_dispatcher.py</code> and the graph bench
+doc; none measures memory.</li>
+<li><code>grep -n '@router\.' src/core/web/routes/memory.py</code> — one
+handler, <code>@router.get("/api/memory")</code>.</li>
+<li><code>git grep -n -i -E 'tombstone' -- src ':!src/templates'</code>
+— two graph_os test comments stating graph symbols are hard-deleted;
+control
+<code>git grep -c -i 'superseded' -- src/core/thinking_os/doc_indexer.py</code>
+— 4.</li>
+<li><code>git log --format=%B | grep -c -i -E 'co-authored-by: *(claude|codex|.*anthropic|.*openai)'</code>
+— 0; control
+<code>git log --format=%B | grep -c -i -E 'co-authored-by: *dependabot'</code>
+— 25.</li>
+<li><code>git grep -h -o -E '^agent_session: [a-z-]*' -- docs/tasks</code>
+— 649 <code>ses-claude</code>, 481 <code>ses-system</code>, one
+<code>ses-codex</code>, six <code>null</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/kouroshez/coding-os/commit/b3cd2c623ab471fae67207b6ea3198aaa66cf393"><code class="commit-id" title="b3cd2c623ab471fae67207b6ea3198aaa66cf393">b3cd2c62…</code></a>
+— first report, at the commit closing TASK-1146, dated 3 December 2026,
+version 0.4.3. One mark, <code>negative_eval</code>, on doc search
+rather than on the memory notes (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>);
+<code>trust_state</code> and <code>audit_log</code> withheld as
+near-misses (<a href="#9-reliability-safety-and-trust">section 9</a>).
+Screened before reading: build-time execution in the Makefile,
+<code>src/cli/setup.py</code>, four <code>conftest.py</code> files and a
+template <code>package.json</code>; nothing executed. Read with
+<code>git grep</code>, <code>sed</code> and <code>git log</code>;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

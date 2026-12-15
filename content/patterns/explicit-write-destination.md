@@ -159,6 +159,8 @@ lands at all.
 
 [ais](../../systems/ais/) removes the choice the same way and closes the default Pikelet leaves open. Its MCP `save` takes no destination; it writes the one index the server opened, which `-f`, the current named index or `~/.ais` chose when the client started it (`c/main.c:741-750`). The one implicit source, a `.ais/` found by walking up from the working directory, is refused with exit 2 and a line naming `-f`, so a cloned repository's index never becomes the agent's store, and a test pins the refusal (`c/main.c:1211-1220`; `tests/cli.sh:2087-2104`). The `initialize` reply states the served index's absolute path (`c/mcp.c:1332-1346`).
 
+[coding-os](../../systems/coding-os/) moves the destination instead of naming it, in the direction [ais](../../systems/ais/) refuses. A SessionStart hook turns Claude Code's per-machine memory directory into a symlink onto the repository's committed `.agents/memory`, so the harness's own writer, which takes no destination, lands in a folder every clone shares (`src/adapters/claude/hooks/ensure-agent-memory-link.sh:10-46`). On a machine that already held notes, the hook first moves them into that folder and prints that they are now version-controlled (`:32-43`). The write still names nothing; what changed is where nothing resolves to, and a person's stored preferences follow it into the repository. **Redirecting an implicit destination changes the audience of every write already made, so migrate behind a review rather than a notice.**
+
 ## Implementation checklist
 
 - Make the destination a required argument of every write and mutate call, and

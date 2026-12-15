@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1003 reports.**
+**This page covers all 1004 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9353,3 +9353,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0 in `LICENSE` with no rider and no SECURITY.md; Kortexio Cloud and a commercial licence are offered for closed-source use. 44,892 lines of C# in 382 files under src, 127 commits from 15 July to 15 November 2026, 119 by Vitor Castro, version 0.3.1-beta. 359 xUnit [Fact] and [Theory] methods in 72 files run in CI, all on the File stores; no test opens a Postgres store.
 - Study when: you want revisioned documents with an as-of read on every surface behind a drop-in OpenAI endpoint, and a session memory a person can open as Markdown.
 - Do not copy when: you need record time apart from validity, per-user memory across sessions, or several Postgres instances, whose session locks are in-process.
+
+### [`coding-os`](../systems/coding-os/)
+- Best idea: Redirect the harness's own memory writer and loader into a committed folder with a symlink, so notes are versioned, reviewable and shared by Claude Code and Codex with no second store.
+- Second idea: A structural lint whose limits are Claude Code's own load cap of 200 lines or 25 KB, which also refuses status words in an index line and a note linked twice or never.
+- Biggest risk: The first session moves a user's machine-local Claude notes, `user` preferences included, into a version-controlled folder, with a printed reminder as the only check.
+- Second risk: A note has no status, writer or retriever, so correction is a file edit with git as the history; schema and hook text left from the removed SQLite memory still announce a digest and summaries nothing produces.
+- Most reusable component: `src/adapters/claude/hooks/ensure-agent-memory-link.sh` with `src/core/scripts/memory_lint.py`.
+- Maturity impression: Apache-2.0; 124,988 lines of Python; 3,428 commits from 19 April to 3 December 2026, 3,400 under the maintainer's name and no agent co-author trailer; 5,039 test functions, 21 on the memory lint and 7 on the memory hooks; the file-based memory dates from 24 October 2026.
+- Study when: you want Claude Code and Codex to share a small set of curated lessons per repository through the review process the code already has.
+- Do not copy when: notes may hold personal data, or memory must hold facts that change and be corrected with a record of what was believed.
