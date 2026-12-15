@@ -572,6 +572,8 @@ first row's reason and time.
 
 **[CRBRO](../../systems/crbro-memory/) makes that repair, and loses the block on the verb meant for what must not come back.** `learn` looks the new text up in the same neuron, case-insensitive and whitespace-normalised, and a superseded or retracted fact returns `skipped_retired` with nothing written; decisions, patterns, errors and debts are checked against their `entry_status` hash the same way (`src/engine/cortex.ts:1190-1203`, `:1114-1121`). The miner, the import CLI and the browser view all write through that method, and `tests/surface2.test.ts:501-533` asserts the refusal for a fact and a pattern and its lifting by reactivation. The block is per neuron and exact. `crbro_forget` deletes the row and prunes its status key (`:2096-2125`), so a forgotten line, unlike a retracted one, is stored again the next time it is learned.
 
+**[culi](../../systems/culi/) keeps the rejected card and hides it from the check that would need it.** Rejecting a mined candidate sets `retired` on its file, which stays on disk (`internal/learn/mine/cards.go:219-235`). Mining compares a new card against existing cards of its type with retired ones excluded, so the same lesson mined again is written as a fresh candidate file, suffixed when the title repeats, and a second matching session confirms it (`internal/carddedup/carddedup.go:116-124`, `internal/learn/mine/cards.go:101-107`). Its style synthesiser goes one step further and refuses to reinforce a retired style card under the same slug (`internal/learn/style/synth.go:199-204`), which is still a key on the model's chosen name rather than on the value.
+
 ### Sorted by what actually stops the value
 
 The mark covers four different mechanisms. The table sorts the holders this page

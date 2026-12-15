@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Go binary keeping rules and
+lessons as Markdown cards in git, injecting them into Claude Code and
+Codex, and mining new ones from transcripts.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="culi — Agent Memory Atlas">
+    <meta property="og:description" content="A Go binary keeping rules
+and lessons as Markdown cards in git, injecting them into Claude Code
+and Codex, and mining new ones from transcripts.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="culi — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Go binary keeping rules
+and lessons as Markdown cards in git, injecting them into Claude Code
+and Codex, and mining new ones from transcripts.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>culi — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "culi",
+      "description": "A Go binary keeping rules and lessons as Markdown cards in git, injecting them into Claude Code and Codex, and mining new ones from transcripts.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Markdown cards for Claude Code and Codex,
+injected per prompt without a model call, learned from transcripts on a
+count</p>
+          <h1>culi</h1>
+          <p class="document-deck">A Go binary keeping rules and lessons
+as Markdown cards in git, injecting them into Claude Code and Codex, and
+mining new ones from transcripts.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/hung12ct/culi">
+              <span>Source</span>
+              <strong>hung12ct/culi</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/hung12ct/culi/commit/9296c6185e60d0572789f5428983075093cfa854" title="9296c6185e60d0572789f5428983075093cfa854">
+              <span>Analyzed revision</span>
+              <code>9296c618…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/hung12ct--culi" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>hung12ct--culi</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with the README; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>20,341
+lines of Go in 113 non-test files; the memory is internal/knowledge,
+internal/retrieve, internal/learn/mine and internal/mcpserver/tools.go
+(384 lines)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>132
+commits from 18 July to 4 November 2026, 111 as Hung Nguyen and 21 as
+hung12ct; the pin is six commits past the v0.8.1 tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>292
+Go test functions and one benchmark in 65 files, 9,530 lines; CI runs go
+test with the race detector</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>culi is one Go binary that keeps a developer's rules, lessons, styles
+and patterns as small Markdown cards in a git repository, and injects
+the ones that fit each prompt into Claude Code and Codex from lifecycle
+hooks, with no model call on that path. The notable part is the
+discipline of the read side: a deterministic gate, a scope filter, two
+lexical and semantic arms and a relative floor that would rather inject
+nothing, measured against a committed suite in CI. The weak part is the
+write side it calls self-improving. A background miner turns transcripts
+into candidate cards and confirms its own candidates when it sees them
+twice, so review is optional, and a rejection does not stop the same
+lesson from being mined again.</p>
+<p><strong>Licence.</strong> MIT, in full in <code>LICENSE</code>, and
+the tree honours it: the implementation, the tests, the fixture store
+and the retrieval suite are all committed. The one artifact the README
+leans on that is not committed is the harness behind its memory
+benchmark against <a href="../claude-mem/">claude-mem</a>; the fixtures
+and run scripts that produced its table are described in
+<code>docs/comparison.md</code> and are not in the tree (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a card: a Markdown file under
+<code>~/.culi/knowledge/</code> with frontmatter
+(<code>internal/knowledge/card.go:15-46</code>). A card is a claim about
+how to work, not a fact about the world. "Wrap Go errors with a package
+prefix" is the shape. What can be wrong about it is whether the user
+actually holds the convention, and in which repositories.</p>
+<p><strong>Status is the belief axis, and it has three values.</strong>
+Empty or <code>confirmed</code> injects, <code>candidate</code> waits
+and <code>retired</code> is kept on disk and never injects
+(<code>internal/knowledge/card.go:27-34</code>). Both injection paths
+and the MCP search skip the other two before ranking
+(<code>internal/retrieve/retrieve.go:84-87</code>,
+<code>:244-247</code>). Nothing else carries epistemic weight:
+<code>Observations</code> is a counter and the feedback multipliers only
+reorder.</p>
+<p><strong>How a card becomes a belief depends on who wrote
+it.</strong></p>
+<ul>
+<li>A file a person writes is confirmed by default, because its status
+is empty.</li>
+<li>A lesson the agent saves through <code>save_lesson</code> is written
+<code>confirmed</code>, on the comment that it is <em>"explicit user
+intent ⇒ instant confirm"</em>
+(<code>internal/mcpserver/tools.go:207-213</code>). Nothing checks that
+the user asked.</li>
+<li>A lesson or rule the miner extracts is a <code>candidate</code> with
+one observation (<code>internal/learn/mine/cards.go:79-96</code>). When
+a later session yields a card the dedup calls a duplicate, the count
+rises, and at <code>confirm_at</code>, default 2, the card confirms and
+retires the card it supersedes
+(<code>internal/learn/mine/cards.go:126-165</code>,
+<code>internal/config/config.go:136</code>).</li>
+<li>A mined rule the model rates at 0.8 or more with non-empty evidence
+is a <em>stated rule</em> and is born confirmed and on the session-start
+baseline (<code>internal/learn/mine/cards.go:28-35</code>,
+<code>:79</code>, <code>:94</code>). Both numbers are the model's own
+output.</li>
+<li>Branch patterns and <code>culi gen</code> cards are written
+confirmed (<code>internal/learn/patterns/mine.go:151</code>,
+<code>internal/learn/branchgen/cards.go:67</code>).</li>
+</ul>
+<p><strong>How it stops being one.</strong> A card retires when a
+confirmed successor names it in <code>supersedes</code>, when the style
+synthesiser lists it as contradicted, when a person rejects or retires
+it, or, for candidates only, after 30 days without reinforcement
+(<code>internal/learn/mine/cards.go:167-186</code>,
+<code>internal/learn/style/synth.go:179-183</code>,
+<code>internal/learn/mine/janitor.go:30-61</code>). Only culi-authored
+cards can be retired by code; a hand-written file has to be edited
+(<code>internal/learn/mine/cards.go:54-63</code>,
+<code>:199-201</code>). Deletion removes the file.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — culi's card lifecycle; the miner confirms its own candidates on a count, and a rejected lesson re-enters as a new candidate because dedup skips retired cards</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: culi&#39;s card lifecycle; the miner confirms its own candidates on a count, and a rejected lesson re-enters as a new candidate because dedup skips retired cards
+flowchart TD
+  sess[&quot;Session ends:&lt;br/&gt;transcript queued&quot;]
+  sess --&gt; miner[&quot;Detached worker:&lt;br/&gt;windows to one&lt;br/&gt;LLM call&quot;]
+  miner --&gt; dedup{&quot;Dedup against&lt;br/&gt;same-type cards,&lt;br/&gt;retired excluded&quot;}
+  dedup --&gt;|&quot;duplicate&quot;| reinf[&quot;Observations + 1&quot;]
+  dedup --&gt;|&quot;new&quot;| rated{&quot;Rule rated 0.8+&lt;br/&gt;with evidence?&quot;}
+  rated --&gt;|&quot;no&quot;| cand[&quot;candidate&lt;br/&gt;never injected&quot;]
+  rated --&gt;|&quot;yes&quot;| conf[&quot;confirmed&lt;br/&gt;injected&quot;]
+  reinf --&gt;|&quot;count reaches 2&quot;| conf
+  cand ~~~ review
+  review[&quot;culi review or&lt;br/&gt;console, optional&quot;]
+  review --&gt;|&quot;approve&quot;| conf
+  review --&gt;|&quot;reject&quot;| ret[&quot;retired&lt;br/&gt;kept on disk&quot;]
+  ret -.-&gt;|&quot;same lesson&lt;br/&gt;mined again&quot;| dedup
+  agent[&quot;Agent: save_lesson&quot;]
+  agent --&gt;|&quot;born confirmed&quot;| conf
+  conf --&gt; inject[&quot;Hooks: scope filter,&lt;br/&gt;BM25 + cosine,&lt;br/&gt;700-token pack&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A single statically linked binary, <code>culi</code>, built from
+<code>cmd/culi/main.go</code>, plays every role: hook handler
+(<code>internal/hook</code>), stdio MCP server
+(<code>internal/mcpserver</code>), learning worker
+(<code>internal/learn</code>), CLI (<code>internal/cli</code>) and a
+localhost console (<code>internal/serve</code>). There is no resident
+process; each hook is a fresh process that opens the store, answers and
+exits.</p>
+<p>Two stores. The Markdown files in <code>~/.culi/knowledge</code> are
+the truth, and <code>culi init</code> makes the directory a git
+repository. <code>~/.culi/index.db</code> is SQLite with
+<code>cards</code>, an FTS5 table, <code>embeddings</code>, and the
+runtime tables <code>injections</code>, <code>session_state</code>,
+<code>card_stats</code> and <code>meta</code>
+(<code>internal/store/store.go:180-257</code>). The card tables are
+rebuilt from the files by <code>indexer.Sync</code>, which upserts
+changed files and deletes rows for removed ones
+(<code>internal/indexer/indexer.go:23-68</code>).</p>
+<p>Learning runs in a detached <code>culi learn --auto</code> spawned by
+the session-end hook (<code>internal/hook/handlers.go:291-307</code>),
+under a lockfile, per-transcript cursors and a ledger of daily call and
+dollar caps (<code>internal/learn/llmtier/llmtier.go:173-186</code>).
+Backends are Codex CLI, Claude CLI, the OpenAI or Anthropic API, or
+Ollama.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run. Retrieval works with SQLite alone; a local Ollama
+with <code>nomic-embed-text</code> adds the cosine arm, and a dead
+Ollama collapses to BM25
+(<code>internal/retrieve/retrieve.go:1-6</code>). No key is needed to
+store or retrieve; learning needs a signed-in CLI, an API key or Ollama,
+and <code>none</code> disables it. Install is a <code>curl … | sh</code>
+that checks a SHA-256 and runs <code>culi init</code>, which registers
+three Claude Code hooks and four Codex hooks
+(<code>internal/cli/init.go:350-352</code>, <code>:457-460</code>). The
+store is readable Markdown under git, repairable by hand;
+<code>culi index --full</code> rebuilds the index.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Prompt injection.</strong> <code>handlePrompt</code> loads
+config, swaps the session's last prompt, runs
+<code>retrieve.Gate</code>, derives scope from the hook's
+<code>cwd</code>, retrieves, packs against what the session already
+received, records the injection and returns the envelope
+(<code>internal/hook/handlers.go:45-96</code>). Any error fails open
+with empty output (<code>internal/hook/hook.go:5</code>,
+<code>:72</code>).</p>
+<p><strong>Session start.</strong> <code>handleSessionStart</code>
+resets the session after a compaction, syncs the index, embeds new cards
+for at most two seconds, prunes runtime rows older than seven days, and
+packs baseline cards within 1,200 tokens
+(<code>internal/hook/handlers.go:98-176</code>). An empty result yields
+a one-line note saying the store has nothing for this repository, so
+silence is distinguishable from absence
+(<code>internal/hook/handlers.go:177-202</code>).</p>
+<p><strong>Retrieval.</strong> <code>Retriever.Retrieve</code> drops
+lifecycle states and out-of-scope cards, keeps the narrowest card per
+key, runs BM25 and the optional cosine arm, fuses by reciprocal rank
+with <code>k = 60</code>, applies the utility multiplier and scope
+boost, and then three filters: a two-term lexical floor, an arm-depth
+rule of six and a relative floor of 0.6
+(<code>internal/retrieve/retrieve.go:22-42</code>,
+<code>:65-174</code>).</p>
+<p><strong>Pull side.</strong> The MCP server registers
+<code>search_context</code>, <code>expand_card</code> and
+<code>save_lesson</code> and nothing else
+(<code>internal/mcpserver/server.go:64-82</code>).
+<code>search_context</code> runs the same retriever with no gate;
+<code>expand_card</code> fetches up to ten bodies by id and counts each
+as positive feedback
+(<code>internal/mcpserver/tools.go:47-131</code>).</p>
+<p><strong>Agent write.</strong> <code>saveLesson</code> validates the
+scope string, tries <code>mergeIntoExisting</code> (cosine 0.90 or
+Jaccard 0.60 against live culi-authored lessons in the same scope,
+appending an <code>**Update &lt;date&gt;:**</code> block), else writes a
+new confirmed lesson under <code>lessons/&lt;year&gt;/</code>, syncs,
+embeds and commits
+(<code>internal/mcpserver/tools.go:182-311</code>).</p>
+<p><strong>Mining.</strong> <code>MineSession</code> reads new
+transcript bytes, extracts windows around corrections, standing
+instructions, repeats and tool errors with no model, sends one
+schema-bound call, escalates once on failure, and <code>apply</code>
+routes each card through <code>applyCard</code>
+(<code>internal/learn/mine/mine.go:73-247</code>,
+<code>internal/learn/transcript/windows.go:66-91</code>). The prompt
+tells the model the windows are data and asks for zero output by
+preference (<code>internal/learn/mine/prompt.go:25-48</code>).</p>
+<p><strong>Lifecycle verbs.</strong> <code>Confirm</code>,
+<code>Reject</code>, <code>RetireCard</code> and <code>reinforce</code>
+are in <code>internal/learn/mine/cards.go:122-235</code>.
+<code>culi review</code> and the console call <code>Confirm</code> and
+<code>Reject</code> verbatim (<code>internal/cli/review.go:46-61</code>,
+<code>:148-159</code>; <code>internal/serve/api.go:152-213</code>).</p>
+<p><strong>Deletion and history.</strong> <code>culi card rm</code> and
+the console's <code>remove</code> delete the file, resync and commit
+(<code>internal/cli/card.go:82-99</code>,
+<code>internal/serve/api.go:269-283</code>). The console's revert
+restores one card file from a chosen commit and commits that
+(<code>internal/serve/api.go:382-416</code>,
+<code>internal/serve/git.go:34</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The card struct and its frontmatter are the schema
+(<code>internal/knowledge/card.go:15-66</code>,
+<code>internal/knowledge/parse.go:15-30</code>). The SQLite
+<code>cards</code> row mirrors it with <code>scopes</code> as JSON,
+<code>status</code> as free text and <code>origin</code> copied from the
+provenance source (<code>internal/store/store.go:181-201</code>).
+<code>Status</code> is parsed as any string; only <code>candidate</code>
+and <code>retired</code> are filtered, so a hand-typed
+<code>status: rejected</code> injects like <code>confirmed</code>
+(<code>internal/knowledge/parse.go:61</code>,
+<code>internal/retrieve/retrieve.go:85</code>).</p>
+<p><strong>Provenance</strong> is a source word (<code>import</code>,
+<code>learn</code>, <code>mcp</code>, <code>gen</code>,
+<code>patterns</code>, <code>manual</code>), the contributing
+repositories, the model and a source hash. It decides one thing: whether
+code may rewrite the file. Two copies of that list disagree. The miner's
+<code>culiAuthored</code> names five sources
+(<code>internal/learn/mine/cards.go:54-63</code>).
+<code>save_lesson</code>'s merge and the console's editor name three
+(<code>internal/mcpserver/tools.go:351-360</code>,
+<code>internal/serve/api.go:293-302</code>).</p>
+<p><strong>Scope</strong> is a list of <code>global</code>,
+<code>lang:&lt;x&gt;</code>, <code>repo:&lt;name&gt;</code>,
+<code>branch:&lt;repo&gt;@&lt;glob&gt;</code> and
+<code>dir:&lt;hash&gt;</code>, with rank branch, repo, lang, then global
+(<code>internal/knowledge/card.go:78-105</code>).
+<code>repo:&lt;name&gt;</code> is <code>filepath.Base</code> of the git
+root (<code>internal/retrieve/scope.go:41-42</code>), so every checkout
+called <code>api</code> shares one scope.</p>
+<p><strong>Time.</strong> There is no valid time. The file's mtime is
+the janitor's clock (<code>internal/learn/mine/janitor.go:14-29</code>),
+<code>save_lesson</code>'s merge writes the date into the body, and git
+holds when each change was committed.</p>
+<p><strong>Runtime tables.</strong> <code>injections</code> logs what
+reached which session, with harness and directory;
+<code>card_stats</code> keeps decayed expand, reference and downvote
+counts; both feed ranking and the console, and the first is pruned at
+seven days (<code>internal/store/store.go:224-254</code>,
+<code>internal/store/injections.go:96-108</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is automatic on every prompt and tool-mediated over MCP.
+The gate skips acknowledgements, slash commands, very short prompts and
+prompts too close to the previous one before any query
+(<code>internal/retrieve/gate.go:7-13</code>). Scope is a hard filter
+and also a small additive boost of 0.004 to 0.012, which the comment
+calls a tiebreaker rather than a tier
+(<code>internal/retrieve/scope.go:21-28</code>). Trigger keywords pin a
+card, at most two per injection, and a machine-written card's pins still
+need arm evidence (<code>internal/retrieve/retrieve.go:150-156</code>,
+<code>:205-234</code>).</p>
+<p>The packer walks ranked cards greedily, choosing body, summary or a
+one-line pointer per card against what the session has already seen, and
+never re-injects a level the session holds
+(<code>internal/pack/pack.go:58-115</code>). Pointers are
+<code>▸ &lt;short id&gt;</code> lines the agent expands through
+<code>expand_card</code>; an unexpanded pointer is penalised at session
+end (<code>internal/hook/handlers.go:207-232</code>).</p>
+<p>Feedback is bounded: <code>UtilityMultipliers</code> clamps to
+0.5–1.5 with Laplace smoothing and read-side decay, so a downvote
+reorders and cannot bury (<code>internal/store/stats.go:91-124</code>).
+The failure the docs name is precision: in the fixture suite about one
+injected card in three is not one the suite expected
+(<code>docs/evaluation.md:60-61</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Hot path.</strong> Hooks never call a model. The prompt hook
+writes only the injection log and the session's last prompt.
+<code>save_lesson</code> is synchronous and model-free; with Ollama up
+it waits up to five seconds to embed the new card, and BM25 finds it at
+once either way (<code>internal/mcpserver/tools.go:235-241</code>).</p>
+<p><strong>Deferred.</strong> Mining runs after the session ends, so a
+mined card is retrievable no earlier than its confirmation: at the next
+session that yields the same lesson, or at once for a stated rule. The
+worker is capped at 50 transcripts per run, 40 calls and $0.50 a day by
+default (<code>internal/config/config.go:121-136</code>).</p>
+<p><strong>What the worker rewrites.</strong> Per run it touches only
+cards that matched: one reinforced, one written, a superseded one
+retired. Style synthesis reads the observation ledger and upserts style
+cards by slug; branch indexing rewrites a pattern card when its source
+hash moves (<code>internal/learn/learn.go:336-346</code>). No pass
+rereads the whole store with a model. The janitor scans every
+candidate's mtime, which costs no model call.</p>
+<p><strong>Dedup.</strong> <code>findMatch</code> compares a mined
+card's title and summary to existing cards of the same type by cosine
+(0.92 duplicate, 0.78 near) or Jaccard (0.60, 0.40) and drops the near
+band rather than guess
+(<code>internal/carddedup/carddedup.go:31-35</code>,
+<code>internal/learn/mine/mine.go:216-229</code>). The candidate set
+excludes retired cards
+(<code>internal/carddedup/carddedup.go:116-124</code>).</p>
+<p><strong>Hostile input.</strong> Windows are cut only around the
+user's own turns and tool errors
+(<code>internal/learn/transcript/windows.go:66-91</code>);
+<code>&lt;private&gt;</code> blocks and eight credential shapes are
+masked before any backend sees them
+(<code>internal/learn/transcript/redact.go:12-41</code>); culi's own
+model sessions are marked internal and skipped
+(<code>internal/learn/mine/prompt.go:17-23</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent gets context pushed into its prompt and three MCP tools. It
+can search, expand and save. It cannot approve, reject, retire or delete
+through MCP; those verbs are on <code>culi review</code>,
+<code>culi card</code> and the console. The <code>save_lesson</code>
+description tells the model to use it <em>"when the user asks to
+remember"</em>, which is a request to the model rather than a check
+(<code>internal/mcpserver/server.go:75-81</code>).</p>
+<p>Claude Code registers SessionStart, UserPromptSubmit and SessionEnd;
+Codex adds Stop (<code>internal/cli/init.go:350-352</code>,
+<code>:457-460</code>). culi also finds Codex rollout files through
+Codex's local state databases, opened read-only, when a hook gives no
+transcript path (<code>internal/learn/codexscan/scan.go:1-3</code>). A
+compaction resets the session's injection record so the baseline comes
+back (<code>internal/hook/handlers.go:109-114</code>). Adapting it to
+another harness means a new <code>harness</code> adapter and hook
+registration; the retriever and store do not care which agent asked.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The review queue is not a gate.</strong> The review CLI's own
+comment calls itself <em>"the optional HITL gate"</em> and adds that
+confirmation <em>"also happens organically at two observations"</em>
+(<code>internal/cli/review.go:19-22</code>). The miner that wrote a
+candidate is the actor that confirms it, on a count of its own dedup
+verdicts. A stated rule skips the count on two fields the model fills:
+<code>confidence</code> and <code>evidence</code>
+(<code>internal/learn/mine/cards.go:33-35</code>). No code compares
+<code>evidence</code> with the transcript; it is appended to the body as
+text (<code>internal/learn/mine/cards.go:76-78</code>).
+<code>TestRemineReinforcesAndConfirms</code> and
+<code>TestStatedRuleConfirmsAsBaseline</code> assert both as intended
+behaviour (<code>internal/learn/mine/mine_test.go:283-325</code>,
+<code>:489-512</code>).</p>
+<p><strong>The docs disagree with the code on what is
+remembered.</strong> <code>docs/learning.md</code> says review decides
+sooner, which matches the code. The comparison table says culi remembers
+<em>"Only cards you wrote or approved"</em>
+(<code>docs/comparison.md:32</code>). That holds when
+<code>confirm_at</code> is set high and no stated rule clears 0.8.</p>
+<p><strong>A rejection does not stick.</strong> <code>Reject</code> sets
+<code>retired</code> on the file
+(<code>internal/learn/mine/cards.go:219-235</code>). The next time a
+session yields the same lesson, dedup skips retired cards and the lesson
+is written as a new candidate file, with a short-id suffix when the
+title repeats (<code>internal/carddedup/carddedup.go:116-124</code>,
+<code>internal/learn/mine/cards.go:101-107</code>). One more matching
+session confirms it. The style synthesiser does better: a retired style
+card blocks re-synthesis under the same slug
+(<code>internal/learn/style/synth.go:199-204</code>). The key is still
+the model-chosen slug, not the value.</p>
+<p><strong>Supersession and contradiction take ids from model
+output.</strong> <code>validSupersedes</code> checks only that the id
+exists (<code>internal/learn/mine/cards.go:237-248</code>), and style
+synthesis retires every id the model lists as contradicted
+(<code>internal/learn/style/synth.go:179-183</code>). Either can retire
+any culi-authored card, including a <code>save_lesson</code> lesson or
+an imported one. Hand-written files are safe because
+<code>RetireCard</code> refuses them.</p>
+<p><strong>Who can write.</strong> The agent can write a confirmed
+lesson to any <code>repo:&lt;name&gt;</code> or to <code>global</code>
+through <code>save_lesson</code>
+(<code>internal/mcpserver/tools.go:188-194</code>), and can extend an
+existing culi-authored lesson by sending a near-duplicate.
+<code>~/.culi/knowledge</code> is an ordinary directory, so a harness
+with file-write tools can add a card that is confirmed because its
+status is empty.</p>
+<p><strong>The console is guarded against the browser.</strong>
+State-changing routes refuse a non-loopback <code>Host</code> and a
+non-loopback <code>Origin</code>, which covers DNS rebinding and
+cross-site posts (<code>internal/serve/api.go:30-51</code>). There is no
+token, so any local process, an agent's shell included, can call
+<code>POST /api/candidates/{id}/approve</code>.</p>
+<p><strong>Deletion and history.</strong> Each write path read here ends
+in <code>knowledge.Commit</code>, which is best-effort by contract and
+returns an error the callers drop when the directory is not a repository
+(<code>internal/knowledge/commit.go:12-39</code>). Git is therefore the
+only record of what changed, and only when it works. Removal deletes the
+file, the index row and its embedding
+(<code>internal/store/cards.go:99-122</code>); <code>card_stats</code>
+rows for the removed id remain.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing; this section reports what is committed. There are 292
+Go test functions in 65 files, and CI runs
+<code>go test -race ./...</code> on every push and pull request
+(<code>.github/workflows/ci.yml:43-44</code>).</p>
+<p><strong>Retrieval.</strong> <code>TestRetrieveScopeFilter</code> and
+<code>TestRetrieveKeyShadowing</code> are real negative retrieval
+assertions on a populated store: the wrong-scope card shares the query's
+words and must be absent while the right one is present
+(<code>internal/retrieve/retrieve_test.go:52-93</code>).
+<code>TestRetrieveSkipsLifecycleStates</code> is vacuous: it seeds only
+a candidate and a retired card and asserts an empty result, which a
+retriever returning nothing also passes (<code>:126-140</code>).</p>
+<p><strong>The fixture suite.</strong> <code>eval/suite.yaml</code>
+holds 38 cases against 36 fixture cards, six of them abstain cases that
+must inject nothing. <code>TestFixtureSuite</code> indexes the fixture,
+runs the suite keyword-only and fails below a hit rate of 0.90, MRR 0.85
+or abstain accuracy 1.0
+(<code>internal/evalrun/evalrun_test.go:13-45</code>). The hit floor
+keeps the abstain cases honest. The docs report 29/32 hits keyword-only
+and 30/32 hybrid on 2026-11-03 and say the maintainer wrote both cards
+and prompts (<code>docs/evaluation.md:30-42</code>).</p>
+<p><strong>Lifecycle.</strong> The mining tests cover candidate
+creation, reinforcement to confirmation, <code>confirm_at</code> of 1
+and 3, supersession and the refusal to rewrite hand-authored files
+(<code>internal/learn/mine/mine_test.go</code>). No test exercises
+<code>Reject</code>, and none asserts that a rejected lesson stays out
+after re-mining.</p>
+<p><strong>The memory benchmark.</strong>
+<code>docs/comparison.md:34-74</code> records two fixtures, five arms
+and per-arm costs on 2026-11-04, with culi v0.8.1 passing every one of
+its 61 checks and claude-mem 15.9.0 passing 41 of its 53. The fixture
+repositories and the harness that ran <code>claude -p</code> per arm are
+not in the tree; what is committed is <code>scripts/bench-hook.py</code>
+for hook latency and <code>internal/retrieve/bench_test.go</code>. The
+doc attributes culi's result to stated conventions becoming baseline
+rules, which is the auto-confirm path in <a
+href="#9-reliability-safety-and-trust">section 9</a>.</p>
+<p>No paper is cited in the README or docs.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>A dependency firewall test on the hot path.</strong>
+<code>TestHotPathDependencyFirewall</code> runs
+<code>go list -deps</code> over the prompt-path packages and fails if an
+LLM SDK is reachable
+(<code>internal/hook/hotpath_deps_test.go:11-54</code>).</li>
+<li><strong>Inject nothing on purpose.</strong> A gate before retrieval,
+an arm-depth rule and a relative floor, with abstain cases in a CI suite
+whose hit-rate floor stops an empty retriever from passing them.</li>
+<li><strong>A coverage note when the baseline is empty</strong>, so the
+model can tell an empty store from a store with nothing for this
+repository.</li>
+<li><strong>Per-card revert from git history</strong>, itself committed,
+as the undo for a file-backed store.</li>
+<li><strong>Machine-written trigger keywords need arm evidence</strong>;
+hand-written ones pin.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Confirmation on the producer's own count.</strong> If review
+is the quality boundary, a candidate should not confirm without an actor
+other than the miner, or at least without observations from distinct
+sessions recorded on the card.</li>
+<li><strong>Gates on fields the model fills.</strong> A confidence
+threshold and a non-empty evidence string are both model output; check
+the evidence against the source.</li>
+<li><strong>A retired record as the only memory of a rejection.</strong>
+Keep the rejected title, summary or embedding where dedup will see
+it.</li>
+<li><strong>Two copies of the "who may rewrite this" list.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who wants Claude Code and Codex to share a
+few hundred conventions with near-zero latency and a store they can read
+and revert. With <code>confirm_at</code> raised and the review screen
+used, it is a curated store with an assistant that drafts. With the
+defaults it is an automatic one that can promote a misread instruction
+into every session's baseline. It does not serve teams, or anyone
+needing facts rather than conventions: there is no user identity, no
+time model and no record of a decision outside git.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should reinforcement require a distinct session id per observation?
+The card records a count and not which sessions produced it.</li>
+<li>Is the comparison table's <em>"Only cards you wrote or
+approved"</em> meant to describe a configuration with
+<code>confirm_at</code> above the default?</li>
+<li>Will rejected lessons be fed back to the miner, as the style
+synthesiser's slug check partly does?</li>
+<li>Will the memory benchmark's fixtures and harness be published so the
+table recomputes?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>internal/knowledge/card.go</code>, <code>parse.go</code>,
+<code>render.go</code>, <code>update.go</code>, <code>commit.go</code>;
+<code>internal/store/store.go</code>, <code>cards.go</code>,
+<code>injections.go</code>, <code>stats.go</code>;
+<code>internal/indexer/indexer.go</code>.</li>
+<li><strong>Retrieval and packing:</strong>
+<code>internal/retrieve/retrieve.go</code>, <code>scope.go</code>,
+<code>gate.go</code>, <code>fuse.go</code>;
+<code>internal/pack/pack.go</code>.</li>
+<li><strong>Hooks:</strong> <code>internal/hook/hook.go</code>,
+<code>handlers.go</code>; <code>internal/cli/init.go</code>.</li>
+<li><strong>Write path and lifecycle:</strong>
+<code>internal/mcpserver/tools.go</code>;
+<code>internal/learn/mine/mine.go</code>, <code>cards.go</code>,
+<code>dedup.go</code>, <code>janitor.go</code>, <code>prompt.go</code>;
+<code>internal/carddedup/carddedup.go</code>;
+<code>internal/learn/style/synth.go</code>;
+<code>internal/learn/patterns/mine.go</code>;
+<code>internal/learn/transcript/windows.go</code>,
+<code>redact.go</code>; <code>internal/learn/learn.go</code>.</li>
+<li><strong>Review and console:</strong>
+<code>internal/cli/review.go</code>, <code>card.go</code>;
+<code>internal/serve/serve.go</code>, <code>api.go</code>,
+<code>git.go</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>internal/retrieve/retrieve_test.go</code>,
+<code>internal/evalrun/evalrun_test.go</code>,
+<code>eval/suite.yaml</code>,
+<code>internal/learn/mine/mine_test.go</code>,
+<code>internal/hook/hotpath_deps_test.go</code>.</li>
+<li><strong>Not read closely:</strong> the importer's merge prompts,
+<code>culi gen</code> beyond its card status, Codex rollout recovery,
+the console front end.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run at the tree root of the pinned checkout. Each was paired with a
+control the same pattern should hit.</p>
+<ul>
+<li><code>git grep -n -E 'CREATE (VIRTUAL )?TABLE' -- '*.go' ':!*_test.go'</code>
+— seven tables, <code>cards</code>, <code>cards_fts</code>,
+<code>embeddings</code>, <code>injections</code>,
+<code>session_state</code>, <code>card_stats</code>, <code>meta</code>;
+no mutation event table.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected_' -- '*.go'</code>
+— no match; control <code>git grep -c -i 'retired' -- '*.go'</code>
+matches in many files.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|invalid_at|event_time|occurred_at|validfrom' -- '*.go'</code>
+— no match; control
+<code>git grep -c -i -E 'updated_at' -- '*.go'</code> matches.</li>
+<li><code>git grep -n -i -E 'isatty|isterminal|term\.Is' -- '*.go'</code>
+— no match; control <code>git grep -c -E 'os\.Stdin' -- '*.go'</code>
+matches <code>internal/cli/review.go</code>.</li>
+<li><code>git grep -n -E 'Evidence' -- internal/learn/mine ':!*_test.go'</code>
+— the struct field, the confirm test at <code>cards.go:34</code> and two
+body appends; no comparison with transcript text.</li>
+<li><code>git grep -n -E 'Reject\(' -- '*_test.go'</code> — no match;
+control <code>git grep -n -E 'Reject\(' -- '*.go'</code> finds the
+definition and three callers.</li>
+<li><code>git grep -n -E 'mcp.AddTool' -- internal/mcpserver</code> —
+three registrations, <code>search_context</code>,
+<code>expand_card</code>, <code>save_lesson</code>.</li>
+<li><code>git ls-files | grep -i bench</code> —
+<code>internal/retrieve/bench_test.go</code> and
+<code>scripts/bench-hook.py</code>;
+<code>git grep -l -i -E 'inverr|logx'</code> finds only
+<code>docs/comparison.md</code> and a transcript test, so the benchmark
+fixtures are not committed.</li>
+<li><code>git ls-files | grep -c -E '_test\.go$'</code> — 65.</li>
+<li><code>git grep -n -E 'DELETE FROM card_stats' -- '*.go'</code> — no
+match; control
+<code>git grep -c -E 'DELETE FROM' -- '*.go' ':!*_test.go'</code>
+matches in <code>internal/store/cards.go</code> and
+<code>internal/store/injections.go</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/hung12ct/culi/commit/9296c6185e60d0572789f5428983075093cfa854"><code class="commit-id" title="9296c6185e60d0572789f5428983075093cfa854">9296c618…</code></a>
+— first report, at the merge of pull request 20 extending the benchmark
+docs, six commits past v0.8.1, dated 4 November 2026. Three marks:
+<code>trust_state</code>, <code>scope_enforced</code> and
+<code>negative_eval</code>; <code>human_review</code> withheld because
+the miner confirms its own candidates (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screening found a
+Makefile and a <code>CLAUDE.md</code>, read as data, and no SECURITY.md.
+Read only with <code>git grep</code>, <code>sed</code> and
+<code>git log</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1012 reports.**
+**This page covers all 1013 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9443,3 +9443,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 11,116 lines of stdlib Python outside the tests, 287 commits from 3 October to 13 December 2026 by one author, tags up to v0.1.4; 1,397 pytest functions and a mutation harness over 32 pieces, run in CI. No benchmark or paper; the recall check ships with an example bank only. One mark: `negative_eval`, on the vault search, not the imported files.
 - Study when: a user model must hold only what the user said, in their words, with a checkable source, and a git repository is already the store.
 - Do not copy when: the agent's writes must be checked before the next session reads them, or the memory has to learn from observation rather than from quotes.
+
+### [`culi`](../systems/culi/)
+- Best idea: Keep every model call off the prompt path and enforce it with a test that fails if a hot-path package can reach an LLM SDK, then make the retriever prefer injecting nothing through a gate, an arm-depth rule and a relative floor checked by abstain cases in CI.
+- Second idea: Plain Markdown cards under git as the source of truth, with a per-card history and a revert that is itself committed, and a SQLite index rebuilt from the files.
+- Biggest risk: The miner confirms its own candidates on its second matching session, and a stated rule confirms at once on the model's own confidence and evidence fields, joining the session-start baseline of every session in its scope; review only decides sooner.
+- Second risk: A rejected lesson is a retired file that dedup skips, so the same lesson mined again comes back as a new candidate; supersession and contradiction ids from model output can retire any culi-authored card.
+- Most reusable component: `internal/retrieve/retrieve.go` with `internal/hook/hotpath_deps_test.go` and `internal/evalrun/evalrun_test.go`.
+- Maturity impression: MIT; 20,341 lines of Go; 132 commits from 18 July to 4 November 2026 under one maintainer's two names; 292 Go test functions in 65 files, run with the race detector in CI; the memory benchmark's fixtures and harness are not committed.
+- Study when: you want a model-free, budgeted injection path for coding conventions shared by Claude Code and Codex, with a store a person can read, diff and revert.
+- Do not copy when: learned memory must wait for a person, or a rejection must stay rejected.
