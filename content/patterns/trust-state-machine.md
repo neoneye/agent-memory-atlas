@@ -496,6 +496,8 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [Jarvis](../../systems/sunnyhuihui-jarvis/) stores one state and derives four more on every read. `status: needs-review` holds agent suggestions and hand-written files without frontmatter out of every agent tool and every answer (`jarvis/memory.py:21-26`, `jarvis/mcp_server.py:98-103`). An active note is then `muted`, `future`, `due` after a per-type interval, or `conflict` when another ready note in its scope disagrees, and only `ready` reaches `recall_context` and answers (`jarvis/memory.py:39-95`). A person's verification is keyed on a hash of the text and date, so an edit anywhere voids it (`:34-36`). The derived states do not reach `find_notes` or `read_note`, which return a conflicted note with no state attached.
 
+[Hippocampus](../../systems/marcelinollima-hippocampus/) has four statuses and writes down why none of them filters. `resolved` and `superseded` scale a hit's fused score by 0.8 and 0.6 under the comment *"A tie-breaker, not a hard filter"*, and the injected block labels them (`src/hippocampus/search.py:10-12`, `:118-122`). The design notes give the reason, that an old fix must stay findable for "did we ever see this error?" (`docs/design.md:55-59`). `pending` is a to-do read only by the pending list and the reviewer, and any writer, the agent included, sets any status (`src/hippocampus/store.py:332-338`). **A reason to keep history findable is a reason for a history query, not for ranking a corrected fact beside the current one.**
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.

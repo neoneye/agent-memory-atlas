@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted MCP memory server
+over Markdown files and SQLite, shared by every Claude Code session and
+project, with hooks that recall and curate automatically.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Hippocampus — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted MCP memory
+server over Markdown files and SQLite, shared by every Claude Code
+session and project, with hooks that recall and curate automatically.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hippocampus — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted MCP memory
+server over Markdown files and SQLite, shared by every Claude Code
+session and project, with hooks that recall and curate automatically.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Hippocampus — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Hippocampus",
+      "description": "A self-hosted MCP memory server over Markdown files and SQLite, shared by every Claude Code session and project, with hooks that recall and curate automatically.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A self-hosted Markdown memory server shared
+by every Claude Code session, whose status reweights search and whose
+backlog is closed by a model quoting itself</p>
+          <h1>Hippocampus</h1>
+          <p class="document-deck">A self-hosted MCP memory server over
+Markdown files and SQLite, shared by every Claude Code session and
+project, with hooks that recall and curate automatically.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/marcelinollima/hippocampus">
+              <span>Source</span>
+              <strong>marcelinollima/hippocampus</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/marcelinollima/hippocampus/commit/313a1278f392563e78df0b976077e3f692488b7f" title="313a1278f392563e78df0b976077e3f692488b7f">
+              <span>Analyzed revision</span>
+              <code>313a1278…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/marcelinollima--hippocampus" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>marcelinollima--hippocampus</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>1,571
+lines of Python in 9 modules under src/hippocampus and 860 in six Claude
+Code client scripts, plus a 412-line web UI; the memory is store.py (629
+lines), search.py (177) and server.py (248)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>21
+commits from 27 September to 22 November 2026 by one author under two
+names; version 0.4.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>46
+pytest functions in 4 files under tests (500 lines with conftest.py),
+over a deterministic bag-of-words embedder; CI runs them on Ubuntu and
+Windows under Python 3.10, 3.12 and 3.13, with a Docker smoke test and a
+local-install job on Windows and macOS</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Hippocampus is a self-hosted MCP memory server for Claude Code and
+other MCP clients. It keeps memories as Markdown files with a small
+frontmatter, indexes them in SQLite with FTS5, chunk vectors and a table
+of hand-written links, and serves one store to every session, project
+and machine behind one bearer token. Claude Code hooks inject matching
+notes on every prompt, upload Claude Code's own per-project memory
+files, and run a curator model at session end.</p>
+<p>The notable part is the pending ledger. A memory may be
+<code>pending</code>, the server answers each save with open items that
+look like it, and a reviewer hands pending items plus newer look-alike
+notes to a model that has no tools and must quote the sentence that
+closes each one. The weak part is identity. The tools that read and
+resolve take a bare name and act on the newest memory of that name in
+any project, while every prompt searches every project.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a note the agent or a person wrote: an incident, a
+decision, a recipe, a server map. It is stored as written and served as
+written. Nothing is extracted from it, merged into it or scored for
+truth. The design treats the Markdown file as the record and the
+database as a cache (<code>src/hippocampus/store.py:1-7</code>).</p>
+<p>Every note carries one of four statuses
+(<code>src/hippocampus/store.py:17</code>):</p>
+<pre class="text"><code>             save_memory status=pending      mark_memory resolved
+ (new) ──► active ◄──────────────► pending ───────────────────► resolved
+              │                                                      │
+              └── mark/save superseded ──► superseded ◄──────────────┘
+                     any status can be set to any other by any writer</code></pre>
+<p>The states are not a lifecycle the code enforces. <code>save</code>
+and <code>mark</code> accept any of the four from any caller
+(<code>src/hippocampus/store.py:332-338</code>, <code>:386-388</code>),
+and nothing records which writer moved a note.</p>
+<p><strong><code>pending</code> is a to-do, not a doubt.</strong> It
+marks unfinished work, so <code>list_pending</code> can answer "what is
+still open". The other three states change how a note ranks and how it
+is labelled, and never whether it is recalled. <code>resolved</code>
+scores 0.8 and <code>superseded</code> 0.6, under the comment <em>"A
+tie-breaker, not a hard filter: the label in the output is what
+warns"</em> (<code>src/hippocampus/search.py:10-12</code>,
+<code>:118-122</code>). The design notes give the reason: an old fix is
+still the best answer to "did we ever see this error?"
+(<code>docs/design.md:55-59</code>).</p>
+<p><strong>A note dies only when its file is removed.</strong> No tool
+deletes. A file absent from disk is pruned from the index at the next
+sync (<code>src/hippocampus/store.py:264-272</code>), and nothing
+remembers it was there.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every prompt searches every project and status only reweights; the session-end curator and the daily reviewer resolve by a bare name, which reaches the newest note of that name in any project</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every prompt searches every project and status only reweights; the session-end curator and the daily reviewer resolve by a bare name, which reaches the newest note of that name in any project
+flowchart TD
+  prompt[&quot;User prompt,&lt;br/&gt;25 characters or more&quot;]
+  prompt --&gt; hook[&quot;recall.py hook&lt;br/&gt;POST /api/search&lt;br/&gt;no project sent&quot;]
+  hook --&gt; arms[&quot;BM25 top 40 and&lt;br/&gt;vector top 40 memories&lt;br/&gt;RRF k=60, name boost&quot;]
+  arms --&gt; weight{&quot;status&quot;}
+  weight --&gt;|&quot;active, pending&quot;| keep[&quot;weight 1.0&quot;]
+  weight --&gt;|&quot;resolved, superseded&quot;| down[&quot;x0.8 or x0.6,&lt;br/&gt;still returned&quot;]
+  keep --&gt; ctx[&quot;Pinned block + top 4,&lt;br/&gt;labelled RESOLVED&lt;br/&gt;or SUPERSEDED&quot;]
+  down --&gt; ctx
+  ctx --&gt; turn[&quot;Claude Code turn&quot;]
+  turn --&gt; endh[&quot;SessionEnd, PreCompact:&lt;br/&gt;extract.py&quot;]
+  endh --&gt; curator[&quot;claude -p with&lt;br/&gt;memory tools only&quot;]
+  curator --&gt; verbs[&quot;save_memory,&lt;br/&gt;mark_memory by name&quot;]
+  verbs --&gt; md[&quot;project/name.md&lt;br/&gt;rewritten whole&quot;]
+  md ~~~ timer
+  timer[&quot;Daily timer, opt-in:&lt;br/&gt;review.py --auto&quot;]
+  timer --&gt; judge[&quot;claude -p, no tools;&lt;br/&gt;resolved needs a&lt;br/&gt;non-empty quote&quot;]
+  judge --&gt;|&quot;HIPPOCAMPUS_REVIEW=apply&quot;| mark[&quot;POST /api/mark&lt;br/&gt;name only&quot;]
+  mark --&gt; newest[&quot;Newest note of&lt;br/&gt;that name,&lt;br/&gt;any project&quot;]
+  newest --&gt; md</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python process serves three surfaces from one Starlette app: a
+streamable HTTP MCP endpoint at <code>/mcp</code>, a REST API under
+<code>/api</code>, and a single-page D3 web UI at <code>/</code>
+(<code>src/hippocampus/server.py:1</code>, <code>:108-198</code>,
+<code>:202-209</code>). An ASGI wrapper checks the bearer token on
+<code>/mcp</code>, or accepts <code>/mcp/&lt;URL_SECRET&gt;</code>
+without a header for clients such as claude.ai custom connectors
+(<code>src/hippocampus/server.py:219-242</code>). Each REST route checks
+the same token itself (<code>:101-106</code>).</p>
+<p><code>Store</code> owns the Markdown folder and the SQLite schema:
+<code>memories</code>, an FTS5 table with
+<code>remove_diacritics 2</code>, <code>chunks</code>,
+<code>vectors</code>, <code>links</code>, <code>suggestions</code> and
+<code>reviews</code> (<code>src/hippocampus/store.py:32-53</code>).
+Embeddings come from fastembed on ONNX with
+<code>paraphrase-multilingual-MiniLM-L12-v2</code>, loaded at boot so
+the first recall does not time out
+(<code>src/hippocampus/config.py:18</code>,
+<code>src/hippocampus/store.py:145-159</code>,
+<code>src/hippocampus/server.py:211-215</code>).</p>
+<p>The Claude Code side is six standard-library scripts.
+<code>install.py</code> registers <code>recall.py</code> on
+<code>UserPromptSubmit</code>, <code>sync.py --check</code> on
+<code>Stop</code> and <code>SessionEnd</code>, and
+<code>extract.py --hook</code> on <code>SessionEnd</code> and
+<code>PreCompact</code>
+(<code>clients/claude-code/install.py:34-42</code>).
+<code>review.py</code> runs by hand or from a systemd timer
+(<code>deploy/systemd/hippocampus-review.timer</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Local install is <code>pip install</code>,
+<code>hippocampus init</code>, which writes a random token to
+<code>~/.hippocampus/server-token</code>, and
+<code>hippocampus autostart</code>, which registers a login item on
+Linux, macOS or Windows (<code>src/hippocampus/cli.py:11-30</code>,
+<code>src/hippocampus/autostart.py</code>). A server install is
+<code>docker-compose.yml</code> with Caddy for TLS, binding the app to
+<code>127.0.0.1</code> behind it (<code>docker-compose.yml</code>,
+<code>SECURITY.md</code>).</p>
+<p>No API key is needed to store or search; the embedding model is
+downloaded once and runs locally. The extractor and the reviewer need
+the <code>claude</code> CLI and a Claude subscription
+(<code>docs/design.md:109-115</code>). The store is plain Markdown a
+person can read, grep, edit and back up. After a hand edit,
+<code>/api/sync</code> or <code>hippocampus sync</code> re-indexes it,
+and <code>sync --full</code> rebuilds the whole index from the files
+(<code>src/hippocampus/store.py:248-306</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture by the agent.</strong> <code>save_memory</code>
+calls <code>Store.save</code>, which slugs the name, looks up an
+existing row by name and project, writes the file with
+<code>render_md</code>, embeds it, upserts the index, reloads every
+vector and returns <code>related_pending</code>
+(<code>src/hippocampus/server.py:52-57</code>,
+<code>src/hippocampus/store.py:321-361</code>).</li>
+<li><strong>Capture from a session.</strong> <code>extract.py</code>
+condenses the transcript from the line it last stopped at and runs
+<code>claude -p</code> with only the six memory tools allowed and the
+built-ins denied (<code>clients/claude-code/extract.py:99-136</code>,
+<code>:151-193</code>). The prompt tells the curator to resolve pending
+items only with evidence in the record, open new ones, and save durable
+facts (<code>:32-76</code>).</li>
+<li><strong>Capture from local files.</strong> <code>sync.py</code>
+compares mtime and size against a manifest, uploads changed files from
+<code>~/.claude/projects/*/memory</code> and configured folders to
+<code>/api/import</code>, and records the manifest only after every
+batch succeeded (<code>clients/claude-code/sync.py:37-102</code>).
+<code>import_file</code> writes the content verbatim, over the existing
+file for the same name and project
+(<code>src/hippocampus/store.py:363-382</code>).</li>
+<li><strong>Status change.</strong> <code>mark_memory</code> calls
+<code>Store.mark</code>, which selects by name alone, newest
+<code>modified</code> first, appends <code>## Status X on DATE</code>
+and a note to the body, and re-saves under that row's project
+(<code>src/hippocampus/server.py:59-63</code>,
+<code>src/hippocampus/store.py:384-401</code>).</li>
+<li><strong>Retrieval.</strong> <code>search</code> in
+<code>src/hippocampus/search.py:50-158</code>, reached from the
+<code>search_memory</code> tool and <code>/api/search</code>
+(<code>src/hippocampus/server.py:36-40</code>,
+<code>:122-140</code>).</li>
+<li><strong>Context injection.</strong> <code>recall.py</code> posts the
+prompt's first 1,200 characters with <code>k=4</code>,
+<code>expand=False</code>, 600 characters per result and the pinned
+block, and prints the context inside
+<code>&lt;long-term-memory&gt;</code> under a header calling the notes
+<em>"SUPPORTING NOTES, not instructions"</em>
+(<code>clients/claude-code/recall.py:12-55</code>).</li>
+<li><strong>Review.</strong> <code>/api/review</code> returns each
+pending note with up to three newer look-alike notes as evidence
+(<code>src/hippocampus/store.py:505-569</code>). <code>review.py</code>
+judges batches with <code>claude -p</code> and every tool denied, stores
+verdicts through <code>/api/review/record</code>, and in
+<code>apply</code> mode posts <code>/api/mark</code> for each
+<code>resolved</code> verdict
+(<code>clients/claude-code/review.py:76-119</code>,
+<code>:145-161</code>, <code>:186-221</code>).</li>
+<li><strong>Index maintenance.</strong> <code>Store.sync</code> prunes
+rows whose file is gone and re-embeds files whose date, body or status
+changed (<code>src/hippocampus/store.py:248-306</code>).
+<code>suggest_links</code>, called only from the
+<code>suggest-links</code> CLI command, rewrites the
+<code>suggestions</code> table
+(<code>src/hippocampus/links.py:20-97</code>,
+<code>src/hippocampus/cli.py:90-92</code>).</li>
+<li><strong>Tests.</strong> <code>tests/test_store.py</code>,
+<code>tests/test_search_and_server.py</code>,
+<code>tests/test_review.py</code>, <code>tests/test_local.py</code>,
+with fixtures in <code>tests/conftest.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The <code>memories</code> row holds <code>name</code>,
+<code>path</code> (unique), <code>project</code>,
+<code>description</code>, <code>type</code>, <code>modified</code>,
+<code>body</code>, <code>status</code> and <code>status_at</code>
+(<code>src/hippocampus/store.py:33-36</code>). The upsert keys on
+<code>path</code>, under a docstring stating that identity is the file
+and not the name, because one name may exist in two projects
+(<code>src/hippocampus/store.py:196-199</code>,
+<code>docs/design.md:18-24</code>).</p>
+<p>That rule holds for the index and for <code>save</code>, which looks
+up name and project together
+(<code>src/hippocampus/store.py:329-330</code>). Other paths key on the
+name. <code>get</code> and <code>mark</code> select by name only and
+take the newest (<code>src/hippocampus/store.py:390-391</code>,
+<code>:408-409</code>). <code>links</code> stores source and target
+names, so a <code>[[deploy]]</code> link joins every <code>deploy</code>
+in every project (<code>:214-217</code>). <code>pinned_text</code> takes
+the first row of the pinned name (<code>:591-592</code>), and search
+drops a second project's note of the same name from the results
+(<code>src/hippocampus/search.py:144-147</code>).</p>
+<p>Time is <code>modified</code>, set to now on every save, and
+<code>status_at</code>, moved only when the status changes
+(<code>src/hippocampus/store.py:327</code>, <code>:336</code>). Both are
+record times. When a fact was true lives in prose, as in the example
+notes.</p>
+<p>The project is the first folder of the file's path, with Claude
+Code's drive prefix stripped
+(<code>src/hippocampus/store.py:70-74</code>). There is no user, client,
+agent or tenant column. The <code>reviews</code> table holds the last
+verdict per path, replaced on each review
+(<code>src/hippocampus/store.py:49-50</code>,
+<code>:459-461</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>One query runs three arms and fuses them by reciprocal rank
+(<code>src/hippocampus/search.py:50-123</code>):</p>
+<ul>
+<li><strong>BM25.</strong> Up to 24 deduplicated tokens of three or more
+characters, minus English and Portuguese stopwords, joined with
+<code>OR</code> as prefix terms, top 40 (<code>:28-47</code>,
+<code>:59-66</code>). The cap keeps a pasted terminal from exceeding
+SQLite's expression depth, per the comment at <code>:31-34</code>.</li>
+<li><strong>Vectors.</strong> The query's first 1,200 characters are
+embedded and scored against every chunk vector in memory; the top 400
+chunks yield up to 40 distinct memories, each ranked by its best chunk
+(<code>:68-104</code>). An embedding failure falls back to BM25
+(<code>:78-81</code>).</li>
+<li><strong>Name boost.</strong> A flat 0.006 for memories whose name or
+project contains a query token of four or more characters, at most 12
+(<code>:106-116</code>).</li>
+</ul>
+<p>After fusion, <code>resolved</code> is multiplied by 0.8 and
+<code>superseded</code> by 0.6 (<code>:118-122</code>). When
+<code>expand</code> is true, up to five neighbours over hand-written
+links join the top k; similarity suggestions never expand a search
+(<code>:126-139</code>, <code>src/hippocampus/links.py:1-6</code>). The
+recall hook turns expansion off
+(<code>clients/claude-code/recall.py:41</code>).</p>
+<p><code>context_block</code> renders each hit with its type, project,
+date, a status label for anything not active, and its <code>via</code>,
+and ends with a line telling the model that old facts may be stale
+(<code>src/hippocampus/search.py:161-177</code>). A pinned note's text
+above <code>&lt;!-- END-PINNED --&gt;</code> is prepended to every
+recall (<code>src/hippocampus/store.py:583-598</code>,
+<code>src/hippocampus/server.py:134-139</code>).</p>
+<p><strong>No arm reads a scope.</strong> <code>search</code> has no
+project parameter, <code>search_memory</code> passes none, and the
+recall hook sends none (<code>src/hippocampus/search.py:50</code>,
+<code>src/hippocampus/server.py:38-39</code>,
+<code>clients/claude-code/recall.py:40-43</code>). Every project's notes
+compete for every prompt. That is the stated product: notes are
+<em>"visible from every machine and every project"</em>
+(<code>src/hippocampus/i18n.py:18-19</code>). The name boost is the one
+place the project steers retrieval, at 0.006.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Writes are synchronous.</strong> <code>save</code> embeds on
+the request, upserts, and then <code>load_vectors</code> re-reads every
+vector row in the database into memory
+(<code>src/hippocampus/store.py:349-355</code>, <code>:180-188</code>).
+A new note is searchable as soon as the call returns, and each save
+costs a full reload of the vector matrix. <code>related_pending</code>
+then centres every vector on the corpus mean and scores the saved note's
+chunks against each pending note's chunks, keeping matches at or above
+0.50 (<code>src/hippocampus/store.py:467-503</code>).</p>
+<p>The hooks keep the prompt unblocked. <code>sync.py --check</code>
+takes about 20 ms by the design notes and spawns a detached uploader
+(<code>docs/design.md:148-154</code>). <code>extract.py</code> spawns a
+detached curator and returns at once, with a lock file per session and
+<code>HIPPOCAMPUS_EXTRACTING=1</code> to stop it extracting itself
+(<code>clients/claude-code/extract.py:139-150</code>,
+<code>:200-218</code>). Its notes land when that <code>claude -p</code>
+run finishes, bounded by a 1,500-second timeout
+(<code>clients/claude-code/_client.py:30-31</code>).</p>
+<p><strong>Updates replace.</strong> <code>save</code> writes the whole
+file from the given body
+(<code>src/hippocampus/store.py:345-347</code>). The curator prompt asks
+the model to prefer <code>mark_memory</code> and, when it must save over
+an existing note, to keep all the old content
+(<code>clients/claude-code/extract.py:57-60</code>). That is a request
+to the model; nothing compares the new body with the old one.</p>
+<p><strong>A local upload overwrites the server's appended
+notes.</strong> <code>import_file</code> writes the uploaded content
+verbatim over the server's file
+(<code>src/hippocampus/store.py:380-381</code>). Status survives,
+because a file without one inherits the indexed status
+(<code>:235-237</code>, <code>docs/design.md:163-165</code>). A
+<code>## Status RESOLVED on</code> note that <code>mark</code> appended
+on the server is not in the local copy, so the next local edit of that
+file removes it. This follows from the code; I did not run it.</p>
+<p><strong>There is no delete verb.</strong> Removing the file on the
+server and syncing prunes it
+(<code>src/hippocampus/store.py:264-272</code>). If the note came from a
+Claude Code memory folder, the local copy is still in the manifest, and
+its next change uploads it again
+(<code>clients/claude-code/sync.py:61-68</code>).</p>
+<p>No background pass rewrites the whole store. The reviewer reads every
+pending note once, then only those whose file or evidence changed since
+their last verdict (<code>src/hippocampus/store.py:553-558</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers six tools: <code>search_memory</code>,
+<code>read_memory</code>, <code>save_memory</code>,
+<code>mark_memory</code>, <code>list_pending</code> and
+<code>list_memories</code>
+(<code>src/hippocampus/server.py:36-97</code>). The server's
+instructions tell the model to search before touching any server or
+database, to write through <code>save_memory</code> rather than local
+files, and to mark pending work resolved when it is done
+(<code>src/hippocampus/i18n.py:11-28</code>). English and Portuguese are
+both first-class, down to status aliases in old files
+(<code>src/hippocampus/store.py:18-20</code>).</p>
+<p>Recall is automatic on every prompt of 25 characters or more that is
+not a slash command, and fails silently on any error
+(<code>clients/claude-code/recall.py:31-45</code>, <code>:58-62</code>).
+It is injected as hook output on the user turn, about 3 KB by the design
+notes, so the system prompt prefix is untouched
+(<code>docs/design.md:117-130</code>). Other MCP clients get the tools
+and none of the hooks, which the README states.</p>
+<p>Agency is high. The agent may create, rewrite and re-status any note,
+in any project, with the token the hooks also hold. Adapting this to
+another agent means porting four short scripts; the server is
+client-neutral.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Resolution reaches the wrong note when names repeat.</strong>
+The reviewer judges a pending note identified by name and project, and
+records the verdict by both
+(<code>src/hippocampus/store.py:455-456</code>). Applying it posts only
+the name (<code>clients/claude-code/review.py:155-156</code>), and
+<code>mark</code> resolves the newest memory of that name, which may sit
+in another project and may not have been pending
+(<code>src/hippocampus/store.py:390-401</code>). The same holds for the
+curator's <code>mark_memory</code> calls and for
+<code>read_memory</code>.</p>
+<p><strong>The quote is required and never checked.</strong> A
+<code>resolved</code> verdict without a quote is downgraded to
+<code>unsure</code>
+(<code>clients/claude-code/review.py:110-112</code>). A non-empty quote
+passes whether or not it occurs in the body or the evidence; every use
+of <code>quote</code> in <code>review.py</code> is a read, a slice or a
+print. The model has no tools, so a note cannot make the reviewer write
+anything, and the <code>apply</code> default is <code>off</code>
+(<code>:80-86</code>, <code>:186-192</code>).</p>
+<p><strong>Prompt injection is stated, not solved.</strong>
+<code>SECURITY.md</code> says anyone who can write a memory can
+influence Claude, and calls the "notes, not instructions" label and the
+evidence-only extraction prompt mitigations. The extractor reads tool
+results from the transcript and holds <code>save_memory</code>
+(<code>clients/claude-code/extract.py:121-124</code>,
+<code>:29-30</code>), so a fetched page can become a note that every
+later prompt in every project may recall.</p>
+<p><strong>Authentication is one shared secret.</strong> Tokens are
+compared with <code>hmac.compare_digest</code>
+(<code>src/hippocampus/server.py:21-22</code>), the app binds to
+<code>127.0.0.1</code> by default, and the MCP transport checks allowed
+hosts against DNS rebinding (<code>src/hippocampus/config.py:83</code>,
+<code>src/hippocampus/server.py:202-208</code>). The README lists one
+token per server as a known limitation. <code>/api/import</code>
+resolves paths and refuses anything outside the memory folder or not
+ending in <code>.md</code>
+(<code>src/hippocampus/store.py:365-368</code>).</p>
+<p><strong>Durability is the filesystem.</strong> Files are written with
+<code>write_text</code>, not a temporary file and rename
+(<code>src/hippocampus/store.py:347</code>, <code>:381</code>). The
+index is rebuildable from them. SQLite writes are short because
+embedding happens before the write transaction
+(<code>:294-303</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 46 pytest functions. Fixtures copy the seven example
+notes into a temporary folder and replace the model with a bag-of-words
+hash embedder, so no model is downloaded
+(<code>tests/conftest.py:16-41</code>). What they cover: slugs,
+frontmatter parsing, chunking, sync and pruning, save and mark, pending
+order and dates, related-pending hints, path traversal on import, token
+checks on REST and MCP, the pinned block, and the reviewer's parsing,
+quote rule, <code>changed_only</code> bookkeeping and <code>apply</code>
+routing.</p>
+<p>Three cases assert that something stays out, and none is a negative
+retrieval assertion on the rubric's terms:</p>
+<ul>
+<li><code>test_save_points_to_related_pending</code> asserts that a note
+is not its own related item and that an unrelated save gets none, after
+a positive case on the same fixture
+(<code>tests/test_store.py:95-107</code>). The first excludes the query
+itself; the second is a relevance threshold.</li>
+<li><code>test_mark_appends_dated_note_and_keeps_body</code> asserts
+<code>store.pending() == []</code> after resolving the one pending
+example, with no positive control in the case
+(<code>tests/test_store.py:73-79</code>). An empty result passes
+it.</li>
+<li><code>test_search_endpoint_puts_pinned_on_top</code> asserts the
+pinned note is absent from <code>results</code>, which is de-duplication
+of material delivered above them, and passes on an empty list
+(<code>tests/test_search_and_server.py:55-60</code>).</li>
+</ul>
+<p><code>test_resolved_memories_rank_below_active</code> asserts that
+the resolved note is in the results and labelled, and asserts nothing
+about its rank (<code>tests/test_search_and_server.py:14-18</code>). No
+case writes the same name into two projects and marks one.</p>
+<p>CI runs the suite on Ubuntu and Windows under three Python versions,
+a Docker smoke test that searches the examples through the real model, a
+gitleaks scan, and a local install on Windows and macOS that pipes a
+prompt through the installed recall hook
+(<code>.github/workflows/ci.yml</code>). There is no retrieval benchmark
+and no paper. The calibration behind the 0.50 threshold, a 946-memory
+production index, is a comment
+(<code>src/hippocampus/store.py:25-30</code>). I ran none of it.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep the human-readable file as the record and the index as
+a cache.</strong> One <code>sync --full</code> rebuilds everything, and
+a person can repair a note with an editor.</li>
+<li><strong>Surface related open items at the moment of
+writing.</strong> The writer knows what it just finished; a similarity
+check against pending notes at save time asks it while it still
+knows.</li>
+<li><strong>Give the judging model no tools and demand a quote.</strong>
+Hippocampus does the first half fully; the second half needs a substring
+check against the text the model was shown, which is one line.</li>
+<li><strong>Write the incident behind each rule.</strong>
+<code>docs/design.md</code> ties nearly every constant to the failure
+that set it, which makes each one reviewable.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A stated identity rule that only some paths follow.</strong>
+If two projects may hold the same name, every verb that reads or changes
+a note needs the project, or a path.</li>
+<li><strong>A status that only reweights, when one of its values means
+"no longer true".</strong> A 0.6 multiplier keeps a superseded value
+competitive, and the label asks the model to discount it.</li>
+<li><strong>Bidirectional file sync with a one-way merge.</strong> When
+both sides edit the same file, the uploader wins whole and the server's
+appended notes go.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person who works across several repositories and
+machines with Claude Code and wants notes about servers, databases and
+recipes to follow them. It is small enough to read in an afternoon and
+runs on a laptop or a small VPS. Walk away if two people or two trust
+levels share the server, if a project's notes must not reach another
+project's prompts, or if a corrected fact must stop being recalled
+rather than ranked lower.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does the author's index hold the same name in two projects with one
+pending? The design notes say same-name pairs exist; whether
+<code>mark</code> has resolved the wrong one needs the data.</li>
+<li>How often does the reviewer's quote fail to occur in the text it was
+given? The report files would show it.</li>
+<li>Do the README's 360+ memories and the comment's 946-memory index
+describe one store at two dates or two stores?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/hippocampus/store.py</code> (<code>SCHEMA</code>,
+<code>Store._upsert</code>, <code>Store.sync</code>,
+<code>parse_md</code>, <code>render_md</code>, <code>chunk</code>).</li>
+<li><strong>Write path:</strong> <code>src/hippocampus/store.py</code>
+(<code>save</code>, <code>mark</code>, <code>import_file</code>,
+<code>record_reviews</code>),
+<code>clients/claude-code/extract.py</code>,
+<code>clients/claude-code/sync.py</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/hippocampus/search.py</code>
+(<code>search</code>, <code>context_block</code>),
+<code>src/hippocampus/store.py</code> (<code>related_pending</code>,
+<code>pending</code>, <code>list</code>, <code>pinned_text</code>),
+<code>src/hippocampus/links.py</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>clients/claude-code/recall.py</code>,
+<code>src/hippocampus/i18n.py</code>.</li>
+<li><strong>Background:</strong>
+<code>clients/claude-code/review.py</code>,
+<code>src/hippocampus/store.py</code> (<code>review_candidates</code>),
+<code>deploy/systemd/hippocampus-review.service</code>,
+<code>deploy/systemd/hippocampus-review.timer</code>.</li>
+<li><strong>MCP, API and UI:</strong>
+<code>src/hippocampus/server.py</code>,
+<code>src/hippocampus/web/index.html</code>,
+<code>clients/claude-code/install.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/conftest.py</code>,
+<code>tests/test_store.py</code>,
+<code>tests/test_search_and_server.py</code>,
+<code>tests/test_review.py</code>, <code>tests/test_local.py</code>,
+<code>.github/workflows/ci.yml</code>.</li>
+<li><strong>Design and policy:</strong> <code>docs/design.md</code>,
+<code>SECURITY.md</code>, <code>README.md</code>,
+<code>CHANGELOG.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each pattern was first
+checked against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'user_id|client_id|tenant|agent_id|owner_id'</code>
+— one hit, prose in
+<code>examples/memories/shop-api/orders-report-mismatch.md:13</code>.
+Control
+<code>git grep -c -i -E 'project' -- src/hippocampus/store.py</code> —
+45.</li>
+<li><code>git grep -n -i project -- src/hippocampus/search.py</code> —
+the name boost at <code>:108-112</code> and output fields at
+<code>:144-171</code>; no predicate.</li>
+<li><code>git grep -n -E 'def search|search[(]store' -- src</code> —
+<code>search.py:50</code> with no project parameter, and the one call at
+<code>server.py:39</code>.</li>
+<li><code>git grep -n -E "status ?= ?'|status\"\] ?==|STATUS_WEIGHT" -- src clients</code>
+— the multiplier at <code>search.py:12</code>, <code>:122</code>;
+<code>status='pending'</code> in the count, <code>pending</code> and
+<code>related_pending</code> (<code>store.py:315</code>,
+<code>:432</code>, <code>:483</code>); the review filter at
+<code>store.py:526</code>; a change check at <code>store.py:283</code>.
+No read excludes <code>resolved</code> or <code>superseded</code>.</li>
+<li><code>git grep -n -i -E 'delete|unlink|os\.remove|rmtree' -- src clients</code>
+— index deletes in <code>store.py</code>, a lock file, an autostart file
+and the UI's legend set; no memory deletion verb.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected'</code>
+— the test name <code>test_invalid_status_is_rejected</code> only.
+Control <code>git grep -c -i 'superseded' -- src</code> matches five
+files.</li>
+<li><code>git grep -n -i -E 'audit|journal|append-only|event_log|history' -- src clients</code>
+— one hit, the curator prompt's "git history" at
+<code>extract.py:54</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_until|expires|valid_at'</code>
+— no match. Control
+<code>git grep -c -i -E 'status_at' -- src/hippocampus/store.py</code> —
+19.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi[.]org|citation'</code> —
+no match. Control <code>git grep -c -i 'pytest' -- pyproject.toml</code>
+— 2.</li>
+<li><code>git grep -n 'suggest_links'</code> — the definition, a
+docstring mention, the CLI at <code>cli.py:91-92</code> and the test; no
+server caller.</li>
+<li><code>git grep -n -E 'quote' -- clients/claude-code/review.py</code>
+— lines 19, 58, 111, 116, 135, 136, 153, 154: a prompt field, the
+non-empty check, a slice and prints; no comparison with the note or the
+evidence.</li>
+<li><code>git grep -n -E "/api/mark" -- clients src</code> —
+<code>review.py:155</code>, posting <code>name</code> and no project,
+and the route at <code>server.py:153</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/marcelinollima/hippocampus/commit/313a1278f392563e78df0b976077e3f692488b7f"><code class="commit-id" title="313a1278f392563e78df0b976077e3f692488b7f">313a1278…</code></a>
+— first report, at 313a127 (a README commit adding the showreel, dated
+22 November 2026, after the 0.4.0 pending-review release of 2 November).
+No mark. Screened before reading: build-time execution in
+<code>tests/conftest.py</code> and one unpinned surface, neither run;
+<code>SECURITY.md</code> asks for private reporting through GitHub
+advisories. Read only, with <code>git grep</code> and <code>sed</code>;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

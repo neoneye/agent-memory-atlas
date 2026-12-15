@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1026 reports.**
+**This page covers all 1027 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9583,3 +9583,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 8,196 lines of Python in 14 non-test files; 171 commits by one author from 14 February to 27 November 2026, version 0.2.0; 302 unittest cases in 11 files, run in CI. One mark: `negative_eval`.
 - Study when: one developer wants turns from several coding agents kept in a vault they already use, with no model cost on capture.
 - Do not copy when: one vault holds more than one client's or person's work, or a reversed decision must stop being served.
+
+### [`marcelinollima-hippocampus`](../systems/marcelinollima-hippocampus/)
+- Best idea: returning pending items that look like a note at the moment it is saved, when the writer still knows what it just finished.
+- Second idea: a reviewer model with every tool denied, judging each pending note against newer look-alike notes, and downgrading a `resolved` verdict without a quote to `unsure`.
+- Biggest risk: `mark_memory`, `read_memory` and the reviewer's apply step address a note by name alone and act on the newest note of that name in any project, against the design's own rule that identity is the file.
+- Second risk: every project's notes reach every prompt, and a superseded or resolved note is recalled at 0.6 or 0.8 of its score with a label, so a corrected fact keeps competing.
+- Most reusable component: `Store.related_pending` with `review_candidates`, the save-time hint and the evidence bundle for a pending backlog.
+- Maturity impression: MIT; 1,571 lines of Python under src/hippocampus and 860 in six Claude Code client scripts; 21 commits from 27 September to 22 November 2026 by one author under two names; 46 pytest functions committed, over a bag-of-words stand-in for the embedding model.
+- Study when: one person wants Claude Code notes about servers, databases and recipes to follow them across repositories and machines, in files they can edit.
+- Do not copy when: projects or people must not read each other's notes, or a corrected fact must stop being recalled.
