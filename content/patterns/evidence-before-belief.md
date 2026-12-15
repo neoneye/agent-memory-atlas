@@ -382,6 +382,8 @@ contributor from finishing the job.
 
 [symbion](../../systems/symbion/) binds a verification to the tree it ran on and reads the binding back on every read. A `check` stores what ran, what it said, HEAD's sha and whether the tree was dirty, and `check_state` derives `current`, `behind N`, `diverged`, `rewritten` or `unverifiable` against the reader's HEAD, with dirty outranking a sha equal to HEAD (`src/symbion/gitref.py:725-797`). A check about something outside the tree is declared `--external` and reads its age instead, because a later commit says nothing about a live database. The state labels the row in the CLI and `context`; nothing withholds a stale check from the agent, which leaves the judgement with the reader that [presence](../../systems/presence/) moves into a gate.
 
+[Mnemos (klarlabs)](../../systems/klarlabs-mnemos/) runs evidence the other way: from a bad source down to the beliefs it held up. Every claim keeps `claim_evidence` links to the episodes it was extracted from, and a restatement adds at most one link per capture session so repetition is not corroboration (`internal/pipeline/known_claims.go:14-39`). `retract_episode` writes one journal row, deprecates each claim left with no live evidence, rescores the rest, and returns the dependent episodes and the decisions that cited a withdrawn belief for review (`internal/domain/retraction.go:73-120`). Where [CheeseDB](../../systems/cheesedb/) has the model declare its sources and erases the text, Mnemos builds the links itself and `unretract_episode` restores what the retraction took.
+
 ## Implementation checklist
 
 - Store the event before starting asynchronous extraction.

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1005 reports.**
+**This page covers all 1006 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9373,3 +9373,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 27,381 lines of Python; 75 commits from 27 August to 4 September 2026 and none after; 658 test functions, integration cases run in CI against Postgres and Neo4j.
 - Study when: you need "what was true then" and "what did we believe then" as two answerable questions over a relational store.
 - Do not copy when: you would gate extracted facts and serve the source text they came from unfiltered, or close `valid_to` at the moment a value is rejected.
+
+### [`klarlabs-mnemos`](../systems/klarlabs-mnemos/)
+- Best idea: Retraction runs from a bad source to every belief that rested on it alone, deprecating those, rescoring the rest, and reporting the decisions that cited them, reversibly.
+- Second idea: One admission function filters every candidate, hop expansion included, on status, scope and time, and closed-link tables let a read recorded at an earlier instant rebuild the evidence a belief had.
+- Biggest risk: A forgotten belief has no value-keyed record; its text extracted again becomes a new active claim, by design and under test.
+- Second risk: The agent holds every verb that settles disagreement or promotes a belief; the in-store history skips lifecycle changes and is erased by a hard delete, and the complete record is an opt-in JSONL file.
+- Most reusable component: `internal/query/admission.go`, a single gate with a comment per filter naming the leak it closed.
+- Maturity impression: MIT; 157,270 lines of Go; 981 commits from 12 April to 9 December 2026, tagged v0.140.2; 615 Go test files with negative cases that carry positive controls; benchmark harness committed with seed-sized runs only.
+- Study when: You need to withdraw what memory believes by withdrawing a source, or to answer what the system believed at an earlier recorded instant.
+- Do not copy when: "Forget this" must survive the next capture of the same sentence, or a person must approve beliefs before the agent acts on them.

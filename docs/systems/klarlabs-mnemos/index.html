@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Go memory server that stores
+claims linked to evidence episodes, surfaces contradictions, and
+withdraws the claims a retracted source alone supported.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Mnemos
+(klarlabs) — Agent Memory Atlas">
+    <meta property="og:description" content="A Go memory server that
+stores claims linked to evidence episodes, surfaces contradictions, and
+withdraws the claims a retracted source alone supported.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mnemos
+(klarlabs) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Go memory server that
+stores claims linked to evidence episodes, surfaces contradictions, and
+withdraws the claims a retracted source alone supported.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Mnemos (klarlabs) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Mnemos (klarlabs)",
+      "description": "A Go memory server that stores claims linked to evidence episodes, surfaces contradictions, and withdraws the claims a retracted source alone supported.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Evidence-backed claims that a retracted
+source withdraws</p>
+          <h1>Mnemos (klarlabs)</h1>
+          <p class="document-deck">A Go memory server that stores claims
+linked to evidence episodes, surfaces contradictions, and withdraws the
+claims a retracted source alone supported.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/klarlabs-studio/mnemos">
+              <span>Source</span>
+              <strong>klarlabs-studio/mnemos</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/klarlabs-studio/mnemos/commit/bb82faa6c5a0668b8e9b6934b73c6993aed0bd1f" title="bb82faa6c5a0668b8e9b6934b73c6993aed0bd1f">
+              <span>Analyzed revision</span>
+              <code>bb82faa6…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/klarlabs-studio--mnemos" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>klarlabs-studio--mnemos</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, copyright 2026 Felix Geelhaar; no rider. SECURITY.md asks
+for vulnerabilities by email, not public issues</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>157,270
+lines of Go in 596 non-test files, sqlc-generated code included; 6,074
+lines of Python in benchmarks/; 49 ADRs under docs/adr</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>981
+commits from 12 April to 9 December 2026, 873 by Felix Geelhaar; the pin
+is tagged v0.140.2</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>615
+Go test files, 99,893 lines and 2,479 func Test declarations by grep;
+the Postgres and MySQL integration suites need a live database. Not run
+for this report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Mnemos is a self-hosted memory server for coding agents and
+applications, written in Go and shipped as one binary. It stores
+episodes, extracts short claims from them, links each claim to the
+episodes that evidence it, and answers recall from those claims. The
+notable part is what happens when a source turns out wrong: retracting
+one episode withdraws every claim that rested on it alone, rescores the
+rest, and the read path can still answer what the brain held before the
+retraction. The weak part is the other direction. A belief the agent
+deprecated comes back as a new active claim the next time extraction
+produces its text, and the agent itself holds every verb that resolves,
+promotes or retires a belief.</p>
+<p>Two other projects in the atlas share the name: <a
+href="../mnemos/">mnemos</a>, a Go document index over MCP, and <a
+href="../mnemos-mcp/">mnemos-mcp</a>, a Python store for one agent's own
+memories. This repository is neither, under a different author and
+module path (<code>go.klarlabs.de/mnemos</code>).</p>
+<p>The codebase is unusually self-documenting about its own defects.
+Most mechanisms carry a comment naming the bug that motivated them, with
+an issue or ADR number, and many of those comments say which earlier
+version leaked. That makes the code easy to audit and means the history
+of a filter is usually one paragraph above it.</p>
+<p><strong>Licence.</strong> MIT, a single file with no rider, matching
+the module and the README. SECURITY.md asks for vulnerability reports by
+email and not in public issues. Its authentication table says HTTP reads
+are open by default, and its threat model, above the table, says reads
+require a token by default.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>An episode is evidence; a claim is a belief derived from
+it.</strong> An episode is immutable once stored: a chunk of a Claude
+Code transcript, a git commit, a document, or an API write, with a
+source timestamp (<code>domain.Episode</code>,
+<code>internal/domain/types.go</code>). Extraction turns episodes into
+claims, by rules when no model is configured and by an LLM when one is.
+Each claim keeps <code>claim_evidence</code> links back to its episodes,
+and trust is computed from those links, confidence and freshness.</p>
+<p><strong>A claim already held absorbs its restatement.</strong> Before
+writing, the pipeline looks up live claims with the same normalised
+text, scope and audience, and links the new evidence to the existing
+claim instead of adding a row, at most one link per capture session or
+document (<code>internal/pipeline/known_claims.go:14-39</code>).
+Repetition is not corroboration.</p>
+<p><strong>Status is the belief state.</strong> <code>active</code>,
+<code>contested</code>, <code>resolved</code> and
+<code>deprecated</code> are a stored column
+(<code>internal/domain/types.go:93-110</code>). Extraction marks two
+claims <code>contested</code> when they overlap on a subject and differ
+in polarity or in a key value
+(<code>internal/extract/engine.go:440-489</code>), and repeated negative
+feedback contests one
+(<code>internal/beliefops/feedback.go:102-104</code>).
+<code>memory_resolve_dissonance</code> makes a winner
+<code>resolved</code> and a loser <code>deprecated</code>.
+<code>forget</code>, <code>memory_deprecate</code>, retraction and
+semantic-dedupe merges deprecate. <code>restore</code> reopens a
+deprecated belief to the status it held before.</p>
+<p><strong>A belief stops being one in three ways, and only one is
+status.</strong> Deprecated claims are dropped before ranking on every
+recall path (<code>internal/query/admission.go:85-96</code>). The sleep
+pass closes <code>valid_to</code> or sets <code>archived_at</code> on
+stale, low-trust or refuted claims without touching status, and
+admission drops those too unless the caller asks for history
+(<code>:182-203</code>). Claims an LLM judged session-local are dropped
+at recall and kept in the store (<code>:101-124</code>).</p>
+<p><strong>Retraction runs backward from the source.</strong>
+<code>retract_episode</code> records one journal row per retraction and
+deprecates every claim left with no live evidence; claims with other
+evidence lose the link and are rescored
+(<code>internal/domain/retraction.go:73-120</code>). The report lists
+dependent episodes, associations and decisions that cited a withdrawn
+belief, for review rather than judgement. <code>unretract_episode</code>
+restores what the retraction took.</p>
+<p><strong>A retired belief has no memory of being rejected.</strong> A
+deprecated claim never absorbs a restatement. When extraction produces
+the same text again, it becomes a new active claim, linked
+<code>derived_from</code> the retired one
+(<code>internal/pipeline/known_claims.go:24-31</code>,
+<code>:40-47</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — How a Mnemos claim becomes a belief and stops being one; a deprecated claim's text, extracted again, becomes a new active claim</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: How a Mnemos claim becomes a belief and stops being one; a deprecated claim&#39;s text, extracted again, becomes a new active claim
+flowchart TD
+  ep[&quot;Episode: transcript chunk,&lt;br/&gt;git commit or document&quot;]
+  ep --&gt; ext[&quot;Claim extraction&lt;br/&gt;rules, or an LLM&quot;]
+  ext --&gt; fold{&quot;Live claim with the&lt;br/&gt;same text, scope&lt;br/&gt;and audience?&quot;}
+  fold --&gt;|&quot;yes&quot;| link[&quot;Evidence link added&lt;br/&gt;once per origin&quot;]
+  fold --&gt;|&quot;no&quot;| active[&quot;active&lt;br/&gt;valid_from: earliest&lt;br/&gt;evidence timestamp&quot;]
+  active --&gt;|&quot;contradiction found&quot;| contested[&quot;contested&lt;br/&gt;recalled, demoted&quot;]
+  contested --&gt;|&quot;resolve: winner&quot;| resolved[&quot;resolved&quot;]
+  contested --&gt;|&quot;resolve: loser&quot;| dep
+  active --&gt;|&quot;forget, deprecate,&lt;br/&gt;retraction, merge&quot;| dep[&quot;deprecated&quot;]
+  dep --&gt;|&quot;same text&lt;br/&gt;extracted again&quot;| relearn[&quot;new active claim&lt;br/&gt;derived_from the old&quot;]
+  dep --&gt;|&quot;restore&quot;| active
+  active --&gt;|&quot;sleep: low trust,&lt;br/&gt;refuted, superseded&quot;| closed[&quot;valid_to closed&lt;br/&gt;or archived_at set&quot;]
+  closed ~~~ admit
+  admit[&quot;Recall admission drops&lt;br/&gt;deprecated, session-local,&lt;br/&gt;closed and archived&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Go module builds the <code>mnemos</code> binary
+(<code>cmd/mnemos</code>), a Go library facade (<code>memory.go</code>,
+<code>memory_impl.go</code>), an HTTP client, and the servers. The
+binary is a CLI, an MCP server over stdio or Streamable HTTP
+(<code>cmd/mnemos/mcp.go</code>), a REST server and a gRPC server
+(<code>mnemos serve --grpc-port</code>), all reading one store through
+the same query engine (<code>internal/query</code>).</p>
+<p>Storage is pluggable behind repository ports
+(<code>internal/ports</code>). SQLite is the default; Postgres (with an
+optional pgvector column), MySQL, local and remote libSQL and an
+in-memory store are the others (<code>internal/store/*</code>). The
+SQLite runtime schema is created in
+<code>internal/store/sqlite/db.go</code>;
+<code>sql/sqlite/schema.sql</code> is the sqlc codegen reference and
+says it is never applied to a live database
+(<code>sql/sqlite/schema.sql:84-95</code>).</p>
+<p>Every durable write goes through an axi-go kernel.
+<code>internal/govwrite</code> and the library's
+<code>governed_writes.go</code> register one action per write kind, each
+auto-approved as <code>EffectWriteLocal</code>, each emitting an
+evidence record (<code>internal/govwrite/govwrite.go:1-25</code>,
+<code>:50-53</code>). An AST test fails closed on any repository method
+called from a delivery adapter that is not on a read-only allow-list
+(<code>cmd/mnemos/no_bypass_test.go:14-27</code>).</p>
+<p>Tenancy is per request under <code>serve --require-tenant</code>.
+Postgres isolates by row with a <code>tenant</code> column and row-level
+security; SQLite, MySQL and local libSQL by a namespace derived from the
+tenant id; remote libSQL and memory refuse multi-tenant mode
+(<code>internal/store/tenancy.go:9-60</code>). Locally, a global brain
+and a per-repository overlay brain are separate databases merged at
+recall (<code>cmd/mnemos/hook.go:259-312</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the binary and a database file.
+<code>brew install</code>, <code>go install</code> or Docker, then
+<code>mnemos init</code> wires the Claude Code hooks. No API key is
+needed to store or recall: extraction and contradiction detection have
+rule-based paths and recall falls back to BM25. An LLM or embedding
+provider adds LLM extraction, embeddings and grounded answers. The store
+is SQLite and inspectable with any SQLite client;
+<code>mnemos audit</code> exports episodes, beliefs, evidence and
+associations as JSON (<code>cmd/mnemos/audit.go:13-27</code>). A hosted
+deployment needs a JWT secret, TLS at the ingress and, for row-level
+tenancy, Postgres.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>hookCapture</code> drains the
+transcript in 20 KiB chunks at SessionEnd; Stop and PreCompact capture
+incrementally (<code>cmd/mnemos/hook.go:662-690</code>).
+<code>process_text</code>, <code>remember_episode</code> and the REST
+<code>/v1/episodes</code> write episodes directly.
+<code>runGitContextIngest</code> turns commits into episodes timestamped
+with the committer date
+(<code>cmd/mnemos/gitcontext.go:286-291</code>).</li>
+<li><strong>Extraction and persistence.</strong>
+<code>internal/pipeline</code> runs extraction, then
+<code>CollapseKnownClaims</code> folds restatements onto live claims
+(<code>internal/pipeline/known_claims.go:72-90</code>,
+<code>:180-207</code>), sets <code>valid_from</code> from the earliest
+evidence episode (<code>internal/pipeline/pipeline.go:197-229</code>),
+and persists through the governed writer.</li>
+<li><strong>Retrieval.</strong> <code>Engine.AnswerWithOptions</code>
+ranks episodes by BM25 and cosine, fused by reciprocal rank
+(<code>internal/query/engine.go:75-79</code>, <code>:685-758</code>),
+takes their claims, optionally expands over relationship edges
+(<code>:1410-1462</code>), and passes every candidate through
+<code>admitClaims</code>
+(<code>internal/query/admission.go:85-216</code>).</li>
+<li><strong>Context injection.</strong> <code>hookRecall</code> runs
+before each prompt with a 12-second budget, queries the global and
+repository brains, demotes contested and session-local claims, and emits
+the block (<code>cmd/mnemos/hook.go:259-312</code>,
+<code>:394-436</code>). <code>memory_context</code> builds the same
+block on request through <code>BuildContextBlock</code>, which shares
+<code>recallPopulation</code>
+(<code>internal/query/admission.go:230-238</code>).</li>
+<li><strong>Correction.</strong> <code>forget</code>,
+<code>memory_deprecate</code>, <code>memory_resolve_dissonance</code>,
+<code>restore</code>, <code>retract_episode</code> and
+<code>unretract_episode</code> are MCP tools
+(<code>cmd/mnemos/mcp.go:680-735</code>); retraction is in
+<code>internal/govwrite/retract.go</code> and
+<code>internal/retraction</code>.</li>
+<li><strong>Hard delete.</strong> <code>cascadeDeleteClaim</code>
+deprecates first, strips edges, embedding and entity links, then removes
+the claim with every history row
+(<code>internal/govwrite/lifecycle.go:205-258</code>,
+<code>internal/store/sqlite/claim_repository.go:821-869</code>).</li>
+<li><strong>Background.</strong> The SessionStart hook calls
+<code>maybeSleep</code>, a daily detached consolidation
+(<code>cmd/mnemos/hook.go:535-538</code>);
+<code>Memory.Consolidate</code> is the pass
+(<code>memory_impl.go:1121</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>claims</code> holds the belief and its trust inputs:
+<code>status</code>, <code>confidence</code>, <code>trust_score</code>
+with the model version and instant it was computed at,
+<code>valid_from</code> and <code>valid_to</code>,
+<code>last_verified</code> and <code>last_confirmed</code>,
+<code>half_life_days</code>, scope context (<code>scope_service</code>,
+<code>scope_env</code>, <code>scope_team</code>),
+<code>visibility</code>, <code>lifecycle</code>,
+<code>durability</code>, <code>text_key</code> for the restatement
+check, <code>merged_into</code> for dedupe redirects, and
+<code>archived_at</code>
+(<code>internal/store/sqlite/db.go:96-157</code>). Test-result claims
+carry their own pass and fail counts.</p>
+<p>History is split by field rather than kept in one log.
+<code>claim_versions</code> takes a numbered snapshot of text,
+confidence and status on every upsert; <code>claim_status_history</code>
+a from/to row with reason and actor; <code>claim_validity_history</code>
+every change to <code>valid_to</code> or <code>archived_at</code>;
+<code>claim_credit_history</code> and
+<code>claim_trust_input_history</code> the trust inputs; and
+<code>closed_claim_evidence</code> and <code>closed_relationships</code>
+the links that retraction and merges ended
+(<code>internal/store/sqlite/db.go:219-320</code>,
+<code>:389-405</code>). Postgres has every one of these except
+<code>claim_versions</code>
+(<code>internal/store/postgres/claim_repository.go:362-366</code>).</p>
+<p><code>cognitive_journal</code> is an append-only table of what the
+learning mechanisms did: consolidation passes, per-belief trust moves,
+health snapshots, and one row per retraction and un-retraction
+(<code>internal/domain/journal.go:9-21</code>,
+<code>internal/domain/retraction.go:10-33</code>).</p>
+<p><code>event_dependencies</code> records that one episode cites or
+copies another. Removing a dependency by hand sets
+<code>removed_at</code> and leaves the row, and the detector's
+<code>INSERT OR IGNORE</code> on the pair's key cannot re-add it
+(<code>internal/store/sqlite/event_dependency_repository.go:38-45</code>,
+<code>:122-125</code>). Revivals move the closed interval to
+<code>event_dependency_history</code>.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Recall starts from episodes, not claims. BM25 over FTS5 (or
+<code>ts_rank_cd</code> on Postgres) and cosine over stored embeddings
+each rank episodes, and RRF with k=60 fuses the two lists without
+normalising their scales
+(<code>internal/query/engine.go:670-758</code>). Without embeddings,
+BM25 alone ranks. Claims linked to the top episodes become candidates;
+<code>hops</code> widens them over <code>supports</code> and other
+relationship edges.</p>
+<p>Every candidate passes one admission function, whichever way it
+arrived (<code>internal/query/admission.go:10-26</code>), in this order
+(<code>:85-216</code>):</p>
+<ul>
+<li>drop deprecated and session-local claims, then rescore
+credibility;</li>
+<li>keep only an entity's claims, if asked;</li>
+<li>match the scope context, then apply the visibility tier;</li>
+<li>match lifecycle, if asked, and drop claims below
+<code>min_trust</code>, if set;</li>
+<li>drop claims whose valid time is closed or that were archived, unless
+history is requested or an <code>at</code> instant is given;</li>
+<li>drop claims recorded after <code>recorded_as_of</code>, if set.</li>
+</ul>
+<p>The comment above the function records that hop results once bypassed
+every one of these filters.</p>
+<p>When a recall is insufficient, a corrective pass rescans the corpus
+if the caller's deadline leaves room
+(<code>internal/query/engine.go:600-660</code>). Write-backs on recall,
+Hebbian strengthening, reconsolidation and inhibition of losers are
+options a caller turns on; the recall hook passes none
+(<code>cmd/mnemos/hook.go:315-334</code>).</p>
+<p>The hook's output is ordered, not filtered, by status: contested and
+session-local claims move below the rest
+(<code>cmd/mnemos/hook.go:394-436</code>). With
+<code>consumer=agent</code>, the engine resolves a contradiction by
+trust and drops the loser from the returned set without writing anything
+(<code>internal/query/engine.go:1022</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The hook writes happen after the turn. Capture runs at Stop,
+PreCompact and SessionEnd, so recall in the next prompt sees what the
+previous capture finished extracting; an LLM extraction of a 20 KiB
+chunk is the lag. Recall itself blocks the prompt for up to 12 seconds
+and fails open.</p>
+<p>Writes append. A restatement adds an evidence link to the live claim;
+a new belief adds a row; a status change rewrites the column and appends
+history. Semantic dedupe in the sleep pass folds a near-duplicate into a
+winner and leaves the loser as a deprecated redirect with its evidence
+links closed, not deleted
+(<code>internal/pipeline/semantic_dedupe.go:349-450</code>,
+<code>internal/store/sqlite/claim_repository.go:779-809</code>).</p>
+<p>The sleep pass rewrites trust for the whole store on each run:
+recompute, credit assignment from resolved expectations, salience,
+replay selection, forgetting below a trust floor, forgetting refuted
+beliefs, and lesson and playbook synthesis
+(<code>memory_impl.go:1121-1260</code>). Locally a SessionStart hook
+starts it detached when 20 hours have passed since the last run, and
+<code>mnemos serve</code> runs it every 20 hours by default
+(<code>cmd/mnemos/sleep_schedule.go:29-32</code>,
+<code>cmd/mnemos/serve_sleep.go:70-81</code>). Its cost scales with the
+store.</p>
+<p>Agent-generated facts are not separated from observed ones at write
+time. <code>remember_belief</code> writes a claim the agent states,
+<code>process_text</code> extracts from text the agent supplies, and
+<code>recall_exposures</code> records which beliefs the hook showed to
+which session so a later capture repeating them can be told apart; its
+own schema comment says nothing reads the rows into trust yet
+(<code>sql/sqlite/schema.sql:333-338</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>mnemos mcp</code> registers 75 tools
+(<code>cmd/mnemos/mcp.go</code>, <code>mcp_*.go</code>). Reads include
+<code>query_knowledge</code>, <code>recall</code>,
+<code>recall_at_time</code>, <code>search_passages</code>,
+<code>memory_context</code>, <code>belief_history</code> and
+<code>belief_provenance</code>. Writes include <code>remember</code>,
+<code>remember_belief</code>, <code>process_text</code>,
+<code>forget</code>, <code>memory_deprecate</code>,
+<code>memory_resolve_dissonance</code>, <code>memory_promote</code>,
+<code>set_belief_lifecycle</code>, <code>restore</code>,
+<code>retract_episode</code> and <code>unretract_episode</code>. The
+model holds every correction verb.</p>
+<p>For Claude Code, <code>mnemos init</code> installs hooks: recall on
+UserPromptSubmit, a brief and the daily sleep on SessionStart, capture
+on Stop, PreCompact and SessionEnd
+(<code>cmd/mnemos/hooks_install.go</code>,
+<code>cmd/mnemos/hook.go</code>). The agent calls nothing for the
+default loop. Other agents use MCP, REST or gRPC, and the README's
+five-line Python example uses REST with a bearer token.</p>
+<p><code>memory_escalate</code> is described as recording an escalation
+verdict so the audit trail captures who escalated and why
+(<code>cmd/mnemos/mcp.go:694-699</code>). The handler returns a verdict
+struct and writes nothing (<code>cmd/mnemos/mcp.go:2081-2098</code>,
+<code>internal/query/engine.go:2769-2795</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Trust state.</strong> <code>claims.status</code> carries the
+mark: <code>deprecated</code> is withheld from recall and from the
+Context Block, and the gate is shared by direct hits and hop expansion
+(<code>internal/query/admission.go:85-96</code>, <code>:235-238</code>;
+<code>internal/query/contextblock.go:222-230</code>).
+<code>contested</code> is the epistemic state the project chose not to
+withhold: the comment says hiding it would silently pick a side
+(<code>internal/query/admission.go:92-96</code>). <code>lifecycle</code>
+(<code>candidate</code>, <code>promoted</code>, <code>superseded</code>)
+filters only when a caller names a value, and its own comment says
+mnemos enforces no transitions
+(<code>internal/domain/types.go:112-123</code>).</p>
+<p><strong>Human review is withheld.</strong> The lifecycle comment
+calls <code>promoted</code> a value a human sets, and the agent sets it
+through <code>set_belief_lifecycle</code>
+(<code>cmd/mnemos/mcp_beliefops.go:75-80</code>).
+<code>memory_resolve_dissonance</code> lets the agent pick a
+contradiction's winner (<code>cmd/mnemos/mcp.go:687-692</code>). The
+kernel's approval gate engages only for
+<code>EffectWriteExternal</code>, and the test exercising it says Mnemos
+has no such tool (<code>cmd/mnemos/axi_approval_test.go:14-21</code>).
+No state waits for an actor the agent cannot be.</p>
+<p><strong>Tombstone is withheld.</strong> The store has a value-keyed
+tombstone, on the wrong object. A removed source dependency stays as a
+row keyed on the episode pair, so detection cannot re-add it
+(<code>sql/sqlite/schema.sql:286-292</code>), and a test pins that
+re-detection does not resurrect it
+(<code>internal/pipeline/late_citation_tombstone_test.go:13-19</code>).
+A deprecated claim has nothing equivalent: the restatement lookup reads
+live claims only, and a retired belief's text comes back as a new active
+claim (<code>internal/pipeline/known_claims.go:24-31</code>). Forgetting
+a belief therefore lasts until the next capture extracts it.</p>
+<p><strong>Audit is withheld: three records, none complete.</strong>
+<code>claim_versions</code> snapshots text, confidence, status and
+writer on every SQLite upsert, and <code>claim_status_history</code>
+takes a from/to row with reason and actor on every status change
+(<code>internal/store/sqlite/claim_repository.go:164-186</code>,
+<code>internal/store/sqlite/db.go:389-405</code>). Neither sees
+<code>SetLifecycle</code>, which updates the row in place
+(<code>internal/store/sqlite/claim_repository.go:436-446</code>).
+Postgres has no <code>claim_versions</code> table
+(<code>internal/store/postgres/claim_repository.go:362-366</code>).
+<code>DeleteCascade</code> removes the claim's version, status,
+validity, credit and trust history in the same transaction as the row
+and leaves no receipt in the store (<code>:828-869</code>).</p>
+<p>The kernel's JSONL evidence chain covers every governed write,
+deletes and lifecycle changes included, appended <code>O_APPEND</code>
+and outside the tables a delete clears
+(<code>internal/kernel/audit_open_unix.go:18-20</code>). It is off
+unless <code>MNEMOS_AXI_EVIDENCE_LOG</code> or an operator path is set
+(<code>internal/kernel/evidence_sink.go:15-19</code>,
+<code>:52-83</code>), so the default store keeps no record a lifecycle
+change or a hard delete happened.</p>
+<p><strong>Bitemporal is withheld: on the main write paths valid time is
+the ingest clock.</strong> A claim's <code>valid_from</code> is its
+earliest evidence episode's timestamp
+(<code>internal/pipeline/pipeline.go:197-229</code>). For text, which is
+what the capture hook and <code>process_text</code> send, that timestamp
+is the input's <code>CreatedAt</code>, set from the clock at ingest
+(<code>internal/parser/normalizer.go:177</code>,
+<code>internal/ingest/input_service.go:83</code>). The transcript time
+the hook passes as <code>At</code> only anchors relative dates in the
+claim text (<code>cmd/mnemos/mcp.go:92-96</code>,
+<code>cmd/mnemos/hook.go:775</code>). MCP <code>remember</code> stamps
+the episode and <code>valid_from</code> with <code>now</code> and offers
+no valid-from field (<code>cmd/mnemos/mcp.go:2209-2215</code>,
+<code>:2330-2352</code>).</p>
+<p>A writer-supplied valid time reaches the store on secondary paths:
+git ingest uses the commit date
+(<code>cmd/mnemos/gitcontext.go:290</code>), REST
+<code>/v1/episodes</code> parses the caller's <code>timestamp</code>
+(<code>cmd/mnemos/serve.go:1526-1545</code>), and the library's claim
+route takes <code>valid_from</code>
+(<code>http/handler.go:140-156</code>). Recall filters valid time with
+<code>at</code> and record time with <code>recorded_as_of</code>
+independently (<code>internal/query/admission.go:182-213</code>), and
+the closed-link tables let a recorded-as-of read rebuild the evidence a
+claim had. The record axis is real; the valid axis, for what the agent
+captures, repeats it.</p>
+<p><strong>Scope.</strong> The per-claim context filter runs in Go after
+rows return; the schema says no SQL statement filters
+<code>claims.scope_service</code>
+(<code>sql/sqlite/schema.sql:84-87</code>). On Postgres the tenant
+boundary is row-level security on every memory table, failing closed
+when the connection has no tenant
+(<code>internal/store/postgres/schema.sql:694-727</code>). The global
+and repository brains are separate files.</p>
+<p><strong>Provenance and injection.</strong> Every claim traces to
+episodes and every episode to a source input, so a poisoned source can
+be retracted and its beliefs withdrawn. <code>internal/extract</code>
+and <code>internal/pipeline</code> hold no screen for instruction-like
+text before extraction, and the agent can write claims directly.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The test suite is large and often written against a named regression.
+The negative cases that matter here have positive controls in the same
+fixture: <code>TestAnswerExcludesDeprecatedClaims</code> asserts a
+deprecated "cache backend is Memcached" is not recalled and the active
+"Redis" claim is (<code>internal/query/engine_test.go:1614-1648</code>);
+<code>TestRecall_SkipsRetractedEpisodes</code> asserts a retracted
+episode leaves the timeline while the live one stays, and that a read
+recorded before the retraction still sees it
+(<code>internal/query/retracted_test.go:21-80</code>). The hop-admission
+table asserts that scope, visibility, lifecycle, valid time and record
+time each exclude a neighbour while the seed survives
+(<code>internal/query/hop_admission_test.go:140-207</code>).</p>
+<p>Store parity tests run the same assertions against each backend
+(<code>internal/store/*_parity_test.go</code>), and the live Postgres
+and MySQL ones need a database.
+<code>cmd/mnemos/no_bypass_test.go</code> and
+<code>internal/sourceguard</code> read the source's AST to fail on drift
+between hand-kept lists and code.</p>
+<p><code>benchmarks/</code> is a Python harness with adapters for
+Mnemos, Mem0, Zep, Letta and Cognee and suites for contradiction
+detection, LoCoMo, LongMemEval and a real-trace recall seed.
+<code>benchmarks/RESULTS.md</code> records one head-to-head against
+Cognee on local Ollama models, dated 1 December 2026, on in-tree seed
+fixtures of five and three cases. Those sizes measure that the adapters
+run, not recall quality. No paper accompanies the project;
+<code>docs/notes</code> cites papers as research inputs. I ran none of
+it.</p>
+<p>The suite pins relearning as intended:
+<code>TestPersistArtifacts_RelearnedBeliefIsLinkedToTheRetiredClaim</code>
+asserts a deprecated belief's text, captured again, comes back as a new
+claim linked <code>derived_from</code> the old one
+(<code>internal/pipeline/known_claims_test.go:330-345</code>). No
+committed case asserts what a person would want after
+<code>forget</code>: that the sentence, captured again, stays out of
+recall.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Retract the source, not the belief.</strong> Withdraw an
+episode, deprecate every claim it alone supported, rescore the rest, and
+return the list of decisions that cited what was withdrawn.</li>
+<li><strong>Put every admission filter in one function</strong> and
+route every entry into the answer set through it, hop expansion
+included.</li>
+<li><strong>Take valid time from the evidence.</strong> The earliest
+source timestamp is a defensible <code>valid_from</code>, but only if
+the episode carries the source's time; a transcript line's timestamp is
+the one to keep.</li>
+<li><strong>Close links instead of deleting them,</strong> with
+<code>closed_at</code> and a reason, so a read as of an earlier instant
+can rebuild the evidence a belief had.</li>
+<li><strong>Fail a test on any repository mutator not on a read-only
+allow-list,</strong> so a new writer cannot skip the governed path
+silently.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Keying the restatement check on live claims only.</strong> A
+retired belief's text becomes a new active claim; keep a value-keyed
+rejection the extractor consults.</li>
+<li><strong>Giving the agent the verbs that settle
+disagreement.</strong> Resolve and promote are review decisions; put
+them where the producer cannot reach.</li>
+<li><strong>A complete audit behind an opt-in flag and a partial one by
+default.</strong> Readers of the default store cannot tell a lifecycle
+change or a hard delete ever happened.</li>
+<li><strong>Stamping an episode with the ingest clock when the source
+has its own time.</strong> Valid time then repeats record time on the
+path most writes take.</li>
+<li><strong>A tool description promising a record the handler does not
+write.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team that runs coding agents against shared repositories
+and wants to correct what memory believes by fixing its sources: retract
+the bad document, see what moved, read the brain as of an earlier date.
+It assumes an operator who will read ADRs and tune a sleep pass whose
+cost grows with the store. It does not suit anyone who needs a person to
+approve what the agent believes, or who needs "forget this" to survive
+the next capture of the same sentence.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Relearning a retired belief is intended (#393). Would a forget by a
+person, as distinct from a merge or a sweep, warrant a value-keyed
+refusal the restatement lookup consults?</li>
+<li>Should <code>memory_escalate</code> persist the verdict its
+description promises, and should an escalated claim wait anywhere?</li>
+<li>Will the evidence chain become the default, or move into the store,
+so a hard delete leaves a receipt?</li>
+<li>Does any read path use <code>recall_exposures</code> in trust yet,
+or only diagnostics?</li>
+<li>Is <code>claim_versions</code> intended for Postgres?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>internal/store/sqlite/db.go</code>,
+<code>internal/store/sqlite/claim_repository.go</code>,
+<code>internal/store/sqlite/validity_history.go</code>,
+<code>internal/store/sqlite/event_dependency_repository.go</code>,
+<code>internal/store/postgres/schema.sql</code>,
+<code>internal/store/tenancy.go</code>,
+<code>sql/sqlite/schema.sql</code>.</li>
+<li><strong>Domain:</strong> <code>internal/domain/types.go</code>,
+<code>internal/domain/retraction.go</code>,
+<code>internal/domain/journal.go</code>,
+<code>internal/domain/lesson.go</code>.</li>
+<li><strong>Write path:</strong>
+<code>internal/pipeline/pipeline.go</code>,
+<code>internal/pipeline/known_claims.go</code>,
+<code>internal/pipeline/semantic_dedupe.go</code>,
+<code>internal/extract/engine.go</code>,
+<code>internal/govwrite/*.go</code>, <code>governed_executors.go</code>,
+<code>internal/kernel/*.go</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>internal/query/engine.go</code>,
+<code>internal/query/admission.go</code>,
+<code>internal/query/contextblock.go</code>,
+<code>internal/query/retracted.go</code>.</li>
+<li><strong>Background:</strong> <code>memory_impl.go</code>
+(<code>Consolidate</code>), <code>cmd/mnemos/serve_sleep.go</code>,
+<code>internal/consolidate</code>.</li>
+<li><strong>Agent surfaces:</strong> <code>cmd/mnemos/mcp.go</code>,
+<code>cmd/mnemos/mcp_beliefops.go</code>,
+<code>cmd/mnemos/hook.go</code>, <code>cmd/mnemos/gitcontext.go</code>,
+<code>http/handler.go</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>internal/query/engine_test.go</code>,
+<code>internal/query/retracted_test.go</code>,
+<code>internal/query/hop_admission_test.go</code>,
+<code>cmd/mnemos/no_bypass_test.go</code>,
+<code>cmd/mnemos/axi_approval_test.go</code>,
+<code>benchmarks/RESULTS.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -i 'tombstone' -- '*.go' ':!*_test.go'</code> —
+the dependency-removal tombstone
+(<code>internal/domain/dependency.go</code>,
+<code>internal/govwrite/dependency_edit.go</code>) and the delete
+cascade's deprecate-first step
+(<code>internal/govwrite/lifecycle.go:147-192</code>); nothing keyed on
+claim text.</li>
+<li><code>git grep -n -E 'INSERT INTO claim_(status_history|versions)' -- internal ':!*_test.go'</code>
+— <code>internal/store/sqlite/claim_repository.go:169</code>,
+<code>:183</code>,
+<code>internal/store/sqlite/claim_versions_repository.go:42</code>,
+<code>internal/store/mysql/claim_repository.go:135</code>; Postgres
+writes status history through a qualified name at
+<code>internal/store/postgres/claim_repository.go:140</code>.
+<code>SetLifecycle</code> is not among the writers.</li>
+<li><code>git grep -c 'claim_versions' -- internal/store/postgres</code>
+— one hit, the comment saying Postgres has no such table.</li>
+<li><code>git grep -n 'EffectWriteExternal' -- ':!*_test.go'</code> —
+<code>CHANGELOG.md</code> and <code>Roadmap.md</code> only; no action
+declares it.</li>
+<li><code>git grep -n -E 'Escalat' -- internal/store ':!*_test.go'</code>
+— no match; control
+<code>git grep -n -E 'Escalat' -- internal/query</code> matches
+<code>engine.go:2769</code>.</li>
+<li><code>git grep -n -E 'evidence_log|EvidenceLog|MNEMOS_AXI_EVIDENCE_LOG' -- ':!*_test.go' ':!CHANGELOG.md'</code>
+— configuration, options and docs; every <code>kernel.Build</code>
+caller passes <code>""</code> or an operator path, and
+<code>newEvidenceSink</code> returns nil when both are empty.</li>
+<li><code>git grep -n -i -E 'prompt.injection|injection|instruction-like|sanitiz' -- internal/extract internal/pipeline internal/ingest cmd/mnemos/hook.go ':!*_test.go'</code>
+— hook comments about context injection and
+<code>sanitizeLLMJSON</code>, which strips model output formatting; no
+screen on episode text.</li>
+<li><code>git grep -n -i -E 'relearn|#393|learned again' -- '*_test.go'</code>
+— restore tests (<code>internal/beliefops/restore_test.go</code>,
+<code>cmd/mnemos/mcp_memory_tools_test.go:157</code>) and
+<code>internal/pipeline/known_claims_test.go:292-345</code>, which
+asserts the relearned claim is written; no case recalls after a
+relearn.</li>
+<li><code>git grep -l -i -E 'arxiv|bibtex|@article|doi\.org' -- README.md docs</code>
+— <code>docs/notes/RESEARCH-brain-enhancements.md</code> only;
+<code>git ls-files | grep -i citation</code> lists two pipeline test
+files and no CITATION file.</li>
+<li><code>git grep -n -E 'ValidFrom *=[^=]|ValidFrom:' -- ':!*_test.go' ':!benchmarks'</code>
+— <code>cmd/mnemos/mcp.go:2352</code> and
+<code>cmd/mnemos/floatback.go:339</code> set <code>now</code>;
+<code>internal/pipeline/pipeline.go:224</code> the earliest evidence
+timestamp; <code>http/handler.go:154</code>,
+<code>governed_executors.go:264</code>, <code>info.go:115</code> and
+<code>cmd/mnemos/mcp_beliefops.go:269</code> a caller's value; the rest
+are reads, DTOs, a copy in <code>internal/govwrite/revise.go:174</code>
+and benchmark corpora.</li>
+<li><code>git ls-files | grep -c -E '_test\.go$'</code> — 615.
+<code>git ls-files | grep -c -E '^bench'</code> — 48.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/klarlabs-studio/mnemos/commit/bb82faa6c5a0668b8e9b6934b73c6993aed0bd1f"><code class="commit-id" title="bb82faa6c5a0668b8e9b6934b73c6993aed0bd1f">bb82faa6…</code></a>
+— first report, at bb82faa (<em>fix(cli): make missing evidence
+actionable</em>, #606, tagged v0.140.2, dated 9 December 2026). Three
+marks: <code>trust_state</code>, <code>scope_enforced</code> and
+<code>negative_eval</code>; <code>tombstone</code>,
+<code>human_review</code>, <code>audit_log</code> and
+<code>bitemporal</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: a Makefile, AGENTS.md and CLAUDE.md, and three unpinned
+dependency surfaces, with nothing executed. Read only; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
