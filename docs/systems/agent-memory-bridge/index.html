@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local SQLite MCP server for
+coding agents that keeps project decisions, replaces revised ones in
+recall, and stages unreviewed candidates in a hidden lane.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Agent Memory
+Bridge — Agent Memory Atlas">
+    <meta property="og:description" content="A local SQLite MCP server
+for coding agents that keeps project decisions, replaces revised ones in
+recall, and stages unreviewed candidates in a hidden lane.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Agent Memory
+Bridge — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local SQLite MCP server
+for coding agents that keeps project decisions, replaces revised ones in
+recall, and stages unreviewed candidates in a hidden lane.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Agent Memory Bridge — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Agent Memory Bridge",
+      "description": "A local SQLite MCP server for coding agents that keeps project decisions, replaces revised ones in recall, and stages unreviewed candidates in a hidden lane.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Local MCP memory for coding agents that
+hides revised decisions and stages unreviewed candidates</p>
+          <h1>Agent Memory Bridge</h1>
+          <p class="document-deck">A local SQLite MCP server for coding
+agents that keeps project decisions, replaces revised ones in recall,
+and stages unreviewed candidates in a hidden lane.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/zzhang82/Agent-Memory-Bridge">
+              <span>Source</span>
+              <strong>zzhang82/Agent-Memory-Bridge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/zzhang82/Agent-Memory-Bridge/commit/ec37a3de0422432e0732edc2d9010f683d8f5bde" title="ec37a3de0422432e0732edc2d9010f683d8f5bde">
+              <span>Analyzed revision</span>
+              <code>ec37a3de…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/zzhang82--Agent-Memory-Bridge" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>zzhang82--Agent-Memory-Bridge</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>50,058
+lines of Python in 102 modules under src/agent_mem_bridge; the memory
+core is repository.py (967 lines), query.py (1,230),
+recall_eligibility.py (232), revisions.py (341), learning_candidates.py
+(311) and schema.py (3,533)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>419
+commits from 5 April to 14 December 2026; version 0.39.1, schema
+v12</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>121
+test modules with 1,135 test functions (45,546 lines) under tests/, run
+by CI on Linux, Windows and macOS for Python 3.11 to 3.14</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Agent Memory Bridge (AMB) is a local MCP server, backed by one SQLite
+file, that keeps project decisions for coding agents and shares them
+across Claude Code, Cursor, Codex and other clients. Its notable
+mechanism is correction: <code>revise</code> writes a successor and a
+<code>memory_revisions</code> link, and every recall arm then drops the
+predecessor while a historical mode still returns it, with a committed
+test per arm. Its weakness is the gate in front of that store: the agent
+writes durable memory directly through <code>store</code>, and the
+hidden review lane it ships has no path that moves an approved candidate
+out.</p>
+<p>The code and docs state their own boundaries. A <em>derived</em> view
+(FTS, embeddings, task memory, Explorer) is kept apart from
+<em>authority</em> (SQLite rows), and the docs name what each layer does
+not prove. Much of the tree is release machinery, a run ledger with
+verification receipts, and benchmark harnesses over synthetic fixtures.
+The memory itself is a namespaced table, a revision table, a tombstone
+table and an eligibility filter, and that is what this report reads.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a row of text the agent chose to store. The recommended
+shape is a structured record — <code>record_type: decision</code>,
+<code>claim:</code>, <code>reason:</code> — and the README tells the
+user to paste a rule asking the agent to store when the user confirms
+(<code>README.md:105-109</code>). Nothing extracts or summarises by
+default. The system treats a stored row as current until something hides
+it.</p>
+<p>Six things change what default recall returns, and only
+<code>forget</code> removes a row:</p>
+<ul>
+<li><strong>Revision.</strong>
+<code>revise(id, replacement_content)</code> inserts a successor,
+appends <code>supersedes: &lt;id&gt;</code> to its content, and records
+<code>(predecessor_id, successor_id, actor, reason)</code> in
+<code>memory_revisions</code>
+(<code>src/agent_mem_bridge/revisions.py:156-326</code>). The
+predecessor stays in the table and leaves default recall
+(<code>src/agent_mem_bridge/recall_eligibility.py:128-157</code>).</li>
+<li><strong>A relation edge.</strong> A current record whose content
+names another in <code>supersedes:</code> or <code>contradicts:</code>
+hides that target from default recall
+(<code>src/agent_mem_bridge/recall_eligibility.py:160-212</code>).</li>
+<li><strong>A procedure status line.</strong> A record tagged
+<code>kind:procedure</code> whose <code>status:</code> normalises to
+<code>stale</code>, <code>replaced</code> or <code>unsafe</code> is
+dropped
+(<code>src/agent_mem_bridge/procedure_governance.py:13-39</code>,
+<code>src/agent_mem_bridge/recall_eligibility.py:215-232</code>). The
+status is written in the content and no path changes it on an existing
+row.</li>
+<li><strong>The candidate lane.</strong> A row carrying
+<code>kind:learning-candidate</code> or
+<code>kind:learning-review</code> gets
+<code>is_learning_candidate = 1</code> at insert
+(<code>src/agent_mem_bridge/repository.py:278</code>) and is excluded
+from every read unless the caller's tag filter asks for it
+(<code>src/agent_mem_bridge/query.py:812-814</code>,
+<code>:861-867</code>).</li>
+<li><strong>Forget.</strong> <code>forget(id)</code> deletes the row and
+every record linked to it by a machine-owned edge, writes one
+<code>memory_tombstones</code> row per deleted id, and marks surviving
+dependents <code>lineage_status = 'degraded'</code>
+(<code>src/agent_mem_bridge/repository.py:564-623</code>).</li>
+<li><strong>Validity.</strong> <code>valid_from</code> and
+<code>valid_until</code> lines are parsed into
+<code>memory_metadata</code>; recall labels a row <code>current</code>,
+<code>future</code>, <code>expired</code> or <code>invalid</code>
+(<code>src/agent_mem_bridge/relation_metadata.py:39-56</code>) and
+returns it. Only the CLI task-memory assembly suppresses non-current
+rows (<code>src/agent_mem_bridge/task_memory.py:982-995</code>).</li>
+</ul>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — The agent's store decides the lane by its own tags; revise and relation edges hide rows from default recall, forget deletes them, and the review receipt never moves a candidate</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: The agent&#39;s store decides the lane by its own tags; revise and relation edges hide rows from default recall, forget deletes them, and the review receipt never moves a candidate
+flowchart TD
+  agent[&quot;Agent calls store&lt;br/&gt;tags chosen by caller&quot;]
+  agent --&gt;|&quot;no candidate tag&quot;| row[&quot;memories row&lt;br/&gt;candidate flag 0&quot;]
+  agent --&gt;|&quot;kind:learning-candidate&quot;| lane
+  cli[&quot;CLI audits and&lt;br/&gt;lifecycle capture&quot;] --&gt; lane[&quot;Hidden lane&lt;br/&gt;candidate flag 1&quot;]
+  lane --&gt; receipt[&quot;Review receipt row&lt;br/&gt;only writer: a&lt;br/&gt;benchmark fixture&quot;]
+  receipt --&gt;|&quot;approved:&lt;br/&gt;flag unchanged&quot;| lane
+  row --&gt; rev[&quot;revise: successor row,&lt;br/&gt;predecessor kept,&lt;br/&gt;memory_revisions link&quot;]
+  row --&gt; fg[&quot;forget: hard delete,&lt;br/&gt;tombstone keyed on id,&lt;br/&gt;dependents degraded&quot;]
+  rev --&gt; rec[&quot;recall: namespace = ?&lt;br/&gt;and candidate flag 0&quot;]
+  row --&gt; rec
+  rec --&gt; elig[&quot;Drop predecessors,&lt;br/&gt;supersedes and&lt;br/&gt;contradicts targets,&lt;br/&gt;stale or unsafe procedures&quot;]
+  elig --&gt; out[&quot;Returned with labels;&lt;br/&gt;expired and degraded&lt;br/&gt;rows still returned&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>AMB is a Python package, <code>agent-memory-bridge</code>, whose only
+runtime dependency is the MCP SDK (<code>pyproject.toml:22-24</code>).
+<code>serve</code> runs the MCP server on stdio; an optional Streamable
+HTTP transport adds bearer or RBAC tokens and a JSONL audit stream kept
+out of SQLite (<code>src/agent_mem_bridge/http_transport.py</code>,
+<code>src/agent_mem_bridge/gateway/</code>). Everything durable is one
+SQLite database in WAL mode with foreign keys on
+(<code>src/agent_mem_bridge/storage.py:1146-1156</code>). Operational
+logs are rotating JSONL files beside it
+(<code>src/agent_mem_bridge/storage.py:1173-1191</code>).</p>
+<p>The schema, at v12, carries more than memory: <code>memories</code>
+and its projections (<code>memory_metadata</code>,
+<code>memory_tags</code>, <code>memory_edges</code>,
+<code>memory_annotations</code>, <code>memory_revisions</code>,
+<code>memory_tombstones</code>, <code>memory_embeddings</code>), a run
+ledger whose tables refuse updates and deletes by trigger, an
+append-only <code>retrieval_feedback</code> table, and a
+<code>state_*</code> lane for versioned release state
+(<code>src/agent_mem_bridge/schema.py:1146-1404</code>,
+<code>:1589-1676</code>, <code>:2473-2545</code>,
+<code>:3204-3458</code>). The release-state writers —
+<code>transition_status</code>, <code>assign_owner</code>,
+<code>restore</code> — are called only from tests.</p>
+<p>An opt-in <code>service</code> command runs reflex and consolidation
+on a poll loop (<code>src/agent_mem_bridge/service.py:182-240</code>);
+both default to off (<code>src/agent_mem_bridge/paths.py:544-549</code>,
+<code>:634-639</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing needs to run besides the process. No API key is required for
+any memory operation; semantic and hybrid retrieval need an embedding
+command the operator configures, and the bundled provider is a token
+hash for tests. The install is one
+<code>uvx agent-memory-bridge serve</code> line, or a Claude Code plugin
+that also installs hooks. The store is SQLite: readable with any client,
+backed up through <code>backup</code>, <code>verify-backup</code> and
+<code>restore</code> CLI commands. A hand edit to <code>memories</code>
+bypasses the FTS row and the projections, which the write paths update
+in the same transaction. Every client on a machine shares one home
+unless <code>AGENT_MEMORY_BRIDGE_HOME</code> says otherwise.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> MCP <code>store</code>
+(<code>src/agent_mem_bridge/server.py:106-264</code>) normalises
+placeholder arguments and fills provenance from the environment, then
+<code>store_entry</code>
+(<code>src/agent_mem_bridge/repository.py:243-470</code>) merges tags
+from title and content, sets the candidate flag from tags
+(<code>:278</code>), returns the existing row when the exact content
+hash already exists in the namespace (<code>:286-296</code>), and
+otherwise inserts the row, its insertion sequence, its projection and
+its FTS entry in one transaction.</li>
+<li><strong>Retrieval.</strong> <code>MemoryStore.recall</code>
+(<code>src/agent_mem_bridge/storage.py:482-653</code>) fetches up to
+five times the limit, applies the eligibility filter, and refetches with
+the dropped ids excluded until the limit fills (<code>:102-152</code>).
+Candidates come from <code>recall_candidates</code>
+(<code>src/agent_mem_bridge/query.py:31-177</code>), which picks FTS,
+LIKE, filter-only or semantic arms, each built on
+<code>build_filters</code> (<code>:792-858</code>).</li>
+<li><strong>Context assembly.</strong> None on the MCP path; the agent
+receives JSON items. The Claude Code plugin's hooks
+(<code>plugins/amb/hooks/hooks.json</code>) run
+<code>trigger-hook</code>, which injects text telling the agent when to
+call <code>recall</code> and never recalls itself
+(<code>src/agent_mem_bridge/triggers.py:484-491</code>). The opt-in
+<code>lifecycle-hook</code> recalls three items per prompt and wraps
+them as "Untrusted governed context"
+(<code>src/agent_mem_bridge/lifecycle_activation.py:515-523</code>,
+<code>:552-597</code>).</li>
+<li><strong>Correction.</strong> <code>revise_entry</code>
+(<code>src/agent_mem_bridge/revisions.py:156-326</code>) refuses
+hidden-lane rows and reserved policy tags, deduplicates the successor on
+exact content, and writes the revision link under
+<code>BEGIN IMMEDIATE</code>. <code>forget_entry</code>
+(<code>src/agent_mem_bridge/repository.py:507-561</code>) computes the
+machine-owned closure, deletes it, and writes tombstones.
+<code>promote_entry</code>
+(<code>src/agent_mem_bridge/promotion.py:35-151</code>) rewrites the
+row's title, content and tags in place (<code>:98-112</code>).</li>
+<li><strong>Review.</strong> <code>store_learning_candidate</code> and
+<code>store_learning_review</code>
+(<code>src/agent_mem_bridge/learning_candidates.py:18-138</code>) write
+hidden rows. <code>review-queue</code> and <code>review-workflow</code>
+CLI commands render read-only reports
+(<code>src/agent_mem_bridge/review_queue.py</code>,
+<code>src/agent_mem_bridge/review_workflow.py</code>).</li>
+<li><strong>Tests.</strong>
+<code>tests/test_default_recall_eligibility.py</code>,
+<code>tests/test_revisions.py</code>,
+<code>tests/test_forget_lineage.py</code>,
+<code>tests/test_learning_candidates.py</code>,
+<code>tests/test_http_gateway_rbac.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>memories(id, namespace, kind memory|signal, title, content, tags_json,
+         session_id, actor, correlation_id, source_app, source_client,
+         source_model, client_session_id, client_workspace, client_transport,
+         signal_status, claimed_by, lease_expires_at, expires_at, ...,
+         is_learning_candidate, lineage_status intact|degraded,
+         lineage_issues_json, content_hash, exact_content_hash, created_at)
+memory_metadata(memory_id, record_type, status, confidence, confidence_label,
+                valid_from, valid_until, validation_issues_json)
+memory_edges(source_id, target_id, relation, machine_owned, target_exists)
+memory_revisions(predecessor_id, successor_id, actor, reason, created_at)
+memory_annotations(memory_id, title_before, title_after, added_tags_json, ...)
+memory_tombstones(forgotten_id, namespace, kind, deleted_at, root_forget_id, cause)</code></pre>
+<p>(<code>src/agent_mem_bridge/schema.py:1146-1187</code>,
+<code>:1313-1404</code>.) Every provenance column is a caller
+declaration; SECURITY.md says AMB does not authenticate which client,
+model or user wrote a row. <code>memory_metadata</code> is a projection
+of <code>key: value</code> lines in the content, so <code>status</code>,
+<code>confidence</code> and validity are whatever the writer typed,
+validated against closed vocabularies
+(<code>src/agent_mem_bridge/record_projection.py:95-124</code>).
+Annotation and insertion rows reference
+<code>memories(id) ON DELETE CASCADE</code> and go with the row on
+forget; revision and tombstone rows do not.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Default retrieval is lexical: FTS5 <code>MATCH</code> ordered by
+<code>bm25</code>, then <code>rerank_items</code>, a hand-weighted score
+over phrase match, token coverage and title precision
+(<code>src/agent_mem_bridge/query.py:603-648</code>,
+<code>:987-1036</code>). A LIKE scan covers queries FTS cannot parse.
+Semantic mode reads every stored vector in the namespace from
+<code>memory_embeddings</code> and scores it in Python; hybrid fuses the
+lexical rank, the rerank and the semantic rank with RRF at k = 60
+(<code>:302-463</code>, <code>:554-600</code>). Unless the embedding
+command declares <code>embedding_capability = 'semantic'</code>,
+semantic mode raises and hybrid falls back to lexical
+(<code>:53-84</code>).</p>
+<p>The eligibility filter runs after ranking, on the candidate set, so a
+hidden predecessor costs a refetch rather than a slot.
+<code>recall</code> returns at most 100 items, default five. A text
+recall with <code>kind="memory"</code> returns an HMAC-signed receipt
+that <code>feedback</code> must quote, binding a vote to a rank in a
+recorded result
+(<code>src/agent_mem_bridge/retrieval_feedback.py:43-44</code>,
+<code>:702</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous and model-free: one SQLite transaction per
+<code>store</code>, retrievable at commit. Deduplication is on the exact
+content hash per namespace; a near-duplicate is a new row. A duplicate
+with new tags or provenance is reported as
+<code>duplicate_with_new_metadata</code> and left unchanged, and
+<code>annotate</code> exists to apply the difference with an audit row
+(<code>src/agent_mem_bridge/repository.py:473-504</code>).</p>
+<p>The candidate lane is filled outside the MCP surface: the CLI
+<code>memory audit</code>, <code>audit-logs</code> and
+<code>run-consolidation</code> commands, and the lifecycle hook's
+<code>capture</code> kind through <code>capture_at_boundary</code>, all
+staging <code>candidate_status = needs_review</code>
+(<code>src/agent_mem_bridge/memory_audit.py:177</code>,
+<code>src/agent_mem_bridge/log_audit.py:167</code>,
+<code>src/agent_mem_bridge/run_consolidation.py:910</code>,
+<code>src/agent_mem_bridge/write_side_capture.py:202</code>). The opt-in
+service is the exception to the README's <em>"AMB never writes on its
+own"</em> (<code>README.md:132</code>): reflex turns
+<code>kind:summary</code> rows into <code>learn</code> and
+<code>gotcha</code> records in the profile namespace
+(<code>src/agent_mem_bridge/reflex.py:425-520</code>), and consolidation
+writes belief candidates, beliefs and concept notes
+(<code>src/agent_mem_bridge/consolidation.py:89-120</code>). Neither
+uses the candidate tag, so their output is recall-eligible on write. No
+pass rewrites the whole store.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface is fixed at 17 tools, and <code>list_tools</code>
+raises if the registered set differs
+(<code>src/agent_mem_bridge/server.py:44-52</code>). The memory verbs
+are <code>store</code>, <code>recall</code>, <code>browse</code>,
+<code>stats</code>, <code>forget</code>, <code>promote</code>,
+<code>annotate</code>, <code>revise</code>, <code>export</code> and
+<code>feedback</code>; the rest are signal leases and the run ledger.
+The agent holds every mutation, including hard delete.</p>
+<p>Clients get the server by <code>connect &lt;client&gt;</code>, which
+writes their MCP config, and reminders by
+<code>triggers install &lt;client&gt;</code>, which writes hooks or a
+managed block in <code>AGENTS.md</code>, <code>.cursor</code>,
+<code>.clinerules</code> and similar files. The reminders are text: call
+<code>recall</code> at task start, before the first edit, after two
+failed attempts, and before handing off to a subagent
+(<code>src/agent_mem_bridge/triggers.py:484-491</code>). Whether the
+agent stores a decision only after the user confirms it is up to the
+model.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The revision chain is the strongest part.</strong> A
+predecessor stays readable for audit, is filtered from default recall on
+every arm, and cannot be reintroduced by task memory's relation
+expansion (<code>src/agent_mem_bridge/task_memory.py:942-963</code>).
+<code>revise</code> refuses to turn a hidden candidate into a successor,
+or a successor into one
+(<code>src/agent_mem_bridge/revisions.py:187-209</code>), and
+<code>promote</code> refuses candidates
+(<code>src/agent_mem_bridge/promotion.py:51-54</code>). Re-storing a
+superseded decision's exact text returns the superseded row as a
+duplicate, which recall keeps hidden
+(<code>src/agent_mem_bridge/repository.py:286-296</code>). That follows
+from the code; no committed test exercises it.</p>
+<p><strong>Rejected-value tombstone — withheld.</strong>
+<code>memory_tombstones</code> is keyed on the forgotten id, and its
+only readers are <code>memory show</code> and
+<code>fetch_tombstone_metadata</code>
+(<code>src/agent_mem_bridge/memory_cli.py:191</code>,
+<code>src/agent_mem_bridge/repository.py:899-919</code>).
+<code>store</code> never consults it, so forgetting a row and storing
+its text again recalls it again. The exact-hash duplicate check above is
+value-keyed, but it holds only while the superseded row exists, only for
+byte-identical text in the same namespace, and only on a revised
+row.</p>
+<p><strong>Trust state — withheld.</strong> The column that filters is
+<code>is_learning_candidate</code>, and it is fixed at write: the
+caller's tags set it, nothing clears it, and <code>promote</code> and
+<code>revise</code> refuse candidates. The <code>candidate_status</code>
+tags (<code>pending</code>, <code>needs_review</code>,
+<code>approved</code>, <code>rejected</code>, <code>expired</code>) are
+written once per row, and no read path excludes a row by them; a
+<code>candidate_status:</code> tag filter is one way to include the
+lane. Any caller reads the lane with
+<code>tags_any=["kind:learning-candidate"]</code>, as a committed test
+does (<code>tests/test_learning_candidates.py:50-58</code>). The
+procedure <code>status:</code> line filters but is fixed per row too.
+<code>lineage_status</code> is the one discrete state that moves —
+<code>forget</code> sets <code>degraded</code> on dependents — and only
+CLI task memory filters on it
+(<code>src/agent_mem_bridge/task_memory.py:998-1012</code>).</p>
+<p><strong>Human review — withheld.</strong> The review lane fills, and
+nothing drains it. The only call to <code>store_learning_review</code>
+outside tests seeds a temporary store for the review-queue benchmark
+(<code>src/agent_mem_bridge/review_queue.py:126-140</code>,
+<code>:389-406</code>). A review receipt records
+<code>durable_mutation_performed_by_review: false</code>
+(<code>src/agent_mem_bridge/learning_candidates.py:209</code>), and the
+workflow's accepted path is
+<em>"if_accepted_write_durable_record_explicitly_with_store"</em>
+(<code>src/agent_mem_bridge/review_workflow.py:174</code>) — the verb
+the agent already holds. The user-confirmation rule is prose in a pasted
+instruction.</p>
+<p><strong>Bi-temporal validity — withheld.</strong>
+<code>valid_from</code> and <code>valid_until</code> sit beside
+<code>created_at</code> and the revision timestamp, but no in-tree
+product writer sets them except the self-checks in
+<code>healthcheck.py:166-167</code> and <code>proof.py:265-266</code>,
+which open the window at the current time. Neither the
+<code>store</code> tool description nor the docs tell an agent the
+fields exist, and MCP recall only labels them.</p>
+<p><strong>Append-only audit — withheld.</strong> Revisions, tombstones
+and annotations are each a per-verb record, with no trigger guarding
+them. Annotations cascade on forget, and <code>promote</code> overwrites
+title, content and tags in place with only a rotating operational log
+line.</p>
+<p><strong>Scope.</strong> On stdio the namespace is an argument the
+agent supplies on every call; nothing ties it to a project or identity.
+The RBAC gateway is the boundary: it checks the namespace argument, and
+for id-addressed tools it resolves the record's namespace and, for
+<code>annotate</code> and <code>revise</code>, its stored actor
+(<code>src/agent_mem_bridge/gateway/middleware.py:330</code>,
+<code>:437-520</code>). The static-token mode grants the whole
+authority, as SECURITY.md says.</p>
+<p><strong>The glossary overstates recall.</strong> It says validity and
+lineage checks in <code>recall</code> leave out expired or
+broken-history records (<code>docs/GLOSSARY.md:21</code>). The MCP
+recall path returns both, labelled; only task memory, Explorer and
+Inspect leave them out.</p>
+<p><strong>Deletion.</strong> <code>forget</code> is a hard delete of
+the row, its FTS entry and its embedding, plus every source linked by a
+machine-owned edge
+(<code>src/agent_mem_bridge/repository.py:626-655</code>). Machine
+ownership is inferred from tags, actor and <code>source_app</code>,
+which a caller sets
+(<code>src/agent_mem_bridge/record_projection.py:403-420</code>); the
+response lists cascaded ids. WAL, <code>PRAGMA busy_timeout</code> and
+bounded retries handle local concurrency; <code>hardened-local</code>
+refuses a database on a network filesystem.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. The committed suite is large and specific to memory:
+revision eligibility on every arm, forget lineage, candidate suppression
+from recall, browse, export and stats, RBAC isolation, migrations, and
+the raw MCP wire. The predecessor tests are non-vacuous: each asserts
+the successor, or the successor and two eligible notes, present in the
+same result that omits the predecessor
+(<code>tests/test_default_recall_eligibility.py:81-119</code>,
+<code>:456-510</code>). The candidate suppression test asserts
+<code>count == 0</code> on a namespace holding only the candidate, which
+passes on an empty result
+(<code>tests/test_learning_candidates.py:28-56</code>).</p>
+<p><code>benchmark/</code> holds runners and frozen JSON reports. The
+adversarial report compares raw and governed visibility on six synthetic
+cases and says it <em>"does not query live bridge state"</em>
+(<code>benchmark/latest-adversarial-memory-report.json</code>). The
+lifecycle-activation reports measure a Codex host against plain MCP and
+are marked historical in <code>benchmark/README.md:28-35</code>. No
+paper is cited in the tree.</p>
+<p>Missing tests worth having: re-storing a superseded decision's text;
+forget followed by re-store; a review decision that changes what recall
+returns.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep the predecessor and filter it after ranking.</strong>
+Fetch extra candidates, drop the ids that appear as predecessors, and
+refetch until the limit fills, so correction costs no recall slot and
+history stays queryable behind an explicit mode.</li>
+<li><strong>Test the correction on every retrieval arm.</strong> One
+assertion per arm that the old value is absent and the new one present
+in the same result.</li>
+<li><strong>Refuse laundering at every verb.</strong> Revise, promote
+and annotate each reject a hidden row and reserved policy tags, so no
+second door turns a candidate into authority.</li>
+<li><strong>Sign the recall result before accepting feedback on
+it.</strong></li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A review lane whose approval is "store it again".</strong>
+If accepting a candidate means calling the same write tool the agent
+holds, the lane records opinions and gates nothing.</li>
+<li><strong>A hidden flag set from caller tags.</strong> Derive lane
+membership from the write path, not from a tag the caller may include or
+omit.</li>
+<li><strong>Documentation that describes the strictest read path as the
+default one.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>AMB suits a developer or small team who wants a few dozen confirmed
+decisions per project to follow them across coding agents on one
+machine, and who will read what the agent stores. The correction path is
+careful and tested; the admission path trusts the agent. Anyone who
+needs a person to approve memory before the agent sees it, or a boundary
+between agents on one machine without the HTTP gateway, should plan to
+add it. The tree is large for what the memory does, and most of it is
+release and evidence machinery.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is a CLI or dashboard verb planned that records a review decision
+against a live store and clears the candidate flag?</li>
+<li>Should <code>store</code> reject the reserved policy tags that
+<code>annotate</code> and <code>revise</code> already reject?</li>
+<li>Should MCP recall drop <code>expired</code> and
+<code>degraded</code> rows, as the glossary says, or should the glossary
+change?</li>
+<li>Is the exact-hash duplicate against a superseded row intended as a
+guard, and would it be extended to forgotten text?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/agent_mem_bridge/schema.py</code>,
+<code>src/agent_mem_bridge/repository.py</code>
+(<code>store_entry</code>, <code>forget_entry</code>,
+<code>delete_entry_in_transaction</code>),
+<code>src/agent_mem_bridge/record_projection.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/agent_mem_bridge/server.py</code> (<code>store</code>),
+<code>src/agent_mem_bridge/storage.py</code>
+(<code>MemoryStore.store</code>),
+<code>src/agent_mem_bridge/revisions.py</code>,
+<code>src/agent_mem_bridge/promotion.py</code>,
+<code>src/agent_mem_bridge/learning_candidates.py</code>.</li>
+<li><strong>Retrieval path:</strong>
+<code>src/agent_mem_bridge/query.py</code>,
+<code>src/agent_mem_bridge/recall_eligibility.py</code>,
+<code>src/agent_mem_bridge/procedure_governance.py</code>,
+<code>src/agent_mem_bridge/relation_metadata.py</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>src/agent_mem_bridge/triggers.py</code>,
+<code>src/agent_mem_bridge/lifecycle_activation.py</code>,
+<code>src/agent_mem_bridge/task_memory.py</code>.</li>
+<li><strong>Background:</strong>
+<code>src/agent_mem_bridge/service.py</code>,
+<code>src/agent_mem_bridge/reflex.py</code>,
+<code>src/agent_mem_bridge/consolidation.py</code>.</li>
+<li><strong>Review:</strong>
+<code>src/agent_mem_bridge/review_queue.py</code>,
+<code>src/agent_mem_bridge/review_workflow.py</code>.</li>
+<li><strong>Gateway:</strong>
+<code>src/agent_mem_bridge/gateway/middleware.py</code>,
+<code>src/agent_mem_bridge/gateway/permissions.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/test_default_recall_eligibility.py</code>,
+<code>tests/test_learning_candidates.py</code>,
+<code>tests/test_first_win_cross_session.py</code>,
+<code>tests/test_http_gateway_rbac.py</code>,
+<code>tests/test_forget_lineage.py</code>.</li>
+</ul>
+<p>Not read: the run ledger and verification receipts
+(<code>run_ledger.py</code>, <code>run_projection.py</code>,
+<code>run_verification_receipts.py</code>),
+<code>release_contract.py</code>, <code>connectors.py</code>,
+<code>knowledge_explorer.py</code>, <code>context_manifest.py</code>,
+the internals of reflex, consolidation and
+<code>run_consolidation.py</code>, <code>gateway/auth.py</code>, and
+<code>tools/evidence/</code>.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision with
+<code>git grep</code>.</p>
+<ul>
+<li><code>git grep -n 'memory_tombstones' -- src</code> — writers
+<code>repository.py:598</code> and the migration in
+<code>schema.py</code>; readers <code>memory_cli.py:191</code> and
+<code>repository.py:904</code>; no read on a store or revise path.</li>
+<li><code>git grep -n -E 'store_learning_review\(' -- src scripts tools</code>
+— the definitions in <code>learning_candidates.py:89</code> and
+<code>storage.py:1054</code>, and one call,
+<code>review_queue.py:406</code>, inside
+<code>_seed_review_queue_fixture</code>.</li>
+<li><code>git grep -n '_seed_review_queue_fixture'</code> — called only
+from <code>build_review_queue_fixture_report</code>,
+<code>review_queue.py:132</code>, over a temporary directory.</li>
+<li><code>git grep -n -E 'transition_status\(|assign_owner\(' -- src scripts tools</code>
+— the two definitions in <code>dynamic_state.py</code> and no call.</li>
+<li><code>git grep -n -E 'valid_(from|until): ' -- src scripts tools</code>
+— writers <code>healthcheck.py:166-167</code> and
+<code>proof.py:265-266</code>, and the export formatter
+<code>exporters.py:36-37</code>; no other producer.</li>
+<li><code>git grep -n -E 'valid_(from|until)' -- docs README.md INSTALL_FOR_AGENTS.md llms.txt src/agent_mem_bridge/server.py</code>
+— no match; control
+<code>git grep -c 'valid_until' -- src/agent_mem_bridge/record_projection.py</code>
+— 10.</li>
+<li><code>git grep -n -i -E 'validity|lineage_status' -- src/agent_mem_bridge/recall_eligibility.py src/agent_mem_bridge/storage.py</code>
+— one telemetry attribute, <code>storage.py:443</code>; no filter.</li>
+<li><code>git grep -n 'RESERVED_POLICY_TAG_PREFIXES' -- src</code> —
+<code>revisions.py</code> only (annotate and revise); not on the store
+path.</li>
+<li><code>git grep -n -E '(BEFORE|AFTER) (UPDATE|DELETE)( OF [a-z_]+)? ON memory_' -- src</code>
+— no match; control
+<code>git grep -n -E '(BEFORE|AFTER) (INSERT|UPDATE|DELETE)( OF [a-z_]+)? ON memor' -- src</code>
+— three validation triggers on <code>memories</code>
+(<code>schema.py:1425</code>, <code>:3176</code>,
+<code>:3186</code>).</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org'</code> — no match;
+control <code>git grep -c -i 'license' -- pyproject.toml</code> —
+2.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/zzhang82/Agent-Memory-Bridge/commit/ec37a3de0422432e0732edc2d9010f683d8f5bde"><code class="commit-id" title="ec37a3de0422432e0732edc2d9010f683d8f5bde">ec37a3de…</code></a>
+— first report, at <code>ec37a3d</code> (the merge adding an OpenCode
+plugin hook and AGENTS.md trigger support, dated 14 December 2026). Two
+marks, <code>scope_enforced</code> and <code>negative_eval</code>;
+<code>tombstone</code>, <code>trust_state</code>,
+<code>human_review</code>, <code>bitemporal</code> and
+<code>audit_log</code> withheld with the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. The screen found
+six auto-run surfaces (the Claude Code plugin, its hooks and MCP config,
+<code>server.json</code>), no build-time execution, and an unpinned
+<code>pyproject.toml</code>. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

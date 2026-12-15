@@ -272,6 +272,8 @@ never surfaces. Promotion succeeded; usefulness did not follow.
 
 [Claude Memory Kit](../../systems/agent-memory-kit/) has a rule a person can check by eye and a gate the agent holds. A hot-cache pattern becomes a candidate for a knowledge article or a rule when its dated lines show it on three or more distinct dates, and the close-session skill tells the agent to ask in the chat before writing (`plugins/memory-kit/skills/close-session/SKILL.md:33-47`). The agent that asks also writes, with the Edit tool the skill pre-approves for `knowledge/**` (`:4`). The promoted lines are then deleted from a cache the default gitignore keeps out of git (`plugins/memory-kit/skills/setup/SKILL.md:119-129`), so nothing records which yes admitted which rule.
 
+[Agent Memory Bridge](../../systems/agent-memory-bridge/) builds the lower tier, refuses every shortcut out of it, and ships no way out. Audits and a lifecycle hook stage `needs_review` candidates with `is_learning_candidate = 1`, hidden from every read unless a tag filter asks; `revise` and `promote` refuse them (`src/agent_mem_bridge/revisions.py:187-209`, `src/agent_mem_bridge/promotion.py:51-54`). A review receipt records `durable_mutation_performed_by_review: false`, its only writer outside tests seeds a benchmark fixture, and the workflow's accepted path is to `store` the record again — the tool the agent already holds, which writes straight into recall (`src/agent_mem_bridge/learning_candidates.py:209`, `src/agent_mem_bridge/review_queue.py:389-406`, `src/agent_mem_bridge/review_workflow.py:174`).
+
 ## Tests to require
 
 - State the rule, then compute it by hand for ten promoted records and ten that

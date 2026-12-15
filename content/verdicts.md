@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1030 reports.**
+**This page covers all 1031 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9623,3 +9623,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: GPL-3.0-only; 121,235 lines of Python in 388 modules plus 40,092 lines of browser JavaScript; 41 commits from 20 September to 15 December 2026, the source arriving as one commit of 2,185 files; 1,044 Python and 224 JavaScript test files, with a CI recipe under `source/.github/workflows` that GitHub does not run from that path and six suites that need private workspace controls.
 - Study when: You are building a single-person companion whose memory must stay attributable, correctable in the person's own words, and disclosed to cloud models only under explicit consent.
 - Do not copy when: You need a reusable memory component, memory that stays forgotten across conversations, or a review gate before a model's interpretation is used.
+
+### [`agent-memory-bridge`](../systems/agent-memory-bridge/)
+- Best idea: Revision as a predecessor link read by one eligibility filter after ranking, so every arm (FTS, LIKE, semantic, hybrid) hides the old decision, historical mode still returns it, and the refetch loop keeps the result full.
+- Second idea: Every verb that could launder a hidden candidate into authority (revise, promote, annotate) refuses it, and reserved policy tags cannot be added after the fact.
+- Biggest risk: The review lane has no drain: nothing outside a benchmark fixture records a review decision, an approved candidate stays hidden, and acceptance means the agent calling `store` again.
+- Second risk: The glossary says recall leaves out expired and degraded records; the MCP recall path returns them with a label, and only the CLI task-memory views filter.
+- Most reusable component: `recall_eligibility.py` with `_collect_default_recall_items` in `storage.py`: a post-ranking filter on predecessor ids and current relation targets with refetch to fill the limit.
+- Maturity impression: MIT, 50,058 lines of Python in 102 modules, 419 commits from 5 April to 14 December 2026, 1,135 committed test functions run in CI on three operating systems and four Python versions; much of the tree is release, run-ledger and benchmark machinery.
+- Study when: You want a correction model that keeps history and provably stops serving the old value on every retrieval mode.
+- Do not copy when: You need a person, not the agent, to decide what enters memory; the gate here is a rule pasted into the agent's instructions.

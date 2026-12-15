@@ -1204,6 +1204,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 **[VERA (KKloudTarus)](../../systems/kkloudtarus-vera/) gets the key right and checks it on one side of the trust line.** A fact's identity is a SHA-256 of scope, subject, predicate, object and qualifiers, and a rejected or self-retracted fact keeps its row. A second agent proposal of that value is refused as `conflicted`, and reconciliation from a tier that does not publish lands on the retracted row and leaves it retracted (`src/vera/entrypoints/knowledge/service.py:972-991`, `src/vera/application/curation/reconciliation.py:272-275`). A tier-1 or tier-2 source walks past it, because `upsert` looks only for an active row with the key and inserts a new active fact (`src/vera/adapters/persistence/repositories/fabric.py:274-277`). The value is refused by the writers the review gate already holds back, not by the ones that publish.
 
+[Agent Memory Bridge](../../systems/agent-memory-bridge/) gets a value-keyed refusal for revised text by accident of its dedup, and loses it on forget. `store` matches the exact content hash against every row in the namespace, superseded ones included, so re-storing a revised decision's text returns the predecessor as a duplicate and recall keeps it hidden (`src/agent_mem_bridge/repository.py:286-296`, `src/agent_mem_bridge/recall_eligibility.py:128-157`). `forget` deletes the row and writes `memory_tombstones` keyed on the id, which no write path reads, so the same text stored again is recalled again (`src/agent_mem_bridge/repository.py:564-623`). No committed test covers either case.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

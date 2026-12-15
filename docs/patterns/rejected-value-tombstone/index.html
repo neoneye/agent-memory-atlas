@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 98 systems of
-1030 carry the mark, and <a
+1031 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -293,7 +293,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>98 systems of
-1030 in the atlas carry the mark.</strong> The
+1031 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2777,6 +2777,19 @@ only for an active row with the key and inserts a new active fact
 (<code>src/vera/adapters/persistence/repositories/fabric.py:274-277</code>).
 The value is refused by the writers the review gate already holds back,
 not by the ones that publish.</p>
+<p><a href="../../systems/agent-memory-bridge/">Agent Memory Bridge</a>
+gets a value-keyed refusal for revised text by accident of its dedup,
+and loses it on forget. <code>store</code> matches the exact content
+hash against every row in the namespace, superseded ones included, so
+re-storing a revised decision's text returns the predecessor as a
+duplicate and recall keeps it hidden
+(<code>src/agent_mem_bridge/repository.py:286-296</code>,
+<code>src/agent_mem_bridge/recall_eligibility.py:128-157</code>).
+<code>forget</code> deletes the row and writes
+<code>memory_tombstones</code> keyed on the id, which no write path
+reads, so the same text stored again is recalled again
+(<code>src/agent_mem_bridge/repository.py:564-623</code>). No committed
+test covers either case.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li><strong>Run the laundering sequence</strong>: reject a value,
