@@ -129,7 +129,7 @@ disappearing."*
 The state that withholds is a person's. A quarantine ledger folds to
 `candidate`, `active`, `dismissed` or `released` per value, and an `active`
 value is withheld by one read view that the briefing, the recall index and the
-viewer all read through — never inserted into the index, and judged again on
+id verbs all read through — never inserted into the index, and judged again on
 every hit — until a human releases it, while an unreadable ledger withholds
 every item. An agent may propose one
 and cannot confirm it. The source states the rule in one line — *"a

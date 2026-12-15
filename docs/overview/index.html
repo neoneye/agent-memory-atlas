@@ -152,7 +152,7 @@ removing a single vector. See <a
 href="#the-layer-below-delete-what-the-storage-engine-does-with-the-vector">the
 layer below delete</a>.</li>
 <li><strong>Scope is the most implemented mechanism and the
-shallowest.</strong> 448 of
+shallowest.</strong> 449 of
 1002 apply a scope key as a filter on the read path.
 It is also the mark most often satisfied by a single predicate that a
 background job then ignores.</li>
@@ -365,7 +365,7 @@ discard the source cannot.</li>
 levels, and the atlas's <code>scope_enforced</code> mark only certifies
 the middle one. A scope <em>tag</em> stored beside the memory is a hope.
 A scope <em>key applied as a filter on the read path</em> is what
-448 of 1002
+449 of 1002
 systems here have, and is what the mark means. A scope <em>boundary</em>
 — authenticated identity, grants, and a filter that a caller cannot
 widen by passing a different argument — is rarer than the count
@@ -510,16 +510,16 @@ because a stop list is how you find out you did not.</p>
 <p><a href="../systems/daimon/"><code>daimon</code></a> captures at the
 session boundary: a <code>SessionEnd</code> hook spawns a
 <strong>detached</strong> child that serializes the whole transcript
-into a single checkpoint, so the agent never blocks on capture. On Codex
-and Kimi a throttled <code>Stop</code> hook also serializes mid-session
-as crash insurance; each run re-serializes the whole transcript, and
-there is no per-turn append. It is also the clearest instance of
-<em>referencing</em> evidence rather than storing it — the checkpoint
-carries a <code>transcript_hash</code> and per-item source message ids
-pointing into the host's own transcript file, which daimon never copies.
-That keeps the store tiny and the provenance real, at the cost of a
-provenance chain that breaks the moment the host rotates its
-transcripts.</p>
+into a single checkpoint, so the agent never blocks on capture. On
+Codex, Kimi and Antigravity a throttled <code>Stop</code> hook also
+serializes mid-session as crash insurance; each run re-serializes the
+whole transcript, and there is no per-turn append. It is also the
+clearest instance of <em>referencing</em> evidence rather than storing
+it — the checkpoint carries a <code>transcript_hash</code> and per-item
+source message ids pointing into the host's own transcript file, which
+daimon never copies. That keeps the store tiny and the provenance real,
+at the cost of a provenance chain that breaks the moment the host
+rotates its transcripts.</p>
 <p>The important split is whether the captured item is itself memory or
 evidence for memory. Cognee, Claude-Mem, Honcho, Verel, MemPalace,
 Graphiti, Hindsight, Basic Memory, Mastra, Swafra, RainBox, agentmemory,
@@ -2053,16 +2053,12 @@ href="../systems/daimon/"><code>daimon</code></a> scopes by a slug
 munged from the project's working directory, and the rule it derives is
 worth copying: callers that <em>display</em> what they read may fall
 back to another bucket, callers that <em>persist</em> what they read may
-not — carry always reads with <code>fallback=False</code>, so a
-cross-project pointer can never enter durable state. When the display
-fallback does fire, the foreign body is suppressed and only a header
-appears, on the stated reasoning that one warning line above a hundred
-foreign lines does not read as a warning. Its team mode is the atlas's
-cleanest answer to conflict-free sharing: only immutable per-author
-files sync through a private git sidecar, no mutable pointer ever lands
-there, teammates' items stay attributed and are never merged into yours,
-and a non-fast-forward is surfaced as a warning that repairs
-nothing.</p>
+not — carry reads through <code>read_own_stream_latest</code>, which
+takes no policy argument, so a cross-project pointer can never enter
+durable state. When the display fallback does fire, the foreign body is
+suppressed and only a header appears, on the stated reasoning that one
+warning line above a hundred foreign lines does not read as a
+warning.</p>
 <p><strong>Every system above scopes memory so agents cannot see each
 other's. A 2026 Anthropic experiment measures what that costs when
 nothing is shared.</strong> <a
@@ -3204,11 +3200,11 @@ the structural-loss guard that is its best idea.</li>
 far exceed implementation — 4,256 for the LanceDB extension and 2,814
 for the memory-core doctor contract; no committed retrieval
 benchmark.</li>
-<li><a href="../systems/daimon/"><code>daimon</code></a>: 12,063 tests
-across roughly 198,400 lines against 79,000 lines of source, with
+<li><a href="../systems/daimon/"><code>daimon</code></a>: 11,630 tests
+across roughly 193,200 lines against 78,600 lines of source, with
 dedicated quote-verification, carry, read-view, redaction-leak, receipt,
 and host-isolation suites, and a read census that drives every CLI verb,
-MCP tool and viewer route against a store of sentinel values. Its
+MCP tool and Hermes hook against a store of sentinel values. Its
 <code>benchmark/</code> runs LongMemEval-S through the real serializer
 and answers only from <code>daimon recall</code>, under a written
 reporting policy — publish only self-measured numbers with the full
@@ -3631,9 +3627,9 @@ their weight <em>grows</em> by <code>age**1.5 / 100</code>, capped so a
 fresh item still outranks an escalated one. For that one type, staleness
 means unresolved rather than irrelevant. The same file also treats a
 stamp further in the future than clock skew explains as neutral rather
-than maximally fresh, so a teammate's mis-stamped item cannot outrank
-genuine local work — a small guard that only appears once memory is
-shared across machines.</p>
+than maximally fresh, so a future-stamped item cannot outrank genuine
+local work; the source comment ties the guard to items written on
+another machine.</p>
 <p><a href="../systems/helm/"><code>helm</code></a> shows the pattern's
 failure mode being <em>narrowly avoided</em> and then reintroduced two
 lines later. Retrieval does not raise belief — it slows loss:

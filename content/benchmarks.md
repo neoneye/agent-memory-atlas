@@ -2768,19 +2768,20 @@ elsewhere; it returns to the origin.
 [Daimon](../systems/daimon/) committed
 `plugin/tests/test_deletion_durability_protocol.py` on 29 July 2026 — eleven
 steps walking a forgotten value through re-feeding the original source
-transcript, an index rebuild, a subsequent carry, **a team dual-write**, the
+transcript, an index rebuild, a subsequent carry, a serialize with the team
+flag set that must mirror nothing, the
 rendered brief string, the SQLite rows, the signed receipt, the audit trail and a
 chunk-cache sink over the accumulated state. Every step is paired with a
 never-forgotten twin that must stay retrievable, so no negative assertion can
 pass vacuously; it runs deterministically on a canned model and a stubbed signer
-at zero quota. Its step 6 covers the propagated-copy substrate this page added on
-30 July, a day later. The test predates any reference to this atlas in the
+at zero quota. The shipped tree has no sharing path, so the propagated-copy
+substrate this page added on 30 July, a day later, has nothing to test there.
+The test predates any reference to this atlas in the
 repository — the README first cites it on 2 September 2026 — and the steps are
 numbered against Daimon's own issues, so read it as convergent arrival, not
 adoption.
 
-Steps 11–13 are cheap to run and, with that one exception, nothing else here
-would pass them. No system reviewed carries a deletion that follows a share, and
+Steps 11–13 are cheap to run, and nothing here would pass them. No system reviewed carries a deletion that follows a share, and
 only one — SimpleMem — even records that a share happened, in a log its own write
 path never consults.
 

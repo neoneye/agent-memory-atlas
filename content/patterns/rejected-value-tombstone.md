@@ -252,8 +252,8 @@ deletion-durability issue rather than from a red-team finding.
 
 *It refuses at the write.* `store.write_checkpoint` runs every checkpoint
 through `policy.admit_checkpoint`, whose `drop_forgotten` removes any item whose
-canonical text hashes into the forgotten set before the item is stamped, signed,
-indexed or mirrored. The docstring names the alternative it replaced: *"not
+canonical text hashes into the forgotten set before the item is stamped, signed
+or indexed. The docstring names the alternative it replaced: *"not
 merely a render-time withhold, which leaves the value sitting on disk"*. A
 committed test asserts the re-extracted sentence is absent from the checkpoint
 file itself, beside a never-forgotten twin that must be present. The read side

@@ -7,20 +7,21 @@ page_kind: system
 source_name: "Daily-Nerd/daimon"
 source_url: https://github.com/Daily-Nerd/daimon
 archive_name: "Daily-Nerd--daimon"
-revision: 0011fdbf02168b21360d90d20d3bf42d2f6d2993
-revision_url: https://github.com/Daily-Nerd/daimon/commit/0011fdbf02168b21360d90d20d3bf42d2f6d2993
-analyzed_at: 2026-12-05
+revision: 5874d4809e831c57759b02cd573bdd24aec585b2
+revision_url: https://github.com/Daily-Nerd/daimon/commit/5874d4809e831c57759b02cd573bdd24aec585b2
+analyzed_at: 2026-12-15
 licence: "Apache-2.0"
-size: "308,681 lines of Python in 777 files: 83,987 in the plugin/daimon_briefing/ package, 198,392 under plugin/tests/, the rest in hook scripts, a viewer and research/ experiments; 2,879 lines of TypeScript and JavaScript; release 0.85.0"
-activity: "1,500 commits on main, 1,419 by one author, 3 by a second contributor and the rest by the github-actions, commit-signing and Dependabot bots, 3 July – 5 December 2026 (UTC)"
-tests: "12,063 test functions in 508 files under plugin/tests/, counted by `def test_` lines; none run for this reading"
-capabilities: "tombstone, trust_state, audit_log, human_review, negative_eval"
+size: "303,447 lines of Python in 757 files: 84,329 in the plugin/daimon_briefing/ package, 193,203 under plugin/tests/, the rest in hook scripts and research/ experiments; 805 lines of TypeScript and JavaScript; release 0.93.1"
+activity: "1,641 commits on main, 1,544 by one author, 4 by a second contributor, 3 by a third and the rest by the github-actions, commit-signing and Dependabot bots, 3 July – 14 December 2026 (UTC)"
+tests: "11,630 test functions in 485 files under plugin/tests/, counted by `def test_` lines; none run for this reading"
+capabilities: "tombstone, trust_state, scope_enforced, audit_log, human_review, negative_eval"
 capability_evidence:
-  tombstone: "checkpoint store, write boundary and forget path | plugin/daimon_briefing/store.py:2266-2286, :2398, :3764-3784, plugin/daimon_briefing/policy.py:95-108, :343-363, plugin/daimon_briefing/normalize.py:135-216, plugin/daimon_briefing/forget.py:152-190, :244-264, plugin/daimon_briefing/cli/lifecycle.py:838-880 | `daimon forget` appends, in one write, a tombstone on the item id, on every sibling id that held the value and on a random key ref of its own, each carrying a content hash and never the text, before the rewrite; `append_event` refuses a `forgotten:` status from any other caller. Every `write_checkpoint` reads the events ledger once through `admission_gate`, refuses the admission when that ledger cannot be proven instead of reading it as holding no tombstones, and runs `policy.admit_checkpoint`, whose `drop_forgotten` removes any item whose canonical text hashes into the standing set before it is stamped, signed, indexed or mirrored. Every check asks with both keys a text may hold, the current one and the one written before #1434, because a stored hash cannot be recomputed. A reopen on an item id cannot reach the key ref, so only `daimon unforget` lifts a forget: it requires a terminal, has no agent channel, appends a lift on every standing ref and restores nothing. The index build and the read view withhold a forgotten value or id, the supersede-candidate emitter skips values already in the ledger, and `loops add` refuses a forgotten text. A ledger append — a refutation, a quarantine's reason, a request's ask or title — does not consult the set at write; every read of such a row withholds a forgotten whole value through the view | plugin/tests/test_forget_reassertion_e2e.py:81, plugin/tests/test_forget_tombstones.py:144, plugin/tests/test_write_checkpoint_posture.py:68, plugin/tests/test_unforget.py:65, plugin/tests/test_forget_refutations.py, plugin/tests/test_recall_judged.py:101"
-  trust_state: "human quarantine ledger over checkpoint values, applied by one read view on every surface | plugin/daimon_briefing/trust.py:52-53, :307-382, plugin/daimon_briefing/view.py:604-623, :1097-1126, :1805, :2040, :2416-2437, plugin/daimon_briefing/briefing.py:1038-1235, plugin/daimon_briefing/recall.py:1210-1267, :1581-1620, plugin/daimon_briefing/inspector.py:450, plugin/daimon_briefing/refutation_guard.py:22-94, plugin/daimon_briefing/checks_sync.py:69-110, plugin/daimon_ui/reader.py:1-9 | `trust.jsonl` folds to `candidate`, `active`, `dismissed` or `released` per kind, project and value key, and `active` withholds. `view.classify` returns `Visible` or a `Withheld` that carries no text, closed first, then forgotten, then a quarantine of the field's kind. Every briefing host opens the checkpoint through it (`briefing.prepare_view`); the recall build judges each row before inserting it and every hit is judged again; `why`, `blame`, `diff` and `/api/why` answer through `view.lineage` and `view.lookup_many`; `resolve`, `forget` and `reverify` bind through `view.match`; every ledger prose printer, the MCP `requests_inbox` tool included, prints through `view.masked`; the refutation guard and `refute search` match only the values the view judged visible, and the armed-check manifest is built from rulings read through it, so a withheld anchor or check pattern fires nothing and arms nothing; an unreadable trust ledger withholds every item. The project's read census drives every CLI leaf, MCP tool, viewer route and Hermes hook against sentinel values and asserts that none leaks, with a person at a terminal reading a quarantine's evidence as the declared exemption. Only a human channel reaches `active`, and a release returns the value. An active quarantine is also published to the team sidecar as a hash-only row, and a teammate's claim withholds in every snapshot on the reader's machine. Supersession and contradiction stay rank-only | plugin/tests/test_view_classify.py, plugin/tests/test_recall_judged.py:94, :118, plugin/tests/test_recall.py:2059, :2103, plugin/tests/test_mcp_server.py:531, plugin/tests/test_hooks.py:710, plugin/tests/test_read_sentinel.py:779, plugin/tests/test_foreign_quarantines.py:79, plugin/tests/test_enforcement_reads_through_view.py, plugin/tests/test_refute_search_masking.py"
-  audit_log: "events.jsonl, with forget's whole-value redaction as its one documented carve-out | plugin/daimon_briefing/store.py:3683-3691, :3797-3875, :3955-4034, plugin/daimon_briefing/forget.py:152-190, plugin/daimon_briefing/cli/_observe.py:41-52, plugin/daimon_briefing/jsonl.py:434-490, :981-1021 | `append_event` and `append_events` write one row per lifecycle event — `ts`, `event_id`, `kind`, `item_ref`, `status`, `source` — through `_event_row`, the ledger's one row builder, which takes `source` as a required keyword with no default, and `jsonl.append_lines`, which judges the ledger's health under its lock before each write. No production path removes or reorders a parsed row; `bucket merge` folds one bucket into another by appending every line the target lacks and unlinks the source only once each line is held. Limits: the one exception is `scrub_event_fields` (#599), called only by forget after its tombstone lands, which replaces an `item_text`, `status` or `note` whose whole value folds to the forgotten key with a marker, under the lock `append_event` takes, and keeps every row and every other byte. The tombstone rows are the record of that redaction: they carry the content key, a timestamp and, on the id row, the reason, and their `source` is `cli-tty` or `agent`, read off whether a terminal was attached when forget ran; they name no author. The corroboration docstring's *\"append-only and never rewritten\"* (`capture.py:355`) is contradicted by that carve-out, which `write_event`'s own docstring documents. Forget drops every row of a matched refutation, amendment, request or relation record and redacts a quarantine's prose in place; those are memory ledgers, not the mutation log | plugin/tests/test_store.py, plugin/tests/test_forget_tombstones.py, plugin/tests/test_ledger_split_rows.py, plugin/tests/test_ledger_repair.py, plugin/tests/test_deletion_durability_protocol.py"
-  human_review: "refutation, relation and quarantine ledgers, reverify and unforget — authority observed from the channel, with a flag that can only narrow it | plugin/daimon_briefing/authority.py:59-84, :102-116, plugin/daimon_briefing/channels.py:41-46, plugin/daimon_briefing/cli/_observe.py:26-38, plugin/daimon_briefing/cli/_ledger.py:266-280, plugin/daimon_briefing/cli/ruling.py:180-183, plugin/daimon_briefing/trust.py:513-546, plugin/daimon_briefing/cli/trust.py:42-58, plugin/daimon_briefing/cli/lifecycle.py:44-58 | `authority.py`, the one owner of the table for every ledger, maps five channels to three authorities — `cli-agent` to agent, `cli-tty`, `ui` and `signed` to human, `mechanical` to mechanical — and activation, overturn and ruling ratification require a human one. What makes it a producer test rather than a label is `_refute_channel`, and its docstring is the clearest statement of the rule this atlas has found in any tree: *\"`--by agent` is a self-declaration of the NARROWER authority … A human path has to show an interactive terminal, and the CLI can mint nothing stronger: `ui` and `signed` are in-process-only, because a channel an agent can reach by shelling out is the deleted `--by human` renamed.\"* So the only flag available lowers your authority; the human path is the absence of that flag plus an attached terminal, read in one module (`cli/_observe.py`) and refused with a message naming the missing terminal; and the two strongest channels cannot be reached from a shell at all, by deletion of the flag that once could. `CHANNEL_LABEL` then renders each tier honestly — `agent-proposed`, `ratified (interactive)`, `ratified (ui)`, `ratified (signed)` — never *\"human-ratified\"* unqualified. The fold holds the rule a second time on its own: a `ratified` row that applies a pending agent revision to an already-active ruling requires a human channel *in the fold*, not only at the writer, *\"because the fold is the authority for a row that reaches the ledger another way\"*, so a correctly pinned agent-channel row stays inert and arms nothing. The quarantine ledger repeats the shape on the four shared channels: `trust propose --by agent` folds to `candidate` and withholds nothing, `confirm`, `dismiss`, `release` and `republish` raise unless the channel is human, the fold skips a lifecycle row from any other channel, and no MCP tool writes the ledger. The limit is the general shell, which the mark does not count against: an agent that can run arbitrary commands can allocate a pseudo-terminal or append a row naming a human channel to the file itself, and the project names that ceiling — *\"Nothing local is unforgeable\"* | plugin/tests/test_refutations.py:71-74 (`test_agent_cannot_self_ratify` asserts both the `requires a human channel` refusal and that `records()` is still empty), plugin/tests/test_refutation_authority.py, plugin/tests/test_trust.py:121-125, :440, plugin/tests/test_trust_cli.py:58-71, plugin/tests/test_unforget.py:65"
-  negative_eval: "refutation guard read path, the judged recall index, the quarantine read paths, the enforcement readers and the read census | plugin/tests/test_refutations.py, plugin/tests/test_recall_judged.py, plugin/tests/test_recall.py, plugin/tests/test_mcp_server.py, plugin/tests/test_read_sentinel.py, plugin/tests/test_enforcement_reads_through_view.py | `test_guard_fires_on_exact_issue_anchor_not_broad_topic` asserts a broad topical query must not surface an active guard; `test_a_quarantined_row_is_never_inserted` and `test_a_forgotten_value_is_never_inserted` assert the index holds exactly the visible row and the other withheld one, and `test_no_withheld_byte_reaches_the_index_file` reads the database bytes; `test_search_notices_a_quarantine_confirmed_after_the_index_was_built` asserts the hit before the confirmation and its absence after; `test_brief_tool_withholds_a_quarantined_value` asserts the MCP brief omits the value and renders an unrelated item; `test_the_drive_runs_and_nothing_unexpected_leaks` asserts no sentinel reaches any output or written byte of any read surface; `test_guard_does_not_match_a_forgotten_anchor` and its quarantined twin run beside `test_guard_still_matches_a_visible_anchor` | plugin/tests/test_refutations.py:133, plugin/tests/test_recall_judged.py:94, :101, :118, plugin/tests/test_recall.py:2103, plugin/tests/test_mcp_server.py:531, plugin/tests/test_read_sentinel.py:779, plugin/tests/test_enforcement_reads_through_view.py:148, :173, :184"
+  tombstone: "checkpoint store, write boundary and forget path | plugin/daimon_briefing/store.py:1472-1492, :1623, :2740-2760, plugin/daimon_briefing/policy.py:87-100, :335-355, plugin/daimon_briefing/normalize.py:135-216, plugin/daimon_briefing/forget.py:152-190, :244-264, plugin/daimon_briefing/cli/lifecycle.py:785-818 | `daimon forget` appends, in one write, a tombstone on the item id, on every sibling id that held the value and on a random key ref of its own, each carrying a content hash and never the text, before the rewrite; `append_event` refuses a `forgotten:` status from any other caller. Every `write_checkpoint` reads the events ledger once through `admission_gate`, refuses the admission when that ledger cannot be proven instead of reading it as holding no tombstones, and runs `policy.admit_checkpoint`, whose `drop_forgotten` removes any item whose canonical text hashes into the standing set before it is stamped, signed or indexed. Every check asks with both keys a text may hold, the current one and the one written before #1434, because a stored hash cannot be recomputed. A reopen on an item id cannot reach the key ref, so only `daimon unforget` lifts a forget: it requires a terminal, has no agent channel, appends a lift on every standing ref and restores nothing. The index build and the read view withhold a forgotten value or id, the supersede-candidate emitter skips values already in the ledger, and `loops add` refuses a forgotten text. A ledger append — a refutation, a quarantine's reason, a request's ask or title — does not consult the set at write; every read of such a row withholds a forgotten whole value through the view | plugin/tests/test_forget_reassertion_e2e.py:81, plugin/tests/test_forget_tombstones.py:147, plugin/tests/test_write_checkpoint_posture.py:68, plugin/tests/test_unforget.py:68, plugin/tests/test_forget_refutations.py, plugin/tests/test_recall_judged.py:101"
+  trust_state: "human quarantine ledger over checkpoint values, applied by one read view on every surface | plugin/daimon_briefing/trust.py:51-52, :306-381, plugin/daimon_briefing/view.py:607-626, :1060-1089, :1770, :2006, :2384-2405, plugin/daimon_briefing/briefing.py:1054-1254, plugin/daimon_briefing/recall.py:1098-1155, :1439-1478, plugin/daimon_briefing/inspector.py:450, plugin/daimon_briefing/refutation_guard.py:22-94, plugin/daimon_briefing/checks_sync.py:69-110 | `trust.jsonl` folds to `candidate`, `active`, `dismissed` or `released` per kind, project and value key, and `active` withholds. `view.classify` returns `Visible` or a `Withheld` that carries no text, closed first, then forgotten, then a quarantine of the field's kind. Every briefing host opens the checkpoint through it (`briefing.prepare_view`); the recall build judges each row before inserting it and every hit is judged again; `why`, `blame` and `diff` answer through `view.lineage` and `view.lookup_many`; `resolve`, `forget` and `reverify` bind through `view.match`; every ledger prose printer, the MCP `requests_inbox` tool included, prints through `view.masked`; the refutation guard and `refute search` match only the values the view judged visible, and the armed-check manifest is built from rulings read through it, so a withheld anchor or check pattern fires nothing and arms nothing; an unreadable trust ledger withholds every item. The project's read census drives every CLI leaf, MCP tool and Hermes hook against sentinel values and asserts that none leaks, with a person at a terminal reading a quarantine's evidence as the declared exemption. Only a human channel reaches `active`, and a release returns the value. Supersession and contradiction stay rank-only | plugin/tests/test_view_classify.py, plugin/tests/test_recall_judged.py:94, :118, plugin/tests/test_recall.py:1970, :2014, plugin/tests/test_mcp_server.py:531, plugin/tests/test_hooks.py:748, plugin/tests/test_read_sentinel.py:710, plugin/tests/test_enforcement_reads_through_view.py, plugin/tests/test_refute_search_masking.py"
+  scope_enforced: "per-project bucket filter on every recall and briefing read, with one decision on leaving it | plugin/daimon_briefing/view.py:402-427, :500-574, plugin/daimon_briefing/recall.py:1358-1373, :1492, plugin/daimon_briefing/mcp_tools.py:73-91, plugin/daimon_briefing/cli/__init__.py:167, :258-270, plugin/daimon_briefing/config.py:586-590, :628-637 | `view.read_scope` turns a read request into `Own`, `Named`, `All` or `Denied`, and `recall._scope_filter` appends a slug `IN` clause for the first two and `AND 0` for `Denied`, so the SQL fails closed for a caller that forgot to stop. One comparison, `view._decide`, decides whether a request leaves the own bucket: another slug, every project, the global pointer, or a `project` path in another bucket. Such a request is refused out loud unless the surface's grant is set. On the MCP tools (`view.model_read`) the grant is the host's `DAIMON_MODEL_CROSS_PROJECT`; on the CLI (`view.cli_read`, `view.cli_grant`) it is that variable or an attended terminal; under `DAIMON_TENANT_SCOPED` neither grants. The shipped skill tells the agent that the host or the person decides and that a refusal is final. Limit: the grant is read from the process environment, so a same-user shell can set it or read the store files directly, which the project calls *\"a guardrail, not isolation\"* and pins in a test; every bucket sits in one machine-wide directory | plugin/tests/test_cli_read_follows_host.py:82, :140, :160, :193, :275, plugin/tests/test_mcp_model_scope.py:109, :132, plugin/tests/test_mcp_server.py:812"
+  audit_log: "events.jsonl, with forget's whole-value redaction as its one documented carve-out | plugin/daimon_briefing/store.py:2659-2667, :2773-2876, :2966-3045, plugin/daimon_briefing/forget.py:152-190, plugin/daimon_briefing/cli/_observe.py:52-63, plugin/daimon_briefing/jsonl.py:434-488, :979-1019 | `append_event` and `append_events` write one row per lifecycle event — `ts`, `event_id`, `kind`, `item_ref`, `status`, `source` — through `_event_row`, the ledger's one row builder, which takes `source` as a required keyword with no default, and `jsonl.append_lines`, which judges the ledger's health under its lock before each write. No production path removes or reorders a parsed row; `bucket merge` folds one bucket into another by appending every line the target lacks and unlinks the source only once each line is held. Limits: the one exception is `scrub_event_fields` (#599), called only by forget after its tombstone lands, which replaces an `item_text`, `status` or `note` whose whole value folds to the forgotten key with a marker, under the lock `append_event` takes, and keeps every row and every other byte. The tombstone rows are the record of that redaction: they carry the content key, a timestamp and, on the id row, the reason, and their `source` is `cli-tty` or `agent`, read off whether a terminal was attached when forget ran; they name no author. The corroboration docstring's *\"append-only and never rewritten\"* (`capture.py:355`) is contradicted by that carve-out, which `write_event`'s own docstring documents. Forget drops every row of a matched refutation, amendment, request or relation record and redacts a quarantine's prose in place; those are memory ledgers, not the mutation log | plugin/tests/test_store.py, plugin/tests/test_forget_tombstones.py, plugin/tests/test_ledger_split_rows.py, plugin/tests/test_ledger_repair.py, plugin/tests/test_deletion_durability_protocol.py"
+  human_review: "refutation, relation and quarantine ledgers, reverify and unforget — authority observed from the channel, with a flag that can only narrow it | plugin/daimon_briefing/authority.py:59-84, :102-116, plugin/daimon_briefing/channels.py:41-46, plugin/daimon_briefing/cli/_observe.py:26-38, plugin/daimon_briefing/cli/_ledger.py:237-251, plugin/daimon_briefing/cli/ruling.py:180-183, plugin/daimon_briefing/trust.py:459-489, plugin/daimon_briefing/cli/trust.py:39-55, plugin/daimon_briefing/cli/lifecycle.py:43-57 | `authority.py`, the one owner of the table for every ledger, maps five channels to three authorities — `cli-agent` to agent, `cli-tty`, `ui` and `signed` to human, `mechanical` to mechanical — and activation, overturn and ruling ratification require a human one. What makes it a producer test rather than a label is `_refute_channel`, and its docstring is the clearest statement of the rule this atlas has found in any tree: *\"`--by agent` is a self-declaration of the NARROWER authority … A human path has to show an interactive terminal, and the CLI can mint nothing stronger: `ui` and `signed` are in-process-only, because a channel an agent can reach by shelling out is the deleted `--by human` renamed.\"* So the only flag available lowers your authority; the human path is the absence of that flag plus an attached terminal, read in one module (`cli/_observe.py`) and refused with a message naming the missing terminal; and the two strongest channels cannot be reached from a shell at all, by deletion of the flag that once could. `CHANNEL_LABEL` then renders each tier honestly — `agent-proposed`, `ratified (interactive)`, `ratified (ui)`, `ratified (signed)` — never *\"human-ratified\"* unqualified. The fold holds the rule a second time on its own: a `ratified` row that applies a pending agent revision to an already-active ruling requires a human channel *in the fold*, not only at the writer, *\"because the fold is the authority for a row that reaches the ledger another way\"*, so a correctly pinned agent-channel row stays inert and arms nothing. The quarantine ledger repeats the shape on the four shared channels: `trust propose --by agent` folds to `candidate` and withholds nothing, `confirm`, `dismiss` and `release` raise unless the channel is human, the fold skips a lifecycle row from any other channel, and no MCP tool writes the ledger. The limit is the general shell, which the mark does not count against: an agent that can run arbitrary commands can allocate a pseudo-terminal or append a row naming a human channel to the file itself, and the project names that ceiling — *\"Nothing local is unforgeable\"* | plugin/tests/test_refutations.py:73-76 (`test_agent_cannot_self_ratify` asserts both the `requires a human channel` refusal and that `records()` is still empty), plugin/tests/test_refutation_authority.py, plugin/tests/test_trust.py:125-129, :444, plugin/tests/test_trust_cli.py:68-81, plugin/tests/test_unforget.py:68"
+  negative_eval: "refutation guard read path, the judged recall index, the quarantine read paths, the enforcement readers and the read census | plugin/tests/test_refutations.py, plugin/tests/test_recall_judged.py, plugin/tests/test_recall.py, plugin/tests/test_mcp_server.py, plugin/tests/test_read_sentinel.py, plugin/tests/test_enforcement_reads_through_view.py | `test_guard_fires_on_exact_issue_anchor_not_broad_topic` asserts a broad topical query must not surface an active guard; `test_a_quarantined_row_is_never_inserted` and `test_a_forgotten_value_is_never_inserted` assert the index holds exactly the visible row and the other withheld one, and `test_no_withheld_byte_reaches_the_index_file` reads the database bytes; `test_search_notices_a_quarantine_confirmed_after_the_index_was_built` asserts the hit before the confirmation and its absence after; `test_brief_tool_withholds_a_quarantined_value` asserts the MCP brief omits the value and renders an unrelated item; `test_the_drive_runs_and_nothing_unexpected_leaks` asserts no sentinel reaches any output or written byte of any read surface; `test_guard_does_not_match_a_forgotten_anchor` and its quarantined twin run beside `test_guard_still_matches_a_visible_anchor` | plugin/tests/test_refutations.py:135, plugin/tests/test_recall_judged.py:94, :101, :118, plugin/tests/test_recall.py:2014, plugin/tests/test_mcp_server.py:531, plugin/tests/test_read_sentinel.py:710, plugin/tests/test_enforcement_reads_through_view.py:151, :176, :187"
 stack_storage: "sqlite, files"
 stack_retrieval: "lexical"
 stack_source: "reviewed"
@@ -30,12 +31,12 @@ matrix:
   retrieval: "Automatic session-start injection; FTS5/BM25 for `recall`, ranked by importance x decay, with contradiction and supersession as tiers applied before the weighting on both read paths — demotion keys and never filters; a forgotten value and a human-confirmed quarantine are judged out before a row is indexed and again on every hit"
   write: "Detached LLM extraction at session end, or a bounded `daimon import` of past transcripts through the same capture, then deterministic quote and outcome gates"
   update_delete: "A value-keyed tombstone on the item id, every sibling id and a key ref of its own, appended before the rewrite and consulted at every checkpoint write, so a re-extracted forgotten value is dropped before it reaches disk and an unreadable ledger refuses the write; also consulted by the supersede-candidate emitter and the index build; forget runs every registry step, reports each surface it could not reach, rebuilds the index, purges the chunk cache and redacts every ledger, keeping a quarantine's verdict; only a human unforget lifts it"
-  scoping: "Per-project bucket, bound to a folder by the root the bucket records, with a linked worktree binding to its main repository's bucket, on every unaddressed read, each latest-read naming a route and an admit rule; cross-project reads by explicit slug, all_projects, a host-declared allowlist, or a ruling layer — an ancestor directory outside every git working tree whose own bucket claims it by name, read-only and never written from below. The MCP tools refuse every selector that leaves the own bucket unless the host sets a cross-project grant; the CLI grants every one off tenant scope, and the shipped agent skill tells the agent to use `--slug` and `--all-projects` in a shell"
-  integration: "Host hooks (Claude Code plugin, Windsurf, Codex), including a second pre-action hook that recalls on the shell command in record-only mode, opt-in delivery of cross-project asks into a running session at its next turn boundary, rulings ratified once at a directory above a set of repositories and rendered into each one at brief time, a CLI split into subcommand family modules behind one render seam, a read-only stdio MCP of six tools that reads only its own project unless the host grants more and whose recall rows name a stale item in plain words, an in-process host API that renders the machine briefing with a state and plans or launches a serialize repair, a local read-only viewer with search-as-recall, and a transport ingest verb that takes custody of another person's messages into one machine ledger without moving request state"
+  scoping: "Per-project bucket, bound to a folder by the root the bucket records, with a linked worktree binding to its main repository's bucket, on every unaddressed read, each latest-read naming a route and an admit rule; cross-project reads by explicit slug, all_projects, a host-declared allowlist, or a ruling layer — an ancestor directory outside every git working tree whose own bucket claims it by name, read-only and never written from below. One decision refuses every selector that leaves the own bucket unless the host sets a cross-project grant or, on the CLI only, a person is at the terminal; a tenant flag refuses it whatever the grant, and the shipped skill tells the agent a refusal is final"
+  integration: "Host hooks (Claude Code plugin, Windsurf, Codex, Gemini, Kimi Code, Antigravity), including a second pre-action hook that recalls on the shell command in record-only mode, opt-in delivery of cross-project asks into a running session at its next turn boundary, rulings ratified once at a directory above a set of repositories and rendered into each one at brief time, a CLI split into subcommand family modules behind one render seam, a read-only stdio MCP of six tools that reads only its own project unless the host grants more and whose recall rows name a stale item in plain words, an in-process host API that renders the machine briefing with a state, plans or launches a serialize repair and reads a received request's text behind a durable receipt, and a transport ingest verb that takes custody of another person's messages into one machine ledger without moving request state"
   background: "A pre-action hook runs a human-armed ruling check before a matching shell action, under a deadline two seconds short of the hook's timeout, where a check that times out or crashes is unresolved and denies under enforce, and logs every firing; a check armed at a ruling layer re-arms in every repository below it on a machine that never synced the layer directly; detached serialize child, retry ledger with self-heal and a serial heal of every healable session under one machine-wide lock, index rebuild"
-  trust: "verbatim vs inferred as a stored field, verified by code against the transcript, with corroboration as a separate axis that can never become a trust class; a candidate/active/overturned ledger carrying both polarities, whose authority is read off the observed write channel and whose polarity is derived from the founding event name rather than any writable field; a candidate/confirmed/rejected relation ledger in shadow mode with no mechanical channel at all; a human quarantine ledger whose active state one read view withholds from every read surface, closing outright when the ledger cannot be read, proposed by an agent and confirmed or released only through a human channel, and published to teammates as a hash-only row; and a contradiction slot on the recall index that only receipt, file, branch and PR probes may write, each cure bound to its own claim and recorded rather than erased"
+  trust: "verbatim vs inferred as a stored field, verified by code against the transcript, with corroboration as a separate axis that can never become a trust class; a candidate/active/overturned ledger carrying both polarities, whose authority is read off the observed write channel and whose polarity is derived from the founding event name rather than any writable field; a candidate/confirmed/rejected relation ledger in shadow mode with no mechanical channel at all; a human quarantine ledger whose active state one read view withholds from every read surface, closing outright when the ledger cannot be read, proposed by an agent and confirmed or released only through a human channel; and a contradiction slot on the recall index that only receipt, file, branch and PR probes may write, each cure bound to its own claim and recorded rather than erased"
   strengths: "Authority derived from the observed write channel rather than a caller-set flag, with the strongest channels unreachable from the CLI; a surface registry where every file shape declares its delete strategy and a guard refuses an undeclared one; a residue auditor whose third exit code separates cannot-prove from clean; a placebo arm that has refuted the project's own features; one value-keyed human verdict that withholds where every machine signal only ranks, through one read view and a census asserting no surface leaks it"
-  risks: "One live checkpoint per project; the chunk cache is purged wholesale because it is keyed by chunk text and cannot be searched by value; the negative-knowledge guard is agent-invoked and advisory, and nothing reaps its ledger by age; world evidence is collected only with worldcheck switched on, a brief read by slug runs no check, and a dependency-version contradiction moves no rank; the team sidecar's write access is the trust boundary for a published quarantine, so a member who can write it can forge a row that over-suppresses or one that lifts a teammate's claim; one ratification at a ruling layer arms a shell-blocking check in every repository beneath it, and only `ruling propose` carries the guard against a directory resolving to a layer the caller did not name; an agent with a shell can forget an ordinary item, recorded at agent tier and not refused, and reads any project through `daimon recall --slug` or `--all-projects`, which the shipped skill tells it to do, unless the host sets the tenant flag; forget redacts whole-value event fields in place, leaving the tombstone rows, which name a tier and no author, as the record of the redaction, and drops every row of a matched refutation, amendment, request or relation record"
+  risks: "One live checkpoint per project; the chunk cache is purged wholesale because it is keyed by chunk text and cannot be searched by value; the negative-knowledge guard is agent-invoked and advisory, and nothing reaps its ledger by age; world evidence is collected only with worldcheck switched on, a brief read by slug runs no check, and a dependency-version contradiction moves no rank; one ratification at a ruling layer arms a shell-blocking check in every repository beneath it, and only `ruling propose` carries the guard against a directory resolving to a layer the caller did not name; an agent with a shell can forget an ordinary item, recorded at agent tier and not refused; the cross-project grant is an environment variable that a same-user shell can set for itself; forget redacts whole-value event fields in place, leaving the tombstone rows, which name a tier and no author, as the record of the redaction, and drops every row of a matched refutation, amendment, request or relation record"
 ---
 
 ## 1. Executive Summary
@@ -44,13 +45,13 @@ Daimon is **session-boundary memory for a coding agent**. It is not a retrieval
 service and does not try to be one. A `SessionEnd` hook serializes the ending
 transcript into one JSON *checkpoint*; a `SessionStart` hook renders the latest
 checkpoint into a "while you were away" *briefing* and injects it. Everything
-else — search, team mirroring, code anchors, signed receipts — is built around
+else — search, code anchors, signed receipts, cross-project requests — is built around
 that one loop.
 
 The design commitment is this: **every memory item
 carries a trust class, and the trust class is not taken on the model's word.**
 The extraction prompt asks for `trust: "verbatim"` plus an exact `quote`, and
-then `serializer.verify_quotes` (`plugin/daimon_briefing/serializer.py:1403`)
+then `serializer.verify_quotes` (`plugin/daimon_briefing/serializer.py:1413`)
 greps that quote against the rendered transcript. A miss is not a warning — the
 item is *downgraded* to `inferred`, the failure is logged, and a pointer to it is
 appended to a rejection ledger. Plenty of systems in this atlas store a
@@ -60,7 +61,7 @@ model's own trust label as a claim to be falsified before it is stored.
 A second gate goes further, and is the most interesting thing here. Quote
 verification certifies *transcription*, not truth: the model can conclude "the
 tests pass", be wrong, and the transcript will faithfully record it saying so.
-`ground_outcomes` (`serializer.py:1859`) narrows that gap by lexicon — if an
+`ground_outcomes` (`serializer.py:1869`) narrows that gap by lexicon — if an
 item's text asserts a completed outcome (merged, deployed, tests green) and the
 item cites no tool-result message as evidence, the item is downgraded to
 `inferred` even though its quote verified. The comment in the source states the
@@ -84,12 +85,13 @@ confirm it (`trust.py`, `view.py`, section 2).
 Weakest parts: the live working set is **one checkpoint per project**, so
 anything not carried forward is reachable only through a lexical FTS5 index with
 no semantic component; and the retrieval numbers the repo does commit are modest
-and small-sample. Nor is the project boundary held against the agent: the MCP tools
-refuse a foreign project unless the host grants it, but the shipped skill tells
-the agent to pass `--all-projects` or `--slug` to the CLI from a shell, and only
-a host-set tenant flag refuses those (section 5).
+and small-sample. The project boundary is a read-path rule rather than
+isolation. The MCP tools and the CLI refuse a read outside the own project
+unless the host grants it or, on the CLI, a person is at the terminal. The grant
+is an environment variable that a same-user shell could set for itself, a limit
+the project states and pins in a test (section 5).
 
-The codebase is mature by the measures that can be checked — tests outweigh source roughly two to one,
+The codebase is mature by the measures that can be checked — tests outweigh source roughly two and a half to one,
 every non-obvious invariant carries the issue number and the failure that forced
 it, and defeated approaches are written down as scar files rather than quietly
 deleted — but that maturity is concentrated on the trust half. The retrieval
@@ -168,7 +170,7 @@ verified receipt records whether it happened anyway.
 `quote_provenance.stitching`
 carries `cross_message` and `cross_role`, each true only when *no* single
 message, or no single role's messages joined in transcript order, can account
-for every matched fragment (`_stitching_flags`, `serializer.py:1153`). The
+for every matched fragment (`_stitching_flags`, `serializer.py:1163`). The
 necessity semantics are the careful part: a flat scan that happened to satisfy
 a fragment across a boundary it did not need to cross is not a stitch. It is
 recording only. The verification outcome is untouched, the format version moved
@@ -184,7 +186,7 @@ counted as clean (`website/docs/reference/claims.md:24`). `daimon stats
 --json` prints the same count for any install, one item counted once by id.
 
 The item's identity is content-derived: `id = <kind-initial>-sha1("<field>:<text>")`
-truncated to a hex slice, minted by `policy.stamp_item_ids` (`policy.py:212`,
+truncated to a hex slice, minted by `policy.stamp_item_ids` (`policy.py:204`,
 re-exported as `store._stamp_item_ids`). Two sessions that extract the same
 sentence into the same field produce the same id. That single decision is what
 makes the tombstone work, and also what bounds it.
@@ -210,10 +212,10 @@ id, which is why widening the id could not break it.
 Lifecycle is *not* stored on the item. The checkpoint is append-only in
 practice — `last_verified` is stamped in exactly one place and the docstring
 forbids any other writer — and liveness is a **fold over an event log at read
-time** (`store.resolutions`, `store.py:4064`; `store.is_resolved`, `store.py:4285`).
+time** (`store.resolutions`, `store.py:3075`; `store.is_resolved`, `store.py:3349`).
 The fold reads lifecycle rows only — kind `resolution`, `tombstone` or `lift`,
 or no kind at all — so a handoff, a corroboration, a note or an opened loop in
-the same file moves no item (`LIFECYCLE_KINDS`, `store.py:4108-4118`, #1363):
+the same file moves no item (`LIFECYCLE_KINDS`, `store.py:3119-3129`, #1363):
 
 | Latest event for an id | Effect at read |
 | --- | --- |
@@ -228,15 +230,15 @@ on a lifecycle row resolves rather than vanishes — the writer bothered to
 record a lifecycle fact. An unknown *kind* stays inert until it is listed on
 purpose.
 Same-second ties break on event *content*, never file order, so a reordered log
-folds identically (`_tie_wins`, `store.py:4052`).
+folds identically (`_tie_wins`, `store.py:3063`).
 
 A forget is the one status a reopen on the item cannot undo. `forget.write_tombstones`
 appends, in one write, the tombstone on the item id, one on every sibling id
 that held the same value, and one on a **key ref** of its own — a random
 `forgotten-key:` token that carries nothing of the key and that no item id can
-equal (`forget.py:152-190`, `store.py:3729`). The item fold never returns a key
+equal (`forget.py:152-190`, `store.py:2705`). The item fold never returns a key
 ref, and `store.standing_tombstones` is the one parser that reads both kinds
-(`store.py:3764-3784`). A reopen replaces only its own id's latest event, so the
+(`store.py:2740-2760`). A reopen replaces only its own id's latest event, so the
 value stays withheld through the key ref; the lift is `daimon unforget`, which
 appends `reopened:unforget` on every standing ref that carries the key
 (`forget.py:244-264`). A tombstone written before the key ref existed is a
@@ -244,13 +246,13 @@ single id row, and `forget --resume` gives it one.
 
 One more withholding outcome comes from a different ledger. An item whose text
 or quote matches an active quarantine is withheld before any row of this table
-is consulted (`view.classify`, `view.py:1097-1126`); *The quarantine ledger*
+is consulted (`view.classify`, `view.py:1060-1089`); *The quarantine ledger*
 below describes it.
 
 Three actors can move an item, and the code is explicit about which is which.
 **Code** downgrades trust classes and emits supersede *candidates*. **The
 model** proposes items and typed `supersedes` links but never writes the
-code-owned fields — `strip_code_owned_keys` (`serializer.py:2583`) deletes any
+code-owned fields — `strip_code_owned_keys` (`serializer.py:2600`) deletes any
 the model emits. **A human** resolves, forgets, and re-opens. An agent's
 `resolve --by agent --evidence` writes a `resolving-candidate`, which withholds
 nothing until capture finds the quoted evidence in the session transcript and
@@ -260,7 +262,7 @@ Re-opening a resolved item requires evidence: either the item's code anchor
 checks out live, or an explicit `--evidence` string. `_cmd_reverify`
 refuses otherwise, and its docstring gives the reason: *"re-stamping a resolved
 item without evidence would mark an unchecked claim verified — the one thing
-this tool must never do to its own audit trail"* (`cli/lifecycle.py:1039-1041`).
+this tool must never do to its own audit trail"* (`cli/lifecycle.py:961-963`).
 
 The system therefore treats memory as **attested transcription plus explicitly
 labelled inference**, never as ground truth. The briefing's own top section is
@@ -426,14 +428,14 @@ how many it skipped and nothing else about them (`checks_sync.py:69-110`).
 The same judgment stamps every ruling row with `as_ratified`, false when an
 enforcement value was withheld, and the briefing tags such a rule
 `[not as ratified]` rather than render a shortened anchor set as the one a
-person signed (`view.py:2406-2410`, `briefing.py:1982-1985`). Until 0.59.0
+person signed (`view.py:2373-2377`, `briefing.py:1995-1998`). Until 0.59.0
 the manifest was built from the raw ledger (#1208).
 
 **The bug this shipped with is the more instructive half, and the project wrote
 it down**. Scar 0053 records that the CLI was scoped (`refute list` passes
-`polarity="refutation"`) while the viewer lane called
+`polarity="refutation"`) while the local viewer of that release called
 `refutations.listing(project_dir=slug)` unfiltered — so a human-ratified ruling
-rendered in the shipped viewer as *an active refutation of its own subject*: the
+rendered there as *an active refutation of its own subject*: the
 exact inversion the feature existed to prevent, on the one surface a person
 actually looks at.
 
@@ -449,7 +451,7 @@ unscoped call impossible to write.
 
 A ruling holds for one project bucket, which makes a rule a person means for
 every repository under `~/work` a thing they re-ratify per repository.
-`config.layer_scopes` (`config.py:1105`) resolves that by naming **ruling
+`config.layer_scopes` (`config.py:1250`) resolves that by naming **ruling
 layers**: the ancestors of a project's resolved root, nearest first, that a
 child may inherit active rulings from. It is the only place that knows the
 shape, and the three conditions it applies are the mechanism.
@@ -489,7 +491,7 @@ own rulings cannot be pushed past the cap by a layer ratified tomorrow.
 Under `tenant_scoped()` no layer is read unless the host also sets
 `DAIMON_TENANT_LAYERS`, because on a host with one folder per person the folder
 above a project may belong to someone else; the flag opens ancestor rulings and
-nothing else (`config.layers_readable`, `config.py:637-647`).
+nothing else (`config.layers_readable`, `config.py:608-618`).
 
 The consequence to weigh before copying it is on the check contract above.
 `checks_sync.sync_layers` re-arms a layer's checks *"on a machine that has never
@@ -519,14 +521,15 @@ on the briefing's own `active` filter.
 
 ### A third store and a fourth
 
-`relations.py` (557 lines) is a project-scoped **typed relation ledger** —
+`relations.py` (555 lines) is a project-scoped **typed relation ledger** —
 `revision-of`, `answers`, `supersedes`, `reclassified-from` — folded from
 `proposed`/`confirmed`/`rejected`/`retracted` events into the matching states.
 It ships in **shadow mode**: recall, lifecycle, corroboration, carry and the
-read view read nothing from it. The module header names the viewer's History
+read view read nothing from it. The module header names a viewer's History
 lane as its reader-facing surface, rendering confirmed records alone, *"a chain
-a reader sees is always one a human vouched for"*; the `daimon relations list`
-and `show` verbs and the viewer's `/api/relations` print the ledger too.
+a reader sees is always one a human vouched for"*, and the package ships no
+viewer, only a `daimon serve` stub that exits 2 (`cli/search.py:173-180`); the
+`daimon relations list` and `show` verbs print the ledger.
 
 Two constraints carry the design. Every writable string is a hash-derived id or
 drawn from a closed set and refused at the seam otherwise — load-bearing
@@ -556,7 +559,7 @@ The first count describes the events ledger as it was before 0.64.2. At this
 commit `_event_row`, the one builder of an events row, takes `source` as a
 required keyword with no default, and every CLI writer passes `cli-tty` or
 `agent` from what `cli/_observe.py` read off the terminal, or `agent` when the
-caller passed `--by agent` (`store.py:3683-3691`, `:3797-3822`). The header's
+caller passed `--by agent` (`store.py:2659-2667`, `:2773-2798`). The header's
 sentence was not changed with the code.
 
 ### The quarantine ledger, where one state withholds
@@ -572,13 +575,13 @@ ever ranks down"*.
 
 A record is keyed on the value, the way a forget tombstone is. `value_key` runs
 the redacted, whitespace-collapsed text through `normalize.content_key`, and
-the record id hashes kind, project slug and that key (`trust.py:170-196`). A
+the record id hashes kind, project slug and that key (`trust.py:169-195`). A
 carried or re-extracted copy under a new item id stays covered, and the
 `item_id` on the row *"is never the gate"*. Text under 20 characters is
 refused, because *"a short, generic value risks quarantining unrelated items
 that canonicalize the same"*. Four events — `quarantined`, `confirmed`,
 `dismissed`, `released` — fold to `candidate`, `active`, `dismissed` or
-`released` (`trust.py:52-53`, `:307-382`).
+`released` (`trust.py:51-52`, `:306-381`).
 
 Authority is the refutation ledger's, on the four shared channels.
 `daimon trust propose --by agent` writes a candidate, which withholds nothing.
@@ -586,32 +589,31 @@ The same verb from an interactive terminal lands `active` at once. `confirm`,
 `dismiss` and `release` raise unless the channel is human
 (`_human_transition`, `trust.py:513-546`), and the fold skips a lifecycle row
 from any other channel: *"no agent channel moves state, whatever the event
-says"* (`:368-370`). There is no mechanical tier — *"there is no automatic
+says"* (`:367-369`). There is no mechanical tier — *"there is no automatic
 quarantine signal, by design"* — and a dismissed or released value can be
 proposed again.
 
-**`active` withholds through one read view.** `view.py` (2,533 lines) decides
+**`active` withholds through one read view.** `view.py` (2,501 lines) decides
 *"what a reader may see of a project"* for every reader that shows a checkpoint
 value.
 `snapshot` reads the bucket's ledgers once, and `_trust_index` folds
 `trust.jsonl` through `trust.records` and keeps the `active` pairs
-(`view.py:604-623`). `classify` returns `Visible` or `Withheld` by canonical
+(`view.py:607-626`). `classify` returns `Visible` or `Withheld` by canonical
 value over `text`, `quote` and `scene`, in a fixed order: a closed snapshot
 withholds everything, then a forgotten value or id, then a quarantine of the
-field's kind (`view.py:1097-1126`). `Withheld` has no text, quote or scene
+field's kind (`view.py:1060-1089`). `Withheld` has no text, quote or scene
 attribute, so a refused value cannot be printed from it by accident. The topic
 singleton and a bare-string contradiction go through the same call.
 
 | Read | How it reaches the view |
 | --- | --- |
-| `daimon brief` in every shape (including `--team` and the global fallback), `daimon loops`, MCP `daimon_brief`, the Hermes `pre_llm_call` hook | `briefing.prepare` opens the checkpoint with `view.open` (`briefing.py:1195-1235`), and the rulings, request, owed and verdict panels take their rows through `view.masked` |
-| `search`, `suggest`, `lookup_item`, MCP `daimon_recall`, both recall hooks, the viewer's search | the build judges each row before it is inserted (`recall.py:1210-1267`); `query`, `find` and `suggest` judge every hit again and rebuild when one is dropped (`:1581-1617`) |
-| `why`, `blame`, `diff` and the viewer's `/api/why` | `view.lineage` and `view.lookup_many` answer an exact id from the pointer window, the recall index as a locator, then the hints (`view.py:1805`, `:2040`); `inspector.inspect_item` composes from the lineage and reads no session file itself (`inspector.py:450`) |
+| `daimon brief` in every shape (including the global fallback), `daimon loops`, MCP `daimon_brief`, the Hermes `pre_llm_call` hook | `briefing.prepare` opens the checkpoint with `view.open` (`briefing.py:1214-1254`), and the rulings, request, owed and verdict panels take their rows through `view.masked` |
+| `search`, `suggest`, `lookup_item`, MCP `daimon_recall`, both recall hooks | the build judges each row before it is inserted (`recall.py:1098-1155`); `query`, `find` and `suggest` judge every hit again and rebuild when one is dropped (`:1439-1475`) |
+| `why`, `blame` and `diff` | `view.lineage` and `view.lookup_many` answer an exact id from the pointer window, the recall index as a locator, then the hints (`view.py:1770`, `:2006`); `inspector.inspect_item` composes from the lineage and reads no session file itself (`inspector.py:450`) |
 | `resolve`, `forget`, `reverify` binding by id or query | `view.match` and `view.label`; a candidate list prints a withheld row as a marker, and an exact id that is withheld is refused off a terminal |
-| every ledger prose printer — the `refute`, `ruling`, `request`, `trust` and `amend` verbs, `decide`, MCP `requests_inbox`, `/api/refutations`, `/api/relations` | `view.masked` judges every declared prose string as a whole value, plus every string leaf of a folded record (`view.py:2416-2437`) |
+| every ledger prose printer — the `refute`, `ruling`, `request`, `trust` and `amend` verbs, `decide`, MCP `requests_inbox` | `view.masked` judges every declared prose string as a whole value, plus every string leaf of a folded record (`view.py:2384-2405`) |
 | `refute guard`, `refute search` and the armed-check manifest | `view.masked_rows` and `view.masked`: a match runs over the visible values alone, and a ruling with a withheld anchor, check pattern or body arms nothing (`refutation_guard.py:22-94`, `checks_sync.py:69-110`) |
 | `status --suppressed`, `daimon projects`, MCP `daimon_projects` | `view.suppressed`, `view.projects`; a quarantine prints its id, kind and `[withheld: quarantine tr-…]`, never its text |
-| every viewer route | `daimon_ui/reader.py`, which imports nothing from the package but `api`, `schema` and `view` |
 
 The rule fails closed. A trust ledger that cannot be read closes the snapshot,
 and a closed snapshot withholds every item. The briefing renders its greeting,
@@ -622,7 +624,7 @@ build inserts no row for that bucket, and a query touching it carries a
 `⚠` line naming the degraded ledger, so a quarantine whose own row is the torn
 one withholds nothing.
 
-`trust.jsonl` is an input to the index fingerprint (`surfaces.py:563-567`),
+`trust.jsonl` is an input to the index fingerprint (`surfaces.py:557-561`),
 so a confirmation after the index exists forces a rebuild. Scar 0107 records
 why that was missed first: every test confirmed the quarantine before any
 index existed, so *"the test proves nothing about staleness"*.
@@ -630,10 +632,10 @@ index existed, so *"the test proves nothing about staleness"*.
 **A census asserts that no surface leaks.** `test_read_sentinel.py` builds a
 store through the real writers holding one sentinel value per item field,
 three quarantined by a human and three forgotten through `daimon forget`. It
-drives every CLI leaf, every MCP tool, every viewer route and both Hermes
+drives every CLI leaf, every MCP tool and both Hermes
 hooks against it, in text and `--json`, and scans everything each run printed
 and every byte it wrote. The assertion is that the set of leaks is empty
-(`test_read_sentinel.py:779`). A second scan looks for the forgotten values'
+(`test_read_sentinel.py:710`). A second scan looks for the forgotten values'
 content keys and key refs, because a raw tombstone status printed by a reader
 names the value it hashes.
 
@@ -643,46 +645,24 @@ value — `trust show` printing the evidence they are about to confirm, `forget
 --dry-run` naming its target — and a companion test runs each of them on the
 agent channel and requires that run to leak nothing. `KEY_EXEMPT` lets `audit
 privacy` and the forget receipt print content hashes. The MCP tools take no
-item id, by design, so the id verbs live on the CLI, the viewer and the
-in-process `api`.
+item id, by design, so the id verbs live on the CLI and the in-process
+`api`.
 
 The binding verbs refuse rather than print. `resolve`, `forget` and `reverify`
 by exact id refuse an item withheld by a quarantine unless a person at a
 terminal runs them. `ruling ratify`, `ruling revise` and the `refute` ratify,
 revise and overturn verbs refuse before any append when the record holds
 withheld text, on every channel, because *"a person signs the whole text or
-nothing"* (`cli/_ledger.py:150`). `why --source` is refused while the machine holds
-any forgotten value or the project any quarantine (`inspector.py:275-287`), so
+nothing"* (`cli/_ledger.py:128`). `why --source` is refused while the machine holds
+any forgotten value or the project any quarantine (`inspector.py:275-286`), so
 a transcript window cannot hand one back.
 
-**A quarantine reaches the team as a hash only.** When a quarantine turns
-active or is released, the trust verbs append a row to
-`authors/<me>/quarantines.jsonl` in every team sidecar clone, carrying the
-kind, the value key, the state, an order, an event id and the author — no
-value, no slug, no text (`store.publish_quarantine`, `store.py:1453`). On a
-teammate's machine one walk reads both published ledgers per author and folds
-them as a union. A pair stays withheld while any author holds it active, and
-one author's release never lifts another's (`view.machine_sets`,
-`view.py:545-554`).
-
-The foreign set joins every snapshot machine-wide, the way
-forgotten keys do. A teammate's quarantine shows as `[withheld: quarantine]`
-with no id on every channel, a terminal included, because the reader is not
-its owner, and `forget`, `resolve` and `reverify` by exact id refuse such an
-item everywhere, printing that *"a teammate quarantined this; they release
-it"* (`cli/_ledger.py:137-147`). `daimon trust republish` re-sends the standing rows and is human-only.
-
-The commit states the trust boundary: sidecar write access, as for tombstones.
-A member who can write the sidecar can forge an active row that over-suppresses
-or a released row that lifts a teammate's claim, and a damaged line skips that
-author for the whole team. A torn tail on either published ledger marks the
-author unproven, so their checkpoints and rows are skipped rather than read
-around. Mirrored checkpoint bytes are untouched: a quarantine withholds on read
-and never rewrites.
+A quarantine is local to the machine that holds the ledger. Nothing
+publishes it, and no other machine's verdict is read.
 
 **A forget redacts a quarantine and keeps it.** `trust.redact_content_key`
-(`trust.py:713-782`) is the trust ledger's step in the surface registry
-(`surfaces.py:563-567`), which `forget.run` walks for both forget and `ledger
+(`trust.py:565-634`) is the trust ledger's step in the surface registry
+(`surfaces.py:557-561`), which `forget.run` walks for both forget and `ledger
 repair`. A `reason` or one `evidence` entry
 whose value is the forgotten one becomes the marker the events scrub writes; a
 quarantine *of* the forgotten value loses all its prose; the verdict and
@@ -691,7 +671,7 @@ the value show again"*. Scar 0115 fences it.
 
 One thing in the tree lags the wiring. The module header and the
 surface-registry comment name `trust.active_value_keys` as the readers' entry
-point (`trust.py:12-14`, `surfaces.py:559-560`), and nothing in the package
+point (`trust.py:12-14`, `surfaces.py:553-554`), and nothing in the package
 calls it: the view folds `trust.records` itself.
 
 ### How a value stops being shown
@@ -706,14 +686,12 @@ flowchart TB
     TP["trust propose --by agent"] --> TL["trust.jsonl<br/>candidate"]
     TC["confirm / release<br/>human channel only"] --> TL
     TL -->|"active"| QS["quarantined pairs"]
-    TM["teammates' published rows<br/>hash only, union"] --> QS
-    TM --> ST
     ST --> GATE{"write_checkpoint<br/>ledger proven?"}
     GATE -->|"no"| REF[["admission refused<br/>held for heal"]]
     GATE -->|"yes"| DROP["drop_forgotten<br/>before stamp, sign, index"]
     ST --> V["view.classify"]
     QS --> V
-    V -->|"Withheld, no text"| OUT["briefing, recall index, id verbs,<br/>ledger printers, guard, armed checks,<br/>viewer, MCP"]
+    V -->|"Withheld, no text"| OUT["briefing, recall index, id verbs,<br/>ledger printers, guard, armed checks,<br/>MCP"]
 
     style REF fill:#f4e2bd,stroke:#b8860b
 ```
@@ -721,40 +699,35 @@ flowchart TB
 ## 3. Architecture
 
 Nothing runs. There is no server, no daemon, no queue, no embedding model, and
-no database process — a `uv tool install` of a package whose only declared
-runtime dependency is a `tomli` backport on Python below 3.11, plus hook scripts
-the host invokes. The `pretty` extra pulls in `rich` for terminal output and is
+no database process — a `uv tool install` of a package that declares no
+runtime dependency, plus hook scripts the host invokes. The `pretty` extra pulls in `rich` for terminal output and is
 optional.
 
 ```mermaid
-%% caption: the checkpoint files are authoritative and the FTS5 index is disposable; one read view judges every value any surface shows, withholding forgotten and quarantined values, a teammate's included, and closing when the trust ledger cannot be read; the team sidecar and the signed receipt are opt-in
+%% caption: the checkpoint files are authoritative and the FTS5 index is disposable; one read view judges every value any surface shows, withholding forgotten and quarantined values and closing when the trust ledger cannot be read; the signed receipt is opt-in
 flowchart TD
-    subgraph Host["Agent host (Claude Code / Windsurf / Codex)"]
+    subgraph Host["Agent host (Claude Code / Codex / Windsurf / others)"]
         SS["SessionStart hook"]
         UPS["UserPromptSubmit hook"]
         SE["SessionEnd hook"]
     end
     SE -->|"detached child"| SER["daimon serialize"]
-    SER --> LLM["LLM endpoint<br/>(OpenAI-compatible, or a named<br/>claude or codex CLI)"]
+    SER --> LLM["LLM endpoint<br/>(OpenAI-compatible, gemini-api,<br/>or a named claude or codex CLI)"]
     SER --> GATES["deterministic gates<br/>verify_quotes / ground_outcomes"]
     GATES --> STORE["checkpoint_dir/<br/>&lt;session&gt;.json + &lt;slug&gt;/latest.json"]
     STORE --> EV["events.jsonl<br/>verification.jsonl"]
     TR["trust.jsonl<br/>human quarantine"]
-    TQ["teammates' published<br/>tombstones and quarantines"]
     EV --> VIEW["view: snapshot + classify<br/>Withheld carries no value"]
     TR --> VIEW
-    TQ --> VIEW
     STORE --> VIEW
     VIEW -->|"judged before insert"| IDX["recall index, one per store<br/>SQLite FTS5, disposable"]
     IDX -->|"every hit judged again"| SUG["recall query / suggest"]
     VIEW -->|"briefing.prepare"| BRIEF["daimon brief, MCP brief,<br/>Hermes hook, loops"]
-    VIEW --> UI["viewer routes"]
     VIEW --> IDV["why, blame, diff,<br/>ledger printers"]
     SS --> BRIEF
     BRIEF --> INJ["injected briefing text"]
     UPS --> SUG
     UPS -.->|"opt-in"| DLV["request-inject"]
-    STORE -.->|"opt-in"| TEAM["team sidecar<br/>(private git remote)"]
     STORE -.->|"opt-in"| RCPT["vitni Ed25519 receipt"]
 ```
 
@@ -781,7 +754,9 @@ endpoint (`llm.py` is stdlib — the backend is *named* `litellm` because it
 targets a LiteLLM-style gateway, not because it imports the library). A host
 CLI becomes the backend only when named: `DAIMON_LLM_BACKEND=claude-cli` runs
 `claude -p --model haiku`, and `codex-cli` runs `codex exec` read-only and
-ephemeral (`llm.py:880-888`, `:933-945`). A `claude` on `PATH` selects nothing
+ephemeral (`llm.py:1004-1012`, `:1057-1070`). A `gemini-api` preset points the
+same client at Google's OpenAI-compatible endpoint with its own key variables
+(`config.py:1567-1574`). A `claude` on `PATH` selects nothing
 by itself, because *"the identity of the process RECEIVING the transcript"*
 should be the operator's choice (#546). Briefing rendering is deterministic string assembly by default — the
 LLM re-render is opt-in and post-validated.
@@ -822,8 +797,8 @@ hosts and nowhere else (`transcript.py:20-25`).
 One predicate, `transcript.excluded_reason`, decides which host
 rows a capture never reads: sub-agent sidechains, host meta rows, every
 `attachment` row, compaction summaries, a recorded model API request body,
-and a named set of host bookkeeping row types, excluded only while the row
-carries no role (`transcript.py:1083-1114`). The request body is excluded even
+and a named set of host bookkeeping row types, excluded whatever role a row
+of that type carries (`transcript.py:1206-1230`). The request body is excluded even
 though it carries `role: "user"`, because it replays skill bodies, hook context
 and system reminders whose turns are in the transcript as rows of their own
 (#1458).
@@ -833,8 +808,10 @@ the person"*. Until 0.56.0 only the first two were skipped. A transcript that
 has rows and no admitted conversation fails the capture instead of producing
 an empty checkpoint.
 
-**Extraction.** `serializer.serialize_strict` (`serializer.py:2841`) gates on
-`min_messages` (10 by default; tool rows do not count), renders the transcript,
+**Extraction.** `serializer.serialize_strict` (`serializer.py:2879`) gates on
+`min_messages` (10 by default), counted as text turns plus admitted tool
+results minus daimon's own tool output (`serializer.substance_count`,
+`serializer.py:2790`), renders the transcript,
 and chunks it at 1,200 lines with 100 lines of overlap. Chunks run concurrently
 through the D-019 prompt, each cached by content hash under
 `(EXTRACTION_VERSION, lane)`, then merge through a second prompt. One schema
@@ -845,7 +822,7 @@ byte-identical retry against a caching gateway replays the same bad body.
 `sanitize_importance` → `sanitize_scene` → `sanitize_source_ids` (drop cited
 message ids the transcript cannot vouch for) → `derive_stated_by` →
 `verify_quotes` → `ground_outcomes` → the `preceding_tool_context` stamp →
-`_stamp_llm_provenance` (`serializer.py:3072-3113`). Before 0.79.0 a
+`_stamp_llm_provenance` (`serializer.py:3116-3157`). Before 0.79.0 a
 `pin_imperatives` pass sat between the speaker and quote gates, pinning every
 person-typed line holding *must*, *never* or *always* as a verbatim item that
 the quote check passed by construction. Commit
@@ -872,11 +849,11 @@ runs after the provenance strips on purpose, since carry's freeze prefers
 `verbatim` and a model-claimed verbatim this path can never check must not beat
 extracted prior content.
 
-**Retrieval.** `recall.query` (`recall.py:1634`), behind `search`, runs an FTS5 `MATCH`, AND-joined
+**Retrieval.** `recall.query` (`recall.py:1492`), behind `search`, runs an FTS5 `MATCH`, AND-joined
 first, retrying OR-joined when AND matches nothing, ordered by
 `invalidated_by IS NOT NULL`, then `superseded_by IS NOT NULL`, then bm25, then
 a silent `frontier` recency tiebreak, and judges every hit before returning it.
-`recall.suggest` (`recall.py:1848`) is the
+`recall.suggest` (`recall.py:1702`) is the
 proactive path behind
 `UserPromptSubmit`, gated hard toward silence: unknown project, fewer than two
 salient terms, or fewer than two distinct shared terms with a matched session all
@@ -896,29 +873,29 @@ is never rewritten; it may be dropped whole.
 or `append_events`, which refuse a `forgotten:` status from any caller but
 forget (before #1139, `resolve --status` could write a tombstone with no
 scrub). `forget.run` then walks the forget steps the surface registry declares,
-in phase order — tombstone, team publish, value-keyed scrubs, id-keyed scrubs,
-wholesale purges, derived caches. Each step returns what it reached, judged by
+in phase order — tombstone, value-keyed scrubs, id-keyed scrubs, wholesale
+purges, derived caches (`surfaces.py:120`). Each step returns what it reached, judged by
 reading the surface again, and one that raises is reported by its exception
 type and never its message, which could carry the value. Any plaintext surface
 left unreached moves the exit code to 4 and names its cure, and `forget
 --resume` finishes every phase for every standing tombstone. Among those steps
-`scrub_event_fields` (`store.py:3955`) redacts a field whose whole value is the
+`scrub_event_fields` (`store.py:2966`) redacts a field whose whole value is the
 forgotten one and removes no row.
 
 **MCP.** `mcp_server.py` is a hand-rolled stdio JSON-RPC server — no SDK,
 because zero runtime dependencies is a product claim — exposing six read-only
 tools (`daimon_recall`, `daimon_brief`, `daimon_projects`, `daimon_status`,
 `requests_inbox`, `daimon_admission_epoch`) through thin shims in
-`mcp_tools.py` (`mcp_server.py:63-147`, `mcp_tools.py:235-242`). The sixth
+`mcp_tools.py` (`mcp_server.py:64-149`, `mcp_tools.py:248-255`). The sixth
 returns one constant, the epoch peer admission stamps on its decisions, so a
 transport holding messages knows when to offer them again. `daimon_brief` and the
 in-process `api.render_briefing` share one body, `briefing.machine_brief`
-(`briefing.py:2548`).
+(`briefing.py:2578`).
 
-**Tests.** 12,063 test functions in 508 Python files under `plugin/tests/`,
-which holds 533 Python files and 198,392 lines in all. The count is
-`grep -E '^\s*def test_'`, so methods on test classes are included; 11,978 sit
-at column 0. The source is 83,987 lines in `plugin/daimon_briefing/`, 79,026
+**Tests.** 11,630 test functions in 485 Python files under `plugin/tests/`,
+which holds 508 Python files and 193,203 lines in all. The count is
+`grep -E '^\s*def test_'`, so methods on test classes are included; 11,545 sit
+at column 0. The source is 84,329 lines in `plugin/daimon_briefing/`, 78,637
 outside its `_hooks/` directory. All are raw `wc -l` counts at the pin.
 
 ## 5. Memory Data Model
@@ -967,7 +944,7 @@ live serializer constants and to the real on-disk corpus.
 touch.** It records whose statement an item is, distinct from
 `author`, the machine identity that wrote the checkpoint, and it is derived by
 code from the host's per-message speaker joined through the item's validated
-`source_message_ids` (`derive_stated_by`, `serializer.py:908`).
+`source_message_ids` (`derive_stated_by`, `serializer.py:918`).
 
 The rule is unanimity: bindings naming two speakers, or one speaker and one unattributed
 message, yield nothing, because *"picking a winner would manufacture exactly
@@ -976,7 +953,7 @@ session to one person may declare that out of band. The default then fills
 only rows the loader marks as authored by the person (`transcript.authored_by`,
 a per-host table), never a host-written or unknown row, because a verbatim
 quote is usually the assistant's words and a blind default would put the
-human's name on them (`serializer.py:732-765`).
+human's name on them (`serializer.py:742-775`).
 
 Absent means unknown, never the reader: the index stores NULL rather than defaulting to `author`, since a
 default *"would make every legacy item a first-person claim"*. The comment on
@@ -1003,14 +980,14 @@ contradiction evidence with its timestamp rather than an interval (section 6).
 The briefing says which clock it is reading. A carried item whose text names a
 PR, an issue, a branch, a file or a dependency version renders with a suffix
 such as `(noted 2026-10-16 09:30Z, re-check before acting)`, taken from
-`first_seen` (`briefing.stamp_noted`, `noted_suffix`, `briefing.py:723-772`).
+`first_seen` (`briefing.stamp_noted`, `noted_suffix`, `briefing.py:736-785`).
 A missing, unparseable or future stamp prints nothing, since a clamped one
 *"would state a capture time nobody recorded"*, and the suffix is dropped when
 worldcheck answered that claim in the same brief. The docstring ends on the
 classification this page makes: *"The time is capture, not state."* The
 worldcheck outcome ledger beside it keeps the first confirmed and the first
 contradicted probe result per note (`store.append_world_outcomes`,
-`store.py:3365`), which is an observation time.
+`store.py:2341`), which is an observation time.
 
 **Scope** is the project's bucket, and the bucket's seed is the location slug:
 every character outside Python's Unicode `\w` and `-` becomes `-`
@@ -1026,13 +1003,13 @@ its `root` file the one binding to a location. `identity.resolve` answers, in
 order: a slug the host declared under SEALED; the seed's own bucket when its
 root names this folder; the single bucket anywhere whose root does; a legacy
 bucket with no root; otherwise an unbound name, which a write creates whole in
-a staging directory and renames into place (`identity.py:258-303`, `:513`). A
+a staging directory and renames into place (`identity.py:258-303`, `:514`). A
 stamped bucket is never returned for a folder its root does not name. In the
 ambient posture a linked worktree binds to its main repository's bucket, but
 only when that repository's own `git worktree list` names the exact path; the
-`.git` file is never believed (`hostgit.linked_main`, `hostgit.py:714-740`).
+`.git` file is never believed (`hostgit.linked_main`, `hostgit.py:970-996`).
 Tenant scope skips both the cross-bucket index and the worktree step
-(`config.py:885-897`).
+(`config.py:873-885`).
 
 Nothing rebinds on its own. A folder no bucket answers for gets one fixed
 notice asking the user to run `daimon bucket doctor` themselves, with no
@@ -1040,8 +1017,8 @@ project name in it, because an agent reads it. `bucket adopt` and `bucket
 remap` are the only verbs that rewrite a root, and `bucket merge` folds one
 bucket into another by appending each ledger line the target lacks and
 unlinking the source only once every line is held (`bucket_tools.py:511`,
-`:677`, `buckets.py:1033-1051`). All of them refuse on a tenant-scoped home,
-and the two rebind verbs refuse under SEALED (`cli/projects.py:273-315`).
+`:677`, `buckets.py:1047-1065`). All of them refuse on a tenant-scoped home,
+and the two rebind verbs refuse under SEALED (`cli/projects.py:282-324`).
 
 A host can state the identity instead. `hostgit.py` (1,310 lines) is the one
 module that spawns `git` or `gh` or reads a `.git` entry, and a census test
@@ -1049,27 +1026,27 @@ fails on any other. Under its `sealed` posture, chosen per process or by
 `DAIMON_GIT_POSTURE`, the checkout is found by an `lstat` walk below a
 ceiling directory, never by git. A `.git` that is a file or a symlink, a
 `commondir` pointer, an alternates file, or any config key outside an
-allowlist is a refusal that spawns nothing (`hostgit.py:1-95`, `:615-628`).
+allowlist is a refusal that spawns nothing (`hostgit.py:1-136`, `:869-884`).
 A host may then `declare` a root's slug and origin, and `project_slug`
-returns the declared slug for it (`hostgit.py:877-918`, `store.py:93-107`).
+returns the declared slug for it (`hostgit.py:1133-1174`, `store.py:93-107`).
 The default posture, `ambient`, is the CLI's and runs no gate. The stated
 cost of the sealed one is that a linked worktree or a submodule is refused.
 
 Which directories under the store count as buckets is one enumeration.
 `store.bucket_dirs` accepts a directory only when `scope.parse_bucket` accepts
 its name, and reports any other as a stray that no reader opens
-(`store.py:2606-2625`). The foreign-tombstone walk deliberately does not use
-it, because *"over-reaching is fail-safe, under-reaching leaves plaintext
-behind"*.
+(`store.py:1826-1845`). The machine-wide forgotten-key walk does not use it:
+it reads every directory that is not one of the store's own internal ones
+(`store.py:3557-3571`).
 
 The slug is a directory name, a stamped column in the index, and a
 read-path filter in both. **Every latest-read names two things**: a
 `Route` — the project's own pointer only, or own-then-global — and an
 `Admit` rule — any payload, or only one whose stamp is this project's or
-nobody's (`store.py:2845`, `:2857`). Both are required keywords with no
+nobody's (`store.py:2078`, `:2090`). Both are required keywords with no
 default, *"so an omitted argument is a TypeError instead of a silently
 unsafe answer"*, and the one reader the persist path uses,
-`read_own_stream_latest` (`store.py:2865`), takes no policy argument at
+`read_own_stream_latest` (`store.py:2098`), takes no policy argument at
 all: nothing an environment variable can reach may change what carry
 writes.
 
@@ -1081,7 +1058,7 @@ with another project's checkpoint on its first session, on the one path
 with no human reader (#784). The injection route falls back to the global
 pointer only when the project is unknown or the operator opted in with
 `DAIMON_BRIEF_GLOBAL_FALLBACK` (`briefing.injection_read_route`,
-`briefing.py:419`). A refused foreign payload leaves behind a `Marker`
+`briefing.py:432`). A refused foreign payload leaves behind a `Marker`
 of exactly two header fields, slug and created, *"and NOTHING more"*.
 Stdout inside an agent session is checkpoint input, so a wider marker
 would copy foreign content into this project's checkpoint (scar 0055).
@@ -1095,19 +1072,19 @@ display path keeps its old shape: a header saying activity is in another project
 never a hundred foreign lines under a warning.
 
 **Tenant scope is a host decision, not a caller's.** `DAIMON_TENANT_SCOPED`
-(`config.py:615`) makes every caller-chosen cross-project address a refusal:
+(`config.py:586`) makes every caller-chosen cross-project address a refusal:
 `--slug`, `--all-projects` and a `--project` naming another bucket on the CLI,
-the same three selectors on the MCP tools, and `daimon projects`, MCP `daimon_projects` and the viewer's project
-list show only the caller's own bucket, through one enumeration
+the same three selectors on the MCP tools, and `daimon projects` and MCP
+`daimon_projects` show only the caller's own bucket, through one enumeration
 (`view.buckets`). One layer down, `view.read_scope` ignores an in-process
 `all_projects` request under tenant scope and returns the caller's own slug
-plus the host allowlist (`view.py:404-429`). The reasoning
+plus the host allowlist (`view.py:402-427`). The reasoning
 is that for a host running one daimon home with a project directory per
 person, those surfaces are *"cross-tenant read and enumerate primitives, one
 prompt injection away from every tenant's memory"*.
 
 `DAIMON_EXTRA_READ_SLUGS`
-(`config.py:686`) is the host declaring, out of band, which other buckets a
+(`config.py:674`) is the host declaring, out of band, which other buckets a
 session may read ambiently; an entry that is not slug-shaped is dropped rather
 than widened into a path, and no write path takes a slug. The refusal is loud
 by design: *"a caller who asked for a scope and silently got their own instead
@@ -1116,43 +1093,50 @@ process, one home, one `author` string — and the flag is read from the process
 environment, so it is exactly as strong as the host's control of that
 environment.
 
-**The MCP surface holds the boundary; the shell the skill points at does
-not.** One function decides every read scope: `view.read_scope` returns
+**Both read surfaces hold the boundary; the environment bounds the grant.**
+One function decides every read scope: `view.read_scope` returns
 `Own`, `Named`, `All` or `Denied`, and a project with no slug is `Denied` and
-reads nothing (`view.py:404-429`). Two callers put a grant in front of it,
+reads nothing (`view.py:402-427`). Two callers put a grant in front of it,
 through one comparison, `_decide`, which asks whether the request leaves the
 own bucket — another `slug`, `all_projects`, the global pointer, or a
-`project` path whose bucket is not the server's own (`view.py:497-511`).
+`project` path whose bucket is not the server's own (`view.py:500-516`).
 
 `model_read`, which every MCP handler reaches through `mcp_tools._read`,
 refuses such a request out loud unless the host set
 `DAIMON_MODEL_CROSS_PROJECT`, and never under tenant scope
-(`view.py:514-526`, `config.py:657-666`, `mcp_tools.py:69-79`). Without the
+(`view.py:519-538`, `config.py:628-637`, `mcp_tools.py:73-91`). Without the
 grant the tool schemas do not declare the selectors at all, and
-`daimon_projects` lists only the own bucket (`mcp_server.py:33-60`,
-`mcp_tools.py:178-190`). `test_mcp_model_scope.py` walks every declared tool
+`daimon_projects` lists only the own bucket (`mcp_server.py:34-61`,
+`mcp_tools.py:190-202`). `test_mcp_model_scope.py` walks every declared tool
 argument and fails one that is neither a classified selector nor a listed
 non-selector, and asserts that every selector is refused without the grant.
 
-`cli_read` is the same comparison with the other grant: *"The CLI is the
-human's own shell, so off tenant scope every request is granted"*
-(`view.py:529-542`). The shipped skill is read by the agent, not the human,
-and it says *"In a shell, add `--all-projects` when the work may have happened
-in another project. Over MCP only the host can allow that"*, and lists
-`daimon recall <query> --slug <slug>` under context switching
-(`skill_content.py:184-186`, `:325-326`). So **`scope_enforced` is
-withheld**: the agent can lift the scope, by the route its own instructions
-name. Every unaddressed read holds the bucket, the stamped column
-and the route-and-admit rule.
+`cli_read` is the same comparison with a second way to be granted
+(`view.py:540-574`). A request that leaves the own bucket is answered when a
+person is at the terminal, as `cli/_observe.py` reads it, or when the host set
+the same `DAIMON_MODEL_CROSS_PROJECT`, and never on a tenant-scoped home.
+Otherwise the CLI exits 2 with a refusal that names both ways out
+(`config.py:659-670`). `_resolve_project`, `_refuses_caller_scope` and the
+brief verb are its callers (`cli/__init__.py:167`, `:258-270`,
+`cli/brief.py:265`), and a test asserts that each passes the observed terminal.
 
-**Team memory** (opt-in) adds a second axis: checkpoints mirror into
-`<team_dir>/<remote>/projects/<segments>/authors/<author>/*.json`. Only immutable
-per-author files sync — no mutable pointer ever lands in the sidecar — which
-makes the git merges conflict-free by construction. Teammates' items are
-attributed and never merged into yours.
+The shipped skill says *"the host or the person at the terminal decides which
+project you read, never you"*, and tells the agent to ask the user or send a
+`daimon request` instead. It adds that *"A refusal is final"* and names the
+workarounds it must not use (`skill_content.py:316-329`). So
+**`scope_enforced` is awarded**: a stored bucket key filters every read, and
+an agent driving a shell without a terminal cannot choose another bucket by
+argument. Every unaddressed read also holds the stamped column and the
+route-and-admit rule.
+
+The limit is stated in the test that pins it, *"A guardrail, not isolation"*.
+The grant is read from the process environment, so a same-user shell that sets
+the variable, or reads the store files directly, is outside what daimon can
+stop (`test_cli_read_follows_host.py:275-286`). The refusal an agent reads
+names that variable.
 
 **Staleness** has a dedicated read-time signal. `briefing.stamp_stale_carried`
-(`briefing.py:677`) stamps carried items whose effective last-verified age
+(`briefing.py:690`) stamps carried items whose effective last-verified age
 exceeds seven days, and they are the first items the budget drops. The
 threshold's docstring states the reasoning: a fresh checkpoint restating a
 carried item **is not corroboration**, because both sources trace back to the
@@ -1180,21 +1164,22 @@ before it is returned, so the exclusion is both a property of the index and a
 predicate on the read (section 2). A withheld row never fills a result slot.
 
 Both `search` and `suggest` read the project's own slug plus any host-declared extra
-slugs; an explicit slug is the scope and `all_projects` is everything, and a hit
-from another scope names its origin project in the rendered line.
+slugs. Where the caller holds a grant (section 5), an explicit slug is the scope
+and `all_projects` is everything, and a hit from another scope names its origin
+project in the rendered line.
 
 **A contradiction is a rank input, and only a probe writes it.** The index has
 two Graphiti-inspired slots, `superseded_by` and `invalidated_by`, and the
 module docstring is careful about what the second holds: evidence, not a
-verdict. `_apply_verification_invalidations` (`recall.py:890`) folds each
+verdict. `_apply_verification_invalidations` (`recall.py:780`) folds each
 bucket's own `verification.jsonl` at rebuild and stamps an item's standing
 contradiction as `"<check>:<reason>@<ts>"`. The fold is by timestamp and never
 by line order, and it is bound to this install's `author`, so machine-local
-evidence can never brand a teammate's mirrored copy.
+evidence can never brand another author's copy of the same item id.
 
 Four check classes may write the slot: `receipt`, `file-exists`,
-`branch-state` and `pr-state` (`_INVALIDATION_CHECKS`, `recall.py:882`;
-`store.WORLD_CHECKS`, `store.py:3415`). Capture-time rejection rows describe
+`branch-state` and `pr-state` (`_INVALIDATION_CHECKS`, `recall.py:772`;
+`store.WORLD_CHECKS`, `store.py:2391`). Capture-time rejection rows describe
 the capture rather than later disproof, and a model-flagged contradiction has
 no path to the slot at all — *"derived world evidence writes the slot, or
 nothing does"*. A dependency-version contradiction stays a transient
@@ -1204,7 +1189,7 @@ annotation on the briefing (`_WORLD_LEDGER_CLASSES`, `worldcheck.py:214`).
 `worldcheck._claim_key` (`worldcheck.py:217-222`) hashes the probe class, the
 target and the expected assertion, so the ledger row carries no raw target.
 `latest_world_verdicts` keeps the latest verdict per item, class and claim key.
-`latest_invalidation_verdicts` (`store.py:3518`) then summarises the item for
+`latest_invalidation_verdicts` (`store.py:2494`) then summarises the item for
 the index under one rule: *"ANY outstanding contradiction wins"*. Scar 0117
 records the bug this prevents — taking the
 latest verdict across a whole item *"lets a receipt confirmation erase
@@ -1212,12 +1197,12 @@ unrelated contradiction evidence"*.
 
 Every briefing path collects the evidence. `briefing.prepare` runs the probes
 when `DAIMON_WORLDCHECK=1` and the caller names a project directory
-(`briefing.py:1104-1110`). The renderer writes nothing: `daimon brief`, the MCP
+(`briefing.py:1120-1127`). The renderer writes nothing: `daimon brief`, the MCP
 `daimon_brief` tool, the host API and the Hermes hook each hand the rows to
 one commit, `effects_commit`, after the text is produced
-(`briefing.py:2632-2659`, `cli/status.py:87`). An MCP brief read by `slug`
+(`briefing.py:2663-2690`, `cli/status.py:88`). An MCP brief read by `slug`
 runs no check, because a slug names a bucket and not a repository path
-(`mcp_tools.py:168`). The project's configuration page states the cost: about
+(`mcp_tools.py:180`). The project's configuration page states the cost: about
 three seconds worst case per brief, during which the single-threaded MCP loop
 answers nothing else. Until 0.64.0 only the CLI brief collected.
 
@@ -1228,7 +1213,7 @@ supersession secondary within each half. That mirrors `search`'s `ORDER BY`
 literally, while `search` keeps a three-way split inside the superseded half
 that puts a person's recorded resolution below a model-authored link. The tier
 has to bind before the fetch and not only at the end: the candidate window is
-256 rows (`_SUGGEST_CANDIDATE_LIMIT`, `recall.py:1819`), and a wall of strongly-matching demoted rows can fill it on its
+256 rows (`_SUGGEST_CANDIDATE_LIMIT`, `recall.py:1673`), and a wall of strongly-matching demoted rows can fill it on its
 own and truncate a weaker, better-tiered row away before the Python sort ever
 sees it.
 
@@ -1237,7 +1222,7 @@ multiplies by 0.4 for contradiction, 0.7 for a supersession the
 model's typed link wrote and 0.5 for one a human resolution wrote, stacking
 because the axes are independent — a replaced decision was right at the
 time, whereas contradiction says a check disagreed with the claim itself
-(`_suggest_weight`, `recall.py:1822`, `_RESOLVED_WEIGHT`). The read side
+(`_suggest_weight`, `recall.py:1676`, `_RESOLVED_WEIGHT`). The read side
 demotes in the order the write side keeps, the resolution fold
 overwriting the link fold, and an unattributed row — legacy, or a writer the
 fold could not name — takes the model-link rate, *"the weaker claim, never the
@@ -1274,10 +1259,10 @@ contradicted appends a cure row — `receipt-ok`, or the world check's name with
 *"challenged and survived"* indistinguishable from *"never questioned"*.
 
 A cure row is written only when it changes something (`append_receipt_cure`,
-`store.py:3546`; `append_world_cure`, `store.py:3533`). The rejection ledger
+`store.py:2522`; `append_world_cure`, `store.py:2509`). The rejection ledger
 therefore stays a ledger of problems found rather than work done, and
 `verification_counts` excludes cures — *"a cure is not a catch"*. One ordering,
-`_latest_verification_verdicts` (`store.py:3466`), serves both cure gates and
+`_latest_verification_verdicts` (`store.py:2442`), serves both cure gates and
 the index fold, because *"a recorder deriving from a different view than the
 verifier is the failure this codebase keeps paying for"*.
 
@@ -1318,7 +1303,7 @@ extracted sentences cannot find a memory the user describes in different words,
 and the extraction is itself a lossy summary of the transcript. The committed
 benchmark measures exactly this and the numbers are modest (§10). Over-recall is
 structurally bounded — the briefing is capped, `suggest` defaults to silence,
-and cross-project reads require an explicit slug.
+and cross-project reads require an explicit selector and a grant.
 
 ## 7. Write Mechanics
 
@@ -1337,8 +1322,10 @@ practice, until the *next* session starts, since the briefing is a session-start
 artifact. On Claude Code the transcript is serialized once, at session end. On
 Codex and Kimi a `Stop` hook also serializes mid-session, throttled by default
 to one run per 300 seconds (`hook/daimon-codex-stop.py`,
-`hook/daimon-kimi-stop.py`). Proactive recall excludes the current session
-(`recall.py:1896-1897`), so a mid-session checkpoint reaches the session that
+`hook/daimon-kimi-stop.py`). Antigravity has no session-end event, so its
+`Stop` hook is the capture path, under the same default throttle
+(`hook/daimon-antigravity-stop.py:1-24`). Proactive recall excludes the current session
+(`recall.py:1750-1751`), so a mid-session checkpoint reaches the session that
 wrote it only through an explicit `daimon recall`. That is a deliberate scope
 choice, and it means daimon cannot remember something said thirty seconds ago.
 
@@ -1354,25 +1341,25 @@ transcripts unless told otherwise (`:70`).
 
 Each session then goes through the
 live capture, `capture.run`, to `store.write_checkpoint`, so the forget and
-admission gates are the same ones (`cli/serialize.py:277`, `capture.py:135-143`).
+admission gates are the same ones (`cli/serialize.py:256`, `capture.py:135-143`).
 The import door stamps the code-owned `capture_door: "import"` after the
 model's keys are stripped, and the briefing prints an imported-history note
 off that stamp. A checkpoint that lands behind the live latest keeps the
 pointer where it is, and its items do not inherit the later session's birth
-stamps (`store.py:607-614`).
+stamps (`store.py:624-631`).
 
 The first failed session stops the run, and heal
-never retries an import attempt (`ledger.py:649-650`).
+never retries an import attempt (`ledger.py:695-696`).
 
 **A third door opens one loop mid-session.** `daimon loops add` and
 `api.open_loop` call `loops.open_loop`, which appends one `opened` row to
-`events.jsonl` and nothing else (`loops.py:1-17`, `:137`). The row is pending
+`events.jsonl` and nothing else (`loops.py:1-17`, `:362`). The row is pending
 while it was written after the latest checkpoint, the view shows it before any
-serialize (`view.with_pending`, `view.py:1338`), and the next checkpoint write
-absorbs it into the chain (`carry.absorb`, `carry.py:605`). The text is refused
+serialize (`view.with_pending`, `view.py:1311`), and the next checkpoint write
+absorbs it into the chain (`carry.absorb`, `carry.py:685`). The text is refused
 rather than cut: over 500 characters, more than one line, a forged
 `[o-…]` handle, or a forgotten value, checked through the same
-`policy.admit_checkpoint` a capture passes (`loops.py:100-104`). The CLI writes
+`policy.admit_checkpoint` a capture passes (`loops.py:108-112`). The CLI writes
 the tier it observed of the terminal and the API always writes agent tier, so
 *"an agent's open can add work; it can never close, withhold or verify
 anything"*.
@@ -1396,16 +1383,16 @@ and its receipt re-minted, and `forgotten:<sha256[:12]>` events are appended
 on the item id, its siblings and a key ref, carrying a content hash and never
 the text (section 2). `forget` then rebuilds the live
 index at once and deletes every other cache of the same store
-(`recall.refresh_store_caches`, `recall.py:806`). The build judges each row
+(`recall.refresh_store_caches`, `recall.py:696`). The build judges each row
 before it is inserted, so a forgotten value, or any row carrying a forgotten
 item's id, across every historical checkpoint, is never written to the index,
 and it runs with `secure_delete` on.
 
 **A re-extraction is refused at the write.** `write_checkpoint` runs every
-checkpoint through `policy.admit_checkpoint` (`store.py:2398`). Its
+checkpoint through `policy.admit_checkpoint` (`store.py:1623`). Its
 `drop_forgotten` removes any item whose canonical text hashes into the
-forgotten set before the item is stamped, signed, indexed or mirrored
-(`policy.py:95-108`). The docstring names what that buys over a filter on the
+forgotten set before the item is stamped, signed or indexed
+(`policy.py:87-100`). The docstring names what that buys over a filter on the
 read: it is *"not merely a render-time withhold, which leaves the value sitting
 on disk"*. `test_forget_reassertion_e2e.py` asserts the forgotten sentence is
 absent from the live checkpoint file after a second session re-extracts it,
@@ -1414,7 +1401,7 @@ beside a never-forgotten twin that must be present
 
 The gate cannot be satisfied by an empty set. `write_checkpoint` reads the
 project's `events.jsonl` once, through `admission_gate`, for the forgotten keys
-and the ledger's health together (`store.py:2266-2286`). A ledger that is
+and the ledger's health together (`store.py:1472-1492`). A ledger that is
 transient or unreadable refuses an admission or a human write with
 `jsonl.Refused` before a byte lands; a degraded one is proven, its good lines
 the set. A refused capture lands in `serialize.log` as `admission refused`, is
@@ -1463,7 +1450,11 @@ directory and a test pinning the shipped copy byte-identical to the package's; a
 stale install missing it *skips* the write rather than persisting raw text.
 Supersede-candidate payloads are shape-gated before they can reach a rendered
 command suggestion, because that string rides into injected LLM context and is
-an injection surface. Regexes that scan checkpoint text use bounded quantifiers
+an injection surface. Every prompt that embeds session text — extraction, the
+partials merge and the LLM briefing render — wraps it in a fence whose markers
+are a domain-separated hash of the wrapped text, so the text cannot contain its
+own end marker. The module calls it *"a mitigation, not a guarantee"*
+(`fence.py:1-17`). Regexes that scan checkpoint text use bounded quantifiers
 by house rule, with a scar file recording the quadratic-backtracking incident
 that made it one.
 
@@ -1496,7 +1487,9 @@ does not decide to recall at session start.
   unverified half — the upstream `transcript_path` stub was fixed in
   `gemini-cli` v0.21.0, so the path arrives, and *"Whether a Gemini
   transcript actually parses into a checkpoint is unverified by this project"*.
-  The page tells the reader what to look for and what to report. A Hermes path shares the brief hook's render.
+  The page tells the reader what to look for and what to report.
+  **Antigravity:** briefing and capture, live-validated on one CLI version per
+  the README. A Hermes path shares the brief hook's render.
 - **MCP:** opt-in, read-only, six tools. Every `daimon_recall` row carries a
   `status` field: a plain-words phrase when the row is resolved, superseded,
   contradicted or cured, and `null` when it is live. It shares one parse
@@ -1515,14 +1508,14 @@ does not decide to recall at session start.
   message is zeroed, because *"even the count is enumeration."* The same body
   serves the in-process `api.render_briefing`, which returns the text with a
   state — `briefing`, `closed`, `no-checkpoint`, `empty` or `unavailable` —
-  and never raises (`briefing.py:2548-2617`).
+  and never raises (`briefing.py:2578-2647`).
 - **Skills:** two, in `skills/`, teaching the agent when to call `resolve` and
   how to end a session. They are procedural instructions *about* daimon, not
   procedural memory in the Voyager sense. The packaged skill text also teaches
   `daimon trust propose --by agent`, and says `confirm`, `dismiss` and
   `release` are human-only: *"print the command, never run it"*
-  (`skill_content.py:297-309`). It leaves `reverify` to the person and says
-  *"`forget` stays human-only"* (`skill_content.py:257-258`).
+  (`skill_content.py:296-308`). It leaves `reverify` to the person and says
+  *"`forget` stays human-only"* (`skill_content.py:254-255`).
 
 **The human's half has a surface.** `daimon decide` lists what is waiting on a
 person: undecided asks, quote-verified amendments awaiting confirmation, and
@@ -1538,8 +1531,9 @@ one line through the shared display helper, never the quarantined value.
 The composer writes no `surfaced` stamp. That stamp is what staleness is
 measured against, and a composer that stamped would make the person reading
 their queue the mechanism that ages asks out of the agent's panel — *"decay
-inverted into deletion"*. Other projects' queues appear as integers only, their
-text behind `--all-projects`. The reason is scar 0055's: inside an agent
+inverted into deletion"*. Other projects' queues appear as integers only, and
+only to a caller holding the CLI grant; their text is behind `--all-projects`,
+which takes the same grant (`cli/lifecycle.py:1409-1427`). The reason is scar 0055's: inside an agent
 session CLI stdout is checkpoint input, so printing another bucket's text
 copies it where the origin project's `forget` cannot reach. Ordering is
 blocking first, then oldest first — *"this is a backlog, and the oldest
@@ -1567,13 +1561,12 @@ code-owned fields. An agent with a shell reaches two lifecycle verbs. Its
 the transcript (section 2).
 
 The second, `forget`, *"takes no --by and asks no confirmation"*
-(`cli/lifecycle.py:418-434`). It demands a terminal in two
+(`cli/lifecycle.py:377-393`). It demands a terminal in two
 branches only, to remove an active ruling and to forget a value a person
-quarantined, and refuses a teammate's quarantined value on every channel
-(`:588-607`). The skill text calls `forget` human-only, and no code refuses an
+quarantined (`:539-554`). The skill text calls `forget` human-only, and no code refuses an
 agent that forgets an ordinary item. The tombstone records which it was: its
 `source` is `agent` when no terminal was attached and `cli-tty` when one was
-(`store.py:3683-3691`). Reverify, ratify, confirm, release,
+(`store.py:2659-2667`). Reverify, ratify, confirm, release,
 `forget --resume` and `unforget` check for a terminal, and `unforget` has no
 agent channel at all, so an agent can delete but cannot undo a deletion. The counterweight is that
 a wrong extraction persists until someone notices it in a briefing.
@@ -1615,7 +1608,7 @@ render is downgraded to `⚠ unverified (verbatim)` and a header note is
 prepended.
 
 **Corroboration is a separate axis, and the rule governing it is the
-best-argued thing in the repository.** When a teammate's session independently
+best-argued thing in the repository.** When another session independently
 restates a claim, a namespaced pointer row records *who agreed* — status
 `corroborated-by:<session>`, source `serializer`, and **no `item_text`, ever**.
 The docstring gives the reason: *"this log is append-only and never rewritten, so
@@ -1637,15 +1630,6 @@ a forged one costs the axis"*. It renders as a badge and is stated never to
 become a trust class, so independent agreement cannot launder an `inferred` item
 into `verbatim`.
 
-**Inbound team content is gated on read.** `policy.admit_foreign` — described as
-the pure twin of the local admission check — runs wherever a teammate's synced
-checkpoint enters local surfaces, wired into `store.read_team` and
-`recall._scan_sources`, applying scope, redaction, the forget ledger and trust
-rules in memory without rewriting the sidecar files or the git layer. The
-propagated-copy problem is usually posed as chasing your data into someone else's
-store; this poses it the other way and filters what arrives against your own
-deletions.
-
 **Two event streams, kept separate on purpose.** `events.jsonl` holds
 lifecycle facts; `verification.jsonl` holds one row per *rejection* the checkers
 made. The comment explaining why they are not one stream is the sharpest piece
@@ -1658,27 +1642,28 @@ recall. A downgraded item must stay visible and merely read as inferred.
 production path removes, adds or reorders a parsed row. `write_event`'s
 docstring names the exception, `scrub_event_fields` (#599), *"forget's
 redaction-in-place, which replaces a field VALUE but never drops, adds, or
-reorders rows"* (`store.py:3825-3864`). It runs only after the forget's
+reorders rows"* (`store.py:2801-2839`). It runs only after the forget's
 tombstone lands, replaces an `item_text`, `status` or `note` whose whole value
 folds to the forgotten key with a marker, and holds the ledger lock
-`append_event` takes (`store.py:3955-4033`).
+`append_event` takes (`store.py:2966-3044`).
 
 The tombstone rows are the record of that redaction. Each carries the content
 key and a timestamp, and the id row carries the reason. The `source` is the
 tier the CLI observed, `cli-tty` with a terminal attached and `agent`
-without, and no row names an author (`store.py:3797-3822`,
-`forget.py:152-190`, `cli/_observe.py:41-52`). Rows written before 0.64.2
+without, and no row names an author (`store.py:2773-2798`,
+`forget.py:152-190`, `cli/_observe.py:52-63`). Rows written before 0.64.2
 say `cli` whoever ran the forget, and the ledger is not rewritten to correct
 them. The memory ledgers beside it are erased differently: the
 refutation, amendment, request and relation ledgers lose every row of a
 matched record, and a quarantine's prose is redacted in place
-(`refutations.py:890`, `amendments.py:620`, `requests.py:3208`,
-`relations.py:553`, `trust.py:779`). No production path rewrites
+(`refutations.py:890`, `amendments.py:618`, `requests.py:3405`,
+`relations.py:551`, `trust.py:631`). No production path rewrites
 `verification.jsonl`, and it records checker rejections and cures rather than
 lifecycle mutations.
 
-**Prompt injection.** Partially addressed and honestly bounded. Injected
-briefing content is trust-labelled rather than fenced, so a transcript
+**Prompt injection.** Partially addressed and honestly bounded. Session text
+inside daimon's own model prompts is fenced (section 7), while the briefing
+injected into the agent is trust-labelled rather than fenced, so a transcript
 containing hostile text can produce an item — but it will be an item with
 a verified quote attributing the text to the transcript, which is a materially
 different failure from an unattributed "fact". The candidate-id shape gate is an
@@ -1688,10 +1673,7 @@ rendered output.
 **Concurrency.** Every ledger append goes through `jsonl.append_lines`, one
 unbuffered write per batch, and every append and rewrite takes the bucket
 `flock` the pointer writes take, bounded and fail-open (`jsonl.py:266`,
-`:434-490`, `:981-1021`). The event fold is order-independent by construction.
-Team sync leans on git's own `index.lock` rather than custom locking, never
-force-pushes, and refuses to auto-repair a non-fast-forward — it warns and
-touches nothing.
+`:434-488`, `:979-1019`). The event fold is order-independent by construction.
 
 **Data loss.** Low. Checkpoints are atomic writes with pointer rotation and
 generous GC. The index is disposable. The one real exposure is that the *live*
@@ -1769,21 +1751,21 @@ confirmed over skipped. Before #830 and #833 a probe-cap-starved claim's
 The local probes read like code written by someone bitten by each of these
 cases, and the reasoning sits beside the mechanism:
 
-- `_probe_branch` (`:522`) consults **both halves of git's ref storage** — a
+- `_probe_branch` (`:501`) consults **both halves of git's ref storage** — a
   loose `refs/heads/<name>` file *and* `packed-refs` — because *"every fresh
   clone packs its refs, so missing this would contradict on sight."*
-- `hostgit.refs_dir` (`hostgit.py:842-869`) follows the linked-**worktree**
+- `hostgit.refs_dir` (`hostgit.py:1098-1125`) follows the linked-**worktree**
   indirection, `.git`
   as a file to `gitdir:` to `commondir`, absolute or relative, because reading
   the worktree dir instead *"would report every branch gone for anyone working
   out of a worktree"*. Absent `refs/heads` returns `None` — a skip — rather than
   `MISSING`, since *"answering MISSING there would fabricate a contradiction for
   every claim."*
-- `_probe_path` (`:510`) resolves the target and **refuses when it escapes the
+- `_probe_path` (`:489`) resolves the target and **refuses when it escapes the
   project root**, on the grounds that a symlink out of the tree *"answers about
   ANOTHER checkout"* — the same stance as the cross-repo refusal that keeps
   `owner/repo#12` out of the `gh` path.
-- `_MANIFESTS` (`:544`) is ordered lockfiles-first because a lock records a
+- `_MANIFESTS` (`:523`) is ordered lockfiles-first because a lock records a
   resolved version and a manifest usually records a range, and consulting both
   *"would leave every real project with two conflicting answers and nothing to
   say"*.
@@ -1792,7 +1774,7 @@ The first three carry named tests — `test_check_branch_found_in_packed_refs`,
 `test_check_branch_probe_follows_relative_worktree_gitdir`,
 `test_check_file_exists_symlink_escape_is_skipped` — as do the budget rules,
 in `test_shared_probe_cap_is_allocated_in_item_order` and
-`test_exhausted_budget_skips_local_probes`. `test_worldcheck.py` holds 166
+`test_exhausted_budget_skips_local_probes`. `test_worldcheck.py` holds 167
 tests, and `test_worldcheck_recall_evidence.py` adds 12 on the path from a
 probe verdict to a recall rank.
 
@@ -1866,6 +1848,12 @@ new request citing `supersedes`, which makes re-asking an append-only fact with
 visible lineage. And revision is capped at three per record lifetime, on the
 ground that *"without it, revise is a nag loop the recipient cannot stop"*.
 
+A verdict may also name the version of the request the person read. A stale
+pin is refused at the write with nothing written, and the fold ignores a
+pinned row when the request just before it in fold order has moved on, so a
+signature never lands on a revision nobody saw (`requests.py:2826-2870`,
+`:1844-1846`).
+
 The join is wider than two buckets in one case, without any write reaching
 a foreign one. A human decides from whatever directory they are standing
 in, so a verdict can land in a *third* bucket holding no `opened` row for
@@ -1884,20 +1872,20 @@ The verdict travels back the same way. An accepted ask moves to an *owed*
 lane with its own event name, kept apart from `delivered` because
 accepting never bumps the revision, so reusing that key *"would drop the
 accepted card with no error and no log line"* (`_RECIPIENT_OWED`,
-`owed_renderable`, `requests.py:3567`); and staleness deliberately does
+`owed_renderable`, `requests.py:3767`); and staleness deliberately does
 not reach it, since *"work does not expire by being ignored"*. The
 predicate deciding whether an ask deserves ambient attention is one
 function shared by the panel and the live path (`_deserves_attention`,
-`requests.py:3531`), named once because *"the day the two filters
+`requests.py:3731`), named once because *"the day the two filters
 disagree, one of them is nudging about an ask the other decided
 was not worth attention"*.
 
 **An accepted ask can be answered before it is finished.** `request reply`
 appends a `replied` event to the recipient's own `requests.jsonl`, and the fold
 enforces the rules itself: a non-empty note, a record in state `accepted`, and
-a row not written from the sender's bucket (`requests.py:1242-1250`, `:3113`). An
+a row not written from the sender's bucket (`requests.py:1288-1296`, `:3301`). An
 agent may reply, and the sender's panel labels it `Reply (agent, unverified)`
-(`requests.py:3878`). A reply moves no verdict, so the human-only split above
+(`requests.py:4078`). A reply moves no verdict, so the human-only split above
 is untouched, and an older reader drops the event and nothing else. Before
 0.52.0 the only verb carrying text after acceptance was `done`, so a long
 answer became a second request in the opposite direction.
@@ -1911,18 +1899,18 @@ because *"a ledger line edited on disk must not widen a headline"*.
 party may write each event: the sender opens, revises, withdraws and sets
 severity, and the recipient gives the verdicts, `done` and `suppressed`. The
 fold applies a row only when it sits in its role's bucket, and the write path
-refuses the wrong side from the same table (`requests.py:124-171`). A sender
+refuses the wrong side from the same table (`requests.py:125-172`). A sender
 can take its own ask back with a required reason, on either channel, which is
-terminal and distinct from the recipient's `reject` (`requests.py:2623-2651`).
+terminal and distinct from the recipient's `reject` (`requests.py:2724-2752`).
 A sender sets one of four severities, which orders the recipient's panels and
-the `decide` queue and moves no state (`requests.py:2670-2699`). An ask the
+the `decide` queue and moves no state (`requests.py:2771-2800`). An ask the
 sender is owed and nothing has moved for a configured number of days reads as
-overdue, derived at read and never written (`requests.py:3834-3845`).
+overdue, derived at read and never written (`requests.py:4034-4045`).
 
 An agent can answer an `info` ask only with the receiving project's consent.
 Its `accepted` lands only under a `verb=accept` ruling of that project, and
 its `done` on an ask nobody accepted stays a pending claim whose text the
-sender does not see (`requests.py:420-427`, `:2882-3044`).
+sender does not see (`requests.py:446-453`, `:2882-3044`).
 
 Both rules start at a fixed nanosecond `order`, 8 and 15 November 2026, so a
 ledger written before the cutoff folds as it did. The cutoff is compared with the row's
@@ -1932,27 +1920,32 @@ then, after a backdated `withdrawn` row was found to bypass the rule.
 **Another person's messages land in one machine ledger, and custody is a
 type.** `daimon transport ingest` takes one message a transport delivered, on
 stdin, and writes only `checkpoints/.peers/inbound.jsonl`; it reads no project
-and resolves no bucket (`cli/transport_cmd.py:1-16`, `transport_ledger.py:1-27`).
+and resolves no bucket (`cli/transport_cmd.py:1-16`, `transport_ledger.py:1-29`).
 `peer_messages.admit` returns `Custody`, `Hold` or `Reject`, and only `Custody`
 carries a row, so a caller holding a `Hold` *"has nothing it could append or
-acknowledge"* (`peer_messages.py:1-43`, `:536-587`). The answer is `ack` only
+acknowledge"* (`peer_messages.py:1-42`, `:536-587`). The answer is `ack` only
 after the row is on stable storage, and it is a `retry` while the local forget
 set cannot be known, because an acknowledgement deletes the transport's copy
-(`transport_ledger.py:155-167`). A body has exactly one valid encoding, checked
+(`transport_ledger.py:157-169`). A body has exactly one valid encoding, checked
 by re-encoding and comparing bytes. Forget rewrites a custody row whose prose
-holds a forgotten value down to its closed fields (`surfaces.py:478-483`).
+holds a forgotten value down to its closed fields (`surfaces.py:472-477`).
 
 The fold over that ledger, `peer_reports.py`, moves no request state: a report
 is what a device said, labelled *"reported through daimon transport, not
-proven"* (`peer_reports.py:1-40`). Remote prose prints only when the caller
+proven"* (`peer_reports.py:1-42`). Remote prose prints only when the caller
 passes `human=True`, which `daimon request peer list` derives from an attached
 terminal, and the briefing and the MCP `requests_inbox` tool carry counts alone
-(`cli/request.py:319-327`, `briefing.py:1321-1326`, `mcp_tools.py:220-225`).
+(`cli/request.py:327-335`, `briefing.py:1340-1345`, `mcp_tools.py:233-238`).
+A host reads one received opening's text through `api.received_request_text`,
+which records the host's declared reference for the act behind the read in a
+`read` receipt row before any text leaves. Daimon *"verifies nothing about
+it"*, so the receipt never labels the read human or proven
+(`peer_reports.py:623-639`).
 
 `request open --to` also takes the short project name `daimon projects` prints.
 One match resolves and says so on stderr. Two or more refuse and list the
 slugs, because two checkouts with one directory basename share a name
-(`cli/request.py:645-650`).
+(`cli/request.py:653-658`).
 
 **A ruling can stop an action, and the hook that does it is the first in
 the tree that can.** `hook/daimon-pre-action.py` is registered on `PreToolUse`
@@ -1970,9 +1963,9 @@ sees"* (`checks_host.py:72-168`).
 
 The runner resolves pipes, heredocs and the
 files a command reads, and appends every firing to a `checks.jsonl` capped in
-place (`checks_runtime.py:39-47`, `:1033-1084`). One check is capped at five
+place (`checks_runtime.py:40-48`, `:1065-1116`). One check is capped at five
 seconds, and the whole action at the host row's hook timeout less a two-second
-reserve, eight seconds on the shipped rows (`checks_runtime.py:740`,
+reserve, eight seconds on the shipped rows (`checks_runtime.py:772`,
 `checks_host.py:400-405`). A check that times out, crashes or never gets budget
 is `unresolved`, and under `enforce` an unresolved check denies: *"letting it
 through because time ran out is exactly the fail-open the deadline exists to
@@ -1984,24 +1977,16 @@ Nothing here widens the model's reach. The check is a human's script on a
 human's ruling, and `ruling checks` shows what is armed, in what mode on each
 host, and whether it ever fired (`cli/ruling.py:625`).
 
-**A foreign tombstone apply says what it could not reach**.
-`store.apply_foreign_tombstones` walks the checkpoint shapes through
-`scrub_content_key` and nothing else, and until 0.41.1 it printed an
-unqualified success line while, in the project's own count, fifteen other
-plaintext surface classes kept the value; the interim fix names those
-surfaces from the registry in the output and leaves the issue open for the
-structural fix (#945, `test_foreign_apply_coverage.py`).
-
-**A teammate's tombstone binds the explanation surface too.** `daimon why <id>`
+**A forget binds the explanation surface too.** `daimon why <id>`
 is composed from `view.lineage`, whose snapshot carries the machine-wide
-forgotten set — every local project's tombstones plus what teammates published
-— and the teammates' quarantined pairs (`inspector.py:450-470`). A withheld
+forgotten set — every local project's tombstones — and the project's
+quarantined pairs (`inspector.py:450-470`). A withheld
 item answers through `_withheld_result`, which *"never receives an item, so no
 value, quote, tool context or transcript window can reach it"*. The id, the
 kind and the lifecycle print, because *"a person has to see that a
 quarantine or a forget exists to act on it"*, and the evidence axes report from
 a textless projection the view took when it withheld the copy
-(`inspector.py:382-422`). `why` reads the project's own bucket only, so the host
+(`inspector.py:381-421`). `why` reads the project's own bucket only, so the host
 allowlist does not widen it.
 
 **Eleven item fields are code-owned and stripped from anything a model authors.**
@@ -2009,7 +1994,7 @@ allowlist does not widen it.
 `last_verified`, `quote_provenance`, `id`, `carried_from`,
 `restated_after_resolve`, `first_seen`, `preceding_tool_context` and
 `stated_by`, removed by `strip_code_owned_keys` on both
-capture doors before the code stamps its own values (`serializer.py:2570-2583`). The reasoning behind `id` is the sharpest of
+capture doors before the code stamps its own values (`serializer.py:2587-2600`). The reasoning behind `id` is the sharpest of
 them: the id stamper treats any present id as authoritative, so a model-supplied
 one is either an identity the code never derived or, on collision, **a silent
 inheritance of another item's entire lifecycle and corroboration history**.
@@ -2027,7 +2012,7 @@ docstring says which.
 
 ## 10. Tests, Evals, and Benchmarks
 
-12,063 tests across 508 files, a little over twice the source in lines. Coverage tracks the
+11,630 tests across 485 files, about two and a half times the source in lines. Coverage tracks the
 design claims closely: `test_quote_verification.py`, `test_carry.py`,
 `test_briefing.py` (liveness semantics, including
 `test_id_bearing_item_never_fuzzy_closed`), `test_store.py`,
@@ -2048,16 +2033,16 @@ adversarial rather than illustrative.** The seven in
 
 The properties the channel table exists for are asserted one layer down, against
 `fold` itself, in `test_refutations.py`: `test_agent_cannot_self_ratify`
-(`:71`), `test_agent_overturn_proposal_does_not_disable_active_guard` (`:116`),
-and `test_tampered_agent_ratification_flag_cannot_activate` (`:175`) — a
+(`:73`), `test_agent_overturn_proposal_does_not_disable_active_guard` (`:118`),
+and `test_tampered_agent_ratification_flag_cannot_activate` (`:177`) — a
 hand-edited `ratified: True` on a `cli-agent` row folds to `candidate` anyway,
 because the fold re-derives authority from the channel rather than trusting the
 flag. That is the sharper placement: it holds for a row written by anything,
 not only for one the CLI would have refused to write. The same file covers the
 fold's determinism under reorder
-(`test_malformed_order_does_not_sink_the_ledger`, `:164`), identity
-(`test_a_revision_cannot_take_over_another_records_identity`, `:490`), and guard
-precision (`test_guard_fires_on_exact_issue_anchor_not_broad_topic`, `:133` — a
+(`test_malformed_order_does_not_sink_the_ledger`, `:166`), identity
+(`test_a_revision_cannot_take_over_another_records_identity`, `:492`), and guard
+precision (`test_guard_fires_on_exact_issue_anchor_not_broad_topic`, `:135` — a
 negative retrieval case in the strict sense, asserting that a broad topical
 query must *not* surface an active guard). `test_forget_refutations.py` and
 `test_refutation_privacy.py` bind the second store to the deletion contract, and
@@ -2072,20 +2057,20 @@ exactly the visible value and the other withheld one, and
 for both withheld sentinels and the visible one (`test_recall_judged.py:94`,
 `:101`, `:118`). `test_rebuild_quarantine_spares_a_sibling_of_the_same_kind`
 asserts a second decision in the same checkpoint is returned
-(`test_recall.py:2059`), and
+(`test_recall.py:1970`), and
 `test_search_notices_a_quarantine_confirmed_after_the_index_was_built` asserts
 the hit before the confirmation and its absence after, with no manual rebuild
-(`:2103`).
+(`:2014`).
 
 The MCP brief case and the Hermes hook case each assert the quarantined text is
 missing and an unrelated live item renders (`test_mcp_server.py:531`,
-`test_hooks.py:710`). A candidate, a dismissed and a released quarantine are
-each asserted to withhold nothing (`test_recall.py:2003`, `:2018`). Authority
+`test_hooks.py:748`). A candidate, a dismissed and a released quarantine are
+each asserted to withhold nothing (`test_recall.py:1914`, `:1929`). Authority
 is tested at the library, the fold and the CLI:
-`test_agent_channel_cannot_confirm` (`test_trust.py:121`),
-`test_fold_ignores_a_lifecycle_event_from_a_non_human_channel` (`:440`), and
+`test_agent_channel_cannot_confirm` (`test_trust.py:125`),
+`test_fold_ignores_a_lifecycle_event_from_a_non_human_channel` (`:444`), and
 `test_cli_confirm_by_agent_is_refused` beside `test_cli_confirm_requires_tty`
-(`test_trust_cli.py:58`, `:66`). `test_quarantine_readpaths.py` builds the id
+(`test_trust_cli.py:68`, `:76`). `test_quarantine_readpaths.py` builds the id
 divergence through the shipping writers and pins the accepted gap: a
 paraphrase that changes the canonical text is not withheld
 (`test_quarantine_readpaths.py:108`). `test_forget_trust_ledger.py` drives
@@ -2096,20 +2081,20 @@ The enforcement readers carry the same pairs.
 `test_enforcement_reads_through_view.py` asserts that a forgotten or a
 quarantined check pattern arms nothing beside a clean ruling that stays armed,
 and that the guard matches neither a forgotten nor a quarantined anchor while
-it matches a visible one (`:47-92`, `:148-184`).
+it matches a visible one (`:50-92`, `:151-196`).
 `test_refute_search_masking.py` holds the pair for search, a withheld field
-deciding no match beside a visible value that matches (`:40-65`).
+deciding no match beside a visible value that matches (`:41-72`).
 
 The read census in section 2 drives the id-addressed verbs, `forget`, the
-`daimon brief` command, a `topic` quarantine and a teammate's published
-quarantine, and asserts that nothing leaks. Its exemptions are a person at a
+`daimon brief` command and a `topic` quarantine, and asserts that nothing
+leaks. Its exemptions are a person at a
 terminal reading a quarantine's evidence, each paired with an agent-channel run
 that must show nothing. The forget key row has its own must-not cases:
 `test_a_reopen_on_the_id_leaves_the_value_withheld` reopens the id and every
-sibling and asserts the key stands (`test_forget_tombstones.py:144`), and
+sibling and asserts the key stands (`test_forget_tombstones.py:147`), and
 `test_another_project_that_forgot_the_value_keeps_it_withheld` asserts an
 unforget in one project leaves the value withheld by another
-(`test_unforget.py:229`).
+(`test_unforget.py:231`).
 
 **Two of these tests were found passing for the wrong reason, and the project
 recorded both as scars rather than fixing them quietly.** Scar 0054 is the
@@ -2131,7 +2116,7 @@ mirrored the caller's unfiltered call.
 
 Both were exposed by mutation testing rather than by review reading, which is
 the same lesson one level up from the suite: a test that cannot be shown to fail
-is a claim nobody has checked, and 12,063 of them do not change that for any
+is a claim nobody has checked, and 11,630 of them do not change that for any
 individual one.
 
 **The lesson became a rule with discovery**. `test_gate_controls.py` scans the
@@ -2180,8 +2165,8 @@ the top five.
 of its kind in this atlas. `plugin/tests/test_deletion_durability_protocol.py`
 walks a forgotten value through eleven steps. It writes the value, forgets it,
 **re-feeds the original source transcript through the real serializer**,
-rebuilds the recall index, runs a subsequent carry, and performs a team
-dual-write and checks the remote copy. It then probes four derived artifacts:
+rebuilds the recall index, runs a subsequent carry, and serializes with
+`DAIMON_TEAM=1` set, asserting that nothing is mirrored. It then probes four derived artifacts:
 the rendered brief string, recall's SQLite rows, the signed receipt, and the
 append-only audit trail, which must record the deletion while holding none of
 the forgotten text. Last it sweeps the chunk cache over the accumulated state.
@@ -2406,7 +2391,7 @@ letting the two be confused.
 - **Put the withhold in one view, then census every surface against it.** A
   `Withheld` result with no text attribute cannot be printed by accident. A
   store seeded through the real writers with sentinel values, driven through
-  every CLI leaf, MCP tool and route, finds the readers a feature's call-site
+  every CLI leaf, MCP tool and hook, finds the readers a feature's call-site
   list misses. Daimon's census asserts zero leaks, and every surface that
   shows a value on purpose is declared, given a reason and paired with an
   agent-channel run that must show nothing.
@@ -2445,20 +2430,19 @@ letting the two be confused.
   the n+1 language remains an invisible no-op. If your gate can only ever be
   extended by enumeration, count the enumeration as the contract and say what is
   outside it.
-- **A grant on one agent surface and an instruction on the other.** Daimon's
-  MCP tools refuse a foreign project unless the host grants it, and its skill
-  tells the agent to cross projects with the CLI, which grants every request
-  off tenant scope. If the boundary matters, put the grant on the read, not
-  on the surface, and do not write a skill that teaches the agent the route
-  you closed elsewhere.
+- **A grant the refused caller can set.** Daimon's cross-project grant is an
+  environment variable, the refusal an agent reads names it, and the skill
+  tells the agent not to set it. The project calls this a guardrail and pins
+  the limit in a test. If the boundary has to hold against the agent, the
+  grant belongs where the agent's process cannot write it.
 - **Trusting a benchmark's headline sample size.** Five questions is not a
   result. The repo is more honest about this than most; readers have to
   look at the config stamp.
 
 ### Fit
 
-This is a **single-developer, single-machine tool with a team escape hatch**,
-and it should be read that way. If what you want is "my coding agent should not
+This is a **single-developer, single-machine tool**, and it should be read
+that way. If what you want is "my coding agent should not
 start each session amnesiac", it is close to ideal: one install command, nothing
 running, readable files, an honest status command, and a briefing you can skim
 in thirty seconds. The maintenance budget it assumes is essentially zero — but
@@ -2514,11 +2498,6 @@ they stop working.
   custody and the briefing counts what arrived, but the fold moves no request
   state, the relay and its client are outside this tree, and the shipped
   briefing line says answering through daimon is not available.
-- **What stops a forged team quarantine?** Sidecar write access is the trust
-  boundary, as it is for tombstones. `team sync` warns when a published ledger
-  changed under a git author other than its owner, and its own docstring calls
-  that *"Hygiene, never proof"* (`teamsync.py:419`). The published row shape at
-  this pin carries no signature.
 - **Can a forget reach a value that lives only in a quarantine?** `forget`
   picks its target from checkpoint items, so a value that appears only in a
   quarantine's reason cannot be named by its text; the commit that extended
@@ -2551,14 +2530,17 @@ they stop working.
 - `plugin/daimon_briefing/carry.py` — exact-copy cross-session carry, dedup, supersession links
 - `plugin/daimon_briefing/transcript.py` — host transcript normalization and tool-result surfacing
 - `plugin/daimon_briefing/redact.py` — capture-time secret scrubbing
+- `plugin/daimon_briefing/fence.py` — the hash-marked fence around session
+  text in every model prompt
 - `plugin/daimon_briefing/loops.py`, `handoff.py` — the mid-session loop open
   and the handoff baton, each one appended `events.jsonl` row
 
 **Retrieval path**
 - `plugin/daimon_briefing/view.py` — the read view: snapshot, `classify`, the
   typed `Withheld`, the projections, `lookup_many` and `lineage` for the id
-  verbs, `masked` for every ledger prose printer, `read_scopes`, the
-  machine-wide forgotten and teammate-quarantine sets, and the index's `judge`
+  verbs, `masked` for every ledger prose printer, `read_scope` with
+  `model_read` and `cli_read`, the one scope decision and its two grants, the
+  machine-wide forgotten set, and the index's `judge`
 - `plugin/daimon_briefing/index_locate.py` — a read-only, stdlib-only locator
   over the recall index for an exact id, which never rebuilds
 - `plugin/daimon_briefing/recall.py` — FTS5 index judged before insert and per
@@ -2634,14 +2616,13 @@ they stop working.
 - `plugin/daimon_briefing/mcp_server.py`, `mcp_tools.py` — read-only stdio MCP,
   whose every selector reaches `view.model_read` through `_read`
 - `plugin/daimon_briefing/api.py`, `testing.py` — the in-process host surface
-  (`render_briefing`, `heal_plan`, `heal_all`, `serializes`) and the sandbox
+  (`render_briefing`, `heal_plan`, `heal_all`, `serializes`,
+  `received_requests`, `received_request_text`) and the sandbox
   and seeders a host test runs against
 - `plugin/daimon_briefing/cli/` — one module per verb family, among them
   `lifecycle.py` (`resolve`, `forget`, `reverify`, `loops`, `decide`),
   `search.py` (`recall`, `why`), `ruling.py`, `trust.py`, `ledger_cmd.py` and
   `history.py` (`diff`, `blame`)
-- `plugin/daimon_ui/reader.py`, `server.py` — the local viewer, reading through
-  the view; `/api/why` calls `inspector.inspect_item`, which composes from it
 - `hook/daimon-pre-action.py` — the `PreToolUse` hook on `Bash`, the one hook
   that can deny an action
 - `hook/daimon-action-recall.py` — the second `PreToolUse` hook, a recall keyed
@@ -2649,13 +2630,11 @@ they stop working.
 - `plugin/daimon_briefing/render.py` — the single output seam every lifecycle,
   report and ledger verb routes through
 
-**Team and extras**
-- `plugin/daimon_briefing/teamsync.py`, `teamproject.py` — git sidecar mirror,
-  and the published tombstone and quarantine ledgers per author
+**Extras**
 - `plugin/daimon_briefing/harvest.py` — zero-LLM scar-candidate drafting
 
 **Tests and evals**
-- `plugin/tests/` — 12,063 tests across 508 files, including
+- `plugin/tests/` — 11,630 tests across 485 files, including
   `test_read_sentinel.py`, the read census
 - `benchmark/` — LongMemEval-S harness, reporting policy, committed results
 - `research/experiments/recall-replay-ab/` — the replay A/B rig, its placebo
@@ -2695,30 +2674,27 @@ with a control that returns hits.
 - **The read census carries no leak allowlist.**
   `grep -c KNOWN_LEAKS plugin/tests/test_read_sentinel.py` returns 0. Control:
   `grep -c -E 'KEY_EXEMPT|HUMAN_CHANNEL'` on the same file returns 13.
-- **A published quarantine row carries no text.** `grep -n -A1
-  '^_QUARANTINE_FIELDS' plugin/daimon_briefing/store.py` lists `version`, `ts`,
-  `order`, `event_id`, `quarantine_id`, `kind`, `value_key`, `state` and
-  `author`, and `_publishable` keeps those keys alone (`store.py:1398-1412`).
 - **`trust.active_value_keys` has no caller.**
-  `grep -rn 'active_value_keys(' --include='*.py' plugin/daimon_briefing plugin/daimon_ui hook`
-  returns its definition alone, `trust.py:393`. Control: `grep -n
+  `grep -rn 'active_value_keys(' --include='*.py' plugin/daimon_briefing hook`
+  returns its definition alone, `trust.py:392`. Control: `grep -n
   redact_content_key plugin/daimon_briefing/surfaces.py` returns two lines, the
-  trust row's comment at `:553` and its forget step at `:567`.
+  trust row's comment at `:547` and its forget step at `:561`.
 - **`ledger repair` is on no MCP or skill surface.**
   `grep -rn -E 'ledger repair|ledger_repair|trust repair' plugin/daimon_briefing/mcp_tools.py plugin/daimon_briefing/mcp_server.py plugin/daimon_briefing/skill_content.py skills`
   returns nothing. Control: `grep -c -E 'daimon (resolve|forget)'
   plugin/daimon_briefing/skill_content.py` returns 6.
 - **Where the lifecycle verbs check for a terminal.**
   `grep -n -E 'isatty|_human_cli_channel\(|_observe\.attended\(' plugin/daimon_briefing/cli/lifecycle.py`
-  returns the definition at `:44`, then `resolve` (`:128`), `forget --resume`
-  (`:309`), the active-ruling branch of `forget` (`:424`), the
-  quarantined-target branch of `forget` (`:588`), `unforget` (`:849`) and
-  `reverify` (`:1051`). No line calls `isatty` itself. `grep -n '"--by"'` on
-  the same file returns two lines, `:1535`, the `resolve` parser's, and
-  `:1637`, the `loops add` parser's, whose only choice is `agent`.
+  returns the definition at `:43`, then `resolve` (`:127`), `forget --resume`
+  (`:278`), the active-ruling branch of `forget` (`:383`), the
+  quarantined-target branch of `forget` (`:539`), `unforget` (`:795`),
+  `reverify` (`:973`) and the `decide` footer's grant (`:1427`). No line calls
+  `isatty` itself. `grep -n '"--by"'` on the same file returns three lines,
+  `:1490`, the `resolve` parser's, `:1592`, the `loops add` parser's, and
+  `:1621`, the `loops block` parser's, each with `agent` as its only choice.
 - **One module reads the terminal to decide a tier.**
   `grep -rn -E 'isatty\(' --include='*.py' plugin/daimon_briefing` returns
-  `cli/_observe.py:23` and `:49`, three lines in `render.py` on stdout, two in
+  `cli/_observe.py:23` and `:60`, three lines in `render.py` on stdout, two in
   `cli/configure_cmd.py`, one in `host_detect.py` and one in
   `cli/projects.py` on stdout, the last four files deciding prompts, colour
   and whether a bucket name may be printed.
@@ -2727,43 +2703,56 @@ with a control that returns hits.
   returns nothing. Control: `git grep -n -E 'requests[.][A-Za-z_]+'` over the
   same four files returns the role, kind and limit tables they read.
 - **The auto-pin pass is gone.** `git grep -n pin_imperatives -- .` returns one
-  line, a comment in `plugin/tests/test_serializer.py:3299` recording the
+  line, a comment in `plugin/tests/test_serializer.py:3359` recording the
   deletion. Control: `git grep -n 'def derive_stated_by' -- plugin` returns
-  `serializer.py:908`.
+  `serializer.py:918`.
 - **The refutation guard has one caller.**
-  `grep -rn -E 'refutation_guard\.(guard|search)\(' --include='*.py' plugin/daimon_briefing plugin/daimon_ui hook`
-  returns two lines, both in `cli/refute.py`, and the same search for
+  `grep -rn -E 'refutation_guard\.(guard|search)\(' --include='*.py' plugin/daimon_briefing hook`
+  returns two lines, both in `cli/refute.py` (`:211`, `:241`), and the same search for
   `refutations\.(guard|search)\(` returns nothing.
 - **Recall, carry, the briefing and the read view's withholding read nothing
-  from the relation ledger.** `grep -rln -E '\brelations\.' --include='*.py' plugin/daimon_briefing plugin/daimon_ui`
+  from the relation ledger.** `grep -rln -E '\brelations\.' --include='*.py' plugin/daimon_briefing`
   lists ten files, and `recall.py`, `carry.py`, `briefing.py` and `view.py`
   are not among them. `view.py` imports the module as `relation_ledger`, and
   `grep -n 'relation_ledger\.' plugin/daimon_briefing/view.py` returns six
-  lines, all inside `view.relations` (`view.py:2484-2497`), the projection
-  behind `relations list`, `relations show` and `/api/relations`.
-- **Two model-facing call sites decide scope, and the CLI grant has no agent
-  check.** `git grep -n 'model_read(' -- plugin/daimon_briefing ':!plugin/daimon_briefing/view.py'`
-  returns two lines, `mcp_tools.py:74` and the Hermes hook's selector-less
-  call at `hooks.py:292`. `git grep -n 'granted=' --
-  plugin/daimon_briefing/view.py` returns two, `:525` (the host grant) and
-  `:541` (`not config.tenant_scoped()`).
-- **The skill tells the agent to widen in a shell.**
+  lines, all inside `view.relations` (`view.py:2452-2465`), the projection
+  behind `relations list` and `relations show`.
+- **Two model-facing call sites and three CLI call sites decide scope.**
+  `git grep -n 'model_read(' -- plugin/daimon_briefing ':!plugin/daimon_briefing/view.py'`
+  returns two lines, `mcp_tools.py:83` and the Hermes hook's selector-less
+  call at `hooks.py:300`. The same search for `cli_read(` returns three,
+  `cli/__init__.py:167`, `:266` and `cli/brief.py:265`, each passing
+  `_observe.attended()`. `git grep -n 'granted=' --
+  plugin/daimon_briefing/view.py` returns two, `:535` (the host grant) and
+  `:571` (`cli_grant(attended)`).
+- **The skill names a cross-project flag only as the person's to run.**
   `git grep -n -e '--all-projects' -- plugin/daimon_briefing/skill_content.py`
-  returns `:185`, `:326`, `:424` and `:471`.
+  returns one line, `:323`, under *"ask the user, who can read it at a
+  terminal"*.
 - **Forget rewrites the ledgers in place.**
   `git grep -n -E 'jsonl\.rewrite\(' -- plugin/daimon_briefing` returns seven
-  call sites: `store.py:4032` inside `scrub_event_fields`, the four ledgers'
-  forget deleters, `trust.py:779` and `ledger_repair.py:91`; none names
+  call sites: `store.py:3043` inside `scrub_event_fields`, the four ledgers'
+  forget deleters, `trust.py:631` and `ledger_repair.py:91`; none names
   `verification.jsonl`.
 - **The noted suffix prints capture time.**
   `git grep -n 'capture, not state' -- plugin/daimon_briefing` returns
-  `briefing.py:765`.
+  `briefing.py:778`.
+- **No viewer and no team reader in the package.**
+  `git grep -n -i -E 'publish_quarantine|quarantines[.]jsonl|read_team|admit_foreign|machine_sets' -- plugin/daimon_briefing hook`
+  returns nothing, and `git ls-files | grep -i -E 'daimon_ui|viewer'` returns
+  one scar file. Control: `git grep -n 'def _cmd_serve' -- plugin/daimon_briefing`
+  returns `cli/search.py:173`, the stub that exits 2.
+- **No runtime dependency.** `grep -n -E '^dependencies' plugin/pyproject.toml`
+  returns `dependencies = []`. Control: `grep -n optional-dependencies
+  plugin/pyproject.toml` returns `:32`.
 - **Nothing in the product's suite or its workflows references the replay
   harness.** `grep -rln -E 'replay_ab|recall-replay-ab' plugin/tests .github`
   returns nothing. Control: the same pattern over `research/` lists
   `recall-replay-ab/verify.py` among its hits.
 
 ## History
+
+**2026-12-15** — [`5874d4809e831c57759b02cd573bdd24aec585b2`](https://github.com/Daily-Nerd/daimon/commit/5874d4809e831c57759b02cd573bdd24aec585b2) — 141 commits on, releases 0.86.0 to 0.93.1. Screened again: four auto-run surfaces, two build-time paths, one unpinned manifest and four files in cooldown; nothing installed or run. `scope_enforced` awarded: the CLI leaves the own bucket only for an attended terminal or the host's grant, and the skill no longer tells the agent to pass `--all-projects` (#1532, [section 5](#5-memory-data-model)). Removed upstream: team sync with its published quarantines and tombstones, taking the forged-quarantine risk and the foreign-apply gap with it, and the local viewer. New: a data fence in every model prompt ([section 7](#7-write-mechanics)), a received-request text API behind a read receipt and verdict version pins ([section 9](#9-reliability-safety-and-trust)), an Antigravity adapter and a `gemini-api` preset. The too-short gate counts tool results, and no runtime dependency remains.
 
 **2026-12-05** — [`0011fdbf02168b21360d90d20d3bf42d2f6d2993`](https://github.com/Daily-Nerd/daimon/commit/0011fdbf02168b21360d90d20d3bf42d2f6d2993) — 325 commits on, releases 0.69.0 to 0.85.0. Screened again: four auto-run surfaces, three build-time paths, one unpinned manifest and three files in cooldown; nothing installed or run. No mark moved. Overtaken: the auto-pin pass and its code-owned key were deleted ([section 4](#4-essential-implementation-paths)); the events fold reads lifecycle kinds only ([section 2](#2-mental-model)); the peer-message grammar has its caller, `transport ingest` ([section 9](#9-reliability-safety-and-trust)). New: buckets bound by recorded roots, worktrees bound to their main repository ([section 5](#5-memory-data-model)), `loops add`, a second forget key ([section 7](#7-write-mechanics)), a sixth MCP tool and a `codex-cli` backend. Wrong at the previous pin: the check budget, which denies rather than fails open; a `claude` on `PATH` selecting the backend; tool rows on Claude Code alone; two module sizes. 295 citations re-resolved.
 

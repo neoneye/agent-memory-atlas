@@ -344,11 +344,12 @@ which pointers a read may consult and an `Admit` naming which payloads it may
 return, decided by the payload's own project stamp rather than by which pointer
 produced it. The comment on the deletion says why a boolean was the wrong
 type: *"fallback named a mechanism while callers reasoned about a policy."*
-The rule stops at the agent's shell. The MCP tools send every selector to one
-decision that refuses a foreign project unless the host grants it, but the CLI
-grants every request off tenant scope, and the shipped skill tells the agent to
-pass `--all-projects` from a shell — which is why Daimon carries no
-`scope_enforced` mark.
+The rule reaches the agent's shell. The MCP tools and the CLI send every
+selector to one decision that refuses a foreign project unless the host grants
+it or, on the CLI, a person is at the terminal, and the shipped skill tells the
+agent a refusal is final, so Daimon carries the `scope_enforced` mark. The grant
+is an environment variable that a same-user shell could set, a limit the
+project calls a guardrail and pins in a test.
 
 Its handling of the permitted fallback is the second idea. Rather than printing
 a foreign project's briefing under a warning line, the body is suppressed and
