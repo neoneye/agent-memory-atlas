@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first notebook that
+Claude, ChatGPT and other MCP clients read and write, where an
+assistant's edit to a note waits for the person.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Graphium — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first notebook that
+Claude, ChatGPT and other MCP clients read and write, where an
+assistant's edit to a note waits for the person.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Graphium — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first notebook
+that Claude, ChatGPT and other MCP clients read and write, where an
+assistant's edit to a note waits for the person.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Graphium — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Graphium",
+      "description": "A local-first notebook that Claude, ChatGPT and other MCP clients read and write, where an assistant's edit to a note waits for the person.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local-first research notebook whose MCP
+server lets outside assistants read it, add notes and propose edits a
+person adopts</p>
+          <h1>Graphium</h1>
+          <p class="document-deck">A local-first notebook that Claude,
+ChatGPT and other MCP clients read and write, where an assistant's edit
+to a note waits for the person.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/kumagallium/Graphium">
+              <span>Source</span>
+              <strong>kumagallium/Graphium</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/kumagallium/Graphium/commit/79f8774cd6edc2d25099a0dc64dd5d8c3c3acf80" title="79f8774cd6edc2d25099a0dc64dd5d8c3c3acf80">
+              <span>Analyzed revision</span>
+              <code>79f8774c…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/kumagallium--Graphium" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>kumagallium--Graphium</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with package.json and src-tauri/Cargo.toml; no
+rider. MPL-2.0 and EPL-2.0 dependencies are listed in
+THIRD-PARTY-LICENSES, and the OCR models the desktop app downloads are
+not bundled</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>412,213
+lines of TypeScript in 1,704 files under src, tests and stories
+excluded; the MCP server is src/mcp (74 files, 17,735 lines), the local
+server src/server, the Tauri shell src-tauri (40,068 lines of
+Rust)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>6,707
+commits on main from 23 March to 15 December 2026, 5,934 by kumagallium
+and 768 by github-actions[bot]; version 0.220.3</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,290
+test files (Vitest), 57 of them under src/mcp; a knowledge-layer
+benchmark under bench/ with committed corpus, ground truth, probes and
+results dated May 2026</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Graphium is a local-first research notebook, a Tauri desktop app and
+a browser PWA. Its bundled MCP server lets Claude, ChatGPT, Codex and
+other clients search a person's notes, add new ones and maintain a
+derived knowledge layer of claims, topics and insights. The notable part
+is the edit path: an assistant cannot change an existing note. It can
+only leave a block-level proposal that waits until the person adopts it
+in the app. The weak part is the record of change. Knowledge-page
+operations are logged with page copies for undo, but
+<code>restore_page</code> says in its own description that it is not
+recorded, the records expire after a year, and notes the assistant
+creates enter the vault as human notes marked only by a
+<code>generatedBy</code> field.</p>
+<p>The knowledge layer is the larger design. A model, either the app's
+own or the MCP client's, extracts claims from notes with citations and
+Toulmin-style fields. Claims are promoted from <code>candidate</code> to
+<code>verified</code> when two independent notes support them, and
+checked against their cited sources. These labels rank and annotate. No
+read path filters on them.</p>
+<p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>,
+agreeing with <code>package.json</code> and
+<code>src-tauri/Cargo.toml</code>, with no rider and no use restriction.
+<code>NOTICE</code> names the copyright holder and states that the
+PaddleOCR models the desktop app can download are Apache-2.0 and not
+bundled. <code>THIRD-PARTY-LICENSES</code> lists the MPL-2.0 and EPL-2.0
+dependencies used unmodified. Nothing in the grant limits reading, reuse
+or a hosted deployment.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a document in the vault. There are two layers, and the
+MCP server treats them differently.</p>
+<p><strong>Notes are the record.</strong> A person writes them in the
+editor, imports them from files, recordings and web clips, or an MCP
+client writes one with <code>create_note</code>. A note is not a belief
+with a status; it is what someone wrote. It moves between active,
+archived (<code>archivedAt</code>) and trashed (<code>deletedAt</code>),
+and leaves through permanent delete. The MCP server never rewrites a
+note's body. It writes new notes, and it can propose a revision to an
+existing human note that waits in <code>appdata/</code> until the person
+adopts or dismisses it, or 14 days pass
+(<code>src/mcp/note-revision-offer.ts:1-19</code>,
+<code>src/features/note-revision-offer/offer-file.ts:23</code>).</p>
+<p><strong>Knowledge pages are derived belief.</strong> A claim cites
+the notes it was extracted from. It is <code>candidate</code> with one
+supporting note and <code>verified</code> with two independent ones, a
+promotion computed in code from <code>derivedFromNotes</code> rather
+than supplied by the model
+(<code>src/features/wiki/wiki-service.ts:495-507</code>,
+<code>src/lib/document-types.ts:68-71</code>). Claims also carry an
+<code>epistemicStatus</code> from speculation to established, a
+<code>modalQualifier</code>, rebuttal conditions and a source-check
+verdict of <code>supported</code>, <code>contradicted</code>,
+<code>not-in-source</code>, <code>unclear</code> or
+<code>source-missing</code>
+(<code>src/lib/document-types.ts:225-229</code>, <code>:765-770</code>).
+An insight that contradicts an existing one is kept as a separate page
+linked both ways through <code>conflictsWith</code>
+(<code>src/lib/document-types.ts:594-605</code>).</p>
+<p>None of those labels withholds a page. A candidate claim is, in the
+type's own comment, included in search and retrieval and shown faint in
+the UI (<code>src/lib/document-types.ts:68-70</code>). A contradicted
+source-check verdict puts the page on a needs-review list and can
+trigger an automatic rewrite of the flagged sentence
+(<code>src/features/source-check/needs-review.ts:18-20</code>,
+<code>src/features/source-check/auto-fix.ts:76</code>). Knowledge pages
+leave by archive, trash or merge; archive and merge are recorded in the
+maintenance log and undoable from it.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — An assistant's note goes straight in and its edit to a note waits for the person; knowledge writes are recorded for undo for a year, and restore is not</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: An assistant&#39;s note goes straight in and its edit to a note waits for the person; knowledge writes are recorded for undo for a year, and restore is not
+flowchart TD
+  client[&quot;MCP client&lt;br/&gt;Claude, ChatGPT, Codex&quot;]
+  client --&gt; create[&quot;create_note&lt;br/&gt;save_answer&quot;]
+  create --&gt; notes[&quot;notes/ and wiki/&lt;br/&gt;source: human,&lt;br/&gt;generatedBy marks MCP&quot;]
+  notes --&gt; search[&quot;search_notes&lt;br/&gt;trash, archive excluded&quot;]
+  search --&gt; getnote[&quot;get_note by id&lt;br/&gt;trash included&quot;]
+  getnote ~~~ propose
+  propose[&quot;Same client:&lt;br/&gt;propose_note_revision&quot;]
+  propose --&gt; offer[&quot;appdata offer file&lt;br/&gt;note untouched&quot;]
+  offer --&gt; person{&quot;Person in the app&lt;br/&gt;diff panel&quot;}
+  person --&gt;|&quot;adopt&quot;| version[&quot;New version of note&lt;br/&gt;ai_revision_adopt&quot;]
+  person --&gt;|&quot;dismiss, 14 days&quot;| gone[&quot;Offer removed&quot;]
+  version ~~~ tasks
+  tasks[&quot;Same client:&lt;br/&gt;submit claims, topics&quot;]
+  tasks --&gt; run[&quot;Maintenance run&lt;br/&gt;page copies, undo&quot;]
+  run --&gt; purge[&quot;Purged after&lt;br/&gt;365 days&quot;]
+  purge ~~~ restore
+  restore[&quot;Same client:&lt;br/&gt;restore_page&quot;]
+  restore --&gt;|&quot;no record&quot;| flags[&quot;Trash and archive&lt;br/&gt;flags cleared&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The desktop app is a Tauri shell over a React editor (BlockNote) with
+a Node.js sidecar, <code>src/server</code>, that runs the app's own AI
+features against a configured provider. The MCP server,
+<code>src/mcp</code>, is a separate stdio process bundled into a single
+<code>graphium-mcp.mjs</code> and shipped inside the app. It reads and
+writes the vault with Node's <code>fs</code> directly and does not need
+the app running for reads and note creation
+(<code>src/mcp/index.ts:1-12</code>,
+<code>src/mcp/vault.ts:1-9</code>).</p>
+<p>The vault is a folder, <code>~/Documents/Graphium</code> by default,
+overridable by <code>GRAPHIUM_ROOT</code> or the app's
+<code>config.json</code> (<code>src/mcp/vault.ts:46-60</code>). It holds
+<code>notes/</code> and <code>wiki/</code>, one JSON file per document,
+and <code>appdata/</code>, which holds <code>note-index.json</code>,
+maintenance runs and page copies, revision offers and usage logs
+(<code>src/mcp/vault.ts:62-75</code>). The app keeps its lexical
+snapshot and its section embeddings in IndexedDB
+(<code>src/mcp/search.ts:3-4</code>,
+<code>src/lib/embedding-store.ts:1-13</code>), out of the MCP server's
+reach, so the MCP server builds its own lexical index from the files
+(<code>src/mcp/search.ts:1-9</code>).</p>
+<p>Upkeep tools that rewrite knowledge pages refuse while the app is
+running, because the app treats its own index as the truth and would
+overwrite the change; claim and topic saves pass while it runs and skip
+pages open in the editor (<code>src/mcp/index.ts:7-9</code>,
+<code>src/mcp/upkeep/guard.ts:106</code>, <code>:207</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run for an MCP client to read and add notes: the
+bundled server and a vault folder suffice. The desktop app registers the
+server into Claude Desktop, Claude Code, Codex and ChatGPT from Settings
+(<code>manual/mcp-server.md:30-39</code>). No API key is needed to store
+or search through MCP; the knowledge tools use the client's own model,
+so Graphium spends no provider call on them. The app's own AI features
+need a key, a Copilot subscription or a ChatGPT plan. The store is JSON
+on disk, readable but not pleasant to repair by hand, and a sync folder
+can hold it.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>create_note</code> builds a document
+from Markdown, stamps <code>generatedBy</code> with
+<code>graphium-mcp (&lt;client&gt;)</code>, a session id and the OS
+user, sets <code>source: "human"</code> and writes
+<code>notes/&lt;uuid&gt;.json</code>
+(<code>src/mcp/create-note.ts:149-202</code>, <code>:204-227</code>). It
+writes no document revision and no maintenance record.
+<code>save_answer</code> writes a Q&amp;A page to <code>wiki/</code>
+with one document-provenance revision
+(<code>src/mcp/save-answer.ts:169-181</code>). Both are added to the
+in-process search index at once
+(<code>src/mcp/search.ts:240-296</code>).</li>
+<li><strong>Proposal.</strong> <code>proposeNoteRevision</code> refuses
+AI pages, skills, trashed and archived notes, applies replace, insert
+and delete edits by block id to a copy, caps offers at five per note and
+fifty in all, and writes the offer atomically with mode
+<code>0600</code> (<code>src/mcp/note-revision-offer.ts:310-400</code>,
+<code>:334-340</code>, <code>:362-372</code>). The app's panel adopts
+selected changes as a new version recorded as
+<code>ai_revision_adopt</code>, then deletes the offer
+(<code>src/note-app.tsx:8520-8557</code>).</li>
+<li><strong>Extraction.</strong> <code>start_claim_task</code> hands the
+client a task; <code>submit_claims</code> parses the client's JSON with
+the app's parser, promotes status from sources, records the page in a
+maintenance run before saving it, and removes the file if the save fails
+(<code>src/mcp/claim-tools.ts:498-565</code>). Insights take two rounds:
+<code>submit_insights</code> saves nothing and returns a review task the
+tool asks the client to answer in a separate context, and
+<code>submit_insight_review</code> saves
+(<code>src/mcp/insight-tools.ts:1070-1107</code>).</li>
+<li><strong>Retrieval.</strong> <code>searchNotes</code> over MiniSearch
+with title, step and label boosts, optional kind and folder filters
+(<code>src/mcp/search.ts:95-110</code>, <code>:334-364</code>).
+<code>get_note</code> reads any id from <code>notes/</code> or
+<code>wiki/</code> (<code>src/mcp/tools.ts:252-292</code>).</li>
+<li><strong>Maintenance.</strong> <code>revise_topic</code>,
+<code>merge_topics</code>, <code>archive_page</code>,
+<code>list_operations</code> and <code>undo_operation</code> run through
+<code>beginMaintenanceRun</code>, which copies each page before it
+changes (<code>src/mcp/upkeep/tools.ts:1-50</code>,
+<code>src/features/knowledge-maintenance/types.ts:69-122</code>).
+<code>restore_page</code> clears the trash and archive flags with no run
+(<code>src/mcp/upkeep/tools.ts:609-643</code>).</li>
+<li><strong>Registration.</strong> <code>src/mcp/index.ts:76-90</code>
+registers every tool group.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>GraphiumDocument</code> carries <code>title</code>,
+<code>pages</code> of blocks with PROV labels and links,
+<code>source</code> (<code>human</code>, <code>ai</code> or
+<code>skill</code>), <code>generatedBy</code>, <code>createdAt</code>,
+<code>modifiedAt</code>, an optional <code>sourceDate</code> with a
+kind, and <code>documentProvenance</code>, a per-document list of
+revisions with block-level content diffs and the editing agent, each
+revision hashed and chained to the previous one
+(<code>src/lib/document-types.ts:1222-1226</code>,
+<code>:1386-1392</code>;
+<code>src/features/document-provenance/types.ts:5-14</code>,
+<code>:76-88</code>, <code>:219-223</code>).</p>
+<p><code>wikiMeta</code> holds the knowledge layer: <code>kind</code>,
+<code>derivedFromNotes</code>, <code>generatedAt</code>,
+<code>generatedBy</code>, <code>status</code>,
+<code>epistemicStatus</code>, <code>hypothesisStatus</code>,
+<code>conflictsWith</code>, <code>sourceCheck</code>, frames with a
+<code>reviewState</code> of extracted, inferred or confirmed, and an
+<code>outcomeAssessment</code> a person sets
+(<code>src/lib/document-types.ts:421-760</code>). The note index carries
+<code>deletedAt</code> and <code>archivedAt</code> flags
+(<code>src/mcp/vault.ts:101-112</code>).</p>
+<p><strong>Time.</strong> <code>sourceDate</code> is the date of the
+source a note records — a paper's publication, a meeting, an experiment
+— at year, month or day precision, kept apart from
+<code>createdAt</code>
+(<code>src/lib/document-types.ts:1378-1392</code>). It is optional,
+never defaults to the write clock, and is a single date, not a validity
+interval. No read path filters by it.</p>
+<p><strong>Scope.</strong> One vault per person. Folders are tags in
+<code>noteContexts</code>; a caller may pass one to
+<code>search_notes</code> and <code>list_topics</code> as a filter. No
+record carries a user, agent or tenant key.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The MCP read is tool-mediated. <code>buildIndex</code> reads
+<code>note-index.json</code>, drops trashed, archived and skill entries,
+adds files the app has not indexed yet, reads every document and indexes
+title, Markdown text, labels and step names
+(<code>src/mcp/search.ts:167-200</code>). The index is rebuilt when
+<code>note-index.json</code>'s mtime or the file counts change. An edit
+that rewrites a file in place is not seen until the app rewrites the
+index, which the code states and a test pins
+(<code>src/mcp/search.ts:212-213</code>,
+<code>src/mcp/search.test.ts:276-285</code>).</p>
+<p><code>get_note</code> has no flag check, so a trashed note stays
+readable by id (<code>src/mcp/tools.ts:271-274</code>). Every read
+result carries a second text block telling the model the content is data
+and naming the write tools it must not call on its say-so
+(<code>src/mcp/injection-guard.ts:10-23</code>).</p>
+<p>The app's own chat retrieves differently. Wiki sections go through
+bge-m3 embeddings and BM25 fused by reciprocal rank; note and material
+passages go through BM25 alone; the result is cut to 2,000 characters of
+knowledge and 1,600 of passages and injected into the system prompt
+(<code>src/features/wiki/retriever.ts:1-31</code>). The retriever
+applies no status filter.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit. The server instructions ask the model to offer
+once per natural break to save the conversation, to save only on a yes
+or a request, and to use <code>propose_note_revision</code> rather than
+a new note when asked to fix an existing one
+(<code>src/mcp/server-instructions.ts:8-21</code>). The instruction is a
+request to the model; the code does not enforce it.</p>
+<p>Claims, insights, topics and procedures are written by the MCP
+client's own model. Graphium hands out a task, parses what comes back
+with the same parser the app uses, and saves. Duplicates are merged into
+an existing claim; contradictions become separate linked insights.</p>
+<p><strong>Operational cost.</strong> <code>create_note</code> is a
+synchronous file write with no model call, and the note is searchable in
+the same process immediately. The app lists it at its next index
+refresh. Knowledge tasks cost the client's tokens, not Graphium's. The
+MCP server runs no background pass. The app's ingest, source check and
+auto-tidy run on its own schedule and settings.</p>
+<p><strong>Delete.</strong> Archive and trash are flags. The app's
+permanent delete removes the file and its index entry, sending it to the
+OS trash on desktop and erasing it at once on the web and server
+providers (<code>src/hooks/use-file-manager.ts:2258-2338</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Thirteen tool groups are registered
+(<code>src/mcp/index.ts:76-90</code>). The agent can search, read,
+create notes, save answers, propose note revisions, write knowledge
+through task pairs, maintain knowledge pages, set source dates, offer
+materials and charts that wait in the app, and draw MCP Apps panels. It
+cannot rewrite a note, adopt a proposal or bring in an offered file.</p>
+<p><code>undo_operation</code> undoes any recorded maintenance
+operation, the person's own included, and returns an impact estimate
+first when later edits would be lost, requiring
+<code>confirm: true</code>
+(<code>src/mcp/upkeep/tools.ts:916-935</code>). The confirmation is a
+flag the same caller sets.</p>
+<p>Adapting this to another agent is easy: it is a standard stdio MCP
+server over a folder of JSON files.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance.</strong> A note an MCP client writes records the
+client name, session id, OS user and model if given
+(<code>src/mcp/create-note.ts:151-157</code>). It is stored with
+<code>source: "human"</code> (<code>:181</code>), so it is
+indistinguishable from a person's note to every path that branches on
+<code>source</code>, including the check that lets
+<code>propose_note_revision</code> target it.</p>
+<p><strong>The change record has gaps.</strong> Maintenance runs record
+knowledge-page changes with page copies and the actor (<code>app</code>
+or <code>mcp</code> with client and model). Four paths sit outside
+it:</p>
+<ul>
+<li><code>restore_page</code> writes no run, and its tool description
+says so (<code>src/mcp/upkeep/tools.ts:609-643</code>,
+<code>:885-899</code>).</li>
+<li><code>set_source_date</code> appends a document revision only when
+the previous activity was not also <code>source_date_set</code>, so a
+second change in a row is written with no record of its own
+(<code>src/mcp/upkeep/source-date.ts:174-181</code>).</li>
+<li><code>create_note</code> writes neither a run nor a revision.</li>
+<li>Runs older than 365 days are purged by the app shortly after it
+starts, and a permanent delete takes the note's embedded revision
+history with it
+(<code>src/features/knowledge-maintenance/types.ts:10</code>,
+<code>src/features/knowledge-maintenance/run-store.ts:210-245</code>,
+<code>src/features/knowledge-maintenance/use-knowledge-maintenance.ts:407-425</code>).</li>
+</ul>
+<p>The run file is also rewritten whole as operations are added
+(<code>run-store.ts:53-55</code>). The second record,
+<code>documentProvenance</code>, appends a hash-chained revision per
+recorded edit with block diffs and the editing agent, but it lives
+inside the document it describes and is deleted with it
+(<code>src/features/document-provenance/tracker.ts:138-205</code>).</p>
+<p><strong>Marks withheld, each a near miss.</strong></p>
+<ul>
+<li><code>audit_log</code>: two mutation records exist, and
+<code>restore_page</code>, repeated <code>set_source_date</code> and
+<code>create_note</code> skip both, while expiry and permanent delete
+remove entries with no receipt.</li>
+<li><code>trust_state</code>: claims carry a discrete status, but
+<code>candidate</code> is retrieved by design and no read filters on
+<code>epistemicStatus</code>, <code>hypothesisStatus</code> or a
+<code>contradicted</code> verdict.</li>
+<li><code>bitemporal</code>: <code>sourceDate</code> is kept apart from
+<code>createdAt</code> and does not default to the write clock, but it
+is one document date, not a validity interval, and no query filters by
+it.</li>
+<li><code>scope_enforced</code>: one vault per person; the folder filter
+is an optional argument the caller chooses.</li>
+<li><code>tombstone</code>: the only tombstones are team-sharing markers
+keyed on an entry id
+(<code>src/lib/storage/shared/local-folder.ts:280-297</code>).</li>
+</ul>
+<p><strong>Injection.</strong> A proposal changes nothing until a person
+adopts it, which is the right answer to a note carrying instructions.
+<code>create_note</code>, <code>save_answer</code> and the knowledge
+tools have no such stop.</p>
+<p><strong>Concurrency.</strong> Upkeep tools take a file write lock and
+refuse when the app is running, and claim saves skip pages open in the
+editor.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. The tree carries 1,290 test files;
+<code>src/mcp</code> has 57. Of note:</p>
+<ul>
+<li><code>note-revision-offer.test.ts:78-93</code> asserts the note file
+is byte-identical after a proposal, the offer exists with mode
+<code>0600</code>, and the message says the note has not changed.</li>
+<li><code>search.test.ts:538-552</code> asserts a folder filter returns
+the in-folder note and its claim and not the out-of-folder note that
+matches the same word, with an unfiltered control returning all
+three.</li>
+<li><code>vault.test.ts:81-95</code> asserts trashed, archived and skill
+entries leave the search population beside an active control.</li>
+<li><code>search.test.ts:512-523</code> asserts an MCP-created note
+disappears from search once trashed, but the case has no control that
+must still match, so it would pass on an empty index.</li>
+</ul>
+<p><code>bench/</code> is a regression benchmark for the knowledge
+pipeline — extraction, status propagation, contradiction resolution,
+adversarial probes — with corpus, ground truth and results committed,
+the newest dated May 2026 (<code>docs/BENCHMARK.md:1-16</code>,
+<code>bench/results/</code>). It measures extraction, not recall.
+<code>manual/evaluations/</code> records measurements that set defaults,
+such as the embedding model and what reaches the chat model
+(<code>manual/evaluations/index.md:1-30</code>). No paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Give the agent a proposal verb and no apply verb.</strong>
+Apply edits by block id to a copy, store the copy outside the document,
+and let only the person's diff view write the new version.</li>
+<li><strong>Compute a claim's status from its sources.</strong>
+Promotion from candidate to verified here counts independent source
+notes in code; the model never supplies the state.</li>
+<li><strong>Record before you save.</strong> <code>submit_claims</code>
+writes the maintenance entry first and deletes the file if the save
+fails, so nothing saved escapes undo.</li>
+<li><strong>Append a data-not-instructions notice to every read
+result</strong>, naming the write tools.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A restore with no record.</strong> If archive is logged, its
+inverse must be.</li>
+<li><strong>Collapsing repeated edits into the previous record.</strong>
+Merge for display; store each change.</li>
+<li><strong>Storing an assistant's note under the human source
+value.</strong> Mark origin in the field every branch reads.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person who keeps research notes and wants several
+assistants to read from and write into the same place, with the person
+adopting every change to what they wrote. It is a large application, not
+a component: the reusable parts are a few hundred lines each. Anyone
+needing several users, an audit that survives a year, or a belief store
+whose doubted entries stay out of answers should look elsewhere.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>restore_page</code> write a run like
+<code>archive_page</code>, so that undo can reverse it?</li>
+<li>Is the 365-day purge of maintenance runs a storage decision or a
+privacy one, and should a purge leave a receipt?</li>
+<li>Should MCP-written notes carry a distinct <code>source</code> value
+so that the knowledge pipeline and the proposal check can tell them
+apart?</li>
+<li>Is <code>get_note</code> meant to read trashed notes by id?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/lib/document-types.ts</code>, <code>src/mcp/vault.ts</code>,
+<code>src/features/document-provenance/types.ts</code>,
+<code>tracker.ts</code>, <code>src/lib/embedding-store.ts</code>.</li>
+<li><strong>Write path:</strong> <code>src/mcp/create-note.ts</code>,
+<code>save-answer.ts</code>, <code>note-revision-offer.ts</code>,
+<code>claim-tools.ts</code>, <code>insight-tools.ts</code>,
+<code>topic-tools.ts</code>, <code>procedure-tools.ts</code>,
+<code>src/features/note-revision-offer/</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/mcp/search.ts</code>,
+<code>tools.ts</code>, <code>read-tools.ts</code>,
+<code>src/features/wiki/retriever.ts</code>.</li>
+<li><strong>Maintenance and undo:</strong> <code>src/mcp/upkeep/</code>,
+<code>src/features/knowledge-maintenance/</code>.</li>
+<li><strong>Integration:</strong> <code>src/mcp/index.ts</code>,
+<code>server-instructions.ts</code>, <code>injection-guard.ts</code>,
+<code>manual/mcp-server.md</code>.</li>
+<li><strong>Tests and benchmarks:</strong>
+<code>src/mcp/*.test.ts</code>, <code>bench/</code>,
+<code>docs/BENCHMARK.md</code>, <code>manual/evaluations/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git ls-files | grep -c -E '\.test\.(ts|tsx|mjs|js)$'</code> —
+1,290; <code>git ls-files | grep -c -E '^bench/'</code> — 207.</li>
+<li><code>git grep -n -E '"(adopt|accept|approve|apply|dismiss)_[a-z_]+"' -- src/mcp</code>
+— no match; control
+<code>git grep -c -E '"propose_note_revision"' -- src/mcp/note-revision-offer.ts</code>
+— 1.</li>
+<li><code>git grep -n -E 'beginMaintenanceRun|recordRevision' -- src/mcp/create-note.ts</code>
+— no match; control on <code>src/mcp/claim-tools.ts</code> — 3.</li>
+<li><code>git grep -n -E 'deletedAt|archivedAt|status|epistemicStatus|sourceCheck' -- src/features/wiki/retriever.ts</code>
+— no match; control <code>reciprocalRankFusion</code> — 2.</li>
+<li><code>git grep -n -E 'deletedAt|archivedAt' -- src/mcp/tools.ts</code>
+— no match; control <code>readNote(noteId)</code> — 3.</li>
+<li><code>git grep -n -E 'userId|tenantId|user_id|tenant_id|workspaceId' -- src/mcp ':!*.test.*'</code>
+— no match; control <code>noteContexts</code> in
+<code>src/mcp/search.ts</code> — 2.</li>
+<li><code>git grep -n -E 'validFrom|validTo|valid_from|validUntil|invalidAt|staleAfter' -- src ':!*.test.*'</code>
+— one comment naming <code>staleAfter</code> as future work
+(<code>src/lib/document-types.ts:620</code>).</li>
+<li><code>git grep -l -i 'tombstone' -- src ':!*.test.*'</code> — the
+team-sharing store and its readers only: an unshared entry keyed on its
+id (<code>src/lib/storage/shared/local-folder.ts:280-297</code>).</li>
+<li><code>grep -n -i -E 'arxiv|doi\.org|bibtex|@article' README.md docs/CONCEPT.md</code>;
+<code>ls CITATION.cff</code> — no paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/kumagallium/Graphium/commit/79f8774cd6edc2d25099a0dc64dd5d8c3c3acf80"><code class="commit-id" title="79f8774cd6edc2d25099a0dc64dd5d8c3c3acf80">79f8774c…</code></a>
+— first report, at the v0.220.3 release commit dated 15 December 2026.
+Two marks: <code>human_review</code> for note revisions an assistant
+proposes, and <code>negative_eval</code> for the folder and trash cases
+on the MCP search population; <code>audit_log</code>,
+<code>trust_state</code> and <code>bitemporal</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>, <a
+href="#2-mental-model">section 2</a>). Screened before reading: no
+auto-run hook, build-time execution in <code>src-tauri/build.rs</code>
+(linker flags only), three dependency files inside the cooldown and one
+unpinned surface. Read with <code>git grep</code> and <code>sed</code>;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1015 reports.</strong></p>
+<p><strong>This page covers all 1016 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42334,6 +42334,50 @@ usefulness.</li>
 <li>Do not copy when: Promotion to an always-loaded rule must be gated,
 client material must not cross between projects, or corrections need a
 history.</li>
+</ul>
+<h3 id="graphium"><a
+href="../systems/graphium/"><code>graphium</code></a></h3>
+<ul>
+<li>Best idea: <strong>give the agent a proposal verb and no apply
+verb.</strong> <code>propose_note_revision</code> applies block edits to
+a copy, writes it to <code>appdata/</code> with mode <code>0600</code>
+and leaves the note byte-identical; only the person's adopt in the app's
+diff panel saves a new version, recorded as
+<code>ai_revision_adopt</code>
+(<code>src/mcp/note-revision-offer.ts:310-400</code>,
+<code>src/note-app.tsx:8520-8557</code>).</li>
+<li>Second idea: a claim's <code>candidate</code> to
+<code>verified</code> promotion is computed in code from independent
+source notes, never supplied by the model, and
+<code>submit_claims</code> records each page in a maintenance run before
+saving it (<code>src/features/wiki/wiki-service.ts:495-507</code>,
+<code>src/mcp/claim-tools.ts:498-565</code>).</li>
+<li>Biggest risk: <strong>the change record has doors around
+it.</strong> <code>restore_page</code> writes no run, by its own
+description; a repeated <code>set_source_date</code> adds no revision;
+<code>create_note</code> writes neither record; runs are purged after
+365 days (<code>src/mcp/upkeep/tools.ts:609-643</code>,
+<code>src/mcp/upkeep/source-date.ts:174-181</code>).</li>
+<li>Second risk: an assistant's note is stored as
+<code>source: "human"</code>, marked only by <code>generatedBy</code>;
+candidate and contradicted claims stay in retrieval;
+<code>get_note</code> reads trashed notes by id.</li>
+<li>Most reusable component: <code>proposeNoteRevision</code> in
+<code>src/mcp/note-revision-offer.ts</code> with the offer format in
+<code>src/features/note-revision-offer/offer-file.ts</code>, and
+<code>READ_INJECTION_GUARD</code> in
+<code>src/mcp/injection-guard.ts</code>.</li>
+<li>Maturity impression: Apache-2.0; 412,213 lines of TypeScript, 6,707
+commits on main from 23 March to 15 December 2026, version 0.220.3;
+1,290 test files committed and a knowledge-pipeline benchmark under
+<code>bench/</code>. Two marks: <code>human_review</code> for note
+revisions, <code>negative_eval</code> for the MCP search
+population.</li>
+<li>Study when: several assistants should read and write one person's
+notes, and the person must decide every change to what they wrote.</li>
+<li>Do not copy when: the store serves more than one user, the change
+record must survive a year, or doubted claims must stay out of
+answers.</li>
 </ul>
         </article>
       </div>

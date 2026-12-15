@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1015 reports.**
+**This page covers all 1016 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9473,3 +9473,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider; 2,045 lines of Python and 226 lines of shell; 234 commits from 26 March to 4 December 2026, one author; 70 unittest cases in 8 files, covering the hooks and no memory write.
 - Study when: A file-based coding-agent memory has to reach the model reliably through a host's hook limits, or a hot cache keeps growing past usefulness.
 - Do not copy when: Promotion to an always-loaded rule must be gated, client material must not cross between projects, or corrections need a history.
+
+### [`graphium`](../systems/graphium/)
+- Best idea: **give the agent a proposal verb and no apply verb.** `propose_note_revision` applies block edits to a copy, writes it to `appdata/` with mode `0600` and leaves the note byte-identical; only the person's adopt in the app's diff panel saves a new version, recorded as `ai_revision_adopt` (`src/mcp/note-revision-offer.ts:310-400`, `src/note-app.tsx:8520-8557`).
+- Second idea: a claim's `candidate` to `verified` promotion is computed in code from independent source notes, never supplied by the model, and `submit_claims` records each page in a maintenance run before saving it (`src/features/wiki/wiki-service.ts:495-507`, `src/mcp/claim-tools.ts:498-565`).
+- Biggest risk: **the change record has doors around it.** `restore_page` writes no run, by its own description; a repeated `set_source_date` adds no revision; `create_note` writes neither record; runs are purged after 365 days (`src/mcp/upkeep/tools.ts:609-643`, `src/mcp/upkeep/source-date.ts:174-181`).
+- Second risk: an assistant's note is stored as `source: "human"`, marked only by `generatedBy`; candidate and contradicted claims stay in retrieval; `get_note` reads trashed notes by id.
+- Most reusable component: `proposeNoteRevision` in `src/mcp/note-revision-offer.ts` with the offer format in `src/features/note-revision-offer/offer-file.ts`, and `READ_INJECTION_GUARD` in `src/mcp/injection-guard.ts`.
+- Maturity impression: Apache-2.0; 412,213 lines of TypeScript, 6,707 commits on main from 23 March to 15 December 2026, version 0.220.3; 1,290 test files committed and a knowledge-pipeline benchmark under `bench/`. Two marks: `human_review` for note revisions, `negative_eval` for the MCP search population.
+- Study when: several assistants should read and write one person's notes, and the person must decide every change to what they wrote.
+- Do not copy when: the store serves more than one user, the change record must survive a year, or doubted claims must stay out of answers.
