@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust CLI and MCP server that
+indexes Claude Code, Codex, Gemini, opencode and shell sessions by
+directory and stores agent-written primers and board notes.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="termem — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust CLI and MCP server
+that indexes Claude Code, Codex, Gemini, opencode and shell sessions by
+directory and stores agent-written primers and board notes.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="termem — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust CLI and MCP server
+that indexes Claude Code, Codex, Gemini, opencode and shell sessions by
+directory and stores agent-written primers and board notes.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>termem — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "termem",
+      "description": "A Rust CLI and MCP server that indexes Claude Code, Codex, Gemini, opencode and shell sessions by directory and stores agent-written primers and board notes.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A session index for five coding tools whose
+memory is the primer the calling agent writes back</p>
+          <h1>termem</h1>
+          <p class="document-deck">A Rust CLI and MCP server that
+indexes Claude Code, Codex, Gemini, opencode and shell sessions by
+directory and stores agent-written primers and board notes.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/leox255/termem">
+              <span>Source</span>
+              <strong>leox255/termem</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/leox255/termem/commit/850f553c3ce7d16815d002d3bb877c3c454dab8a" title="850f553c3ce7d16815d002d3bb877c3c454dab8a">
+              <span>Analyzed revision</span>
+              <code>850f553c…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/leox255--termem" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>leox255--termem</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>No
+licence file in the tree; Cargo.toml declares MIT and the README's
+License section says MIT</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>5,055
+lines of Rust in 20 files under src/; the memory is memory.rs (230
+lines), board.rs (251) and mcp.rs (632), over the session index in
+index.rs (595) and five scanners; a React landing page under
+landing/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>55
+commits from 15 June to 24 November 2026 under one author name, 50 of
+them in June; version 0.6.4</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>56
+Rust test functions, 47 inline in 15 source files and 9 in tests/; two
+integration tests self-skip without the author's own session data; CI
+runs cargo test on Ubuntu</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>termem is a Rust CLI and MCP server that indexes the session files
+Claude Code, Codex, Gemini CLI, opencode and its own shell hook already
+write, by the directory each session ran in. Its memory is what the
+calling agent writes back: a primer per session and short notes on a
+per-directory board. The notable part is that termem never calls a
+model. <code>recall</code> marks each session <code>cached</code>,
+<code>needs_summary</code> or <code>stale</code> against the session's
+own last-activity time, and the agent distils and stores the primer. The
+weak part is the key: a primer is stored by session id with no
+directory. A shell log is one id across every directory it touched, so
+its primer surfaces in all of them.</p>
+<p><strong>Licence.</strong> No licence file is in the tree. The grant
+is asserted twice and contained nowhere: <code>Cargo.toml</code>
+declares <code>license = "MIT"</code> (<code>Cargo.toml:6</code>) and
+the README ends with a License heading and the word MIT
+(<code>README.md:135-137</code>). The crate's <code>include</code> list
+ships neither a LICENSE nor a NOTICE (<code>Cargo.toml:12-19</code>).
+MIT's one condition is that its text travel with the copies, and there
+is no text here to carry.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Two kinds of memory sit on a session index, and the index is not
+memory. Session rows are a cache of what five tools recorded. termem
+drops and rebuilds them whenever the schema version moves
+(<code>src/index.rs:157-198</code>). Primers and board posts are
+durable, created unconditionally and kept across that rebuild
+(<code>src/index.rs:99-142</code>).</p>
+<p><strong>A primer is a summary of one session, written by an
+agent.</strong> Its state is derived on every read and stored nowhere:
+no primer is <code>needs_summary</code>, a primer whose recorded
+<code>source_updated</code> equals the session's <code>updated_at</code>
+is <code>cached</code>, anything else is <code>stale</code>
+(<code>src/memory.rs:142-146</code>). A stale primer is still returned
+in full beside the label. The only transition is another
+<code>save_summary</code>, which overwrites summary, unfinished note and
+tags in place (<code>src/memory.rs:59-68</code>). A primer never dies.
+When the session file vanishes the index row goes and the primer stays,
+joined to nothing (<code>src/index.rs:306-313</code>,
+<code>src/memory.rs:100</code>).</p>
+<p><strong>A board post is a note about live work in a
+directory.</strong> It is active until <code>resolve</code> stamps
+<code>resolved_at</code>, after which default reads skip it and the row
+stays (<code>src/board.rs:11-13</code>, <code>:102-109</code>). Nothing
+in termem decides whether a primer or a post is true. The agent that
+recalls it is told to say so when material comes from another directory,
+which is prose in a skill
+(<code>plugin/skills/termem/SKILL.md:115-117</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — termem derives a primer's state from the session it summarises and hands the writing to the calling agent; the primer is keyed on session id, so a shell log's primer reaches every directory row that log produced</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: termem derives a primer&#39;s state from the session it summarises and hands the writing to the calling agent; the primer is keyed on session id, so a shell log&#39;s primer reaches every directory row that log produced
+flowchart TD
+  files[&quot;Session files written&lt;br/&gt;by Claude Code, Codex,&lt;br/&gt;Gemini, opencode, shell&quot;]
+  files --&gt; idx[&quot;sessions rows:&lt;br/&gt;one per file, or per&lt;br/&gt;directory for a shell log&quot;]
+  idx --&gt; recall{&quot;recall dir, scope:&lt;br/&gt;LEFT JOIN summaries&lt;br/&gt;ON session_id&quot;}
+  recall --&gt;|&quot;no primer&quot;| needs[&quot;needs_summary&lt;br/&gt;head preview + note&quot;]
+  recall --&gt;|&quot;source_updated =&lt;br/&gt;updated_at&quot;| cached[&quot;cached&lt;br/&gt;primer returned&quot;]
+  recall --&gt;|&quot;session moved on&quot;| stale[&quot;stale&lt;br/&gt;primer still returned&quot;]
+  needs --&gt; agent[&quot;Calling agent or&lt;br/&gt;a subagent it spawns&quot;]
+  stale --&gt; agent
+  agent --&gt; getses[&quot;get_session id:&lt;br/&gt;most recently active&lt;br/&gt;row with that id&quot;]
+  getses --&gt; save[&quot;save_summary id:&lt;br/&gt;upsert, no history,&lt;br/&gt;no directory check&quot;]
+  save --&gt; sum[&quot;summaries keyed&lt;br/&gt;on session_id only&quot;]
+  sum --&gt; recall
+  sum -.-&gt;|&quot;shell id shared&lt;br/&gt;by /A and /B rows&quot;| leak[&quot;Same primer recalled&lt;br/&gt;in /A and in /B&quot;]
+  agent --&gt; post[&quot;post dir, body&quot;]
+  post --&gt; board[&quot;board row under&lt;br/&gt;that directory&quot;]
+  board --&gt; readb{&quot;read_board dir, scope:&lt;br/&gt;resolved_at IS NULL&quot;}
+  readb --&gt; agent
+  agent --&gt; resolve[&quot;resolve id or scope:&lt;br/&gt;resolved_at stamped,&lt;br/&gt;row kept&quot;]
+  resolve --&gt; board</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One binary. <code>termem</code> is a CLI, a ratatui picker, a resume
+launcher, a shell hint, and, as <code>termem mcp</code>, a
+newline-delimited JSON-RPC server on stdio
+(<code>src/mcp.rs:15-42</code>). Everything durable is one SQLite file,
+<code>~/.termem/index.db</code> or <code>$TERMEM_DB</code>, opened in
+WAL mode with a three-second busy timeout
+(<code>src/index.rs:25-37</code>, <code>:82-92</code>). Each agent's MCP
+host starts its own server process against the same file.</p>
+<p>The scanners read <code>~/.claude/projects</code>,
+<code>~/.codex/sessions</code>, <code>~/.gemini/tmp</code>, opencode's
+SQLite database and <code>~/.termem/shell</code>, each overridable or
+disabled by a <code>TERMEM_*</code> variable
+(<code>src/scan/mod.rs:83-92</code>). The shell hooks append
+<code>&lt;epoch&gt;\t&lt;cwd&gt;\t&lt;command&gt;</code> for every
+command to a per-shell log (<code>src/shellhook.rs:23-25</code>,
+<code>:50-55</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides the binary, installed by
+<code>cargo install</code>, <code>npx @termem/cli</code> or a release
+download. It works offline and needs no API key: <code>Cargo.toml</code>
+names no HTTP client, and every model call is the calling agent's. The
+store is a SQLite file a person can open with <code>sqlite3</code>, and
+that is the only way a person reaches primers or posts. The CLI's
+subcommands are index, relink, ls, resume, tui, init, mcp and hint, and
+none of them lists, edits or deletes a primer or a board post
+(<code>src/main.rs:21-39</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Index refresh.</strong> <code>Index::refresh</code> stats
+every candidate file, re-parses in parallel only those whose
+<code>(mtime, size)</code> changed, replaces their rows and FTS bodies
+in one transaction, and deletes rows for files that vanished
+(<code>src/index.rs:221-321</code>). Every MCP read tool calls it first
+(<code>src/mcp.rs:101-104</code>). A file that re-parses to nothing
+keeps its old rows (<code>:271-277</code>).</li>
+<li><strong>Recall.</strong> <code>tool_recall</code> →
+<code>memory::recall</code>: <code>sessions LEFT JOIN summaries</code>
+with the scope clause, an optional LIKE over title, first prompt and
+path, newest first, <code>max_sessions</code> default 5
+(<code>src/mcp.rs:204-247</code>, <code>src/memory.rs:86-159</code>).
+Each uncached row gets a <code>head</code> of up to eight messages
+capped at 1,200 characters (<code>src/mcp.rs:249-264</code>), and the
+reply's <code>note</code> tells the agent to delegate primer writing to
+a cheap subagent (<code>:236-245</code>).</li>
+<li><strong>Primer write.</strong> <code>tool_save_summary</code> clips
+summary to 2,000 and unfinished to 600 characters
+(<code>src/mcp.rs:350-392</code>); <code>memory::save_summary</code>
+copies the session's <code>file_mtime</code>, <code>file_size</code> and
+<code>updated_at</code> from the first matching row and upserts on
+<code>session_id</code> (<code>src/memory.rs:42-70</code>). An unknown
+id is stored with zeros and <code>known_session: false</code>.</li>
+<li><strong>Transcript read.</strong> <code>tool_get_session</code>
+resolves the id through <code>query::find_one</code>: exact id, then id
+prefix, then a fuzzy match across the whole machine, each the most
+recently active row (<code>src/query.rs:122-148</code>). Digest mode
+keeps head and tail of each message to about 600 characters and caps a
+page at 24,000 (<code>src/mcp.rs:266-346</code>).</li>
+<li><strong>Board.</strong> <code>board::post</code>,
+<code>board::read</code> and <code>board::resolve</code> /
+<code>resolve_scope</code> (<code>src/board.rs:32-121</code>), behind
+the <code>post</code>, <code>read_board</code> and <code>resolve</code>
+tools (<code>src/mcp.rs:394-458</code>).</li>
+<li><strong>Folder moves.</strong>
+<code>termem relink &lt;old&gt; &lt;new&gt;</code> records a rule in
+<code>path_remap</code>, rewrites cached session and board directories
+exact-or-subtree now, and applies the rule on every later re-parse
+(<code>src/index.rs:331-364</code>, <code>:403-415</code>). Primers
+follow by session id.</li>
+<li><strong>Tests.</strong> Inline in each module and in
+<code>tests/integration.rs</code> and <code>tests/mcp.rs</code>; <a
+href="#10-tests-evals-and-benchmarks">section 10</a>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>summaries(session_id PK, summary, unfinished, tags JSON, source_mtime,
+          source_size, source_updated, created_at, updated_at)
+board(id PK, cwd, author, kind DEFAULT &#39;note&#39;, body, created_at, resolved_at)
+path_remap(old_path PK, new_path, created_at)
+sessions(key PK, file_path, id, source, cwd, title, first_prompt, last_prompt,
+         model, git_branch, started_at, updated_at, msg_count, bypass,
+         file_mtime, file_size)          -- rebuildable cache
+content_fts USING fts5(session_id UNINDEXED, body, porter unicode61)</code></pre>
+<p>(<code>src/index.rs:102-195</code>.) The scope key is
+<code>cwd</code>, which lives on <code>sessions</code> and
+<code>board</code> and not on <code>summaries</code>. A primer has no
+directory, no author, no source tool and no record of which transcript
+it was written from. <code>tags</code> are written and never read:
+<code>git grep</code> finds the column only in the schema and the
+upsert. <code>created_at</code> is set once and never returned;
+<code>updated_at</code> is record time. There is no validity time and no
+version.</p>
+<p>The session key explains the shell case. A Claude or Codex file is
+one row; a Gemini or opencode file is one row per session id; a shell
+log is one row per directory, every row carrying the log's file stem as
+<code>id</code> (<code>src/index.rs:442-449</code>,
+<code>src/scan/shell.rs:15-18</code>, <code>:78-102</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is lexical and filtered before it is ranked.
+<code>search</code> runs the FTS5 arm first, with each alphanumeric
+token quoted and ANDed so no FTS operator passes through, ordered by
+<code>rank</code>; metadata LIKE matches fill the remaining slots,
+deduplicated by id (<code>src/query.rs:152-250</code>). The FTS body is
+a session's first 400 messages, cut at 200,000 characters
+(<code>src/index.rs:18-20</code>, <code>:417-438</code>), so the end of
+a long session is reachable only through <code>get_session</code>. Every
+result carries <code>"score": 1.0</code>
+(<code>src/mcp.rs:197</code>).</p>
+<p><code>recall</code> does not search primers. Its <code>query</code>
+argument filters sessions by title, first prompt and directory only
+(<code>src/memory.rs:103-115</code>), so a primer that mentions
+<code>auth flow</code> is not found by
+<code>recall(query="auth flow")</code> unless the session's title or
+opening prompt also does.</p>
+<p>Payload size is bounded per item, not per call:
+<code>max_sessions</code> and the board's <code>limit</code> are taken
+as given (<code>src/mcp.rs:208</code>, <code>:412</code>). At the
+default five sessions a recall carries at most about 13,000 characters
+of primer text.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous single statements on the MCP server's thread
+and are readable by the next call from any process. termem writes
+nothing on its own initiative. A primer exists only if an agent called
+<code>save_summary</code>, which the <code>recall</code> note and the
+skill ask it to do for sessions <em>"plausibly relevant to the task at
+hand"</em> (<code>plugin/skills/termem/SKILL.md:57-62</code>).</p>
+<p><strong>An overwrite loses the previous primer.</strong>
+<code>ON CONFLICT(session_id) DO UPDATE</code> replaces summary,
+unfinished note and tags (<code>src/memory.rs:59-68</code>). Two agents
+distilling the same session race and the later one wins. There is no
+deduplication, conflict check or quality check, and nothing verifies
+that the caller read the session it is summarising.</p>
+<p><strong>The staleness baseline comes from an arbitrary row.</strong>
+<code>save_summary</code> reads
+<code>file_mtime, file_size, updated_at FROM sessions WHERE id = ?1 LIMIT 1</code>
+(<code>src/memory.rs:49-55</code>). For a shell log that is any one of
+its directory rows, so whether the primer reads as <code>cached</code>
+in the directory it was written for depends on which row SQLite
+returned.</p>
+<p>Board writes append. <code>resolve</code> without an id clears every
+active post in the scope, and <code>scope: "all"</code> clears the
+machine's board in one call (<code>src/mcp.rs:448-458</code>,
+<code>src/board.rs:113-121</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface is eight tools: <code>search</code>,
+<code>recall</code>, <code>get_session</code>,
+<code>save_summary</code>, <code>post</code>, <code>read_board</code>,
+<code>resolve</code> and <code>stats</code>
+(<code>src/mcp.rs:106-116</code>, <code>:481-592</code>).
+<code>termem init claude</code> prints the bundled
+<code>SKILL.md</code>, and <code>init codex|opencode|gemini|pi</code>
+wraps the same body as <code>AGENTS.md</code> or <code>GEMINI.md</code>
+with a one-line registration hint (<code>src/wrappers.rs:1-53</code>).
+Injection is pull only: nothing runs at session start, and the agent
+orients by calling <code>recall</code> and <code>read_board</code> when
+the skill's trigger text fires.</p>
+<p>The model holds every verb. It chooses the directory and scope it
+reads, the session id it overwrites, the directory it posts under and
+the posts it resolves. The skill asks it to use
+<code>scope: "all"</code> only when the user asks
+(<code>plugin/skills/termem/SKILL.md:111-114</code>), and the
+<code>recall</code> schema repeats that (<code>src/mcp.rs:506</code>);
+the handler accepts it from anyone.</p>
+<p>The skill names pi.dev among the tools whose sessions are indexed
+(<code>plugin/skills/termem/SKILL.md:9-11</code>, <code>:20-22</code>).
+<code>Source</code> has five variants and no scanner for pi
+(<code>src/model.rs:3-12</code>); <code>init pi</code> only prints a
+wrapper.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>A shell session's primer crosses directories.</strong> The
+shell scanner emits one row per directory under one id
+(<code>src/scan/shell.rs:78-102</code>), and <code>read_shell</code>
+returns only the commands run in that row's directory
+(<code>src/transcript.rs:262-282</code>). <code>get_session(id)</code>
+resolves the id to the most recently active row
+(<code>src/query.rs:133-148</code>), so an agent asked to summarise the
+<code>/A</code> entry may read the <code>/B</code> commands. Whatever it
+writes is stored under the id and joined by <code>recall</code> to both
+rows (<code>src/memory.rs:100</code>). A <code>tree</code> recall in
+<code>/A</code> then returns a primer about <code>/B</code>, with
+<code>stale</code> beside it at best. Claude, Codex, Gemini and opencode
+ids are per session and do not split this way.</p>
+<p><strong>Any agent can rewrite any directory's memory.</strong>
+<code>save_summary</code> takes an id and no directory, and
+<code>post</code> takes any <code>dir</code>
+(<code>src/mcp.rs:361-401</code>). An agent working in one repository,
+or one following an instruction it read in a transcript, can replace the
+primer every later agent in another repository receives as orientation,
+and the previous text is gone. Nothing records who wrote a primer.</p>
+<p><strong>Shell commands are indexed verbatim.</strong> The hooks log
+every command line, including any token passed on it
+(<code>src/shellhook.rs:23-25</code>, <code>:50-55</code>). Those lines
+become session titles, first prompts and FTS bodies, and
+<code>get_session</code> returns them to the model.
+<code>git grep</code> finds no redaction, secret or scrub logic in
+<code>src/</code>. <a href="../deja-vu/">deja-vu</a> redacts while it
+builds its index.</p>
+<p><strong>Forgetting has no verb.</strong> No tool or subcommand
+deletes a primer or a post. Deleting a transcript removes its index row
+and leaves its primer in <code>summaries</code>, unreturned but on
+disk.</p>
+<p><strong>Concurrency is SQLite's.</strong> Several MCP servers share
+one file under WAL and a busy timeout; a refresh is one transaction. A
+refresh that finds a file mid-write keeps the old rows rather than
+wiping them (<code>src/index.rs:271-277</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. The suite as committed:</p>
+<ul>
+<li><strong>Primer state.</strong>
+<code>staleness_follows_session_updated_at</code> inserts a session,
+asserts <code>needs_summary</code>, saves, asserts <code>cached</code>,
+moves <code>updated_at</code> and asserts <code>stale</code>
+(<code>src/memory.rs:201-229</code>). This is the mechanism the report
+credits, and it is pinned.</li>
+<li><strong>Board.</strong> Round trip, directory scope, since cursor,
+kind filter, resolve and scope-wide resolve
+(<code>src/board.rs:149-250</code>). The scope test posts to
+<code>/work</code>, <code>/work/sub</code> and <code>/other</code>,
+asserts the tree read has two posts and that <code>/other</code>'s is
+absent (<code>:162-182</code>), so it fails against a filter that admits
+everything and against one that returns nothing.</li>
+<li><strong>Search scope.</strong>
+<code>content_fts_finds_body_matches</code> finds <code>pgbouncer</code>
+under <code>/work</code> and asserts the same query from
+<code>/other</code> is empty
+(<code>tests/integration.rs:224-284</code>), with the positive in the
+same test.</li>
+<li><strong>MCP.</strong> Three end-to-end tests spawn the binary with
+every source disabled (<code>tests/mcp.rs:12-54</code>).
+<code>save_summary_then_recall_is_cached</code> asserts that the save
+returns <code>ok</code> and that recall returns an empty list, since no
+sessions exist; despite its name it does not reach the
+<code>cached</code> state (<code>tests/mcp.rs:87-108</code>).</li>
+<li><strong>Self-skipping.</strong>
+<code>indexes_and_finds_this_build_session</code> and
+<code>resolves_codex_sessions_for_compstack_with_titles</code> read the
+author's own home directory and return early when its data is absent
+(<code>tests/integration.rs:25-31</code>, <code>:286-291</code>). On a
+machine with Codex data but not that project, the second fails.</li>
+</ul>
+<p>Missing: any case on <code>recall</code> across directories, a shell
+session spanning two directories with a primer, an overwrite of another
+directory's primer, and <code>recall</code> with a query matching only
+primer text. No benchmark or paper is in the tree, and the README makes
+no retrieval-quality claim.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep the memory layer model-free and tell the caller what to
+distil.</strong> Return each candidate with a <code>needs_summary</code>
+or <code>stale</code> label and a bounded preview, and let the agent
+that already holds a model write the primer.</li>
+<li><strong>Derive staleness from the source's own activity
+time,</strong> per logical session rather than per file, so a primer is
+flagged the moment its session moves on.</li>
+<li><strong>Separate the rebuildable cache from what agents
+wrote.</strong> Drop and rebuild the index freely; never let a schema
+bump touch the durable tables.</li>
+<li><strong>Budget every payload in the tool, and say what was
+cut.</strong> Middle truncation, a page budget with a cursor, and a clip
+note in the reply.</li>
+<li><strong>Record a folder move as a rule</strong> applied on every
+re-parse, not only as a one-off rewrite of cached rows.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A summary keyed on an identifier that is not one-to-one with
+the scope.</strong> Store the scope key on the summary itself, or key on
+the row the reader filters, so a join cannot widen it.</li>
+<li><strong>An overwrite verb with no author and no prior
+version</strong> on memory that every later agent reads first.</li>
+<li><strong>A query argument on a memory read that does not search the
+memory.</strong></li>
+<li><strong>Logging every shell command into an agent-readable index
+without redaction.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>termem suits one developer who moves between coding agents in the
+same repositories and wants each new session to start from what the last
+one did, at no model cost of its own. It assumes the developer trusts
+every agent on the machine equally, since each can read every directory
+with one argument and rewrite any primer. It is not a store of facts:
+nothing in it can be corrected except by overwrite. Teams, shared
+machines and anyone who keeps secrets on the command line should not
+adopt it as it stands, or should leave the shell hook off.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Which working directory does each host give the MCP server process,
+and so what does <code>recall</code> with no <code>dir</code> read under
+Claude Code's user-scope registration, Codex and Gemini?</li>
+<li>Is the shell id's span across directories intended for primers, or
+should <code>summaries</code> key on the session row?</li>
+<li>Are <code>tags</code> meant to feed <code>recall</code> or
+<code>search</code>?</li>
+<li>Will a person-facing command list, edit or delete primers and
+posts?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage/schema:</strong> <code>src/index.rs</code>
+(<code>ensure_schema</code>, <code>refresh</code>, <code>relink</code>,
+<code>upsert</code>, <code>session_key</code>),
+<code>src/model.rs</code>.</li>
+<li><strong>Write path:</strong> <code>src/memory.rs</code>
+(<code>save_summary</code>), <code>src/board.rs</code>
+(<code>post</code>, <code>resolve</code>, <code>resolve_scope</code>),
+<code>src/mcp.rs</code> (<code>tool_save_summary</code>,
+<code>tool_post</code>, <code>tool_resolve</code>).</li>
+<li><strong>Retrieval path:</strong> <code>src/memory.rs</code>
+(<code>recall</code>, <code>SummaryState</code>),
+<code>src/query.rs</code> (<code>scope_clause</code>,
+<code>query</code>, <code>search</code>, <code>fts_search</code>,
+<code>find_one</code>), <code>src/board.rs</code> (<code>read</code>),
+<code>src/transcript.rs</code>.</li>
+<li><strong>Capture:</strong>
+<code>src/scan/{claude,codex,gemini,opencode,shell}.rs</code>,
+<code>src/shellhook.rs</code>.</li>
+<li><strong>MCP and agent wrappers:</strong> <code>src/mcp.rs</code>,
+<code>src/wrappers.rs</code>,
+<code>plugin/skills/termem/SKILL.md</code>,
+<code>plugin/.claude-plugin/plugin.json</code>,
+<code>.claude-plugin/marketplace.json</code>,
+<code>server.json</code>.</li>
+<li><strong>Tests:</strong> <code>src/memory.rs</code>,
+<code>src/board.rs</code>, <code>src/index.rs</code> test modules,
+<code>tests/integration.rs</code>, <code>tests/mcp.rs</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> and <code>git ls-files</code> from the
+tree root at the pinned revision. Each pattern was first run against a
+term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'DELETE FROM (summaries|board|path_remap)'</code>
+— no match; control
+<code>git grep -c -E 'DELETE FROM sessions' -- src</code> — 2 in
+<code>src/index.rs</code>.</li>
+<li><code>git grep -n -i -E 'reqwest|hyper|ureq|TcpStream|openai|anthropic' -- src Cargo.toml</code>
+— no match; control
+<code>git grep -c -i -E 'rusqlite' -- Cargo.toml</code> — 1.</li>
+<li><code>git ls-files | grep -i -E 'security'</code> — no match, so no
+SECURITY.md at the root, in <code>.github</code> or anywhere; control
+<code>git ls-files | grep -c -i -E 'readme'</code> — 3.</li>
+<li><code>git ls-files | grep -i -E '(^|/)(licen[sc]e|copying|notice)'</code>
+— no licence file;
+<code>git grep -n -i -E '^licen[sc]e *=' -- '*.toml'</code> —
+<code>Cargo.toml:6</code>.</li>
+<li><code>git grep -n -i -E 'redact|secret|scrub' -- src</code> — no
+redaction logic; control
+<code>git grep -c -i -E 'escape_like' -- src</code> — matches in three
+files.</li>
+<li><code>git grep -n 'tags' -- src</code> — the schema, the tool
+argument and the upsert only (<code>src/index.rs:107</code>,
+<code>src/mcp.rs:365-382</code>, <code>:534</code>,
+<code>src/memory.rs:47-67</code>); no read.</li>
+<li><code>git grep -n -i -E 'summar|board' -- src/main.rs src/tui.rs</code>
+— a help string, the relink report and a hint comment; no command reads
+or changes a primer or post.</li>
+<li><code>git grep -n -i -E 'embedding|vector|cosine' -- src</code> —
+one doc comment on shell quoting; control
+<code>git grep -c -i 'fts5' -- src</code> — matches.</li>
+<li><code>git grep -n -i -E 'approv|pending|review' -- src</code> — only
+Codex's approval policy and a preview pane; no review state.</li>
+<li><code>git grep -n -i -E 'valid_(from|to|until)|expires|ttl' -- src</code>
+— no match; control
+<code>git grep -c 'resolved_at' -- src/board.rs</code> — 9.</li>
+<li><code>git grep -n -i 'audit' -- src</code> — no match.</li>
+<li><code>git grep -n -E 'memory::recall|recall\(conn' -- src tests</code>
+— the MCP handler and the three calls in one inline test; no other test
+reaches recall.</li>
+<li><code>git grep -n -i -E 'pi\.dev|"pi"' -- src plugin README.md</code>
+— the skill's two mentions and the wrapper list in
+<code>src/wrappers.rs</code>; no scanner.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/leox255/termem/commit/850f553c3ce7d16815d002d3bb877c3c454dab8a"><code class="commit-id" title="850f553c3ce7d16815d002d3bb877c3c454dab8a">850f553c…</code></a>
+— first report, at the 0.6.4 release commit dated 24 November 2026,
+which updates the bundled SQLite. Admitted because agents write primers
+and board posts that later sessions in the same directory read back
+through <code>recall</code> and <code>read_board</code>. Two marks,
+<code>scope_enforced</code> and <code>negative_eval</code>, with the
+shell-id join as the scope mark's limit (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: <code>.claude-plugin/marketplace.json</code> and
+<code>server.json</code> are auto-run surfaces, and one dependency
+surface is unpinned. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

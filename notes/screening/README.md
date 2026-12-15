@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1023 of 1024 screened at the report's current pin.**
+**Progress: 1024 of 1025 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 497 |
+| Repositories with an auto-run surface (`RUNS`) | 498 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 467 |
 | Repositories with build-time execution (`EXEC`) | 731 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -478,6 +478,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`team-agent-memory`](../../content/systems/team-agent-memory.md) | `.claude-plugin/`, `clients/claude-code/.claude-plugin/plugin.json`, `clients/claude-code/.mcp.json`, `clients/claude-code/hooks/`, `clients/claude-code/hooks/hooks.json` |
 | [`telemem`](../../content/systems/telemem.md) | `server.json` |
 | [`temporalstore`](../../content/systems/temporalstore.md) | `.claude-plugin/`, `.gitmodules`, `integrations/claude-plugin/.claude-plugin/plugin.json`, `integrations/claude-plugin/.mcp.json`, `integrations/claude-plugin/hooks/`, `integrations/claude-plugin/hooks/hooks.json` |
+| [`termem`](../../content/systems/termem.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `server.json` |
 | [`textfold`](../../content/systems/textfold.md) | `.claude-plugin/`, `plugins/textfold/.claude-plugin/plugin.json`, `plugins/textfold/hooks/`, `plugins/textfold/hooks/hooks.json` |
 | [`the-librarian`](../../content/systems/the-librarian.md) | `.claude-plugin/`, `integrations/claude/.claude-plugin/plugin.json`, `integrations/claude/.mcp.json`, `integrations/claude/hooks/`, `integrations/claude/hooks/hooks.json` |
 | [`titen`](../../content/systems/titen.md) | `.claude-plugin/`, `plugins/claude/titen-memory/.claude-plugin/plugin.json`, `plugins/claude/titen-memory/.mcp.json`, `server.json` |

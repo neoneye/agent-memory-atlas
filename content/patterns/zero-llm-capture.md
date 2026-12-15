@@ -331,6 +331,8 @@ is the thing a deletion request has to survive.
 
 [Hermes Vault Memory](../../systems/hermes-vault-memory/) captures from the host's own session table rather than from a hook payload, and spends its only judgement on what not to keep. A background export renders each finished Hermes session from `state.db`, opened read-only, into one Markdown note, with no model on the path (`vault_memory/exporter.py:75-110`). Before writing, the scrubber removes blocks other providers inject into user turns, `<memory-context>` recall first among them, *"and could copy one memory system's recall into another"* otherwise (`vault_memory/scrub.py:3-29`). The cost of capturing from the source is that the note stays a projection of it: a session that continues is re-rendered over whatever a person edited.
 
+[termem](../../systems/termem/) keeps the model out of the memory layer altogether and leaves distillation to the caller. The index is derived from the files five tools already write, re-parsed only when a file's mtime or size changes (`src/index.rs:221-321`). `recall` returns each session with its primer and a state derived on the read: `needs_summary` with no primer, `cached` when the primer's recorded `source_updated` equals the session's `updated_at`, `stale` otherwise (`src/memory.rs:142-146`). Uncached sessions carry a 1,200-character preview and a note telling the agent to have a cheap subagent read and save them (`src/mcp.rs:236-264`). The availability guarantee holds trivially, since nothing is written without an agent; the cost is that recall quality is whatever the last agent chose to distil, and `save_summary` overwrites it with no prior version.
+
 ## Implementation checklist
 
 - Assign a stable event ID before acknowledging capture.

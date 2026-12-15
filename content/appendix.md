@@ -725,6 +725,7 @@ page_kind: comparison
 - [`resurface`](../systems/resurface/)
 - [`marrow`](../systems/marrow/)
 - [`dsh-neo4j-memory`](../systems/dsh-neo4j-memory/)
+- [`termem`](../systems/termem/)
 
 ## Repos Inspected
 
@@ -1754,12 +1755,13 @@ page_kind: comparison
 - [lilysttail/Resurface](https://github.com/lilysttail/Resurface) at [`2e56bdbc9908b3798b08fde87f03a17ef9e4bc7a`](https://github.com/lilysttail/Resurface/commit/2e56bdbc9908b3798b08fde87f03a17ef9e4bc7a) — full clone read with `git grep` and `sed`; MIT in LICENSE, with a CC BY-NC 4.0 judge prompt and adapted judge code under eval/ruler per THIRD_PARTY_NOTICES.md; no SECURITY.md; screened before reading, two `conftest.py` files with build-time execution and three unpinned dependency surfaces, none executed. Read `core/`, `app/`, the Dockerfile, the core and contract tests, `eval/local_load/test_concurrent_isolation.py` and `eval/ruler/split.py`; the rest of `eval/ruler/`, `tools/` and the deploy scripts were skimmed, not traced. Nothing installed, built or run. 2 marks.
 - [desikai-lab/Marrow](https://github.com/desikai-lab/Marrow) at [`a0e78b39d37c1414625edd51f849e57c83b91bd4`](https://github.com/desikai-lab/Marrow/commit/a0e78b39d37c1414625edd51f849e57c83b91bd4) — read only, from a full clone at a Dependabot bump of fastapi dated 11 December 2026. MIT in `LICENSE`, agreeing with the README, no rider; `SECURITY.md` asks for private disclosure through GitHub's private vulnerability reporting. Screened before reading: an auto-run surface in `smithery.yaml`, build-time execution in the `conftest.py` files, two dependency files inside the cooldown and six unpinned surfaces, none run. Read: the storage, write pipeline, retrieval, session-context, maintenance, transport and REST auth modules under `marrow_server/src`, the project template's guidelines and role profiles, the worker's outbox, and the scope, rename, history-hook and REST auth tests; not read: the build engine, the code-intelligence extractors beyond their interface, the migrator and the admin CLI commands. Nothing installed, built or run. 1 mark.
 - [shuunO-O/dsh-neo4j-memory](https://github.com/shuunO-O/dsh-neo4j-memory) at [`5adedb2a709a57f1badef226a2d63756313f475c`](https://github.com/shuunO-O/dsh-neo4j-memory/commit/5adedb2a709a57f1badef226a2d63756313f475c) — read from a full clone with `git grep` and `sed`; MIT with no rider; no SECURITY.md at the root or in `.github`; screening found build-time execution in `package.json` (not run) and no unpinned dependency. Read `src/` (the store, service, alignment, retrieval and evidence modules), `index.js`, the graph and credential routes, the extraction prompt, every test file and the committed benchmark JSON, whose headline I recounted; did not read `client.js` beyond its routes, the `web/graph` viewer, or the runtime downloader past its checksums and bind address. Nothing installed, built or run. 1 mark.
+- [leox255/termem](https://github.com/leox255/termem) at [`850f553c3ce7d16815d002d3bb877c3c454dab8a`](https://github.com/leox255/termem/commit/850f553c3ce7d16815d002d3bb877c3c454dab8a) — full clone read with `git grep`, `sed` and `git log`; no licence file in the tree, `Cargo.toml` declares MIT and the README says MIT; no SECURITY.md; screening found auto-run surfaces in `.claude-plugin/marketplace.json` and `server.json` and one unpinned dependency surface. Read the schema, index refresh and relink, the summaries and board modules, the query and scope code, the MCP server, the shell scanner, transcript reader and hooks, the skill and wrappers, and every test. Not read: the Claude, Codex, Gemini and opencode scanners beyond their session keys, the picker, the landing page and the npm wrapper. Nothing installed, built or run. Two marks.
 
 ## What the licences actually say
 
 A licence is an operational caveat, not a memory mechanism, so it lives in the
 appendix — but a reader deciding whether they can *use* something needs it.
-"Publicly readable source" is not "open source": **twenty-seven carry a licence
+"Publicly readable source" is not "open source": **twenty-eight carry a licence
 that is not open source**, each named in its own report and collected here.
 
 | Licence | Systems |
@@ -1773,14 +1775,14 @@ that is not open source**, each named in its own report and collected here.
 | AGPL core with a commercial `ee/` directory — the open code is AGPL, and the feature that holds memory runs only behind an Enterprise key | [AnythingMCP](../systems/anythingmcp/) (the AnythingMCP Commercial License covers every `ee/` directory, where the key check and the whole learning layer live) |
 | All rights reserved with a research-use grant — run to reproduce one preprint, and nothing else | [Aura](../systems/aura/) (the grant was added on 9 November 2026; no copying, products, derivative works or model training) |
 | All rights reserved with a run-as-distributed grant — read the source and run the plugin as shipped, nothing else | [Spookling Memory](../systems/spookling-memory/) (no copying, modification or redistribution without written permission; `package.json` says UNLICENSED) |
-| All rights reserved — publicly readable, no grant at all | [Nova AI](../systems/nova-ai/) (*"Viewable, Not Reusable"*), [OptMem](../systems/optmem/), [7layermem](../systems/7layermem/) (whose README asserts MIT with no licence file under it), [SESA](../systems/sesa/) (no licence file, which defaults to this), [Master Agent System](../systems/master-agent-system/) (no licence file at the root, beside vendored packages that carry their own), [Sol0mon](../systems/sol0mon/) (no licence file, and a README saying none has been selected) and [Vanilla RAG Memory](../systems/vanilla-rag-memory/) (no licence file, and no licence statement in the README or `pyproject.toml`) |
+| All rights reserved — publicly readable, no grant at all | [Nova AI](../systems/nova-ai/) (*"Viewable, Not Reusable"*), [OptMem](../systems/optmem/), [7layermem](../systems/7layermem/) (whose README asserts MIT with no licence file under it), [SESA](../systems/sesa/) (no licence file, which defaults to this), [Master Agent System](../systems/master-agent-system/) (no licence file at the root, beside vendored packages that carry their own), [Sol0mon](../systems/sol0mon/) (no licence file, and a README saying none has been selected), [Vanilla RAG Memory](../systems/vanilla-rag-memory/) (no licence file, and no licence statement in the README or `pyproject.toml`) and [termem](../systems/termem/) (no licence file in the tree, beside a `Cargo.toml` field and a README section that both say MIT) |
 
 Two things this table is not. It is **not a complete licence taxonomy of the
 corpus**: it collects what the reports happened to record, and a report is
 written about mechanisms, so a permissive licence usually goes unmentioned. The
-rest have not each been checked — the honest claim is that twenty-seven are known
+rest have not each been checked — the honest claim is that twenty-eight are known
 non-open-source and the others are unrecorded, not that the others are MIT. And
-it is **not a reason to skip those twenty-seven**: every mechanism in this atlas is
+it is **not a reason to skip those twenty-eight**: every mechanism in this atlas is
 described so it can be re-implemented rather than copied, which is the only way a
 restrictively licensed system can be read usefully. What changes is what you may
 do with the code afterwards, and that is worth knowing before you open the file

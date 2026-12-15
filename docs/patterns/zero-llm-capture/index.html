@@ -665,6 +665,22 @@ could copy one memory system's recall into another"</em> otherwise
 (<code>vault_memory/scrub.py:3-29</code>). The cost of capturing from
 the source is that the note stays a projection of it: a session that
 continues is re-rendered over whatever a person edited.</p>
+<p><a href="../../systems/termem/">termem</a> keeps the model out of the
+memory layer altogether and leaves distillation to the caller. The index
+is derived from the files five tools already write, re-parsed only when
+a file's mtime or size changes (<code>src/index.rs:221-321</code>).
+<code>recall</code> returns each session with its primer and a state
+derived on the read: <code>needs_summary</code> with no primer,
+<code>cached</code> when the primer's recorded
+<code>source_updated</code> equals the session's
+<code>updated_at</code>, <code>stale</code> otherwise
+(<code>src/memory.rs:142-146</code>). Uncached sessions carry a
+1,200-character preview and a note telling the agent to have a cheap
+subagent read and save them (<code>src/mcp.rs:236-264</code>). The
+availability guarantee holds trivially, since nothing is written without
+an agent; the cost is that recall quality is whatever the last agent
+chose to distil, and <code>save_summary</code> overwrites it with no
+prior version.</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Assign a stable event ID before acknowledging capture.</li>

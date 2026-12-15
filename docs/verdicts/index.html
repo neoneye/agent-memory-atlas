@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1024 reports.</strong></p>
+<p><strong>This page covers all 1025 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42645,6 +42645,36 @@ committed without its ingestion harness.</li>
 graph, or a reversible way to merge entity spellings.</li>
 <li>Do not copy when: Memory must be forgettable, scoped per user or
 project, or must keep a history of changed preferences.</li>
+</ul>
+<h3 id="termem"><a
+href="../systems/termem/"><code>termem</code></a></h3>
+<ul>
+<li>Best idea: Derive a stored summary's freshness from the source
+session's own last-activity time and return the label with the summary,
+so the calling agent knows which primers to rewrite and the memory layer
+never calls a model.</li>
+<li>Second idea: Keep agent-written tables apart from the rebuildable
+session cache, so a schema bump drops and re-parses the index without
+touching what agents wrote.</li>
+<li>Biggest risk: Primers are keyed on session id with no directory, and
+a shell log is one id across several directories, so a primer about one
+repository is recalled in another.</li>
+<li>Second risk: Any agent can overwrite any session's primer by id,
+with no author and no prior version kept, and recall's query never
+searches primer text.</li>
+<li>Most reusable component: <code>src/memory.rs</code>
+(<code>SummaryState</code>, <code>recall</code>) with the payload
+budgets in <code>src/mcp.rs</code> (<code>truncate_middle</code>,
+<code>SUMMARY_CAP</code>, <code>head_for</code>).</li>
+<li>Maturity impression: No licence file, Cargo.toml declares MIT; 5,055
+lines of Rust in 20 files under src/; 55 commits from 15 June to 24
+November 2026 under one author name, 50 of them in June; 56 Rust test
+functions, two integration tests self-skipping without the author's own
+session data; version 0.6.4.</li>
+<li>Study when: you want several coding agents on one machine to share
+per-repository handoff notes without running a model or a service.</li>
+<li>Do not copy when: summaries must stay inside one project, must be
+correctable with history, or the shell history may hold secrets.</li>
 </ul>
         </article>
       </div>

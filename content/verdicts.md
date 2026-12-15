@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1024 reports.**
+**This page covers all 1025 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9563,3 +9563,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 2,094 lines of TypeScript plus compiled `lib/`; 15 commits from 24 October to 11 November 2026; 68 node:test cases, seven gated on a real Neo4j; a benchmark result committed without its ingestion harness.
 - Study when: You want summary-plus-source hybrid recall over an event graph, or a reversible way to merge entity spellings.
 - Do not copy when: Memory must be forgettable, scoped per user or project, or must keep a history of changed preferences.
+
+### [`termem`](../systems/termem/)
+- Best idea: Derive a stored summary's freshness from the source session's own last-activity time and return the label with the summary, so the calling agent knows which primers to rewrite and the memory layer never calls a model.
+- Second idea: Keep agent-written tables apart from the rebuildable session cache, so a schema bump drops and re-parses the index without touching what agents wrote.
+- Biggest risk: Primers are keyed on session id with no directory, and a shell log is one id across several directories, so a primer about one repository is recalled in another.
+- Second risk: Any agent can overwrite any session's primer by id, with no author and no prior version kept, and recall's query never searches primer text.
+- Most reusable component: `src/memory.rs` (`SummaryState`, `recall`) with the payload budgets in `src/mcp.rs` (`truncate_middle`, `SUMMARY_CAP`, `head_for`).
+- Maturity impression: No licence file, Cargo.toml declares MIT; 5,055 lines of Rust in 20 files under src/; 55 commits from 15 June to 24 November 2026 under one author name, 50 of them in June; 56 Rust test functions, two integration tests self-skipping without the author's own session data; version 0.6.4.
+- Study when: you want several coding agents on one machine to share per-repository handoff notes without running a model or a service.
+- Do not copy when: summaries must stay inside one project, must be correctable with history, or the shell history may hold secrets.
