@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1017 reports.**
+**This page covers all 1018 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9493,3 +9493,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 9,204 lines of Python in 26 files; 203 commits from 1 June to 11 December 2026; 302 test methods in 15 unittest files, run in CI on three operating systems; committed benchmark receipts whose medians recompute, with the adjudicated claim gate recorded as not passed. One mark, `negative_eval`; `bitemporal` withheld because `update` keeps no record-time history, `trust_state` because no shipped surface calls `recover()`.
 - Study when: memory must stay human-readable files and a crash or an outside edit must never leave the index and the files disagreeing.
 - Do not copy when: agents sharing the store need separate scopes, or the system must answer what was believed before a correction.
+
+### [`utsurigi`](../systems/utsurigi/)
+- Best idea: Pin the embedding model in the database's own `meta` table on the first write and refuse any add or search under another, so one file never mixes vector spaces.
+- Second idea: The backup refuses a SQLite file in Bot data unless it is listed in `data.sqlite_snapshots` with no WAL or SHM sidecar, and refuses one in the shared tree outright.
+- Biggest risk: The tag is stored, printed and never filtered on, and nothing keys a memory to a Bot or hub; the boundary is a database path the Bot or operator picks.
+- Second risk: `delete` removes the row and keeps no record, while earlier restic snapshots of a declared export keep it until an explicit prune, readable by any peer holding that repository's password.
+- Most reusable component: The read-only command discipline in `optional/utsurigi-memory/src/main.rs`: `info`, `list`, `search` and `snapshot` open existing files read-only, fail on a missing one, and never initialise a schema or pin an embedder.
+- Maturity impression: MIT; 135 commits from 31 October to 18 November 2026 by one account; a 953-line memory crate with 82 tests and a main crate with 433, both run in CI; no committed test loads E5 weights.
+- Study when: You are packaging a small local vector store for an agent and want its operational edges (embedding pinning, snapshots, backup of a live SQLite file) handled.
+- Do not copy when: You need memories that can be corrected, scoped to a Bot or tenant, or forgotten from backups.
