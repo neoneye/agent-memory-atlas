@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1028 reports.**
+**This page covers all 1029 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9603,3 +9603,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 12,232 lines of Elixir in 37 files under lib; 15 commits from 10 October to 14 November 2026, all by NoeticEcho; 380 test declarations in 69 files, run in CI against a TypeDB 3.12.1 service that must be present.
 - Study when: An agent keeps a few thousand deliberate memories per owner and must honour erasure requests with an exact account of what was erased.
 - Do not copy when: You need semantic recall, hundreds of thousands of memories per owner, or a query that asks what was believed at one time about another.
+
+### [`tapper`](../systems/tapper/)
+- Best idea: **a task context pinned to the connection, re-resolved per call.** The MCP session fixes a root flight at `initialize`, lets each call select a reachable descendant, refuses a keg outside the cover before opening it, and locks KEG tools to six recovery tools when the configured flight cannot activate, rather than falling back to the account's full reach.
+- Second idea: separate precondition tokens for a node's content and metadata, so concurrent edits to different halves do not conflict, with every refusal naming the read that supplies the current hash.
+- Biggest risk: **the cap binds one of two doors.** CLI commands bypass the flight unconditionally and tests pin it; the guard that keeps agents off the CLI parses shell commands, allows what it cannot parse, protects `config.yaml` but not the credential file, and is skipped by `--no-safety`.
+- Second risk: nothing records change or doubt. Snapshots are opt-in, the changes index is a view of update times, the agent-versus-human schema strictness rides a header the client sets, and the store, search and authorization run in a hub this tree does not contain.
+- Most reusable component: `pkg/mcp/session_flight.go`'s `sessionFlightGate.middleware` with `Tap.resolveKegForRoles` and `enforceFlightTarget`, the pinned-root, per-call authority check.
+- Maturity impression: Apache-2.0; 67,713 lines of Go; 645 commits from 26 July 2025 to 29 October 2026; 1,622 Go test functions in 264 files, run in CI with the race detector on two packages. No capability marks; no benchmark is committed.
+- Study when: you are giving agents a shared, human-curated notebook and need per-task focus, optimistic concurrency and a trash that remembers why.
+- Do not copy when: the cap must hold against the agent itself, corrections must leave a record, or you need to audit the server that stores the data.

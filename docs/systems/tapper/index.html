@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Go CLI and MCP server for
+hub-hosted markdown notebooks, where a pinned task context caps agent
+reach and a hook guards the uncapped CLI.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Tapper — Agent Memory Atlas">
+    <meta property="og:description" content="A Go CLI and MCP server for
+hub-hosted markdown notebooks, where a pinned task context caps agent
+reach and a hook guards the uncapped CLI.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Tapper — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Go CLI and MCP server
+for hub-hosted markdown notebooks, where a pinned task context caps
+agent reach and a hook guards the uncapped CLI.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Tapper — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Tapper",
+      "description": "A Go CLI and MCP server for hub-hosted markdown notebooks, where a pinned task context caps agent reach and a hook guards the uncapped CLI.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A CLI and MCP client for a hosted note
+graph, with flights that cap which notebooks an agent session
+reaches</p>
+          <h1>Tapper</h1>
+          <p class="document-deck">A Go CLI and MCP server for
+hub-hosted markdown notebooks, where a pinned task context caps agent
+reach and a hook guards the uncapped CLI.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/jlrickert/tapper">
+              <span>Source</span>
+              <strong>jlrickert/tapper</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/jlrickert/tapper/commit/db875d0cea3d82cb1ac9ad5798e6415d795a3444" title="db875d0cea3d82cb1ac9ad5798e6415d795a3444">
+              <span>Analyzed revision</span>
+              <code>db875d0c…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/jlrickert--tapper" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>jlrickert--tapper</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE and an identical cmd/tap/LICENSE; no rider. The hub that
+stores, ranks and authorizes is not in this repository</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>67,713
+lines of Go in 280 non-test files: pkg/keg 22,956, pkg/tapper 22,027,
+pkg/cli 8,080, pkg/mcp 8,051, internal 3,965</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>645
+commits from 26 July 2025 to 29 October 2026, 596 by Jared Rickert and
+49 release commits by github-actions[bot]; version
+v0.48.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,622
+Go test functions in 264 files (59,153 lines); CI runs go test ./... and
+go test -race on pkg/keg and pkg/tapper on every push to dev and
+main</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Tapper is a Go CLI and MCP server that keeps team and agent memory as
+numbered markdown notes in named notebooks (KEGs) on a Tapper Hub. Its
+distinctive mechanism is the flight: a task context that an MCP session
+pins at connection, which caps which notebooks the agent may reach and
+at what role, and carries instructions injected at orientation. The
+weakness is that the cap binds MCP only. The CLI bypasses it by design,
+and a separate hook keeps agents off the CLI by parsing their shell
+commands.</p>
+<p>Underneath is a careful single-writer note store with no epistemics.
+Every edit carries a content hash and a metadata hash, and a stale one
+is refused with the exact read that recovers. Deletion goes to a trash
+that keeps the node's history and why it was removed. Nothing records
+who changed what over time unless an agent chose to snapshot first,
+nothing marks a note doubted, and no write waits for a person.</p>
+<p>The store, the ranked search and the authorization that decides what
+any credential may read live in the hub, whose source is not in this
+repository. This tree holds the client and the domain library the hub
+imports (<code>pkg/keg/keg_iface.go:15-18</code>,
+<code>docs/architecture/README.md:64-65</code>), so every claim here
+about what the server enforces is a claim about that library, not about
+a deployment.</p>
+<p><strong>Licence.</strong> Apache-2.0 grants the client and withholds
+nothing in its text; what it cannot reach is the half of the system that
+holds the data. Storage, ranked search and per-credential authorization
+run on a hub this repository names (<code>PgRepo</code>,
+<code>tapper-hub</code>) and does not contain, and a fresh install falls
+back to a hosted one, <code>https://atlas.foldwise.ai</code>
+(<code>pkg/tapper/config.go:39</code>). A reader can audit how a request
+is built and which notebooks a flight admits, and cannot audit what the
+server does with it. <code>LICENSE</code> and
+<code>cmd/tap/LICENSE</code> are byte-identical.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is a node someone wrote.</strong> A node is a
+markdown body, a YAML metadata document and a stats record under a
+numeric id in one KEG; its title is the body's first heading and its
+lead the first paragraph (<code>pkg/mcp/tools_write.go:142-148</code>).
+Nothing is extracted, summarised or scored for truth. A node is believed
+exactly as much as its author intended, and the system has no field that
+says otherwise.</p>
+<p><strong>The lifecycle is editorial, not epistemic.</strong></p>
+<ul>
+<li><em>Live.</em> Created singly or in batches of up to 100, where
+nodes in one batch may link each other before ids exist
+(<code>pkg/mcp/tools_write.go:147</code>).</li>
+<li><em>Edited.</em> Content and metadata are separate parts with
+separate hash preconditions; a stale token is refused and the refusal
+names the read that supplies the current one
+(<code>pkg/mcp/tools_write.go:217-230</code>).</li>
+<li><em>Snapshotted.</em> An explicit save point appended to the node's
+own revision chain, <code>Parent</code> linked, stored as a patch or a
+checkpoint (<code>pkg/keg/repository.go:250-262</code>). Only callers
+that ask create one.</li>
+<li><em>Trashed.</em> Removal moves the node, its history and its
+attachments to the keg's trash with a reason of <code>manual</code>,
+<code>merge</code> or <code>archive-restore</code> and an optional
+expiry; the id stays reserved (<code>pkg/keg/trash.go:11-21</code>,
+<code>pkg/keg/trash.go:71-86</code>).</li>
+<li><em>Purged.</em> Gone for good, and links to it rewritten to node 0
+(<code>pkg/keg/trash.go:534-537</code>). Where a keg keeps no trash,
+removal does this at once
+(<code>pkg/keg/keg_local_move.go:177-181</code>).</li>
+</ul>
+<p><strong>The agent moves every state but the last.</strong> MCP
+exposes create, edit, merge, replace, delete, trash restore and snapshot
+restore; purge has no client surface (recorded search). A schema may
+give nodes a <code>status</code> enum, but that is the adopter's
+vocabulary: the library turns weighted enum values into
+<code>omega</code>, a maturity float
+(<code>docs/configuration/schemas.md:55-77</code>), and no read path
+withholds a node by it.</p>
+<p><strong>A flight is the second kind of memory.</strong> Its manifest
+is a cover, a list of kegs each with a role cap where <code>none</code>
+blocks a keg however its links reach it, plus markdown instructions
+(<code>pkg/tapper/flight.go:26-34</code>,
+<code>pkg/tapper/flight.go:92-113</code>). <code>orient</code> renders
+those instructions as <em>Active instructions</em> above the effective
+cover (<code>pkg/tapper/tap_orient.go:518-521</code>). It is task memory
+for the agent, written by a person or through the MCP flight tools.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — An agent's MCP call carries the session's pinned flight, which is checked against the keg before it is opened and sent to the hub as a header; the same agent running tap in a shell reaches the hub with the flight bypassed, unless the optional guard parses and denies the command</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: An agent&#39;s MCP call carries the session&#39;s pinned flight, which is checked against the keg before it is opened and sent to the hub as a header; the same agent running tap in a shell reaches the hub with the flight bypassed, unless the optional guard parses and denies the command
+flowchart TD
+  agent[&quot;Agent in Claude Code,&lt;br/&gt;Codex or opencode&quot;]
+  agent --&gt; mcp[&quot;MCP tool call&lt;br/&gt;node_read, node_edit,&lt;br/&gt;node_search ...&quot;]
+  mcp --&gt; gate[&quot;Session gate:&lt;br/&gt;flight pinned at connect,&lt;br/&gt;re-resolved per call&quot;]
+  gate --&gt; cover{&quot;Keg in the flight&#39;s&lt;br/&gt;cover at this role?&quot;}
+  cover --&gt;|&quot;no&quot;| deny[&quot;ORIENTATION_DENIED&lt;br/&gt;nothing performed&quot;]
+  cover --&gt;|&quot;yes&quot;| remote[&quot;RemoteKeg request&lt;br/&gt;Tapper-Orientation header&lt;br/&gt;Schema-Actor: agent&quot;]
+  remote --&gt; hub[&quot;Hub, not in this tree:&lt;br/&gt;authorizes, runs LocalKeg&lt;br/&gt;over its own store&quot;]
+  hub --&gt; node[&quot;Node write:&lt;br/&gt;hash checked,&lt;br/&gt;schema blocks agent&quot;]
+  node --&gt; trash[&quot;Delete: trash with reason,&lt;br/&gt;id reserved, expiry&quot;]
+  trash ~~~ shell
+  shell[&quot;Same agent, shell tool:&lt;br/&gt;tap node read --keg any&quot;]
+  shell --&gt; guard{&quot;tapper-guard hook&lt;br/&gt;installed and parses it?&quot;}
+  guard --&gt;|&quot;yes&quot;| blocked[&quot;PreToolUse deny&quot;]
+  guard --&gt;|&quot;no, or --no-safety,&lt;br/&gt;or nested two deep&quot;| cli[&quot;CLI path:&lt;br/&gt;BypassFlightRestrictions,&lt;br/&gt;actor human, warn only&quot;]
+  cli --&gt; hub</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Tapper is one Go binary, <code>tap</code>, in five layers: the entry
+point (<code>cmd/tap</code>), a Cobra command tree
+(<code>pkg/cli</code>), the Tap service (<code>pkg/tapper</code>), the
+KEG domain (<code>pkg/keg</code>) and the MCP server
+(<code>pkg/mcp</code>) (<code>docs/architecture/README.md:16-38</code>).
+CLI commands and MCP tools converge on the same <code>Tap</code> method
+and options struct, and <code>pkg/parity</code> tests hold the two
+surfaces to the same behaviour.</p>
+<p><code>pkg/keg</code> defines <code>Keg</code>, the single-notebook
+business interface, with two implementations
+(<code>pkg/keg/keg_iface.go:8-23</code>). <code>RemoteKeg</code> sends
+one HTTP request per operation to
+<code>&lt;hub&gt;/api/v1/@&lt;namespace&gt;/kegs/&lt;name&gt;</code>.
+<code>LocalKeg</code> orchestrates a <code>Repository</code> and
+maintains the derived dex indexes, snapshots, trash and locks itself. In
+this tree <code>NewLocalKeg</code> is called only from tests, over the
+in-memory repository in <code>internal/testkegrepo</code> (recorded
+search). The hub imports the library and runs <code>LocalKeg</code> over
+its own repository, which the comments call <code>PgRepo</code>, and
+<code>node_grep</code> takes a PostgreSQL regular expression
+(<code>pkg/mcp/tools_read.go:174</code>), which points at PostgreSQL
+behind the hub.</p>
+<p>The hub also imports <code>pkg/tapper</code>.
+<code>resolveKegForRoles</code> defers to a hub-injected
+<code>KegResolver</code> that <em>"owns resolution and authorization
+end-to-end"</em> (<code>pkg/tapper/tap.go:211-226</code>), so the flight
+check described in section 5 runs both in the client's MCP server and in
+the hub's in-process provider.</p>
+<p>Beside memory the binary carries an LLM relay for
+<code>tap launch</code> (<code>internal/relay</code>), video and file
+attachment tools, a device-flow login and best-effort usage telemetry to
+the hub (<code>pkg/tapper/invocation_telemetry.go:70-87</code>). None of
+it touches nodes.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<ul>
+<li><strong>What must run:</strong> a Tapper Hub. With no hub
+configured, login falls through to the hosted default unless
+<code>disableAtlasHub</code> or <code>TAP_DISABLE_ATLAS_HUB</code> turns
+that off (<code>pkg/tapper/config.go:31-39</code>).</li>
+<li><strong>Offline:</strong> no. The client has no KEG storage layout
+(<code>docs/architecture/README.md:91-97</code>); every read and write
+is a hub call.</li>
+<li><strong>API key:</strong> a hub account, via
+<code>tap auth login</code>; no model key is needed to store
+anything.</li>
+<li><strong>Install:</strong> Homebrew, <code>go install</code>, or
+release binaries; <code>tap integrate claude|codex|opencode</code>
+installs the MCP server, a skill and the guard
+(<code>README.md:147-158</code>).</li>
+<li><strong>Repair by hand:</strong> not on the client.
+<code>tap archive export</code> writes a gzip-tar of a keg's nodes for
+backup and migration.</li>
+</ul>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Write.</strong> <code>node_create</code> stamps the context
+with the agent actor and calls <code>Tap.CreateBatch</code>
+(<code>pkg/mcp/tools_write.go:140-171</code>, <code>:156</code>).
+<code>node_edit</code> does the same through <code>Tap.EditBatch</code>,
+taking full content or a unified-diff patch, with
+<code>expected_content_hash</code> and <code>expected_meta_hash</code>
+(<code>pkg/mcp/tools_write.go:215-261</code>, <code>:238</code>). Both
+resolve the keg through <code>resolveKegTarget</code>, which applies the
+session's flight. On the server, <code>LocalKeg.UpdateNode</code> checks
+the hashes and commits content, metadata, stats and dex as one update
+(<code>pkg/keg/keg_iface.go:165-172</code>).</p>
+<p><strong>Schema gate.</strong> <code>ResolveValidationMode</code>
+picks <code>block</code> for the agent and API actors and
+<code>warn</code> for the human actor unless the keg's policy says
+otherwise (<code>pkg/keg/schema.go:1051-1081</code>). The CLI's Tap
+methods default the actor to human
+(<code>pkg/tapper/tap_create.go:33</code>). The actor reaches the hub as
+the <code>Tapper-Schema-Actor</code> header
+(<code>pkg/keg/schema.go:30</code>, <code>:109-118</code>).</p>
+<p><strong>Retrieval.</strong> <code>node_search</code> calls
+<code>Tap.Search</code>, which picks the KEG scope and leaves scoring,
+paging and authorization to the hub
+(<code>pkg/tapper/tap_search.go:95-97</code>). Without explicit kegs a
+flighted search sends the flight's cover; with them,
+<code>checkSearchCover</code> refuses any keg outside it
+(<code>pkg/tapper/tap_search.go:226-260</code>). <code>node_grep</code>
+and query expressions run in <code>LocalKeg.Grep</code> and
+<code>LocalKeg.Query</code> over the dex
+(<code>pkg/keg/keg_query.go:18-46</code>, <code>:51</code>).</p>
+<p><strong>Context.</strong> On Codex a SessionStart hook injects a
+fixed reminder to call <code>orient</code>
+(<code>pkg/cli/cmd_hook.go:19</code>,
+<code>integrations/rendered/codex/tapper/hooks/hooks.json</code>). The
+MCP <code>initialize</code> result carries the static operating rules
+(<code>pkg/mcp/session_flight.go:113-118</code>). <code>orient</code>
+returns the flight's instructions and effective cover
+(<code>pkg/tapper/tap_orient.go:518-521</code>). No node content is
+injected automatically.</p>
+<p><strong>Delete.</strong> <code>node_delete</code> requires the
+combined hash (<code>pkg/mcp/tools_write.go:275-304</code>);
+<code>LocalKeg.remove</code> checks it and <code>removeUnchecked</code>
+trashes the node where the repository has a trash, else deletes it and
+rewrites inbound links to node 0
+(<code>pkg/keg/keg_local_move.go:127-151</code>,
+<code>:156-181</code>).</p>
+<p><strong>Snapshots.</strong> <code>snapshot_create</code> reaches
+<code>LocalKeg.AppendSnapshot</code>
+(<code>pkg/keg/keg_snapshots.go:10</code>);
+<code>snapshot_restore</code> reaches <code>RestoreSnapshot</code>,
+which validates the old state and rebuilds the dex
+(<code>:200-245</code>). <code>RunSnapshotPolicy</code>, an idle-time
+auto-snapshot pass (<code>pkg/keg/snapshot_policy.go:31-43</code>), has
+no caller in this tree.</p>
+<p><strong>Flight gate.</strong> The MCP middleware pins a root flight
+at <code>initialize</code>, reads an optional <code>flight</code>
+argument on every authority-bearing tool, re-resolves the call's
+orientation and refuses what the root's graph does not reach
+(<code>pkg/mcp/session_flight.go:634-790</code>).
+<code>resolveKegForRoles</code> then checks the opened keg against the
+cover (<code>pkg/tapper/tap.go:240-249</code>,
+<code>pkg/tapper/tap_flight.go:304-319</code>). <code>RemoteKeg</code>
+strips any caller-supplied orientation header and sets the session's
+(<code>pkg/keg/keg_remote.go:214-218</code>).</p>
+<p><strong>Guard.</strong> <code>tap hook pre-tool-use</code> reads the
+host's PreToolUse payload and denies a recognised <code>tap</code> or
+<code>keg</code> invocation, a change to <code>TAP_FLIGHT</code>,
+<code>TAP_HARNESS</code> or <code>TAP_MODEL</code>, or a write to a
+Tapper <code>config.yaml</code>
+(<code>pkg/cli/cmd_hook.go:91-112</code>, <code>:243-324</code>). The
+Claude plugin matches shell and file tools by name
+(<code>integrations/rendered/claude/tapper-guard/hooks/hooks.json</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Where</th>
+<th>What it carries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node</td>
+<td><code>pkg/keg/keg_iface.go:339-356</code></td>
+<td><code>README.md</code> body, raw <code>meta.yaml</code>, stats, file
+and image names</td>
+</tr>
+<tr>
+<td>Stats</td>
+<td><code>pkg/keg/node_stats.go:16-26</code></td>
+<td>uuid, creator, title, hash, created, updated, accessed, access
+count, lead, omega, links</td>
+</tr>
+<tr>
+<td>Snapshot</td>
+<td><code>pkg/keg/repository.go:250-262</code></td>
+<td>revision id, parent, created time, message, content, meta and stats
+hashes, checkpoint flag</td>
+</tr>
+<tr>
+<td>Trash entry</td>
+<td><code>pkg/keg/trash.go:71-86</code></td>
+<td>id, title, reason, merged-into, trashed time, expiry, size</td>
+</tr>
+<tr>
+<td>Flight</td>
+<td><code>pkg/tapper/flight.go:92-113</code></td>
+<td>cover of keg and role, subflights, instructions,
+<code>manageKegs</code>, <code>manageFlights</code></td>
+</tr>
+<tr>
+<td>Node event</td>
+<td><code>pkg/keg/repo_events.go:5-43</code></td>
+<td>created, modified, deleted, accessed, streamed live and not
+stored</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Scope is the notebook.</strong> Each node belongs to one KEG,
+and a KEG is opened by reference; no node carries a scope key a query
+filters on. The flight cover decides which KEG references an MCP call
+may open and at what role: <code>flight.RoleFor</code> against the
+target, refused unless the role reaches the one the operation needs
+(<code>pkg/tapper/tap_flight.go:304-319</code>). Node reads through
+<code>Tap.Cat</code> touch access stats, so <code>accessCount</code> and
+<code>accessed</code> move with use
+(<code>pkg/tapper/tap_cat.go:246</code>).</p>
+<p><strong>Provenance is thin.</strong> <code>Creator</code> is <em>"the
+attributed username, never an authorization credential"</em>
+(<code>pkg/keg/node_stats.go:460-461</code>), and only the hub's stats
+parsing sets it. Snapshots carry a message and hashes, not an author.
+The <code>TAP_HARNESS</code> and <code>TAP_MODEL</code> identity reaches
+usage telemetry and orientation
+(<code>pkg/cli/cmd_launch.go:61-62</code>), not the node.</p>
+<p><strong>Time is record time only.</strong> <code>created</code>,
+<code>updated</code> and snapshot <code>CreatedAt</code> describe when
+the system wrote, and no field says when a note's content was true.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated; the agent asks. <code>node_search</code>
+is the one ranked search over note content, matching <em>"titles,
+metadata, tags, and bodies"</em> and returning hits with scores and
+snippets (<code>pkg/mcp/tools_search.go:28-33</code>). The ranking, the
+default limit and the index are the hub's. A test pins that a session
+reaching no KEG never sends a search
+(<code>pkg/mcp/tools_search_test.go:184</code>).</p>
+<p><code>node_grep</code> matches a PostgreSQL regex line by line in
+node id order, and a query expression filters the dex by tags,
+<code>key=value</code> attributes, comparisons such as
+<code>omega&gt;=0.5</code> and stats predicates such as
+<code>.updated&gt;2026-01-01</code>
+(<code>pkg/keg/keg_query.go:14-46</code>). Links and backlinks come from
+the dex's link indexes.</p>
+<p>Nothing is budgeted or injected. <code>orient</code> returns
+instructions and a cover table, and the agent reads nodes by id with
+<code>node_read</code>, so context size is whatever the agent fetches.
+Stale hits are the user's problem: a node that was wrong when written
+ranks the same as one that was corrected, unless someone edited it.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit tool calls, synchronous, and visible to the next
+read once the hub commits; there is no extraction, deduplication or
+background consolidation. A batch of up to 100 creates or edits is
+atomic (<code>pkg/keg/keg_iface.go:94-96</code>, <code>:170-172</code>).
+<code>node_merge</code> folds one node into another and trashes the
+source with reason <code>merge</code>
+(<code>pkg/keg/keg_iface.go:113-116</code>).</p>
+<p><strong>Concurrency is the strongest part of the write path.</strong>
+Content and metadata have independent precondition tokens, so a metadata
+edit never invalidates a pending content edit, and a refusal names the
+current hashes (<code>pkg/mcp/tools_write.go:225-231</code>). Advisory
+locks with renewable leases cover longer edits
+(<code>pkg/keg/keg_iface.go:39-40</code>, <code>:318-329</code>).</p>
+<p><strong>Agent-generated text is admitted as is.</strong> The schema
+gate refuses an agent write whose metadata fails the keg's schema, and
+only warns on a human one (<code>pkg/keg/schema.go:1074-1081</code>).
+Content is not inspected. The operator-facing guidance asks the agent to
+snapshot before large edits (<code>pkg/mcp/tools_write.go:228</code>,
+<code>integrations/content/snapshot-policy.md:1-35</code>), which is the
+only path to an undo, and a request to the model.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<ul>
+<li><strong>Blocking:</strong> each write is one hub round trip; no
+model call is involved.</li>
+<li><strong>Lag:</strong> none beyond the round trip; ranked-search
+freshness is the hub's.</li>
+<li><strong>Whole-store passes:</strong> none in the client.
+<code>RunSnapshotPolicy</code> scans every node of a keg when called,
+and nothing in this tree calls it.</li>
+<li><strong>Read path:</strong> nothing is injected per turn beyond the
+SessionStart reminder and the <code>initialize</code> rules, both
+static, so a provider's prefix cache is undisturbed.</li>
+</ul>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>tap integrate claude</code>, <code>codex</code> or
+<code>opencode</code> installs three things: the MCP server
+(<code>tap mcp</code> off <code>PATH</code>), a skill rendered from
+<code>integrations/content/</code>, and <code>tapper-guard</code> as a
+separate plugin so it can be disabled alone
+(<code>README.md:147-165</code>). Codex also gets the SessionStart
+orientation hook. <code>tap launch</code> starts a harness with
+<code>TAP_FLIGHT</code>, <code>TAP_HARNESS</code> and
+<code>TAP_MODEL</code> set and routes its model traffic through a
+loopback forwarder that attaches the hub credential, which <em>"never
+reaches the harness"</em>
+(<code>pkg/cli/cmd_launch.go:53-62</code>).</p>
+<p>The agent holds about 70 tools, their descriptions prefixed
+<code>Memory:</code>, <code>Manage:</code> and the like, including keg
+creation and deletion, flight creation and editing, schema edits and
+lock force-release. A flight with no cover publishes the complete
+inventory (<code>pkg/mcp/session_flight_test.go:235-239</code>), and
+with no flight at all the session runs under <em>"full access to every
+KEG the account can already reach"</em>
+(<code>pkg/cli/cmd_launch.go:70-73</code>).</p>
+<p>The flight's session lifecycle is careful. The root is pinned at
+connection and <em>"configuration changes cannot replace the root"</em>
+(<code>README.md:282-287</code>); each call may select a reachable
+descendant, and a failed activation locks KEG tools to six recovery
+tools rather than falling back to full access
+(<code>pkg/mcp/session_flight.go:52-75</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The flight binds one door of two.</strong> Direct CLI
+commands set <code>BypassFlightRestrictions</code> unconditionally
+(<code>pkg/cli/keg_target_flags.go:24-27</code>), and the README says so
+(<code>README.md:279-281</code>). Two tests pin it as intended:
+<code>node read</code> on a keg outside the <code>+focused</code> cover
+returns its content, and a create under a viewer cap succeeds
+(<code>pkg/cli/cmd_root_flags_test.go:75-96</code>). An agent that runs
+<code>tap</code> in a shell therefore reaches every keg its user
+can.</p>
+<p><strong>The guard closes that door by parsing, and its own help says
+what that buys:</strong> <em>"a guardrail against accidental direct CLI
+use, not a shell security boundary: what the command parser cannot
+interpret, it allows"</em> (<code>pkg/cli/cmd_hook.go:111-112</code>).
+Its tests record two of the gaps, a nested shell two levels deep and an
+unbalanced quote, both allowed
+(<code>pkg/cli/cmd_hook_test.go:66-67</code>). It protects
+<code>config.yaml</code> only
+(<code>pkg/cli/cmd_hook.go:431-457</code>), and reads are never denied,
+so the credential store at <code>auth.yaml</code> in the state directory
+is readable by the agent's file tools
+(<code>pkg/tapper/path_service.go:39-41</code>). It is installed only
+for the three hosts <code>tap integrate</code> knows, and
+<code>--no-safety</code> skips it.</p>
+<p><strong>The actor label is the client's word.</strong> Agent writes
+are schema-blocked and human writes warned because MCP sets
+<code>agent</code> and the CLI defaults to <code>human</code>; the hub
+reads the label from a request header
+(<code>pkg/keg/schema.go:96-106</code>). The guard keeps an agent from
+relabelling itself through the CLI only to the extent it parses the
+command.</p>
+<p><strong>No record of change.</strong> Snapshots are opt-in save
+points; an edit made without one leaves only the new content and an
+<code>updated</code> time. The changes index is a newest-first view of
+node update times, rebuilt from state
+(<code>pkg/keg/dex_changes.go:20-28</code>). Node events stream to live
+watchers and are not stored
+(<code>pkg/keg/repo_events.go:45-60</code>).</p>
+<p><strong>Deletion is recoverable on the hub's terms.</strong> The
+trash keeps history, attachments and reason, and refuses a bundle over
+256 MiB rather than losing part of it
+(<code>pkg/keg/trash.go:23-27</code>). No client surface purges; the
+expiry is the repository's to set and enforce.</p>
+<p><strong>Uncertainty has no representation.</strong> There is no field
+for doubted, candidate or superseded content, and a correction is an
+overwrite.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and close to the mechanisms: 1,622 test functions,
+with <code>LocalKeg</code> tests over the in-memory repository, CLI
+tests against fixture kegs served through a local <code>LocalKeg</code>,
+parity tests between CLI and MCP, and MCP session tests against stubbed
+hubs. CI runs all of it and the race detector on <code>pkg/keg</code>
+and <code>pkg/tapper</code>
+(<code>.github/workflows/ci.yml:15-18</code>). I ran none of it.</p>
+<p><strong>Deletion and trash</strong> are well covered:
+<code>TestTrashKeepsRemovedNodesRestorable</code> removes a node beside
+a linking node, asserts it no longer exists, appears in the trash with
+its reason, restores with snapshots intact, and purges with the link
+rewritten to node 0 (<code>pkg/keg/trash_test.go:147-210</code>).
+<code>TestRemove_DeletesNodeAndUpdatesDex</code> asserts the removed id
+absent from the link and backlink indexes
+(<code>pkg/keg/keg_test.go:504-538</code>).</p>
+<p><strong>Query filtering</strong> has populated exclusion cases over a
+ten-node fixture
+(<code>pkg/cli/cmd_list_query_test.go:51-73</code>).</p>
+<p><strong>Flight gating</strong> is tested on listings and settings: an
+orientation omits kegs outside the cover, and
+<code>keg_settings_read</code> on an uncovered keg errors until the
+covering flight is named
+(<code>pkg/mcp/session_flight_test.go:226-279</code>). The hubs in these
+tests are stubs that return the cover's kegs, so they test what the
+client sends and renders, not what a server withholds.</p>
+<p>No benchmark, retrieval-quality harness or paper is committed
+(recorded search). Before trusting the cover I would want one test that
+writes a node in a covered and an uncovered keg and asserts
+<code>node_search</code> and <code>node_read</code> return the first and
+refuse the second through a real <code>LocalKeg</code>.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Separate precondition tokens per part of a record.</strong>
+A content hash and a metadata hash let two writers edit different halves
+without a false conflict, and a refusal that returns the current tokens
+turns retry into one call.</li>
+<li><strong>Pin the task context at connection and re-resolve it per
+call.</strong> A root the session cannot replace, descendants the call
+may select, and a lock to recovery tools when activation fails, rather
+than a silent fall back to the account's full reach.</li>
+<li><strong>A trash that records why.</strong> <code>manual</code>,
+<code>merge</code> with the target, and <code>archive-restore</code>
+make an undo legible, and keeping the id reserved stops a move from
+landing on a node someone may restore.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A cap that binds one client surface.</strong> If the CLI and
+the MCP server share a credential and only one applies the cap, the cap
+is a convention, and a parser over shell strings is a weak way to
+enforce a convention. Enforce the cap where the credential is checked,
+or issue the agent a credential the cap is baked into.</li>
+<li><strong>An actor label the caller supplies.</strong> Stricter rules
+for agent writes are worth having; they hold only if the label comes
+from the session rather than from a header the writer can choose.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Tapper suits a team that wants a shared, hand-curated notebook that
+people and agents both edit, with a hosted service doing the storage and
+access control. It is a document store with good concurrency manners,
+not a memory that learns, ranks beliefs or forgets on request. Adopt it
+only if you accept the hub as a dependency you cannot read, and treat
+flights as task focus for a cooperative agent, not as isolation from an
+adversarial one.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does the hub apply the flight cover when a request carries the
+orientation header and the user's credential, independently of the
+client's own check? The client's comments say the hub recomputes
+authority; the code is not here.</li>
+<li>Does the hub honour <code>Tapper-Schema-Actor</code> from any
+authenticated caller, or derive the actor from the token type?</li>
+<li>What does the hub's ranked search index, and does a trashed node
+leave it at removal or at purge?</li>
+<li>Who calls <code>RunSnapshotPolicy</code>, on what schedule, and what
+is the default trash retention?</li>
+<li>Is the hub's source published anywhere under any licence?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Domain library:</strong> <code>pkg/keg/keg_iface.go</code>
+(<code>Keg</code>), <code>pkg/keg/repository.go</code>
+(<code>Repository</code>, <code>Snapshot</code>),
+<code>pkg/keg/keg_local_move.go</code> (<code>remove</code>,
+<code>removeUnchecked</code>), <code>pkg/keg/trash.go</code>,
+<code>pkg/keg/keg_snapshots.go</code>,
+<code>pkg/keg/snapshot_policy.go</code>,
+<code>pkg/keg/keg_query.go</code>, <code>pkg/keg/dex_changes.go</code>,
+<code>pkg/keg/node_stats.go</code>, <code>pkg/keg/schema.go</code>
+(<code>ValidationActor</code>, <code>ResolveValidationMode</code>).</li>
+<li><strong>Remote client:</strong> <code>pkg/keg/keg_remote.go</code>
+(<code>doURL</code>), <code>pkg/keg/orientation.go</code>.</li>
+<li><strong>Service layer:</strong> <code>pkg/tapper/tap.go</code>
+(<code>resolveKegForRoles</code>), <code>pkg/tapper/tap_flight.go</code>
+(<code>enforceFlightTarget</code>), <code>pkg/tapper/flight.go</code>,
+<code>pkg/tapper/tap_search.go</code>,
+<code>pkg/tapper/tap_orient.go</code>,
+<code>pkg/tapper/config.go</code>.</li>
+<li><strong>MCP:</strong> <code>pkg/mcp/session_flight.go</code>
+(<code>middleware</code>), <code>pkg/mcp/tools_write.go</code>,
+<code>pkg/mcp/tools_read.go</code>,
+<code>pkg/mcp/tools_search.go</code>,
+<code>pkg/mcp/tools_trash.go</code>.</li>
+<li><strong>CLI and guard:</strong>
+<code>pkg/cli/keg_target_flags.go</code>,
+<code>pkg/cli/cmd_hook.go</code>, <code>pkg/cli/cmd_launch.go</code>,
+<code>integrations/rendered/claude/tapper-guard/hooks/hooks.json</code>.</li>
+<li><strong>Tests:</strong> <code>pkg/keg/trash_test.go</code>,
+<code>pkg/keg/keg_test.go</code>,
+<code>pkg/cli/cmd_root_flags_test.go</code>,
+<code>pkg/cli/cmd_hook_test.go</code>,
+<code>pkg/cli/cmd_list_query_test.go</code>,
+<code>pkg/mcp/session_flight_test.go</code>,
+<code>pkg/mcp/tools_search_test.go</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> at the tree root of the pinned
+checkout. Each pattern that returned nothing useful was first seen to
+match something in the same tree.</p>
+<ul>
+<li><code>git grep -l -E 'NewLocalKeg\(' -- '*.go' ':!*_test.go'</code>
+— <code>pkg/keg/keg.go</code> only, the definition; every caller is a
+test.</li>
+<li><code>git grep -n 'PgRepo' -- '*.go'</code> — two comments,
+<code>pkg/keg/keg_iface.go:16</code> and
+<code>pkg/keg/keg_operation.go:100</code>; no implementation.</li>
+<li><code>git grep -n 'PurgeTrashed' -- '*.go' ':!*_test.go'</code> —
+the interface, <code>LocalKeg</code> and <code>RemoteKeg</code>; no CLI,
+Tap or MCP caller.</li>
+<li><code>git grep -n 'RunSnapshotPolicy(' -- '*.go' ':!*_test.go'</code>
+— the definition only.</li>
+<li><code>git grep -n 'ValidationContextFromHeaders(' -- '*.go'</code> —
+the definition only; the hub is its caller.</li>
+<li><code>git grep -n -i -E 'approv|pending_review|needs_review|quarantin' -- '*.go' ':!*_test.go'</code>
+— the device-flow login's browser approval and one comment; no review
+state on a node.</li>
+<li><code>git grep -n -i -E 'audit' -- '*.go' ':!*_test.go'</code> —
+tool descriptions and comments; no audit table or event log.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected' -- 'pkg/keg/*.go' ':!*_test.go'</code>
+— input validation comments only.</li>
+<li><code>git grep -n -i -E 'valid_from|validfrom|valid_to|validuntil|valid_until' -- '*.go'</code>
+— no match; control
+<code>git grep -c -E 'Updated' -- pkg/keg/node_stats.go</code>
+matches.</li>
+<li><code>git grep -n -i -E 'embedding|cosine|pgvector' -- '*.go' ':!*_test.go'</code>
+— the model relay in <code>internal/relay</code> only; no vector in the
+memory path.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|citation' -- README.md docs CHANGELOG.md</code>
+— no match; no paper or benchmark is cited.</li>
+<li><code>git ls-files | grep -i -E 'benchmark|eval'</code> — no
+benchmark or eval harness file.</li>
+<li><code>git ls-files | grep -i security</code> —
+<code>pkg/mcp/transfer_security_test.go</code> and
+<code>pkg/tapper/browser_security_test.go</code>; no SECURITY.md at the
+root or under <code>.github</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/jlrickert/tapper/commit/db875d0cea3d82cb1ac9ad5798e6415d795a3444"><code class="commit-id" title="db875d0cea3d82cb1ac9ad5798e6415d795a3444">db875d0c…</code></a>
+— first report, at the v0.48.0 release commit dated 29 October 2026.
+Screened before reading; the auto-run surfaces,
+<code>.claude-plugin</code>, <code>.githooks/pre-commit</code> and the
+tapper-guard <code>hooks.json</code>, were read and not run. Read only;
+nothing installed, built or run. No capability marks.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

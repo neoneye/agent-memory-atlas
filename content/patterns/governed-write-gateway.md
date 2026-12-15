@@ -368,6 +368,8 @@ runtime's own rules, does not.
 
 [kgg](../../systems/knowledge-graph-governance/) is a gateway that sits in front of someone else's store and ships one of its own. Every item in a writer's YAML file is graded by fourteen deterministic checks; held items wait in a proposal file whose approvals count only under the same file content hash and schema fingerprint, and an apply writes in one transaction before one hash-chained audit entry (`kgg/engine.py:156-217`, `kgg/proposals.py:127-150`). Its override is the part to avoid: the changed-belief hold lifts on `supersede: true`, a key in the item the producer wrote, and `--approve-all` on the writing command lifts the others with nothing in the audit entry (`kgg/checks.py:399-407`, `:587`, `kgg/engine.py:203-210`).
 
+[Tapper](../../systems/tapper/) builds its gateway as a cap on the agent's surface and leaves a second surface uncapped by design. MCP calls carry the session's pinned flight, which is checked against the keg before it opens and sent to the hub as a header (`pkg/tapper/tap.go:240-249`, `pkg/keg/keg_remote.go:214-218`). CLI commands set `BypassFlightRestrictions` on every call, and tests pin a read outside the cover and a write above a viewer cap (`pkg/cli/keg_target_flags.go:24-27`, `pkg/cli/cmd_root_flags_test.go:75-96`). The fence is `tapper-guard`, a PreToolUse hook that parses shell strings, calls itself *"not a shell security boundary"*, and has tests recording its gaps (`pkg/cli/cmd_hook.go:111-112`, `pkg/cli/cmd_hook_test.go:66-67`). When two doors share one credential, cap the credential, not the door.
+
 ## Tests to require
 
 - Exercise every adapter against the same invariant suite.
