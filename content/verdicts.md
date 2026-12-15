@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1027 reports.**
+**This page covers all 1028 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9593,3 +9593,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 1,571 lines of Python under src/hippocampus and 860 in six Claude Code client scripts; 21 commits from 27 September to 22 November 2026 by one author under two names; 46 pytest functions committed, over a bag-of-words stand-in for the embedding model.
 - Study when: one person wants Claude Code notes about servers, databases and recipes to follow them across repositories and machines, in files they can edit.
 - Do not copy when: projects or people must not read each other's notes, or a corrected fact must stop being recalled.
+
+### [`reminisce-elixir`](../systems/reminisce-elixir/)
+- Best idea: Bind the owner inside each mutating statement's own match and hash it into the stored key, so a foreign key reads exactly as an unknown one, and test it by driving every write step against a forged key (`lib/reminisce/write.ex:696-714`, `lib/reminisce/keys.ex:5-12`, `test/reminisce/owner_binding_test.exs:125-147`).
+- Second idea: Erasure that redacts a subject's words but keeps the entity, its key and times, writes its record only once nothing is left, and documents each place it does not reach (`lib/reminisce/withdrawal.ex:36-96`, `README.md:730-766`).
+- Biggest risk: The read the code calls bitemporal applies valid and record time at one instant, and `supersede` stamps the wall clock into the old `valid_to`, so a historical correction cannot be asked (`lib/reminisce/read.ex:215-222`, `lib/reminisce/write.ex:423-455`).
+- Second risk: The model chooses both the audience that unlocks a person's memories and the basis that gates review, so two boundaries rest on tool arguments (`lib/reminisce/mcp/server.ex:83`, `:177-205`).
+- Most reusable component: The owner-tagged stored key and the owned-match clause (`lib/reminisce/keys.ex:43`, `lib/reminisce/write.ex:706-714`).
+- Maturity impression: Apache-2.0; 12,232 lines of Elixir in 37 files under lib; 15 commits from 10 October to 14 November 2026, all by NoeticEcho; 380 test declarations in 69 files, run in CI against a TypeDB 3.12.1 service that must be present.
+- Study when: An agent keeps a few thousand deliberate memories per owner and must honour erasure requests with an exact account of what was erased.
+- Do not copy when: You need semantic recall, hundreds of thousands of memories per owner, or a query that asks what was believed at one time about another.

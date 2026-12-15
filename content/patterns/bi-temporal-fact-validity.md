@@ -351,6 +351,8 @@ date *"never decides which of two contradicting edges the graph retires"*
 
 [kgai](../../systems/kgai/) keeps one clock and lets an import overwrite it. `recorded_at` is stamped at append, and a decision's `date`, offered for importing past decisions, replaces it; the Lamport number keeps ingest order but no time (`src/internal/store/store.go:929-931`, `src/internal/engine/engine.go:174-183`). `kg as-of` replays events whose `recorded_at` falls on or before the date (`src/internal/engine/reads.go:695-699`), so an ADR imported in December with a March date appears in an as-of-March graph, and no read can say what the store held in March.
 
+[reminisce](../../systems/reminisce-elixir/) stores both clocks and reads them at one instant. A memory carries `valid_from` and `valid_to` beside `recorded_at` and a `status_changed_at`, and `as_of: t` keeps what was recorded by `t`, valid at `t` and not yet retired at `t` (`lib/reminisce/read.ex:215-222`), which its docstring calls the bitemporal read. The MCP `memory_remember` takes no `valid_from`, so the agent's memories are valid from their write instant, and `supersede` closes the old `valid_to` at the same wall clock unless it ended earlier (`lib/reminisce/write.ex:423-455`, `:854-855`). The default recall tests no validity at all (`lib/reminisce/read.ex:223-225`). It is [Uteke](../../systems/uteke/)'s single-instant read in a TypeDB schema.
+
 ## A third clock
 
 Two clocks answer *what was true* and *what did we believe*. The temporal

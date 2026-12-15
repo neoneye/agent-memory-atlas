@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An Elixir library and stdio MCP
+server on TypeDB: owner-scoped memories with provenance, lexical recall,
+intentions, affects, a versioned persona, and subject withdrawal.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="reminisce — Agent Memory Atlas">
+    <meta property="og:description" content="An Elixir library and stdio
+MCP server on TypeDB: owner-scoped memories with provenance, lexical
+recall, intentions, affects, a versioned persona, and subject
+withdrawal.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="reminisce — Agent Memory Atlas">
+    <meta name="twitter:description" content="An Elixir library and
+stdio MCP server on TypeDB: owner-scoped memories with provenance,
+lexical recall, intentions, affects, a versioned persona, and subject
+withdrawal.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>reminisce — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "reminisce",
+      "description": "An Elixir library and stdio MCP server on TypeDB: owner-scoped memories with provenance, lexical recall, intentions, affects, a versioned persona, and subject withdrawal.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An Elixir memory library on TypeDB that
+never deletes a memory and erases a person's words on request</p>
+          <h1>reminisce</h1>
+          <p class="document-deck">An Elixir library and stdio MCP
+server on TypeDB: owner-scoped memories with provenance, lexical recall,
+intentions, affects, a versioned persona, and subject withdrawal.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/NoeticEcho/reminisce-elixir">
+              <span>Source</span>
+              <strong>NoeticEcho/reminisce-elixir</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/NoeticEcho/reminisce-elixir/commit/6d3ea9801cd1b34a13966e321d949c574f7bf31f" title="6d3ea9801cd1b34a13966e321d949c574f7bf31f">
+              <span>Analyzed revision</span>
+              <code>6d3ea980…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/NoeticEcho--reminisce-elixir" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>NoeticEcho--reminisce-elixir</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE and plugin/LICENSE, agreeing with mix.exs and plugin.json;
+NOTICE credits Snowball stop words (BSD-3-Clause) and gitleaks-derived
+secret rules (MIT); no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>12,232
+lines of Elixir in 37 files under lib; the core is write.ex (1,015
+lines), read.ex (809), persona/write.ex (1,457) and mcp/server.ex
+(1,042), beside a 2,992-line design in docs/spec.md</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>15
+commits from 10 October to 14 November 2026, all by NoeticEcho, each a
+release or a plugin pin; version 0.6.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>380
+test declarations in 69 files, most tagged typedb and run by CI against
+a TypeDB 3.12.1 service, where a missing server fails the run; none run
+for this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>reminisce is an Elixir library, with a stdio MCP server and a Claude
+Code plugin, that keeps the memories an agent or its host chooses to
+keep in a TypeDB database, under an owner. It stores each with its
+basis, sources, derivations and times, ranks recall lexically and
+deterministically, and never deletes a memory: <code>forget</code>
+retires, <code>supersede</code> links, and <code>withdraw</code> erases
+a person's words while keeping the entity. The owner is bound inside
+every write's own match clause, which is the design's strongest
+property. The weakest is time: the function the code calls the
+bitemporal read binds valid time and record time to one instant, and
+<code>supersede</code> writes the wall clock into the old memory's
+<code>valid_to</code>.</p>
+<p>Three later layers sit on the same entity. An
+<strong>intention</strong> is a prospective memory with a due time or
+cues, answered beside recall's results and never among them. An
+<strong>affect</strong> is a memory recording how another was felt,
+which lifts its object's rank within a bound and never its truth. The
+<strong>persona DNA</strong> is a numbered set of strands a keeper sets
+through the host, and no MCP tool writes it.</p>
+<p>The design is written down at unusual length
+(<code>docs/spec.md</code>), including a self-critique that names the
+lexical recall's weakness and the unindexed walk
+(<code>docs/spec.md:585-600</code>). Most of what this report says about
+intent is taken from there and checked against the code.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a record of what the agent or host decided to keep: one
+sentence of content with aspects, a <code>basis</code>
+(<code>observed</code>, <code>told</code>, <code>inferred</code> or
+<code>generated</code>), and the sources and memories it rests on. It is
+candidate evidence, not a verified belief; the README states the library
+<em>"does not judge whether a source is true"</em>
+(<code>README.md:101</code>). Nothing is extracted or summarised by the
+library itself, which calls no model.</p>
+<p>A memory leaves recall by one status change, and never leaves the
+store except through a purge of its subject. The status column holds six
+values (<code>lib/reminisce/schema.ex:36</code>), and every move goes
+through <code>retire</code>, which matches only an active memory
+(<code>lib/reminisce/write.ex:393-421</code>):</p>
+<pre class="text"><code>remember ─► active ─forget──────► inactive | archived | forgotten   words kept
+              │    ─supersede───► superseded, valid_to := now, linked to successor
+              │    ─fulfil──────► archived, outcome fulfilled         (intentions)
+              │    ─host pass───► inactive &quot;decayed&quot; | archived &quot;expired&quot;
+any status but withdrawn ─withdraw(subject)─► withdrawn, words deleted, key and times kept</code></pre>
+<p>Who moves it: the agent, through <code>memory_forget</code> and
+<code>memory_fulfil</code>; the host, through <code>supersede</code>,
+<code>relate</code>, <code>consolidate</code> and <code>withdraw</code>.
+Withdrawal is deliberately not a tool: the MCP server's docstring calls
+it <em>"a person's right, exercised through the host"</em>
+(<code>lib/reminisce/mcp/server.ex:42-43</code>).</p>
+<p>The persona has its own small machine. A version is
+<code>proposed</code>, <code>adopted</code> or <code>declined</code>
+(<code>lib/reminisce/schema.ex:182</code>). <code>persona_set</code>
+writes and adopts a version in one call, <code>persona_propose</code>
+writes a proposal that a later <code>persona_adopt</code> or
+<code>persona_decline</code> resolves, and a proposal goes stale once
+another version is adopted
+(<code>lib/reminisce/persona/write.ex:144-215</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every write lands active; recall reads only active memories with no valid-time test, while as_of applies record time, valid time and retirement at one shared instant</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every write lands active; recall reads only active memories with no valid-time test, while as_of applies record time, valid time and retirement at one shared instant
+flowchart TD
+  w[&quot;remember or&lt;br/&gt;memory_remember&quot;]
+  w --&gt; stamp[&quot;recorded_at = now&lt;br/&gt;valid_from = given,&lt;br/&gt;else now; never given&lt;br/&gt;by memory_remember&quot;]
+  stamp --&gt; act[&quot;status active&quot;]
+  act --&gt; recall[&quot;recall: owner,&lt;br/&gt;audience, status&lt;br/&gt;active; valid time&lt;br/&gt;not tested&quot;]
+  act --&gt; retire[&quot;retire: forget,&lt;br/&gt;supersede, fulfil,&lt;br/&gt;host pass&quot;]
+  retire --&gt; ret[&quot;inactive, archived,&lt;br/&gt;forgotten, superseded&lt;br/&gt;status_changed_at = now&quot;]
+  retire --&gt; close[&quot;supersede only:&lt;br/&gt;valid_to closed at&lt;br/&gt;the same now&quot;]
+  ret --&gt; asof[&quot;as_of t: recorded by t,&lt;br/&gt;valid at t, retired&lt;br/&gt;after t, one t for all&quot;]
+  ret --&gt; wd[&quot;withdraw subject,&lt;br/&gt;host only, any owner&quot;]
+  wd --&gt; gone[&quot;withdrawn: words&lt;br/&gt;deleted; status_changed_at&lt;br/&gt;and reason overwritten&quot;]
+  gone --&gt; purge[&quot;purge confirm: true&lt;br/&gt;subject entity deleted&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The library is a Mix package, <code>reminisce</code> on Hex, that
+talks to a TypeDB 3.12 server through the <code>typedb</code> driver
+over HTTP with Finch (<code>README.md:132-139</code>). A
+<code>Reminisce.Store</code> names the connection, the database and the
+host's options: policy, analyser, aspects, review aspects, page size,
+decay, withdrawal batch and the affect and persona bounds
+(<code>README.md:587-595</code>). Every query passes values through
+TypeQL's <code>given</code> stage (<code>docs/spec.md:92-93</code>).</p>
+<p>The MCP server is the same library behind a JSON-RPC 2.0 reader on
+file descriptor 0, with no MCP library, a 1 MiB line cap and
+back-pressure bounds measured against the real OS process
+(<code>README.md:661-691</code>). From 0.5.2 each GitHub release carries
+it as a self-contained tarball, and the Claude Code plugin's
+<code>install-server</code> unpacks one only if it matches the SHA-256
+pinned in <code>plugin/server.sha256</code>
+(<code>plugin/scripts/install-server:1-30</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>A TypeDB 3.12 server has to be running.
+<code>plugin/typedb/first-run</code> starts one in Docker, bound to
+127.0.0.1, sets the admin password and creates the database
+(<code>README.md:644-659</code>). Nothing else is needed: no model, no
+API key and no embedding service, and it runs offline. The store is not
+a file a person edits, but <code>backup/3</code> writes
+<code>schema.tql</code> and <code>data.jsonl</code>, and backing up,
+restoring and backing up again is byte-identical
+(<code>README.md:51-53</code>). Owners share one database and its
+credentials, so tenants need a database each
+(<code>README.md:113-120</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>Reminisce.Write.remember/3</code>
+(<code>lib/reminisce/write.ex:16-56</code>) normalises the attributes,
+runs <code>gate</code> (secret guard, then the host's policy, then
+per-aspect review, <code>:728-773</code>), and inserts the entity with
+its aspects, facets, cues, sources, derivations and subject in one write
+transaction (<code>:845-904</code>). <code>valid_from</code> is the
+caller's or the store clock, and <code>recorded_at</code> is always the
+store clock (<code>:854-855</code>).</li>
+<li><strong>MCP write.</strong> <code>memory_remember</code> declares no
+<code>valid_from</code> and no <code>reviewed_by</code>, and
+<code>check_args</code> refuses any argument the schema does not list
+(<code>lib/reminisce/mcp/server.ex:72-100</code>,
+<code>:795-803</code>), so a memory written through it is valid from its
+write instant. <code>memory_intend</code> maps <code>not_before</code>
+and <code>expires_at</code> onto <code>valid_from</code> and
+<code>valid_to</code> (<code>:851-870</code>).</li>
+<li><strong>Retrieval.</strong> <code>Read.recall/4</code>
+(<code>lib/reminisce/read.ex:270-365</code>) walks the owner's keys in
+one read transaction (<code>:143-161</code>), with the owner, status and
+audience predicates in <code>walk_query</code> (<code>:209-250</code>),
+then scores with <code>Reminisce.Score.rank/7</code> and applies the
+affect and persona multipliers.</li>
+<li><strong>Correction.</strong> <code>forget/4</code>
+(<code>lib/reminisce/write.ex:277-299</code>) and
+<code>supersede/4</code> (<code>:60-106</code>) both end in
+<code>retire</code> (<code>:393-421</code>); supersede also runs
+<code>close_valid</code> (<code>:423-455</code>), links the pair and
+copies the old memory's subjects to the new one
+(<code>:246-258</code>).</li>
+<li><strong>Erasure.</strong> <code>Withdrawal.withdraw</code> redacts a
+subject's memories in batches and writes a <code>withdrawal</code>
+record only when none is left
+(<code>lib/reminisce/withdrawal.ex:36-96</code>); <code>purge/3</code>
+needs <code>confirm: true</code>
+(<code>lib/reminisce.ex:302-314</code>).</li>
+<li><strong>Background.</strong> None scheduled.
+<code>Decay.consolidate/3</code>
+(<code>lib/reminisce/decay.ex:113-150</code>) is one write transaction
+per owner and interval end that the host calls.</li>
+<li><strong>Explanation.</strong> <code>Why</code> builds sources,
+ancestors, supersession, contradictions, a two-entry status history and
+the withdrawal state (<code>lib/reminisce/why.ex:38-72</code>,
+<code>:415-422</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>memory      memory_key (tag:key), owner_kind, owner_key, content?, aspect+, facet*,
+            basis, confidence?, salience, recall_count, last_recalled_at?,
+            valid_from, valid_to?, occurred_at?, due_at?, recorded_at,
+            status, status_reason?, status_changed_at?, reviewed_by?,
+            cue*, intention_outcome?, valence?, arousal?, felt_by?, unslowed_salience?,
+            strand_kind?, strand_name?
+source      reference                         subject   subject_ref
+withdrawal  withdrawal_key, reason, record_count, recorded_at
+pass        pass_key, owner, interval_end, record_count, recorded_at
+persona_version  number, base?, persona_status, basis, set_by?, proposed_by?,
+                 reviewed_by?, reason, recorded_at, status_changed_at?
+relations   sourcing, derivation, supersession, contradiction, causation,
+            association, concerning(consent_scope, affect_scope?, persona_scope?),
+            fulfilment, affect, persona_strand, persona_parent, persona_reading</code></pre>
+<p>The schema is data in <code>lib/reminisce/schema.ex:19-233</code>,
+kept by release and only ever added to. A memory has four times:
+<code>valid_from</code> and <code>valid_to</code> for validity,
+<code>occurred_at</code> for the event, <code>recorded_at</code> for
+when the store learned it, and one <code>status_changed_at</code> for
+the latest retirement. The last is single-valued, so a superseded memory
+that is later withdrawn loses the time and reason of its supersession
+(<code>lib/reminisce/withdrawal.ex:183-187</code>); the supersession
+relation itself survives.</p>
+<p>Scope is two keys. The owner is on every memory, and the stored key
+is <code>tag:key</code> with a tag of 16 hex digits from a SHA-256 over
+owner and key (<code>lib/reminisce/keys.ex:5-12</code>,
+<code>:43</code>). The subject is a separate entity linked by
+<code>concerning</code> with a consent scope, and is not per owner
+(<code>README.md:116-118</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Recall is lexical and exhaustive. The walk reads every key of the
+owner that passes the status and audience predicates, sorted, then
+fetches the memories by key a page at a time, all in one read
+transaction (<code>lib/reminisce/read.ex:122-161</code>). Each candidate
+is scored by integer idf over the query terms the default analyser folds
+for English and Russian, a focus part capped at half the smallest
+query-term weight, and, after that, an affect multiplier and a persona
+lift (<code>lib/reminisce/score.ex:1-60</code>). Ties break by key, and
+the same store and query give the same order whatever the insertion
+order (<code>docs/spec.md:90-91</code>).</p>
+<p>Nothing is indexed, so recall's cost is the owner's whole store. The
+README measured 2.1–2.2 s at 10,000 memories and 27–30 s at 100,000 on
+one 4-core virtual machine, with committed raw outputs in
+<code>bench/results/</code> (<code>README.md:794-821</code>). The
+<code>Reminisce.Similarity</code> port has no implementation outside
+tests.</p>
+<p><strong>The default recall applies no valid-time test.</strong>
+Without <code>as_of</code>, the walk filters on
+<code>status "active"</code> alone
+(<code>lib/reminisce/read.ex:223-225</code>). An active memory whose
+<code>valid_to</code> has passed is still a candidate, and only affects
+and intentions check their windows at the recall's time
+(<code>:431-437</code>, <code>lib/reminisce/due.ex:181</code>).</p>
+<p><strong><code>as_of</code> uses one instant for both axes.</strong>
+With <code>as_of: t</code> the walk keeps a memory recorded by
+<code>t</code>, valid at <code>t</code>, and not retired by
+<code>t</code> (<code>lib/reminisce/read.ex:215-222</code>);
+<code>Reminisce.as_of/4</code>'s docstring calls this <em>"The
+bitemporal read"</em> (<code>lib/reminisce.ex:316-318</code>). No read
+asks what the store believed at one time about validity at another, so
+"what held last March" can only be asked with what was known last
+March.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A write is synchronous: one TypeDB write transaction, after which the
+next recall sees the memory. The agent blocks only on that transaction
+and the guards before it. No model runs and nothing deduplicates
+content; a caller key makes a retry idempotent
+(<code>lib/reminisce/write.ex:28-49</code>).</p>
+<p>The gate runs in a fixed order. Size caps come first, then the secret
+guard over every string as it will be stored, whose rules derive from
+gitleaks' defaults (<code>lib/reminisce/secret_guard.ex</code>,
+<code>NOTICE</code>), then the host's
+<code>Reminisce.Policy.check/2</code>, which may answer
+<code>:ok</code>, <code>{:hold, :review}</code> or
+<code>{:refuse, rule}</code>
+(<code>lib/reminisce/policy.ex:13-20</code>). A hold is not stored:
+without a <code>reviewed_by</code> the write is refused with
+<code>{:error, {:held, :review}}</code>
+(<code>lib/reminisce/write.ex:759-773</code>). A <code>generated</code>
+memory with a confidence is refused unless it names a reviewer
+(<code>lib/reminisce/attrs.ex:322-323</code>).</p>
+<p>The pass the host runs is a whole-owner rewrite.
+<code>consolidate</code> walks every active memory of the owner, writes
+a new <code>salience</code> for each, deactivates those below
+<code>inactive_below</code> when set, expires intentions past
+<code>valid_to</code>, and erases affects past retention, in one
+transaction recorded by a <code>pass</code> entity
+(<code>lib/reminisce/decay.ex:113-150</code>, <code>:319-364</code>).
+Its cost scales with the store, not with the interval's activity.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server exposes eight tools: <code>memory_remember</code>,
+<code>memory_intend</code>, <code>memory_affect</code>,
+<code>memory_recall</code>, <code>memory_fulfil</code>,
+<code>memory_forget</code>, <code>memory_why</code> and
+<code>memory_persona</code>
+(<code>lib/reminisce/mcp/server.ex:13-24</code>). One server is one
+owner, fixed at start; a call with <code>owner</code>,
+<code>owner_kind</code> or <code>owner_key</code> is refused as
+<code>owner_is_fixed</code> (<code>:8-11</code>, <code>:774-775</code>).
+No tool withdraws, and none writes the persona (<code>:31-43</code>).
+<code>memory_affect</code> fixes the basis at <code>generated</code>, so
+a tool result claiming to be a person cannot become that person's report
+(<code>:26-29</code>).</p>
+<p>The connection keeps a <code>Reminisce.Focus</code> as process state:
+earlier queries' terms, the memories recalled and their sources, fading
+by turn and never stored. The first successful recall is told of
+<code>session_start</code>, which can fire intentions cued on it
+(<code>:872-890</code>). Tool descriptions frame due notes, affects and
+persona strands as data rather than instructions.</p>
+<p>The plugin adds four skills. <code>remember</code> tells the model
+that nothing it stores is deleted and to tell the user what it kept.
+<code>owner-and-scope</code> tells it to recall with a subject <em>"only
+when the user's task is about them"</em>
+(<code>plugin/skills/owner-and-scope/SKILL.md:42-44</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The owner boundary is held in the query, not in a
+precheck.</strong> Each write that matches a memory by key matches its
+owner in the same clause, and the code says the earlier read-side checks
+only produce precise errors
+(<code>lib/reminisce/write.ex:696-714</code>). A test forges a memory
+with another owner's stored key and drives every write step against it,
+asserting the store is unchanged
+(<code>test/reminisce/owner_binding_test.exs:125-147</code>).</p>
+<p><strong>The audience boundary is the caller's argument.</strong> A
+memory about a subject is shown only when recall names that subject
+(<code>lib/reminisce/read.ex:227-241</code>), and
+<code>memory_recall</code> takes <code>subject</code> from the model
+(<code>lib/reminisce/mcp/server.ex:177-205</code>). The plugin's
+instruction to use it only when the task is about that person is prose.
+Contrast <a href="../amemhq-amem/">amem</a>, which derives the person
+from the host and refuses a tool argument naming anyone else.</p>
+<p><strong>The basis is self-declared over MCP.</strong>
+<code>memory_remember</code> requires <code>basis</code> and accepts any
+of the four values (<code>lib/reminisce/mcp/server.ex:65</code>,
+<code>:83</code>). Its description says model output is
+<code>generated</code>, but nothing derives it, so a model can store its
+own inference as <code>observed</code> or <code>told</code>. That
+sidesteps the confidence-needs-review rule and <code>due_bases</code>,
+which keeps <code>observed</code> intentions from coming due by default
+(<code>README.md:259-262</code>).</p>
+<p><strong>Withdrawal is subject-wide and admits a race.</strong>
+<code>withdraw/4</code> takes a subject and no owner, and reaches every
+owner's memories of it, which the README states and a test pins
+(<code>README.md:116-118</code>,
+<code>test/reminisce/scope_test.exs:89-103</code>). A memory written
+while the last batch commits stays visible, and <code>why</code> answers
+<code>withdrawal: :missed</code> for it
+(<code>README.md:760-766</code>). The erasure section lists keys,
+unlinked mentions, backups, host copies and disk as out of reach
+(<code>README.md:730-766</code>).</p>
+<p><strong>Bitemporal — withheld.</strong> Valid time and record time
+are both stored, and the importer sets <code>valid_from</code> from a
+record's <code>created_at</code>
+(<code>lib/reminisce/import/jsonl.ex:26</code>, <code>:141</code>).
+Three things fall short of the mark. The agent's main write tool cannot
+set valid time, so it is the write clock; <code>supersede</code> closes
+the old <code>valid_to</code> at the same clock
+(<code>lib/reminisce/write.ex:423-455</code>); and <code>as_of</code>
+applies both axes at one instant. <a href="../uteke/">Uteke</a> has the
+same single-instant read; <a href="../ai-knot/">ai-knot</a> closes a
+superseded value at its successor's event time instead.</p>
+<p><strong>Audit log — withheld.</strong> <code>why</code> reports a
+status history of two entries built from the row
+(<code>lib/reminisce/why.ex:415-422</code>), the latest
+<code>status_changed_at</code> is overwritten by withdrawal, and
+<code>pass</code> and <code>withdrawal</code> records count operations
+without naming what changed. The supersession and derivation relations
+are kept forever, which is provenance, not a mutation log.</p>
+<p><strong>Human review — withheld.</strong> <code>reviewed_by</code>,
+<code>persona_set_by</code> and <code>persona_proposed_by</code> are
+strings the caller passes, and <code>persona_adopt</code> records them
+without checking who called
+(<code>lib/reminisce/persona/write.ex:144-174</code>). The MCP agent
+cannot reach any persona writer, which is a real boundary, but the
+proposer the README names is a host pass using the same Elixir API as
+the keeper. A policy hold refuses the write rather than queueing it, so
+nothing waits for a person.</p>
+<p><strong>Tombstone — withheld.</strong> A forgotten memory keeps its
+words and status, and nothing compares new content against it, so the
+same sentence can be remembered again as a new active memory. After an
+affect withdrawal, a new affect concerning that subject needs
+<code>reviewed_by</code> (<code>README.md:388-389</code>): that is keyed
+on the subject, not on the value.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>CI runs format, warnings-as-errors and the whole suite against a
+TypeDB 3.12.1 service, with <code>REMINISCE_REQUIRE_TYPEDB=1</code> so a
+missing server fails the run rather than skipping it
+(<code>.github/workflows/ci.yml:14-59</code>,
+<code>test/test_helper.exs:86-98</code>). A second job runs the oldest
+supported Elixir and OTP. I installed, built and ran nothing.</p>
+<p><code>test/criteria/</code> holds one file per readiness criterion in
+<code>docs/spec.md</code> §9 and its appendices: round trip, nothing
+deleted over 1,000 random operations, withdrawal absent from backups and
+outputs, 48 secret shapes, deterministic recall over 50 shuffled
+insertion orders, the MCP owner, the persona's immunity to injected
+text, and more (<code>README.md:823-891</code>). Several take a guard
+out through a <code>guards_off</code> seam and assert the answer
+changes, so the guard is shown to be what holds
+(<code>lib/reminisce/read.ex:261-268</code>).</p>
+<p>The negative cases that earn the mark are populated. Two memories
+match <em>"ferries"</em>, one is retired through
+<code>memory_forget</code>, and recall must answer exactly
+<code>["b"]</code> (<code>test/plugin/skills_test.exs:529-554</code>). A
+memory about <code>ana</code> is found for audience <code>ana</code> and
+must be absent for audience <code>ben</code> over the same store
+(<code>test/criteria/c13_focus_test.exs:287-317</code>). The MCP owner
+test's final recall asserts only an absence with no positive control, so
+it would pass on an empty answer
+(<code>test/criteria/c8_mcp_test.exs:569-583</code>).</p>
+<p>Criterion 7 measures recall on held-out query and record pairs, and
+the README says the same hand wrote both
+(<code>README.md:842-847</code>). No paper is cited. No test covers an
+<code>as_of</code> question whose valid time and record time differ.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Bind the tenant key inside the mutating statement
+itself.</strong> Precheck for a good error, but let the write's own
+match be what keeps it off another owner's row, and test it with a
+forged key.</li>
+<li><strong>Hash the owner into the stored key,</strong> so another
+owner's key answers exactly as an unknown one and no lookup leaks
+existence.</li>
+<li><strong>Write the erasure's limits beside the erasure.</strong>
+Keys, unlinked mentions, backups, host copies, disk and the
+concurrent-write window, each named.</li>
+<li><strong>Fix the basis of anything a model writes about a
+person</strong> at the tool boundary, as <code>memory_affect</code>
+does, rather than asking the model to label it.</li>
+<li><strong>Ship a test seam per guard</strong> and assert the answer
+changes with the guard removed.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>One instant for both clocks.</strong> Take
+<code>valid_at</code> and <code>known_at</code> as separate arguments,
+or the store cannot say when it learned a fact was wrong.</li>
+<li><strong>Closing validity at the correction's wall clock.</strong>
+Close it at the successor's stated start, or leave it to the
+caller.</li>
+<li><strong>An audience parameter on the model's tool.</strong> Derive
+the person from the host's session, or the boundary is a request.</li>
+<li><strong>A self-declared basis.</strong> If provenance gates
+behaviour, the server should set it from the channel, not accept it from
+the caller.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team already willing to run TypeDB, building an agent
+that keeps thousands of deliberate memories per owner and has to honour
+erasure requests with a defensible account of what was erased. The
+determinism and the written invariants make it auditable. It does not
+suit an owner with hundreds of thousands of memories, anyone who needs
+semantic recall now, or a multi-tenant service on one database. Anyone
+who needs historical correction ("what did we believe in March about
+February") should treat <code>as_of</code> as a snapshot read, not a
+bitemporal one.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will <code>as_of</code> take separate valid and record instants, and
+will <code>supersede</code> accept the successor's start as the close of
+the old <code>valid_to</code>?</li>
+<li>Should default recall drop an active memory whose
+<code>valid_to</code> has passed?</li>
+<li>Will <code>memory_remember</code> derive <code>basis</code> for
+model output, as <code>memory_affect</code> does, rather than accept
+it?</li>
+<li>Is a held write meant to be queued for a person at some point, or is
+refusal the design?</li>
+<li>How does recall behave once the <code>Similarity</code> port has an
+implementation and the judge <code>docs/spec.md</code> §2.1 calls
+for?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>lib/reminisce/schema.ex</code>,
+<code>lib/reminisce/keys.ex</code>, <code>lib/reminisce/db.ex</code>,
+<code>lib/reminisce/store.ex</code>,
+<code>lib/reminisce/backup.ex</code>.</li>
+<li><strong>Write path:</strong> <code>lib/reminisce/write.ex</code>,
+<code>lib/reminisce/attrs.ex</code>,
+<code>lib/reminisce/secret_guard.ex</code>,
+<code>lib/reminisce/policy.ex</code>,
+<code>lib/reminisce/limits.ex</code>,
+<code>lib/reminisce/import/jsonl.ex</code>.</li>
+<li><strong>Retrieval:</strong> <code>lib/reminisce/read.ex</code>,
+<code>lib/reminisce/score.ex</code>,
+<code>lib/reminisce/focus.ex</code>, <code>lib/reminisce/due.ex</code>,
+<code>lib/reminisce/analyser/default.ex</code>,
+<code>lib/reminisce/why.ex</code>.</li>
+<li><strong>Correction and erasure:</strong>
+<code>lib/reminisce/withdrawal.ex</code>,
+<code>lib/reminisce/decay.ex</code>.</li>
+<li><strong>Affects and persona:</strong>
+<code>lib/reminisce/affect.ex</code>,
+<code>lib/reminisce/persona/write.ex</code>,
+<code>lib/reminisce/persona/read.ex</code>.</li>
+<li><strong>MCP and plugin:</strong>
+<code>lib/reminisce/mcp/server.ex</code>,
+<code>lib/reminisce/mcp/cli.ex</code>,
+<code>plugin/.claude-plugin/plugin.json</code>,
+<code>plugin/scripts/install-server</code>,
+<code>plugin/skills/</code>.</li>
+<li><strong>Tests and benchmarks:</strong> <code>test/criteria/</code>,
+<code>test/reminisce/</code>, <code>test/plugin/skills_test.exs</code>,
+<code>bench/</code>, <code>.github/workflows/ci.yml</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root of the checkout at the pin. Each pattern was
+first checked against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'audit|journal|event_log' -- .</code> — hits
+only in test fixtures and an intention test's cue words; no audit,
+journal or event-log table or writer in <code>lib</code>. Control:
+<code>git grep -c -i -E 'audit' -- test</code> matches.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected' -- lib</code>
+— two hits, both the importer's <code>rejected_approach</code> record
+kind; no tombstone.</li>
+<li><code>git grep -n -i -E 'embedding|vector|cosine' -- lib</code> —
+docstrings about omitting a host's embedding from backups, and the
+<code>Similarity</code> port's moduledoc; no vector arm.</li>
+<li><code>git grep -n -E 'behaviour Reminisce.Similarity|@impl Reminisce.Similarity' -- .</code>
+— four hits, all in test files; no implementation of the similarity port
+in <code>lib</code>.</li>
+<li><code>git grep -n -E 'send_after|:timer\.|cron|use GenServer' -- .</code>
+— <code>:timer.tc</code> in two bench files and <code>cron</code> in the
+README and spec saying there is none; no scheduler in
+<code>lib</code>.</li>
+<li><code>git grep -n 'reviewed_by' -- lib/reminisce/mcp</code> — one
+hit, the docstring saying <code>memory_affect</code> takes no
+<code>reviewed_by</code>; no MCP tool accepts a reviewer.</li>
+<li><code>git grep -n -E 'persona_(set|propose|adopt|decline|fork|read)\(' -- lib/reminisce/mcp</code>
+— no match; no MCP path calls a persona writer.</li>
+<li><code>git grep -n -E 'valid_(from|to)' -- lib/reminisce/read.ex</code>
+— <code>:218-219</code> (the <code>as_of</code> walk),
+<code>:432-433</code> (affects) and <code>:530</code> (contradiction
+claims); the default walk has no valid-time predicate.</li>
+<li><code>git ls-files | grep -i -c security</code> — 0; no SECURITY.md
+in the tree.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|citation' -- .</code> — no
+match; no paper is cited.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/NoeticEcho/reminisce-elixir/commit/6d3ea9801cd1b34a13966e321d949c574f7bf31f"><code class="commit-id" title="6d3ea9801cd1b34a13966e321d949c574f7bf31f">6d3ea980…</code></a>
+— first report, at 6d3ea98 (the 0.6.0 commit that pins the plugin's
+server, dated 14 November 2026). Three marks: <code>trust_state</code>,
+<code>scope_enforced</code> and <code>negative_eval</code>;
+<code>bitemporal</code>, <code>audit_log</code>,
+<code>human_review</code> and <code>tombstone</code> withheld with the
+reasons in <a href="#9-reliability-safety-and-trust">section 9</a>.
+Screened before reading: the marketplace and plugin manifests are
+auto-run surfaces and were not run, and there is no SECURITY.md. Read
+with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

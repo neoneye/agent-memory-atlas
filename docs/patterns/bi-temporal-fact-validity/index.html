@@ -1184,6 +1184,22 @@ falls on or before the date
 (<code>src/internal/engine/reads.go:695-699</code>), so an ADR imported
 in December with a March date appears in an as-of-March graph, and no
 read can say what the store held in March.</p>
+<p><a href="../../systems/reminisce-elixir/">reminisce</a> stores both
+clocks and reads them at one instant. A memory carries
+<code>valid_from</code> and <code>valid_to</code> beside
+<code>recorded_at</code> and a <code>status_changed_at</code>, and
+<code>as_of: t</code> keeps what was recorded by <code>t</code>, valid
+at <code>t</code> and not yet retired at <code>t</code>
+(<code>lib/reminisce/read.ex:215-222</code>), which its docstring calls
+the bitemporal read. The MCP <code>memory_remember</code> takes no
+<code>valid_from</code>, so the agent's memories are valid from their
+write instant, and <code>supersede</code> closes the old
+<code>valid_to</code> at the same wall clock unless it ended earlier
+(<code>lib/reminisce/write.ex:423-455</code>, <code>:854-855</code>).
+The default recall tests no validity at all
+(<code>lib/reminisce/read.ex:223-225</code>). It is <a
+href="../../systems/uteke/">Uteke</a>'s single-instant read in a TypeDB
+schema.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision
