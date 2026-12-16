@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 99 systems of
-1037 carry the mark, and <a
+1038 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -293,7 +293,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>99 systems of
-1037 in the atlas carry the mark.</strong> The
+1038 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2821,6 +2821,18 @@ duplicate and recall keeps it hidden
 reads, so the same text stored again is recalled again
 (<code>src/agent_mem_bridge/repository.py:564-623</code>). No committed
 test covers either case.</p>
+<p><a href="../../systems/nyx/">Nyx</a> keys its tombstone on a hash of
+timestamp, sender and text, and its own history import walks past it.
+Forget blanks the hub row's <code>text</code> and
+<code>content_hash</code> and writes <code>tombstones(mem_id, …)</code>,
+which repair and rebuild honour
+(<code>nexsandglass/core/memid.py:476-479</code>,
+<code>:835-853</code>). <code>hermes nyx import</code> treats a message
+as already present only if a row with <code>deleted_at IS NULL</code>
+carries the same hash, and a session recorded live has no import
+watermark (<code>nexsandglass/history_import.py:192-218</code>).
+Importing that session writes the forgotten message back as a new
+record. No committed test imports after a forget.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li><strong>Run the laundering sequence</strong>: reject a value,

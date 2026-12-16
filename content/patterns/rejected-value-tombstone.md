@@ -1209,6 +1209,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 [Agent Memory Bridge](../../systems/agent-memory-bridge/) gets a value-keyed refusal for revised text by accident of its dedup, and loses it on forget. `store` matches the exact content hash against every row in the namespace, superseded ones included, so re-storing a revised decision's text returns the predecessor as a duplicate and recall keeps it hidden (`src/agent_mem_bridge/repository.py:286-296`, `src/agent_mem_bridge/recall_eligibility.py:128-157`). `forget` deletes the row and writes `memory_tombstones` keyed on the id, which no write path reads, so the same text stored again is recalled again (`src/agent_mem_bridge/repository.py:564-623`). No committed test covers either case.
 
+[Nyx](../../systems/nyx/) keys its tombstone on a hash of timestamp, sender and text, and its own history import walks past it. Forget blanks the hub row's `text` and `content_hash` and writes `tombstones(mem_id, …)`, which repair and rebuild honour (`nexsandglass/core/memid.py:476-479`, `:835-853`). `hermes nyx import` treats a message as already present only if a row with `deleted_at IS NULL` carries the same hash, and a session recorded live has no import watermark (`nexsandglass/history_import.py:192-218`). Importing that session writes the forgotten message back as a new record. No committed test imports after a forget.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1037 reports.</strong></p>
+<p><strong>This page covers all 1038 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43144,6 +43144,40 @@ over MCP with no service and no key.</li>
 <li>Do not copy when: agents sharing a server do not trust each other, a
 corrected memory must keep its earlier value, or the audit must say
 which memory changed.</li>
+</ul>
+<h3 id="nyx"><a href="../systems/nyx/"><code>nyx</code></a></h3>
+<ul>
+<li>Best idea: Trust bound at the write from the sender and carried by
+minimum through every derivation, so a tool's sentence cannot become a
+rule through promotion, extraction or summary, while tainted text stays
+on record and is withheld at both recall layers.</li>
+<li>Second idea: Facts that record whether their start time was stated
+or assumed, close an open interval in place, and retract a version only
+when a known end moves, so <code>as_of</code> with <code>known_at</code>
+answers what Nyx believed at a past instant.</li>
+<li>Biggest risk: On MCP the trust boundary is caller-supplied:
+<code>memory_observe</code> takes <code>source</code>,
+<code>sandglass_import</code> binds the sender written in each file
+line, and <code>sandglass_thread_add</code> writes facts about the user
+with no source at all.</li>
+<li>Second risk: The tombstone is keyed on a hash of timestamp, sender
+and text, and <code>hermes nyx import</code> dedups against live rows
+only, so a forgotten message comes back as a new record.</li>
+<li>Most reusable component:
+<code>nexsandglass/engram/loops/temporal_fact.py</code>
+(<code>record_fact</code>, <code>_believed</code>, <code>as_of</code>,
+<code>known_at</code>, <code>belief_timeline</code>), standard library
+only, with <code>tests/test_bitemporal.py</code>.</li>
+<li>Maturity impression: MIT, 36,619 lines of Python in 129 modules, 585
+commits from 8 June to 4 December 2026, 943 committed test functions run
+in CI on Python 3.10 to 3.13 plus a Windows erasure job; the README's
+retrieval numbers recompute from committed result files.</li>
+<li>Study when: You need one person's memory to be correctable and
+forgettable, with provenance that survives derivation and a fact history
+that can answer "what did you think then".</li>
+<li>Do not copy when: You serve several users or projects from one
+store, or expose memory writes to a model over MCP without first fixing
+where the source comes from.</li>
 </ul>
         </article>
       </div>

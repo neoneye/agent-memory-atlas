@@ -1258,6 +1258,21 @@ source's write time
 <code>valid_at</code> after that instant drops a summary that may still
 be true. A supersede through <code>memory_store</code> closes no window
 at all.</p>
+<p><a href="../../systems/nyx/">Nyx</a> records whether a start time was
+said or assumed. <code>record_fact</code> stores <code>valid_from</code>
+as <code>stated</code> when the rule extractor parsed a start from the
+sentence, and as <code>assumed</code>, equal to
+<code>recorded_at</code>, otherwise; a new value closes the open
+interval in place with <code>closed_at</code>, and only a correction to
+a closed interval retracts a version
+(<code>nexsandglass/engram/loops/temporal_fact.py:267-444</code>). Every
+read goes through one subquery that rewrites <code>valid_until</code> to
+what was known at <code>known_at</code>, so the agent's
+<code>nyx_belief</code> answers both what was true and what Nyx believed
+then (<code>:490-500</code>,
+<code>nexsandglass/core/memory_provider.py:1213-1249</code>). A replayed
+old conversation is filed as history and does not displace a value
+learned later (<code>:348-369</code>).</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

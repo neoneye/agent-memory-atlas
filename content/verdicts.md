@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1037 reports.**
+**This page covers all 1038 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9693,3 +9693,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 55,156 lines of C# in 192 files under `src`; 269 commits from 27 February to 20 November 2026, 213 by one author; 1,921 xUnit cases in 198 files run in CI on push with five benchmark categories excluded, plus a nightly benchmark job against committed baselines. No paper.
 - Study when: a .NET host needs an embeddable memory engine with a real tenant model, or a single developer wants fast local hybrid recall over MCP with no service and no key.
 - Do not copy when: agents sharing a server do not trust each other, a corrected memory must keep its earlier value, or the audit must say which memory changed.
+
+### [`nyx`](../systems/nyx/)
+- Best idea: Trust bound at the write from the sender and carried by minimum through every derivation, so a tool's sentence cannot become a rule through promotion, extraction or summary, while tainted text stays on record and is withheld at both recall layers.
+- Second idea: Facts that record whether their start time was stated or assumed, close an open interval in place, and retract a version only when a known end moves, so `as_of` with `known_at` answers what Nyx believed at a past instant.
+- Biggest risk: On MCP the trust boundary is caller-supplied: `memory_observe` takes `source`, `sandglass_import` binds the sender written in each file line, and `sandglass_thread_add` writes facts about the user with no source at all.
+- Second risk: The tombstone is keyed on a hash of timestamp, sender and text, and `hermes nyx import` dedups against live rows only, so a forgotten message comes back as a new record.
+- Most reusable component: `nexsandglass/engram/loops/temporal_fact.py` (`record_fact`, `_believed`, `as_of`, `known_at`, `belief_timeline`), standard library only, with `tests/test_bitemporal.py`.
+- Maturity impression: MIT, 36,619 lines of Python in 129 modules, 585 commits from 8 June to 4 December 2026, 943 committed test functions run in CI on Python 3.10 to 3.13 plus a Windows erasure job; the README's retrieval numbers recompute from committed result files.
+- Study when: You need one person's memory to be correctable and forgettable, with provenance that survives derivation and a fact history that can answer "what did you think then".
+- Do not copy when: You serve several users or projects from one store, or expose memory writes to a model over MCP without first fixing where the source comes from.

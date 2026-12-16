@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local single-user memory layer
+for Hermes and MCP that binds a trust signal to each write and keeps
+user facts on two time axes.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Nyx — Agent Memory Atlas">
+    <meta property="og:description" content="A local single-user memory
+layer for Hermes and MCP that binds a trust signal to each write and
+keeps user facts on two time axes.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Nyx — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local single-user memory
+layer for Hermes and MCP that binds a trust signal to each write and
+keeps user facts on two time axes.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Nyx — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Nyx",
+      "description": "A local single-user memory layer for Hermes and MCP that binds a trust signal to each write and keeps user facts on two time axes.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Source-bound trust and a bi-temporal fact
+graph for one person's agent</p>
+          <h1>Nyx</h1>
+          <p class="document-deck">A local single-user memory layer for
+Hermes and MCP that binds a trust signal to each write and keeps user
+facts on two time axes.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/sixgodgit/nyx">
+              <span>Source</span>
+              <strong>sixgodgit/nyx</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/sixgodgit/nyx/commit/b97fec5b67b0fac7cfd7556e864c653090869d5e" title="b97fec5b67b0fac7cfd7556e864c653090869d5e">
+              <span>Analyzed revision</span>
+              <code>b97fec5b…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/sixgodgit--nyx" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>sixgodgit--nyx</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE (copyright NexSandglass and sixgodgit), agreeing with
+pyproject.toml; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>36,619
+lines of Python in 129 modules under nexsandglass, plus about 1,200 in
+the Hermes provider and plugin packages; the memory core is memid.py
+(1,216 lines), provenance.py (390), temporal_fact.py (761), erasure.py
+(854), quarantine.py (776), orchestrator.py (1,337) and
+memory_provider.py (1,727)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>585
+commits from 8 June to 4 December 2026, 385 of them authored as NexLSL
+(the NexSandglass original) and the rest as Claude, sxgd, Rex Zhang,
+sixgod and one other; the pin is five commits after the v7.26.1
+tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>943
+test functions in 105 files under tests/, run by CI on Python 3.10 to
+3.13 plus a Windows erasure job; committed retrieval results for
+LongMemEval-S, LoCoMo and BEAM under benchmarks/results</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Nyx is a local, single-user memory layer for one person's agent,
+shipped as a <a href="../hermes-agent/">Hermes</a> memory provider, a
+stdio MCP server and a Python API. It began as NexSandglass under MIT in
+June 2026 and keeps that package name. Every message is appended to a
+journal with a stable id, and a trust signal is bound to it at write
+from the caller's sender: <code>trusted</code>, <code>unverified</code>
+or <code>tainted</code>. Only trusted owner statements become profile
+items, rules or facts about the user. Those facts sit on two time axes,
+with a start time parsed from the sentence kept apart from when Nyx
+learned it. Writes make no model call by default.</p>
+<p>The notable work is in the write path's discipline. Derived memory
+may not be more trusted than its source, deletion reaches seven stores
+and is checked by a verifier with a failing control, and the bi-temporal
+graph can answer what Nyx believed in April. The weakness is that the
+trust boundary is a string the MCP caller supplies.
+<code>memory_observe</code> takes a <code>source</code> argument
+documented as <code>mcp/user/assistant</code>, so a model can write as
+the owner. Two more MCP tools write owner facts or owner-attributed
+lines without it. A message the user forgot also returns through
+<code>hermes nyx import</code>, whose dedup skips deleted rows.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is first a <strong>raw record</strong>: one journal line,
+<code>ts | sender | text</code>, with a <code>mem_id</code> derived from
+those three fields (<code>nexsandglass/core/memid.py:476-479</code>).
+Everything else is a view built from records and tied back to one by
+<code>source_mem_id</code>: engram rows, profile items, follow-ups,
+entity rows and fact triples.</p>
+<p><strong>Belief is decided at write, by origin.</strong>
+<code>provenance.assess</code> maps the sender to an origin class
+(<code>user</code> is principal, <code>agent</code>, <code>mcp</code>
+and <code>fact_store</code> are inferred, unknown is external) and caps
+trust when a regex screen finds an injection or a high-risk instruction
+from a non-owner (<code>nexsandglass/core/provenance.py:77-91</code>,
+<code>:189-209</code>). The result is one of three signals stored in
+<code>provenance</code> beside the record
+(<code>nexsandglass/core/provenance.py:258-292</code>). Nothing moves a
+record between signals afterwards. Derivation takes the minimum of its
+parents (<code>nexsandglass/core/provenance.py:212-227</code>).</p>
+<ul>
+<li><code>tainted</code> stays in the journal and goes no further.
+<code>FormationRouter.observe</code> returns before promotion
+(<code>nexsandglass/runtime/orchestrator.py:370-377</code>), and recall
+withholds any hit traced to it
+(<code>nexsandglass/runtime/orchestrator.py:973-1008</code>).</li>
+<li><code>unverified</code> may be promoted and recalled, prefixed
+<code>(unverified · source: …)</code>, and is demoted from
+<code>procedural</code> or <code>identity</code> to
+<code>semantic</code>, so it can never become a rule
+(<code>nexsandglass/runtime/orchestrator.py:383-386</code>,
+<code>:412-414</code>).</li>
+<li><code>trusted</code> is the only signal that reaches the profile,
+the fact graph and the rule slot
+(<code>nexsandglass/core/profile.py:97-108</code>,
+<code>nexsandglass/features/weavethread.py:167-174</code>).</li>
+</ul>
+<p><strong>Facts change by later statements, not by edits.</strong> A
+fact is a triple with <code>valid_from</code>, <code>valid_until</code>,
+<code>recorded_at</code>, <code>closed_at</code> and
+<code>retracted_at</code>. A new value for a single-valued relation
+closes the open interval in place; a correction to a closed interval
+retracts that version and inserts a shorter copy; a late-arriving older
+statement is filed as history and does not displace the current value
+(<code>nexsandglass/engram/loops/temporal_fact.py:335-444</code>).
+<code>valid_basis</code> says whether the start was stated or only
+assumed from the record time. A denial is stored as a polarity −1 row
+and resolved at read time, newest first
+(<code>nexsandglass/engram/loops/temporal_fact.py:531-561</code>).</p>
+<p><strong>A record dies by forgetting.</strong> Forget moves it to a
+quarantine for 30 days, redacts its journal lines in place, purges every
+index and writes a tombstone on its <code>mem_id</code>; restore brings
+it back byte for byte; purge erases it
+(<code>nexsandglass/core/erasure.py:519-665</code>). The tombstone is
+keyed on the record, not the value.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Nyx binds a trust signal to each write from the sender string; only trusted owner lines reach the profile and the bi-temporal fact graph, and on MCP the caller names the sender</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Nyx binds a trust signal to each write from the sender string; only trusted owner lines reach the profile and the bi-temporal fact graph, and on MCP the caller names the sender
+flowchart TD
+  subgraph writers [&quot; &quot;]
+    direction TB
+    hermes[&quot;Hermes sync_turn&lt;br/&gt;sender from turn author&quot;]
+    mcp[&quot;MCP memory_observe&lt;br/&gt;source argument&quot;]
+    imp[&quot;MCP sandglass_import&lt;br/&gt;sender read from file&quot;]
+    hermes ~~~ mcp ~~~ imp
+  end
+  writers --&gt; alloc[&quot;memid.allocate&lt;br/&gt;journal line + nyx.db row&lt;br/&gt;provenance.assess&quot;]
+  alloc --&gt; sig{&quot;signal = min of&lt;br/&gt;origin and content&quot;}
+  sig --&gt;|tainted| jonly[&quot;Journal only&lt;br/&gt;withheld at recall&quot;]
+  sig --&gt;|unverified| eng[&quot;Engram row, labelled&lt;br/&gt;never a rule&quot;]
+  sig --&gt;|trusted| prof[&quot;Profile, rules,&lt;br/&gt;facts about the user&quot;]
+  prof --&gt; rf[&quot;record_fact&lt;br/&gt;valid_from stated&lt;br/&gt;or assumed; recorded_at,&lt;br/&gt;closed_at, retracted_at&quot;]
+  rf --&gt; belief[&quot;nyx_belief&lt;br/&gt;current, as_of,&lt;br/&gt;known_at, history&quot;]
+  belief ~~~ fg
+  fg[&quot;forget: quarantine&lt;br/&gt;30 days, tombstone&lt;br/&gt;on mem_id&quot;]
+  fg --&gt; reimp[&quot;hermes nyx import&lt;br/&gt;dedup skips rows&lt;br/&gt;with deleted_at&quot;]
+  reimp -.-&gt;|&quot;new row&quot;| alloc</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Nyx is a pure-Python library, <code>nexsandglass</code>, published as
+<code>nyx-memory</code>, with three adapters: the Hermes provider
+<code>NexSandglassProvider</code>
+(<code>nexsandglass/core/memory_provider.py:353</code>), the stdio MCP
+server (<code>nexsandglass/interfaces/sandglass_mcp.py</code>) and the
+runtime facade (<code>nexsandglass/runtime/facade.py</code>). A FastAPI
+viewer, <code>nyx_server.py</code>, and a small web front end in
+<code>nyx-web/</code> sit beside them.</p>
+<p>All state lives in one data directory, <code>~/.neurobase</code> by
+default (<code>nexsandglass/core/sandglass_paths.py:28</code>).
+<code>nyx.db</code> holds the identity hub (<code>memories</code>,
+<code>tombstones</code>), <code>provenance</code>,
+<code>quarantine</code>, the profile and the import progress.
+<code>sandglass.txt</code> is the journal, mirrored to
+<code>sandglass.backup</code>. <code>sandglass.db</code> is FTS5,
+<code>sandglass.idx</code> an inverted index,
+<code>shadow_sand.db</code> holds entities, trust scores and the fact
+triples, and <code>engram_store.jsonl</code> holds promoted rows.
+Embeddings go to <code>semantic.db</code> when a backend is configured.
+A <code>StoreContext</code> binds a different directory per Hermes
+profile and refuses paths outside it
+(<code>nexsandglass/core/store_context.py:25-60</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run but the host process. The default install has no
+runtime dependencies, needs no key and makes no outbound request;
+semantic search downloads a local model on first use or calls a
+configured API, and an opt-in LLM backend can do extraction. The store
+is human-readable at its root — the journal is plain text, one line per
+record — and <code>nyx_health</code> and <code>doctor</code> check that
+the hub, journal and indexes agree. The README is explicit that the
+journal alone does not replace <code>nyx.db</code>'s ids and
+tombstones.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> Hermes calls <code>sync_turn</code> after
+each turn on its serial write thread. The user side's sender is
+<code>user</code>, or <code>participant</code> or <code>bot</code> when
+<code>owner_ids</code> is configured and the author is someone else
+(<code>nexsandglass/core/memory_provider.py:1044-1058</code>,
+<code>:1060-1127</code>). Each message goes to <code>log_message</code>,
+which redacts recognised secrets and calls <code>memid.allocate</code>
+(<code>nexsandglass/core/sandglass_log.py:57-126</code>).
+<code>allocate</code> escapes continuation lines shaped like record
+headers, assesses provenance, and inserts the hub row and appends the
+journal line under one file lock
+(<code>nexsandglass/core/memid.py:570-694</code>).</li>
+<li><strong>Derivation.</strong> A message from <code>user</code> is
+passed to <code>wthread_store</code>, which refuses any record whose
+sender is not <code>user</code> or whose signal is not trusted, runs the
+rule extractor and writes facts through <code>record_fact</code>
+(<code>nexsandglass/core/sandglass_log.py:108-113</code>,
+<code>nexsandglass/features/weavethread.py:147-229</code>). A message
+the promotion engine scores as worth keeping also goes through
+<code>FormationRouter.observe</code> for the engram row
+(<code>nexsandglass/runtime/orchestrator.py:292-498</code>).</li>
+<li><strong>Retrieval.</strong> <code>RecallPlanner.recall</code> runs
+the search router and, by intent, the shadow, fact, persona and Déjà Vu
+sources in parallel under per-source deadlines, deduplicates, reorders
+and applies <code>_apply_trust</code>
+(<code>nexsandglass/runtime/orchestrator.py:679-841</code>). The Hermes
+and MCP paths then go through <code>recall_host_context</code>, which
+re-reads each raw hit from the hub, drops tainted ones and labels the
+rest (<code>nexsandglass/runtime/host_context.py:190-247</code>).</li>
+<li><strong>Context assembly.</strong> <code>system_prompt_block</code>
+builds the session-start block: the owner profile, persona, decision
+drift, cause chains and open items, under a shared token budget
+(<code>nexsandglass/core/memory_provider.py:727-918</code>).
+<code>prefetch</code> injects the per-turn recall within what remains
+(<code>nexsandglass/core/memory_provider.py:954-1004</code>).</li>
+<li><strong>Forget, restore, purge.</strong> <code>erasure.forget</code>
+holds the journal lock, quarantines the originals first, then redacts
+the journal and its backup, purges FTS5, the inverted index, the shadow
+database, engram rows, vectors and consolidation snapshots, and
+tombstones the hub row
+(<code>nexsandglass/core/erasure.py:487-665</code>).
+<code>quarantine.restore</code> replays the captured rows and deletes
+the tombstone
+(<code>nexsandglass/core/quarantine.py:481-604</code>).</li>
+<li><strong>Integration.</strong> Hermes tools are declared in
+<code>_TOOL_SCHEMAS</code>
+(<code>nexsandglass/core/memory_provider.py:153-217</code>); MCP tools
+in <code>TOOLS</code>
+(<code>nexsandglass/interfaces/sandglass_mcp.py:282-382</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>memories(mem_id, seq, ts, sender, text, content_hash, line_start, line_end, deleted_at)</code>
+is the identity hub; <code>seq</code> is monotonic and never reused, so
+a deletion moves no other record's key
+(<code>nexsandglass/core/memid.py:162-186</code>).
+<code>tombstones(mem_id, seq, reason, deleted_at)</code> records each
+forget. Tombstoning blanks <code>text</code> and
+<code>content_hash</code> on the hub row
+(<code>nexsandglass/core/memid.py:835-853</code>).</p>
+<p><code>provenance(mem_id, origin, origin_class, trust, signal, may_instruct, sensitive, flags, bound, assessed_at)</code>
+is one row per record. <code>bound = 0</code> marks a row assessed after
+the fact from the journal, which is denied the rule slot
+(<code>nexsandglass/core/provenance.py:258-292</code>,
+<code>:317-331</code>).</p>
+<p><code>wthread_triples</code> carries the temporal columns:
+<code>valid_from</code>, <code>valid_until</code>,
+<code>recorded_at</code>, <code>closed_at</code>,
+<code>retracted_at</code>, <code>valid_basis</code>,
+<code>source_mem_id</code>, <code>polarity</code> and
+<code>time_basis</code>
+(<code>nexsandglass/engram/loops/temporal_fact.py:80-85</code>). Eight
+relations are modelled: lives in, uses (vehicle), employer, job title,
+email, phone, likes and dislikes
+(<code>nexsandglass/core/understand.py:55-57</code>). Relatives are
+separate subjects such as "user's mother".</p>
+<p><code>quarantine</code> holds the original text, line range, reason,
+expiry and a JSON payload of every derived row it removed, so a restore
+replays them (<code>nexsandglass/core/quarantine.py:90-104</code>,
+<code>:287-364</code>).</p>
+<p>Scope is the data directory. No record carries a user, project or
+tenant key.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The search router queries four lexical routes concurrently — the
+entity shadow index, FTS5, the inverted index and TF-IDF — and fuses
+them by a density score multiplied by a trust score, with long records
+discounted by the square root of length past 300 characters
+(<code>nexsandglass/core/search_router.py:43-47</code>). Each search
+first syncs FTS5 and the inverted index incrementally, so a record is
+lexically searchable at the next query
+(<code>nexsandglass/core/search_router.py:130</code>,
+<code>:150</code>). Embeddings fuse in when a backend is configured; a
+reranker is available and off by default.</p>
+<p>Fact triples enter recall through <code>_adapt_wthread</code>, which
+matches the query as an entity and adds current beliefs cued by relation
+words; retracted versions are skipped and a closed interval is shown
+with its end date
+(<code>nexsandglass/runtime/orchestrator.py:607-630</code>). The agent
+also queries facts directly with <code>nyx_belief</code>, by
+<code>as_of</code>, <code>known_at</code> or <code>history</code>
+(<code>nexsandglass/core/memory_provider.py:1213-1249</code>).</p>
+<p>The trust pass is the last step before budgeting.
+<code>_apply_trust</code> resolves each lexical hit's line to its
+provenance; tainted hits are withheld and reported by id and rule
+without text, unverified hits are labelled. An object with no provenance
+— persona, Déjà Vu familiarity, fact triples — passes unlabelled
+(<code>nexsandglass/runtime/orchestrator.py:973-1008</code>). When a
+store context is bound, the fact read also drops triples whose source is
+not a live, trusted owner record, and keeps triples that have no source
+at all
+(<code>nexsandglass/engram/loops/temporal_fact.py:514-530</code>).</p>
+<p>Budgets are estimated tokens. <code>system_prompt_block</code> takes
+the smaller of <code>NYX_BUNDLE_MAX_TOKENS</code> (default 1,500) and
+<code>context_tokens</code>; <code>prefetch</code> takes what that block
+left (<code>nexsandglass/core/memory_provider.py:1151-1156</code>,
+<code>:954-961</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and deterministic. The promotion engine
+classifies each message by rules into drop, session-only or promote, and
+a promoted message is written as insert, reinforce, dedup or conflict
+against the 50 most recent engram rows
+(<code>nexsandglass/runtime/orchestrator.py:379-431</code>). A conflict
+is appended as a <code>contradiction</code> row with status
+<code>conflict_candidate</code>, not overwritten
+(<code>nexsandglass/engram/bridge.py:390-398</code>).</p>
+<p>Fact extraction is a rule backend: phrase patterns per relation, a
+small dictionary of cities and car makers, absolute resolution of
+relative dates, and aspect detection. A past statement with no date is
+deferred, not guessed
+(<code>nexsandglass/core/understand.py:474-529</code>).
+<code>NYX_UNDERSTAND_LLM=1</code> swaps in an OpenAI-compatible model
+whose output is accepted only if each object is a substring of the
+message and the time parses
+(<code>nexsandglass/core/understand.py:22-25</code>).</p>
+<p>Secrets are filtered before any store sees them, and an optional
+encrypted vault keeps them retrievable only through a reveal that needs
+a confirmation phrase in the user's own message. A history import
+replays past Hermes sessions through <code>sync_turn</code> at their
+original timestamps, so a statement older than what Nyx knows is filed
+as history (<code>nexsandglass/history_import.py:243-298</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The write blocks Hermes's serial memory thread, not the agent's
+reply, and makes no model call unless the LLM backend is enabled
+(<code>nexsandglass/core/memory_provider.py:1063-1068</code>). The same
+thread indexes up to 64 pending embeddings per turn
+(<code>nexsandglass/core/memory_provider.py:1142-1149</code>). A record
+is lexically retrievable at the next query. At session start a warm-up
+thread syncs indexes, refreshes the profile and follow-ups from a
+watermark, and runs the daily quarantine purge
+(<code>nexsandglass/core/memory_provider.py:624-653</code>). No pass
+rewrites the whole store on the default path:
+<code>facade.consolidate</code> has no caller in the package. A purge
+runs <code>VACUUM</code> on the databases outside the journal lock
+(<code>nexsandglass/core/erasure.py:507-510</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The Hermes provider injects a session-start block and a per-turn
+recall, and gives the agent twelve tools: search, recent, read, offset,
+<code>fact_store</code>, <code>fact_feedback</code>, echo,
+<code>nyx_belief</code>, <code>nyx_forget</code>,
+<code>nyx_restore</code>, <code>nyx_quarantine</code> and
+<code>nyx_health</code>
+(<code>nexsandglass/core/memory_provider.py:153-217</code>). None takes
+a source. <code>nyx_forget</code> previews, needs
+<code>confirm=true</code>, is capped at 20 records and can only
+quarantine
+(<code>nexsandglass/core/memory_provider.py:1251-1278</code>). The
+<code>nyx-commands</code> plugin gives the user <code>/nyx pause</code>,
+<code>/nyx forget-last</code> and the rest without the model, and
+<code>hermes nyx</code> gives search, show, forget, restore and edit at
+the terminal.</p>
+<p>The MCP server registers twenty-seven tools, including
+<code>memory_observe</code> with a <code>source</code> argument,
+<code>sandglass_thread_add</code> for hand-written triples, file
+<code>import</code> and <code>export</code>, and
+<code>memory_forget</code>
+(<code>nexsandglass/interfaces/sandglass_mcp.py:282-382</code>). On a
+secondary store it refuses every tool outside a scoped set
+(<code>nexsandglass/interfaces/sandglass_mcp.py:76-81</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The MCP caller names the owner.</strong>
+<code>memory_observe</code> passes its <code>source</code> argument to
+<code>observe</code>, and the tool schema lists <code>user</code> as a
+value (<code>nexsandglass/interfaces/sandglass_mcp.py:222-226</code>,
+<code>:361-363</code>). <code>user</code> maps to the principal class
+(<code>nexsandglass/core/provenance.py:78</code>), so an MCP client —
+the model, or text the model was steered by — writes a trusted owner
+record. That record reaches the profile, the rule slot and the fact
+graph. The module's first principle is that the sender is fixed by the
+caller and the body cannot change it
+(<code>nexsandglass/core/provenance.py:31</code>); on MCP the caller is
+the model. The Hermes path does not have this gap, since no Hermes tool
+takes a source.</p>
+<p><strong>Two more MCP doors skip the binding.</strong>
+<code>sandglass_import</code> reads a file and calls
+<code>log_message(text, sender)</code> with the sender written in each
+line (<code>nexsandglass/features/sandglass_vault.py:708-745</code>).
+The binding it creates is marked <code>bound</code>, although the module
+says a sender re-parsed from a journal is only text and must be
+<code>recovered</code>
+(<code>nexsandglass/core/provenance.py:45-46</code>).
+<code>sandglass_thread_add</code> writes a triple for subject
+<code>user</code> with no <code>source_mem_id</code>
+(<code>nexsandglass/interfaces/sandglass_mcp.py:181-184</code>,
+<code>nexsandglass/features/weavethread.py:478-503</code>). The fact
+read treats such a triple as an eligible manual assertion
+(<code>nexsandglass/engram/loops/temporal_fact.py:521-523</code>).</p>
+<p><strong>A forgotten message can be imported again.</strong>
+<code>hermes nyx import</code> skips a message only if
+<code>already_in_nyx</code> finds the same <code>content_hash</code>
+from the same sender within a day, among rows with
+<code>deleted_at IS NULL</code>
+(<code>nexsandglass/history_import.py:206-218</code>). A forget sets
+<code>deleted_at</code> and blanks <code>content_hash</code>
+(<code>nexsandglass/core/memid.py:846-848</code>). A session recorded
+live has no import watermark
+(<code>nexsandglass/history_import.py:192-195</code>), so importing it
+replays the forgotten message as a new record. The import asks before
+writing, at session level. I found this by reading and did not run
+it.</p>
+<p><strong>MCP forget is wider than the Hermes tool.</strong>
+<code>memory_forget</code> passes its whole argument dict to
+<code>facade.forget</code>
+(<code>nexsandglass/interfaces/sandglass_mcp.py:256-259</code>), which
+honours <code>all</code> and an undeclared <code>purge_now</code>, an
+immediate irreversible erase
+(<code>nexsandglass/runtime/facade.py:225-229</code>). The Hermes
+<code>nyx_forget</code> caps the count and cannot purge.</p>
+<p><strong>Paths from the model.</strong> <code>sandglass_export</code>
+opens the <code>output_path</code> it is given for writing, and
+<code>sandglass_import</code> reads any <code>source_path</code>
+(<code>nexsandglass/features/sandglass_vault.py:680-705</code>,
+<code>nexsandglass/interfaces/sandglass_mcp.py:156-164</code>).</p>
+<p><strong>Deletion is the strongest part.</strong> <code>forget</code>
+names seven stores and covers them, plus the journal backup, vectors and
+consolidation snapshots, under the journal lock, quarantining first so a
+failure mid-cascade leaves a copy
+(<code>nexsandglass/core/erasure.py:519-665</code>).
+<code>verify_erasure</code> searches every store and the live search
+router for the needle, and reports <code>clean</code>,
+<code>in_quarantine</code> and <code>fully_purged</code> separately
+(<code>nexsandglass/core/erasure.py:671-785</code>). Repair and rebuild
+skip tombstoned records, which two tests assert
+(<code>tests/test_step5_erasure.py:139-165</code>). The session-start
+block also reads <code>persona/decision-log.jsonl</code>
+(<code>nexsandglass/core/memory_provider.py:790</code>), which neither
+<code>erasure.py</code> nor <code>quarantine.py</code> names; I did not
+trace whether its writer runs on the default Hermes path.</p>
+<p><strong>Trust state — withheld.</strong> The signal is a discrete
+field and <code>tainted</code> filters at both recall layers. It is
+fixed at write from the sender and the regex screen, and no code path
+moves a record to another signal, so it is provenance of origin rather
+than an epistemic status. <code>unverified</code> labels and demotes; it
+does not withhold. Engram rows carry <code>active</code>,
+<code>historical</code> and <code>conflict_candidate</code>, a lifecycle
+of the engram file (<code>nexsandglass/engram/bridge.py:390-412</code>,
+<code>:509-510</code>); the <code>LifecycleState</code> enum lives on an
+in-process object that observe builds and discards
+(<code>nexsandglass/runtime/orchestrator.py:480-489</code>).</p>
+<p><strong>Tombstone — withheld.</strong> The tombstone key is the
+<code>mem_id</code>, a hash of timestamp, sender and text, and no write
+path reads it; the import above is the failure the mark exists for. The
+closest value-keyed object is a denial, a polarity −1 triple keyed on
+subject, relation and object, which the read resolves newest first, so a
+later restatement wins by design.</p>
+<p><strong>Scope — withheld.</strong> One data directory per profile is
+a physical partition. No record carries a scope key and no read adds a
+scope predicate.</p>
+<p><strong>Audit log — withheld.</strong> The journal is appended per
+write but redacted in place on forget
+(<code>nexsandglass/core/erasure.py:24-33</code>);
+<code>tombstones</code> loses its row on restore
+(<code>nexsandglass/core/quarantine.py:580</code>); the vault's
+<code>audit</code> table records secret reveals and deletes, not memory
+mutations (<code>nexsandglass/core/secret_vault.py:64-72</code>,
+<code>:565</code>, <code>:722</code>).</p>
+<p><strong>Human review — withheld.</strong> No memory waits in a state
+for a person. The vault reveal does need a confirmation phrase typed by
+the user, which gates disclosure of a stored secret, not admission.
+<code>nyx_forget</code>'s <code>confirm</code> is a flag the agent
+sets.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and aimed at failures the project hit. 943 test
+functions in 105 files cover id allocation and rollback, erasure in
+every store, the quarantine round trip, provenance and poisoning, the
+bi-temporal rules, store isolation between two Hermes profiles, history
+import and the Hermes provider end to end. CI runs it on Python 3.10 to
+3.13 and runs erasure on Windows
+(<code>.github/workflows/ci.yml</code>). I ran none of it.</p>
+<p>Several tests assert absence on populated stores with a positive
+control. <code>test_attack_a_tool_payload_never_reaches_prompt</code>
+stores an owner fact and a tainted payload, asserts the IBAN absent from
+three recalls and the recall's <code>withheld</code> list non-empty
+(<code>tests/test_provenance.py:142-159</code>).
+<code>test_forget_actually_erases_everywhere</code> asserts the secret
+found in the journal and the search router before the forget and nowhere
+after (<code>tests/test_step5_erasure.py:70-87</code>).
+<code>test_verify_erasure_can_actually_fail</code> is the verifier's
+negative control (<code>tests/test_step5_erasure.py:90-99</code>).
+<code>test_belief_at_earlier_record_time</code> asserts the April belief
+holds The Hague and not Amsterdam
+(<code>tests/test_bitemporal.py:93-105</code>).</p>
+<p>No test exercises an MCP <code>memory_observe</code> with
+<code>source="user"</code>, a <code>sandglass_import</code>, or an
+import after a forget; the searches are in the appendix.</p>
+<p>The README's retrieval numbers recompute from committed results.
+LongMemEval-S session recall 0.987 is in
+<code>benchmarks/results/longmemeval_s_retrieval.json</code>; LoCoMo
+recall@5 is 0.5731 against BM25's 0.4982 under the
+<code>v7.18.0_semantic</code> run in <code>locomo_retrieval.json</code>;
+BEAM recall@10 is 0.4535 against 0.3332 in
+<code>beam_retrieval.json</code>, shown as 0.454. These are retrieval
+metrics on the project's own harness, not answer accuracy, and the
+README says so. No paper is committed; the changelog cites <a
+href="https://arxiv.org/abs/2607.21962">arXiv:2607.21962</a> for its
+longitudinal method.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Bind trust at the write and take the minimum on every
+derivation.</strong> A summary, triple or rule from a tool's text can
+never outrank the tool.</li>
+<li><strong>Keep stated and assumed validity apart.</strong> A
+<code>valid_basis</code> column stops a record time from being displayed
+as "since".</li>
+<li><strong>Close an interval in place, retract only when an end
+moves.</strong> It keeps "what did I believe in April" answerable
+without copying a row per update.</li>
+<li><strong>Escape lines that look like record headers before appending
+to a line-oriented journal.</strong> Otherwise a later re-parse lets the
+body choose the sender.</li>
+<li><strong>Give the deletion verifier its own failing test.</strong> A
+verifier that cannot report "found" proves nothing.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A trust class taken from a string the tool caller
+supplies.</strong> Derive the principal from the channel; an MCP client
+should never be able to say "I am the owner".</li>
+<li><strong>Import dedup that only looks at live rows.</strong> Check
+tombstones and the quarantine by value before re-admitting text the user
+forgot.</li>
+<li><strong>Two forget surfaces with different powers.</strong> Whatever
+the agent's preferred surface refuses, the other surfaces should refuse
+too.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person running Hermes who wants their agent to
+remember facts about them, correct them over time and forget on request,
+on one machine with no service to run. The provenance and erasure work
+is careful enough to copy from. Use it over MCP only with
+<code>memory_observe</code>, <code>sandglass_import</code> and
+<code>sandglass_thread_add</code> removed or pinned to a non-owner
+source; as shipped, the trust boundary on that surface is advisory. It
+does not fit several users, projects or tenants in one store: scope is
+the directory.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>memory_observe</code> accept <code>source</code> at
+all, or should the MCP server bind its own origin as the Hermes path
+does?</li>
+<li>Should <code>_import_sandglass</code> bind file senders as
+<code>recovered</code>, as <code>provenance.py</code> prescribes for
+re-parsed records?</li>
+<li>Will <code>already_in_nyx</code> consult <code>tombstones</code> or
+the quarantine, and is there a value key that would survive
+<code>content_hash</code> being blanked?</li>
+<li>Does <code>persona/decision-log.jsonl</code> receive owner text on
+the default Hermes path, and should forget reach it?</li>
+<li>Are the eight modelled relations a deliberate ceiling, or will the
+ontology grow?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and identity:</strong>
+<code>nexsandglass/core/memid.py</code>,
+<code>nexsandglass/core/provenance.py</code>,
+<code>nexsandglass/core/store_context.py</code>,
+<code>nexsandglass/core/sandglass_paths.py</code>,
+<code>nexsandglass/core/sandglass_sqlite.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>nexsandglass/core/sandglass_log.py</code>,
+<code>nexsandglass/runtime/orchestrator.py</code>
+(<code>FormationRouter.observe</code>),
+<code>nexsandglass/runtime/promotion.py</code>,
+<code>nexsandglass/engram/bridge.py</code>,
+<code>nexsandglass/core/understand.py</code>,
+<code>nexsandglass/features/weavethread.py</code>,
+<code>nexsandglass/core/profile.py</code>,
+<code>nexsandglass/history_import.py</code>.</li>
+<li><strong>Temporal facts:</strong>
+<code>nexsandglass/engram/loops/temporal_fact.py</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>nexsandglass/runtime/orchestrator.py</code>
+(<code>RecallPlanner</code>, <code>_apply_trust</code>),
+<code>nexsandglass/core/search_router.py</code>,
+<code>nexsandglass/runtime/host_context.py</code>,
+<code>nexsandglass/core/memory_provider.py</code>.</li>
+<li><strong>Forgetting:</strong>
+<code>nexsandglass/core/erasure.py</code>,
+<code>nexsandglass/core/quarantine.py</code>,
+<code>nexsandglass/runtime/facade.py</code>,
+<code>nexsandglass/memory_cli.py</code>.</li>
+<li><strong>Interfaces:</strong>
+<code>nexsandglass/interfaces/sandglass_mcp.py</code>,
+<code>nexsandglass/features/sandglass_vault.py</code>,
+<code>nexsandglass_hermes/</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_provenance.py</code>,
+<code>tests/test_bitemporal.py</code>,
+<code>tests/test_step5_erasure.py</code>,
+<code>tests/test_quarantine.py</code>,
+<code>tests/test_personal_memory.py</code>,
+<code>tests/test_history_import.py</code>,
+<code>tests/test_store_context.py</code>.</li>
+<li><strong>Not read:</strong> the L3 analysis layers
+(<code>nexsandglass/l3/</code>), Déjà Vu
+(<code>nexsandglass/dejavu/</code>), media, the secret vault beyond its
+schema and audit writes, <code>semantic.py</code> internals, follow-ups,
+the language adapters, dream and consolidation,
+<code>nyx_server.py</code> beyond its open-loop filter,
+<code>nyx-web/</code>, and the benchmark harnesses.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'is_tombstoned|tombstoned_ids|tombstoned_seqs|FROM tombstones' -- nexsandglass nexsandglass_hermes* scripts</code>
+— <code>forensics.py</code>, <code>memid.py</code> definitions and
+health check, <code>quarantine.py:580</code>; no write path consults a
+tombstone.</li>
+<li><code>git grep -c -E 'tomb' -- nexsandglass/history_import.py</code>
+— no match; control
+<code>git grep -c -E 'tomb' -- nexsandglass/core/erasure.py</code> —
+4.</li>
+<li><code>git grep -n -E 'deleted_at IS NULL' -- nexsandglass/history_import.py</code>
+— <code>:211</code>, the dedup query.</li>
+<li><code>git grep -n -E '"memory_observe", \{[^}]*source' -- tests</code>
+— no match; control
+<code>git grep -c -E '"memory_observe", \{' -- tests</code> — three
+calls, none with <code>source</code>.</li>
+<li><code>git grep -c -E 'sandglass_import' -- tests</code> — no match;
+control
+<code>git grep -c -E 'decision-log' -- nexsandglass/core/memory_provider.py</code>
+— 1.</li>
+<li><code>git grep -n -E 'quarantine|tombston' -- tests/test_history_import.py</code>
+— no match.</li>
+<li><code>git grep -n -E 'decision-log|persona\.md' -- nexsandglass/core/erasure.py nexsandglass/core/quarantine.py</code>
+— no match.</li>
+<li><code>git grep -n -E 'provenance\.record|_prov\.record|UPDATE provenance|INSERT OR REPLACE INTO provenance' -- nexsandglass</code>
+— <code>memid.py:645</code> (allocate), <code>memid.py:1050</code>
+(recovered rows) and the definition; nothing re-assesses a stored
+signal.</li>
+<li><code>git grep -n -E 'facade\.consolidate|runtime\.consolidate|\.consolidate\(' -- ':!tests' ':!benchmarks'</code>
+— <code>RUNTIME.md:16</code> and the facade's own log line.</li>
+<li><code>git grep -n -i -E 'renamed|formerly|previously known' -- README.md CHANGELOG.md</code>
+— no match; the README names NexSandglass as the origin.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/sixgodgit/nyx/commit/b97fec5b67b0fac7cfd7556e864c653090869d5e"><code class="commit-id" title="b97fec5b67b0fac7cfd7556e864c653090869d5e">b97fec5b…</code></a>
+— first report, at b97fec5 (the merge of pull request 48, five commits
+after the v7.26.1 tag, dated 4 December 2026). Two marks:
+<code>bitemporal</code> on the fact graph and <code>negative_eval</code>
+on recall, profile and as-of tests; trust state, tombstone, scope, audit
+and human review withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: no auto-run surface and nothing inside the cooldown; build-time
+execution in <code>tests/conftest.py</code>, unpinned dependency
+surfaces in <code>pyproject.toml</code> and
+<code>nyx-web/package.json</code>, and an <code>AGENTS.md</code>
+addressed to agents. Read only with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

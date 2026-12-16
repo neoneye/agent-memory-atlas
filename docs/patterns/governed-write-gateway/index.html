@@ -973,6 +973,21 @@ calls itself <em>"not a shell security boundary"</em>, and has tests
 recording its gaps (<code>pkg/cli/cmd_hook.go:111-112</code>,
 <code>pkg/cli/cmd_hook_test.go:66-67</code>). When two doors share one
 credential, cap the credential, not the door.</p>
+<p><a href="../../systems/nyx/">Nyx</a> sends every write through one
+allocator and lets the caller name the actor.
+<code>memid.allocate</code> inserts the hub row, binds provenance and
+appends the journal line under one lock, and every derived store reads
+the signal it bound (<code>nexsandglass/core/memid.py:570-690</code>,
+<code>nexsandglass/core/provenance.py:189-209</code>). The actor is the
+<code>sender</code> string. The Hermes provider sets it from the turn
+author; the MCP <code>memory_observe</code> takes it as an argument
+whose schema lists <code>user</code>, and <code>sandglass_import</code>
+reads it from each line of the file it imports
+(<code>nexsandglass/interfaces/sandglass_mcp.py:222-226</code>,
+<code>:361-363</code>,
+<code>nexsandglass/features/sandglass_vault.py:736-740</code>). Either
+way the gateway binds an owner statement the owner never made, and every
+check after it trusts the binding.</p>
 <p><a href="../../systems/mcp-engram-memory/">MCP Engram Memory</a>
 wraps every MCP call in a gateway that audits and, in the shipped
 server, cannot refuse. <code>ConstitutionMcpFilter</code> denies an
