@@ -674,6 +674,19 @@ that also holds the record <code>PUT</code>, and the MCP tools write
 records without touching the table. A promotion is recorded as an audit
 event only when the caller passes a recorder; the default discards
 it.</p>
+<p><a href="../../systems/continuity-plane/">Continuity Plane</a> sends
+an imported record back down the tiers when its source changes. A
+consented Claude or Codex note is re-read at every controller start and
+written as a <code>candidate</code> lesson unless its content hash
+matches the stored one, so an approved note returns to review after any
+edit (<code>continuity_plane/controller_memory.py:468-537</code>,
+<code>:540-563</code>). The same rule erases a revocation: an edited
+revoked note becomes a candidate again. Promotion is
+<code>memory adopt</code>, a CLI verb that takes a reason and no actor
+(<code>:151-177</code>), and a second, ungated tier sits in the
+repository, where <code>memory share</code> exports approved records
+that the start packet injects without reading any status
+(<code>continuity_plane/controller_session.py:13-50</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>State the rule, then compute it by hand for ten promoted records and

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1038, generated from each report's frontmatter —
+1039, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1038, generated from each report's frontmatter —
+1039, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1038, generated from each report's frontmatter —
+1039, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1038, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1039, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1038, generated from each report's frontmatter —
+1039, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1038 systems by the seven mechanisms
+filters all 1039 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -8913,6 +8913,61 @@ and hyphens, so two projects whose names differ only that way collide;
 scope recovery after a stale-project error retries at a different scope,
 reported back in the result but still a write the agent did not ask for;
 and ten dependency manifests changed within the seven-day cooldown</td>
+</tr>
+<tr>
+<td><a
+href="../systems/continuity-plane/"><code>continuity-plane</code></a></td>
+<td>A member-private record of kind preference, decision, lesson,
+constraint or reference, up to 8 KiB of text with a source string, scope
+private-project or private-global, a status and an optional expiry.
+Beside it: a per-project controller handoff (plan, next action, pending
+decisions), append-only lessons, vocabulary aliases, rules, and typed
+State Works, decisions, constraints and evidence</td>
+<td>JSON files under ~/.local/share/continuity: private-memory/{hash of
+OS uid and member}/records.json with history/{id}/{revision}.json,
+profiles and consents; projects/{id}/project-context.json for handoff
+and lessons, with controller-handoffs/{revision}.json; changes.jsonl.
+Typed State in .continuity/state.sqlite3, or an optional PostgreSQL
+adapter. Shared knowledge as content-hashed JSON in the repository's
+.continuity/knowledge</td>
+<td>No ranking. Controller start takes every approved, in-scope,
+unexpired record, newest first, optionally narrowed by a case-folded
+substring over the record's JSON, and appends records until a byte
+budget is reached. Lessons give the two most recent; vocabulary matches
+normalised aliases in a dispatch body</td>
+<td>Explicit only: memory note from the CLI, or continuity_plan when the
+server sets CONTINUITY_PRIVATE_MEMORY_MCP=1; consented Claude or Codex
+note files re-read at every controller start as candidates; handoff
+write by the controller holding the project lease; lesson add</td>
+<td>A record is replaced only with its current revision and returns to
+candidate; adopt and revoke need the current revision and a reason;
+expiry hides a record; revoking a consent hides every record ingested
+under it. Nothing deletes a record or a history file. Lessons cannot be
+changed, only followed by a new id</td>
+<td>Records filtered on owner and project_id inside a per-member
+directory; private-global records cross projects for one member;
+handoffs, lessons and vocabulary are one file per project; shared
+knowledge is per repository and carries no member</td>
+<td>Claude Code, Codex and Antigravity plugins: hooks on session start
+and compaction inject the handoff summary; the continuity MCP server
+runs the CLI in-process for typed tools plus continuity_plan; memory
+reaches a session when the controller runs controller start</td>
+<td>None for memory. Native-note refresh runs inside each controller
+start; worker supervision and notifications are separate processes</td>
+<td>Candidate, approved and revoked as a field, filtered on the start
+path; adoption records a reason and the literal basis operator-declared,
+and no actor. Every packet states that current host and user
+instructions win and memory grants no authority</td>
+<td>A candidate tier that the start packet cannot read; native notes
+ingested only from exact consented files through no-follow descriptors;
+a byte budget that fails closed rather than truncating; one history file
+per record revision; a hash-chained State event table guarded by
+triggers</td>
+<td>memory adopt sits in the same operation table as memory note and
+opens to the agent with one environment variable; shared knowledge files
+are injected with no status check and outlive revocation; editing a
+revoked native note brings it back as a candidate; the README's measured
+comparison cites a tool not in the tree</td>
 </tr>
 <tr>
 <td><a
@@ -47698,7 +47753,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>99 of 1038:</em> <a
+<p><em>99 of 1039:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -47801,7 +47856,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>262 of 1038:</em> <a
+<p><em>263 of 1039:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -47849,7 +47904,8 @@ href="../systems/context-keeper/"><code>context-keeper</code></a>, <a
 href="../systems/contextcore/"><code>contextcore</code></a>, <a
 href="../systems/contextdb-atomsai/"><code>contextdb-atomsai</code></a>,
 <a href="../systems/contextlattice/"><code>contextlattice</code></a>, <a
-href="../systems/cortana/"><code>cortana</code></a>, <a
+href="../systems/continuity-plane/"><code>continuity-plane</code></a>,
+<a href="../systems/cortana/"><code>cortana</code></a>, <a
 href="../systems/cortex-app/"><code>cortex-app</code></a>, <a
 href="../systems/cortex-hypermnesia/"><code>cortex-hypermnesia</code></a>,
 <a href="../systems/counterparts/"><code>counterparts</code></a>, <a
@@ -48073,7 +48129,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>186 of 1038:</em> <a
+<p><em>186 of 1039:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -48270,7 +48326,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>470 of 1038:</em> <a
+<p><em>471 of 1039:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -48374,6 +48430,8 @@ href="../systems/contextdb-atomsai/"><code>contextdb-atomsai</code></a>,
 href="../systems/contextmeld/"><code>contextmeld</code></a>, <a
 href="../systems/contextmemory/"><code>contextmemory</code></a>, <a
 href="../systems/contextstream-mcp/"><code>contextstream-mcp</code></a>,
+<a
+href="../systems/continuity-plane/"><code>continuity-plane</code></a>,
 <a href="../systems/coord-harness/"><code>coord-harness</code></a>, <a
 href="../systems/core-memory/"><code>core-memory</code></a>, <a
 href="../systems/core-redplanet/"><code>core-redplanet</code></a>, <a
@@ -48765,7 +48823,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>349 of 1038:</em> <a
+<p><em>350 of 1039:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -48834,7 +48892,8 @@ href="../systems/connapse/"><code>connapse</code></a>, <a
 href="../systems/contextcore/"><code>contextcore</code></a>, <a
 href="../systems/contextdb-atomsai/"><code>contextdb-atomsai</code></a>,
 <a href="../systems/contextlattice/"><code>contextlattice</code></a>, <a
-href="../systems/coord-harness/"><code>coord-harness</code></a>, <a
+href="../systems/continuity-plane/"><code>continuity-plane</code></a>,
+<a href="../systems/coord-harness/"><code>coord-harness</code></a>, <a
 href="../systems/core-memory/"><code>core-memory</code></a>, <a
 href="../systems/cortex-app/"><code>cortex-app</code></a>, <a
 href="../systems/cortex-engine/"><code>cortex-engine</code></a>, <a
@@ -49128,7 +49187,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>130 of 1038:</em> <a
+<p><em>130 of 1039:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -49263,7 +49322,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>706 of 1038:</em> <a
+<p><em>707 of 1039:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -49404,7 +49463,8 @@ href="../systems/contextdb-atomsai/"><code>contextdb-atomsai</code></a>,
 <a href="../systems/contextlattice/"><code>contextlattice</code></a>, <a
 href="../systems/contextmeld/"><code>contextmeld</code></a>, <a
 href="../systems/contextmemory/"><code>contextmemory</code></a>, <a
-href="../systems/core-memory/"><code>core-memory</code></a>, <a
+href="../systems/continuity-plane/"><code>continuity-plane</code></a>,
+<a href="../systems/core-memory/"><code>core-memory</code></a>, <a
 href="../systems/cortana/"><code>cortana</code></a>, <a
 href="../systems/cortex-app/"><code>cortex-app</code></a>, <a
 href="../systems/cortexdb/"><code>cortexdb</code></a>, <a
@@ -50013,8 +50073,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-706 repositories of
-1038 assert that particular material must
+707 repositories of
+1039 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -50087,7 +50147,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1038 is the real figure for the second kind, and
+of 1039 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

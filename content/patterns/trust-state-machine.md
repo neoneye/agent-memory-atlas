@@ -498,6 +498,8 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [Hippocampus](../../systems/marcelinollima-hippocampus/) has four statuses and writes down why none of them filters. `resolved` and `superseded` scale a hit's fused score by 0.8 and 0.6 under the comment *"A tie-breaker, not a hard filter"*, and the injected block labels them (`src/hippocampus/search.py:10-12`, `:118-122`). The design notes give the reason, that an old fix must stay findable for "did we ever see this error?" (`docs/design.md:55-59`). `pending` is a to-do read only by the pending list and the reviewer, and any writer, the agent included, sets any status (`src/hippocampus/store.py:332-338`). **A reason to keep history findable is a reason for a history query, not for ranking a corrected fact beside the current one.**
 
+[Continuity Plane](../../systems/continuity-plane/) filters on the state and leaves the transition to whoever holds the verb. A controller memory record is written `candidate`, and `records`, which the controller start packet calls, drops candidates and revoked rows (`continuity_plane/controller_memory.py:129`, `:180-216`). `decide` moves a record to `approved` with the current revision and a reason, and records the literal `operator-declared` and no actor (`:151-177`). The verb sits in the same operation table as the write, refused on MCP until one environment variable is set and open on the CLI (`continuity_plane/planning_api.py:13-28`, `:1355-1374`). Copies exported to the repository are injected with no state read at all (`continuity_plane/controller_session.py:13-50`).
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.

@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1037 of 1038 screened at the report's current pin.**
+**Progress: 1038 of 1039 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,8 +17,8 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 502 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 468 |
+| Repositories with an auto-run surface (`RUNS`) | 503 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 469 |
 | Repositories with build-time execution (`EXEC`) | 737 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -134,6 +134,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`contextdb-atomsai`](../../content/systems/contextdb-atomsai.md) | `.cursor/rules/`, `.github/copilot-instructions.md` |
 | [`contextlattice`](../../content/systems/contextlattice.md) | `.envrc` |
 | [`contextstream-mcp`](../../content/systems/contextstream-mcp.md) | `server.json` |
+| [`continuity-plane`](../../content/systems/continuity-plane.md) | `.claude-plugin/`, `integrations/claude/continuity-plane/.claude-plugin/plugin.json`, `integrations/claude/continuity-plane/.mcp.json`, `integrations/claude/continuity-plane/hooks/`, `integrations/claude/continuity-plane/hooks/hooks.json` |
 | [`continuity-v2`](../../content/systems/continuity-v2.md) | `hooks/` |
 | [`continuous-claude`](../../content/systems/continuous-claude.md) | `.claude/hooks/`, `.claude/settings.json` |
 | [`coord-harness`](../../content/systems/coord-harness.md) | `.claude-plugin/`, `.codex/config.toml`, `.devcontainer/devcontainer.json`, `.mcp.json` |

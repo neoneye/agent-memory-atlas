@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1038 reports.**
+**This page covers all 1039 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9703,3 +9703,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, 36,619 lines of Python in 129 modules, 585 commits from 8 June to 4 December 2026, 943 committed test functions run in CI on Python 3.10 to 3.13 plus a Windows erasure job; the README's retrieval numbers recompute from committed result files.
 - Study when: You need one person's memory to be correctable and forgettable, with provenance that survives derivation and a fact history that can answer "what did you think then".
 - Do not copy when: You serve several users or projects from one store, or expose memory writes to a model over MCP without first fixing where the source comes from.
+
+### [`continuity-plane`](../systems/continuity-plane/)
+- Best idea: **a candidate tier the start packet cannot read.** Every controller memory record is written `candidate`, `records` drops candidates and revoked rows unless a lister asks, and controller start never asks; a test asserts the candidate is absent while the candidate listing returns it (`controller_memory.py:180-216`, `tests/test_controller_memory.py:68-78`).
+- Second idea: consented import of another tool's memory files: exact paths under the provider profile, forbidden name patterns, no-follow descriptor walks, a re-check of consent under the lock, and an edited source sent back to review by content hash.
+- Biggest risk: **the approver is whoever runs the verb.** `decide` records a reason and the literal `operator-declared`, no actor and no channel check; `memory.adopt` shares the `OPERATIONS` table with `memory.note`, refused on MCP only while `CONTINUITY_PRIVATE_MEMORY_MCP` is unset, and the CLI carries it with no flag.
+- Second risk: shared knowledge files in `.continuity/knowledge` are injected into the start packet with only a hash-name and expiry check, outlive the private record's revocation, and appear twice beside it; a revoked native note returns as a candidate on any edit.
+- Most reusable component: `controller_memory.py`'s `consent`, `_source_text` and `ingest` as a unit, for reading a host's memory notes without following links or touching account files.
+- Maturity impression: Apache-2.0; 109,120 lines of Python in 172 modules, the memory core about 1,150 of them; 55 commits from 9 August to 10 December 2026, 52 by one author under two names; 96 unittest modules with 1,513 test functions run in CI. The README's measured comparison names a tool that is not in the tree.
+- Study when: you want reviewed, member-private preferences and lessons for a coding agent that reach the session only after adoption, with imports from Claude or Codex memory files.
+- Do not copy when: the agent that writes memory must not be able to approve it, revocation must reach every copy, or recall has to search a large store.
