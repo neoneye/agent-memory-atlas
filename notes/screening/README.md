@@ -17,8 +17,8 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 521 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 475 |
+| Repositories with an auto-run surface (`RUNS`) | 522 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 474 |
 | Repositories with build-time execution (`EXEC`) | 762 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -180,6 +180,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`ecc`](../../content/systems/ecc.md) | `.claude-plugin/`, `.cursor/rules/`, `.github/copilot-instructions.md`, `.mcp.json`, `.opencode/`, `.vscode/settings.json`, `hooks/`, `hooks/hooks.json` |
 | [`egc`](../../content/systems/egc.md) | `.codex/config.toml`, `.cursor/rules/`, `.githooks/`, `.github/copilot-instructions.md`, `.mcp.json`, `.opencode/`, `hooks/`, `hooks/hooks.json` |
 | [`eidetic`](../../content/systems/eidetic.md) | `.claude/settings.json`, `hooks/` |
+| [`eliot-memory-os`](../../content/systems/eliot-memory-os.md) | `integrations/claude/eliot/.claude-plugin/plugin.json`, `integrations/claude/eliot/.mcp.json`, `integrations/claude/eliot/hooks/`, `integrations/claude/eliot/hooks/hooks.json` |
 | [`elizaos`](../../content/systems/elizaos.md) | `.gitmodules` |
 | [`empirica`](../../content/systems/empirica.md) | `.cursorrules`, `.github/copilot-instructions.md`, `.gitmodules` |
 | [`emulo`](../../content/systems/emulo.md) | `.claude-plugin/`, `server.json`, `smithery.yaml` |

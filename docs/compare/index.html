@@ -13156,64 +13156,57 @@ their knowledge</td>
 <tr>
 <td><a
 href="../systems/eliot-memory-os/"><code>eliot-memory-os</code></a></td>
-<td>A claim card with an epistemic status, a lifecycle status, a
-payload, a write id and a memory revision; beneath it evidence atoms,
-tool observations, source snapshots and verification runs</td>
-<td>SurrealDB for canonical state — <code>claim_card</code>,
+<td>A claim card with a nine-value epistemic status, an eleven-value
+lifecycle status, a statement, a payload, a write id and a memory
+revision; beneath it evidence atoms, tool observations, source snapshots
+and verification runs</td>
+<td>SurrealDB 3.1.4 for canonical state — <code>claim_card</code>,
 <code>evidence_atom</code>, <code>tool_observation</code>,
 <code>source_snapshot</code>, <code>verification_run</code>,
 <code>write_receipt</code>, <code>memory_transition</code>,
-<code>canonical_record</code>, <code>trace_span</code> — with a redb
-control write-ahead log holding pending writes, failed writes, dead
-letters and project heads</td>
-<td>An activation graph and cognitive projections over canonical state;
-reports are explicitly projections, "prose not truth"</td>
-<td>Every write carries a receipt reference, a memory revision and a
-project sequence, staged through the control WAL with a write status and
-typed reject reasons</td>
-<td>Status transitions rather than deletion: <code>Superseded</code>,
-<code>Stale</code> and <code>Rejected</code> are epistemic values,
-<code>Suppressed</code> and <code>Archived</code> lifecycle ones, and a
-<code>memory_transition</code> table records movement</td>
-<td>Project id and task id on every canonical record, with scope heads
-and project sequences</td>
-<td>An MCP stdio surface with operator, cognition, task and verification
-handlers, plus Windows IPC, an app, a kernel and a watchdog</td>
-<td>A governor crate of 41,468 lines, a supervision crate, adapter
-circuit states, and restart windows with runtime checkpoints</td>
-<td>The epistemic and lifecycle axes, operator disposition of
-candidates, write receipts re-checked at promotion, a secret report, and
-an architecture-boundary auditor run against the Cargo manifests</td>
-<td>The epistemic vocabulary is the best-shaped in this corpus: nine
-values covering how a claim came to be believed, on an axis explicitly
-separate from a four-value lifecycle covering whether it is live — so
-<code>Superseded</code> and <code>Suppressed</code> are different facts
-rather than one overloaded field. A candidate cannot promote itself: the
-operator path refuses anything that is not an undispositioned candidate,
-records the disposition with the source write id and memory revision,
-and a later verification re-reads the claim and fails unless the status,
-the write id, the <code>candidate_only</code> flag, the
-operator-admission flag and four cognitive-run identifiers all agree —
-an approval checked against its own receipt. The architecture boundaries
-are machine-checked: <code>audit-architecture-boundaries.py</code> reads
-the Cargo manifests and a declared policy and reports HARD_VIOLATION,
-TRACKED_DEBT or AUDIT_SIGNAL, where a debt entry is rejected as
-malformed unless it carries a positive issue number, a reason and a
-removal condition — an exception mechanism that cannot be used as a
-silent suppression</td>
-<td>Pre-alpha, and the README says so first: "Not ready for use." At
-1.17 million lines of Rust across nineteen crate groups, with 6,142 test
-functions, the proportion of this that has been exercised against a
-running system is not determinable from the tree. The SurrealDB tables
-are all <code>SCHEMALESS</code>, so none of the vocabularies above are
-constrained at the storage layer — every invariant lives in Rust. The
-durable-audit surface is named in the architecture and the tables exist
-(<code>write_receipt</code>, <code>memory_transition</code>,
-<code>canonical_record</code>), but whether they are append-only across
-every write path was not verified here, which is why no audit mark is
-claimed either way. The documentation carries a "mandatory
-verified-reading protocol" addressed to reading agents; it was treated
-as data and not followed</td>
+<code>canonical_record</code> — every table SCHEMALESS, behind a redb
+control write-ahead log holding pending writes, failed writes and dead
+letters</td>
+<td>Keyword recall over a multi-kind projection filtered by project and
+lifecycle before ranking, exact L2 fetch by handle, and an L3 context
+packet that drops Contested, Superseded, Stale and Rejected claims and
+buckets the rest by status</td>
+<td>Typed semantic commands admitted by
+<code>WriteAdmissionService</code>, submitted to a single writer actor
+through the control WAL, and applied in one SurrealDB transaction that
+also writes a write receipt and a memory transition</td>
+<td>A claim card is replaced by upsert on its id; an operator reject,
+demote or archive is a state-transition record; the lifecycle enum names
+Forgotten, HardDeleted and Deleted, and only Active is constructed
+outside tests</td>
+<td>Project id and task id on every record, applied as a predicate in
+every recall arm; a Governor-bound host session has its project filled
+in and a different explicit project refused</td>
+<td>A stdio MCP facade over Windows named-pipe IPC with thirteen access
+profiles, each a fixed tool list; a Claude Code plugin with hooks and an
+agent bridge; a .NET operator app that connects as human_operator</td>
+<td>A governor crate of 165,096 lines, cognitive projection outboxes, a
+search outbox written in the same transaction as each write, restart
+windows and runtime checkpoints</td>
+<td>Epistemic status filtered at context assembly; candidate promotion
+only from the human_operator profile with a Reviewer lease, re-verified
+against its receipt; a completion proof writes Verified decisions behind
+a git-lineage gate</td>
+<td>A candidate claim leaves candidacy through one verb that no agent
+profile is offered, and the promotion is re-read afterwards against its
+own receipt — status, write id, both flags, the cognitive run, call,
+number, host, session and body hash, and a verification run whose
+authority must read human_operator. Scope is a predicate in every recall
+arm rather than a tag. The architecture auditor has three dispositions,
+and tracked debt is malformed without a positive issue number, a reason
+and a removal condition</td>
+<td>The project's README designates this code V1/V2 donor material for a
+V3 that exists only as documentation, and no Rust file changed after 11
+October 2026. Every table in <code>crates/eliot-store</code>'s SurrealQL
+is SCHEMALESS, so the status vocabularies are Rust enums over free
+strings. The two status axes overlap on Superseded and Stale. The
+live-store test suites skip themselves unless four environment variables
+are set, and nothing in the tree sets them</td>
 </tr>
 <tr>
 <td><a href="../systems/elizaos/"><code>elizaos</code></a></td>
@@ -50108,7 +50101,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>494 of 1075:</em> <a
+<p><em>495 of 1075:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -50252,6 +50245,7 @@ href="../systems/eimemory/"><code>eimemory</code></a>, <a
 href="../systems/elai/"><code>elai</code></a>, <a
 href="../systems/elastic-atlas/"><code>elastic-atlas</code></a>, <a
 href="../systems/elephantasm-core/"><code>elephantasm-core</code></a>,
+<a href="../systems/eliot-memory-os/"><code>eliot-memory-os</code></a>,
 <a href="../systems/elizaos/"><code>elizaos</code></a>, <a
 href="../systems/empirica/"><code>empirica</code></a>, <a
 href="../systems/empryo/"><code>empryo</code></a>, <a
@@ -50628,7 +50622,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>360 of 1075:</em> <a
+<p><em>361 of 1075:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -50728,6 +50722,7 @@ href="../systems/edda/"><code>edda</code></a>, <a
 href="../systems/eimemory/"><code>eimemory</code></a>, <a
 href="../systems/elai/"><code>elai</code></a>, <a
 href="../systems/elephantasm-core/"><code>elephantasm-core</code></a>,
+<a href="../systems/eliot-memory-os/"><code>eliot-memory-os</code></a>,
 <a href="../systems/empirica/"><code>empirica</code></a>, <a
 href="../systems/engram/"><code>engram</code></a>, <a
 href="../systems/engram-alpha/"><code>engram-alpha</code></a>, <a
