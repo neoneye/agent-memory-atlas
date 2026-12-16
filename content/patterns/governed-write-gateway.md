@@ -332,15 +332,17 @@ half — because it knows which writes are writes.
 [Engramory](../../systems/engramory/) meets AEGIS's problem from inside the host and turns it into a test. Its dsh plugin gates one property, the size of the memory index, through dsh's tool guard, so it too recognises only the writes it can name: `write`, `edit`, `str_replace`, `insert` and `str_replace_editor`'s write commands (`adapters/dsh/plugin/index.js:62-72`, `:2794-2801`). Its end-to-end harness lists every tool a real dsh release offers and fails the run on any not in `REVIEWED_TOOLS`, or on a reviewed non-writer whose schema has grown both a path and a body argument (`tests/dsh_e2e/run.py:89-115`, `:423-429`). The shell tools sit in that list as documented bypasses, so the test keeps the list current without closing the gap.
 
 [MAMA](../../systems/mama/) has the gate and shows where its policy stops.
-Every `decisions` mutation outside migrations runs inside
+Every `decisions` mutation outside migrations and a member's erasure runs inside
 `appendJudgmentOnAdapter`, which checks scopes and amendment targets against the
 caller's admitted set, strips caller provenance in favour of host-attested
 session facts, and writes the row, scope bindings, a `memory_events` row and a
 payload-hashed receipt in one transaction; the dispatcher refuses secret-shaped
-input on every action declared a recallable write. What the gate does not check
-is the turn. Timezone and report-phrase settings refuse outside an owner message
-turn, and `memory.save`, which writes corrections the prompt ranks above the
-runtime's own rules, does not.
+input on every action declared a recallable write. A guard in front of it checks
+the turn for one class of record: replacing or retiring a rule first saved in an
+owner-chat turn is refused unless the current turn is one
+(`packages/standalone/src/runtime/owner-authority.ts:248-257`). Saving a new
+rule is not, so a turn driven by connector content can add one, labelled
+`[learned]` when later turns are shown it.
 
 [Pluribus](../../systems/pluribus/) puts its strongest gate on one of four write paths. The deterministic harmful-advice screen that stores safety-negating advice as `quarantined` has one caller, the inline formation behind `record_experience`. `memory_create`, `memory_promote` and `curation_materialize` reach `memory.Service.Create` without it, and under the shipped hive defaults a governing constraint written through `memory_create` lands active at authority 4, above the enforcement binding floor of 3. A screen placed inside the shared `Create` would have covered every path at the same cost.
 

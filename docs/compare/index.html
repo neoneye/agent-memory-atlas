@@ -24320,43 +24320,48 @@ preference, constraint, lesson, fact, task, schedule, workflow),
 summary, details, confidence, status, event date, provenance columns and
 a JSON payload; guidance kinds carry an applies-when line and workflows
 ordered steps</td>
-<td>One SQLite database per product via node:sqlite, with FTS5, an
-in-process cosine cache over 1024-dimension e5-large embeddings, and
-scope-binding, event, receipt and edge tables beside it</td>
+<td>One SQLite database per product via node:sqlite, with FTS5 word and
+trigram indexes, an in-process cosine cache over 1024-dimension e5-large
+embeddings, and scope-binding, event, receipt, edge and erasure-receipt
+tables beside it</td>
 <td>memory.search fuses FTS5 BM25 and vector hits by reciprocal rank
-with a topic-affinity rescore, optional graph expansion over decision
-edges and an optional learned ranker; the owner session also receives
-every active guidance record at start and a delta when one changes</td>
+with a topic-affinity rescore and optional graph expansion over stated
+links, dropping non-active statuses and amendment records. The owner
+session carries the owner policy file, the newest ten active records at
+start and up to three lessons per turn</td>
 <td>Explicit: the agent calls memory.save through the action catalog or
 the MCP save tool. Each save is one command with an idempotent id and
 one transaction; raw messages and files are stored separately as
 immutable observations, with no model extraction</td>
-<td>Append-only. replaces supersedes named records, memory.retire
-appends a stale or superseded amendment with a reason, outcomes append
-amendments. No path deletes a judgment or an event row</td>
-<td>Rows bound to global, user, channel or project scopes; catalog reads
-are bounded by the caller's grant and fail closed on an empty grant. The
-MCP dev-memory surface leaves scopes optional and unscoped by
+<td>Append-only for beliefs. replaces supersedes named records,
+memory.retire appends a stale or superseded amendment with a reason,
+outcomes append amendments. A member's records.erase deletes or wipes
+the records bound only to that member, with their events, and keeps a
+receipt of counts</td>
+<td>Rows bound to global, user, channel or project scopes; owner records
+bind to the owner's scopes and each member's to its own user scope, with
+grants adding read partitions. Catalog reads fail closed on an empty
+grant; the MCP dev-memory surface leaves scopes optional and unscoped by
 default</td>
-<td>MAMA OS runs one Claude or Codex CLI session fed by a durable
-mailbox from Telegram, Discord, Slack and source connectors; the Claude
-Code plugin adds SessionStart, PreToolUse, PreCompact and PostToolUse
-hooks and a stdio MCP server</td>
-<td>No memory consolidation or decay. Connector polling, scheduled
-reports and a channel-summary audit run in the daemon; nothing rewrites
-stored judgments</td>
-<td>A status column that recall filters; provenance columns stamped from
-host-attested session facts rather than caller input; untrusted source
-content wrapped as evidence. No candidate state and no review queue</td>
+<td>MAMA OS runs a Claude or Codex CLI session per person, fed by a
+durable mailbox from Telegram and source connectors; the Claude Code
+plugin adds a SessionStart hook and a stdio MCP server</td>
+<td>No memory consolidation or decay. Connector polling and scheduled
+reports run in the daemon; no background job rewrites stored
+judgments</td>
+<td>A status column that recall filters; owner rules replaced or retired
+only from owner-chat turns; provenance stamped from host-attested
+session facts; untrusted source content wrapped as evidence. No
+candidate state and no review queue</td>
 <td>Every write is one idempotent command with a receipt and an event
-row in one transaction; history is never deleted; the read bound fails
-closed; caller-supplied provenance is stripped; secret-shaped input is
-refused on every recallable write</td>
-<td>Recall re-attaches superseded summaries to their successors as prior
-context; the agent can save and retire guidance from any turn, while
-timezone and report-phrase settings are held to owner-message turns; the
-dev-memory surface is unscoped by default and labels every agent save as
-user-approved</td>
+row in one transaction; the read bound fails closed; caller-supplied
+provenance is stripped; secret-shaped input is refused on every
+recallable write; a member can erase its personal records with a
+receipt</td>
+<td>The agent saves guidance and retires its own learned rules with no
+person approving either; the dev-memory surface is unscoped by default,
+its SessionStart read spans every project, and its search fallback
+passes no status list; MCP user approval is the model's own flag</td>
 </tr>
 <tr>
 <td><a

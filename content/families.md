@@ -1268,16 +1268,18 @@ memory to the framework, prompt assembly, and tool loop.
 
 **[Living Mind Cortex](../systems/living-mind-cortex/) is the family's organism runtime, and its memory promotes whatever nobody reads.** An archived FastAPI service with a hormone bus, a circadian clock and LLM dreams stores memories in one Postgres table and mirrors each into a RAM-only heat-equation substrate. Nothing in the service wires edges, so diffusion and fusion never run: every node cools, and eight cold ticks later its text returns as a `[CRYSTAL]` row at importance 0.90 tagged `identity`, heartbeat lines included. Recall writes on read, decaying confidence 5 percent per hit, and the phase-vector arm skips the caller's filters. Eight of fifteen tables have no writer, and no test touches memory. No mark; [CSM](../systems/csm/) polls its state route.
 
-**[MAMA](../systems/mama/) routes every memory change through one append, and
+**[MAMA](../systems/mama/) routes every belief change through one append, and
 lets the agent decide which appends are corrections.** MIT, a local owner agent
-(MAMA OS) and a Claude Code plugin on a shared SQLite engine. A memory is a
-judgment row the agent writes through `memory.save`. It is never edited: a
-successor supersedes it, or `memory.retire` appends a stale or superseded
-amendment with a reason. Each append binds scopes, writes a `memory_events` row
-and an idempotent receipt in one transaction, and catalog reads fail closed on an
-empty grant. What is weak is where the filters stop. Recall re-attaches every
-superseded predecessor's summary as `[Prior context]`. Standing corrections can
-be saved from turns driven by connector content, while timezone changes cannot.
+(MAMA OS) for an owner and registered members, and a Claude Code plugin, on a
+shared SQLite engine. A memory is a judgment row the agent writes through
+`memory.save`. It is never edited: a successor supersedes it, or `memory.retire`
+appends a stale or superseded amendment with a reason. Each append binds scopes,
+writes a `memory_events` row and an idempotent receipt in one transaction, and
+catalog reads fail closed on an empty grant. Owner rules change only from an
+owner-chat turn, and a member can erase its personal records. What is weak is
+the agent's own hand and the Claude Code tier. Any turn, connector-driven ones
+too, saves a rule later turns see as `[learned]`, and the MCP surface is
+unscoped unless the model passes a scope.
 
 **[Prismer Cloud](../systems/prismer-cloud/) publishes the replica and keeps the authority.** The repository is the SDK mirror of a closed agent platform; its daemon holds a per-workspace SQLite copy of the platform's memory wiki, answers recall from it with FTS5 and a link-graph band, and runs post-turn extraction inside the agent's own pod. The access design is the strongest part: a daemon-signed capability fixes the acting agent and workspace, and one visibility function gates search, list, load, browse and injected recall. It stops short twice. The hook intake takes the agent's identity from the request body with no capability, and the turn-start digest writes every hub's path and summary into each system prompt unfiltered, which withholds the scope mark. Supersede, merge, delete and consolidation forward to the server, which is not in the tree.
 
