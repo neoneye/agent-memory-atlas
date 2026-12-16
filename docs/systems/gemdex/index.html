@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An MCP memory for coding agents:
+one global pool of agent-written notes and session digests, hybrid
+recall by title index, and person-approved duplicate cleanup.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Gemdex — Agent Memory Atlas">
+    <meta property="og:description" content="An MCP memory for coding
+agents: one global pool of agent-written notes and session digests,
+hybrid recall by title index, and person-approved duplicate cleanup.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Gemdex — Agent Memory Atlas">
+    <meta name="twitter:description" content="An MCP memory for coding
+agents: one global pool of agent-written notes and session digests,
+hybrid recall by title index, and person-approved duplicate cleanup.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Gemdex — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Gemdex",
+      "description": "An MCP memory for coding agents: one global pool of agent-written notes and session digests, hybrid recall by title index, and person-approved duplicate cleanup.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A coding-agent MCP memory: one global pool,
+a title-index recall, an outcome ledger beside it, and a person who
+deletes what a judge flags</p>
+          <h1>Gemdex</h1>
+          <p class="document-deck">An MCP memory for coding agents: one
+global pool of agent-written notes and session digests, hybrid recall by
+title index, and person-approved duplicate cleanup.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/nikships/gemdex">
+              <span>Source</span>
+              <strong>nikships/gemdex</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/nikships/gemdex/commit/535481e0f9f8ab8c0bfb62837ddc9d19987fcd57" title="535481e0f9f8ab8c0bfb62837ddc9d19987fcd57">
+              <span>Analyzed revision</span>
+              <code>535481e0…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/nikships--gemdex" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>nikships--gemdex</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with every package.json and pyproject.toml; no
+rider. The EmbeddingGemma 2 weights are downloaded at install, not
+bundled</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>33,088
+non-test lines of TypeScript, TSX, Python and Swift across six packages;
+the memory core is packages/core/src (9,328 lines), with memory-store.ts
+at 1,392</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>271
+commits from 25 May to 8 December 2026, 76 of them by
+github-actions[bot]; version 1.0.54</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>664
+TypeScript test cases in 42 files, 263 Python tests in 11 files and two
+Swift test files, committed</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>0</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Gemdex is an MCP memory for coding agents. The agent saves notes into
+one global pool, and an optional pipeline digests past Claude Code,
+Codex, Factory and Antigravity sessions into more notes. Recall is
+hybrid dense and BM25, resolved to whole memories, and the agent sees
+only ten titles until it opens one. The notable parts are a write path
+that embeds before it destroys anything, and a duplicate cleanup in
+which a model judges and only a person deletes. The weakness is that
+nothing in the pool can be wrong in a way the system records. There is
+no scope, no status and no correction history. The
+<code>worked</code>/<code>failed</code>/<code>stale</code> ledger only
+ranks, and only when a flag is set.</p>
+<p>It runs two ways that do not share a pool. Locally,
+<code>npx gemdex-mcp</code> embeds on-device with EmbeddingGemma 2
+through MLX on Apple Silicon and stores in LanceDB under
+<code>~/.gemdex</code>. Self-hosted, a TypeScript server keeps Postgres
+with pgvector and embeds with Gemini, behind a Python HTTP MCP and a web
+manager. No paper or benchmark is in the tree;
+<code>docs/MLX_MODELS.md</code> cites the model publisher's figures and
+calls its own check <em>"A smoke check, not a retrieval benchmark"</em>
+(<code>docs/MLX_MODELS.md:220</code>).</p>
+<p><strong>Licence.</strong> MIT, in <code>LICENSE</code> and in every
+<code>package.json</code> and <code>pyproject.toml</code>, with no
+rider. The one component under other terms is the embedding model, which
+<code>npx gemdex-mcp install</code> downloads rather than ships; the
+tree states its licence only in <code>CHANGELOG.md</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a titled text with optional attachments, written by the
+agent or by a digest of one coding session. It is ground truth from the
+moment the write returns. There are no states: a memory exists or it
+does not (<code>packages/core/src/memory/types.ts:43-58</code>).</p>
+<p><strong>How a thing becomes a memory.</strong> The agent calls
+<code>save_memory</code> when it <em>"learn[s] durable, cross-session
+facts"</em>, credentials included, under server instructions that ask it
+to call <code>recall</code> first and <code>report_outcome</code> after
+(<code>packages/mcp/src/index.ts:32-39</code>). The digest path turns
+one transcript into one memory under
+<code>chat:&lt;source&gt;:&lt;sessionId&gt;</code>
+(<code>packages/core/src/ingest/digester.ts:178-180</code>). Neither
+path asks anyone.</p>
+<p><strong>How it stops being one.</strong> Three ways, all destructive.
+<code>update_memory</code> replaces the text under the same id, and the
+old text is gone
+(<code>packages/core/src/memory/memory-store.ts:904-924</code>).
+<code>delete_memory</code> removes rows and blobs
+(<code>:1136-1142</code>). A hygiene run clusters near-duplicates, a
+model labels each member <code>keep</code>, <code>duplicate</code>,
+<code>superseded</code> or <code>contradicted</code>, and a person
+deletes the ones they select
+(<code>packages/core/src/hygiene/hygiene-manager.ts:49-57</code>).</p>
+<p><strong>Two signals sit beside the pool and change no
+memory.</strong> A save that lands near an existing memory, at centroid
+cosine 0.93 or above, returns an advisory naming it; the save has
+already happened
+(<code>packages/core/src/memory/memory-store.ts:588-611</code>). And
+<code>report_outcome</code> increments a per-id counter in
+<code>~/.gemdex/stats.json</code>, which recall prints as a track-record
+line (<code>packages/mcp/src/handlers.ts:543-572</code>). A memory
+reported <code>failed</code> ten times is still returned, still opened
+and still believed; the line beside it is the only difference.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Gemdex writes straight into one pool; outcome counts and hygiene verdicts sit beside it, and only a person's delete removes anything</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Gemdex writes straight into one pool; outcome counts and hygiene verdicts sit beside it, and only a person&#39;s delete removes anything
+flowchart TD
+  agent[&quot;Coding agent&lt;br/&gt;save_memory&lt;br/&gt;update_memory&quot;]
+  digest[&quot;Session digest&lt;br/&gt;id chat:source:session&quot;]
+  agent --&gt; write
+  digest --&gt; write
+  write[&quot;writeMemory&lt;br/&gt;embed first, then&lt;br/&gt;replace rows by id&quot;]
+  write --&gt; pool[&quot;One global pool&lt;br/&gt;no scope, no status&quot;]
+  pool --&gt; near{&quot;Centroid cosine&lt;br/&gt;0.93 or more?&quot;}
+  near --&gt;|&quot;advisory, save kept&quot;| agent
+  pool --&gt; recall[&quot;recall: ten titles&lt;br/&gt;hybrid RRF&quot;]
+  recall --&gt; open[&quot;get_memory&lt;br/&gt;full body&quot;]
+  open --&gt; outcome[&quot;report_outcome&lt;br/&gt;worked, failed, stale&quot;]
+  outcome --&gt; stats[&quot;stats.json by id&lt;br/&gt;kept across updates&quot;]
+  stats --&gt;|&quot;rank x 0.6 to 1.4,&lt;br/&gt;flag off by default&quot;| recall
+  stats ~~~ scan
+  scan[&quot;Hygiene scan&lt;br/&gt;clusters, no model&quot;]
+  pool --&gt; scan
+  scan --&gt; judge[&quot;Model judge&lt;br/&gt;keep, duplicate,&lt;br/&gt;superseded, contradicted&quot;]
+  judge --&gt; report[&quot;hygiene.json&lt;br/&gt;members stay live&quot;]
+  report --&gt; person{&quot;Person in the app&quot;}
+  person --&gt;|&quot;delete selected&quot;| gone[&quot;Rows and blobs&lt;br/&gt;removed&quot;]
+  person --&gt;|&quot;dismiss&quot;| hidden[&quot;Cluster id hidden&lt;br/&gt;from later scans&quot;]
+  gone ~~~ upload
+  upload[&quot;Self-hosted re-upload&lt;br/&gt;of the same session&quot;]
+  upload --&gt;|&quot;same id, upsert&quot;| write</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Six packages. <code>core</code> holds <code>MemoryStore</code>, the
+embedding providers, ingestion, hygiene and a shared HTTP router.
+<code>mcp</code> is the stdio server, CLI and desktop sidecar.
+<code>server</code> is the self-hosted <code>/v1</code> API over
+Postgres. <code>mcp-http</code> and <code>web</code> are Python services
+in front of it. <code>app</code> is a SwiftUI macOS manager. The
+<code>MemoryBackend</code> interface is the seam, and its comment fixes
+the model: <em>"one global pool, parent-document chunking with
+full-parent recall results"</em>
+(<code>packages/core/src/memory/backend.ts:16-21</code>).</p>
+<p><strong>Local.</strong> The stdio server and the sidecar build the
+same backend over <code>~/.gemdex/lance</code>, so a memory the agent
+saves appears in the app
+(<code>packages/mcp/src/memory.ts:15-32</code>). Each text chunk and
+each embedded image, audio or video file is a LanceDB row. The parent's
+title, full text and attachment list are copied into every row's
+<code>metadata</code> column
+(<code>packages/core/src/memory/memory-store.ts:67-87</code>).
+Attachment bytes are files under <code>~/.gemdex/blobs</code>. Writers
+take an in-process queue plus a <code>mkdir</code> lock directory that
+is never stolen
+(<code>packages/core/src/vectordb/lancedb-vectordb.ts:83-93</code>).</p>
+<p><strong>Self-hosted.</strong> <code>gemdex_memory_documents</code>,
+<code>gemdex_memory_attachments</code>,
+<code>gemdex_memory_chunks</code> and
+<code>gemdex_attachment_blobs</code>, with no owner, tenant or project
+column on any of them
+(<code>packages/server/src/postgres-migrations.ts:19-26</code>,
+<code>:115-162</code>). The HTTP MCP admits exactly one verified Google
+account
+(<code>packages/mcp-http/src/gemdex_mcp_http/auth.py:76-98</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Local needs an Apple Silicon Mac, Node 24 or newer, and what the
+README puts at a 1.45 GB download of managed Python, MLX and pinned
+model weights. After that, saving and recall run offline with no key.
+Ingestion and hygiene call a model: the user's Claude Code login by
+default, or an OpenRouter key. Self-hosting is one install script that
+starts Postgres, the server, HTTP MCP and the web manager under Docker
+Compose and needs a Gemini key. The local store is LanceDB and JSON
+files, not hand-editable; <code>exportJsonl</code> and
+<code>exportAll</code> produce portable JSONL
+(<code>packages/core/src/memory/memory-store.ts:1234-1257</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Save.</strong>
+<code>MemoryToolHandlers.handleSaveMemory</code> resolves any attachment
+paths and calls <code>store.save</code>
+(<code>packages/mcp/src/handlers.ts:230-251</code>).
+<code>saveUnlocked</code> mints a UUID, calls <code>writeMemory</code>,
+then runs <code>findSimilarParents</code> on the vectors the write
+already computed
+(<code>packages/core/src/memory/memory-store.ts:592-611</code>).</li>
+<li><strong>The shared write.</strong> <code>writeMemory</code> serves
+save, update and import. It refuses an empty memory before any
+destructive step (<code>:474-478</code>), embeds every chunk and media
+file first (<code>:482-501</code>), and only then deletes the prior rows
+and blobs and inserts the new ones (<code>:516-546</code>). On failure
+it restores the previous rows from a snapshot taken when legacy indexes
+exist (<code>:504-514</code>, <code>:559-572</code>).</li>
+<li><strong>Recall.</strong> <code>MemoryStore.recall</code> refuses
+while any legacy index holds rows, over-fetches four chunks per wanted
+memory, runs dense plus BM25 through <code>hybridSearch</code> with RRF
+at k=100, and resolves rows to parents (<code>:711-756</code>,
+<code>:783-797</code>, <code>:867-891</code>). The MCP handler shows ten
+titles and ids and, when the stats ledger has an entry, a track-record
+line (<code>packages/mcp/src/handlers.ts:259-305</code>).</li>
+<li><strong>Open.</strong> <code>handleGetMemory</code> is the only MCP
+path that returns a body, and the only one that increments
+<code>recallCount</code> (<code>:311-344</code>).</li>
+<li><strong>Outcome.</strong> <code>handleReportOutcome</code> checks
+the id exists and calls <code>MemoryStatsStore.recordOutcome</code>,
+which rewrites <code>stats.json</code> atomically
+(<code>:543-572</code>;
+<code>packages/core/src/stats/memory-stats-store.ts:83-94</code>,
+<code>:138-143</code>).</li>
+<li><strong>Update.</strong> <code>update_memory</code> takes full
+<code>content</code> or literal <code>edits</code> applied client-side
+to the current text, then <code>store.update</code>; the handler's
+comment says the read-modify-write is last-write-wins
+(<code>packages/mcp/src/handlers.ts:374-419</code>).</li>
+<li><strong>Delete.</strong> <code>handleDeleteMemory</code> deletes and
+then clears stats (<code>:582-603</code>). The sidecar's REST delete
+does not clear them
+(<code>packages/core/src/http/http-api.ts:422-429</code>).</li>
+<li><strong>Ingest.</strong> <code>IngestManager</code> selects only
+files the ledger has never seen and skips files touched in the last ten
+minutes. It digests each with a structured call and writes it through
+<code>importRecords</code> before recording the file in
+<code>~/.gemdex/ingest.json</code>
+(<code>packages/core/src/ingest/ingest-manager.ts:365-371</code>,
+<code>:562-615</code>;
+<code>packages/core/src/ingest/session-scanner.ts:8</code>,
+<code>:90-112</code>).</li>
+<li><strong>Hygiene.</strong> <code>scan</code> clusters from stored
+vectors with no model call; <code>start</code> judges clusters four at a
+time and writes <code>hygiene.json</code> after each; <code>apply</code>
+deletes; <code>dismiss</code> hides a cluster id
+(<code>packages/core/src/hygiene/hygiene-manager.ts:105-128</code>,
+<code>:152-261</code>, <code>:268-303</code>). The sidecar routes are
+<code>POST /hygiene/scan|start|apply|dismiss</code>
+(<code>packages/mcp/src/serve.ts:776-855</code>).</li>
+<li><strong>Tests.</strong>
+<code>packages/core/src/memory/memory-store.test.ts</code> (1,793
+lines), <code>packages/core/src/hygiene/hygiene-manager.test.ts</code>,
+<code>packages/mcp/src/handlers.test.ts</code>,
+<code>packages/server/src/postgres.test.ts</code> and the Python suites
+under <code>packages/mcp-http/tests</code> and
+<code>packages/web/tests</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The public record is <code>id</code>, <code>title</code>,
+<code>content</code>, <code>attachments</code>, <code>createdAt</code>,
+<code>updatedAt</code>
+(<code>packages/core/src/memory/types.ts:48-58</code>). The comment says
+the metadata is <em>"never used for ranking"</em> (<code>:43-47</code>).
+There is no source, author, agent, session, confidence, status or
+validity field.</p>
+<p><strong>Scope.</strong> None. Neither the LanceDB rows nor the
+Postgres tables carry a key that could separate users, projects or
+agents, and no read takes one (recorded searches). The README states it
+as the product: one pool per machine, shared across repositories.</p>
+<p><strong>Time.</strong> Agent saves stamp both times with the clock.
+Digests take <code>createdAt</code> and <code>updatedAt</code> from the
+session's first and last message
+(<code>packages/core/src/ingest/ingest-manager.ts:579-586</code>). So a
+digest's <code>updatedAt</code> is when the work happened, not when it
+was recorded, and nothing stores the second.</p>
+<p><strong>Identity.</strong> Saves mint UUIDs. Digests are
+deterministic, <code>chat:&lt;source&gt;:&lt;sessionId&gt;</code>, and
+the import path upserts by id
+(<code>packages/core/src/memory/memory-store.ts:1269-1305</code>).
+Ingested ids are what make a re-digest replace rather than
+duplicate.</p>
+<p><strong>Side files.</strong> <code>stats.json</code> holds per-id
+counters and the last outcome with an optional 500-character note
+(<code>packages/core/src/stats/memory-stats-store.ts:12-28</code>).
+<code>ingest.json</code> maps a transcript path to its memory id, model
+and prompt hash
+(<code>packages/core/src/ingest/ingest-ledger.ts:6-11</code>).
+<code>hygiene.json</code> holds the latest report, the dismissed cluster
+ids and <code>deletedIds</code>
+(<code>packages/core/src/hygiene/types.ts:75-85</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Text recall embeds the query with the model's query prompt and runs
+LanceDB's dense search and full-text search in parallel, each fetching
+at least 40 candidates, fused by reciprocal rank
+(<code>packages/core/src/vectordb/lancedb-vectordb.ts:292-345</code>). A
+full-text failure degrades to dense only with a warning. Media queries
+add one dense branch per file, fused again by RRF
+(<code>packages/core/src/memory/memory-store.ts:749-780</code>). The
+best-scoring row picks each parent's score and the parent is returned
+whole.</p>
+<p>The Postgres path does the same in SQL: pgvector cosine distance
+below 1, and <code>ts_rank_cd</code> over
+<code>to_tsvector('english', content)</code>, fused and resolved to
+documents (<code>packages/server/src/postgres.ts:325-391</code>,
+<code>:760-814</code>).</p>
+<p>The MCP surface is the budget. <code>recall</code> returns titles and
+ids only, a fixed ten, with no limit argument
+(<code>packages/mcp/src/handlers.ts:112</code>, <code>:259-305</code>).
+The model decides what to open. Nothing is injected automatically: there
+is no hook, and the server's instructions ask the agent to recall before
+work.</p>
+<p><strong>Trust ranking.</strong> With
+<code>GEMDEX_TRUST_RANKING=true</code> the handler fetches twenty,
+multiplies each score by
+<code>clamp((1 + 0.08 ln(1+worked)) / (1 + 0.20 ln(1+failed+stale)), 0.6, 1.4)</code>
+and cuts to ten (<code>:169-174</code>, <code>:274-285</code>,
+<code>:352-357</code>). The flag is off by default, and nothing excludes
+a memory on its record.</p>
+<p><strong>Failure modes.</strong> Every repository's memories compete
+in one ranking. An update leaves the track record keyed to the id, so a
+corrected memory keeps its <code>⚠</code> line and, with the flag on,
+its penalty. Recall refuses outright while a legacy embedding index
+still holds rows, which the code prefers to silently omitting them
+(<code>packages/core/src/memory/memory-store.ts:851-860</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Agent writes</strong> are hot-path and synchronous: chunk at
+1,500 characters with 200 overlap, embed through the local MLX worker in
+batches of 16, insert, then look for similar parents
+(<code>packages/core/src/memory/chunker.ts:17-18</code>;
+<code>packages/core/src/memory/memory-store.ts:351-359</code>,
+<code>:588-611</code>). The new memory is searchable when the call
+returns. Whether LanceDB's full-text arm covers rows added after its
+index was built is not settled in this tree: the index is created once
+per collection and nothing re-optimizes it
+(<code>packages/core/src/vectordb/lancedb-vectordb.ts:140-166</code>).</p>
+<p><strong>Near-duplicate advisory.</strong>
+<code>findSimilarParents</code> reuses the save's vectors, takes 20
+approximate neighbours of their centroid, rescores up to eight by exact
+centroid cosine and returns at most three at or above 0.93
+(<code>packages/core/src/memory/memory-store.ts:641-695</code>;
+<code>packages/core/src/utils/centroid.ts:19</code>). The handler tells
+the agent to consolidate with <code>update_memory</code> <em>"or confirm
+with the user which should win"</em>
+(<code>packages/mcp/src/handlers.ts:209-219</code>). Both memories are
+already stored.</p>
+<p><strong>Digest writes</strong> are batch. A structured call asks for
+a title, narrative, reproduction steps, tools,
+<code>credentials_and_config</code> and gotchas
+(<code>packages/core/src/ingest/digester.ts:30-63</code>). The Claude
+Code runner passes no tools, no setting sources, hooks disabled, an
+empty MCP config and no session persistence
+(<code>packages/core/src/inference/claude-code.ts:254-264</code>).
+Concurrency is four with three attempts per session.</p>
+<p><strong>Correction and deletion.</strong> An update overwrites in
+place, with no prior version kept. A delete removes LanceDB rows and
+blobs; nothing in the tree calls LanceDB's optimize or cleanup, so the
+deleted rows stay in earlier table versions on disk, the <a
+href="../../overview/#the-layer-below-delete-what-the-storage-engine-does-with-the-vector">layer
+below delete</a> the atlas describes for LanceDB.</p>
+<p><strong>Operational cost.</strong> Saves cost one local embedding
+pass and no model call. Digests cost one model call per new session,
+estimated before a run at Haiku list price. Hygiene judging costs one
+call per cluster and runs only on a person's request. No pass rewrites
+the store, except a migration between embedding models, which re-embeds
+every memory once.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Seven stdio tools: <code>save_memory</code>, <code>recall</code>,
+<code>get_memory</code>, <code>update_memory</code>,
+<code>report_outcome</code>, <code>read_attachment</code>,
+<code>delete_memory</code>
+(<code>packages/mcp/src/tool-names.ts</code>). The HTTP MCP exposes six,
+and its test asserts there is no delete, with the docstring
+<em>"deletion is a human action in the app"</em>
+(<code>packages/mcp-http/tests/test_server.py:30-34</code>). The stdio
+tool description tells the agent to delete when a memory is wrong
+<em>"or the user asks to forget it"</em>, confirming <em>"when deletion
+intent is unclear"</em> (<code>packages/mcp/src/index.ts:79-82</code>).
+The two surfaces therefore disagree on whether the agent may delete.</p>
+<p>The agent has full authority over content: create, overwrite, delete
+on stdio, and report outcomes about anything it opened. Attachments may
+be given as a local path, which the server reads off disk
+(<code>packages/mcp/src/attachment-path.ts:93-104</code>). Adapting it
+to another MCP client is a config line.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance.</strong> None on an agent save: no agent,
+session, repository or source is recorded. A digest's provenance is its
+id and a footer naming the transcript file. Agent text and digest text
+are equally authoritative on recall.</p>
+<p><strong>Poisoning.</strong> Nothing screens a write. A
+prompt-injected instruction to save a false fact is stored and recalled
+in every repository from then on, since there is no scope to contain
+it.</p>
+<p><strong>Secrets.</strong> The save tool and the server instructions
+ask the agent to keep <em>"user-shared paths or credentials"</em>
+(<code>packages/mcp/src/index.ts:36</code>, <code>:44</code>), the
+digest schema asks where keys and tokens live
+(<code>digester.ts:59-63</code>), and every digest stores the cleaned
+transcript as a blob. The README says memory is plaintext and that
+Gemdex <em>"provides no secret redaction"</em>; the tree has no
+redaction code (recorded searches). The attachment path reader accepts a
+caller-supplied <code>mimeType</code>, so any file the user can read can
+be stored and read back through <code>read_attachment</code>
+(<code>attachment-path.ts:93-104</code>). The stdio server runs as the
+user, so this widens nothing the agent's own shell lacks; it does mean a
+secret file can enter the global pool.</p>
+<p><strong>Correction that does not hold on one path.</strong> Locally,
+a deleted digest stays deleted: the ledger is keyed on the transcript
+path and only never-seen files are digested
+(<code>packages/core/src/ingest/ingest-manager.ts:365-371</code>).
+Self-hosted uploads have no ledger. <code>ingestOne</code> digests and
+imports under the deterministic id without reading what is there, and
+its header calls that an upsert by design
+(<code>packages/core/src/ingest/uploaded-session.ts:16-19</code>,
+<code>:160-176</code>). Uploading the same session again restores a
+digest a person deleted and overwrites one they corrected.</p>
+<p><strong>Concurrency.</strong> Memory writes are serialized across
+processes by the lock directory. <code>stats.json</code> is
+read-modify-write with no lock, shared by the stdio server and, on one
+host, the Python HTTP MCP
+(<code>packages/mcp-http/src/gemdex_mcp_http/stats.py:1-8</code>), so
+concurrent reports can lose an increment. <code>update_memory</code>
+with <code>edits</code> is last-write-wins by its own comment.</p>
+<p><strong>Stats drift.</strong> Only the MCP delete clears stats. A
+delete from the app, the REST route or hygiene leaves the counters keyed
+to a dead id.</p>
+<p><strong>Hygiene, the strongest part.</strong> The judge prompt
+requires at least one <code>keep</code> per cluster and quoted evidence
+for every other verdict
+(<code>packages/core/src/hygiene/judge.ts:17-31</code>).
+<code>getReport</code> marks a finding unsafe to bulk-apply when the
+judge saw a truncated member or when its <code>supersededBy</code> is
+not a kept member (<code>hygiene-manager.ts:75-90</code>).
+<code>apply</code> with the report's <code>scannedAt</code> refuses
+unless the cluster has a keeper, every member's <code>updatedAt</code>
+is unchanged, and the target has no attachments (<code>:268-285</code>).
+The app sends <code>scannedAt</code> and asks for confirmation
+(<code>packages/app/Sources/GemdexMemory/HygieneModel.swift:395-405</code>,
+<code>Views/HygieneView.swift:359-370</code>). The check is the caller's
+option: <code>apply</code> without <code>scannedAt</code> deletes
+whatever ids it is given
+(<code>packages/mcp/src/serve.ts:833-843</code>).</p>
+<p><strong>Marks.</strong> None, and four came close.</p>
+<ul>
+<li><strong><code>human_review</code> — withheld.</strong> The memory
+never waits. Hygiene findings are proposals to delete, reviewed by a
+person on a token-guarded localhost sidecar the agent's tools do not
+reach (<code>serve.ts:885-913</code>). But the member stays live and
+recallable throughout. Nothing is admitted or withheld pending the
+review, and on stdio the agent can delete the same memory directly with
+<code>delete_memory</code>.</li>
+<li><strong><code>trust_state</code> — withheld.</strong>
+<code>worked</code>, <code>failed</code>, <code>stale</code> are
+counters, not a state (<code>memory-stats-store.ts:12-22</code>). They
+are read for display and, behind an off-by-default flag, for a rank
+multiplier floored at 0.6. Hygiene's four verdicts are discrete, but
+they live in a report and no read path consults them (recorded
+searches).</li>
+<li><strong><code>audit_log</code> — withheld.</strong>
+<code>hygiene.json</code> appends deleted ids, but only those deleted
+through <code>apply</code>, with no time or actor, inside a file whose
+report is rewritten on each run
+(<code>packages/core/src/hygiene/hygiene-report.ts:58-69</code>,
+<code>:92-100</code>). Saves, updates and other deletes leave no
+record.</li>
+<li><strong><code>tombstone</code> — withheld.</strong> The
+dismissed-cluster list is keyed on the hash of the member ids
+(<code>packages/core/src/hygiene/candidate-finder.ts:14-18</code>), and
+the ingest ledger on a transcript path. Each stops one repeat of one
+operation. Neither is keyed on a value, and the upload path shows what
+that costs.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific. <code>memory-store.test.ts</code>
+covers parent resolution, chunking, the embed-before-delete rollback,
+the cross-process lock (<em>"never steals a stale lock"</em>), legacy
+migration and the similarity advisory.
+<code>hygiene-manager.test.ts</code> pins the bulk-delete refusals: a
+blocked finding, a stale <code>scannedAt</code>, and a cluster with no
+keeper
+(<code>packages/core/src/hygiene/hygiene-manager.test.ts:217-225</code>).</p>
+<p><strong><code>negative_eval</code> — withheld.</strong> Delete tests
+assert that <code>get</code> returns null and that <code>list</code> is
+empty on a store that held only the deleted memory
+(<code>packages/core/src/memory/memory-store.test.ts:348-353</code>;
+<code>packages/server/src/postgres.test.ts:191-193</code>). The
+<code>/v1</code> test asserts a 404 by id after delete
+(<code>packages/server/src/server.test.ts:389-398</code>). No case runs
+<code>recall</code> after a delete or an update and asserts that the
+removed or replaced text is absent from a populated result (recorded
+searches). An empty-list assertion over an emptied store passes for a
+<code>list</code> that returns nothing.</p>
+<p>There is no retrieval-quality evaluation and no benchmark result in
+the tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Embed before you delete.</strong> Compute every vector for
+the replacement first, then clear the old rows, so a failed provider
+call leaves the memory intact.</li>
+<li><strong>Return titles, not bodies, from search.</strong> Make
+opening a memory a second, deliberate call, and count that call, not the
+search hit, as use.</li>
+<li><strong>Require a survivor before deleting duplicates.</strong> A
+cluster whose judge named no <code>keep</code>, or whose survivor was
+not read in full, is not eligible for bulk deletion.</li>
+<li><strong>Re-check freshness at apply time.</strong> Compare each
+member's <code>updatedAt</code> with the judged snapshot and refuse when
+anything moved.</li>
+<li><strong>Isolate background model calls.</strong> Run the digest and
+the judge with no tools, no hooks, no MCP servers and no session
+persistence.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Outcome counters keyed to an id that outlives its
+content.</strong> Reset or version the record when the text changes, or
+a fixed memory carries its old failures.</li>
+<li><strong>Upsert by deterministic id from a path a person can
+repeat.</strong> Check for a prior deletion or a human edit before
+overwriting.</li>
+<li><strong>A verdict nothing reads.</strong> If a judge can say
+<code>contradicted</code>, let recall exclude it while a person
+decides.</li>
+<li><strong>Asking the agent to save credentials into a store with no
+redaction and no scope.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer on an Apple Silicon Mac who wants notes to
+follow them across repositories. They need to tolerate a single shared
+pool and review duplicates by hand from time to time. The local install
+is complete: offline embeddings, a native manager and careful write
+paths. Anyone with clients or employers whose material must not meet in
+one prompt should not use it, because there is no scope to add later
+short of a schema change. Anyone who needs to know why the agent
+believes something will find nothing to ask.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does LanceDB 0.21's full-text search cover rows inserted after
+<code>createIndex</code>, given that nothing re-optimizes the
+index?</li>
+<li>Is the stdio <code>delete_memory</code> meant to coexist with the
+HTTP surface's position that deletion is a human action?</li>
+<li>Should <code>update_memory</code> reset or archive the outcome
+counters?</li>
+<li>Will the self-hosted upload path gain a ledger or a deletion
+check?</li>
+<li>Is <code>apply</code> without <code>scannedAt</code> kept for a
+client other than the app?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>packages/core/src/memory/memory-store.ts</code>,
+<code>packages/core/src/memory/types.ts</code>,
+<code>packages/core/src/memory/backend.ts</code>,
+<code>packages/core/src/memory/blob-store.ts</code>,
+<code>packages/core/src/vectordb/lancedb-vectordb.ts</code>,
+<code>packages/server/src/postgres.ts</code>,
+<code>packages/server/src/postgres-migrations.ts</code>.</li>
+<li><strong>Write path:</strong>
+<code>packages/mcp/src/handlers.ts</code>,
+<code>packages/mcp/src/attachment-path.ts</code>,
+<code>packages/core/src/memory/chunker.ts</code>,
+<code>packages/core/src/memory/content-edits.ts</code>.</li>
+<li><strong>Retrieval:</strong> <code>MemoryStore.recall</code>,
+<code>LanceDBVectorDatabase.hybridSearch</code>,
+<code>PostgresMemoryBackend.recall</code>.</li>
+<li><strong>Outcome ledger:</strong>
+<code>packages/core/src/stats/memory-stats-store.ts</code>,
+<code>packages/mcp-http/src/gemdex_mcp_http/stats.py</code>.</li>
+<li><strong>Ingestion:</strong>
+<code>packages/core/src/ingest/ingest-manager.ts</code>,
+<code>digester.ts</code>, <code>ingest-ledger.ts</code>,
+<code>session-scanner.ts</code>, <code>uploaded-session.ts</code>,
+<code>packages/mcp/src/auto-ingest.ts</code>.</li>
+<li><strong>Hygiene:</strong> <code>packages/core/src/hygiene/</code>
+(<code>hygiene-manager.ts</code>, <code>judge.ts</code>,
+<code>candidate-finder.ts</code>, <code>hygiene-report.ts</code>),
+<code>packages/mcp/src/serve.ts</code>.</li>
+<li><strong>MCP and APIs:</strong>
+<code>packages/mcp/src/index.ts</code>,
+<code>packages/core/src/http/http-api.ts</code>,
+<code>packages/mcp-http/src/gemdex_mcp_http/</code>.</li>
+<li><strong>Tests:</strong> the files named in sections 4 and 10.</li>
+<li><strong>Not read:</strong> the Swift app beyond its hygiene apply
+call, the web frontend, <code>website/</code>, <code>deploy/</code>,
+<code>scripts/install.sh</code>, the OpenRouter and MLX install code,
+and the transcript parser's per-source details.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision with
+<code>git grep</code> from the tree root. Each pattern was first run
+against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'user_id|userid|tenant|namespace|project_id|projectid|agent_id|agentid|workspace_id' -- packages/core/src packages/server/src packages/mcp/src packages/mcp-http/src ':!*test*'</code>
+— no match; control
+<code>git grep -c -i -E 'relativePath' -- packages/core/src/memory/memory-store.ts</code>
+— 31.</li>
+<li><code>git grep -n -i -E 'audit|event_log|eventlog|mutation_log|history_table|memory_events' -- packages ':!*test*' ':!*.lock'</code>
+— the judge prompt's "auditing" and one README line; no event table or
+log.</li>
+<li><code>git grep -n -E 'workedCount|failedCount|staleCount|verdict' -- packages/core/src/memory packages/core/src/vectordb packages/server/src</code>
+— no match; control
+<code>git grep -n -E 'staleCount' -- packages/mcp/src/handlers.ts</code>
+matches the display and multiplier lines.</li>
+<li><code>git grep -n -i -E 'redact|secret|scrub' -- packages/core/src packages/mcp/src ':!*.test.ts'</code>
+— S3 credential fields in <code>blob-store.ts</code> and a settings
+comment; no redaction.</li>
+<li><code>git grep -n -E 'optimize\(|compact|cleanupOlderThan' -- packages/core/src packages/mcp/src</code>
+— comments about compact tool lines only; no LanceDB optimize or cleanup
+call.</li>
+<li><code>git grep -n -E 'removeStats|remove_stats' -- ':!*test*'</code>
+— <code>handlers.ts:594</code> and the definition; no other caller.</li>
+<li><code>git grep -n -i -E "(it|test)\(['\"][^'\"]*(delet|remov|forget)[^'\"]*recall|(it|test)\(['\"][^'\"]*recall[^'\"]*(delet|remov|forget|exclud)" -- '*.test.ts' 'packages/*/tests/*.py'</code>
+— <code>server.test.ts:325</code> only, whose recall runs before its
+delete; control
+<code>git grep -c -i -E "(it|test)\(['\"][^'\"]*recall" -- packages/core/src/memory/memory-store.test.ts</code>
+— 12.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|citation|doi\.org|longmemeval|locomo|benchmark' -- ':!*.lock' ':!pnpm-lock.yaml' ':!website/package-lock.json'</code>
+— three lines in <code>docs/MLX_MODELS.md</code>, about the model
+publisher's figures and a smoke check.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/nikships/gemdex/commit/535481e0f9f8ab8c0bfb62837ddc9d19987fcd57"><code class="commit-id" title="535481e0f9f8ab8c0bfb62837ddc9d19987fcd57">535481e0…</code></a>
+— first report, at <code>535481e</code> (a CI commit bootstrapping pnpm
+on build machines, version 1.0.54, dated 8 December 2026). No mark;
+<code>human_review</code>, <code>trust_state</code>,
+<code>audit_log</code>, <code>tombstone</code> and
+<code>negative_eval</code> are each withheld with the reason in <a
+href="#9-reliability-safety-and-trust">section 9</a> and <a
+href="#10-tests-evals-and-benchmarks">section 10</a>. Screened before
+reading: <code>server.json</code> flagged as a run surface, build-time
+execution in two <code>package.json</code> files and two pytest
+<code>conftest.py</code> files, floating ranges in six manifests, and an
+<code>AGENTS.md</code>. Read only, with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

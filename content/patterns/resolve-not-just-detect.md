@@ -424,6 +424,8 @@ wired: the row changes status and the losing edge is still served
 
 [Junto Memory](../../systems/junto-memory/) detects at write time, names the prior, and leaves the disposition to the writer. `memory_record_learning` looks up active learnings at similarity 0.6 before the add and, when a local judge is configured, classifies each as CONTRADICTS, CONSISTENT or UNRELATED (`src/shared_memory/tools/storage.py:546-552`, `:657-683`). The reply tells the author to supersede one with `memory_change_status`; the gate is *"ADVISORY, NEVER BLOCKS"* and both records stay active until an agent acts (`src/shared_memory/claim_gate.py:29`). Nothing records that a CONTRADICTS finding was ignored.
 
+[Gemdex](../../systems/gemdex/) detects twice and resolves only by a person's delete. At save time it compares the new memory's centroid with up to eight neighbours and returns at most three at cosine 0.93 or above, telling the agent to consolidate with `update_memory`; both are already stored (`packages/core/src/memory/memory-store.ts:641-695`, `packages/mcp/src/handlers.ts:209-219`). A hygiene run asks a model to label each cluster member `keep`, `duplicate`, `superseded` or `contradicted`, requiring one keeper and quoted evidence (`packages/core/src/hygiene/judge.ts:17-31`). The verdicts filter nothing: members stay recallable until a person selects them in the app, and `apply` then refuses unless a keeper exists and no member's `updatedAt` moved (`packages/core/src/hygiene/hygiene-manager.ts:268-285`).
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

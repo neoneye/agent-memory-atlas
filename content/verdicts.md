@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1056 reports.**
+**This page covers all 1057 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9883,3 +9883,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, 6,509 lines of Python in 24 modules, 40 commits from 25 August to 24 November 2026 at version 0.12.0, 256 committed test functions run in CI; several graphiti-core workarounds name the upstream issue they answer.
 - Study when: you put a human gate in front of an LLM-extracting graph memory and want the agent confined to reads.
 - Do not copy when: you need erasure, an audit of what extraction changed, or group isolation on the embedded single-file backend.
+
+### [`gemdex`](../systems/gemdex/)
+- Best idea: **a duplicate cleanup in which the model proposes and a person disposes.** The judge must leave one `keep` per cluster and quote evidence. A finding whose member was truncated, or whose `supersededBy` is not kept, is blocked from bulk apply. Apply with the report's `scannedAt` re-reads every member and refuses if any `updatedAt` changed (`packages/core/src/hygiene/judge.ts:17-31`, `packages/core/src/hygiene/hygiene-manager.ts:75-90`, `:268-285`).
+- Second idea: embed before destroying. `writeMemory`, shared by save, update and import, computes every vector first and only then deletes the prior rows and blobs, restoring a snapshot on failure (`packages/core/src/memory/memory-store.ts:482-546`, `:559-572`).
+- Biggest risk: **one pool with no scope and no status.** Every repository's notes, credentials the agent is told to save, and digests of every session compete in one ranking, and nothing can mark a memory as doubted short of deleting it (`packages/core/src/memory/backend.ts:16-21`, `packages/mcp/src/index.ts:36`).
+- Second risk: corrections do not hold everywhere. The outcome ledger keys `failed` and `stale` to the id, so a corrected memory keeps its record; only the MCP delete clears stats; and a self-hosted re-upload of a session overwrites a corrected digest or restores a deleted one by its deterministic id (`packages/core/src/stats/memory-stats-store.ts:83-102`, `packages/core/src/http/http-api.ts:422-429`, `packages/core/src/ingest/uploaded-session.ts:160-176`).
+- Most reusable component: `packages/core/src/hygiene/` (candidate finder, judge prompt and the guarded `apply`) and `MemoryStore.writeMemory`.
+- Maturity impression: MIT, no rider; 33,088 non-test lines of TypeScript, TSX, Python and Swift; 271 commits from 25 May to 8 December 2026, 76 of them release commits by github-actions[bot]; 664 TypeScript test cases and 263 Python tests committed, none asserting that a deleted or replaced memory is absent from recall. No paper and no committed benchmark.
+- Study when: one developer wants agent notes to follow them across repositories on an Apple Silicon Mac, and wants periodic duplicate cleanup that a person approves.
+- Do not copy when: material from different clients, projects or users must not meet in one prompt, a corrected fact must stay corrected across every ingest path, or the system must say why it believes something.

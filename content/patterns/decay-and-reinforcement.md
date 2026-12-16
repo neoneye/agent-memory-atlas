@@ -455,6 +455,8 @@ permanent."*
 
 **[Gnosys](../../systems/gnosys/) decays from the stored value against an anchor that does not move, so reinforcement speeds the decay.** Dream's sweep multiplies the stored confidence by `e^(-0.005 × days since last_reinforced)` and writes it back with a new `modified`, leaving `last_reinforced` as it was (`src/lib/dream.ts:797-823`, `src/lib/dbWrite.ts:200-210`). A memory never reinforced counts from `modified`, so its decay is incremental; a reinforced one has the whole elapsed exponent applied again on every run, and the sandbox scheduler starts a run after each ten idle minutes (`src/lib/dream.ts:1428-1463`). No committed test runs the sweep twice on one memory. **Decay from a base value, or move the anchor when you write the decayed one.**
 
+**[Gemdex](../../systems/gemdex/) reinforces on the agent's own report and keys the credit to an id that outlives its text.** `report_outcome` adds one to `workedCount`, `failedCount` or `staleCount` in `~/.gemdex/stats.json`, and with `GEMDEX_TRUST_RANKING=true` recall multiplies each score by a factor clamped to 0.6 to 1.4 (`packages/core/src/stats/memory-stats-store.ts:83-94`, `packages/mcp/src/handlers.ts:169-174`). The flag is off by default, so the counts are a display line. `update_memory` replaces the text under the same id and leaves the counters alone, so a memory fixed after three failures keeps its warning and its penalty. Only the MCP delete clears them; the app's delete and the hygiene apply do not (`packages/core/src/http/http-api.ts:422-429`).
+
 ## Implementation checklist
 
 - Store retrieval strength separately from confidence and trust.

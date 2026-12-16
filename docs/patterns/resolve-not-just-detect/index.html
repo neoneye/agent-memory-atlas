@@ -1237,6 +1237,21 @@ classifies each as CONTRADICTS, CONSISTENT or UNRELATED
 BLOCKS"</em> and both records stay active until an agent acts
 (<code>src/shared_memory/claim_gate.py:29</code>). Nothing records that
 a CONTRADICTS finding was ignored.</p>
+<p><a href="../../systems/gemdex/">Gemdex</a> detects twice and resolves
+only by a person's delete. At save time it compares the new memory's
+centroid with up to eight neighbours and returns at most three at cosine
+0.93 or above, telling the agent to consolidate with
+<code>update_memory</code>; both are already stored
+(<code>packages/core/src/memory/memory-store.ts:641-695</code>,
+<code>packages/mcp/src/handlers.ts:209-219</code>). A hygiene run asks a
+model to label each cluster member <code>keep</code>,
+<code>duplicate</code>, <code>superseded</code> or
+<code>contradicted</code>, requiring one keeper and quoted evidence
+(<code>packages/core/src/hygiene/judge.ts:17-31</code>). The verdicts
+filter nothing: members stay recallable until a person selects them in
+the app, and <code>apply</code> then refuses unless a keeper exists and
+no member's <code>updatedAt</code> moved
+(<code>packages/core/src/hygiene/hygiene-manager.ts:268-285</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Detect a contradiction, resolve it every available way, and assert

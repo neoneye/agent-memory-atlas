@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1056 reports.</strong></p>
+<p><strong>This page covers all 1057 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43914,6 +43914,54 @@ workarounds name the upstream issue they answer.</li>
 memory and want the agent confined to reads.</li>
 <li>Do not copy when: you need erasure, an audit of what extraction
 changed, or group isolation on the embedded single-file backend.</li>
+</ul>
+<h3 id="gemdex"><a
+href="../systems/gemdex/"><code>gemdex</code></a></h3>
+<ul>
+<li>Best idea: <strong>a duplicate cleanup in which the model proposes
+and a person disposes.</strong> The judge must leave one
+<code>keep</code> per cluster and quote evidence. A finding whose member
+was truncated, or whose <code>supersededBy</code> is not kept, is
+blocked from bulk apply. Apply with the report's <code>scannedAt</code>
+re-reads every member and refuses if any <code>updatedAt</code> changed
+(<code>packages/core/src/hygiene/judge.ts:17-31</code>,
+<code>packages/core/src/hygiene/hygiene-manager.ts:75-90</code>,
+<code>:268-285</code>).</li>
+<li>Second idea: embed before destroying. <code>writeMemory</code>,
+shared by save, update and import, computes every vector first and only
+then deletes the prior rows and blobs, restoring a snapshot on failure
+(<code>packages/core/src/memory/memory-store.ts:482-546</code>,
+<code>:559-572</code>).</li>
+<li>Biggest risk: <strong>one pool with no scope and no status.</strong>
+Every repository's notes, credentials the agent is told to save, and
+digests of every session compete in one ranking, and nothing can mark a
+memory as doubted short of deleting it
+(<code>packages/core/src/memory/backend.ts:16-21</code>,
+<code>packages/mcp/src/index.ts:36</code>).</li>
+<li>Second risk: corrections do not hold everywhere. The outcome ledger
+keys <code>failed</code> and <code>stale</code> to the id, so a
+corrected memory keeps its record; only the MCP delete clears stats; and
+a self-hosted re-upload of a session overwrites a corrected digest or
+restores a deleted one by its deterministic id
+(<code>packages/core/src/stats/memory-stats-store.ts:83-102</code>,
+<code>packages/core/src/http/http-api.ts:422-429</code>,
+<code>packages/core/src/ingest/uploaded-session.ts:160-176</code>).</li>
+<li>Most reusable component: <code>packages/core/src/hygiene/</code>
+(candidate finder, judge prompt and the guarded <code>apply</code>) and
+<code>MemoryStore.writeMemory</code>.</li>
+<li>Maturity impression: MIT, no rider; 33,088 non-test lines of
+TypeScript, TSX, Python and Swift; 271 commits from 25 May to 8 December
+2026, 76 of them release commits by github-actions[bot]; 664 TypeScript
+test cases and 263 Python tests committed, none asserting that a deleted
+or replaced memory is absent from recall. No paper and no committed
+benchmark.</li>
+<li>Study when: one developer wants agent notes to follow them across
+repositories on an Apple Silicon Mac, and wants periodic duplicate
+cleanup that a person approves.</li>
+<li>Do not copy when: material from different clients, projects or users
+must not meet in one prompt, a corrected fact must stay corrected across
+every ingest path, or the system must say why it believes
+something.</li>
 </ul>
         </article>
       </div>
