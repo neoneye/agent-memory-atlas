@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local SQLite MCP server where
+agents write facts and decisions, and a second agent's contradicting
+value waits pending until the owner rules.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="MIRSAD — Agent Memory Atlas">
+    <meta property="og:description" content="A local SQLite MCP server
+where agents write facts and decisions, and a second agent's
+contradicting value waits pending until the owner rules.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MIRSAD — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local SQLite MCP server
+where agents write facts and decisions, and a second agent's
+contradicting value waits pending until the owner rules.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>MIRSAD — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "MIRSAD",
+      "description": "A local SQLite MCP server where agents write facts and decisions, and a second agent's contradicting value waits pending until the owner rules.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local MCP memory server whose cross-agent
+contradictions wait for the owner's ruling</p>
+          <h1>MIRSAD</h1>
+          <p class="document-deck">A local SQLite MCP server where
+agents write facts and decisions, and a second agent's contradicting
+value waits pending until the owner rules.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/amkkoussay/Mersad">
+              <span>Source</span>
+              <strong>amkkoussay/Mersad</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/amkkoussay/Mersad/commit/a157b41acdeb58875c63e9618fccd3c379e2e22e" title="a157b41acdeb58875c63e9618fccd3c379e2e22e">
+              <span>Analyzed revision</span>
+              <code>a157b41a…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/amkkoussay--Mersad" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>amkkoussay--Mersad</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>2,834
+lines of Python in five modules under mirsad/: core.py (1,758),
+mcp_server.py (589), viewer.py (328, mostly the page's HTML and script)
+and cli.py (151)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>112
+commits from 13 November to 15 December 2026, most by the maintainer and
+the rest from three outside contributors; package mirsad-mcp
+0.3.6.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>12
+test scripts (1,578 lines) and demo.py, each a script that exits
+non-zero on a failed check; CI runs all 13 on every push and pull
+request, and a second job smoke-tests the installed command's tool
+list</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>MIRSAD is a local MCP server, <code>mirsad-mcp</code>, in which
+several agents and their owner read and write one SQLite file of facts
+and decisions. Its notable mechanism is contradiction handling with no
+model in it. When a second agent writes a different value for a subject
+and predicate, that value is stored pending, excluded from every
+standing-value read, and a conflict waits for the owner to rule at the
+command line. The weakness is that "a second agent" is whatever name the
+caller passes as <code>agent</code>. A write under the standing author's
+name replaces the value with no conflict, and the project says so in its
+README.</p>
+<p>Decisions are the other first-class unit: a title with typed reasons,
+evidence, rejected alternatives, effects and later outcomes, joined in a
+supersedes chain. The schema borrows Graphiti's four timestamps, but no
+shipped surface accepts a world time, so validity runs from the write
+clock. Two marks: <code>trust_state</code> for the pending flag every
+reader filters, and <code>negative_eval</code> for committed recall
+cases that must exclude a pending value and a neighbouring
+namespace.</p>
+<p>The test suite is a set of scripts with a <code>check</code> helper
+rather than pytest, and CI runs every one of them. The ruling path has a
+correctness gap none of them exercises: after the owner rejects a
+challenger, <code>fact_at</code> reports the rejected value as true for
+the period the dispute was open (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a claim an agent made explicitly through a tool call.
+Nothing is extracted from conversation, summarised or embedded. There
+are three kinds: a <strong>fact</strong> (subject, predicate, text
+value), a <strong>decision</strong> (a titled unit with reasons,
+evidence, rejected alternatives, effects and outcomes) and an
+<strong>episode</strong> (raw text a fact or decision traces to). The
+writing agent's name is stored on each
+(<code>mirsad/core.py:48-81</code>).</p>
+<p><strong>A fact's state is set by who wrote it relative to who wrote
+the standing value.</strong> <code>_remember_fact_impl</code> looks up
+the one current, non-pending row for the subject and predicate
+(<code>mirsad/core.py:603-608</code>). Writing the same value is a no-op
+(<code>:610-618</code>). If the writer's name equals the standing row's
+<code>source_agent</code>, the old row's window is closed and the new
+value is current at once (<code>:668-675</code>). If the names differ,
+the new row is stored with <code>pending=1</code>, a conflict row
+records both values, and the standing value keeps currency
+(<code>:648-667</code>). A pending row is not put in the search index
+(<code>:699-704</code>).</p>
+<p><strong>Pending is the one state that withholds.</strong> Every read
+of standing knowledge requires <code>pending=0</code>:
+<code>current_fact</code>, <code>fact_at</code>, the fact arm of
+<code>recall</code>, <code>fact_provenance</code>, the graph snapshot
+and the Markdown export (<code>mirsad/core.py:715-742</code>,
+<code>:1200-1211</code>, <code>:1255-1262</code>,
+<code>:1384-1390</code>, <code>:1567-1570</code>). <code>timeline</code>
+and <code>subject_brief</code> show pending rows, flagged
+(<code>:744-789</code>). The system can therefore say "this is on record
+and not believed", which a confidence number would not; the
+<code>confidence</code> column exists and no MCP or CLI write sets it
+(<code>mirsad/core.py:60</code>, <code>:559</code>).</p>
+<p><strong>Only the owner's ruling moves a pending row.</strong>
+<code>resolve_conflict</code> takes a winner, <code>standing</code> or
+<code>challenger</code>, and closes every other current row for the pair
+so exactly one remains (<code>mirsad/core.py:1036-1165</code>). It is
+called from the CLI <code>resolve</code> command and from nowhere on the
+MCP surface (<code>mirsad/cli.py:59-71</code>, <code>:115-124</code>). A
+promoted challenger becomes current and is indexed; a rejected one is
+closed with <code>pending=0</code>
+(<code>mirsad/core.py:1117-1147</code>).</p>
+<p><strong>A fact dies in one of three ways:</strong> the same author
+replaces it, a ruling closes it, or the owner's purge deletes it.
+Closing keeps the row with <code>valid_to</code> and
+<code>expired_at</code> set. Purge deletes the row, its history and its
+index entries (<code>mirsad/core.py:1585-1715</code>). A decision dies
+by supersession, which any caller can request by passing
+<code>supersedes</code> (<code>:860-870</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A second agent's value waits pending until the owner rules at the CLI; who counts as a second agent is the name the caller passes, and a rejected challenger is closed as if it had once been true</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A second agent&#39;s value waits pending until the owner rules at the CLI; who counts as a second agent is the name the caller passes, and a rejected challenger is closed as if it had once been true
+flowchart TD
+  w[&quot;remember_fact&lt;br/&gt;subject, predicate,&lt;br/&gt;value, agent&quot;]
+  w --&gt; dup{&quot;Value equals&lt;br/&gt;standing value?&quot;}
+  dup --&gt;|yes| noop[&quot;No-op duplicate&quot;]
+  dup --&gt;|no| who{&quot;agent equals the&lt;br/&gt;standing row&#39;s&lt;br/&gt;source_agent?&quot;}
+  who --&gt;|&quot;yes, or nothing&lt;br/&gt;standing&quot;| cur[&quot;Standing row&lt;br/&gt;pending=0, indexed;&lt;br/&gt;old window closed&quot;]
+  who --&gt;|no| pend[&quot;Challenger row&lt;br/&gt;pending=1, unindexed;&lt;br/&gt;conflict opened&quot;]
+  pend --&gt; hide[&quot;Kept out of current_fact,&lt;br/&gt;fact_at, recall facts,&lt;br/&gt;graph, export&quot;]
+  hide --&gt; cli{&quot;Owner at the CLI:&lt;br/&gt;resolve id --winner&quot;}
+  cli --&gt;|challenger| cur
+  cli --&gt;|standing| rej[&quot;Closed with pending=0;&lt;br/&gt;fact_at returns it&lt;br/&gt;for the dispute window&quot;]
+  rej ~~~ imp
+  imp[&quot;Caller passes the&lt;br/&gt;standing author&#39;s name&quot;]
+  imp --&gt;|&quot;no conflict&quot;| cur</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package is <code>mirsad</code>: an engine class
+<code>Mirsad</code> in <code>core.py</code>, a FastMCP server in
+<code>mcp_server.py</code>, an argparse CLI in <code>cli.py</code>, and
+a single-page graph viewer served as a string from
+<code>viewer.py</code>. The server opens one <code>Mirsad</code> on
+<code>MIRSAD_DB</code>, default <code>~/mirsad.db</code>, at import
+(<code>mirsad/mcp_server.py:33-34</code>).</p>
+<p>Storage is one SQLite file with WAL, a ten-second busy timeout and
+foreign keys switched on per connection, one connection per thread
+(<code>mirsad/core.py:161-189</code>). Eight ordinary tables and an FTS5
+table <code>search_index(kind, title, body)</code> hold everything
+(<code>:33-111</code>). Each indexed record keeps its FTS rowid, so a
+closed fact or superseded decision has its index row deleted
+(<code>:383-392</code>). Schema version 3 is reached by guarded,
+re-runnable migrations (<code>:146-158</code>,
+<code>:218-310</code>).</p>
+<p>There is no background process. The viewer polls
+<code>GET /graph</code>, which answers <code>unchanged</code> when a
+counter bumped by every write has not moved
+(<code>mirsad/mcp_server.py:539-550</code>,
+<code>mirsad/core.py:350-359</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides the process. No model and no API key are needed
+to store or read anything. Install is
+<code>pip install mirsad-mcp</code>; the <code>mirsad-mcp</code> command
+speaks stdio by default and serves streamable HTTP on 127.0.0.1:8765
+when <code>MIRSAD_TRANSPORT=streamable-http</code>
+(<code>mirsad/mcp_server.py:564-583</code>). On HTTP,
+<code>MIRSAD_TOKEN</code> turns on a constant-time bearer check for
+every route, and without a token a Host and Origin guard refuses
+non-loopback names (<code>:52-127</code>). The store is one SQLite file
+and the CLI exports it as Markdown or JSON, so it is inspectable without
+the server. Code and tests refer to a Cloudflare D1 deployment whose
+code is not in this repository
+(<code>mirsad/core.py:420-429</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Fact write.</strong> MCP
+<code>remember_fact(subject, predicate, value, agent, source_ref)</code>
+calls <code>Mirsad.remember_fact</code> with
+<code>source_agent=agent</code>
+(<code>mirsad/mcp_server.py:155-189</code>). The wrapper rolls back on
+any exception (<code>mirsad/core.py:549-573</code>). The body resolves
+the subject through name, normalised name and aliases, branches on the
+standing row's author, inserts, auto-links the value to an entity whose
+name it equals, and indexes the row unless pending
+(<code>:575-713</code>).</li>
+<li><strong>Decision write.</strong> MCP <code>record_decision</code>
+passes title, author, items, entities and an optional
+<code>supersedes</code> id; it exposes no <code>status</code>, so every
+decision is <code>accepted</code>
+(<code>mirsad/mcp_server.py:284-331</code>). Superseding sets the old
+decision's status and unindexes it
+(<code>mirsad/core.py:852-900</code>). <code>record_outcome</code>
+appends an outcome item (<code>:902-913</code>).</li>
+<li><strong>Retrieval.</strong> <code>recall</code> runs an FTS5 query
+and a LIKE query over facts, then <code>why</code> over decisions, then
+attaches open conflicts that touch the query
+(<code>mirsad/core.py:1213-1318</code>). <code>current_fact</code>,
+<code>fact_at</code>, <code>timeline</code> and
+<code>subject_brief</code> are keyed lookups
+(<code>:715-789</code>).</li>
+<li><strong>Conflict.</strong> <code>open_conflicts</code> is an MCP
+tool (<code>mirsad/mcp_server.py:475-493</code>);
+<code>resolve_conflict</code> is called only by the CLI
+(<code>mirsad/cli.py:115-124</code>).</li>
+<li><strong>Delete.</strong> <code>purge_matching</code> matches terms
+by normalised substring across every table and the index, dry-run unless
+<code>--yes</code>, called only by the CLI
+(<code>mirsad/core.py:1585-1715</code>,
+<code>mirsad/cli.py:134-146</code>).</li>
+<li><strong>Tests.</strong> Twelve <code>test_*.py</code> scripts and
+<code>demo.py</code>, all run by
+<code>.github/workflows/ci.yml:21-35</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>facts</code> carries <code>valid_from</code>,
+<code>valid_to</code>, <code>recorded_at</code> and
+<code>expired_at</code>, <code>source_agent</code>, an optional
+<code>episode_id</code>, <code>confidence</code>, <code>pending</code>
+and <code>fts_rowid</code> (<code>mirsad/core.py:48-61</code>,
+<code>:236-243</code>, <code>:281-282</code>). The current value for a
+pair is the row with <code>valid_to IS NULL AND pending=0</code>.</p>
+<p><code>decisions</code> carries a <code>status</code> documented as
+<code>proposed|accepted|rejected|superseded</code>,
+<code>made_by</code>, and two-way supersedes links
+(<code>mirsad/core.py:62-72</code>). Only <code>accepted</code> and
+<code>superseded</code> are produced: the MCP tool omits the parameter
+and the one write of a literal status is the supersede
+(<code>:866</code>). <code>decision_items</code> holds the typed
+rationale with <code>recorded_by</code> per item
+(<code>:73-81</code>).</p>
+<p><code>conflicts</code> stores the subject as the caller typed it,
+both fact ids, a generated detail line naming both values and authors,
+and the owner's resolution text (<code>mirsad/core.py:87-98</code>,
+<code>:653-667</code>). It has no column for who resolved it.
+<code>entity_aliases</code> and the <code>name_norm</code> columns give
+case- and Arabic-diacritic-insensitive resolution
+(<code>:394-513</code>).</p>
+<p>Scope is absent from the model: there is no user, project or tenant
+column. The design is one shared memory for every assistant and the
+owner, and a namespace is a naming convention on subject names.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Recall is lexical. The query is split into tokens with a bilingual
+stop list, joined as an FTS5 <code>OR</code>, and ranked by FTS rank
+(<code>mirsad/core.py:406-418</code>, <code>:1227-1233</code>). In
+parallel, each token, the whole query and its resolved entity name
+become LIKE patterns over entity name, value and predicate, capped at 50
+bytes for D1 (<code>:429-452</code>, <code>:1234-1262</code>). The fact
+arm filters <code>pending=0</code> and nothing else, so closed and
+superseded rows are returned with <code>currently_valid</code> false.
+<code>why</code> scores decisions by phrase and token matches, including
+linked entity names, and returns every match with its full chain
+(<code>:959-1017</code>).</p>
+<p><code>subject_prefix</code> narrows facts, decisions and conflicts to
+subjects whose normalised name starts with the prefix, and drops episode
+and decision text hits it cannot attribute
+(<code>mirsad/core.py:1249-1289</code>). It is optional and applies to
+<code>recall</code> and <code>list_subjects</code> only.</p>
+<p>Uncertainty reaches the reader: when a query names a subject or
+either value in an open conflict, the result carries a
+<code>conflicts</code> list (<code>mirsad/core.py:1298-1315</code>).
+There is no token budget beyond the <code>limit</code> of 10 per arm;
+<code>compact=true</code> drops index copies of facts already listed
+(<code>:1263-1272</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path, synchronous and model-free: a handful of SQLite
+statements in one transaction. The README's own benchmark, run with
+<code>benchmark.py</code>, reports medians under a millisecond for
+writes; no result file is committed. A new standing fact is searchable
+on commit. No background pass rewrites the store; the migration to
+schema 2 rebuilt the index once from current rows
+(<code>mirsad/core.py:286-309</code>).</p>
+<p>Deduplication is exact-value only: a repeated standing value, or a
+repeated pending value from any author, returns the existing row
+(<code>mirsad/core.py:610-639</code>). A side effect is that the
+standing author cannot adopt a pending challenger's exact value: the
+write returns the pending duplicate.</p>
+<p>An episode is created when the caller passes <code>source_ref</code>,
+with the text <code>subject predicate value</code>, and it is indexed
+whether or not the fact is pending (<code>mirsad/core.py:641-643</code>,
+<code>:361-376</code>).</p>
+<p>Nothing filters agent input beyond types and the LIKE escaping. Tool
+descriptions ask agents to store durable facts and never to write under
+another name (<code>mirsad/mcp_server.py:167-169</code>,
+<code>:174-187</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Fifteen MCP tools: four writes (<code>remember_fact</code>,
+<code>record_decision</code>, <code>record_outcome</code>,
+<code>add_alias</code>) and eleven reads, each with ToolAnnotations
+(<code>mirsad/mcp_server.py:144-152</code>). Memory is tool-mediated:
+nothing is injected automatically, which the README states. Every write
+takes the caller's own name as <code>agent</code>. The two verbs that
+change memory without an agent are on the CLI only: <code>resolve</code>
+and <code>purge</code>. <code>resolve_conflict</code> was an MCP tool
+until release 0.3.6.1 on 15 December 2026, and the CI package job
+asserts it is absent from the installed server
+(<code>.github/workflows/ci.yml:67</code>). Adapting it for another
+agent is pointing an MCP client at the command.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The review queue is entered on a declared name.</strong>
+<code>pending=1</code> is set only when
+<code>old["source_agent"] != source_agent</code>
+(<code>mirsad/core.py:649</code>), and <code>source_agent</code> is the
+<code>agent</code> string from the tool call. An agent that passes the
+standing author's name takes the same-author branch and replaces the
+value with no conflict. The README and SECURITY.md both say the agent
+name is client-declared and the token authenticates the deployment, not
+the agent (<code>README.md:219</code>, <code>SECURITY.md:52</code>,
+<code>:61</code>). This is why <code>human_review</code> is withheld:
+the pending state waits for an actor the agent cannot be, and the agent
+chooses whether to enter it.</p>
+<p><strong><code>fact_at</code> reports a rejected challenger as
+true.</strong> When the owner rules for the standing value, the
+challenger is closed with <code>valid_to</code> set to the ruling time
+and <code>pending=0</code>, keeping its <code>valid_from</code> at the
+proposal time (<code>mirsad/core.py:1137-1147</code>). For any instant
+between proposal and ruling, both rows satisfy <code>fact_at</code>'s
+window test, and <code>ORDER BY recorded_at DESC</code> picks the
+challenger (<code>:734-741</code>). The rejected value is returned as
+what was true, during the period the standing value was being served as
+current. The same row appears in <code>timeline</code> and
+<code>recall</code> exactly as a superseded value does. No committed
+test calls <code>fact_at</code> after a standing ruling.</p>
+<p><strong>Valid time is the write clock.</strong>
+<code>valid_from</code> defaults to <code>_now()</code>
+(<code>mirsad/core.py:598</code>) and neither the MCP tool nor the CLI
+<code>fact</code> command accepts one
+(<code>mirsad/mcp_server.py:155-189</code>,
+<code>mirsad/cli.py:26-30</code>). Only <code>test_fact_at.py</code>
+passes <code>valid_from</code>. The one place the two clocks differ is a
+ruling for the challenger with no intervening change: the standing
+value's <code>valid_to</code> is backdated to the challenger's
+<code>valid_from</code> while <code>expired_at</code> is the ruling time
+(<code>mirsad/core.py:1108-1114</code>). Both are clock readings of
+writes. No read queries record time, and the <code>fact_at</code> tool
+description says it does not answer "what did we believe then"
+(<code>mirsad/mcp_server.py:230-234</code>). So <code>bitemporal</code>
+is withheld.</p>
+<p><strong>Decisions have no conflict path.</strong> Any caller can pass
+<code>supersedes</code> with any decision id; the old decision is marked
+superseded and unindexed with no check of its author and no owner step
+(<code>mirsad/core.py:860-870</code>). The queue that protects a
+one-line fact does not protect a decision with its rationale.</p>
+<p><strong>Rulings and purges leave no actor.</strong>
+<code>conflicts</code> stores the resolution text and time and no
+resolver (<code>mirsad/core.py:1148-1151</code>); a purge returns
+counts, deletes matching conflicts too, and writes nothing
+(<code>:1669-1715</code>). There is no mutation log: the closed fact
+rows are the history, and purge removes them. <code>audit_log</code> is
+withheld.</p>
+<p><strong>Smaller leaks of the pending state.</strong> A pending
+challenger written with a <code>source_ref</code> has its episode, whose
+text is the challenged value, indexed and returned by
+<code>recall</code> as an episode hit
+(<code>mirsad/core.py:641-643</code>, <code>:373</code>). A conflict
+stores the subject as typed, so one opened under an alias is missing
+from <code>subject_brief</code> and from the viewer's conflict ring,
+which match on the canonical name (<code>:657</code>,
+<code>:785-786</code>, <code>:1469-1470</code>).</p>
+<p><strong>No tombstone.</strong> After a standing ruling, a different
+agent writing the rejected value again opens a fresh conflict, so the
+value cannot win silently by that route; the new conflict is not linked
+to the earlier ruling. The standing author can write the rejected value
+with no conflict at all. Purge deletes the value and keeps nothing keyed
+on it.</p>
+<p><strong>Concurrency and integrity</strong> are handled with care:
+per-thread connections with WAL (<code>mirsad/core.py:162-189</code>),
+composite writes in one transaction with rollback
+(<code>:549-573</code>, <code>:824-836</code>), foreign keys enforced,
+and a ruling and its conflict close committed together
+(<code>:1068-1155</code>). HTTP is loopback by default with the guards
+in <a href="#3-architecture">section 3</a>.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>Twelve <code>test_*.py</code> scripts and <code>demo.py</code> print
+PASS or FAIL per check and exit non-zero on a failure; CI runs all
+thirteen on every push and pull request
+(<code>.github/workflows/ci.yml:21-35</code>). <code>test_mcp.py</code>
+starts the server over HTTP and talks to it with the official MCP
+client. A second CI job installs the package and asserts the stdio
+command lists fifteen tools without <code>resolve_conflict</code>
+(<code>:37-68</code>).</p>
+<p>What they establish about memory: the pending semantics and both
+ruling outcomes (<code>test_core_fixes.py:69-130</code>), one current
+row after a ruling with an intervening change
+(<code>test_resolve_owner_only.py:60-104</code>), <code>fact_at</code>
+windows for same-author rewrites (<code>test_fact_at.py:41-72</code>),
+purge reaching history, episodes and the index
+(<code>test_auth_purge.py:121-138</code>), and the absence of resolve
+and purge from the tool list
+(<code>test_resolve_owner_only.py:143-148</code>,
+<code>test_auth_purge.py:154-157</code>).</p>
+<p>Two negative retrieval cases are non-vacuous and earn the mark.
+<code>test_recall_echo.py:52-61</code> stores a pending
+<code>offline</code> challenger beside a <code>ready</code> fact for the
+same subject and asserts recall's facts are exactly the
+<code>ready</code> row. <code>test_discovery_namespace.py:79-86</code>
+requires non-empty facts, all on Project Alpha, and exactly the Alpha
+decision, while Project Beta holds the same words. A third,
+<code>test_core_fixes.py:81-83</code>, asserts no recalled fact has the
+pending value with <code>all(...)</code> over a result the query may
+leave empty.</p>
+<p>Missing: <code>fact_at</code> after a standing ruling; a write under
+the standing author's name; a decision superseded by another agent; a
+conflict opened under an alias; a pending challenger's episode in
+<code>recall</code>. The README's latency table is reproducible with
+<code>benchmark.py</code> and has no committed output, and its
+multi-agent usage figures are prose. No paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Key contradiction handling on authorship, not arrival
+order.</strong> A value from a different writer waits beside the
+standing one instead of replacing it, with no model in the
+decision.</li>
+<li><strong>One filter for "believed", applied everywhere.</strong> A
+single column every standing-value read tests is easier to audit than
+per-path status logic.</li>
+<li><strong>Keep the adjudicating verb off the agent's surface and test
+its absence.</strong> A CI step that lists the installed server's tools
+turns a design rule into a regression check.</li>
+<li><strong>Make a ruling close every current row for the key</strong>,
+not just the one the conflict opened against, and return what it
+closed.</li>
+<li><strong>Store the decision as one unit</strong> with typed reasons,
+rejected alternatives and later outcomes, and unindex it when
+superseded.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Routing on a writer name the writer supplies.</strong> If
+authorship decides whether a write is reviewed, it has to come from the
+transport, not the arguments.</li>
+<li><strong>Collapsing "rejected" into "superseded".</strong> A proposal
+the owner refused was never true; give it a state or keep it out of
+valid-time reads.</li>
+<li><strong>Four timestamp columns with one clock behind them.</strong>
+Either accept a world time on the write surface or name the column for
+what it holds.</li>
+<li><strong>Protecting facts and not decisions.</strong> A supersede
+verb with no author check undoes a reviewed rationale in one call.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person running a few assistants against one local file
+who wants their disagreements surfaced rather than overwritten, and who
+will rule on them at a terminal. The guarantee is against an agent that
+follows its tool description, not one that names itself as another.
+Multi-user or multi-tenant use is out of reach: there is no scope column
+and no identity below the deployment token. Anyone who needs semantic
+recall or extraction from conversation will have to build it above this;
+the roadmap lists both.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the OAuth item on the roadmap meant to replace the
+<code>agent</code> argument, so that the pending branch keys on an
+authenticated principal?</li>
+<li>Should a challenger the owner rejects keep a distinct state, or
+should <code>fact_at</code> exclude rows closed by a standing
+ruling?</li>
+<li>Is the D1 deployment's code the same engine, and does it carry the
+same <code>pending</code> filter on every read?</li>
+<li>Should <code>record_decision</code>'s <code>supersedes</code> open a
+conflict when the superseded decision has another author?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>mirsad/core.py</code>
+(<code>SCHEMA</code>, <code>SCHEMA_VERSION</code>,
+<code>_migrate_v2</code>, <code>_migrate_v3</code>,
+<code>_open_connection</code>).</li>
+<li><strong>Write path:</strong> <code>mirsad/core.py</code>
+(<code>remember_fact</code>, <code>_remember_fact_impl</code>,
+<code>record_decision</code>, <code>record_outcome</code>,
+<code>add_alias</code>, <code>_add_episode</code>).</li>
+<li><strong>Retrieval:</strong> <code>mirsad/core.py</code>
+(<code>recall</code>, <code>why</code>, <code>current_fact</code>,
+<code>fact_at</code>, <code>timeline</code>, <code>subject_brief</code>,
+<code>list_subjects</code>, <code>fact_provenance</code>).</li>
+<li><strong>Conflict and delete:</strong> <code>mirsad/core.py</code>
+(<code>open_conflicts</code>, <code>resolve_conflict</code>,
+<code>purge_matching</code>), <code>mirsad/cli.py</code>.</li>
+<li><strong>MCP and HTTP:</strong> <code>mirsad/mcp_server.py</code>
+(tools, <code>BearerTokenMiddleware</code>, <code>_host_ok</code>,
+<code>main</code>), <code>mirsad/viewer.py</code>.</li>
+<li><strong>Tests:</strong> <code>test_core_fixes.py</code>,
+<code>test_recall_echo.py</code>,
+<code>test_discovery_namespace.py</code>,
+<code>test_resolve_owner_only.py</code>, <code>test_fact_at.py</code>,
+<code>test_auth_purge.py</code>, <code>demo.py</code>,
+<code>.github/workflows/ci.yml</code>.</li>
+<li><strong>Policy:</strong> <code>SECURITY.md</code>,
+<code>README.md</code>, <code>CHANGELOG.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> at the pinned revision from the tree
+root; each pattern was first checked against a term it should match.</p>
+<ul>
+<li><code>git grep -n -E 'valid_from[[:space:]]*='</code> —
+<code>mirsad/core.py:568</code>, <code>:598</code>, <code>:1123</code>
+and six lines in <code>test_fact_at.py</code>; no MCP or CLI
+caller.</li>
+<li><code>git grep -c '@mcp.tool' -- mirsad/mcp_server.py</code> —
+15.</li>
+<li><code>git grep -n -E 'resolve_conflict\(|purge_matching\(' -- mirsad</code>
+— the two definitions in <code>core.py</code> and one call each in
+<code>cli.py:121</code> and <code>cli.py:143</code>.</li>
+<li><code>git grep -n -i -E 'audit|resolved_by|event_log' -- mirsad</code>
+— no match; control
+<code>git grep -c -i 'conflict' -- mirsad/core.py</code> — 57.</li>
+<li><code>git grep -n -E 'status=' -- '*.py'</code> — the pass-through
+at <code>core.py:832</code>, the supersede at <code>:866</code> and
+conflict-status lines; no write of <code>proposed</code> or
+<code>rejected</code>.</li>
+<li><code>git grep -n -E 'subject_prefix' -- mirsad</code> —
+<code>recall</code> in <code>core.py</code> and the <code>recall</code>
+tool in <code>mcp_server.py</code>; no other reader.</li>
+<li><code>git grep -n -E 'DELETE FROM' -- mirsad</code> —
+<code>core.py:289</code> (index rebuild), <code>:392</code> (unindex),
+<code>:1685</code> (purge).</li>
+<li><code>git ls-files | grep -i -E 'wrangler|worker|\.ts$|\.js$'</code>
+— no match; no D1 deployment code in the tree.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org'</code> — no
+match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/amkkoussay/Mersad/commit/a157b41acdeb58875c63e9618fccd3c379e2e22e"><code class="commit-id" title="a157b41acdeb58875c63e9618fccd3c379e2e22e">a157b41a…</code></a>
+— first report, at <code>a157b41</code> (the merge of pull request #25,
+which exposes <code>fact_at</code> over MCP and the CLI, dated 15
+December 2026). Two marks, <code>trust_state</code> and
+<code>negative_eval</code>; <code>human_review</code> and
+<code>bitemporal</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: <code>server.json</code> and <code>smithery.yaml</code> are
+auto-run surfaces, <code>pyproject.toml</code> is inside the cooldown,
+it and <code>requirements.txt</code> leave <code>mcp[cli]&lt;2</code>
+unpinned, and nothing executes at build time. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

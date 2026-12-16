@@ -363,6 +363,8 @@ date *"never decides which of two contradicting edges the graph retires"*
 
 [Nyx](../../systems/nyx/) records whether a start time was said or assumed. `record_fact` stores `valid_from` as `stated` when the rule extractor parsed a start from the sentence, and as `assumed`, equal to `recorded_at`, otherwise; a new value closes the open interval in place with `closed_at`, and only a correction to a closed interval retracts a version (`nexsandglass/engram/loops/temporal_fact.py:267-444`). Every read goes through one subquery that rewrites `valid_until` to what was known at `known_at`, so the agent's `nyx_belief` answers both what was true and what Nyx believed then (`:490-500`, `nexsandglass/core/memory_provider.py:1213-1249`). A replayed old conversation is filed as history and does not displace a value learned later (`:348-369`).
 
+[MIRSAD](../../systems/mersad/) carries both clocks' columns and fills validity from the write. A fact has `valid_from`, `valid_to`, `recorded_at` and `expired_at`, and the MCP `fact_at` tool reads the valid window, but `valid_from` defaults to the write instant and neither the MCP tool nor the CLI accepts one (`mirsad/core.py:598`, `mirsad/mcp_server.py:155-189`). The clocks part only when the owner rules for a challenger: the standing value's `valid_to` is backdated to the proposal while `expired_at` is the ruling (`mirsad/core.py:1108-1114`). A challenger the owner rejects keeps its proposal-time `valid_from`, so `fact_at` returns it as true until the ruling (`:1137-1147`, `:734-741`).
+
 ## A third clock
 
 Two clocks answer *what was true* and *what did we believe*. The temporal

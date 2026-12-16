@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1069 reports.**
+**This page covers all 1070 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10013,3 +10013,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 9,245 lines of JavaScript in 58 source files, the memory class 206 of them; 222 commits by one author from May 2023 to September 2026, at 4.0.0-alpha.7; 61 Vitest files and 21 smoke files committed, two of them memory-specific; not run.
 - Study when: You need crash-safe summary compaction in an embedded store, or a zero-dependency vector-capable document store that runs on Node, Bun, Deno and browsers.
 - Do not copy when: You need forgetting that holds on every read path, memory an agent manages through tools, or any notion of fact, correction or trust.
+
+### [`mersad`](../systems/mersad/)
+- Best idea: a contradicting value from a different writer is stored pending beside the standing one, excluded by one `pending=0` predicate on every standing-value read, and promoted or closed only by the owner's CLI ruling.
+- Second idea: the decision as one stored unit, with typed reasons, evidence, rejected alternatives, effects and later outcomes, unindexed when superseded.
+- Biggest risk: the queue's entry is decided by the `agent` argument, so a write under the standing author's name replaces the value with no conflict.
+- Second risk: a challenger the owner rejects is closed with `pending=0`, and `fact_at` then returns it as true for the dispute window.
+- Most reusable component: `resolve_conflict`'s rule of closing every other current row for the key, with the value current at ruling time and the closed ids returned.
+- Maturity impression: MIT; 2,834 lines of Python; 112 commits from 13 November to 15 December 2026; twelve test scripts and a demo, all run in CI, plus a packaged-command smoke test.
+- Study when: several agents share one store and a later writer must not silently overwrite an earlier one.
+- Do not copy when: writer identity cannot be taken from an authenticated transport, or valid time has to come from the world rather than the write.
