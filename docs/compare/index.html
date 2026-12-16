@@ -40481,7 +40481,7 @@ salient features. Beside it, rule-extracted Patterns in four variants,
 Heuristics, and template-built Playbooks</td>
 <td>libSQL (Turso) as a local file or a remote database for durability,
 a redb embedded key-value cache, and an in-process map every read passes
-through; optional embeddings in Turso tables per dimension</td>
+through; optional embeddings stored under a provider-identity scope</td>
 <td>retrieve_relevant_context over completed episodes in the in-process
 map, backfilled from storage: an ANN hybrid or semantic tier when
 embeddings are on, otherwise a hierarchical tier that hard-filters by
@@ -40492,33 +40492,34 @@ persists an in-progress row, log_step buffers steps, complete_episode
 runs a quality gate, scores reward and reflection, stores, embeds and
 extracts patterns. No model call anywhere on the write path</td>
 <td>update_episode rewrites the description and merges metadata;
-delete_episode removes the episode rows and nothing derived from them;
-capacity eviction also deletes embeddings and journals each backend
-outcome in process; archive sets a metadata key that only listings read.
-No tombstone</td>
+delete_episode removes the episode from every storage tier and fails as
+PartialDeletion until all agree, but leaves embeddings, derived patterns
+and cached results; retention cleanup and capacity eviction also delete
+embeddings; pattern decay deletes patterns with their embeddings;
+archive sets a metadata key that only listings read. No tombstone</td>
 <td>None by principal. domain is a caller-supplied topic label,
 hard-filtered on the hierarchical tier only; one database per
 deployment</td>
-<td>An MCP server over stdio whose dispatcher names 48 tools, including
-create, complete, update and delete episode, query_memory and pattern
-search; a CLI; the do-memory-core Rust library. Nothing is injected
-automatically</td>
+<td>An MCP server over stdio whose dispatcher names 49 tools, including
+create, complete, update, delete and cleanup episode, query_memory and
+pattern search; a CLI; the do-memory-core Rust library. Nothing is
+injected automatically</td>
 <td>Optional async pattern-extraction workers and a bounded durable
-write queue for Turso; a query cache with a 60-second TTL; no
-consolidation pass over the store</td>
+write queue for Turso; a query cache with a 60-second TTL; retention
+cleanup on request; no consolidation pass over the store</td>
 <td>None. Episodes carry numeric reward and quality scores, patterns a
 success rate and effectiveness score used for ranking; a quality gate
 refuses storage below a threshold</td>
 <td>Deterministic write path with no model; an episode store failure is
-an error rather than a warning; cache keys and the ANN index carry the
-embedding provider identity; eviction deletes embeddings and records
-per-backend outcomes for reconciliation</td>
+an error rather than a warning, and so is a delete any tier refused;
+cache keys, the ANN index and stored vectors carry the embedding
+provider identity; eviction deletes embeddings and records per-backend
+outcomes for reconciliation</td>
 <td>The shipped MCP server's quality threshold of 0.7 is above the most
 a fresh episode can score, because reflection and patterns are scored
 before they exist; explicit delete leaves embeddings, derived patterns
-and cached results; pattern decay reports removals it does not make; MCP
-audit lines default to stdout, the JSON-RPC stream; two e2e test targets
-run zero tests</td>
+and cached results; MCP audit lines default to stdout, the JSON-RPC
+stream; two e2e test targets run zero tests</td>
 </tr>
 <tr>
 <td><a href="../systems/ruvector/"><code>ruvector</code></a></td>

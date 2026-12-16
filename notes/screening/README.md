@@ -458,7 +458,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`ripwire`](../../content/systems/ripwire.md) | `.mcp.json`, `hooks/` |
 | [`ruflo`](../../content/systems/ruflo.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `.claude/settings.json`, `.githooks/`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json`, `plugins/ruflo-adr/.claude-plugin/plugin.json` |
 | [`rushdb`](../../content/systems/rushdb.md) | `.claude/settings.json` |
-| [`rust-self-learning-memory`](../../content/systems/rust-self-learning-memory.md) | `.claude/hooks/`, `.claude/settings.json`, `.githooks/`, `.opencode/`, `.vscode/settings.json` |
+| [`rust-self-learning-memory`](../../content/systems/rust-self-learning-memory.md) | `.claude/hooks/`, `.claude/settings.json`, `.githooks/`, `.opencode/`, `.vscode/settings.json`, `opencode.json` |
 | [`ruvector`](../../content/systems/ruvector.md) | `.claude/hooks/`, `.claude/settings.json`, `.githooks/`, `.gitmodules` |
 | [`sage-memory`](../../content/systems/sage-memory.md) | `.claude/settings.json`, `server.json` |
 | [`screenpipe`](../../content/systems/screenpipe.md) | `.devcontainer/devcontainer.json`, `.gitattributes` |

@@ -27876,16 +27876,17 @@ the server's own configuration. Read, not reproduced.</li>
 that removes an episode and its embedding from each store, returns
 per-backend failures, and feeds a reconcile path, pinned by
 <code>s14b_partial_eviction_failure_is_reconcilable</code>.</li>
-<li>Second risk: <strong>explicit delete reaches less than eviction
-does.</strong> <code>delete_episode</code> removes the episode rows and
-leaves the embedding, the derived patterns and heuristics, and a query
-cache it does not invalidate. <code>pattern decay --force</code> prints
-<em>"Successfully decayed N"</em> and removes nothing, and MCP audit
-lines default to stdout, the server's JSON-RPC stream.</li>
-<li>Maturity impression: MIT, 164,662 lines of Rust in the product
-crates outside test files, 1,804 commits from 9 contributors counting
-bot and anonymous authors since 5 November 2025, and 4,656 test
-functions of which 173 are ignored. One mark,
+<li>Second risk: <strong>explicit delete reaches less than eviction and
+cleanup do.</strong> <code>delete_episode</code> removes the episode
+from every tier and returns <code>PartialDeletion</code> until all
+agree, but leaves the embedding, the derived patterns and heuristics,
+and a query cache it does not invalidate; capacity eviction and
+retention cleanup delete the embedding too. MCP audit lines default to
+stdout, the server's JSON-RPC stream.</li>
+<li>Maturity impression: MIT, 179,362 lines of Rust in the product
+crates outside test files, 2,163 commits from 11 contributors counting
+bot and anonymous authors since 5 November 2025, and 5,238 test
+functions of which 160 are ignored. One mark,
 <code>negative_eval</code>, on a test asserting a capacity-evicted
 episode is not returned beside the survivor. Two e2e targets wrap
 hand-written <code>main</code> functions in the libtest harness and run
