@@ -18,7 +18,7 @@ Neither counts as screened.
 | Result | Count |
 | --- | ---: |
 | Repositories with an auto-run surface (`RUNS`) | 522 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 474 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 475 |
 | Repositories with build-time execution (`EXEC`) | 762 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -195,10 +195,10 @@ These execute without a command being typed. Read before opening the tree.
 | [`enquire-mcp`](../../content/systems/enquire-mcp.md) | `scripts/` |
 | [`entroly`](../../content/systems/entroly.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `.claude/settings.json`, `.devcontainer/devcontainer.json`, `.githooks/`, `.mcp.json`, `.vscode/mcp.json`, `.vscode/settings.json` |
 | [`epicode`](../../content/systems/epicode.md) | `.vscode/settings.json`, `.vscode/tasks.json` |
+| [`evermatter`](../../content/systems/evermatter.md) | `.claude-plugin/`, `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/hooks/`, `plugins/claude-code/hooks/hooks.json`, `plugins/cloud/generated/claude-connector-hooks/.claude-plugin/plugin.json`, `plugins/cloud/generated/claude-connector-hooks/hooks/`, `plugins/cloud/generated/claude-connector-hooks/hooks/hooks.json`, `plugins/cloud/generated/claude-hooks/.claude-plugin/plugin.json` |
 | [`everos`](../../content/systems/everos.md) | `.claude/settings.json` |
 | [`everything-claude-codex`](../../content/systems/everything-claude-codex.md) | `hooks/` |
 | [`evolving-profile`](../../content/systems/evolving-profile.md) | `claude-code/desktop-plugin/ep-desktop-bridge/.claude-plugin/plugin.json`, `claude-code/desktop-plugin/ep-desktop-bridge/hooks/`, `claude-code/desktop-plugin/ep-desktop-bridge/hooks/hooks.json` |
-| [`exomem`](../../content/systems/exomem.md) | `.claude-plugin/`, `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/hooks/`, `plugins/claude-code/hooks/hooks.json`, `plugins/hosted/generated/claude/.claude-plugin/plugin.json`, `plugins/hosted/generated/claude/.mcp.json`, `server.json` |
 | [`externalbrain`](../../content/systems/externalbrain.md) | `.githooks/` |
 | [`farm`](../../content/systems/farm.md) | `.gitmodules` |
 | [`fava-trails`](../../content/systems/fava-trails.md) | `.vscode/settings.json` |

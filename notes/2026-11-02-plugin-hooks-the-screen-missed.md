@@ -42,7 +42,7 @@ The records also lost 464 FRESH findings. A FRESH finding is relative to the day
 | [demarkus](../content/systems/demarkus.md) | `plugins/claude-code-knowledge/.claude-plugin/plugin.json`<br>`plugins/claude-code/.claude-plugin/plugin.json` | SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, Stop | `plugins/claude-code/.mcp.json`<br>`plugins/cowork-memory/.mcp.json` |
 | [engram](../content/systems/engram.md) | `plugin/claude-code/hooks/hooks.json` | SessionStart, UserPromptSubmit, SubagentStop, SessionEnd | — |
 | [engram-alpha](../content/systems/engram-alpha.md) | `claude-plugin/hooks/hooks.json` | SessionStart, PostToolUse | `claude-plugin/.mcp.json` |
-| [exomem](../content/systems/exomem.md) | `plugins/claude-code/hooks/hooks.json` | SessionStart, UserPromptSubmit, PreCompact, Stop, SessionEnd | `plugins/claude-code/.claude-plugin/plugin.json`<br>`plugins/hosted/generated/claude/.mcp.json` |
+| [exomem](../content/systems/evermatter.md) | `plugins/claude-code/hooks/hooks.json` | SessionStart, UserPromptSubmit, PreCompact, Stop, SessionEnd | `plugins/claude-code/.claude-plugin/plugin.json`<br>`plugins/hosted/generated/claude/.mcp.json` |
 | [graft](../content/systems/graft.md) | `plugins/graft/hooks/hooks.json` | SessionStart, UserPromptSubmit | — |
 | [graqle](../content/systems/graqle.md) | `plugins/claude-code/graqle/hooks/hooks.json` | PreToolUse | — |
 | [headroom](../content/systems/headroom.md) | `plugins/headroom-agent-hooks/hooks/hooks.json` | SessionStart, PreToolUse | — |

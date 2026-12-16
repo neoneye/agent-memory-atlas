@@ -14202,6 +14202,64 @@ reach; a memory unread for about 60 days is quarantined out of
 search</td>
 </tr>
 <tr>
+<td><a href="../systems/evermatter/"><code>evermatter</code></a></td>
+<td>A typed Markdown page in the vault's Knowledge Base folder: a
+Source, an Evidence artifact, a compiled note (insight, pattern,
+failure, research-note, experiment, production-log), an entity, a Record
+or a Planning item, with semantic units inside it that may carry a
+verdict, modality, credence, check_by, as_of and until</td>
+<td>The user's Markdown/Obsidian vault in the default file mode, with
+per-machine SQLite sidecars for FTS5, embeddings, the wikilink graph and
+review state; an opt-in store mode on Linux makes one per-vault SQLite
+store canonical for page bytes, indexes and audit and projects Markdown
+out of it</td>
+<td>search_memory fuses BM25 over FTS5, bge embeddings and one-hop
+wikilink neighbours by weighted RRF, with an optional cross-encoder
+rerank; recall_context compiles a bounded working-set packet or
+abstains; superseded pages are halved in score, not dropped; units past
+their until date are served as history</td>
+<td>Explicit and agent-authored through typed MCP, CLI or REST tools:
+create_note, capture_source, preserve_evidence, edit_note,
+observe_memory, supersede_note, record_memory, episode_memory. No model
+extracts anything; hooks only remind the agent to search or save</td>
+<td>supersede_note marks the old page status superseded with a
+superseded_by pointer and writes the successor; edit refuses a
+superseded page; delete moves a file to _trash with a sidecar; Sources
+and Evidence refuse delete and replace, and an enrolled Source can be
+erased only under a host policy that is off by default. No
+tombstone</td>
+<td>Governance policy in _Governance: scopes select pages by frontmatter
+projects, tags, types, classes, refs or path, rules cap disclosure per
+audience, and a release plane drops withheld hits on search_memory and
+recall_context. Local stdio and the shared REST key are the owner and
+see everything; Cloud tenants get one vault per cell</td>
+<td>FastMCP server over stdio or HTTP; 52 product commands and 38 public
+MCP tools from one registry, also exposed as CLI and REST; a Claude Code
+plugin with ten skills and Stop, UserPromptSubmit, PreCompact,
+SessionEnd and SessionStart hooks; Codex and Gemini clients; a browser
+Review Studio; Evermatter Cloud cells behind OAuth</td>
+<td>A file watcher keeps indexes fresh; a media worker child runs OCR,
+ASR and CLIP; an opt-in idle dreamer proposes upkeep and, with sensing
+on, runs an NLI model in a child process; none of them writes the
+vault</td>
+<td>No candidate or verified state. Page status maps to five lifecycle
+classes (live, pending, superseded, retired, abandoned); unit verdicts
+are authored and never filter; a procedure page carries an owner
+approval that gates the methods lane, and the agent can grant it. Review
+decisions dismiss lint signals, not memories</td>
+<td>Writes, index updates and the log entry commit in one atomic batch,
+and store mode adds an append-only audit table; the release plane runs
+after the shared result cache and fails closed on an unbound principal;
+supersession keeps both pages and refuses edits to history; an expired
+claim is served labelled as history; negative controls in the activation
+benchmark are asserted to be load-bearing</td>
+<td>Superseded conclusions stay retrievable at half score; the agent
+holds every review verb the Studio uses, approve_procedure included;
+log.md is an editable vault file with no actor; raw Sources are erasable
+only when enrolled and a host policy allows it; the server refuses to
+run on macOS; the surface is very large for one maintainer</td>
+</tr>
+<tr>
 <td><a href="../systems/everos/"><code>everos</code></a></td>
 <td>Markdown on disk as the source, deriving episodes, atomic facts,
 agent cases and agent skills as typed rows</td>
@@ -14443,58 +14501,6 @@ rejected branch is deleted and nothing keyed on its content survives;
 the archive is off by default; each ancestor is truncated to a byte cap
 with only a log line; there is no validity time and no status on a
 memory</td>
-</tr>
-<tr>
-<td><a href="../systems/exomem/"><code>exomem</code></a></td>
-<td>A typed Markdown page in the vault's Knowledge Base folder: a
-Source, an Evidence artifact, a compiled note (insight, pattern,
-failure, research-note, experiment, production-log), an entity, a Record
-or a Planning item, with optional semantic blocks (claim, finding,
-decision, hypothesis) inside it</td>
-<td>The user's Markdown/Obsidian vault is the source of truth;
-per-machine SQLite sidecars hold FTS5 and trigram indexes, embedding
-blobs, the wikilink graph, claims and review state, all rebuildable
-except the review-state file</td>
-<td>find and ask_memory fuse BM25 over FTS5, bge embeddings and one-hop
-wikilink neighbours by weighted RRF, with an optional cross-encoder
-rerank; activate_context compiles a bounded working-set packet or
-abstains; superseded pages are halved in score, not dropped</td>
-<td>Explicit and agent-authored through typed MCP, CLI or REST tools:
-remember, capture_source, preserve_evidence, edit_memory,
-replace_memory, record_memory, episode_memory. No model extracts
-anything; hooks only remind the agent to search or save</td>
-<td>replace_memory marks the old page status superseded with a
-superseded_by pointer and writes the successor; edit refuses a
-superseded page; delete moves a file to _trash with a sidecar; Sources
-and Evidence refuse delete and replace. No tombstone</td>
-<td>Governance policy in _Governance: scopes select pages by frontmatter
-projects, tags, types, classes or path, rules cap disclosure per
-audience, and a release plane drops withheld hits on find, ask_memory
-and activate_context. Local stdio and the shared REST key are the owner
-and see everything; hosted tenants get one vault per cell</td>
-<td>FastMCP server over stdio or HTTP with 32 tools, the same registry
-exposed as CLI and REST; a Claude Code plugin with skills and Stop,
-UserPromptSubmit, PreCompact and SessionStart hooks; Codex hooks; a
-browser Review Studio; hosted cells behind OAuth</td>
-<td>A file watcher keeps indexes fresh; a media worker child runs OCR,
-ASR and CLIP; an opt-in idle dreamer proposes upkeep and, with sensing
-on, runs an NLI model in a child process; none of them writes the
-vault</td>
-<td>No candidate or verified state. Page status is a lifecycle word;
-unit verdicts (confirmed, refuted, qualified) are authored and never
-filtered; NLI stance labels are opt-in audit signals. Review decisions
-dismiss lint signals, not memories</td>
-<td>Writes, index updates and the log entry commit in one atomic batch;
-the release plane runs after the shared result cache and fails closed on
-an unbound principal; supersession keeps both pages and refuses edits to
-history; a working-set packet has hard character caps and states
-abstention; negative controls in the activation benchmark are asserted
-to be load-bearing</td>
-<td>Superseded conclusions stay retrievable at half score and the inject
-hook drops their lifecycle label; the agent holds every review verb the
-Studio uses; the log is an editable vault file with no before values or
-actor; Sources cannot be deleted through the product; the server refuses
-to run on macOS; the surface is very large for one maintainer</td>
 </tr>
 <tr>
 <td><a
@@ -50264,10 +50270,10 @@ href="../systems/engram-cognitive/"><code>engram-cognitive</code></a>,
 <a href="../systems/engrama-scops/"><code>engrama-scops</code></a>, <a
 href="../systems/engraphis/"><code>engraphis</code></a>, <a
 href="../systems/entroly/"><code>entroly</code></a>, <a
+href="../systems/evermatter/"><code>evermatter</code></a>, <a
 href="../systems/everos/"><code>everos</code></a>, <a
 href="../systems/evolving-profile/"><code>evolving-profile</code></a>,
 <a href="../systems/evox-genesis/"><code>evox-genesis</code></a>, <a
-href="../systems/exomem/"><code>exomem</code></a>, <a
 href="../systems/externalbrain/"><code>externalbrain</code></a>, <a
 href="../systems/fava-trails/"><code>fava-trails</code></a>, <a
 href="../systems/fidelis/"><code>fidelis</code></a>, <a
@@ -50741,9 +50747,9 @@ href="../systems/engram-cognitive/"><code>engram-cognitive</code></a>,
 <a href="../systems/engraphis/"><code>engraphis</code></a>, <a
 href="../systems/engrava/"><code>engrava</code></a>, <a
 href="../systems/entroly/"><code>entroly</code></a>, <a
+href="../systems/evermatter/"><code>evermatter</code></a>, <a
 href="../systems/evolving-profile/"><code>evolving-profile</code></a>,
-<a href="../systems/exomem/"><code>exomem</code></a>, <a
-href="../systems/feltstate/"><code>feltstate</code></a>, <a
+<a href="../systems/feltstate/"><code>feltstate</code></a>, <a
 href="../systems/fernme/"><code>fernme</code></a>, <a
 href="../systems/fireweed-mcp/"><code>fireweed-mcp</code></a>, <a
 href="../systems/fist-kbskill/"><code>fist-kbskill</code></a>, <a
@@ -51368,10 +51374,10 @@ href="../systems/engrava/"><code>engrava</code></a>, <a
 href="../systems/enquire-mcp/"><code>enquire-mcp</code></a>, <a
 href="../systems/entroly/"><code>entroly</code></a>, <a
 href="../systems/epicode/"><code>epicode</code></a>, <a
+href="../systems/evermatter/"><code>evermatter</code></a>, <a
 href="../systems/everos/"><code>everos</code></a>, <a
 href="../systems/evolving-profile/"><code>evolving-profile</code></a>,
-<a href="../systems/exomem/"><code>exomem</code></a>, <a
-href="../systems/externalbrain/"><code>externalbrain</code></a>, <a
+<a href="../systems/externalbrain/"><code>externalbrain</code></a>, <a
 href="../systems/fava-trails/"><code>fava-trails</code></a>, <a
 href="../systems/feltstate/"><code>feltstate</code></a>, <a
 href="../systems/fernme/"><code>fernme</code></a>, <a

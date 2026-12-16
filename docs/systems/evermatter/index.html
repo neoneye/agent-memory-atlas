@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An MCP memory server over an owned
+Markdown vault: typed agent-authored notes, supersession by pointer,
+dated claim validity and a per-principal release plane.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Evermatter — Agent Memory Atlas">
+    <meta property="og:description" content="An MCP memory server over
+an owned Markdown vault: typed agent-authored notes, supersession by
+pointer, dated claim validity and a per-principal release plane.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Evermatter — Agent Memory Atlas">
+    <meta name="twitter:description" content="An MCP memory server over
+an owned Markdown vault: typed agent-authored notes, supersession by
+pointer, dated claim validity and a per-principal release plane.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Evermatter — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Evermatter",
+      "description": "An MCP memory server over an owned Markdown vault: typed agent-authored notes, supersession by pointer, dated claim validity and a per-principal release plane.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Governed memory over a Markdown vault the
+user owns</p>
+          <h1>Evermatter</h1>
+          <p class="document-deck">An MCP memory server over an owned
+Markdown vault: typed agent-authored notes, supersession by pointer,
+dated claim validity and a per-principal release plane.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/substrate-systems/evermatter">
+              <span>Source</span>
+              <strong>substrate-systems/evermatter</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/substrate-systems/evermatter/commit/dbab58fc5ac8856f80aef6047ecd7bed3286a4e5" title="dbab58fc5ac8856f80aef6047ecd7bed3286a4e5">
+              <span>Analyzed revision</span>
+              <code>dbab58fc…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-16</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/substrate-systems--evermatter" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>substrate-systems--evermatter</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>FSL-1.1-ALv2
+from v0.202.0: no competing commercial use, each version Apache-2.0 two
+years after release; earlier releases AGPL-3.0-or-later; client plugins
+Apache-2.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>858,748
+lines of hand-written Python in 1,070 files under src/, roughly 640,000
+without blank lines, comments and docstrings; the count includes 12,240
+lines of hook scripts duplicated byte for byte from
+plugins/claude-code/hooks and the two alias packages, and excludes the
+Studio JavaScript, the sample vault, and 104,136 lines of Python under
+infra/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>3,812
+commits on main by 3 contributors, one of them a release bot, 27 June –
+15 December 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>36,964
+pytest functions in 1,912 test files, 1,122,708 lines of Python under
+tests/</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Evermatter is an MCP memory server over a Markdown or Obsidian vault
+the user already owns. The agent writes typed pages — sources, evidence,
+compiled notes, entities, records, plans — and the server indexes them
+for hybrid search and a bounded working-memory packet. Notable is its
+governance: a per-principal release plane decides every hit before it
+leaves, every write commits with its log entry in one atomic batch, and
+supersession keeps both pages. Weak is epistemics: a superseded
+conclusion is only halved in score, nothing marks a memory as
+unconfirmed, and the agent holds every review verb.</p>
+<p>The project was published as <code>kb_mcp</code>, renamed exomem in
+release 0.2.0 on 1 July 2026, and renamed Evermatter on 24 November 2026
+in release v0.202.0, moving from <code>Artexis10/exomem</code> to
+<code>substrate-systems/evermatter</code> (<code>CLA.md</code>;
+<code>docs/licensing/licence-change.md</code>). In code the rename is
+complete for the product surface and deliberately partial underneath.
+The distribution and the real package are <code>evermatter</code>, from
+7 December 2026 for the import package, and <code>CHANGELOG.md</code>
+uses the new name. <code>exomem</code> remains a CLI entry point and,
+with <code>kb_mcp</code>, a permanent import alias
+(<code>pyproject.toml:279-317</code>). <code>EXOMEM_*</code> environment
+names are accepted beside <code>EVERMATTER_*</code>
+(<code>src/evermatter/__main__.py:325-329</code>), and the
+<code>log.md</code> provenance fence is named
+<code>exomem-operation-v1</code>
+(<code>src/evermatter/vault.py:12928</code>). No Python source file
+carries a licence header.</p>
+<p><strong>Licence.</strong> The Permitted Purpose clause of
+FSL-1.1-ALv2 excludes any <em>"Competing Use"</em>, which includes a
+commercial product or service that <em>"offers the same or substantially
+similar functionality as the Software"</em>, so a hosted memory service
+built on this code is outside the grant for two years per release
+(<code>LICENSE</code>). The licence replaced AGPL-3.0-or-later on 24
+November 2026 in <code class="commit-id" title="49da4f42030b91916953a89545b480340b398bfe">49da4f42…</code>,
+from release v0.202.0. AGPL allowed that commercial service on condition
+of publishing its source, and
+<code>docs/licensing/licence-change.md</code> keeps v0.201.0 and every
+earlier commit under AGPL. The CLA's section 1 grants the maintainer a
+sublicensable licence <em>"under any licence terms"</em>, bounded only
+by section 3's promise of an OSI-approved licence within two years.</p>
+<p>The server calls no language model to write memory. Its own phrase is
+<em>"Measures, never judges"</em> (<code>README.md</code>): search,
+extraction, embeddings, file writes and graph checks are deterministic,
+and every conclusion is authored by the client model through a typed
+tool. The vault stays readable and editable by hand. In the default file
+mode the SQLite sidecars are rebuildable projections of it; in the
+opt-in store mode the relation inverts (section 3).</p>
+<p>The engineering is heavy, and most of it defends the boundary between
+the vault and whoever reads it, or keeps the derived stores consistent
+with the files. The memory model beside it is simpler: a page, its
+frontmatter status, a <code>supersedes</code>/<code>superseded_by</code>
+pair, and semantic units that may carry dates and a verdict.</p>
+<p>Three marks: <code>scope_enforced</code> on the release plane,
+<code>audit_log</code> on <code>log.md</code> and the store-mode audit
+table, and <code>negative_eval</code> on two read-path cases with
+positive controls. Section 9 names the four withheld and the near-miss
+behind each, including the validity dates semantic units carry.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a Markdown page with YAML frontmatter under
+<code>Knowledge Base/</code>. Its folder is derived from its type, and
+Sources are further placed by an open <code>source_kind</code> and
+<code>domain</code> vocabulary. A page becomes memory when a governed
+write commits it. There is no candidate stage: the agent drafts, the
+server validates shape, links, semantic units and provenance, and the
+page is live and searchable once the batch lands.</p>
+<p><strong>Two layers are append-only.</strong> Sources and Evidence are
+raw input and proof. <code>delete</code> refuses them with
+<em>"Deletions are forbidden — supersede instead"</em>
+(<code>src/evermatter/delete_file.py:293-303</code>), and
+<code>replace</code> refuses them too
+(<code>src/evermatter/replace.py:9-10</code>). The one writer that
+revises a Source is the episode recorder, which rewrites only the
+caller's own recap page and keeps its previous bytes
+(<code>src/evermatter/episode_memory.py:1-12</code>). A Source captured
+under erasure custody can be erased by
+<code>erase_captured_source</code>, which refuses unless a host policy
+names its identity system; that policy is off by default, and store-mode
+vaults refuse (<code>docs/source-capture.md:154-198</code>).</p>
+<p><strong>A compiled conclusion stops being current by
+supersession.</strong> <code>supersede_note</code> sets the old page's
+<code>status: superseded</code> and <code>superseded_by</code>, and
+writes the new page with <code>supersedes</code>
+(<code>src/evermatter/replace.py:1-17</code>). Inbound links keep
+pointing at the old page. <code>edit</code> then refuses the superseded
+page — <em>"Don't edit history"</em>
+(<code>src/evermatter/edit.py:715-726</code>). Page status maps through
+a registry to five lifecycle classes, <code>live</code>,
+<code>pending</code>, <code>superseded</code>, <code>retired</code> and
+<code>abandoned</code>
+(<code>src/evermatter/lifecycle_statuses.py:17-18</code>).</p>
+<p><strong>A claim stops being current when its own date
+passes.</strong> A rich semantic unit may carry <code>as_of</code> and
+<code>until</code>, authored through <code>observe_memory</code>
+(<code>src/evermatter/commands.py:10079-10123</code>). From the day
+after <code>until</code>, at the precision the author gave, the unit is
+history (<code>src/evermatter/date_precision.py:126-129</code>;
+<code>src/evermatter/working_set_currency.py:243-253</code>). The page's
+<code>created</code> and <code>updated</code> stay record time.</p>
+<p><strong>Superseded is a ranking signal on search and a filter on
+activation.</strong> <code>find</code> multiplies a superseded page's
+score by 0.5 and documents that the page <em>"stays findable (never
+excluded)"</em> (<code>src/evermatter/find.py:1855-1860</code>;
+<code>src/evermatter/find_policy.py:178-184</code>). Activation's
+retrieval carry admits only <code>live</code> and <code>pending</code>
+pages (<code>src/evermatter/lifecycle_statuses.py:183-186</code>), and
+serves a superseded or expired unit labelled <code>history</code>
+(<code>src/evermatter/working_set.py:901-903</code>).</p>
+<p><strong>Claims carry authored verdicts, not trust states.</strong> A
+unit's verdict, modality and credence come from the vocabulary registry,
+and the authoring contract says <em>"Refutation alone changes neither
+lifecycle nor rank"</em>
+(<code>src/evermatter/semantic_authoring.py:332-337</code>). The NLI
+stance verifier labels contradiction pairs for the audit queue only,
+behind <code>EVERMATTER_CLAIM_LEVEL=1</code>
+(<code>src/evermatter/claims.py:23-30</code>).</p>
+<p><strong>Review decisions act on signals.</strong> Dismiss, snooze and
+reopen record a decision about a lint signal in
+<code>.review-state.json</code>, keyed on the review id and a
+fingerprint; a changed page changes the fingerprint and the signal
+reopens.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — how an Evermatter page or unit becomes memory, how it stops being current, and what each read path does with it</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: how an Evermatter page or unit becomes memory, how it stops being current, and what each read path does with it
+flowchart TD
+    A[&quot;agent drafts via create_note,&lt;br/&gt;capture_source, observe_memory&quot;] --&gt; V{&quot;validate type, links,&lt;br/&gt;units, provenance&quot;}
+    V -- &quot;refused&quot; --&gt; R[&quot;error to agent,&lt;br/&gt;nothing written&quot;]
+    V -- &quot;ok&quot; --&gt; B[&quot;one atomic batch:&lt;br/&gt;page + indexes + log.md;&lt;br/&gt;store mode: + store_audit row&quot;]
+    B --&gt; L[&quot;live page,&lt;br/&gt;units may carry until&quot;]
+    L -- &quot;supersede_note&quot; --&gt; S[&quot;old page: status superseded,&lt;br/&gt;superseded_by new page&quot;]
+    L -- &quot;day after until&quot; --&gt; E[&quot;unit is history&quot;]
+    L -- &quot;delete, compiled only&quot; --&gt; T[&quot;moved to _trash&lt;br/&gt;with meta sidecar&quot;]
+    SRC[&quot;Sources, Evidence&quot;] -- &quot;delete or replace&quot; --&gt; X[&quot;refused: append-only;&lt;br/&gt;erase only if enrolled&lt;br/&gt;and host policy allows&quot;]
+    L --&gt; F{&quot;search_memory&quot;}
+    S --&gt; F
+    F -- &quot;superseded&quot; --&gt; H[&quot;score x 0.5,&lt;br/&gt;still returned&quot;]
+    F --&gt; G{&quot;release plane:&lt;br/&gt;caller audience vs&lt;br/&gt;scope ceiling&quot;}
+    G -- &quot;owner or ungoverned&quot; --&gt; OUT[&quot;hits returned&quot;]
+    G -- &quot;above ceiling&quot; --&gt; W[&quot;withheld,&lt;br/&gt;as if absent&quot;]
+    S --&gt; AC{&quot;recall_context&quot;}
+    E --&gt; AC
+    AC -- &quot;page superseded or retired&quot; --&gt; DROP[&quot;excluded from carry&quot;]
+    AC -- &quot;unit superseded or expired&quot; --&gt; HIS[&quot;served labelled history&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>src/evermatter/server.py</code> is a FastMCP composition root
+serving stdio or HTTP. One command registry in
+<code>src/evermatter/commands.py</code> declares every operation once
+and binds it to MCP, a CLI and a REST facade; <code>_PRODUCT_SPEC</code>
+holds the public surface (<code>commands.py:18974</code>). The generated
+capability table lists 52 product commands and 38 public MCP tools
+(<code>docs/capabilities.md:9-17</code>). Tier-2 file tools and
+<code>govern_memory</code> are on unless
+<code>EVERMATTER_DISABLE_TIER2</code> is set
+(<code>server.py:1395</code>).</p>
+<p><strong>File mode is the default.</strong> The vault is the durable
+store and per-machine SQLite sidecars sit beside it: FTS5 and trigram
+indexes (<code>src/evermatter/lexstore.py</code>), embedding blobs
+scanned by numpy unless <code>EVERMATTER_VEC_BACKEND=sqlite-vec</code>
+(<code>src/evermatter/vecstore.py:1-27</code>), the wikilink and
+typed-relation graph, and <code>.review-state.json</code>. Records and
+Planning collections live in a per-vault SQLite collection store with
+row history (<code>src/evermatter/collection_store/</code>).</p>
+<p><strong>Store mode is opt-in.</strong>
+<code>evermatter store-mode migrate</code> moves a vault's pages into
+the collection store, which becomes canonical for page bytes, lexical
+and graph rows and an audit table, all written in one transaction, with
+Markdown projected out after commit
+(<code>src/evermatter/vault_store/__init__.py:1-5</code>;
+<code>docs/deployment.md:1201-1229</code>). An outside edit to a
+projected file imports as a governed write or is held for review.
+<code>RELEASED</code> includes <code>VAULT_STORE_V1</code> and not the
+default or first-start capabilities, so new vaults start in file mode
+(<code>src/evermatter/collection_store/capability.py:44-52</code>,
+<code>:156-167</code>). Migration refuses on Windows
+(<code>:170-176</code>).</p>
+<p>Background work runs in the service process or its children. A file
+watcher keeps indexes current. A media worker child runs OCR,
+faster-whisper ASR and CLIP. The default-off dreamer proposes upkeep
+and, with sensing on, supervises a sensor child that runs an NLI model;
+it never writes the vault
+(<code>src/evermatter/dreamer.py:1-20</code>).</p>
+<p>Evermatter Cloud runs one vault per cell, with the standalone server
+behind OAuth and a cell-mode seam that changes authentication, logging,
+the tool surface and read-only enforcement
+(<code>src/evermatter/cloud_cell.py:1-8</code>). <code>infra/</code>
+carries a cell controller, Helm charts, Terraform and an Ansible
+layer.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>uvx evermatter demo</code> runs against a bundled sample vault,
+and <code>evermatter setup</code> registers the server and hooks with
+Claude Code and Codex. The lean install is keyword-only; the standard
+profile downloads <code>BAAI/bge-m3</code>, a reranker, OCR, ASR and
+CLIP models. No API key is needed to store anything. A wrong memory is
+repairable by opening the Markdown file, and in store mode the edit
+returns through the import path. <strong>The server refuses to run on
+macOS</strong>: the held-filesystem layer every governed write goes
+through has Linux and Windows backends only
+(<code>src/evermatter/held_fs.py:512-528</code>;
+<code>README.md:391-394</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Write, compiled note.</strong> <code>op_remember</code>
+(<code>commands.py:9874</code>) → <code>note.note()</code>
+(<code>src/evermatter/note.py:2117</code>) validates per type, resolves
+the path, renders frontmatter, appends the new link to each cited
+Source's <code>ingested_into</code>, prepends the <code>log.md</code>
+entry and refreshes <code>index.md</code>, then writes everything in one
+<code>batch_atomic_write</code> (<code>note.py:17-26</code>).</p>
+<p><strong>Write, unit.</strong> <code>op_observe_memory</code>
+(<code>commands.py:10079</code>) adds, updates, moves or removes one
+semantic unit, with its verdict, <code>check_by</code>,
+<code>as_of</code> and <code>until</code> rows. The semantic writer
+keeps one before image per change in a history tree outside ordinary
+reads (<code>src/evermatter/compiled_history.py:1-17</code>).</p>
+<p><strong>Write, raw source and episode.</strong>
+<code>op_capture_source</code> (<code>commands.py:10466</code>) writes
+an append-only Source. <code>op_episode_memory</code>
+(<code>commands.py:10907</code>) records an agent-authored session recap
+as an <code>episode</code> Source.</p>
+<p><strong>Supersede.</strong> <code>op_replace_memory</code>
+(<code>commands.py:10265</code>) → <code>replace.replace()</code>
+(<code>replace.py:572</code>) marks the old page and builds the
+successor through <code>note()</code>, logging the supersession with the
+caller's reason and the predecessor's content hash
+(<code>replace.py:806-817</code>).</p>
+<p><strong>Retrieve.</strong> <code>op_find</code>
+(<code>commands.py:2892</code>) → <code>find.find()</code>
+(<code>find.py:1700</code>). Lexical lanes come from FTS5, the vector
+lane from the embedding sidecar, and a graph lane from one-hop outbound
+wikilinks, fused by weighted RRF
+(<code>src/evermatter/fusion.py</code>). Type, status, temporal and
+optional usage multipliers follow, then an optional cross-encoder
+rerank.</p>
+<p><strong>Release.</strong> After <code>find()</code> returns,
+<code>egress.annotate_hits</code> decides each hit for the bound
+principal and drops withheld ones (<code>commands.py:3398-3402</code>).
+The MCP wrapper binds the principal for the whole invocation, and its
+comment records that stdio resolves to <code>owner</code>
+(<code>src/evermatter/command_surface.py:1171-1175</code>).</p>
+<p><strong>Context assembly.</strong> <code>op_activate_context</code>
+(<code>commands.py:7843</code>) resolves the turn's anchors, runs
+bounded role lanes, applies the same release gate and abstains if it
+fails (<code>:8396-8402</code>), and returns a packet of 6,000
+characters by default and 8,000 at most, three items per role
+(<code>src/evermatter/working_set.py:73-75</code>,
+<code>:82</code>).</p>
+<p><strong>Review.</strong> <code>review_memory</code> reads the inbox
+and queues; <code>triage_memory</code> (<code>commands.py:13605</code>)
+records dismiss, snooze or reopen;
+<code>connect_memory(operation="accept-relation")</code>
+(<code>commands.py:13939</code>) authors one <code>## Relations</code>
+bullet after checking the candidate fingerprint.
+<code>approve_procedure</code> (<code>commands.py:11110</code>) writes
+an owner approval of one procedure page version.</p>
+<p><strong>Delete.</strong> <code>delete</code> moves a compiled page to
+<code>_trash/&lt;date&gt;/</code> with a <code>.meta.json</code> sidecar
+and logs it (<code>src/evermatter/delete_file.py:1-18</code>).
+<code>erase_captured_source</code> (<code>commands.py:17418</code>)
+retires an enrolled Source incarnation step by step and reports each
+component's progress.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Where</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>frontmatter</td>
+<td>source, evidence, entity, research-note, insight, failure, pattern,
+experiment, production-log, record, plan types</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>frontmatter</td>
+<td>a registry label mapped to <code>live</code>, <code>pending</code>,
+<code>superseded</code>, <code>retired</code> or <code>abandoned</code>;
+<code>superseded</code> from supersession</td>
+</tr>
+<tr>
+<td><code>supersedes</code>, <code>superseded_by</code></td>
+<td>frontmatter</td>
+<td>wikilinks; the page-level correction chain</td>
+</tr>
+<tr>
+<td><code>sources</code>, <code>evidence</code>,
+<code>ingested_into</code></td>
+<td>frontmatter</td>
+<td>provenance links, maintained on both sides by the writers</td>
+</tr>
+<tr>
+<td><code>projects</code>, <code>tags</code>, <code>classes</code></td>
+<td>frontmatter</td>
+<td>keys the governance scopes select on</td>
+</tr>
+<tr>
+<td><code>created</code>, <code>updated</code></td>
+<td>frontmatter</td>
+<td>record time, date or UTC second stamp; precision is kept, never
+back-filled (<code>src/evermatter/temporal.py:1-38</code>)</td>
+</tr>
+<tr>
+<td>semantic units</td>
+<td>body</td>
+<td><code>## Observations</code> compact rows, or rich
+<code>## &lt;Kind&gt;</code> blocks with <code>id</code>,
+<code>relations</code> and governed rows</td>
+</tr>
+<tr>
+<td><code>verdict</code>, <code>modality</code>, <code>credence</code>,
+<code>asserted_by</code></td>
+<td>rich unit rows</td>
+<td>registry vocabulary; rendered into the packet, never used to
+filter</td>
+</tr>
+<tr>
+<td><code>as_of</code>, <code>until</code>, <code>check_by</code></td>
+<td>rich unit rows</td>
+<td>validity start, last valid date, and a revisit date that marks the
+unit overdue without demoting it</td>
+</tr>
+<tr>
+<td><code>## Relations</code></td>
+<td>body</td>
+<td>typed note-level edges such as <code>refines</code>,
+<code>evidenced_by</code>, <code>contradicts</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no per-agent or per-session key on a page. Episodes carry a
+session binding in the caller's episode ledger, not in the page. In
+store mode the <code>store_audit</code> table holds one row per path per
+commit, and <code>page_admission</code> holds each page's
+caller-independent selector facts for the release plane
+(<code>src/evermatter/governance/page_admission.py:1-5</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>find</code> is hybrid by default. An intent classifier labels a
+query and weights the lanes. The graph lane adds one-hop neighbours of
+strong candidates. <code>prefer_compiled</code> boosts compiled notes
+over raw Sources, and <code>prefer_active</code> applies the superseded
+penalty. Both are on by default and are multipliers, so a strongly
+matching superseded conclusion can outrank its successor on a query
+phrased in its words. <code>find</code> does not consult a unit's
+<code>until</code>.</p>
+<p>The hit carries <code>status</code> and <code>superseded_by</code>,
+so a reader of the full result can tell. The UserPromptSubmit hook's
+opt-in stub mode renders up to three hits as path, type and date, with
+no status
+(<code>plugins/claude-code/hooks/evermatter_retrieve_nudge.py:4034-4051</code>).
+In <code>working_set</code> mode it renders each packet unit with a
+<code>history</code> label when the unit is replaced or expired,
+followed by its verdict, modality and credence
+(<code>:2724-2757</code>).</p>
+<p><code>recall_context</code> returns units first, then pages, under
+per-role caps and a global character budget. Text that does not fit
+becomes a pointer rather than a truncated claim, and when anchors tie or
+nothing resolves it abstains and says why. Within a role, current
+material is ordered before history
+(<code>src/evermatter/working_set.py:661-671</code>).</p>
+<p>Procedure pages add one lane. A lead's methods are served only when
+the page carries an owner approval, current or <code>stale</code> after
+an edit, or when a collection declared the page as its capture method
+(<code>src/evermatter/context_task.py:1153-1174</code>). A current
+approval introduces the method as <em>"Approved procedure"</em>; an
+unapproved page is not served as a method.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every memory write is an explicit tool call by the agent or a person.
+The Stop hook reminds the agent to save at natural stopping points, and
+the PreCompact and SessionEnd hooks store a structural continuation
+checkpoint. Nothing extracts facts from a transcript.</p>
+<p>Validation is extensive and deterministic: note types have required
+fields, live compiled pages need a valid semantic unit, wikilinks must
+resolve, and relation labels resolve through a registry. Deduplication
+is left to the agent's judgement after near-duplicate warnings.
+Contradiction is surfaced as a review signal, never resolved by the
+server.</p>
+<p><strong>Supersession is the update path for conclusions, and unit
+edits are the update path for claims.</strong> Edits to an active page
+are allowed and logged with the <code>why</code> and the changed fields,
+and the semantic writer keeps the before image. Once a page is
+superseded it is frozen against <code>edit</code>.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<ul>
+<li>Write: synchronous; the batch writes the page, the index files, the
+log entry and derived sidecar rows before returning. No model call. The
+design record for store mode cites one production service at p50 4.8 s
+and p95 43 s from receipt to return in file mode
+(<code>openspec/changes/make-vault-store-canonical/proposal.md</code>).</li>
+<li>Lag: lexical search sees the page at commit; vector search sees it
+after the embedding upsert, which the quiet resource mode can
+defer.</li>
+<li>Background: no pass rewrites the store. The dreamer reads a delta,
+and its NLI sensing is opt-in.</li>
+<li>Read: <code>find</code> returns 15 hits by default; the activation
+packet is bounded to 6,000 characters by default and injected only when
+the hook's opt-in is set.</li>
+</ul>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>evermatter setup</code> registers the server, ten skills and
+the hooks with Claude Code and Codex; Gemini CLI installs an extension.
+Clients without skills are told to call <code>bootstrap</code>, which
+returns the operating contract over MCP. The UserPromptSubmit hook
+injects a reminder to recall by default and can be switched to inject
+retrieved stubs or an activation packet under a data header.
+SessionStart re-injects the continuation checkpoint.</p>
+<p>The agent holds nearly every verb: save, edit, observe units,
+supersede, delete to trash, accept relations, triage review signals,
+record and plan items, and approve procedures. Governance policy
+authoring and procedure approval are owner-only, and local stdio is the
+owner. The <code>approve_procedure</code> docstring asks the model to
+call it <em>"only when the owner asks in this conversation"</em>
+(<code>commands.py:11118-11119</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The release plane is the strongest mechanism in the
+tree.</strong> Scope membership is evaluated per page from its
+frontmatter at read time, memoized on the policy fingerprint and the
+page's mtime and size (<code>governance/membership.py:1-10</code>). The
+standing default is open unless a scope sets <code>default_deny</code>
+(<code>governance/decisions.py:10-16</code>). A blocked policy compile
+or an unresolved principal withholds everything rather than opening
+(<code>governance/egress.py:1-24</code>), and an unbound principal
+resolves to the most restrictive audience
+(<code>governance/principal.py:574-595</code>). The package's own
+docstring reads <em>"inspection-only, zero enforcement"</em>
+(<code>governance/__init__.py:1-4</code>); the egress module beside it
+enforces.</p>
+<p><strong>It protects remote readers, not the owner from the owner's
+agent.</strong> Local stdio, the CLI and the shared REST key all resolve
+to the owner, and a remote OAuth subject becomes the owner when it
+matches <code>EVERMATTER_OWNER_OAUTH_SUBJECT</code>
+(<code>governance/principal.py:97</code>, <code>:493-541</code>). Other
+remote subjects and Cloudflare Access identities are audiences of their
+own. Cloud tenants are separated physically, one vault per cell.</p>
+<p><strong>Atomic writes, and an append-only audit in store
+mode.</strong> A page, its indexes and its log entry commit together or
+not at all. In store mode each commit also writes
+<code>store_audit</code> rows in the same transaction, and triggers
+refuse any UPDATE or DELETE on that table
+(<code>collection_store/schema.py:398-410</code>,
+<code>:1089-1101</code>). A separate hash-chained record under
+<code>_Governance/events/</code> covers disclosure, token, deletion and
+governance events (<code>governance/receipts.py:1-5</code>,
+<code>:65-69</code>).</p>
+<p><strong>Provenance is structural.</strong> Compiled notes cite
+Sources, Sources record which notes ingested them, and
+<code>review_memory(mode="provenance")</code> walks it. None of this
+attests a claim.</p>
+<p><strong>Prompt-injected memory is not filtered.</strong> A Source is
+stored verbatim, and a compiled note says what the agent wrote. The
+credential scrubber on the shared dispatcher removes secret-shaped
+strings from responses; it does not judge content.</p>
+<p><strong>Deletion is partial by design.</strong> Trash is recoverable
+and lives on disk until someone removes it by hand. A Source captured
+without erasure custody has no exit through the product, and an enrolled
+one is erasable only where the host policy enables it, in file mode.</p>
+<p><strong>Capability marks:</strong></p>
+<ul>
+<li><code>scope_enforced</code> — awarded; the key is the page's
+<code>projects</code>, <code>tags</code>, <code>types</code> or
+<code>classes</code>, the predicate is the release gate after
+<code>find()</code> and on <code>recall_context</code>, and the audience
+comes from the transport.</li>
+<li><code>audit_log</code> — awarded, on <code>log.md</code> and on
+<code>store_audit</code>; limits in the frontmatter record.</li>
+<li><code>negative_eval</code> — awarded; evidence in section 10.</li>
+<li><code>bitemporal</code> — withheld. A rich semantic unit carries
+<code>as_of</code> and <code>until</code>, written through
+<code>observe_memory</code>
+(<code>src/evermatter/commands.py:10079-10123</code>) and kept apart
+from the page's <code>created</code>, <code>updated</code> and audit
+time. Activation compares <code>until</code> with today's date and
+serves an expired unit as <code>history</code>
+(<code>src/evermatter/working_set_currency.py:243-253</code>;
+<code>src/evermatter/working_set.py:901-903</code>), tested at
+<code>tests/test_working_set_temporal_currency.py:715-787</code>. That
+is a validity window checked against the present only. Compact units
+carry no dates, <code>find</code> ignores them, and no read takes an
+as-of date.</li>
+<li><code>tombstone</code> — withheld. A dismissed relation candidate is
+keyed on <code>from|to|relation_type|method</code>
+(<code>src/evermatter/relation_queue.py:96-98</code>), but its
+fingerprint folds in the source page's signal version and the evidence,
+so a change to either resurfaces it (<code>:499-520</code>). It records
+a rejected suggestion that was never memory. The governance deletion
+tombstones are keyed on a path or ref
+(<code>governance/lifecycle.py:48</code>, <code>:226-227</code>).
+Nothing keyed on a rejected value stops the agent writing it again.</li>
+<li><code>trust_state</code> — withheld. <code>status</code> is a
+lifecycle class; <code>find</code> demotes only <code>superseded</code>,
+and activation carries <code>pending</code> beside <code>live</code>.
+Unit verdicts are authored and never filter. The procedure approval is a
+discrete state that does filter one lane, but it is an endorsement to
+act on a procedure, not a status saying whether a claim is believed —
+the authority axis the <a
+href="../../methodology/atlas-rubric/">rubric</a> names and does not
+mark.</li>
+<li><code>human_review</code> — withheld. The Review Studio's dismiss,
+accept and supersede actions call <code>triage_memory</code>,
+<code>connect_memory</code>, <code>edit_note</code>,
+<code>create_note</code> and <code>supersede_note</code>, tools the
+agent holds (<code>docs/review-studio.md:64-80</code>).
+<code>approve_procedure</code> is a registered MCP tool
+(<code>docs/capabilities.md:127</code>) whose owner check passes for the
+stdio agent
+(<code>src/evermatter/procedure_approval_operation.py:94-104</code>).
+Governance proposals wait as <code>pending</code> until
+<code>commit</code>, which is owner-only
+(<code>governance/tool.py:170-182</code>), and the stdio agent is the
+owner.</li>
+<li>The nearest <code>human_review</code> mechanism is the vocabulary
+authority, whose docstring says an agent-held credential cannot
+construct an approval
+(<code>src/evermatter/vocabulary_authority.py:1-6</code>). Its control
+refuses when no owner-decision callback is passed
+(<code>src/evermatter/vocabulary_control.py:189-196</code>), and nothing
+in <code>src</code> or <code>infra</code> constructs that control.
+Declared and unwired.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the tests at the pin; nothing was built or run.</p>
+<p><strong>Negative retrieval cases.</strong>
+<code>test_find_hides_excluded_tree</code>
+(<code>tests/test_access.py:97-108</code>) asserts a page with the
+marker <code>zzqqxx</code> is found, excludes its folder, and asserts it
+is gone; its sibling at <code>:111-127</code> repeats it through the hot
+cache.
+<code>test_a_withheld_page_in_a_guests_thread_answers_as_an_absent_one</code>
+(<code>tests/test_working_set_keyless_continuity.py:392-421</code>)
+asserts a guest's packets are identical with and without heat on a
+withheld page, and that the permitted anchor resolves. Neither module is
+in <code>tests/harness_modules.txt</code>, so both run in the core CI
+tier, and neither skips.
+<code>test_annotate_hits_withholds_below_excerpt_and_keeps_permitted</code>
+(<code>tests/test_governance_egress.py:584-592</code>) pairs a withheld
+and a permitted hit on synthetic objects.</p>
+<p><strong>Weaker cases beside them.</strong>
+<code>test_op_find_annotates_and_filters</code>
+(<code>test_governance_egress.py:707-719</code>) asserts only that the
+restricted path is absent, so an empty result passes, and its pack check
+is inside <code>if pack is not None</code>. <code>find</code> keeps
+superseded pages in its results, so the committed case is about order:
+<code>tests/test_find_structured_filters.py:478-531</code> asserts a
+superseded parent is returned second behind an active one under
+<code>prefer_active</code> and first without it.</p>
+<p><strong>Validity dates.</strong>
+<code>tests/test_working_set_temporal_currency.py:715-787</code>
+parametrizes the <code>until</code> boundary at each precision against a
+fixed day, and serves a real page whose expired unit is labelled
+<code>history</code> beside a current unit that is not.</p>
+<p><strong>Golden retrieval.</strong>
+<code>scripts/eval_retrieval.py</code> scores 30 queries in
+<code>tests/golden/queries.yaml</code> for NDCG, MRR and recall.
+<code>docs/benchmarks.md</code> reports hybrid NDCG@10 0.9270, MRR
+0.9154 and recall@10 0.9615, measured on 3 July 2026 against a 26-query
+set. The CI floors are 0.85, 0.80 and 0.88
+(<code>tests/test_retrieval_golden.py:96-98</code>). The golden set
+holds positive relevance judgements only.</p>
+<p><strong>Activation benchmark with load-bearing negative
+controls.</strong>
+<code>test_the_negative_controls_are_load_bearing_on_corpus_v5</code>
+(<code>tests/test_context_activation_real_compiler.py:892-906</code>)
+asserts that each negative control fails once the naming gate is
+removed, passes under the kill switch, and passes in the recorded run.
+The module is in the harness CI tier.</p>
+<p><strong>Scale.</strong> 36,964 test functions, with skips
+concentrated on missing models and platform capabilities; an autouse
+fixture sets <code>EVERMATTER_DISABLE_EMBEDDINGS=1</code> for every test
+(<code>tests/conftest.py:1301-1308</code>).</p>
+<p><strong>No paper.</strong> The tree has no <code>CITATION.cff</code>,
+BibTeX or DOI for Evermatter; the arXiv references under
+<code>benchmarks/</code> and <code>tests/</code> cite other projects'
+benchmarks.</p>
+<p><strong>Wanted before trusting it:</strong> a test that a superseded
+conclusion does not outrank its successor on a query phrased in the old
+wording, and a test that the stub inject mode marks a superseded
+page.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Decide disclosure after the shared cache, per request, from
+the transport.</strong> Cache principal-free candidates, then run one
+release gate before anything is packed or serialized, and treat an
+unbound principal as the most restrictive audience rather than the
+owner.</li>
+<li><strong>Commit the log entry in the same batch as the
+write</strong>, and make the audit table refuse UPDATE and DELETE in the
+database itself.</li>
+<li><strong>Date a claim, not only its page.</strong> A last-valid date
+on the unit, applied at serve time as a <code>history</code> label,
+retires a claim without an edit.</li>
+<li><strong>Freeze superseded pages against edit.</strong> Correction
+goes forward through a new page; history stays as it was written.</li>
+<li><strong>Make append-only layers a path property.</strong> Raw input
+and proof are refused by <code>delete</code> and <code>replace</code> by
+folder, not by a flag the caller sets.</li>
+<li><strong>Assert that negative controls are load-bearing.</strong>
+Removing the mechanism must fail the control, and disabling everything
+must pass it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Demoting a superseded conclusion instead of filtering it on
+the default search path.</strong> A multiplier cannot guarantee the
+replaced claim loses.</li>
+<li><strong>Review and approval verbs on the agent's own tool
+surface.</strong> A browser queue or an "owner only" docstring in front
+of agent-reachable tools is a convenience, not a gate.</li>
+<li><strong>A review gate whose production callback is never
+passed.</strong> The vocabulary authority is complete and nothing
+constructs it.</li>
+<li><strong>An audit log stored as an editable file with no
+actor.</strong> It records that a write happened and why, not who
+asked.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person who keeps a long-lived Obsidian vault on Linux
+or Windows, wants several agents to share it, and may expose it remotely
+to other identities under a disclosure policy. It assumes an owner who
+will run a service, read review queues, learn a very large tool surface
+and follow a project moving at several hundred commits a month. A team
+that needs memories vetted by a person before they are served should not
+adopt it, it will not start on macOS, and the FSL rules out offering it
+as a commercial memory service. Anyone after a small memory layer should
+borrow its release gate and its batch-plus-log write, not the
+system.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does any deployment construct a vocabulary control with an
+owner-decision callback from outside this repository, for example from
+the Cloud control plane?</li>
+<li>How often does a superseded page outrank its successor on real
+vaults?</li>
+<li>Is <code>log.md</code> protected from the tier-2 file tools by a
+guard this reading missed?</li>
+<li>When store mode becomes the default, does <code>log.md</code> stay a
+written file or become a projection of <code>store_audit</code>?</li>
+<li>How large does <code>.review-state.json</code> grow, given that
+compaction bounds the ledger and not standing decisions
+(<code>src/evermatter/review_state.py:42-63</code>)?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/evermatter/vault.py</code>,
+<code>src/evermatter/note.py</code>,
+<code>src/evermatter/semantic_units.py</code>,
+<code>src/evermatter/temporal.py</code>,
+<code>src/evermatter/lifecycle_statuses.py</code>,
+<code>src/evermatter/lexstore.py</code>,
+<code>src/evermatter/vecstore.py</code>,
+<code>src/evermatter/collection_store/schema.py</code>,
+<code>src/evermatter/collection_store/capability.py</code>,
+<code>src/evermatter/vault_store/mode.py</code>,
+<code>src/evermatter/vault_store/write.py</code>.</li>
+<li><strong>Write path:</strong> <code>src/evermatter/note.py</code>,
+<code>src/evermatter/replace.py</code>,
+<code>src/evermatter/edit.py</code>,
+<code>src/evermatter/delete_file.py</code>,
+<code>src/evermatter/episode_memory.py</code>,
+<code>src/evermatter/compiled_history.py</code>,
+<code>src/evermatter/relation_census.py</code>,
+<code>src/evermatter/mutation_journal.py</code>,
+<code>docs/source-capture.md</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/evermatter/find.py</code>,
+<code>src/evermatter/find_policy.py</code>,
+<code>src/evermatter/fusion.py</code>,
+<code>src/evermatter/ranking_config.py</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>src/evermatter/working_set.py</code>,
+<code>src/evermatter/working_set_runtime.py</code>,
+<code>src/evermatter/working_set_currency.py</code>,
+<code>src/evermatter/date_precision.py</code>,
+<code>src/evermatter/context_task.py</code>,
+<code>src/evermatter/memory_context.py</code>,
+<code>plugins/claude-code/hooks/evermatter_retrieve_nudge.py</code>.</li>
+<li><strong>Governance:</strong>
+<code>src/evermatter/governance/egress.py</code>,
+<code>src/evermatter/governance/policy.py</code>,
+<code>src/evermatter/governance/membership.py</code>,
+<code>src/evermatter/governance/decisions.py</code>,
+<code>src/evermatter/governance/principal.py</code>,
+<code>src/evermatter/governance/tool.py</code>,
+<code>src/evermatter/governance/receipts.py</code>,
+<code>src/evermatter/governance/lifecycle.py</code>,
+<code>src/evermatter/command_surface.py</code>.</li>
+<li><strong>Review and approval:</strong>
+<code>src/evermatter/review_state.py</code>,
+<code>src/evermatter/relation_queue.py</code>,
+<code>src/evermatter/claims.py</code>,
+<code>src/evermatter/procedure_approval.py</code>,
+<code>src/evermatter/procedure_approval_operation.py</code>,
+<code>src/evermatter/vocabulary_authority.py</code>,
+<code>src/evermatter/vocabulary_control.py</code>,
+<code>docs/review-studio.md</code>.</li>
+<li><strong>Background:</strong> <code>src/evermatter/dreamer.py</code>,
+<code>src/evermatter/held_fs.py</code>.</li>
+<li><strong>MCP, CLI and REST:</strong>
+<code>src/evermatter/commands.py</code>,
+<code>src/evermatter/server.py</code>,
+<code>src/evermatter/cloud_cell.py</code>,
+<code>docs/capabilities.md</code>.</li>
+<li><strong>Licence:</strong> <code>LICENSE</code>, <code>CLA.md</code>,
+<code>TRADEMARK.md</code>,
+<code>docs/licensing/licence-change.md</code>,
+<code>pyproject.toml</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_access.py</code>,
+<code>tests/test_working_set_keyless_continuity.py</code>,
+<code>tests/test_governance_egress.py</code>,
+<code>tests/test_find_structured_filters.py</code>,
+<code>tests/test_working_set_temporal_currency.py</code>,
+<code>tests/test_retrieval_golden.py</code>,
+<code>tests/test_context_activation_real_compiler.py</code>.</li>
+</ul>
+<p>Not read at this pin: the Cloud control plane and
+<code>infra/</code>, the media, face, import, export and transfer
+pipelines, the TUI and Studio front ends, the Records query engine, the
+writer lease, and most of <code>epistemic_graph.py</code>.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root, with <code>git grep</code>.</p>
+<ul>
+<li><code>git grep -nE 'import (anthropic|openai|litellm)|from (anthropic|openai|litellm) ' -- src infra</code>
+— no match; no LLM client on any write path. Positive control:
+<code>git grep -nE 'import (json|sqlite3)' -- src</code> matches
+<code>src/evermatter/__main__.py:58</code>.</li>
+<li><code>git grep -nwE 'valid_from|valid_to|valid_until' -- src</code>
+— no match; the validity rows are named <code>as_of</code> and
+<code>until</code>. Positive control:
+<code>git grep -nwE 'valid_from|valid_to|valid_until|until' -- src/evermatter/date_precision.py</code>
+matches line 1.</li>
+<li><code>git grep -nE 'include_superseded|exclude_superseded' -- src tests</code>
+— no match; <code>find</code> has no switch that drops superseded pages.
+Positive control:
+<code>git grep -n 'prefer_active' -- src/evermatter/find.py</code>
+matches <code>:1734</code>.</li>
+<li><code>git grep -n '_trusted_owner_decision_for_adapter' -- '*.py'</code>
+— the definition at
+<code>src/evermatter/vocabulary_authority.py:167</code> and 14 lines
+under <code>tests/</code>; no caller in <code>src/</code> or
+<code>infra/</code>.</li>
+<li><code>git grep -n 'VocabularyControl(' -- src infra</code> — no
+match; nothing constructs the control. Positive control:
+<code>git grep -n 'class VocabularyControl' -- src</code> matches
+<code>src/evermatter/vocabulary_control.py:174</code>.</li>
+<li><code>git grep -n 'log\.md' -- src/evermatter/reserved_paths.py src/evermatter/append_to_file.py src/evermatter/delete_file.py src/evermatter/create_file.py src/evermatter/move_file.py</code>
+— no match; no guard names <code>log.md</code> in the tier-2 leaves or
+the reserved-path registry. Positive control: the same pattern over
+<code>src/evermatter/indexes.py</code> matches line 6.</li>
+<li><code>git grep -nE '^[[:space:]]*(async )?def test_' -- 'tests/*.py' | wc -l</code>
+— 36,964;
+<code>git ls-files tests | grep -E '(^|/)test_[^/]*\.py$' | wc -l</code>
+— 1,912.</li>
+<li><code>git ls-files -z 'src/*.py' | xargs -0 grep -l -iE 'do not edit|auto-?generated|@generated|generated by'</code>
+— four files, each matching on a comment, none a generated module;
+<code>cmp</code> of <code>src/evermatter/_hooks/*.py</code> against
+<code>plugins/claude-code/hooks/</code> — all five identical.</li>
+<li><code>git grep -l -i -E 'arxiv|bibtex|@article\{|@misc\{|doi\.org|CITATION\.cff' -- src docs README.md</code>
+— <code>src/evermatter/document_identity.py</code> and a strategy note
+under <code>docs/strategy/</code>; nothing cites a paper about
+Evermatter.</li>
+<li><code>git grep -l -i -E 'SPDX-License-Identifier|Licensed under|GNU Affero' -- 'src/*.py'</code>
+— no match; no Python source file carries a licence header. Positive
+control: the same pattern over <code>src</code> matches
+<code>src/evermatter/_licenses/Apache-2.0.txt</code>.</li>
+<li><code>git grep -n -E 'test_access\.py|keyless_continuity' -- tests/harness_modules.txt</code>
+— no match; both negative cases run in the core tier. Positive control:
+<code>git grep -n 'test_context_activation_real_compiler' -- tests/harness_modules.txt</code>
+matches line 19.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-16</strong> — <a
+href="https://github.com/substrate-systems/evermatter/commit/dbab58fc5ac8856f80aef6047ecd7bed3286a4e5"><code class="commit-id" title="dbab58fc5ac8856f80aef6047ecd7bed3286a4e5">dbab58fc…</code></a>
+— 2,342 commits on, a diff of about 9,800 files. The project renamed
+itself Evermatter, moved to <code>substrate-systems/evermatter</code>
+and relicensed from AGPL-3.0 to FSL-1.1-ALv2 on 24 November 2026, after
+the first reading (<a href="#1-executive-summary">section 1</a>); the
+slug moves from <code>exomem</code> to <code>evermatter</code>. The
+three marks hold; <code>bitemporal</code> is withheld, since the
+semantic-unit <code>as_of</code>/<code>until</code> dates that arrived
+from 5 November 2026 are checked against today only (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Fixed upstream:
+since <code class="commit-id" title="7fd5429aa57a7ff4cd7f937f2e8825cf79ad7388">7fd5429a…</code> (1 October
+2026) the inject hook labels a replaced unit <code>history</code>, and
+enrolled Sources became erasable on 17 November. New: opt-in store mode
+with an append-only audit table, and owner procedure approvals.
+Screened: 14 auto-run surfaces (plugin hooks, manifests,
+<code>.mcp.json</code>), 5 build-time execution points, 6 dependency
+files inside the cooldown, 1 floating range; nothing installed or run.
+Cloud, media and import pipelines were not read.</p>
+<p><strong>2026-11-02</strong> — <a
+href="https://github.com/Artexis10/exomem/commit/c44eaa0bfce8432ecceeb0701c7c45e25cb939ed"><code class="commit-id" title="c44eaa0bfce8432ecceeb0701c7c45e25cb939ed">c44eaa0b…</code></a>
+— re-screened at the same pin with plugins below the checkout root
+followed. The screen had not counted 5 auto-run surfaces, 7 in all:
+hooks registered in <code>plugins/claude-code/hooks/hooks.json</code> on
+SessionStart, UserPromptSubmit, PreCompact, Stop and SessionEnd; MCP
+servers declared in
+<code>plugins/claude-code/.claude-plugin/plugin.json</code> and
+<code>plugins/hosted/generated/claude/.mcp.json</code>. The hook and MCP
+files were read at the pin as data; nothing was installed or run, and no
+mark changes.</p>
+<p><strong>2026-09-30</strong> — <a
+href="https://github.com/Artexis10/exomem/commit/c44eaa0bfce8432ecceeb0701c7c45e25cb939ed"><code class="commit-id" title="c44eaa0bfce8432ecceeb0701c7c45e25cb939ed">c44eaa0b…</code></a>
+— first reading, at the head of <code>main</code>, a commit from 30
+September 2026. Three marks: <code>scope_enforced</code>,
+<code>audit_log</code>, <code>negative_eval</code>. Screened before
+reading, and the screen found two auto-run surfaces: the
+<code>.claude-plugin</code> marketplace entry pointing at the plugin
+hooks, and the <code>server.json</code> MCP manifest. It also found four
+build-time execution points (a <code>setup.py</code> under
+<code>benchmarks/</code> and three <code>conftest.py</code>), twelve
+dependency files inside the cooldown — every file in a depth-1 clone
+dates to the tip — and one caret range with a lockfile.
+<code>AGENTS.md</code>, a symlink to <code>CLAUDE.md</code>, was
+recorded as data. Read with <code>grep</code> and <code>sed</code>;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
