@@ -375,12 +375,18 @@ holds, which the repository's `fork` field says
   It collects every pin the reports cite for the upstream — `revision` and each
   `<source_url>/commit/<sha>` link, History entries included — fetches each by
   sha from the upstream or else from the fork, and **deletes nothing unless
-  every pin is held locally**. Then it deletes the fork, creates the copy under
-  the same name with Actions off, pushes branches, tags and an `atlas-pin-` tag
-  per pin, and reads every pin back. Deleting and recreating that one fork is
-  standing policy for a re-read, not a question to ask. A failure after the
-  deletion prints the path of the local bare clone, which holds every pin;
-  push from it to finish.
+  every pin is held locally**. It then pushes branches, tags and an
+  `atlas-pin-` tag per pin to a `<owner>--<repo>--staging` copy with Actions
+  off and reads every pin back from it. Only then does it delete the fork and
+  rename the staging copy to the fork's name. Replacing that one fork is
+  standing policy for a re-read, not a question to ask. Do not pre-screen the
+  history for secret-shaped strings: push it and let GitHub decide.
+
+  Exit code 2 means the push was refused, most often by push protection. The
+  staging copy is deleted, the fork is untouched, and GitHub's message is
+  printed. Stop and give the maintainer what GitHub flagged; allowing it is
+  their decision. A failure after the fork is deleted names the staging copy,
+  which holds every pin; renaming it finishes the job.
 
   The licence is not consulted: every fork is converted to a copy. The one
   refusal is more than about 1.8 GB of history, which GitHub will not take in

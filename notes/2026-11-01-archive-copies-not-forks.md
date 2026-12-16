@@ -61,8 +61,10 @@ A re-read updates the archive, and a forked one is converted rather than
 synced: `scripts/archive_convert.py --only owner/repo` gathers every pin the
 reports cite for the upstream (`revision` and every `<source_url>/commit/<sha>`
 link, History included) from the upstream or else the fork, deletes nothing
-unless all of them are held locally, then deletes the fork and pushes a copy
-under the same name with an `atlas-pin-` tag per pin. A licence or size the
+unless all of them are held locally, pushes a copy with an `atlas-pin-` tag per
+pin under a `--staging` name, and reads every pin back. Only then does it delete
+the fork and rename the copy to the fork's name, so a push GitHub refuses leaves
+the fork in place and is reported for the maintainer to decide. A licence or size the
 mirror refuses leaves that fork frozen. Every report is archived, whatever marks
 it earns. The first two conversions were TokenMizer (four pins, the first of
 them unreachable from the upstream's default branch) and ThoughtDAG (fourteen).
@@ -89,3 +91,15 @@ kept a fork's rewritten-away history by saving the old head on a dated branch
 before moving the default branch, and a pin tag holds a commit in a fork as
 well as in a copy. What a copy fixes is that its `#969` resolves to its own
 issue tracker, which is switched off.
+
+## Push before deleting (2026-12-16)
+
+`archive_convert.py` used to delete the fork and then push the copy, so a push
+refused after the deletion left the archive empty. It now pushes to a
+`--staging` copy first, as described under *Converted at re-read*. Re-reads had
+also been keeping a fork whenever its history matched a secret-shaped regex,
+since a refused push would empty the archive. One push test showed GitHub
+accepting fixture keys that regex flagged. The maintainer then decided against
+keeping forks: every fork is cloned and pushed, and only a push GitHub refuses
+comes back to them. Sixteen forks kept that way were converted the same day,
+and GitHub refused none.

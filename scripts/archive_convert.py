@@ -22,19 +22,27 @@ What it does, per repository, in an order that loses nothing if it stops:
   3. Bare-clones the upstream and fetches each pin by sha, from the upstream or
      else from the fork, which still holds commits the upstream rewrote away.
      **If any pin is missing locally, it stops here and deletes nothing.**
-  4. Deletes the fork and waits for the name to free.
-  5. Creates the copy, switches Actions off and reads that back, pushes every
-     branch and tag plus `refs/tags/atlas-pin-<sha>` for every pin, sets the
-     default branch, and reads each pin back through the API.
+  4. Creates `<owner>--<repo>--staging` as a copy, switches Actions off and
+     reads that back, pushes every branch and tag plus
+     `refs/tags/atlas-pin-<sha>` for every pin, and reads each pin back through
+     the API. **If the push is refused — GitHub's push protection, a size limit,
+     a server error — the staging copy is deleted and the fork is untouched**,
+     and the exit code is 2 with GitHub's message printed. Whether to allow what
+     push protection flagged is the maintainer's decision.
+  5. Only then deletes the fork, waits for the name to free, renames the staging
+     copy to `<owner>--<repo>`, sets the default branch, and reads every pin back
+     under the final name.
 
-If step 5 fails, the local bare clone is kept and its path printed: it holds
-every pin, and `git push` from it to a recreated copy finishes the job.
+Pushing before deleting means a refused push never leaves the archive empty.
+If step 5 fails, the copy holding every pin is still `<owner>--<repo>--staging`,
+and renaming it finishes the job.
 
 Usage:
     python3 scripts/archive_convert.py --dry-run --only owner/repo   # steps 1-3, nothing deleted
     python3 scripts/archive_convert.py --only owner/repo
 
-Exit codes: 0 converted (or, with --dry-run, convertible); 1 refused or failed.
+Exit codes: 0 converted (or, with --dry-run, convertible); 1 refused or failed;
+2 the push was refused and the fork kept.
 
 Set GITHUB_TOKEN with `repo` and `delete_repo` scopes and admin on the
 organisation; `gh auth token` works.
@@ -125,6 +133,12 @@ def delete_fork(name: str) -> str | None:
     return "fork still visible a minute after deletion"
 
 
+def delete_repo(name: str) -> None:
+    """Delete a staging copy this script created; the fork is never passed here."""
+    assert name.endswith("--staging"), name
+    af.request("DELETE", f"{API}/repos/{ORG}/{name}")
+
+
 PUSH_BATCH = 150
 
 
@@ -132,8 +146,9 @@ def push(bare: Path, name: str, pins: set[str]) -> str | None:
     """Push every branch, tag and pin, a batch of refs at a time.
 
     One push of all refs returned HTTP 500 from GitHub on RakuenSoftware/aimee
-    (1,355 branches, 209 tags, 660 MB) after the fork was already deleted, which
-    left the archive empty until the refs were pushed by hand in batches.
+    (1,355 branches, 209 tags, 660 MB). The error text returned is the tail of
+    git's stderr, long enough to carry push protection's list of flagged
+    secrets and the URLs that allow them.
     """
     listed = am.git("for-each-ref", "--format=%(refname)", "refs/heads", "refs/tags", cwd=bare)
     if listed.returncode != 0:
@@ -144,7 +159,7 @@ def push(bare: Path, name: str, pins: set[str]) -> str | None:
     for start in range(0, len(refspecs), PUSH_BATCH):
         r = am.git("push", "--quiet", url, *refspecs[start:start + PUSH_BATCH], cwd=bare, auth=True)
         if r.returncode != 0:
-            return f"push failed at ref {start} of {len(refspecs)}: {r.stderr.strip()[-200:]}"
+            return f"push failed at ref {start} of {len(refspecs)}:\n{r.stderr.strip()[-3000:]}"
     return None
 
 
@@ -173,18 +188,35 @@ def convert(owner: str, repo: str, dry_run: bool) -> str:
         shutil.rmtree(tmp, ignore_errors=True)
         return f"convertible ({spdx}, {len(pins)} pin(s) all held locally); nothing deleted"
 
+    staging = f"{name}--staging"
+    ok, detail = am.ensure_repo(staging, owner, repo, upstream)
+    if not ok:
+        shutil.rmtree(tmp, ignore_errors=True)
+        return f"failed before deleting anything: staging {detail}"
+    if not am.actions_off(staging):
+        delete_repo(staging)
+        shutil.rmtree(tmp, ignore_errors=True)
+        return "failed before deleting anything: could not confirm Actions disabled on staging"
+    problem = push(bare, staging, pins)
+    if problem:
+        delete_repo(staging)
+        return f"push-refused, fork kept, staging deleted, every pin is in {bare}: {problem}"
+    missing = am.verify_pins(staging, pins)
+    if missing:
+        delete_repo(staging)
+        shutil.rmtree(tmp, ignore_errors=True)
+        return f"failed before deleting anything: pin(s) not readable from staging: {', '.join(missing)}"
+
     problem = delete_fork(name)
     if problem:
-        shutil.rmtree(tmp, ignore_errors=True)
-        return f"failed: {problem}"
-    ok, detail = am.ensure_repo(name, owner, repo, upstream)
-    if not ok:
-        return f"failed after deleting the fork: {detail}; every pin is in {bare}"
-    if not am.actions_off(name):
-        return f"failed: could not confirm Actions disabled, nothing pushed; every pin is in {bare}"
-    problem = push(bare, name, pins)
-    if problem:
-        return f"failed: {problem}; every pin is in {bare}"
+        return f"failed: {problem}; the copy is {ORG}/{staging}"
+    status, _, _ = af.request("PATCH", f"{API}/repos/{ORG}/{staging}", {"name": name})
+    if status != 200:
+        return f"failed: fork deleted, rename of {staging} to {name} returned http-{status}; rename it by hand"
+    for _ in range(15):
+        if af.request("GET", f"{API}/repos/{ORG}/{name}")[0] == 200:
+            break
+        time.sleep(2)
     am.set_default_branch(name, upstream.get("default_branch"))
     missing = am.verify_pins(name, pins)
     if missing:
@@ -192,7 +224,7 @@ def convert(owner: str, repo: str, dry_run: bool) -> str:
     shutil.rmtree(tmp, ignore_errors=True)
     af.record({"upstream": key, "fork": f"{ORG}/{name}", "kind": "mirror", "status": "converted",
                "licence": spdx, "pins": sorted(pins), "slugs": slugs,
-               "detail": "fork deleted, copy pushed"})
+               "detail": "copy pushed to staging, fork deleted, staging renamed"})
     return f"converted ({spdx}, {len(pins)} pin(s) tagged)"
 
 
@@ -205,6 +237,7 @@ def main() -> int:
         sys.exit(f"{am.GIT} not found")
     repos = af.corpus_repos()
     failed = 0
+    refused = 0
     for want in args.only:
         val = repos.get(want.lower())
         if not val:
@@ -213,9 +246,11 @@ def main() -> int:
             continue
         outcome = convert(val[0], val[1], args.dry_run)
         print(f"{want:<48} {outcome}")
-        if not outcome.startswith(("converted", "convertible", "skipped: already a copy")):
+        if outcome.startswith("push-refused"):
+            refused += 1
+        elif not outcome.startswith(("converted", "convertible", "skipped: already a copy")):
             failed += 1
-    return 1 if failed else 0
+    return 1 if failed else 2 if refused else 0
 
 
 if __name__ == "__main__":
