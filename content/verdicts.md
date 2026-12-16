@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1035 reports.**
+**This page covers all 1036 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9673,3 +9673,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 241,465 lines of TypeScript outside tests plus Python and Rust; 932 commits from 13 January to 14 December 2026, v2.0.0 written in 386 of them from 8 December; 253 test files and a 41-check conformance suite with positive controls; benchmark figures are committed runner output.
 - Study when: You need "forget this" to hold against re-upload, re-extraction, rebuild and sync, or a deletion test whose negatives cannot pass on an empty store.
 - Do not copy when: The human approval must bind an autonomous agent without an operator removing verbs and setting principal kinds, or deleted belief text must not remain in the store.
+
+### [`spaider`](../systems/spaider/)
+- Best idea: A cheap state-or-event classification before the supersession judge, with candidates restricted to strictly older edges, so events never invalidate anything and facts from one document cannot retire each other.
+- Second idea: Knowledge Pull Requests that record every field's before value, refuse a stale diff, refuse the author as approver, and revert in any order while leaving later manual edits alone.
+- Biggest risk: Supersession marks edges and FACT nodes but never the episode, so the no-model `spaider.recall` path returns a retired sentence until compaction folds it into a summary.
+- Second risk: Supersession and scheduled sleep both default off, so a stock install keeps every contradiction current and never extracts episodes written by `spaider.remember`.
+- Most reusable component: `backend/app/services/supersession.py` `_is_state_update` and `_CANDIDATE_CYPHER`, a gate-then-judge supersession that lifts out with its prompt.
+- Maturity impression: AGPL-3.0 core and Apache-2.0 clients under a CLA permitting commercial relicensing; 32,139 lines of backend Python; 94 commits from 17 June to 30 November 2026, 88 by one author; 582 backend test functions run in CI against a real Neo4j that fails when absent; the headline benchmark is 16 private questions with run files uncommitted.
+- Study when: You need a multi-tenant graph memory with KB roles, per-node clearance and governed sharing between KBs, or an LLM supersession step that will not fire on events.
+- Do not copy when: Raw text is retrievable beside the graph and a correction must reach it, or several processes write one KB, since the entity lock is per process.

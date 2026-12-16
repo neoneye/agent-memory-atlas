@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
-    <meta name="description" content="The 1035
+    <meta name="description" content="The 1036
 systems grouped by eight architectural commitments, the categories
 almost nothing models, and the boundaries of what counts as memory
 here.">
@@ -13,7 +13,7 @@ here.">
     <meta property="og:site_name" content="Agent Memory Atlas">
     <meta property="og:title" content="System
 Families — Agent Memory Atlas">
-    <meta property="og:description" content="The 1035
+    <meta property="og:description" content="The 1036
 systems grouped by eight architectural commitments, the categories
 almost nothing models, and the boundaries of what counts as memory
 here.">
@@ -22,7 +22,7 @@ here.">
     <meta name="twitter:title" content="System
 Families — Agent Memory Atlas">
     <meta name="twitter:description" content="The
-1035 systems grouped by eight architectural
+1036 systems grouped by eight architectural
 commitments, the categories almost nothing models, and the boundaries of
 what counts as memory here.">
     <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
@@ -46,7 +46,7 @@ what counts as memory here.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "System Families",
-      "description": "The 1035 systems grouped by eight architectural commitments, the categories almost nothing models, and the boundaries of what counts as memory here.",
+      "description": "The 1036 systems grouped by eight architectural commitments, the categories almost nothing models, and the boundaries of what counts as memory here.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -103,7 +103,7 @@ what counts as memory here.">
         <div class="document-hero-inner">
           <p class="eyebrow">Taxonomy</p>
           <h1>System Families</h1>
-          <p class="document-deck">The 1035 systems
+          <p class="document-deck">The 1036 systems
 grouped by eight architectural commitments, the categories almost
 nothing models, and the boundaries of what counts as memory here.</p>
                                                 </div>
@@ -120,7 +120,7 @@ nothing models, and the boundaries of what counts as memory here.</p>
           </div>
         </aside>
         <article class="prose" id="article">
-<p>1035 systems do not fall into 182 categories. They
+<p>1036 systems do not fall into 182 categories. They
 cluster around eight architectural commitments, and most systems belong
 to more than one — a coding-agent memory can also be verification-first,
 and a host runtime's plugin can also be a hosted service. The families
@@ -13763,7 +13763,8 @@ href="../systems/gctrl-platform/"><code>gctrl-platform</code></a>, <a
 href="../systems/tiramemsu/"><code>tiramemsu</code></a>, <a
 href="../systems/memless/"><code>memless</code></a>, <a
 href="../systems/post-graph-rag/"><code>post-graph-rag</code></a>, <a
-href="../systems/dsh-neo4j-memory/"><code>dsh-neo4j-memory</code></a></p>
+href="../systems/dsh-neo4j-memory/"><code>dsh-neo4j-memory</code></a>,
+<a href="../systems/spaider/"><code>spaider</code></a></p>
 <p>Structure is the retrieval mechanism. <strong>BrainAPI is the
 family's cleanest answer to a question the rest of it fudges: which
 facts are allowed to accumulate.</strong> An event is a node rather than
@@ -15172,6 +15173,29 @@ superseded functional edge and keeps it, this plugin overwrites the
 an event, and one store spans every session; <a
 href="../systems/dsh-ai-memory/">dsh-ai-memory</a>, on the same host,
 binds a project at session open.</p>
+<p><strong><a href="../systems/spaider/">SpAIder</a> retires a replaced
+fact by LLM verdict on the graph and leaves the sentence it came from on
+the recall path.</strong> Where most graph memories in this family close
+an edge on any newer value for the same predicate, SpAIder first asks a
+model whether the new sentence is a single-valued current state at all,
+and only then lets a judge pick which strictly older edges sharing an
+endpoint it replaces
+(<code>backend/app/services/supersession.py:150-216</code>). The edge
+and the FACT node carrying its text are marked superseded with
+<code>valid_to</code> and <code>expired_at</code>, and every graph read
+drops them. The raw episode is never marked, so
+<code>spaider.recall</code>'s episode arm keeps returning the replaced
+sentence (<code>backend/app/services/recall_service.py:31-38</code>).
+The flag is per knowledge base and ships off, so the archive behaviour,
+keeping both CEOs, is the default
+(<code>backend/app/config.py:310-313</code>). Around that sit a scope
+model stronger than most of the family, with KB, role and clearance on
+every read arm, and Knowledge Pull Requests: the only path from one KB
+into another waits for a steward who is not its author, and stores each
+field's before value so revert is exact
+(<code>backend/app/services/knowledge_pr.py:260-291</code>,
+<code>:293-345</code>). Marks: bitemporal, scope_enforced, audit_log,
+human_review, negative_eval.</p>
 <h2 id="verification-and-trust-first-memory">Verification and
 trust-first memory</h2>
 <p><a href="../systems/verel/"><code>verel</code></a>, <a

@@ -1200,6 +1200,24 @@ The default recall tests no validity at all
 (<code>lib/reminisce/read.ex:223-225</code>). It is <a
 href="../../systems/uteke/">Uteke</a>'s single-instant read in a TypeDB
 schema.</p>
+<p><a href="../../systems/spaider/">SpAIder</a> keeps both clocks on two
+record types and loses the world clock between them. An episode's
+<code>occurred_at</code> comes from the REST body or an edge device's
+offline clock, <code>recorded_at</code> from the server, and recall
+applies <code>since</code>/<code>until</code> to the first and
+<code>as_of</code> to the second
+(<code>backend/app/services/recall_service.py:31-38</code>). Edges carry
+<code>valid_from</code>/<code>valid_to</code> beside
+<code>recorded_at</code>/<code>expired_at</code>, read together by one
+<code>edge_visible</code> predicate
+(<code>backend/app/core/temporal.py:28-47</code>). Nothing fills the
+edge's world clock from the episode's: the extractor's
+<code>temporal</code> property is never mapped, and the entity resolver
+rebuilds each edge without <code>valid_from</code>, so a caller's value
+survives only in an edges-only payload
+(<code>backend/app/services/entity_resolver.py:307-323</code>).
+Supersession closes <code>valid_to</code> and <code>expired_at</code> at
+one instant.</p>
 <p><a href="../../systems/sophiagraph/">SophiaGraph</a> keeps both
 clocks on one table and one on the table its default paths serve, the
 split <a href="../../systems/remembra/">Remembra</a> shows between edges

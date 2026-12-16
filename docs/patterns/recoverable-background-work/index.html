@@ -671,6 +671,18 @@ contradiction sweep run for the default agent alone
 (<code>packages/openclaw-amem/src/index.ts:845</code>,
 <code>:863</code>). <strong>Throw before the write rather than after the
 wait, and the retry starts from what is true now.</strong></p>
+<p><a href="../../systems/spaider/">SpAIder</a> separates an outage from
+a bad input before charging an attempt. The episode is written before
+any model call; the sleep extract pass reads the error text, stops the
+whole batch on a provider outage without counting it, and backs off a
+bad input from 300 s doubling until it is marked <code>failed</code>
+after three (<code>backend/app/services/sleep_service.py:56-63</code>,
+<code>:316-337</code>). Supersession leaves an edge unchecked when any
+judge call failed, so the sleep <code>contradictions</code> pass retries
+it (<code>backend/app/services/supersession.py:254-274</code>). The
+cadence that runs those retries defaults to zero hours, which turns
+recovery off until someone sets it
+(<code>backend/app/config.py:291-294</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>

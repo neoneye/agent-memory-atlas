@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1034 of 1035 screened at the report's current pin.**
+**Progress: 1035 of 1036 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 501 |
+| Repositories with an auto-run surface (`RUNS`) | 502 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 468 |
-| Repositories with build-time execution (`EXEC`) | 735 |
+| Repositories with build-time execution (`EXEC`) | 736 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -462,6 +462,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`skillmem`](../../content/systems/skillmem.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json`, `mcp.json`, `server.json` |
 | [`slowave`](../../content/systems/slowave.md) | `server.json` |
 | [`smythos-sre`](../../content/systems/smythos-sre.md) | `.claude/settings.local.json`, `.cursor/rules/` |
+| [`spaider`](../../content/systems/spaider.md) | `server.json` |
 | [`sqlite-graph-memory`](../../content/systems/sqlite-graph-memory.md) | `server.json` |
 | [`sqlite-memory-mcp`](../../content/systems/sqlite-memory-mcp.md) | `hooks/` |
 | [`squish-memory`](../../content/systems/squish-memory.md) | `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/hooks/`, `plugins/claude-code/hooks/hooks.json`, `server.json` |

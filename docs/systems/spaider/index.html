@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted Neo4j memory server
+that extracts text into a per-KB knowledge graph, retires replaced facts
+by LLM verdict, and gates cross-KB merges.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="SpAIder — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted Neo4j memory
+server that extracts text into a per-KB knowledge graph, retires
+replaced facts by LLM verdict, and gates cross-KB merges.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SpAIder — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted Neo4j memory
+server that extracts text into a per-KB knowledge graph, retires
+replaced facts by LLM verdict, and gates cross-KB merges.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>SpAIder — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "SpAIder",
+      "description": "A self-hosted Neo4j memory server that extracts text into a per-KB knowledge graph, retires replaced facts by LLM verdict, and gates cross-KB merges.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A self-hosted Neo4j knowledge graph that
+retires updated facts by LLM verdict, per knowledge base</p>
+          <h1>SpAIder</h1>
+          <p class="document-deck">A self-hosted Neo4j memory server
+that extracts text into a per-KB knowledge graph, retires replaced facts
+by LLM verdict, and gates cross-KB merges.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Spaider-studio/spaider">
+              <span>Source</span>
+              <strong>Spaider-studio/spaider</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Spaider-studio/spaider/commit/d7fec08f2a314ea5c30f88129ef3de23a3ece921" title="d7fec08f2a314ea5c30f88129ef3de23a3ece921">
+              <span>Analyzed revision</span>
+              <code>d7fec08f…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Spaider-studio--spaider" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Spaider-studio--spaider</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0-only
+for backend and frontend, Apache-2.0 for cli and the SDKs, each in its
+own LICENSE and agreeing with the manifests; no rider. Contributions are
+taken under a CLA that lets the maintainers sell a commercial
+licence</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>32,139
+lines of Python in 114 modules under backend/app and 13,450 lines of
+TypeScript under frontend/src; the memory core is query_service.py
+(2,441 lines), graph_service.py (1,928), sleep_service.py (732),
+knowledge_pr.py (459), supersession.py (343), ingest_pipeline.py (345)
+and recall_service.py (170)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>94
+commits from 17 June to 30 November 2026, 88 by one author and 6 by
+dependabot; backend 0.5.2 and spaider-cli 0.3.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>582
+test functions in 51 modules under backend/tests (15,751 lines), run in
+CI against a real Neo4j with SPAIDER_REQUIRE_INTEGRATION=1 so a missing
+database fails instead of skipping; 787 test functions across backend,
+cli, sdk and benchmarks</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>SpAIder is a self-hosted memory server for agents. It extracts text
+into a Neo4j knowledge graph per knowledge base (KB) and serves it over
+MCP, REST and SDKs. Its notable mechanism is ingest-time supersession: a
+cheap LLM gate asks whether a new sentence is a current-state assertion,
+and only then a judge picks which older facts it replaces. The weakness
+is reach. Supersession ships switched off, and when on it never touches
+the raw episode, so the no-model recall path still returns the replaced
+sentence.</p>
+<p>The rest is unusually complete for a one-author project of five
+months. Scope is an org, workspace and KB hierarchy with five roles and
+a clearance level per node, and every read arm applies both. Cross-KB
+merges go through Knowledge Pull Requests that a steward other than the
+proposer approves, with per-field before values that make revert exact.
+CI runs 582 backend test functions against a real Neo4j and fails when
+it is absent. The weakest parts are the defaults and the edges of each
+mechanism: scheduled sleep is off, so episodes written by
+<code>spaider.remember</code> are never extracted until someone runs it,
+and the audit log covers deletes and merges but not supersession or
+consolidation.</p>
+<p><strong>Licence.</strong> The Contributor License Agreement is the
+issue: per <code>CONTRIBUTING.md:15-19</code>, it grants the maintainers
+<em>"an additional, separate license to redistribute your contribution
+under other terms"</em>, naming the commercial licence and <em>"a
+relicense if the project's needs change"</em>. The agreement's text is
+not in the tree; it says it mirrors the Apache ICLA. The core is
+AGPL-3.0-only (<code>LICENSE</code>, <code>backend/LICENSE</code>,
+<code>frontend/LICENSE</code>), so the maintainers may sell what a
+contributor may only share under copyleft
+(<code>docs/licensing.md:5-9</code>). The CLI and SDKs are
+Apache-2.0.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory starts as an <strong>Episode</strong>: the verbatim text,
+its kind, an <code>occurred_at</code> the caller may supply and a
+<code>recorded_at</code> the server stamps, status <code>new</code>
+(<code>backend/app/services/episode_store.py:56-66</code>). Extraction
+turns the text into entity nodes and RELATION edges and adds a
+<strong>FACT</strong> node holding the same text, linked by
+<code>MENTIONS</code> to each entity, so a terse sentence the extractor
+found nothing in is still retrievable
+(<code>backend/app/services/ingest_pipeline.py:55-78</code>). The
+episode moves to <code>extracted</code>, and later to
+<code>compacted</code> when a sleep pass folds it into a summary episode
+(<code>backend/app/services/sleep_service.py:597-664</code>).</p>
+<p>Nothing is a candidate. Every extracted node and edge is current on
+write. A fact stops being current in one of three ways:</p>
+<ul>
+<li><strong>Superseded.</strong> If the KB's <code>supersede</code> flag
+is on, a background pass asks an LLM whether the new sentence is a
+single-valued current state. If so, a judge reads up to ten strictly
+older edges sharing an endpoint and names the ones the new fact makes
+outdated. Those edges and the FACT nodes containing their source text
+get <code>superseded = true</code>, <code>superseded_by</code>,
+<code>valid_to</code> and <code>expired_at</code>
+(<code>backend/app/services/supersession.py:50-76</code>,
+<code>:150-216</code>). An entity's copied role description is cleared
+when no other live FACT supports it (<code>:84-100</code>).</li>
+<li><strong>Archived.</strong> The sleep archive pass sets
+<code>status = 'archived'</code> on nodes that are low-energy, idle,
+used at most once and linked at most once
+(<code>backend/app/services/sleep_service.py:399-424</code>). Any later
+write that merges into the node sets it <code>active</code> again
+(<code>backend/app/services/graph_service.py:141</code>).</li>
+<li><strong>Deleted.</strong> A person with the editor role deletes one
+node, or a KB owner erases the whole KB.</li>
+</ul>
+<p>The flag is per KB and the design names the two settings: an
+<em>archive</em> KB keeps "Idris was CEO" and "Priya is CEO" both
+current, a <em>working</em> KB keeps only the newer
+(<code>docs/architecture.md:43-52</code>). The default for a new KB is
+archive: <code>default_supersession</code> is <code>False</code>
+(<code>backend/app/config.py:310-313</code>).</p>
+<p>The episode is outside that machine. <code>_MARK_CYPHER</code> marks
+edges and FACT nodes and nothing else, and the episode filter on recall
+excludes only <code>compacted</code>
+(<code>backend/app/services/recall_service.py:31-38</code>). The
+sentence a working KB retired is returned by <code>spaider.recall</code>
+as an episode until compaction folds it, and then the summary carries
+it.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — SpAIder retires a replaced fact on the graph and leaves the episode holding its sentence on the recall path</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: SpAIder retires a replaced fact on the graph and leaves the episode holding its sentence on the recall path
+flowchart TD
+  subgraph W [&quot; &quot;]
+    direction TB
+    w1[&quot;spaider.ingest_fact&lt;br/&gt;POST /ingest/sync&quot;] ~~~ w2[&quot;spaider.remember&lt;br/&gt;POST /memory/episodes&quot;]
+  end
+  W --&gt; ep[&quot;Episode, status new&lt;br/&gt;verbatim text&quot;]
+  ep --&gt; ext{&quot;Extracted when?&quot;}
+  ext --&gt;|&quot;ingest_fact: now,&lt;br/&gt;caller waits&quot;| graph
+  ext --&gt;|&quot;remember: when a&lt;br/&gt;sleep run reaches it&quot;| graph
+  graph[&quot;Entities, RELATION edges,&lt;br/&gt;FACT node with the text&quot;] --&gt; flag{&quot;KB supersede flag&lt;br/&gt;default off&quot;}
+  flag --&gt;|&quot;off&quot;| keep[&quot;Older fact&lt;br/&gt;stays current&quot;]
+  flag --&gt;|&quot;on&quot;| gate{&quot;LLM: current state&lt;br/&gt;or event?&quot;}
+  gate --&gt;|&quot;event&quot;| keep
+  gate --&gt;|&quot;state&quot;| judge[&quot;LLM judge over older&lt;br/&gt;edges sharing an endpoint&quot;]
+  judge --&gt; sup[&quot;Edge and FACT node:&lt;br/&gt;superseded, valid_to,&lt;br/&gt;expired_at = now&quot;]
+  sup --&gt; hid[&quot;Hidden from query,&lt;br/&gt;traverse, node recall&quot;]
+  hid ~~~ stale
+  ep -.-&gt;|&quot;never marked&quot;| stale[&quot;Episode keeps the&lt;br/&gt;replaced sentence&quot;]
+  stale --&gt; rc[&quot;spaider.recall episode arm&lt;br/&gt;until compaction folds it&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A FastAPI backend (<code>backend/app/main.py</code>) serves REST
+under <code>/api/v1</code> and a streamable-HTTP MCP server, with Neo4j
+as the only memory store. The <code>lite</code> compose profile runs the
+backend and Neo4j with Kafka, Redis, ClickHouse and Postgres unset
+(<code>docker-compose.yml:131-150</code>). The <code>full</code> profile
+adds Kafka for async ingest, scalable <code>backend-worker</code>
+processes, Redis, Postgres for connector credentials, ClickHouse for
+audit and analytics, Kong and the Next.js Studio
+(<code>docker-compose.yml:24-276</code>). Airflow is optional, for a
+fleet-wide weekly consolidation DAG
+(<code>backend/airflow/dags/graph_maintenance_dag.py</code>).</p>
+<p>Retrieval runs inside Neo4j: a vector index on node embeddings, an
+episode vector index over a deterministic hash embedding, and one
+fulltext index shared by every KB
+(<code>backend/app/core/fulltext.py:1-18</code>). Each KB is a
+<code>SystemAgent</code> node; tenancy is
+<code>(:SystemAgent)-[:IN_WORKSPACE]-&gt;(:Workspace)-[:IN_ORG]-&gt;(:Org)</code>
+(<code>backend/app/core/authz.py:159-175</code>).</p>
+<p>Background work is a per-KB sleep cycle of ten passes under a lease
+node with a heartbeat
+(<code>backend/app/services/sleep_service.py:35-38</code>,
+<code>:100-127</code>), run by <code>REMSleepWorker</code> on each KB's
+<code>consolidation_interval_hours</code>
+(<code>backend/app/workers/rem_sleep_worker.py:1-30</code>), by
+<code>POST /agents/{id}/sleep</code>, or for compaction alone by the
+<code>spaider.compact</code> tool.</p>
+<p>The edge SDK keeps episodes in SQLite on a device, recalls offline
+and pushes unsynced rows to <code>/memory/episodes</code> in order
+(<code>sdk/edge/spaider_edge/memory.py:16-31</code>,
+<code>:268-295</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>spaider init</code> asks for an LLM provider, starts the Docker
+stack, creates a KB and registers an MCP client
+(<code>README.md:25-36</code>). Neo4j is mandatory, and an LLM is needed
+to extract, to answer <code>spaider.query</code> and to supersede. With
+Ollama the whole stack runs locally. Storing an episode needs no model
+at all. The store is a graph database, inspectable through the Studio
+and a read-only Cypher route for org admins on a single-org instance
+(<code>backend/app/api/v1/query.py:241-283</code>), not a file a person
+can repair by hand.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>spaider.ingest_fact</code> calls
+<code>ingest_text_sync</code>
+(<code>backend/app/api/v1/mcp_server.py:476-511</code>), which runs
+<code>IngestPipeline.ingest_text</code>: record the episode before any
+model call, extract, attach the FACT node, resolve entities under
+<code>kb_write_lock</code>, write, then <code>_finish</code>
+(<code>backend/app/services/ingest_pipeline.py:156-169</code>,
+<code>:189-207</code>, <code>:298-313</code>).
+<code>spaider.remember</code> writes an Episode and returns
+(<code>mcp_server.py:431-447</code>). <code>POST /ingest</code> queues
+to Kafka or an in-process job queue
+(<code>backend/app/api/v1/ingest.py:273-320</code>).</p>
+<p><strong>Extraction.</strong> <code>SemanticCompressor.extract</code>
+sends <code>backend/app/prompts/compressor_system.txt</code> to the
+configured model and caches the parsed payload in Redis by a hash of the
+text (<code>backend/app/services/compressor.py:441-475</code>,
+<code>:505-606</code>). <code>EntityResolver.resolve</code> merges new
+nodes into existing ones by embedding and fuzzy label, then rebuilds
+every edge onto canonical ids
+(<code>backend/app/services/entity_resolver.py:122-148</code>,
+<code>:307-323</code>).</p>
+<p><strong>Write.</strong> <code>write_graph_batch</code> MERGEs nodes
+and edges keyed on <code>(id, agent_id)</code> and stamps
+<code>created_at</code>, <code>recorded_at</code> and
+<code>valid_from = coalesce(row.valid_from, $now)</code> on a new edge
+(<code>backend/app/services/graph_service.py:586-609</code>).</p>
+<p><strong>Supersession.</strong> <code>_finish</code> spawns
+<code>resolve_supersession</code> after the write, so ingest latency
+excludes it (<code>ingest_pipeline.py:275-280</code>). It reads the KB
+flag, classifies each distinct sentence with
+<code>_is_state_update</code>, and for each state edge runs the
+candidate query, the judge, <code>_MARK_CYPHER</code> and
+<code>_NEUTRALIZE_CYPHER</code> concurrently
+(<code>supersession.py:219-343</code>). A failed model call leaves the
+edge unchecked for the sleep <code>contradictions</code> pass to retry
+(<code>:254-274</code>; <code>sleep_service.py:340-374</code>).</p>
+<p><strong>Retrieval.</strong> <code>QueryService._query_nl_impl</code>
+is the <code>spaider.query</code> path: cache lookup keyed on question,
+KB, clearance and a write generation; vector and fulltext seeds per
+sub-question fused by RRF; an optional learned rerank; 1-hop expansion;
+an LLM verifier loop; and an LLM answer
+(<code>backend/app/services/query_service.py:1387-1715</code>).
+<code>RecallService.recall</code> is the <code>spaider.recall</code>
+path with no model call
+(<code>backend/app/services/recall_service.py:69-170</code>).</p>
+<p><strong>Update, delete, correction.</strong>
+<code>DELETE /node/{id}</code> detach-deletes one node and its
+<code>NodeVersion</code> rows and records an audit event
+(<code>backend/app/api/v1/delete.py:35-102</code>,
+<code>graph_service.py:1340-1360</code>).
+<code>DELETE /agents/{id}</code> revokes roles and calls
+<code>purge_kb</code>, which runs twice with a pause to catch writes
+already in flight
+(<code>backend/app/services/purge_service.py:88-109</code>).</p>
+<p><strong>Background.</strong> <code>SleepOrchestrator.run</code>
+executes the passes in order and saves a report of counts
+(<code>sleep_service.py:218-280</code>).</p>
+<p><strong>Integration.</strong> <code>mcp_app</code> resolves the
+bearer token to a principal and binds its KB in a context variable for
+the tool callbacks (<code>mcp_server.py:778-817</code>).
+<code>call_tool</code> authorises each call at READ, WRITE or MANAGE
+(<code>:313-321</code>).</p>
+<p><strong>Tests.</strong> <code>backend/tests/core/</code> holds the
+integration suites: <code>test_isolation.py</code>,
+<code>test_federation.py</code>, <code>test_episodes_and_time.py</code>,
+<code>test_fast_paths.py</code>, <code>test_ingest_pipeline.py</code>
+and <code>test_learning_loop.py</code>.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>All memory is Neo4j labels. <code>SpaiderNode</code> carries
+<code>id</code>, <code>agent_id</code>, <code>label</code>,
+<code>type</code>, <code>description</code>, <code>source_text</code>,
+<code>embedding</code>, <code>clearance_level</code>,
+<code>energy_level</code>, <code>retrieval_count</code>,
+<code>status</code> and <code>superseded</code>. <code>RELATION</code>
+edges carry <code>relation</code>, <code>agent_id</code>,
+<code>utility_weight</code> and the four time fields
+(<code>backend/app/models/schemas.py:90-118</code>). Node ids are unique
+per KB, not globally
+(<code>backend/tests/core/test_isolation.py:48-59</code>).</p>
+<p><strong>Two clocks, applied unevenly.</strong> On edges,
+<code>valid_from</code>/<code>valid_to</code> are world time and
+<code>recorded_at</code>/<code>expired_at</code> are belief time, and
+<code>edge_visible</code> requires both to contain an <code>as_of</code>
+instant (<code>backend/app/core/temporal.py:1-47</code>). The extractor
+never produces a valid time: its prompt puts a <code>"temporal"</code>
+string into properties, which nothing maps to <code>valid_from</code>
+(<code>backend/app/prompts/compressor_system.txt:17</code>,
+<code>:28</code>). A caller can send <code>valid_from</code> on BYOV
+edges, and the resolver drops it whenever the payload contains a node,
+because it rebuilds each <code>Edge</code> from five fields
+(<code>entity_resolver.py:307-323</code>). Only an edges-only
+<code>POST /ingest/graph</code> reaches the write with it, since
+<code>resolve</code> returns a node-less payload unchanged
+(<code>:147-148</code>). Supersession sets <code>valid_to</code> and
+<code>expired_at</code> to the same instant
+(<code>supersession.py:69-70</code>). On episodes the split is real:
+<code>occurred_at</code> comes from the REST body, the TypeScript SDK or
+the edge SDK's device clock, and <code>recorded_at</code> is the
+server's (<code>episode_store.py:99</code>,
+<code>memory.py:37-46</code>).</p>
+<p><strong>Scope.</strong> Org, workspace, KB, with roles reader,
+contributor, editor, steward and auditor mapped to <code>kb.read</code>,
+<code>kb.write</code>, <code>kb.edit</code>, <code>kb.manage</code> and
+<code>kb.audit</code> (<code>authz.py:43-67</code>). Clearance is an
+integer 1 to 5 on principals, nodes and episodes. Knowledge drawn from a
+clearance-3 episode is raised to at least 3
+(<code>ingest_pipeline.py:258-273</code>), and a query's answer episode
+takes the highest clearance among the nodes it was built from
+(<code>backend/app/services/learning.py:61-88</code>).</p>
+<p><strong>Correction records.</strong> <code>superseded_by</code>
+points at the replacing edge id. A Knowledge PR keeps its whole diff on
+the <code>KnowledgePR</code> node and one <code>KPRChange</code> per
+applied node or edge with each field's before and after
+(<code>backend/app/services/knowledge_pr.py:337-345</code>).
+<code>NodeVersion</code> snapshots exist behind
+<code>MEMORY_VERSIONING_ENABLED</code>
+(<code>graph_service.py:569-575</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>spaider.query</code> is hybrid and agentic. For each
+sub-question (decomposition is a setting) it runs
+<code>vector_search</code> and <code>_fulltext_seed_search</code> in
+parallel and fuses them by reciprocal rank
+(<code>query_service.py:1455-1467</code>). With <code>memory_mode</code>
+on, a per-KB logistic-regression ranker fitted during sleep reorders the
+seeds without adding or removing any
+(<code>backend/app/services/recall_ranker.py:1-6</code>). Each loop
+iteration strips seeds above the caller's clearance, expands 1 hop with
+<code>get_subgraph</code>, and asks an LLM verifier whether the context
+suffices and what to search next
+(<code>query_service.py:1502-1617</code>). The answer is cached in Redis
+under a key that includes clearance and a generation bumped on every
+write and supersession (<code>:560-566</code>;
+<code>ingest_pipeline.py:251-256</code>).</p>
+<p>Every read arm filters scope, clearance and supersession in Cypher.
+<code>vector_search</code> overfetches because the Neo4j vector index
+cannot pre-filter, then keeps <code>agent_id</code>, not superseded and
+<code>status = 'active'</code>
+(<code>graph_service.py:1145-1206</code>). <code>get_subgraph</code>
+drops a path through any node above the ceiling and any superseded node
+or edge (<code>:984-1040</code>). Fulltext queries carry a Lucene
+<code>agent_id:</code> clause as well as the Cypher filter, so a busy KB
+cannot crowd a small one out of the shared index
+(<code>backend/app/core/fulltext.py:15-18</code>).</p>
+<p><code>spaider.recall</code> fuses two lists by reciprocal rank, with
+no model call: episodes by cosine over the hash embedding, and nodes by
+fulltext (<code>recall_service.py:86-170</code>). The episode list is
+where a retired fact survives, as section 2 describes. It also returns
+every past <code>spaider.query</code> answer:
+<code>record_exchange</code> stores the question and the model's answer
+as episodes of kind <code>query</code> and <code>answer</code>, and
+recall's default <code>kinds</code> is all of them
+(<code>learning.py:82-88</code>, <code>recall_service.py:31-38</code>).
+The hash embedding matches shared words, not paraphrase
+(<code>backend/tests/core/test_episodes_and_time.py:36-40</code>).</p>
+<p>Injection is the client's choice. The <code>SKILL.md</code> tells a
+coding agent to call <code>spaider.list_recent</code> and
+<code>spaider.query</code> at session start for non-trivial work
+(<code>cli/src/spaider_cli/skills/spaider/SKILL.md:29-45</code>).
+<code>list_recent</code> filters KB and clearance and not
+<code>superseded</code> (<code>mcp_server.py:513-532</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Hot path.</strong> <code>spaider.ingest_fact</code> blocks
+the agent on one extraction call and entity resolution; the write
+follows under the KB lock. Supersession runs after the response in a
+spawned task: one classification per distinct sentence, then one judge
+call per state edge that has candidates, bounded by
+<code>supersession_max_concurrency</code>
+(<code>supersession.py:276-343</code>). The lag before a replaced fact
+disappears is those two calls.</p>
+<p><strong>Deferred path.</strong> <code>spaider.remember</code> costs
+one Neo4j write and no model. Its episode is extracted by the sleep
+<code>extract</code> pass, which takes episodes at least
+<code>sleep_extract_min_age_seconds</code> (300) old
+(<code>sleep_service.py:282-298</code>). That pass runs only when a KB
+has a nonzero <code>consolidation_interval_hours</code>, someone calls
+<code>POST /agents/{id}/sleep</code>
+(<code>backend/app/api/v1/agents.py:584</code>), or someone runs
+<code>spaider sleep</code>
+(<code>cli/src/spaider_cli/commands/memory.py:65</code>). Every new KB
+gets interval 0 (<code>config.py:291-294</code>,
+<code>agents.py:353-357</code>). On a default install, remembered
+episodes are recallable by their words at once and become graph
+knowledge only when a person runs sleep.</p>
+<p><strong>Failure handling.</strong> The episode is written before
+extraction, so a provider outage loses nothing. The extract pass tells
+an outage from a bad input by error text, stops the batch on an outage
+without spending attempts, and backs off 300 s doubling for a bad input,
+marking it <code>failed</code> after three
+(<code>sleep_service.py:56-63</code>, <code>:316-337</code>).</p>
+<p><strong>Deduplication.</strong> <code>EntityResolver</code> merges by
+embedding and label similarity. Episodes dedupe on an idempotency key,
+by default the hash of KB, source and text
+(<code>ingest_pipeline.py:144-145</code>). The sleep <code>fusion</code>
+pass merges near- duplicate nodes
+(<code>backend/app/lib/consolidation.py:229-337</code>).</p>
+<p><strong>Whole-store passes.</strong> Decay rewrites
+<code>energy_level</code> on every node in the KB per sleep run
+(<code>sleep_service.py:379-397</code>). Compaction reads up to 2,000
+old episodes and makes one LLM call per group (<code>:597-664</code>).
+The lessons pass makes one call per answer marked wrong, and a verdict
+flipped to right deletes the lesson (<code>:431-503</code>).</p>
+<p><strong>Agent-generated content.</strong> Nothing distinguishes a
+fact the agent asserts through <code>ingest_fact</code> from one a
+person typed; <code>source</code> is a free string defaulting to
+<code>claude-code-session</code> (<code>mcp_server.py:484</code>). The
+model's own answers are stored as episodes, labelled by kind.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server exposes nine tools: <code>query</code>,
+<code>list_recent</code>, <code>ingest_fact</code>,
+<code>feedback</code>, <code>remember</code>, <code>recall</code>,
+<code>sleep_report</code>, <code>compact</code> and <code>status</code>
+(<code>mcp_server.py:121-310</code>). The agent can write, recall and
+nudge Hebbian edge weights. It cannot delete, supersede by hand, change
+its KB's settings or touch federation; <code>status</code> says the
+settings are <em>"governed by a human operator in the Studio"</em>
+(<code>:300-310</code>).</p>
+<p><code>spaider mcp add &lt;client&gt;</code> creates a service account
+per client with role <code>contributor</code> on one KB
+(<code>cli/src/spaider_cli/lib/clientkeys.py:67-69</code>), so
+<code>compact</code>, which needs <code>kb.manage</code>, is refused to
+it by default. The CLI writes configuration for Claude Code, Cursor,
+opencode, Codex, VS Code, Gemini CLI and Claude Desktop, and prints a
+snippet for Windsurf and Zed (<code>CHANGELOG.md:57-60</code>).</p>
+<p>Nothing hooks session start or compaction. Context arrives only when
+the agent follows the skill and calls a tool. Adapting the server to
+another agent is a matter of pointing an MCP client at it; the REST API
+and SDKs cover the rest.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Scope is the strongest part.</strong> <code>authorize</code>
+is the one decision point and every router dependency requires a
+principal (<code>authz.py:1-12</code>, <code>:200-212</code>). Denials
+read the same whether a KB is forbidden or absent. Federation is a grant
+a steward of the source approves, optionally narrowed by node type,
+relation type, clearance and expiry
+(<code>backend/app/api/v1/federation.py:25-71</code>), applied by
+<code>policy_predicate</code> on the read
+(<code>federation.py:42-56</code>). Raw Cypher is limited to org admins
+on a single-org instance, run in a read transaction behind a label
+allowlist (<code>query.py:241-283</code>).</p>
+<p><strong>Human review is limited to merges between KBs.</strong> A
+Knowledge PR records a diff from the source and waits <code>open</code>;
+applying it needs <code>kb.manage</code> on the target and a principal
+other than the proposer, unless the proposer is an org admin
+(<code>knowledge_pr.py:219-265</code>). Apply checks every field's
+<code>before</code> against the target and refuses a changed one, so a
+stale diff is re-reviewed (<code>:293-303</code>). Revert restores each
+field unless a later KPR or a manual edit changed it, and a node a later
+KPR relies on survives until that KPR is reverted
+(<code>:349-459</code>). Inside a KB nothing waits: every write lands
+current.</p>
+<p><strong>Supersession trusts one model call per edge.</strong> The
+state-or-event gate and the judge both run at temperature 0 on
+<code>supersession_judge_model</code> or the fast model, and a parse
+failure counts as "not a state", the conservative side
+(<code>supersession.py:128-174</code>). Candidates are only strictly
+older edges, so two facts from one document cannot supersede each other
+(<code>backend/tests/core/test_ingest_pipeline.py:186-205</code>). The
+judge's verdict is final: <code>superseded</code> has no reviewer, and
+nothing restores an edge a wrong verdict retired except a direct
+write.</p>
+<p><strong>Concurrency.</strong> <code>kb_write_lock</code> is an
+<code>asyncio.Lock</code> in a module dictionary, one writer per KB
+<em>"inside this process"</em>
+(<code>backend/app/core/kb_lock.py:1-26</code>). Only
+<code>ingest_text</code> and <code>ingest_payload</code> take it
+(<code>ingest_pipeline.py:308</code>, <code>:322</code>). The Kafka
+worker, the BYOV batch route and the sleep extract pass call
+<code>prepare_text</code>, <code>commit</code> or
+<code>commit_many</code> without it
+(<code>backend/app/services/kafka_consumer.py:239</code>,
+<code>:322</code>; <code>backend/app/api/v1/ingest.py:1414-1416</code>;
+<code>sleep_service.py:306-314</code>). The operations guide scales
+<code>backend-worker</code> to N replicas
+(<code>docs/operations.md:87-90</code>). Two writers can each resolve a
+new entity, find nothing and both create it, which the lock's docstring
+names as the failure it exists to prevent. The sleep lease is a Neo4j
+row lock and holds across processes
+(<code>sleep_service.py:100-127</code>).</p>
+<p><strong>Audit.</strong> Covered in the <code>audit_log</code> record:
+deletes, KPR decisions, sync ingests and erasure. Supersession, archive,
+prune, fusion and Hebbian updates leave only counts in a sleep report or
+a log line. Stewards may append arbitrary events through
+<code>POST /replay/events</code>
+(<code>backend/app/api/v1/replay.py:140-168</code>).</p>
+<p><strong>Prompt-injected memory.</strong> Extraction treats ingested
+text as data inside a JSON-extraction prompt, and there is no provenance
+tier: a sentence an agent ingests can supersede one a person wrote, if
+the judge agrees.</p>
+<p><strong>Defaults that change the product.</strong> The README's
+<em>"outdated facts retire"</em> holds only on a KB someone switched to
+working memory, and <em>"a nightly sleep cycle"</em> only on a KB given
+a cadence (<code>README.md:17-20</code>;
+<code>config.py:291-313</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The backend suite is integration-heavy: fixtures start from a wiped
+Neo4j and mount the real router with authentication on
+(<code>backend/tests/conftest.py:46-60</code>, <code>:138-151</code>).
+CI sets <code>SPAIDER_REQUIRE_INTEGRATION=1</code>, so the
+database-dependent cases fail rather than skip when Neo4j is missing
+(<code>.github/workflows/ci.yml:154-159</code>;
+<code>backend/tests/conftest.py:25-30</code>).</p>
+<p>Negative cases are populated.
+<code>test_recall_hides_episodes_above_clearance</code> asserts the low
+reader's recall equals exactly the public note
+(<code>backend/tests/core/test_fast_paths.py:87-94</code>). The device
+snapshot test seeds open, secret, superseded and archived nodes and
+asserts exactly <code>["open"]</code> (<code>:313-322</code>).
+<code>test_traverse_skips_superseded_edges</code> is paired with an
+<code>as_of</code> control that sees the edge
+(<code>test_episodes_and_time.py:289-299</code>). One case is vacuous:
+<code>test_recall_excludes_archived_and_skills</code> asserts an empty
+result with nothing in the KB that should match
+(<code>test_fast_paths.py:142-147</code>).</p>
+<p>KPR coverage is thorough: exact revert, revert order, a manual edit
+surviving revert, a stale diff refused, the author refused, an editor
+refused, and concurrent approvals applying once
+(<code>backend/tests/core/test_federation.py:289-491</code>).
+Supersession tests stub the judge to replace everything and assert the
+ordering rules (<code>test_ingest_pipeline.py:186-205</code>). No
+committed test asserts that <code>spaider.recall</code> withholds a
+superseded sentence.</p>
+<p><strong>Benchmarks.</strong>
+<code>benchmarks/reports/scorecard_acmeai_0.5.md</code> reports GEval
+0.961 [0.89, 1.00] with SpAIder against 0.000 for
+<code>gpt-4o-mini</code> alone, on 16 private questions judged by
+<code>gpt-4o</code>. <code>COMPARISON_SYSTEMS.md</code> puts SpAIder,
+Mem0 and Cognee within each other's intervals on the same corpus. It
+also shows <code>spaider-native</code>, the system answering for itself
+as <code>spaider.query</code> does, scoring 0.88 at 7,908 tokens a
+question against 0.97 at 568 for <code>spaider-fixed</code>, where a
+shared reader answers from SpAIder's retrieval. The per-row run files
+are not committed: <code>benchmarks/runs/</code> holds a
+<code>.gitignore</code> and a <code>.gitkeep</code>, so the headline
+cannot be recomputed from the tree. The architecture page's <em>"83 real
+business facts"</em> supersession result has no artifact in the tree.
+<code>benchmarks/continual/ab_supersession.py</code> tells the operator
+to toggle <code>SUPERSESSION_ENABLED</code>, a name no backend file
+reads; the setting at this pin is <code>DEFAULT_SUPERSESSION</code>,
+applied to new KBs only. No paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Gate supersession on a cheap state-or-event
+question.</strong> Most sentences in a work log are events, and an event
+never invalidates anything. Asking once per sentence before searching
+for candidates removes most false updates and most judge calls.</li>
+<li><strong>Make candidates strictly older than the new fact.</strong>
+Facts written together share a timestamp and cannot retire each other,
+and a slow judge cannot retire a newer fact.</li>
+<li><strong>Write the episode before the model call.</strong> An outage
+costs a retry, not the observation, and outage errors should not spend
+an input's attempts.</li>
+<li><strong>Key the answer cache on clearance and a write
+generation.</strong> A cached answer built from secret nodes never
+reaches a lower reader, and a write retires every cached answer for the
+KB without enumerating keys.</li>
+<li><strong>Record each merged field's before value.</strong> Revert
+becomes exact and order-independent, and a later manual edit can be
+detected and left alone.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Retiring a fact in the index and not in the source
+text.</strong> If raw text is also retrievable, the correction has to
+reach it, or one read arm serves what the other hides.</li>
+<li><strong>Shipping the correction mechanism off.</strong> A default
+the README does not mention decides what most deployments believe.</li>
+<li><strong>A process-local lock guarding a multi-process
+writer.</strong> Move the lock into the store or make entity creation an
+idempotent MERGE on a canonical key.</li>
+<li><strong>Rebuilding a model object field by field.</strong> The
+resolver's five-field <code>Edge(...)</code> silently dropped the
+validity interval the API accepts.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team that wants a self-hosted, multi-tenant knowledge
+graph with real roles, clearance and governed sharing between KBs, and
+can run Neo4j and an LLM. It is heavier than a coding agent needs for
+one person's notes, and its correctness features need configuring:
+supersession and sleep must be switched on per KB. Anyone who needs
+every correction reviewed should look elsewhere; review here covers
+merges between KBs, not writes within one.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should supersession mark the source episode, or should recall drop
+an episode whose FACT node is superseded?</li>
+<li>Is <code>default_supersession = False</code> meant to stay the
+default, given the README leads with retiring outdated facts?</li>
+<li>Should <code>EntityResolver</code> carry <code>valid_from</code> and
+<code>valid_to</code> through, and should the extractor's
+<code>temporal</code> property set them?</li>
+<li>Will the Kafka worker and sleep extract take a cross-process lock,
+or will entity creation become idempotent?</li>
+<li>Will the benchmark run files and the 83-fact supersession evaluation
+be committed?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>backend/app/models/schemas.py</code>,
+<code>backend/app/core/schema.py</code>,
+<code>backend/app/core/temporal.py</code>,
+<code>backend/app/services/episode_store.py</code>,
+<code>backend/app/services/graph_service.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>backend/app/services/ingest_pipeline.py</code>,
+<code>backend/app/services/compressor.py</code>,
+<code>backend/app/services/entity_resolver.py</code>,
+<code>backend/app/services/supersession.py</code>,
+<code>backend/app/api/v1/ingest.py</code>,
+<code>backend/app/api/v1/memory.py</code>,
+<code>backend/app/core/kb_lock.py</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>backend/app/services/query_service.py</code>,
+<code>backend/app/services/recall_service.py</code>,
+<code>backend/app/services/recall_ranker.py</code>,
+<code>backend/app/core/fulltext.py</code>,
+<code>backend/app/services/federation.py</code>.</li>
+<li><strong>Background:</strong>
+<code>backend/app/services/sleep_service.py</code>,
+<code>backend/app/workers/rem_sleep_worker.py</code>,
+<code>backend/app/lib/consolidation.py</code>,
+<code>backend/app/services/learning.py</code>.</li>
+<li><strong>Governance and audit:</strong>
+<code>backend/app/core/authz.py</code>,
+<code>backend/app/services/knowledge_pr.py</code>,
+<code>backend/app/api/v1/federation.py</code>,
+<code>backend/app/services/audit_store.py</code>,
+<code>backend/app/services/purge_service.py</code>,
+<code>backend/app/api/v1/delete.py</code>,
+<code>backend/app/api/v1/replay.py</code>.</li>
+<li><strong>MCP, CLI, SDK:</strong>
+<code>backend/app/api/v1/mcp_server.py</code>,
+<code>cli/src/spaider_cli/lib/clientkeys.py</code>,
+<code>cli/src/spaider_cli/commands/governance.py</code>,
+<code>cli/src/spaider_cli/skills/spaider/SKILL.md</code>,
+<code>sdk/edge/spaider_edge/memory.py</code>.</li>
+<li><strong>Tests and benchmarks:</strong>
+<code>backend/tests/core/test_isolation.py</code>,
+<code>test_federation.py</code>, <code>test_episodes_and_time.py</code>,
+<code>test_fast_paths.py</code>, <code>test_ingest_pipeline.py</code>;
+<code>benchmarks/reports/</code>,
+<code>benchmarks/continual/</code>.</li>
+</ul>
+<p>Not read: the Studio frontend beyond its API client and page list,
+the swarm routes and listener, the synthesizer, fine-tuning and DPO
+export, connectors, the Airflow DAG, the benchmark harness internals,
+and the TypeScript and ROS 2 SDKs.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'Episode' -- backend/app/services/supersession.py</code>
+— no match; control
+<code>git grep -c FACT -- backend/app/services/supersession.py</code> —
+6.</li>
+<li><code>git grep -n -E 'valid_from' -- sdk cli frontend ':!*openapi.json'</code>
+— no match; control <code>git grep -c valid_from -- backend/app</code> —
+matches in 5 files.</li>
+<li><code>git grep -n -E 'record_event|fire_replay_event|AuditStore' -- backend/app/services/supersession.py backend/app/services/sleep_service.py backend/app/lib/consolidation.py</code>
+— no match; control
+<code>git grep -c AuditStore -- backend/app/services/knowledge_pr.py</code>
+— 2.</li>
+<li><code>git grep -n 'AuditEvent' -- backend/app</code> — the two index
+statements in <code>core/schema.py</code>, the <code>CREATE</code> and
+two <code>MATCH</code> reads in <code>audit_store.py</code>, and the
+per-KB delete in <code>purge_service.py:35</code>; no
+<code>SET</code>.</li>
+<li><code>git grep -n -i 'kpr' -- backend/app/api/v1/mcp_server.py</code>
+— no match; control
+<code>git grep -c -i kpr -- cli/src/spaider_cli/commands/governance.py</code>
+— 19.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|rejected_value' -- backend/app sdk cli/src</code>
+— the purge receipt's docstring and the Cypher write-keyword blocklist;
+no value-keyed rejection record.</li>
+<li><code>git grep -n 'kb_write_lock' -- backend/app</code> — its
+definition and <code>ingest_pipeline.py:308</code>,
+<code>:322</code>.</li>
+<li><code>git grep -n -i 'supersession_enabled'</code> — only the
+docstring of
+<code>benchmarks/continual/ab_supersession.py:6</code>.</li>
+<li><code>git grep -n -E '83 (real|business)'</code> —
+<code>docs/architecture.md:54</code> only.</li>
+<li><code>git ls-files benchmarks/runs</code> — <code>.gitignore</code>
+and <code>.gitkeep</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org'</code> — no
+match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/Spaider-studio/spaider/commit/d7fec08f2a314ea5c30f88129ef3de23a3ece921"><code class="commit-id" title="d7fec08f2a314ea5c30f88129ef3de23a3ece921">d7fec08f…</code></a>
+— first report, at the v0.5.2 and spaider-cli 0.3.0 release commit dated
+30 November 2026. Five marks: <code>bitemporal</code> on episodes,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>human_review</code> on Knowledge PRs, and
+<code>negative_eval</code>; <code>trust_state</code> and
+<code>tombstone</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: <code>server.json</code> as an auto-run surface, build-time
+execution in the <code>Makefile</code> and two <code>conftest.py</code>
+files, seven manifests with floating ranges and three
+<code>uv.lock</code> files. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
