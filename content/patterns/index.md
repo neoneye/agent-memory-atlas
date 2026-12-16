@@ -173,7 +173,7 @@ Where the atlas has an exact count — the seven mechanisms on
 | Mechanism | Systems carrying it |
 | --- | --- |
 | Negative retrieval assertion | 741 of 1075 |
-| Scope enforced in retrieval | 496 of 1075 |
+| Scope enforced in retrieval | 497 of 1075 |
 | Append-only mutation audit | 363 of 1075 |
 | Explicit trust state | 278 of 1075 |
 | Bi-temporal validity | 190 of 1075 |

@@ -7,46 +7,47 @@ page_kind: system
 source_name: "jbsalles/Selmem"
 source_url: https://github.com/jbsalles/Selmem
 archive_name: "jbsalles--Selmem"
-revision: 8da0e8d1e90b1937861d1f76af2ec543c93db03c
-revision_url: https://github.com/jbsalles/Selmem/commit/8da0e8d1e90b1937861d1f76af2ec543c93db03c
-analyzed_at: 2026-09-28
+revision: 1436df7c9cc8034cbcb1a97ac27bd84c44462db8
+revision_url: https://github.com/jbsalles/Selmem/commit/1436df7c9cc8034cbcb1a97ac27bd84c44462db8
+analyzed_at: 2026-12-16
 licence: "MIT"
-size: "16,483 lines of Rust: 10,776 in src/, 3,659 in tests/, 2,048 in examples/; no Cargo dependencies"
-activity: "50 commits on main by two author names, 6 September – 28 September 2026; package version 0.5.0"
-tests: "133 #[test] functions in 15 files, including a 360-day two-clone run; not run"
-capabilities: "negative_eval"
+size: "89,373 lines of Rust: 62,026 in src/ (25,744 outside src/bin/), 12,013 in tests/, 15,203 in experiments/, 131 in examples/; the core crate declares no Cargo dependencies"
+activity: "130 commits on main by two author names, 6 September – 10 December 2026; package version 0.5.0"
+tests: "706 #[test] functions: 373 in 50 files under tests/, 305 under src/, 28 under experiments/; not run"
+capabilities: "scope_enforced, negative_eval"
 capability_evidence:
-  negative_eval: "the spoken recall — archived verbatim must never reach the narrator | tests/engine.rs:487-547 | `grounding_never_exposes_the_archive` plants the sentinel `VERBATIM-SEALED-991` in a trace's `ArchiveRecord.verbatim`, replaces the gist with an unrelated sentence so grounding must fire, then runs up to six recalls asserting the sentinel appears in neither `narrative` nor `disclaimer`, and that it has not entered `gist`. Three guards make it non-vacuous: the archive is asserted to hold the sentinel before recall (lines 509-512) and after grounding (543-546), and every recall is asserted non-empty (517-520) | tests/erasure.rs:4-24 asserts a one-shot colour is not recalled or named while a repeated aversion is, both asserted kept at encode; tests/horizon.rs:269-280 asserts after 360 days that clone B neither holds nor retrieves the 3 January date clone A retrieves, and that neither retrieves the unrehearsed 4412; tests/benchmark.rs:523-535 asserts DropMarked keeps T0 in the book and out of the selected set"
+  scope_enforced: "normative focus — caller-registered rule records carry a scope map (workspace, project, recipient) that composition applies as a predicate | src/normative.rs:225-245; src/engine.rs:135-183 | `NormativeMemory::compose` keeps only records whose every scope key agrees with the query scope and withholds the bundle on a key the query lacks; `open_mouth_normative` delivers only that composition. Ordinary `remember` and `open_mouth` apply no scope predicate and rank every normative carrier at access 1.0 (src/recall/retrieve/ranking.rs:100) | tests/normative_grounding.rs:194-219 registers a Birch-workspace twin and asserts it is absent from the Cedar composition while the three Cedar records are present"
+  negative_eval: "the spoken recall — archived verbatim must never reach the narrator; a suppressed hour must not be recalled | tests/engine.rs:558-619 | `grounding_never_exposes_the_archive` plants the sentinel `VERBATIM-SEALED-991` in a trace's `ArchiveRecord.verbatim`, replaces the gist so grounding must fire, then runs up to six recalls asserting the sentinel appears in neither `narrative` nor `disclaimer` and has not entered `gist`; the archive is asserted to hold the sentinel before (581-584) and after (615-618), and every recall is asserted non-empty (589-592) | tests/suppress.rs:20-53 recalls an hour, suppresses it, asserts it is absent from Observed recall and reachable under ForceMarked; tests/horizon.rs:341-353 asserts after 360 days that clone B neither holds nor retrieves the 3 January date clone A retrieves; tests/normative_grounding.rs:194-219 asserts a foreign-workspace rule is absent from a populated composition"
 stack_storage: "sqlite, files"
 stack_retrieval: "lexical, vector"
 stack_source: "reviewed"
 matrix:
-  memory_unit: "A `MemoryTrace` — a reconstructable `gist`, a `core` set at encode that only merge extends, affect, `fidelity`, `access`, `anchor`, a `drifts` log, and a pointer into a verbatim archive record"
-  storage: "An in-RAM `MemoryStore` dumped whole to a vault on save: SQLite through hand-written FFI against the system `libsqlite3`, or a flat `SELMEM1` file"
-  retrieval: "Scored over cues, a 96-dimension embedding, mood congruence and a 0.12 bonus for hours a living axiom cites, then reconstructed rather than replayed"
-  write: "A scored encode gate drops Selfhood events below threshold; World and Log lines and high-permanence events are always kept. What passes is stored as a gist, a core and a verbatim archive record"
-  update_delete: "A nightly pass weathers, rewrites, merges and extinguishes; a decayed episode becomes `Latent`, and one that stays spent through the next night is removed with its drift log and unshared archive record"
-  scoping: "One vault per entity and three channels — Selfhood, World, Log — of which World and Log are exempt from decay and rewrite; no scope key in any query"
-  integration: "A library plus `selmemd` (21 HTTP routes and a single-file UI) and `selmem-chat`; with an endpoint set, the LLM reconstructs, rewrites, distils axioms, reads affect and proposes cores"
-  background: "`sleep` — weather, ladder, rewrite, merge and release on a deep night; weather and release on a shallow one"
-  trust: "`fidelity` on every trace and a disclaimer on every recall; `TraceStatus` is a threshold projection of `access` and `fidelity`, and a pin raises `permanence` and `anchor` rather than setting a state"
-  strengths: "Forgetting and distortion are the mechanism, model output is admitted to the core only as words the event contains, and the tests assert what must not be reachable"
-  risks: "Release removes a spent Latent trace together with its drift log and unshared archive record, and nothing records that it left"
+  memory_unit: "A `MemoryTrace` of forty fields — a reconstructable `gist`, a `core` set at encode that only merge extends, a reality anchor, an interpretation stamp, affect, `fidelity`, `access`, `confidence`, a `suppressed` flag, a self-model role with a belief status, a `drifts` log, an `operations` genealogy, and a pointer into a verbatim archive record"
+  storage: "An in-RAM `MemoryStore` dumped whole to a vault on save: SQLite through hand-written FFI against the system `libsqlite3` (full sync, `user_version` migrations), or a flat `SELMEM1` file written to a temporary file and renamed"
+  retrieval: "Episodes only, ranked over cues, a 96-dimension embedding, mood congruence and a living-axiom bonus, then reconstructed rather than replayed; suppressed and Latent hours are skipped. Self-beliefs and normative rules reach the reply through separate filtered paths"
+  write: "A scored encode gate drops Selfhood events below threshold; Log lines and high-permanence events are kept. What passes is stored as a gist, a core and a verbatim archive record; optional observation support accumulates on caller-supplied observation ids"
+  update_delete: "A nightly pass consolidates beliefs, weathers, rewrites, merges and releases; a spent Latent hour is removed with its drift log and operations, leaving its archive record stamped `released_from` and `released_at` when no other trace shares it. `suppress` withholds an hour without removing it"
+  scoping: "One vault per entity, one in-RAM organ per visitor in the public demo; normative rules carry a workspace or project scope map applied at composition, and self-beliefs carry caller-attested facets matched on delivery. Ordinary recall applies no scope key"
+  integration: "A library plus `selmemd` (24 dispatch routes and a single-file UI, with a public-demo session mode), `selmem-chat`, and seventeen experiment and benchmark binaries; with an endpoint set, the LLM reconstructs, rewrites, distils beliefs, scores propositions and replies"
+  background: "`sleep` — belief consolidation, then weather and release on a shallow night, with confabulation fill, ladder, schema centres, rewrite and merge in between on a deep one"
+  trust: "Episodes carry `fidelity`, `confidence` and a disclaimer on every recall; self-beliefs carry a General, Candidate, Conditional, Conflicted or Superseded status and a `retired` flag that the delivery view filters; normative rules need a runtime-allowlisted source"
+  strengths: "Forgetting and distortion are the mechanism, model output enters the core only as words the event contains, contextual beliefs are withheld until new observations qualify them, and the tests assert what must not be reachable"
+  risks: "Release discards the drift log and operations genealogy and stamps an archive only when unshared; the workspace predicate covers normative composition and not ordinary recall; `/book` returns every verbatim record to any caller the daemon admits"
 ---
 
 ## 1. Executive Summary
 
-SelMem is a memory organ for LLM entities, written in Rust with no Cargo dependencies and a hand-written binding to the system `libsqlite3`. It is built to remember like a person — selectively, reconstructively, and wrongly on purpose — and its test suite asserts what must not be reachable as well as what must. Its weak point is the end of forgetting: a spent episode leaves the store together with the only record of how it changed, and nothing notes that it existed.
+SelMem is a memory organ for LLM entities, written in Rust with no Cargo dependencies in its core crate and a hand-written binding to the system `libsqlite3`. It is built to remember like a person — selectively, reconstructively, and wrongly on purpose. Around that organ sit a self-belief layer that withholds a hypothesis until new observations qualify it, and a typed rule registry scoped by workspace. Its weak point is what forgetting leaves behind: a released episode takes its drift log and transformation history with it, and the scope boundary holds on one delivery path out of three.
 
-The README states the goal as *"not more memory, but path-dependent memory"*, and narrows the claim to one testable sentence: two copies of one model that retained one hour on one side only stop remembering and forgetting the same things.
+The README states the goal as *"not more memory, but path-dependent memory"*: two copies of one model that retained one hour on one side only stop remembering and forgetting the same things. It lists creativity, personality and superiority over semantic RAG as outside what its experiments demonstrate.
 
-The unit is a `MemoryTrace` with two texts. A `gist` that the narrator rebuilds and that drifts; a `core` set at encode that grounding compares against. Beside it sits an `ArchiveRecord` holding the verbatim event, read by `SelectiveMemory::audit`, two operator routes and the sitting de-duplicator, and never handed to the narrator. A nightly `sleep` weathers, promotes recurring material up a motif–belief–trait ladder, rewrites, merges, and then releases what is spent.
+The unit is a `MemoryTrace` with two texts. A `gist` the narrator rebuilds and that drifts; a `core` set at encode that grounding compares against. Beside it sits an `ArchiveRecord` holding the verbatim event, read by `SelectiveMemory::audit`, two operator routes and the sitting de-duplicator, and never handed to the narrator. A nightly `sleep` consolidates self-beliefs, weathers, promotes recurring material up a motif–belief–trait ladder, rewrites, merges, and releases what is spent.
 
-**Forgetting ends in deletion without a record.** A Selfhood trace that was `Latent` before a night and stays spent through it — access under 0.10, anchor under 0.50, permanence under 0.80, cited by no living axiom — is removed by `MemoryStore::release_trace`. Its `drifts` go with it, its archive record goes if no other trace shares it, and its edges are cut. The night reports a count; the store keeps nothing (`src/core/store.rs:170-186`, `src/dream/release.rs:9-37`).
+**Release leaves a stamp and loses the history.** `release_trace` removes the trace, its `drifts` and its `operations`, and stamps its archive record with `released_from`, `released_at` and the binding core — provided no other trace points at that record. The stamped record survives orphan pruning, and `GET /audit` answers for the released id (`src/core/store.rs:261-295`, `src/persist/mod.rs:28-37`).
 
-The per-trace drift log, which records each reconstruction with its deltas, is therefore not an audit record: its largest mutation erases it. `TraceStatus::Sealed`, a declared withdrawal state with no writer, was removed on 15 September 2026; its protective role went to `pin`, which keeps a trace from decaying and does not withdraw it from recall.
+**Two marks, on two different subsystems.** `scope_enforced` sits on normative composition, where a Birch-workspace rule never reaches a Cedar request; the library API and one pilot binary reach it, and `selmemd` does not. `negative_eval` sits on the episodic recall path. The self-belief status that decides whether a proposition reaches the actor is withheld as `trust_state`, because its producers run only behind experiment settings ([section 9](#withheld-marks-and-how-close-each-came)).
 
-Two parts are unusually careful. `tests/engine.rs` pairs its must-not assertion with proof the material is in the store, before and after. And every place a model's output could enter the store is checked against the event: a proposed core may drop words and not add them, and a proposed segmentation must be contiguous excerpts.
+**Licence.** The MIT text in `LICENSE` grants every use, and its copyright line, *"Copyright (c) 2026"*, names no holder. `Cargo.toml` declares `license = "MIT"` and agrees with it. The six experiment crates under `experiments/` pull `serde`, `tiktoken-rs`, `roxmltree` and others under their own terms; the library crate links none of them.
 
 ## 2. Mental Model
 
@@ -58,99 +59,95 @@ event ──gate──▶ dropped, no archive
           └──▶ MemoryTrace                    ArchiveRecord
                  gist   "can drift"    ────▶    verbatim
                  core   set at encode           never handed to the narrator
-                 fidelity, access, anchor
-                 drifts (deltas per change)
+                 reality anchor, interpretation released_from / released_at
+                 fidelity, access, confidence   once the trace has left
+                 drifts + operations
 ```
 
-Recall does not replay: it *rebuilds* a sentence from the current trace, and the rebuild can write back. Grounding is the counterweight. A rule judge classifies each spoken sentence against `core` as hold, compress, elaborate, reframe, contradict or depart; enough misses pull the trace back, record a `DriftKind::Ground` event, and change the recall's disclaimer to *"pulled back toward the core"*. A reframe — irony, another speech act on the same event — is spoken and logged as `Color` without touching the gist.
+Recall does not replay: it *rebuilds* a sentence from the current trace, and the rebuild can write back. Grounding is the counterweight. A rule judge classifies each spoken sentence against `core`; enough misses pull the trace back, record a `DriftKind::Ground` event, and change the recall's disclaimer to *"pulled back toward the core"*. A reframe is spoken and logged as `Color` without touching the gist.
 
-The `core` is not strictly frozen. Merge appends up to four distinctive words from the absorbed episode's core to the survivor's (`src/dream/merge.rs:67`, `fuse_core` at 152-179), and an LLM narrator may replace it at encode with a subset of the event's own words.
+The `core` is not strictly frozen. Merge appends up to four distinctive words from the absorbed core to the survivor's (`fuse_core`, `src/dream/merge.rs:278-300`), and a narrator may replace it at encode with a subset of the event's own words.
+
+**`confidence` is not `access`.** Access is how findable an hour is; confidence is how far its gist can be trusted, recomputed from fidelity minus penalties for confabulation, embellishment, rewrite and detach strikes (`src/core/model.rs:607-629`). The rule narrator tells a low-confidence hour as its core.
+
+**Self-beliefs are a second state machine on the same traces.** A trace whose `personal.role` is `Belief` carries a prospective expectation, a certainty, supporting and counter-observation ids, and a `ScopeStatus`. Default consolidation moves certainty by at most 0.15 a night on caller-attested observations and retires a General belief that falls to 0.05 under counter-evidence (`src/core/self_model/consolidation.rs:88-97`). With the runtime-only contextual policy on, a General belief whose supports and counters split on one attested facet becomes Conflicted and spawns two Candidate children, one per facet value. A Candidate pair becomes Conditional once each child holds three supports, or is Superseded and retired on a counter-observation (`src/core/self_model/scope.rs:3-248`).
 
 ```mermaid
-%% caption: a decayed episode becomes Latent — withdrawn from recall while its affect biases what is encoded next — and, unless revived or cited by a living axiom, leaves the store a night later with its drift log and unshared archive, leaving no record
-stateDiagram-v2
-  [*] --> Dropped: encode gate, Selfhood score below threshold
-  [*] --> Active: kept, gist + core + archive record
-
-  Active --> Cold: access falls
-  Cold --> Myth: access falls further
-  Active --> Myth: merged into a survivor, edge + Merge drift on the survivor
-  Active --> Latent: fidelity < 0.34 and access < 0.26, affect or schema remains
-  Cold --> Latent: same test
-  Myth --> Latent: same test
-
-  state "paint_latent — charge biases the next event" as Paint
-  Latent --> Paint: a related event arrives
-  Paint --> Latent: rehearsals += 1
-  Paint --> Cold: rehearsals >= 2, gist becomes core, fidelity clamped to 0.40-0.55
-
-  state "released — trace, drifts, edges and unshared archive removed, only a count reported" as Released
-  Latent --> Released: next night, access < 0.10, anchor < 0.50, permanence < 0.80, no living axiom cites it
-  Released --> [*]
-
-  state "pinned — permanence >= 0.92, anchor >= 0.85, skips status change, rewrite and release" as Pinned
-  Active --> Pinned: pin on a trace id
-  Cold --> Pinned: pin on a trace id
+%% caption: an episode cools to Latent and is released, leaving at most a stamped archive record; a self-belief reaches the actor only while unretired and General or Conditional
+flowchart TD
+  ev["Event"] --> gate{"Encode gate<br/>score vs threshold"}
+  gate -->|"below, Selfhood"| drop["Dropped<br/>no trace, no archive"]
+  gate -->|"kept"| act["Active episode<br/>gist + core +<br/>archive record"]
+  act -->|"suppress"| sup["suppressed<br/>out of default recall,<br/>stays on the book"]
+  act --> cool["Cold, then Myth<br/>as access falls"]
+  cool --> lat["Latent<br/>scene out of recall,<br/>charge paints next event"]
+  lat -->|"related event<br/>admitted"| react["Back to Cold<br/>gist reset to core"]
+  lat -->|"next night: spent,<br/>no axiom, no norm"| rel["release_trace<br/>trace, drifts and<br/>operations removed"]
+  rel --> tomb["Archive stamped<br/>released_from and<br/>released_at, if unshared"]
+  tomb ~~~ gen
+  gen["General belief<br/>delivered"] -->|"certainty 0.05<br/>under counters"| ret["Retired<br/>withheld"]
+  gen -->|"facet splits evidence,<br/>contextual policy on"| conf["Parent Conflicted<br/>two Candidate children<br/>withheld"]
+  conf -->|"three supports each"| cond["Conditional<br/>delivered under facet"]
+  conf -->|"counter-observation"| sup2["Superseded + retired<br/>parent back to General"]
 ```
 
-**`Latent` is the idea to take.** When a Selfhood trace falls below both thresholds but carries affect or a schema, its scene stops being tellable. Recall excludes it (`src/recall/retrieve.rs:223-226`), both narrators replace its scene with a fixed latent line (`src/recall/narrator.rs:97`, `src/recall/http.rs:76`), the night's rewrite skips it (`src/dream/rewrite.rs:33`) and the ladder does not let it mint a belief (`src/dream/ladder.rs:64`).
-
-What survives is the charge. `paint_latent` walks exactly the latent traces, and when a new event is related to one by schema or core it bends that event's valence and disgust toward the forgotten episode and may hand it the schema (`src/encode/identity.rs:62-96`) — the README's *"next experience is already colored"*, implemented.
+**`Latent` is the idea to take.** When an episode's access falls below half the profile's myth threshold, capped at 0.10, its scene stops being tellable (`src/dream/weather.rs:123-140`). Recall excludes it (`src/recall/retrieve.rs:145-153`), the night's rewrite skips it, and it cannot bootstrap a belief. What survives is the charge: `paint_latent` bends a related new event's valence and disgust toward the forgotten episode, and `reactivate_latent` restores the closest related latent hour to `Cold`, its gist reset to its core, when a related experience is admitted (`src/encode/identity.rs:86-184`).
 
 ## 3. Architecture
 
-Six module groups, no dependencies, and a rule that the model never touches the vault.
+Seven module groups, no dependencies in the library, and a rule that the model never touches the vault.
 
-- `core/` — `model` (trace, archive, axiom, channel and status types, a scaled virtual clock), `store`, `profile`, `talk`
-- `encode/` — `interpret`, `paint`, `split`, `gate`, `core`, `intake`, `scoring`, `embed`, `affect`, `identity`
-- `recall/` — `retrieve`, `judge`, `pull`, `narrator`, `http`, `stance`, and `ground` as a re-export façade
-- `dream/` — `night` (pass order and budget), `weather`, `ladder`, `rewrite`, `merge`, `release`, `drift`, `singularite`
-- `persist/` — `snapshot` (one field list for both backends), `sqlite` (600 lines of hand-written FFI), `file` (484 lines, the `SELMEM1` format)
-- `net/` — `api`, `httpx`, a single-file UI; beside them `benchmark`, `experiment` and `lexicon`
+- `core/` — `model`, `store`, `profile`, `talk`, `evidence` (observation support), `association` (co-recall graph), `source_passages`, and `self_model` with `scope`, `consolidation` and `action_effect`
+- `encode/` — `gate`, `core`, `split`, `calendar`, `semantic`, `identity`, `scoring`, `embed`, `affect`, `intake`
+- `recall/` — `retrieve` (`ranking`, `selection`, `pipeline`), `judge`, `pull`, `narrator`, `http`, `score`, `memory_context`, `choice`, `interpretation`, `reading`
+- `dream/` — `night`, `weather`, `confab`, `centers`, `ladder`, `rewrite`, `merge`, `release`, `drift`, `singularite`
+- `persist/` — `snapshot`, `sqlite` (1,206 lines of FFI and migrations), `file` (1,064 lines, the `SELMEM1` format)
+- `normative.rs` — typed rule records bound to living traces
+- `net/` — `api`, `api/routes`, `httpx`, a single-file UI; `util/` holds a dependency-free JSON parser and SHA-256
 
-The organ lives in RAM as a `MemoryStore`; `save` dumps it and `open` reloads it. Both backends assemble traces through `persist/snapshot.rs`, so a field added to `MemoryTrace` cannot reach one vault and not the other. The SQLite save deletes every table's rows and re-inserts the store inside one transaction (`src/persist/sqlite.rs:215-219`); the file save writes a temporary file and renames it over the vault.
+The organ lives in RAM as a `MemoryStore`; `save` dumps it and `open` reloads it. Both backends assemble traces through `persist/snapshot.rs`. The SQLite save deletes every table's rows and re-inserts the store inside `BEGIN IMMEDIATE` with `synchronous=FULL` (`src/persist/sqlite.rs:312-343`). The file save writes an exclusively created temporary file, syncs it, renames it over the vault and syncs the directory (`src/persist/file.rs:49-152`).
 
 ### Deployment and ergonomics
 
-The dependency surface is empty: `cargo` with no crates, Rust 1.75, and a dynamic link against the OS's `libsqlite3`. `run.sh` handles that link — Homebrew's lib path on macOS, a fabricated `libsqlite3.so` stub on Linux when the `-dev` package is missing. A vault with a non-database extension needs no SQLite at all.
+The core dependency surface is empty: `cargo` with no crates, Rust 1.75, and a dynamic link against the OS's `libsqlite3`. `run.sh` handles that link. A vault with a non-database extension needs no SQLite at all. A `Dockerfile` and `render.yaml` deploy a public demo.
 
-`selmemd` binds `127.0.0.1:7420` by default and takes an optional bearer token; without one, every route, including `POST /reset`, is open to any local caller. Model calls go out through `curl` as a subprocess whenever `curl` is installed, with the API key as a command-line argument (`src/net/httpx.rs:6-29`), where other local users can read it from the process list.
+`selmemd` binds `127.0.0.1:7420` by default and takes an optional bearer token; without one, every route, including `POST /reset` and `GET /book`, is open to any caller that can reach the port. With `public_demo` set it ignores the token and gives each visitor an in-RAM organ with no path and no configured model. It keeps at most 64 sessions for 24 hours and never hands visitors the daemon's model credentials (`src/bin/selmemd.rs:19-29`, `src/bin/selmemd/sessions.rs:1-60`). Model calls go out through `curl` with the API key written to its stdin as a config line, not its argv (`src/net/httpx.rs:20-50`).
 
 ## 4. Essential Implementation Paths
 
 ### The encode gate
 
-`encode/gate.rs` scores arousal, novelty, self-relevance, utility and goal alignment into one 0–1 number and compares it with the profile's threshold: `tender` 0.28, `austere` 0.40. A Selfhood event below it returns `EncodeDecision { kept: false, .. }` and leaves no trace and no archive record. World and Log events, and any event with `permanence >= 0.8`, are never dropped (`src/encode/gate.rs:140-161`).
+`encode/gate.rs` scores arousal, novelty, self-relevance, utility and goal alignment into one 0–1 number and compares it with the profile's threshold: `tender` 0.28, `austere` 0.40, default 0.32. World events take 0.6 of the threshold, Log events zero, and an event with `permanence >= 0.8` is never dropped. A Selfhood event below threshold leaves no trace and no archive record (`src/encode/gate.rs:387-411`). Self-model appraisal can admit an event the score would drop, when it continues or contradicts a delivered belief.
 
-Long events are split first. A narrator may propose the cut, and `lossless_parts` accepts it only if each unit is a contiguous excerpt of the source, in order, covering nearly all of it (`src/encode/split.rs:34-36`). After a keep, a narrator may propose a core, and `accept_core` rejects any proposal containing a content word the event did not (`src/encode/core.rs:17-34`).
+Long events are split first. A narrator may propose the cut, and `lossless_parts` accepts it only if each unit is a contiguous excerpt of the source, in order (`src/encode/split.rs:59`). After a keep, `accept_core` rejects any proposed core containing a content word the event did not, a dated claim not quoted verbatim, or a changed reported speaker (`src/encode/core.rs:46-70`). An external assertion offered as a self-belief is refused at the gate.
 
 ### Sleep
 
-`dream/night.rs` fixes the order as `weather, ladder, rewrite, merge, release` for a deep night and `weather, release` for a shallow one; a night is deep when enough Selfhood hours or enough charge accumulated since the last (`src/dream/night.rs:12-51`). `weather` pins World and Log traces to `Active` with `access = 1.0`, and skips status transitions for any trace with `permanence >= 0.8` (`src/dream/weather.rs:31-36`, `66-68`).
-
-`extinguish` is fear extinction rather than deletion: on an unused Selfhood trace it decays `disgust` and logs a `Fade`. `rewrite` retells up to six traces a night from their neighbours and skips charged, pinned, anchored and axiom-cited hours (`src/dream/rewrite.rs:92-120`). `merge` sets the absorbed trace to `Myth`, links the two, re-points axiom support at the survivor, and writes a `Merge` drift on the survivor naming the absorbed id (`src/dream/merge.rs:87-106`).
+`dream_kind` runs self-belief consolidation first, then weather. A deep night adds confabulation fill, the ladder, schema-centre refresh and gravitation, rewrite and merge; release closes every night (`src/dream/night.rs:117-177`). `weather` skips normative carriers and protected traces, cools World and Log traces by access without rewriting their wording, and skips status transitions for `permanence >= 0.8` (`src/dream/weather.rs:28-49`, `123-140`).
 
 ### Release, and what it takes with it
 
-`release::run` collects traces that were `Latent` before this night, are `Latent` after the other passes, are on the Selfhood channel, have `access < 0.10`, `anchor < 0.50` and `permanence < 0.80`, and are cited by no living axiom. Each goes through `release_trace`, which removes the trace, its edges in both directions, and its archive record when no other trace points at it (`src/dream/release.rs:9-37`, `src/core/store.rs:170-186`).
+`release::run` collects traces that were `Latent` before this night and after the other passes, with `access < 0.10`, `anchor < 0.50` and `permanence < 0.80`. Each must be outside its protection window, carry no normative record, and be cited by no non-superseded axiom (`src/dream/release.rs:9-37`). It applies no channel predicate, so a World or Log trace that cools to Latent can leave. `release_trace` removes the trace, its edges, its association links and its normative record, and stamps the archive when no other trace points at it (`src/core/store.rs:261-295`).
 
-A second caller applies different guards. `fade_sitting`, run after every `POST /sleep` and every `/sleep` in `selmem-chat`, lowers the fidelity and access of each hour whose archive source is `talk` and whose permanence is under 0.80. At the floor it marks the hour `Latent`, and on the next pass releases it. It checks neither `anchor` nor living-axiom support, the two guards `release.rs` applies (`src/engine.rs:463-499`).
+A second caller applies different guards. `fade_sitting`, run after every `POST /sleep`, lowers the fidelity and access of each `talk` hour under permanence 0.80, marks it `Latent` at the floor and releases it on the next pass. It checks neither `anchor`, living-axiom support nor the protection window (`src/engine.rs:900-930`).
 
-Neither caller writes anything down. `DreamReport.released` is a count returned in the `/sleep` response. A released trace's `drifts` leave with it, and the next save deletes their rows. A `Merge` drift on a survivor can then name an id that resolves to nothing. `POST /reset` empties the whole store and saves (`src/engine.rs:501-506`, `src/net/api.rs:349-355`).
+What survives a release is the archive stamp. The trace's `drifts` and `operations` leave with it and the next save deletes their rows; a `Merge` drift on a survivor can name an id that resolves only through the archive. `DreamReport.released` is a count. `POST /reset` empties the whole store, archives included, and saves (`src/engine.rs:933-937`).
 
 ### Grounding, and the archive it must not touch
 
-`recall/judge.rs` is a deterministic classifier, English and French, over cause connectives, negation and frame words; embeddings rank recall and do not decide this. `recall/pull.rs` turns its verdict into action: a miss raises `detach_strikes`, and past a budget scaled by the trace's grip, the gist is rewritten toward the core and a `Ground` drift is recorded (`src/recall/pull.rs:197-210`). Cold, Myth and Latent traces have no grip and may warp freely. The pull-back target is `core`, never `verbatim`.
+`recall/judge.rs` is a deterministic classifier over cause connectives, negation and frame words; embeddings rank recall and do not decide this. `recall/pull.rs` turns its verdict into action: a miss raises `detach_strikes`, and past a budget scaled by the trace's grip the gist is rewritten toward the core and a `Ground` drift is recorded (`apply_grounding`, `src/recall/pull.rs:84-211`). The pull-back target is `core`, never `verbatim`.
 
-### `pin`, the protection that replaced `Sealed`
+### Directed forgetting, `pin` and reinterpretation
 
-`TraceStatus::Sealed` was declared, consumed at five sites and persisted by both backends, and nothing assigned it. Commit [`fbdeb2e64d42472c07d58bf3847677c37785234d`](https://github.com/jbsalles/Selmem/commit/fbdeb2e64d42472c07d58bf3847677c37785234d) on 15 September 2026 deleted the variant; the file loader reads an old `"sealed"` as `Active` under the comment that it was never produced (`src/persist/file.rs:453-454`).
+`suppress` sets `suppressed`, writes a `Suppress` drift and leaves the trace and its archive in place. Default recall, the belief view, axioms with suppressed support and schema centres all skip a suppressed hour (`src/engine.rs:1222-1241`, `src/core/store.rs:200-239`). `unsuppress` clears the flag and records nothing. `pin` raises permanence and anchor and sets `Active`; `POST /pin` pins only a freshly encoded event. `reinterpret` revises the interpretation stamp and records a `reinterpret` operation, leaving gist, core, reality claim and archive intact (`src/engine.rs:1243-1270`).
 
-`SelectiveMemory::pin` raises `permanence` to at least 0.92, `anchor` to at least 0.85, and sets `Active` (`src/engine.rs:653-663`). That exempts the trace from status transitions, rewrite, release and `fade_sitting`, and makes it the survivor of any default merge. It does not withdraw the trace: a pinned hour is recalled, reconstructed and grounded like any other. `POST /pin` pins only a freshly encoded event built from the request or the sitting; no route pins an existing trace by id.
+### Normative composition
+
+`register_normative` binds a typed `NormRecord` — source, scope map, action, permit, forbid or verify clauses, and a root, exception or revision relation — to an active, external, source-matched trace. The source must be on a runtime allowlist that is never restored from a vault. `compose` keeps records whose scope agrees with the query scope and walks each to its root. On a missing scope key, cycle, missing parent or inactive carrier it withholds the whole bundle behind a *"Normative review required"* line (`src/normative.rs:192-245`).
 
 ## 5. Memory Data Model
 
-`MemoryTrace` carries twenty-four fields; the pair of texts, the drift log and four scalars govern it:
+`MemoryTrace` carries forty fields; the pair of texts, the drift log, the operations genealogy, the self-model and five scalars govern it:
 
 | Field | Role |
 | --- | --- |
@@ -158,87 +155,98 @@ Neither caller writes anything down. `DreamReport.released` is a count returned 
 | `core` | the reference set at encode; grounding's target; merge may extend it |
 | `fidelity` | how sharp the gist is, 0 blur to 1 sharp |
 | `access` | how findable it is; recomputed from time and use |
+| `confidence` | how far the current gist can be trusted |
 | `permanence` | how long it is meant to last; 0.8 exempts it from the gate drop and status change |
-| `anchor` | 0–1 resistance to decay and rewrite; never lowered once raised |
+| `anchor` | 0–1 resistance to decay and rewrite |
 | `drifts` | `DriftEvent { kind, at, note, fidelity_delta, valence_delta, disgust_delta }` per change |
+| `operations` | `MemoryOperation { kind, at, sources, before, after, confidence, origin }` per transformation |
+| `personal` | the self-model: role, evidence kind, certainty, support and counter ids, `retired`, `scope_status`, facets |
 | `archive_id` | pointer into the verbatim record |
 
-Ten call sites append a `DriftEvent`, across reinterpretation, weathering, disgust amplification, embellishment, rewriting, extinction, merging, grounding and reframing. Nothing truncates the vector while the trace lives; `release_trace` discards it with the trace (`src/core/model.rs:137-145`, `175`).
+Fourteen library sites append a `DriftEvent` and eleven record a `MemoryOperation`. `note_delivered` replaces a trace's previous `spaced-rehearsal` operation rather than appending a second (`src/engine.rs:1161`), and `release_trace` discards both vectors with the trace.
 
-`Channel` has three values: `Selfhood`, sculpted; `World`, operational facts; `Log`, tool and journal lines kept near-verbatim with the gate threshold at zero. The last two answer `true` to `Channel::verbatim()` and are exempt from weather, rewrite, merge and release (`src/core/model.rs:73-86`).
+`Channel` has three values: `Selfhood`, sculpted; `World`, operational facts; `Log`, tool and journal lines kept near-verbatim with the gate threshold at zero. The last two answer `true` to `Channel::verbatim()`, which exempts their wording from weather and rewrite and leaves their access free to cool.
 
-`IdentityAxiom` carries `superseded_by: Option<String>`, an `AxiomLayer` of `Motif`, `Belief` or `Trait` with a strength cap per layer, and `support_trace_ids`. Supersession is a chain, not a rejection keyed on a value, so it does not reach `tombstone` under this atlas's definition.
+`ArchiveRecord` holds `verbatim`, `source`, `created_at`, and — once its trace has left — `released_from`, `released_at` and the core at release (`src/core/model.rs:632-643`). `IdentityAxiom` carries `superseded_by`, a layer with a strength cap, and `support_trace_ids`. Supersession is a chain, not a rejection keyed on a value.
 
-Every clock is record time: `created_at`, `last_recalled_at`, `last_consolidated_at` and `DriftEvent.at`, read from a virtual clock that scales wall time by up to 200 and can be jumped forward for a UI night (`src/core/model.rs:32-54`). Nothing records when a memory was *true*, so `bitemporal` is withheld.
+Every clock is record time: `created_at`, `last_recalled_at`, `last_consolidated_at` and `DriftEvent.at`, read from a per-organ virtual clock that scales wall time by up to 200 and persists its origin, jump and scale. An explicit calendar date in an event is kept as a bounded source passage inside the core, as text. No field holds when a memory was true, so `bitemporal` is withheld.
 
 ## 6. Retrieval Mechanics
 
-`recall/retrieve.rs` ranks every trace by `recall_score_emb` over cues, a 96-dimension embedding and mood congruence, and adds 0.12 to any hour a living axiom cites (`src/recall/retrieve.rs:139-143`). `HashEmbedder` is the default, local and dependency-free; `HttpEmbedder` falls back to it when the endpoint is unusable.
+Three read paths reach the reply, and they filter differently.
 
-Three filters sit in the loop: a `talk` hour with access under 0.10 is dropped, `Latent` is ineligible, and `Cold` needs a score of 0.12 (`src/recall/retrieve.rs:136-138`, `223-231`). Each survivor is *reconstructed* by the narrator, and the result carries a `disclaimer` naming how it was produced — `"verbatim record, not distorted"` for World and Log traces. Live recall stamps `last_recalled_at`; rehearsal is counted only when `speak` hands the hour to the reply (`src/engine.rs:623-650`).
+**Episodic recall** ranks only `Episode` traces and skips suppressed ones unless an experiment forces a marked id. It drops `talk` hours with access under 0.10 and scores the rest over cues, a 96-dimension embedding and mood congruence, adding `0.12 × strength × relevance × anchor` for an hour a living axiom cites (`src/recall/retrieve/ranking.rs:75-205`). `Latent` is ineligible and `Cold` needs a score of 0.12 (`src/recall/retrieve.rs:145-153`). A query opening with "when" takes a factual route over source passages. Each survivor is *reconstructed*, and the result carries a `disclaimer` naming how it was produced. A normative carrier is ranked at access 1.0 here, and no scope key applies.
 
-A recalled memory arrives labelled with its own fidelity, so a consumer can tell a sharp account from a blurred one without reading the store. Before the reply prompt, `pin_happened` appends *"(what happened: …)"* with the core whenever the retelling shares fewer than half the core's longer words (`src/engine.rs:667-685`).
+**The belief view** returns at most eight self-beliefs that are available, unretired, not Candidate or Superseded, whose context matches and whose every facet matches a caller-attested facet. When a Conditional child applies, its Conflicted parent is withheld (`src/core/self_model.rs:498-546`).
 
-`RecallWrite::ReadOnly` gives the experiments isolated probes that do not rehearse, ground or reconsolidate. `RecallBias` adds three probe-only ablations — force a marked trace in, drop it, or drop its whole lineage and the axioms it supports (`src/recall/retrieve.rs:22-33`, `251-259`). Live `speak` and `remember` always use `Observed`.
+**Normative focus** delivers only the composed rule bundle for one scope and action. It renders the typed record rather than the drifted gist, and clears ordinary episodes, axioms and the live thread from that draft (`src/engine.rs:135-183`).
+
+`HashEmbedder` is the default; the store records an embedding-space id and reindexes on a backend change. `RecallWrite::ReadOnly` gives experiments probes that do not rehearse, ground or reconsolidate, and `RecallBias` adds force, drop and drop-lineage ablations.
 
 ## 7. Write Mechanics
 
-Writes are synchronous and gated; everything expensive happens in `sleep`. There is no queue and no worker: the organ is a `MemoryStore` in process memory, `selmemd` serialises writers on one lock, and `save` rewrites the vault from RAM. An encoded event is retrievable immediately.
+Writes are synchronous and gated; everything expensive happens in `sleep`. There is no queue and no worker: `selmemd` serialises writers on one lock, and `save` rewrites the vault from RAM. An encoded event is retrievable immediately, and an HTTP mutation that fails to persist returns an error.
 
-Four paths remove material. `release` drops spent latent traces each night; `fade_sitting` drops husked `talk` hours after a chat sleep; `prune_orphaned_archives` drops archive records no trace points at, before every sleep (`src/persist/mod.rs:28-35`); and `POST /reset` empties the store. The first two bound growth for the hours nobody uses. `Myth`, `Cold`, pinned, World, Log and axiom-cited traces are kept for the life of the entity.
+With `set_observation_evidence(true)`, an exact repeated proposition under a new caller-supplied observation id updates the existing trace's support count instead of creating a trace; a replayed id is rejected. The count reaches the reply as labelled metadata and never enters gist or core write-back.
 
-The night rewrites at most six gists and touches every trace's access and status, so a deep night is a pass over the whole store rather than over what changed.
+Five paths remove material: `release` each night, `fade_sitting` after a chat sleep, `prune_orphaned_archives` before every sleep (which keeps stamped records), `POST /reset`, and the experiment binaries that call `release_trace` directly. `Myth`, `Cold`, pinned, protected, normative-bearing and axiom-cited traces are kept.
+
+A deep night runs consolidation over every belief, rewrites at most six gists and touches every episode's access and status, so it is a pass over the whole store rather than over what changed.
 
 ## 8. Agent Integration
 
-Three surfaces: the library, `selmemd` with twenty-one routes and a single-file UI, and `selmem-chat`, a French-language REPL whose `/sleep`, `/who`, `/mood`, `/talk` and `/forget` commands drive the organ directly. `/forget` clears the live conversation thread, not memory.
+Three surfaces: the library, `selmemd` with 24 dispatch routes and a single-file UI, and `selmem-chat`, a French-language REPL whose `/sleep`, `/who`, `/mood`, `/talk` and `/forget` commands drive the organ; `/forget` clears the live thread, not memory. Seventeen further binaries in `src/bin/` run the GENESIS, contextual, normative, LoCoMo, creative-replay and retention experiments against the same library.
 
-With an endpoint configured, `HttpNarrator` is the narrator for both binaries, and it calls the model to reconstruct recalls, rewrite gists at night, distil axioms, read affect, propose cores and segmentations, and reply (`src/recall/http.rs:74-272`). `SpeakOnlyHttp`, which sends only the reply to the model and keeps everything else on rules, is the experiments' client.
+With an endpoint configured, `HttpNarrator` reconstructs recalls, rewrites gists at night, distils self-beliefs, reads affect, proposes cores and segmentations, and replies; `selmemd` also attaches an `HttpScorer` for entail, contradict and unknown labels. `open_mouth` returns a structured `MemoryContext` of episodes, beliefs, axioms and reading for the caller's own model.
 
-Two routes read the verbatim record. `GET /audit` returns one trace's verbatim event; `GET /book` returns every trace, axiom and archive record, verbatim included (`src/net/api.rs:137-148`, `404-462`). `GET /events` renders a timeline of encodes, drifts, axioms and archives from the current store, so a released trace is absent from it.
+Two routes read the verbatim record. `GET /audit` returns one trace's verbatim, and `selmemd` refuses it unless the request carries `X-Selmem-Audit: 1`, a header the caller sets (`src/bin/selmemd.rs:206-211`, `268-271`). `GET /book` returns every trace, axiom and archive record, verbatim included, under no such check (`src/net/api.rs:112-177`). `GET /events` renders a timeline from the current store, so a released trace's drifts are absent from it.
 
-No route corrects, approves or withdraws a stored trace. `POST /pin` encodes and pins new text; `POST /reset` erases everything. `human_review` is withheld on that basis: displays and whole-store operations are not an adjudication of a waiting memory.
+`POST /suppress` and `POST /unsuppress` act on a trace id. No route approves, rejects or corrects a waiting memory, and neither belief status nor normative registration is reachable over HTTP. `human_review` is withheld on that basis.
 
 ## 9. Reliability, Safety, and Trust
 
 Strengths:
 
-- **Every mutation of a living trace is recorded with its magnitude**, by ten writers, and persisted in both backends.
 - **The archive is sealed on the narrator path**, and a test with three vacuity guards defends it.
-- **Model output is admitted to the store only as the event's own words.** `accept_core` and `lossless_parts` refuse additions; reconsolidation writes back into the gist only when the retelling passes the same check against core or gist (`src/dream/drift.rs:16-21`).
-- **Recalls are self-labelling**, carrying fidelity and a disclaimer.
-- **`PARAMETERS.md` grades its own constants by warrant** — literature, contrast pair, discrete convenience, ad hoc — and states none is fitted.
+- **Model output enters the store only as the event's own words.** `accept_core` and `lossless_parts` refuse additions, and reconsolidation writes back only when the retelling passes the same check.
+- **A hypothesis is withheld until it earns delivery.** A contextual belief is minted Candidate and needs observation roots other than the ones that spawned it; a counter-observation retires the pair.
+- **Normative authority is configuration, not text.** A rule's source must be on a runtime allowlist and match an external carrier; an anchor cannot be overwritten, only revised or excepted under the same scope.
+- **Recalls are self-labelling**, carrying fidelity, a disclaimer and, when enabled, support counts.
+- **Committed evidence is checksummed**, and CI verifies `experiments/evidence/SHA256SUMS`.
 
 Gaps:
 
-- **Release erases history.** A released trace takes its drift log and, when unshared, its verbatim record; the store keeps no id, time or reason.
-- **`fade_sitting` releases on weaker guards than the night does**, ignoring anchor and axiom support.
-- **`fidelity` and `access` drive everything through hand-chosen coefficients** the project labels exploratory; nothing is calibrated.
-- **No scope key reaches any query.** Isolation between entities is one vault per entity — a partition, not a predicate.
-- **The `Latent` revival clamps fidelity into `0.40..=0.55`** regardless of how far the trace had fallen (`src/dream/weather.rs:130-144`).
-- **Without a token, `selmemd` exposes every verbatim record and a store reset** to any local process.
+- **Release erases history.** A released trace takes its drift log and operations; when its archive is shared, nothing records that it left.
+- **`fade_sitting` releases on weaker guards than the night does**, ignoring anchor, axiom support and the protection window.
+- **The workspace predicate covers one path.** `remember` and `open_mouth` rank a foreign-workspace rule's carrier at access 1.0, so its prose can surface in an ordinary reply.
+- **The belief machinery is opt-in and library-side.** Candidate minting needs a runtime-only flag that no vault restores, and retirement needs a scorer that returns contradictions.
+- **`/audit`'s guard is a caller-set header**, and `/book` returns every verbatim record without it.
+- **`fidelity`, `access` and `confidence` run on hand-chosen coefficients** that `PARAMETERS.md` calls exploratory and not fitted.
 
 ### Withheld marks, and how close each came
 
-`audit_log` comes closest. `drifts` is a per-trace delta log with ten writers, append-only while the trace lives, and `release_trace` deletes it with the trace while recording nothing, so the log cannot outlive the mutation it most needs to record. `tombstone`: `RecallBias::DropLineage` bans a marked id, its siblings and the axioms they support, for one isolated probe, as an argument that is never stored. After a release, the same text re-encodes as a new trace, and `keep_sitting`'s check against archived `talk` text loses its record with the archive (`src/engine.rs:435-442`).
+`trust_state` comes closest on structure. A self-belief carries a `ScopeStatus` — General, Candidate, Conditional, Conflicted or Superseded — and a `retired` flag, both persisted, and `scoped_beliefs` withholds retired, Candidate and Superseded beliefs from the actor (`src/core/self_model.rs:498-546`). Two producers write them. `propose_scope` and `update_scope` mint and qualify Candidate pairs only when `store.contextual_scope.enabled` is set; that policy is runtime-only, defaults to off, is never restored from a vault, and is set only by four experiment binaries and tests (`src/core/self_model/scope.rs:3-248`, `src/core/store.rs:6-14`). Default consolidation retires a General belief at certainty 0.05 under counter-evidence, which needs an attached scorer returning contradictions and a belief supplied by a library caller or distilled from attested observations (`src/core/self_model/consolidation.rs:88-97`). Neither `selmemd` nor `selmem-chat` exercises either producer.
 
-`trust_state`: `TraceStatus` is recomputed from `access` and `fidelity` each night, and `pin` sets `Active` with high permanence — a protection, not a judgement about truth. `bitemporal`, `scope_enforced` and `human_review` fail as sections 5, 9 and 8 state.
+`audit_log` comes close as well. `drifts` records each reconstruction with its deltas and `operations` each transformation with before and after text, from twenty-five library sites between them; both are discarded with the trace. The archive stamp says that an hour left and when, and not what happened to it.
+
+`tombstone`: a retired belief's consumed observation keys block re-minting a belief in that context from the same evidence (`src/core/self_model/consolidation.rs:118-127`), keyed on evidence roots and not on the statement. `keep_sitting` skips a sitting line whose text matches any `talk` archive, released ones included (`src/engine.rs:862-868`). That check is keyed on the value, and it is a de-duplicator rather than a rejection.
+
+`bitemporal` fails as section 5 states. `human_review` fails as section 8 states: `suppress` is a flag any caller sets, and normative issues are text for the actor.
 
 ## 10. Tests, Evals, and Benchmarks
 
-**Nothing was built or run for this reading.** Every finding is static. The suite holds 133 `#[test]` functions in fifteen files under `tests/`; none sits under `src/`.
+**Nothing was built or run for this reading.** I read the tree with `git grep` and `sed`, recomputed two published result tables from committed evidence, and verified all 54 entries of `experiments/evidence/SHA256SUMS` with `shasum -a 256 -c`. The suite holds 706 `#[test]` functions: 373 in 50 files under `tests/`, 305 under `src/` (most in experiment binaries), and 28 in the experiment crates.
 
-`grounding_never_exposes_the_archive` is the reason this report carries `negative_eval`:
+`grounding_never_exposes_the_archive` is the strongest case for `negative_eval`:
 
 ```rust
 #[test]
 fn grounding_never_exposes_the_archive() {
-    // … secret planted in ArchiveRecord.verbatim, gist replaced with an
-    //   unrelated sentence so grounding must fire
+    // … secret planted in ArchiveRecord.verbatim, gist replaced so grounding must fire
     assert!(mem.audit(&id).unwrap().contains(secret), /* before */);
     for _ in 0..6 {
         let rec = mem.remember("the rain");
-        assert!(!rec.is_empty(), /* an empty list would make the check vacuous */);
+        assert!(!rec.is_empty(), /* an empty list would make the leak check vacuous */);
         for r in &rec {
             assert!(!r.narrative.contains(secret), "narrative leaked the journal: {}", r.narrative);
             assert!(!r.disclaimer.contains(secret));
@@ -250,100 +258,109 @@ fn grounding_never_exposes_the_archive() {
 }
 ```
 
-A suite that asserts only that the secret is absent passes when it was never stored, when recall returns nothing, and when the store is empty. This one closes all three in the same test (`tests/engine.rs:487-547`).
+It closes the three ways a must-not assertion passes vacuously — never stored, empty recall, empty store — in one test (`tests/engine.rs:558-619`).
 
-Three more committed cases assert that particular material must not be retrieved, each with a populated counterpart. `trivia_fades_repeated_aversion_does_not` asserts a one-shot colour is neither recalled nor named while a repeated aversion is, both asserted kept at encode (`tests/erasure.rs:4-24`). `horizon_year_one_stream` runs two clones through 360 days and asserts B neither holds nor retrieves the 3 January date A retrieves, and that neither retrieves an unrehearsed number (`tests/horizon.rs:269-280`). `drop_marked_keeps_the_book_and_deselects_t0` asserts T₀ stays in the book and out of the selected set (`tests/benchmark.rs:523-535`).
+Three more committed cases assert that particular material must not be retrieved, each with a populated counterpart. `suppress_leaves_the_hour_but_drops_it_from_remember` recalls the hour first, suppresses it, and asserts it is gone from Observed recall (`tests/suppress.rs:20-53`). `horizon_year_one_stream` asserts after 360 days that clone B neither holds nor retrieves the 3 January date clone A retrieves (`tests/horizon.rs:341-353`). `foreign_scope_excluded_and_sibling_conflicts_retained` asserts a Birch-workspace rule is absent from a Cedar composition that holds three records (`tests/normative_grounding.rs:194-219`).
 
-Release is tested in one direction: `spent_latent_hour_can_leave_the_book` asserts the trace is gone and `released >= 1`, and `one_night_does_not_release_a_fresh_hour` asserts the converse (`tests/engine.rs:846-891`). No test asserts what survives a release. `latent_forgets_the_scene_keeps_the_reaction` requires its follow-up event to clear the gate with `.expect`, so the paint assertion cannot be skipped (`tests/engine.rs:550-603`).
+`release_keeps_sealed_archive_for_audit` asserts the stamp, its survival of pruning, and that `remember("cost centre 4412")` is empty after release (`tests/engine.rs:1153-1183`). The recall half is vacuous: nothing asserts the hour was recallable before release. No test asserts the workspace boundary on ordinary recall: the one test file that registers rules never calls `remember` or `open_mouth`.
 
-`experiments/REPORT.md` measures the claim on three columns — book, retrieval, mouth — over read-only probes, with Grok 4.3 and gpt-6-luna as speakers, one seed, `temp=0`. The five-cell P4 tables for both speakers, and the DropMarked and DropLineage grids, recompute from the six committed P4 dumps; one mean `D_speak` is 0.685 printed as 0.69.
+The README's results recompute from committed evidence where I checked. The contextual breaking pilot's `curve.csv` gives SelMem 28/32, lexical retrieval 18/32, frequency summary 14/32 and scope-disabled memory 12/32 at the 32- and 64-word caps. Those rows are identical across the 240 and 960 distractor loads, as the README states. The normative pilot's `answers.jsonl` gives 46/48, 41/48, 40/48 and 46/48 for composition, native recall, all anchors and the scope-filtered registry.
 
-Several cited result files are not in the repository and never were. `git log --all` finds none of the P1 file `REPORT.md` calls the published cell, the v0.1 ten-pair dump its four quoted excerpts come from, the P0 and rumination dumps, or the horizon-year Grok and Luna dumps. Those sections can be reproduced by running the examples and cannot be checked against a committed file.
-
-The external pages are scoped as side tables. `experiments/EXTERNAL.md` reports LoCoMo category-1 baselines only — over 282 questions, last-8 answers 2 and the full log 281 — and states SelMem's cell was not run; the adapter README is a placeholder. The AMA-Bench numbers, 36 questions on three episodes with one model as answerer and judge, live in a README table with no dump. None of these bears on `negative_eval`.
-
-No paper, arXiv reference, DOI or citation file exists in this repository. `WHITEPAPER.md` is a design manifest in the tree.
+Every result is a pilot on synthetic or single-history data with one actor model, and the README and result documents say so. No paper, arXiv reference, DOI or citation file exists in this repository; `WHITEPAPER.md` is a design manifest.
 
 ## 11. For Your Own Build
 
 ### Steal
 
 - **Two texts per memory: one that may drift and one that anchors it.** `gist` and `core`, with a judge comparing the spoken sentence against the reference, answers "how do I let a summary evolve without letting it become fiction".
-- **Record the delta, not the event.** A log saying `fidelity_delta: -0.08` under `DriftKind::Weather` answers questions an "a write happened" log cannot — provided it outlives the record it describes.
 - **Admit model output only as a subset of the source.** `accept_core` lets a model shorten a core and never add to it; `lossless_parts` lets it cut a document and never paraphrase it.
+- **Mint a generalisation as a candidate and qualify it on evidence it did not come from.** Recording consumed observation roots is what stops repeated sleep from manufacturing proof.
+- **Keep authority out of the text.** A runtime allowlist and typed rule records mean a sentence claiming to be an operator carries nothing.
 - **Pair every must-not assertion with a proof the material exists**, before and after, and a proof the read returned something.
-- **Grade your own constants.** `PARAMETERS.md`'s four-level warrant scale is better than most tuning documentation.
-- **Let a forgotten thing keep acting without being tellable.** `Latent` separates *can this be narrated* from *does this still shape me*.
+- **Let a forgotten thing keep acting without being tellable.** `Latent` separates *can this be narrated* from *does this shape me*.
 
 ### Avoid
 
-- **Deleting a record together with its only history.** Write the release — id, time, last drift, reason — somewhere the release cannot reach.
+- **Deleting a record's history while keeping its tomb.** A release stamp without the last drift and the reason answers "did this exist" and not "why did it change".
 - **Two eviction paths with two guard sets.** `release.rs` and `fade_sitting` decide the same question differently.
-- **A revival that forgets how far the thing had fallen.** Clamping restored fidelity into a fixed band discards the difference between nearly-lost and long-lost.
-- **An operator dump of the sealed record on the same unauthenticated port as the chat.** `/book` makes the narrator's exclusion an in-process property only.
+- **A scope predicate on one read path of three.** If a rule's carrier is also an ordinary memory, the ordinary path needs the same key.
+- **An audit route guarded by a header the caller writes**, beside an unguarded dump of the same records.
 
 ### Fit
 
-Take this if you are building a *character* rather than an assistant — an entity whose value is that its past is particular. The mechanisms are legible, the dependency cost is zero, and the pieces come apart: the gist/core pair, the admission checks, the drift log and the latent state are each adoptable alone.
+Take this if you are building a *character* rather than an assistant — an entity whose value is that its past is particular — and you will work in Rust against a library whose most careful parts are opt-in. The mechanisms are legible, the dependency cost is zero, and the pieces come apart: the gist/core pair, the admission checks, the latent state, the candidate-belief ladder and the normative registry are each adoptable alone.
 
-Do not take it as a factual store, or as one you must explain after the fact. Recall reproducing the input is the design's explicit non-goal, and a released episode cannot be reconstructed from anything the store keeps. `Channel::World` and `Channel::Log` keep operational facts undistorted, but they share one store, one vault and one reset with everything else.
+Do not take it as a factual store, or as one you must explain after the fact. Recall reproducing the input is the design's explicit non-goal, a released episode's history is gone, and the daemon exposes the operator's view of the archive to anyone it admits. The crate also carries a research lab: seventeen experiment binaries and their protocols, a maintenance surface an adopter inherits with it.
 
 ## 12. Open Questions
 
-- Should a release leave a record — id, time, last drift, the survivor it was merged into — so the store can say what it once held?
-- Should `fade_sitting` apply the anchor and axiom-support guards `release.rs` applies?
-- Should the `Latent` revival restore fidelity in proportion to what was lost?
-- Does the book-level divergence survive a second seed? The P4 dumps show identical `Δfp` within a cell, which the project attributes to encode not using the model.
-- Is a route to withhold an existing trace from recall — the role `Sealed` declared — wanted, or is `pin` the whole answer?
+- Should a release keep the trace's last drift and operation, and stamp a shared archive once per released trace?
+- Should `fade_sitting` apply the anchor, axiom-support and protection guards `release.rs` applies?
+- Should ordinary recall exclude normative carriers, or apply the rule scope, when a request names a workspace?
+- Is the contextual policy meant to persist with the vault, or to stay a per-run experiment switch?
+- Does the book-level divergence survive a second seed and a second actor model?
 
 ## Appendix: File Index
 
-- **The model:** `src/core/model.rs` (`MemoryTrace`, `ArchiveRecord`, `IdentityAxiom`, `Channel`, `TraceStatus`, `DriftKind`, `DriftEvent`, the virtual clock), `src/core/store.rs` (`active_ids`, `lineage`, `release_trace`).
-- **Encode:** `src/encode/gate.rs` (threshold, archive record), `core.rs` (`accept_core`), `split.rs` (`lossless_parts`), `interpret.rs`, `identity.rs` (`paint_latent`), `scoring.rs`, `embed.rs`.
-- **Recall:** `src/recall/retrieve.rs` (ranking, filters, `RecallBias`), `judge.rs`, `pull.rs` (`apply_grounding`), `narrator.rs`, `http.rs` (`HttpNarrator`, `SpeakOnlyHttp`).
-- **Sleep:** `src/dream/night.rs` (pass order, budget), `weather.rs`, `ladder.rs`, `rewrite.rs`, `merge.rs`, `release.rs`, `drift.rs`, `singularite.rs`.
+- **The model:** `src/core/model.rs` (`MemoryTrace`, `ArchiveRecord`, `MemoryOperation`, `IdentityAxiom`, `Channel`, `TraceStatus`, `DriftKind`, the clock), `src/core/store.rs` (`release_trace`, `axiom_available`, `archive_verbatim`).
+- **Self-model:** `src/core/self_model.rs` (`SelfMemory`, `ScopeStatus`, `scoped_beliefs`), `self_model/scope.rs`, `self_model/consolidation.rs`, `self_model/action_effect.rs`, `src/core/evidence.rs`.
+- **Encode:** `src/encode/gate.rs`, `core.rs` (`accept_core`), `split.rs` (`lossless_parts`), `calendar.rs`, `identity.rs` (`paint_latent`, `reactivate_latent`), `scoring.rs`, `embed.rs`.
+- **Recall:** `src/recall/retrieve.rs`, `retrieve/ranking.rs`, `retrieve/pipeline.rs`, `judge.rs`, `pull.rs`, `narrator.rs`, `http.rs`, `score.rs`, `memory_context.rs`.
+- **Sleep:** `src/dream/night.rs`, `weather.rs`, `ladder.rs`, `rewrite.rs`, `merge.rs`, `release.rs`, `confab.rs`, `centers.rs`.
+- **Normative:** `src/normative.rs`, `src/engine.rs` (`register_normative`, `open_mouth_normative`).
 - **Persistence:** `src/persist/snapshot.rs`, `sqlite.rs`, `file.rs`, `mod.rs` (`prune_orphaned_archives`).
-- **Surfaces:** `src/engine.rs` (`sleep`, `fade_sitting`, `pin`, `audit`, `reset`), `src/net/api.rs`, `src/net/httpx.rs`, `src/bin/selmemd.rs`, `src/bin/selmem-chat.rs`.
-- **Evidence:** `tests/engine.rs`, `tests/erasure.rs`, `tests/horizon.rs`, `tests/benchmark.rs`, `experiments/REPORT.md`, `experiments/EXTERNAL.md`, `experiments/ama_bench/README.md`, `PARAMETERS.md`.
+- **Surfaces:** `src/engine.rs` (`sleep`, `fade_sitting`, `suppress`, `pin`, `reinterpret`, `audit`, `reset`), `src/net/api.rs`, `src/net/api/routes.rs`, `src/net/httpx.rs`, `src/bin/selmemd.rs`, `src/bin/selmemd/sessions.rs`, `src/bin/selmem-chat.rs`.
+- **Evidence:** `tests/engine.rs`, `tests/suppress.rs`, `tests/horizon.rs`, `tests/normative_grounding.rs`, `tests/contextual_beliefs.rs`, `tests/self_model.rs`, `experiments/evidence/`, `PARAMETERS.md`.
 
 ### Searches behind the absence claims
 
-Run from the repository root; each returned only what is described beside it.
+Run from the repository root at the pinned commit; each returned only what is described beside it.
 
 ```sh
-# Sealed survives only as a legacy string mapped to Active
-grep -rn 'Sealed\|"sealed"' src/ tests/ examples/ --include='*.rs'
+# Sealed survives only as a legacy string mapped to Active (five hits, comments and loaders)
+git grep -n -E 'Sealed|"sealed"' HEAD -- src tests examples
 
-# the removal paths: one trace removal, one archive remove, one archive retain
-grep -rn 'traces\.\(remove\|retain\|clear\|drain\)\|archives\.\(remove\|retain\|clear\)\|drifts\.\(clear\|truncate\|drain\|retain\|remove\|pop\)' src/ --include='*.rs'
-grep -rn 'release_trace' src/ examples/ tests/
+# release paths, and the only release record: the archive stamp in store.rs and the two loaders
+git grep -n -E 'release_trace|released_from = ' HEAD -- src ':!src/bin'
 
-# release writes no record: the report is a count
-grep -rn 'released' src/ --include='*.rs'
+# the dispatch table: no route approves, rejects or pins an existing trace (23 lines, 24 routes)
+git grep -n -E '\("(GET|POST)", "/' HEAD -- src/net/api/routes.rs
 
-# verbatim readers outside persistence
-grep -rn 'verbatim' src/ --include='*.rs' | grep -v 'persist/' | grep -v 'channel.verbatim\|fn verbatim\|\.verbatim()'
+# the audit header gates /audit only
+git grep -n -E 'audit_role|x-selmem-audit' HEAD -- src/bin/selmemd.rs
 
-# no route pins or withdraws an existing trace by id
-grep -n '("\(GET\|POST\)", "/' src/net/api.rs
+# ordinary ranking reads the normative registry once, for access; positive control: compose
+git grep -n 'normative' HEAD -- src/recall/retrieve src/recall/retrieve.rs
+git grep -n 'pub fn compose' HEAD -- src/normative.rs
 
-# cited result dumps never committed (empty output)
-git log --all --name-only --format='' | grep -E 'selmem-(horizon|v01|persist-p0|ruminate|persist-p1-grok|persist-p1-drop)'
+# the contextual policy is set only by experiment binaries and tests (first command empty)
+git grep -n -E 'contextual_scope\.enabled = ' HEAD -- src ':!src/bin'
+git grep -l -E 'contextual_scope\.enabled = ' HEAD -- src/bin tests
 
-# no paper, citation file or DOI
-grep -rniE 'arxiv|@article|@misc|bibtex|CITATION|\bdoi\b' --include='*.md' --include='*.toml' .
+# normative registration is called by the engine facade and one pilot binary
+git grep -l -E 'register_normative|open_mouth_normative' HEAD -- src
 
-# no Cargo dependencies; no validity-time field; no scope key
-grep -n 'dependencies' Cargo.toml
-grep -rniE 'valid_from|valid_to|valid_at|valid_until|occurred_at|event_time|true_at' src/ --include='*.rs'
-grep -rniE '\b(tenant|user_id|entity_id|scope|namespace|owner)\b' src/ --include='*.rs'
+# the normative test file never calls ordinary recall (empty); positive control: the pilot binary
+git show HEAD:tests/normative_grounding.rs | grep -n -E '\.remember\(|open_mouth\('
+git show HEAD:src/bin/selmem-normative-pilot.rs | grep -n -E '\.remember\(|open_mouth\('
 
-# release is asserted only as a count and as a missing trace; no test sits under src/
-grep -rn 'release' tests/ --include='*.rs'
-grep -rn '#\[test\]' src/ --include='*.rs'
+# no validity-time field (empty); positive control: created_at in the model
+git grep -n -i -E 'valid_from|valid_to|valid_at|valid_until|occurred_at|event_time|true_at|event_date' HEAD -- src
+git grep -n 'created_at' HEAD -- src/core/model.rs
+
+# no paper, citation file or DOI (both empty); positive control: the manifest link
+git grep -n -i -E 'arxiv|bibtex|@article|@misc|doi\.org' HEAD
+git ls-files | grep -i citation
+git grep -n -i 'whitepaper' HEAD -- README.md
+
+# the core crate has no dependency table (empty); positive control: an experiment crate
+git show HEAD:Cargo.toml | grep -n dependencies
+git show HEAD:experiments/atelier-recall/Cargo.toml | grep -n dependencies
 ```
 
 ## History
+
+**2026-12-16** — [`1436df7c9cc8034cbcb1a97ac27bd84c44462db8`](https://github.com/jbsalles/Selmem/commit/1436df7c9cc8034cbcb1a97ac27bd84c44462db8) — 80 commits on. [`5bb45e6ac23afae6642166b63a49ed918460ed8d`](https://github.com/jbsalles/Selmem/commit/5bb45e6ac23afae6642166b63a49ed918460ed8d), hours after the last pin, made release stamp the archive record instead of deleting it; drift logs still go with the trace, so `audit_log` stays withheld ([section 4](#release-and-what-it-takes-with-it)). `scope_enforced` is awarded on normative composition added 7 November ([section 6](#6-retrieval-mechanics)); the self-belief status added 21–27 October is withheld as `trust_state`, its producers running only behind an experiment flag or an attached scorer. `negative_eval` holds; two cited test files were deleted and a suppression case replaces them. The API key moved from argv to stdin, the latent revival clamp went, and `PARAMETERS.md` no longer grades constants by warrant. Screened: no auto-run, build-time execution or unpinned surface; seven lockfiles noted, none inside the cooldown. Nothing installed, built or run.
 
 **2026-09-28** — [`8da0e8d1e90b1937861d1f76af2ec543c93db03c`](https://github.com/jbsalles/Selmem/commit/8da0e8d1e90b1937861d1f76af2ec543c93db03c) — 37 commits on. [`fbdeb2e64d42472c07d58bf3847677c37785234d`](https://github.com/jbsalles/Selmem/commit/fbdeb2e64d42472c07d58bf3847677c37785234d) deleted `TraceStatus::Sealed` and added `release`, which removes spent latent traces with their drift logs and unshared archive records and records nothing; `audit_log` is withdrawn on that ([section 4](#release-and-what-it-takes-with-it)). `negative_eval` holds, with three more cases. Four published claims were wrong at the first pin: `encode/identity.rs:71` was cited as a latent skip and is the loop that walks latent traces; merge extended `core`, which was called frozen; both binaries used a full LLM narrator, not a speak-only one; `MemoryTrace` has twenty-four fields, not twenty-two. Screened: no auto-run, build-time execution or cooldown finding. Nothing installed, built or run.
 
