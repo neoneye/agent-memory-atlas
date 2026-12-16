@@ -414,6 +414,8 @@ wired: the row changes status and the losing edge is still served
 
 [Cortex (MOCA)](../../systems/cortex-app/) resolves a conflict as a signed act and puts the act on the agent's surface. A second live value under a `claim_key` marks the group `contested`, and `resolveScopeConflict` either retracts every side or retracts the losers and approves the winner (`packages/core/src/conflicts-timeline.ts:476-571`). The daemon signs it with the curator keypair and exposes it as `cortex_conflicts` `resolve`, on the same `write` rung as assertion (`packages/cli/src/server.ts:10796`, `packages/cli/src/auth.ts:237`). A committed test resolves over `/mcp` and asserts the winner is `accepted` (`evals/e2e/test/wave32-connectors-governance-e2e.test.ts:2929-2973`). Resolution is accountable, and the agent that contested can also settle it.
 
+[Junto Memory](../../systems/junto-memory/) detects at write time, names the prior, and leaves the disposition to the writer. `memory_record_learning` looks up active learnings at similarity 0.6 before the add and, when a local judge is configured, classifies each as CONTRADICTS, CONSISTENT or UNRELATED (`src/shared_memory/tools/storage.py:546-552`, `:657-683`). The reply tells the author to supersede one with `memory_change_status`; the gate is *"ADVISORY, NEVER BLOCKS"* and both records stay active until an agent acts (`src/shared_memory/claim_gate.py:29`). Nothing records that a CONTRADICTS finding was ignored.
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

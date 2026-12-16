@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1044 reports.**
+**This page covers all 1045 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9763,3 +9763,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: PolyForm Noncommercial or Internal Use, source-available; 15,890 lines of Python, 397 commits from 29 June to 12 December 2026 almost all by one author; 80 pytest files with mocked model and MCP; a read-only mirror whose cited design records and CI live elsewhere.
 - Study when: You want an agent-curated fact memory whose recall is tuned by measurement rather than taste, or a shared store whose saves never wipe another writer's rows.
 - Do not copy when: A person's correction must hold against the agent, team members must not read each other's memory, or you need to ship it in a commercial product.
+
+### [`junto-memory`](../systems/junto-memory/)
+- Best idea: **verification on its own axis from lifecycle status.** `memory_verify` sets `verified`, `rejected` or `unreviewed`, requires a reason to reject, refuses a non-human author verifying its own doc, and writes each transition to `verification_events`; `memory_query` and `/recall` drop `rejected` and sort `verified` first within a relevance band (`src/shared_memory/tools/lifecycle.py:335-430`, `src/shared_memory/tools/query.py:398-406`, `src/shared_memory/__main__.py:191-204`).
+- Second idea: redaction before derivation. Every free-text writer strips a leaked tool-call envelope and redacts credentials before the duplicate hash, the doc id and the op-log payload are computed, and tells the writer what was removed (`src/shared_memory/tools/storage.py:516-519`, `src/shared_memory/redact.py:1-23`).
+- Biggest risk: **the verifier gate accepts a self-chosen name.** `role not in _VERIFIER_ROLES and caller != "librarian"` reads `claude_instance`, an argument of `memory_start_session`, so any agent session can reject another agent's learning out of search or verify its own under a second name (`src/shared_memory/tools/lifecycle.py:378`, `:392`).
+- Second risk: corrections stop at the main read paths and at this server. Session-start learning titles filter neither status nor verification, global search ignores verification, and `memory_change_status` and `memory_verify` emit no op-log row, so a peer keeps serving what the source retired (`src/shared_memory/tools/sessions.py:813-834`, `src/shared_memory/tools/search.py:47`, `src/shared_memory/tools/sync.py:1143`).
+- Most reusable component: `src/shared_memory/redact.py` with `write_lint.recover_envelope_leak`, and the verification block of `src/shared_memory/tools/lifecycle.py`.
+- Maturity impression: MIT, with five file headers naming a clause the LICENSE lacks; 32,681 lines of Python in 79 modules; 515 commits from 11 March to 10 December 2026, all by one author; 1,045 test functions in 114 modules run in CI against fakes, with 14 Mongo-backed modules skipping there. No paper and no committed benchmark.
+- Study when: several coding agents on one LAN share a project knowledge base and a person wants to strike entries out without deleting them.
+- Do not copy when: agents must be kept apart by credential without a scoped key per agent, a verdict must be bound to a person, or corrections must replicate between servers.

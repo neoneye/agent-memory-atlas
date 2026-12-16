@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An MCP memory and coordination
+server for fleets of coding agents, with a reviewer-set verification
+state that drops rejected learnings from search and recall.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Junto
+Memory — Agent Memory Atlas">
+    <meta property="og:description" content="An MCP memory and
+coordination server for fleets of coding agents, with a reviewer-set
+verification state that drops rejected learnings from search and
+recall.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Junto
+Memory — Agent Memory Atlas">
+    <meta name="twitter:description" content="An MCP memory and
+coordination server for fleets of coding agents, with a reviewer-set
+verification state that drops rejected learnings from search and
+recall.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Junto Memory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Junto Memory",
+      "description": "An MCP memory and coordination server for fleets of coding agents, with a reviewer-set verification state that drops rejected learnings from search and recall.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A shared MCP memory server for coding-agent
+fleets, with a reviewer-set verification state kept apart from lifecycle
+status</p>
+          <h1>Junto Memory</h1>
+          <p class="document-deck">An MCP memory and coordination server
+for fleets of coding agents, with a reviewer-set verification state that
+drops rejected learnings from search and recall.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/tlemmons/junto-memory">
+              <span>Source</span>
+              <strong>tlemmons/junto-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/tlemmons/junto-memory/commit/27add105b19f1c33cc4b1c0f39f342f9d42bd709" title="27add105b19f1c33cc4b1c0f39f342f9d42bd709">
+              <span>Analyzed revision</span>
+              <code>27add105…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/tlemmons--junto-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>tlemmons--junto-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; five file headers name a
+'Personal Ownership Clause' the LICENSE does not contain</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>32,681
+lines of Python in 79 modules under src/shared_memory, plus 6,831 in
+contrib; the memory core is tools/storage.py (698 lines), tools/query.py
+(966), tools/lifecycle.py (763), op_log.py (437) and the /recall route
+in <strong>main</strong>.py (1,008)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>515
+commits from 11 March to 10 December 2026, all authored by Tom Lemmons;
+CHANGELOG at 1.47.0, dated 9 December 2026, while pyproject.toml says
+1.0.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>114
+test modules, 1,045 test functions and 21,837 lines under tests/, run by
+a GitHub Actions workflow; most use fakes of Chroma and Mongo, and 14
+modules needing a real Mongo skip there</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Junto Memory is an MCP server, MongoDB plus ChromaDB in Docker
+Compose, that gives a fleet of coding agents a shared knowledge base.
+Around it sit messaging, file locks, a backlog, specs, skills and
+local-model delegation. The memory is learnings and documents an agent
+records through a tool, searched by vector similarity and injected per
+turn by a <code>/recall</code> hook. The notable part is a verification
+state on its own axis from lifecycle status. A user, admin or owner key
+sets <code>verified</code>, <code>rejected</code> or
+<code>unreviewed</code>, and <code>rejected</code> leaves both main read
+paths. The weak part is that the gate also admits any session that names
+itself <code>librarian</code>. The session-start context and global
+search do not read the field.</p>
+<p>The write path is defensive. Every free-text write is scanned for
+credentials before any hash, id or log row is derived. A malformed tool
+call that serialised its own envelope into the body is repaired and
+reported. A new learning is compared against near priors and, when a
+local judge model is configured, classified as contradicting them, with
+the response telling the author to supersede one. Nothing blocks or
+resolves: both records stay until an agent acts.</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, agreeing with
+<code>pyproject.toml:10</code>. Five files, <code>librarian.py:5</code>
+among them, say they are <em>"Licensed under MIT License with Personal
+Ownership Clause - see LICENSE file"</em>, and the 21-line
+<code>LICENSE</code> contains no such clause. A reader of those files is
+pointed at terms that are not in the tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a Chroma document an agent chose to write.
+<code>memory_record_learning</code> is the quick path for a gotcha or a
+decision; <code>memory_store</code> takes one of 16
+<code>MEMORY_TYPES</code> from API specs to handoffs
+(<code>src/shared_memory/config.py:127-136</code>). Nothing is extracted
+from conversation unless an operator opts in to the nightly transcript
+extractor, which writes under the instance name <code>extractor</code>.
+The store treats a memory as candidate knowledge with an author and an
+age, not as ground truth: every query result carries <code>age</code>,
+<code>authored_by</code>, <code>status</code>, <code>verification</code>
+and a staleness warning.</p>
+<p>Two independent axes decide whether a memory is served.</p>
+<p><strong>Lifecycle status</strong> says whether it is current:
+<code>active</code>, <code>deprecated</code>, <code>superseded</code>,
+<code>archived</code>, <code>conflicted</code>,
+<code>review_pending</code> or <code>expired</code>
+(<code>src/shared_memory/config.py:139</code>). Any agent session with
+the <code>lifecycle</code> permission moves it with
+<code>memory_change_status</code>, which records
+<code>status_changed_by</code>, <code>superseded_by</code> and a reason
+on the row (<code>src/shared_memory/tools/lifecycle.py:291-306</code>).
+<code>memory_query</code> and <code>/recall</code> serve only
+<code>active</code> by default.</p>
+<p><strong>Verification</strong> says whether anyone checked it:
+<code>unreviewed</code> by default, <code>verified</code> or
+<code>rejected</code> through <code>memory_verify</code>
+(<code>src/shared_memory/tools/lifecycle.py:335-430</code>).
+<code>rejected</code> needs a reason, writes a row to
+<code>verification_events</code>, and removes the memory from
+<code>memory_query</code> and <code>/recall</code>.
+<code>verified</code> sorts first within a relevance band and exempts a
+durable learning from shelf-life decay
+(<code>src/shared_memory/decay.py:41-47</code>).</p>
+<p>A memory dies by status change, by <code>expires_at</code> passing on
+a type with a default expiry, or never. No tool deletes a learning.
+<code>memory_record_learning</code> sets no <code>expires_at</code> at
+all, so a learning recorded that way is kept until someone changes its
+status (<code>src/shared_memory/tools/storage.py:554-569</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A learning is served until a status change or a rejection removes it; the verifier gate accepts a reserved name any session can claim, and two read paths skip the field</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A learning is served until a status change or a rejection removes it; the verifier gate accepts a reserved name any session can claim, and two read paths skip the field
+flowchart TD
+  agent[&quot;Agent over MCP&quot;]
+  agent --&gt; lint[&quot;Envelope repair&lt;br/&gt;secret redaction&quot;]
+  lint --&gt; write[&quot;memory_record_learning&lt;br/&gt;or memory_store&quot;]
+  write --&gt; row[&quot;Chroma row&lt;br/&gt;status active&lt;br/&gt;verification unreviewed&quot;]
+  write --&gt; oplog[&quot;op_log row&lt;br/&gt;store.created or&lt;br/&gt;learning.recorded&quot;]
+  write --&gt; prior[&quot;Near priors at 0.6&lt;br/&gt;optional CONTRADICTS&lt;br/&gt;advisory only&quot;]
+  row --&gt; cs[&quot;memory_change_status&lt;br/&gt;any agent session&quot;]
+  cs --&gt;|&quot;no op_log row&quot;| status[&quot;deprecated, superseded,&lt;br/&gt;archived ...&quot;]
+  row --&gt; gate{&quot;memory_verify&lt;br/&gt;user, admin, owner key&lt;br/&gt;or name librarian&quot;}
+  gate --&gt; ver[&quot;verified or rejected&lt;br/&gt;verification_events row&quot;]
+  ver --&gt; mq[&quot;memory_query and /recall&lt;br/&gt;drop rejected&lt;br/&gt;and non-active&quot;]
+  status --&gt; mq
+  mq ~~~ ss
+  ss[&quot;Session-start titles&lt;br/&gt;and search_global&quot;]
+  ver --&gt;|&quot;field not read&quot;| ss
+  status --&gt;|&quot;start ignores status&quot;| ss</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Three containers from <code>docker-compose.yml</code>:
+<code>chromadb</code> (pinned <code>chromadb/chroma:1.5.9</code> by
+digest), <code>mongodb</code> (<code>mongo:7.0</code>) and
+<code>mcp-server</code>, a FastMCP application on port 8080
+(<code>src/shared_memory/app.py</code>,
+<code>src/shared_memory/__main__.py:518</code>). Chroma holds the memory
+documents, one collection per project named
+<code>proj_&lt;project&gt;</code> plus <code>shared_patterns</code>,
+<code>shared_context</code>, <code>shared_scoped</code> and
+<code>shared_work</code>
+(<code>src/shared_memory/helpers.py:82-89</code>). Mongo holds
+everything else: sessions, <code>op_log</code>,
+<code>verification_events</code>, <code>guidelines</code>,
+<code>skills</code>, <code>learning_facets</code>,
+<code>learning_claims</code>, messages, locks, backlog metadata and
+query telemetry. Embeddings are Chroma's default ONNX MiniLM, computed
+in the server process once per request
+(<code>src/shared_memory/helpers.py:97-141</code>).</p>
+<p>Optional parts are off by default and configured per project through
+<code>query_config</code>: a chunked second embedding lane, a
+cross-encoder reranker service, shelf-life decay, and the LLM claim gate
+and facets, which call an OpenAI-compatible endpoint, by default a local
+Ollama (<code>src/shared_memory/claim_gate.py:34-40</code>). The
+<code>librarian.py</code> daemon runs on the host, not in Docker, and
+calls the Claude API to enrich registered function references
+(<code>librarian.py:35-37</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>An operator stands up Mongo as a replica set, Chroma and the server.
+No API key is needed to store anything; auth is off unless
+<code>MCP_AUTH_ENABLED</code> is set, and even then a keyless local
+session falls back to the <code>agent</code> role unless
+<code>REQUIRE_KEY</code> is set
+(<code>src/shared_memory/tools/sessions.py:351-428</code>). The README
+says the install is meant to be run by an agent reading
+<code>AGENT_INSTALL.md</code>. The store is not readable by hand:
+memories are Chroma rows behind an HTTP API, and repairing one means a
+tool call or a Chroma client.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>memory_record_learning</code>
+(<code>src/shared_memory/tools/storage.py:430-698</code>): auth, the
+transcript-extract switch (<code>:488-505</code>),
+<code>recover_envelope_leak</code> and <code>redact_fields</code>
+(<code>:516-519</code>), collection choice by scope then project then
+<code>shared_patterns</code> (<code>:529-537</code>), the near-prior
+lookup before the add (<code>:546-552</code>),
+<code>collection.add</code>, then <code>emit_op_log_from_context</code>
+with op type <code>learning.recorded</code> (<code>:592-608</code>).
+<code>memory_store</code> (<code>:97-373</code>) adds a byte-normalised
+duplicate refusal and a 0.95 near-duplicate warning
+(<code>:211-226</code>,
+<code>src/shared_memory/helpers.py:184-230</code>).</li>
+<li><strong>Contradiction surfacing.</strong>
+<code>_find_similar_learnings</code> returns active, unexpired learnings
+at similarity 0.6 or above
+(<code>src/shared_memory/tools/storage.py:377-427</code>).
+<code>claim_gate.classify_against_priors</code> extracts a claim per
+side and asks a judge model for CONTRADICTS, CONSISTENT or UNRELATED
+(<code>:657-683</code>,
+<code>src/shared_memory/claim_gate.py:300</code>). Its docstring calls
+the gate <em>"ADVISORY, NEVER BLOCKS"</em>
+(<code>src/shared_memory/claim_gate.py:29</code>).</li>
+<li><strong>Retrieval.</strong> <code>memory_query</code>
+(<code>src/shared_memory/tools/query.py:58-569</code>) and
+<code>_recall_payload</code>
+(<code>src/shared_memory/__main__.py:247-515</code>).</li>
+<li><strong>Correction.</strong> <code>memory_change_status</code> and
+<code>memory_verify</code>, both resolving the doc through
+<code>_locate_doc</code>, which tries the session's project and then the
+shared collections and refuses to reveal another project's doc to a
+scoped key
+(<code>src/shared_memory/tools/lifecycle.py:140-225</code>).</li>
+<li><strong>Session start.</strong> <code>memory_start_session</code>
+returns guidelines, three learning titles from the project, two pattern
+titles, three role-scoped titles and matched skills
+(<code>src/shared_memory/tools/sessions.py:809-872</code>).</li>
+<li><strong>Sync.</strong> <code>memory_sync_pull</code> and
+<code>memory_sync_push</code> replay <code>op_log</code> rows between
+servers through a per-op-type materialiser table
+(<code>src/shared_memory/tools/sync.py:1131-1152</code>).</li>
+<li><strong>Tests.</strong> <code>tests/test_verification.py</code>,
+<code>tests/test_project_scope.py</code>,
+<code>tests/test_agent_roles.py</code>,
+<code>tests/test_op_log*.py</code>,
+<code>tests/test_write_time_gate.py</code>,
+<code>tests/test_redact.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>Chroma proj_&lt;p&gt; | shared_patterns | shared_context | shared_scoped
+  id: learning_&lt;16 hex&gt; | &lt;16 hex&gt; | interface_&lt;name&gt;
+  document: &quot;# title\n\ndetails&quot;  or content
+  metadata: title, type, status, verification, verified_by, verified_at,
+            verification_reason, superseded_by, status_change_reason,
+            status_changed_by, tags (JSON), files_related, session_id,
+            claude_instance, project, created, updated, expires_at,
+            content_hash, access_count, last_accessed, context_tokens,
+            scope_key, origin_project, origin_agent, authoring_model
+Mongo op_log
+  _id, seq, ts, origin, intent_id, actor{agent, project, session_id},
+  op_type, ref{collection, doc_id}, payload, schema_version
+Mongo verification_events
+  doc_id, collection, project, from, to, by, by_role, reason, at</code></pre>
+<p><code>claude_instance</code> is stamped at creation and no update
+path rewrites it; it is the <code>authored_by</code> every read returns.
+The only time fields are <code>created</code>, <code>updated</code> and
+<code>expires_at</code>. A <code>valid-until:&lt;event&gt;</code> tag is
+turned into a <code>valid_until</code> label on read and filters nothing
+(<code>src/shared_memory/versioning.py:1-55</code>).</p>
+<p>The scope model has three layers. A project's memory is its own
+collection. A <code>role:&lt;name&gt;</code> or
+<code>tech:&lt;name&gt;</code> record goes to <code>shared_scoped</code>
+with <code>scope_key</code> and its origin project and agent
+(<code>src/shared_memory/tools/storage.py:39-75</code>). Guidelines in
+Mongo carry a <code>scope</code> of <code>global</code>, a project name
+or <code>role:&lt;name&gt;</code>, and writing a global one is refused
+because global rules are seeded from code.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>memory_query</code> builds one Chroma <code>where</code>:
+<code>status = active</code> unless <code>include_inactive</code>,
+<code>type in memory_types</code> when given, wrapped in
+<code>$and</code> because Chroma refuses two top-level keys
+(<code>src/shared_memory/tools/query.py:156-169</code>). It embeds the
+query once, scans the named project at a 0.3 similarity floor, then at
+most two hits each from <code>shared_patterns</code> and
+<code>shared_context</code> at 0.4, and <code>shared_scoped</code> when
+the session declared roles (<code>:211-397</code>). An identifier-shaped
+token in the query adds up to two <code>$contains</code> hits kept below
+the floor and flagged <code>match="exact"</code>
+(<code>src/shared_memory/lexical.py:1-15</code>). Rejected rows are then
+dropped in Python (<code>:398-406</code>).</p>
+<p>The sort is a relevance band first (above 0.7, above 0.5, the rest),
+then verified before others and unreviewed extractor rows last, then
+rows past a half-life last, then newest (<code>:466-485</code>).
+Verification never moves a row across a band, and a test holds that
+(<code>tests/test_verification.py:191-195</code>). A scan that raises is
+reported as <code>scan_errors</code>, and an empty result with errors
+says it is not a miss (<code>:423-441</code>).</p>
+<p><code>/recall</code> is the per-turn path a client hook calls. It
+requires a project, filters <code>status = active</code> and the type
+set for the requested scope, excludes rejected rows, state specs,
+handoffs older than 14 days, other agents' session digests and the
+caller's own docs from the last 48 hours, and returns headers of about
+120 characters, not bodies
+(<code>src/shared_memory/__main__.py:125-245</code>). It searches the
+project and the two shared collections. It does not search
+<code>shared_scoped</code>, so role-scoped learnings never arrive by
+<code>/recall</code> (<code>:450-456</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous tool calls. The agent blocks on the Chroma
+add, the embedding read-back for the op-log, the near-prior query and,
+when the claim gate is enabled, one extraction and up to a capped number
+of judge calls to the configured model. A write is retrievable by the
+next query. Facet extraction is scheduled after the response and nothing
+waits on it
+(<code>src/shared_memory/tools/storage.py:688-695</code>).</p>
+<p>No background pass rewrites the store. The nightly jobs are outside
+the server: the librarian enriches function references, and the
+transcript extractor reads Claude Code transcripts and records learnings
+through the same tool, refused server-side unless an operator enables
+<code>transcript_extract</code>
+(<code>src/shared_memory/tools/storage.py:488-505</code>). Per turn,
+<code>/recall</code> returns at most 15 header lines.</p>
+<p>Updates are in place on Chroma metadata. Only <code>interface</code>
+documents with a name are upserted; everything else is added with a
+fresh id that hashes the current time
+(<code>src/shared_memory/helpers.py:171-174</code>), so re-recording a
+lesson creates a second row and relies on the near-prior note to prompt
+a supersede.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent holds 67 MCP tools, the memory ones being
+<code>memory_start_session</code>, <code>memory_store</code>,
+<code>memory_record_learning</code>, <code>memory_query</code>,
+<code>memory_get_by_id</code>, <code>memory_search_global</code>,
+<code>memory_change_status</code>, <code>memory_verify</code>, the tag
+archive tools and the skill tools. A <code>/mcp/discussion</code> route
+serves a 13-tool subset to clients that pay for every schema
+(<code>src/shared_memory/tool_profiles.py:26-40</code>). Memory is
+agent-controlled: nothing is written unless a tool is called, and the
+start-session response and guidelines tell the agent when to record and
+when to supersede.</p>
+<p>Automatic injection is the <code>/recall</code> route, called by the
+hooks under <code>contrib/hooks</code> on each user turn with
+header-only results. Every write and read takes a
+<code>session_id</code> from <code>memory_start_session</code>; the
+session's <code>claude_instance</code>, project, roles and tech are what
+the agent passed there.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The verifier gate trusts a name.</strong>
+<code>memory_verify</code> admits a session whose role is
+<code>user</code>, <code>admin</code> or <code>owner</code>, which comes
+from a validated API key, or whose <code>claude_instance</code> is
+<code>librarian</code>
+(<code>src/shared_memory/tools/lifecycle.py:376-382</code>).
+<code>claude_instance</code> is an argument of
+<code>memory_start_session</code>, and the only name refused at start is
+a retired one
+(<code>src/shared_memory/tools/sessions.py:526-539</code>). So any agent
+that starts a session as <code>librarian</code> can reject another
+agent's learning out of search, or verify its own doc written under a
+different name. The self-verify guard compares that same name
+(<code>lifecycle.py:392</code>). On a keyless server every session is
+<code>agent</code> (<code>sessions.py:355</code>), so the librarian name
+is the only path to a verdict at all.</p>
+<p><strong>Two read paths skip the verification field.</strong> Session
+start queries three project learnings with a type filter and no status
+or verification filter, and two shared patterns with no filter
+(<code>src/shared_memory/tools/sessions.py:813-834</code>). A
+superseded, archived or rejected learning's title therefore reaches the
+session's opening context. <code>memory_search_global</code> filters
+<code>status = active</code> and not verification
+(<code>src/shared_memory/tools/search.py:47</code>). The role-scoped
+block at session start does filter status
+(<code>sessions.py:852</code>).</p>
+<p><strong>The status docstrings and the filter disagree.</strong>
+<code>memory_change_status</code> documents deprecated as <em>"still
+searchable with warning"</em> and tells the caller non-archived docs
+<em>"will show warnings when retrieved"</em>
+(<code>src/shared_memory/tools/lifecycle.py:260</code>,
+<code>:330</code>). The default <code>memory_query</code> filter is
+<code>status = active</code>
+(<code>src/shared_memory/tools/query.py:158-159</code>), so deprecated
+and superseded rows are excluded unless <code>include_inactive</code> is
+passed.</p>
+<p><strong>Corrections do not replicate.</strong>
+<code>memory_change_status</code> and <code>memory_verify</code> write
+Chroma and Mongo and emit no op-log row; the lifecycle module emits only
+<code>store.tagged</code> from the tag tools
+(<code>src/shared_memory/tools/lifecycle.py:521</code>,
+<code>:639</code>, <code>:739</code>). The sync materialiser registers
+<code>_apply_learning_superseded</code>
+(<code>src/shared_memory/tools/sync.py:1143</code>) for an op type
+nothing emits. A peer pulling from a server keeps a superseded or
+rejected learning <code>active</code> and unreviewed.</p>
+<p><strong><code>audit_log</code> is withheld on the same gap.</strong>
+<code>op_log</code> is insert-only and has live writers on create,
+record-learning and the tag tools, and verification writes its own
+<code>verification_events</code> row
+(<code>src/shared_memory/tools/lifecycle.py:413</code>). Supersede,
+deprecate and archive go through <code>memory_change_status</code> and
+write to neither. The record that would answer why a learning is no
+longer served does not hold the change that stopped serving it.</p>
+<p><strong>Tenant isolation exists for scoped keys only.</strong> With
+auth on and a key carrying a project list, a wrapper refuses any
+<code>project</code> or <code>projects</code> argument outside it on
+every tool except four named exemptions
+(<code>src/shared_memory/project_scope.py:35-84</code>), and doc-id
+tools check the collection. Without auth, or with an unscoped key, any
+session reads any project by naming it.</p>
+<p><strong>Provenance and poisoning.</strong> Each row keeps its author
+instance and session, and the op-log keeps the full payload. Secret
+redaction runs before dedup, id and op-log so no copy of a credential is
+derived (<code>src/shared_memory/redact.py:1-23</code>). Nothing screens
+a learning for injected instructions. The <code>scope_warnings</code>
+text promises <em>"The librarian reviews scoped records nightly"</em>
+(<code>src/shared_memory/tools/storage.py:91</code>); the tree holds a
+read-only listing script for that pass
+(<code>scripts/scoped_review.py:1-13</code>) and not the prompt or job
+that acts on it.</p>
+<p><strong>Deletion.</strong> No tool deletes a learning, so "forget" is
+a status change and the text stays in Chroma and in every op-log
+payload. The op-log has no TTL; the separate security
+<code>audit_log</code> keeps 90 days
+(<code>src/shared_memory/clients.py:364</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite runs in CI (<code>.github/workflows/ci.yml</code>), and
+many modules name the backlog item they guard. I ran none of it. Most
+tests replace Chroma and Mongo with in-file fakes, and the query fakes
+in the two files cited here ignore the <code>where</code> argument
+(<code>tests/test_verification.py:137-146</code>,
+<code>tests/test_project_scope.py:125-128</code>). So the Python-side
+filters are exercised, the verification drop among them, and the Chroma
+<code>where</code> filters, status among them, are asserted by shape at
+most.</p>
+<p>Fourteen modules use a real Mongo and skip themselves unless
+<code>JUNTO_TEST_MONGO_URL</code> is set
+(<code>tests/test_apron_settings.py:26</code>), and the CI workflow sets
+no such variable and starts no database. A green CI run has therefore
+asserted nothing in those modules.
+<code>tests/test_lexical.py:39-41</code> runs an in-process Chroma, so
+the lexical lane's <code>$contains</code> filter is evaluated by Chroma
+itself.</p>
+<p>Three cases carry <code>negative_eval</code>.
+<code>test_query_drops_rejected_and_tags_every_row</code> gives
+<code>memory_query</code> an unreviewed, a rejected and a verified row
+and asserts the result is exactly <code>["c", "a"]</code>
+(<code>tests/test_verification.py:176-181</code>), so an empty result
+fails it. <code>test_get_by_id_other_project_reads_not_found</code>
+asserts a scoped key gets <code>found: False</code> for another
+project's doc and <code>True</code> for its own
+(<code>tests/test_project_scope.py:214-218</code>), and
+<code>test_search_global_scoped</code> asserts <code>proj_beta</code> is
+absent while <code>proj_alpha</code> is present (<code>:251-254</code>).
+One test comment is stale: <em>"Keyless deployments resolve every
+session to owner"</em> (<code>tests/test_verification.py:108</code>)
+while the code resolves them to <code>agent</code>.</p>
+<p>No benchmark result, paper or retrieval eval is committed.
+<code>memory_query</code> logs query events for a <em>"maintainer
+retrieval-eval harness, not shipped"</em>
+(<code>src/shared_memory/tools/query.py:497</code>). A facets ablation
+is quoted in a comment, F1 0.770 against 0.732
+(<code>src/shared_memory/__main__.py:224-228</code>), with no artifact
+in the tree. Tests I would want: a session-start case with a rejected
+and a superseded learning in the project; a sync case that supersedes on
+the source and asserts the peer stops serving it; and a verify call from
+a session named <code>librarian</code> with an agent key, asserting
+refusal.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep "is it current" and "did anyone check it" on separate
+fields.</strong> A supersede and a rejection mean different things and
+need different actors.</li>
+<li><strong>Require a reason to reject, and write the transition to its
+own append-only table</strong> with from, to, actor, role and time.</li>
+<li><strong>Redact credentials before deriving anything from the
+text</strong>: hash, id, embedding, log payload. Report the count back
+so the writer learns.</li>
+<li><strong>Report a failed scan as a failure.</strong> An empty result
+that might be an outage should say so in the payload.</li>
+<li><strong>Surface near priors at write time with the IDs and ask for a
+disposition</strong>, even when only a similarity threshold is
+available.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A role check that accepts a reserved name.</strong> Bind a
+privileged identity to a credential, not to a string the caller supplies
+at session start.</li>
+<li><strong>A read filter that lives in each read path.</strong> Put
+status and verification in one predicate and call it from the context
+builder too.</li>
+<li><strong>An op-log that replicates creates but not
+corrections.</strong> A peer then serves exactly what the source
+retired.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one operator running several coding agents on a LAN who
+wants a shared notebook with authorship, age and a person able to strike
+entries out. It assumes Docker, Mongo as a replica set and Chroma, and a
+maintainer willing to track a fast-moving tool surface. A team that
+needs agents kept apart by credential should run it with auth, scoped
+keys and <code>REQUIRE_KEY</code>, and should not rely on verification
+until the librarian name is bound to a key. A single agent wanting a
+small memory pays for three services and 67 tools to use five of
+them.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the nightly librarian that "reviews scoped records" a Claude
+session driven by an uncommitted prompt, and does it call
+<code>memory_verify</code> under the name <code>librarian</code>?</li>
+<li>Is <code>learning.superseded</code> meant to be emitted by
+<code>memory_change_status</code>, and should verification join the
+op-log catalogue?</li>
+<li>Should session start apply the same status and verification
+predicate as <code>memory_query</code>?</li>
+<li>Where is the §4.7 reconciliation pass the op-log docstrings rely
+on?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/shared_memory/config.py</code>,
+<code>src/shared_memory/helpers.py</code>,
+<code>src/shared_memory/clients.py</code>,
+<code>src/shared_memory/op_log.py</code>,
+<code>src/shared_memory/versioning.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/shared_memory/tools/storage.py</code>,
+<code>src/shared_memory/write_lint.py</code>,
+<code>src/shared_memory/redact.py</code>,
+<code>src/shared_memory/claim_gate.py</code>,
+<code>src/shared_memory/facets.py</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>src/shared_memory/tools/query.py</code>,
+<code>src/shared_memory/tools/search.py</code>,
+<code>src/shared_memory/lexical.py</code>,
+<code>src/shared_memory/decay.py</code>,
+<code>src/shared_memory/__main__.py</code> (<code>/recall</code>).</li>
+<li><strong>Correction and trust:</strong>
+<code>src/shared_memory/tools/lifecycle.py</code>,
+<code>src/shared_memory/auth.py</code>,
+<code>src/shared_memory/project_scope.py</code>,
+<code>src/shared_memory/roles.py</code>,
+<code>src/shared_memory/tools/skills.py</code>,
+<code>src/shared_memory/tools/guidelines.py</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>src/shared_memory/tools/sessions.py</code>.</li>
+<li><strong>Sync:</strong> <code>src/shared_memory/tools/sync.py</code>
+(read in part).</li>
+<li><strong>Tests:</strong> <code>tests/test_verification.py</code>,
+<code>tests/test_project_scope.py</code>,
+<code>tests/test_agent_roles.py</code>,
+<code>tests/test_op_log.py</code>.</li>
+<li><strong>Not read:</strong> messaging, push control, delegation, idle
+park, backlog, locking, scheduler, rename and project-admin modules,
+<code>contrib/orchestrator</code>, <code>contrib/runner</code>,
+<code>contrib/ui</code>, and most of <code>docs/</code>. These are
+coordination, not memory.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'op_type="learning\.superseded"' -- .</code> —
+no match; control
+<code>git grep -n -E 'op_type="store\.created"' -- . ':!tests'</code> —
+one, <code>src/shared_memory/tools/storage.py:307</code>.</li>
+<li><code>git grep -n -E 'emit_op_log' -- src/shared_memory/tools/lifecycle.py</code>
+— the import and three calls at <code>:521</code>, <code>:639</code>,
+<code>:739</code>, all <code>store.tagged</code>; none in
+<code>memory_change_status</code> or <code>memory_verify</code>.</li>
+<li><code>git grep -n -i -E 'def [a-z_]*reconcil' -- .</code> — no
+match; control
+<code>git grep -n -i -E 'reconcil' -- src/shared_memory/app.py</code> —
+one comment.</li>
+<li><code>git grep -n -E 'op_log\.(delete|update|remove|drop)|\[OPLOG_COLLECTION\]\.(delete|update|remove|drop)' -- .</code>
+— no match; control
+<code>git grep -n -E '\[OPLOG_COLLECTION\]\.insert_one' -- .</code> —
+three.</li>
+<li><code>git grep -n -E 'verification' -- src/shared_memory/tools/sessions.py src/shared_memory/tools/search.py</code>
+— no match; control on <code>src/shared_memory/tools/query.py</code> —
+14 lines.</li>
+<li><code>git grep -n -E 'memory_verify' -- librarian.py contrib scripts</code>
+— no match; control
+<code>git grep -n -E 'memory_enrich_function' -- librarian.py</code> —
+matches at <code>:535</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_at|invalid_at|event_time|occurred_at' -- src</code>
+— no match; control <code>git grep -n -E 'valid_until' -- src</code> —
+eight lines, all in <code>versioning.py</code> and a docstring.</li>
+<li><code>git grep -n -i -E 'scoped' -- librarian.py</code> — no match;
+control <code>git grep -n -i -E 'shared_scoped' -- scripts</code> —
+<code>scripts/scoped_review.py</code>.</li>
+<li><code>git grep -n -E '\.delete\(' -- src librarian.py contrib scripts</code>
+— backlog, rename, chunk index and sync move only; no learning delete
+tool.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org|CITATION' -- README.md docs</code>
+— no match; control <code>git grep -n -i -E 'eval' -- docs</code> —
+matches.</li>
+<li><code>git grep -l 'JUNTO_TEST_MONGO_URL' -- tests | wc -l</code> —
+14;
+<code>grep -n -E 'JUNTO_TEST|services:|mongo' .github/workflows/ci.yml</code>
+— no match; control
+<code>grep -n -E 'pytest' .github/workflows/ci.yml</code> —
+matches.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/tlemmons/junto-memory/commit/27add105b19f1c33cc4b1c0f39f342f9d42bd709"><code class="commit-id" title="27add105b19f1c33cc4b1c0f39f342f9d42bd709">27add105…</code></a>
+— first report, at the merge of pull request 61, dated 10 December 2026.
+Three marks: <code>trust_state</code>, <code>scope_enforced</code> and
+<code>negative_eval</code>; <code>human_review</code> and
+<code>audit_log</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: no auto-run surface, no build-time execution, nothing inside
+the cooldown, and <code>requirements.txt</code> unpinned beside
+<code>uv.lock</code>. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

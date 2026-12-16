@@ -1513,6 +1513,19 @@ second save within that second overwrites the first one's snapshot
 (<code>marrow_server/src/tools/utils/filesystem_utils.py:59-74</code>).
 <strong>An append-only check has to test that the new content ends with
 the old, not that the old begins it.</strong></p>
+<p><a href="../../systems/junto-memory/">Junto Memory</a> has an
+insert-only log built for replication and records the creates, not the
+corrections. <code>emit_op_log</code> appends each Chroma write with a
+per-origin sequence, the actor and the full payload, and nothing in the
+tree updates or deletes an <code>op_log</code> row
+(<code>src/shared_memory/op_log.py:161-231</code>).
+<code>memory_change_status</code> and <code>memory_verify</code> emit
+nothing; the catalogue's <code>learning.superseded</code> has a sync
+applier and no emitter (<code>src/shared_memory/op_log.py:47</code>,
+<code>src/shared_memory/tools/sync.py:1143</code>). A failed emission
+leaves a gap that the docstring says a reconciliation pass backfills,
+and no such pass is in the tree. <strong>A log peers replay has to carry
+the retraction, or every peer keeps the retracted value.</strong></p>
 <p><a href="../../systems/sattyamjjain-mnemo/">Mnemo (sattyamjjain)</a>
 chains every mutation and names three of them wrongly. Each
 <code>agent_events</code> append holds a lock per
