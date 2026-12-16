@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Claude Code memory plugin and
+hosted service that embeds Markdown memory cards locally, gates recall
+by card status, and scores prompts for drift.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="nautilus-compass — Agent Memory Atlas">
+    <meta property="og:description" content="A Claude Code memory plugin
+and hosted service that embeds Markdown memory cards locally, gates
+recall by card status, and scores prompts for drift.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="nautilus-compass — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Claude Code memory
+plugin and hosted service that embeds Markdown memory cards locally,
+gates recall by card status, and scores prompts for drift.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>nautilus-compass — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "nautilus-compass",
+      "description": "A Claude Code memory plugin and hosted service that embeds Markdown memory cards locally, gates recall by card status, and scores prompts for drift.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Claude Code memory plugin that embeds the
+auto-memory folder and admits cards to recall by name and status</p>
+          <h1>nautilus-compass</h1>
+          <p class="document-deck">A Claude Code memory plugin and
+hosted service that embeds Markdown memory cards locally, gates recall
+by card status, and scores prompts for drift.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/chunxiaoxx/nautilus-compass">
+              <span>Source</span>
+              <strong>chunxiaoxx/nautilus-compass</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/chunxiaoxx/nautilus-compass/commit/7226a703b6daf699da8c18d80d9587812a235e06" title="7226a703b6daf699da8c18d80d9587812a235e06">
+              <span>Analyzed revision</span>
+              <code>7226a703…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/chunxiaoxx--nautilus-compass" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>chunxiaoxx--nautilus-compass</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Modified
+MIT in LICENSE: the MIT grant plus Terms A1 to A4, of which A2 bars
+running it as a hosted service past 100 paying end users a month without
+a commercial licence; anchor JSON files are CC0 under LICENSE-ANCHORS;
+no rider against analysis</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>19,305
+tracked files, most of them operations packs, run logs and letters; the
+package is 63 top-level Python modules of 22,338 lines plus subpackages,
+and the memory is mcp_server.py (2,842), daemon.py (2,345), recall.py
+(1,767) and compass_http_v09.py (1,796)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>3,154
+commits from 27 April to 15 December 2026, 3,139 of them by chunxiaoxx;
+version 3.3.3</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>238
+test modules under tests/; CI runs a fixed list of 35 entries and
+imports the rest through a collection gate without running
+them</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>nautilus-compass is a Claude Code plugin, an MCP server and a hosted
+service built around one folder: Claude Code's per-project auto-memory,
+<code>~/.claude/projects/{project}/memory/*.md</code>. A resident BGE-m3
+daemon embeds every card there. A prompt hook and an MCP
+<code>recall</code> tool return the nearest cards, and the same daemon
+scores each prompt against anchor texts of past mistakes for "drift".
+The notable part is the admission gate: a generated
+<code>distill-</code> card is recalled only after a review receipt bound
+to its source marks it <code>source_reviewed_scoped</code>, and a
+<code>session_</code> card only when labelled <code>drift: red</code>.
+The weak parts are that the cloud daemon does not apply that gate, that
+recall rewrites the files it returns, and that the headline LongMemEval
+figure comes from a harness that routes on the dataset's own
+question-type label.</p>
+<p>The repository is one developer's working tree as much as a product.
+Beside the package sit dated handoffs, letters between the author's
+agent "dialogs", 6,866 files under <code>ops/</code>, 5,939 under
+<code>runtime/</code> and 4,201 under <code>vtf/</code>. This report
+reads the memory core: the MCP server, the local daemon, the hook
+recall, the session distiller, the distill publication pipeline, the
+hosted REST and MCP services and the fleet client. The drift detector is
+described only where it touches memory.</p>
+<p><strong>Licence.</strong> Term A2 withdraws the MIT grant for running
+the software, or any derivative, <em>"as a hosted or managed service
+that provides the functionality of the Software"</em> once that service
+passes 100 paying end users in a calendar month. Term A3 exempts the
+copyright holders and anyone they authorise in writing. Term A4,
+<em>"recorded 2026-09-15, per copyright holder decision"</em>, narrows
+A2 to the memory and retrieval functionality and places the holder's own
+verification services outside the file. The scope of the restriction is
+thus amended in the licence text by the licensor. Releases made before
+the file was introduced remain plain MIT, and the file does not name
+which those are.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a Markdown file with flat <code>key: value</code>
+frontmatter. Nothing extracts facts into rows, and nothing merges two
+cards. Several writers share the folder, and the file name prefix says
+which wrote it:</p>
+<ul>
+<li>Claude Code's own auto-memory, such as <code>feedback_*.md</code>
+and <code>reference_*.md</code>.</li>
+<li><code>ingest_obs</code>, the MCP tool, which writes
+<code>session_{ts}_{slug}.md</code> per call
+(<code>mcp_server.py:484-629</code>).</li>
+<li>The Stop-hook distiller, which asks an LLM to summarise the last 30
+turns into the same <code>session_</code> shape
+(<code>session_writer.py:1-12</code>, <code>:350-370</code>).</li>
+<li>The distill pipeline, which publishes
+<code>distill-{session}.md</code>
+(<code>tools/distill_pilot/publish_to_memory.py:99-181</code>).</li>
+<li>The daemon's <code>ingest</code> action, which writes
+<code>ingest_*.md</code> (<code>daemon.py:2032-2110</code>), and fleet
+capsules bridged from the hosted store.</li>
+</ul>
+<p><strong>A card becomes recallable by passing the admission rule, not
+by being written.</strong> <code>_memory_index_eligible</code> decides
+it by prefix (<code>daemon.py:1037-1050</code>). A <code>distill-</code>
+card needs <code>semantic_status: source_reviewed_scoped</code>. A
+<code>session_</code> card needs <code>drift: red</code>. Every other
+name is admitted. The hook path applies the same rule and also drops
+<code>session_</code> cards older than 30 days unless the query asks for
+history (<code>recall.py:1566-1584</code>). Rejected cards stay on
+disk.</p>
+<p>The two status fields mean different things.
+<code>semantic_status</code> is epistemic: whether the claims in a
+generated summary were checked against the session it summarises.
+<code>drift</code> is the distiller's verdict on whether the agent
+strayed from the user's intent, so a session is remembered only as a
+mistake. The distiller prompt asks for
+<code>fact_status: measured | inferred | heard</code>
+(<code>session_writer.py:71</code>), and recall prints it beside a hit
+without filtering on it (<code>recall.py:1453-1471</code>).</p>
+<p><strong>A card stops being recalled four ways.</strong> Its
+<code>forget_at</code> passes and the daemon's lifecycle filter, on by
+default, drops it (<code>daemon.py:325</code>, <code>:528-551</code>). A
+person or process deletes or moves the file. Its status is rewritten. Or
+it never ranks. <code>supersedes</code> and
+<code>declaration_type: deletion</code> are accepted by
+<code>ingest_obs</code> and requested from the distiller
+(<code>mcp_server.py:529-541</code>,
+<code>session_writer.py:63-64</code>), and no read path consults
+them.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — nautilus-compass admits a card to recall by its file-name prefix and one status field, then rewrites every card it returns</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: nautilus-compass admits a card to recall by its file-name prefix and one status field, then rewrites every card it returns
+flowchart TD
+  subgraph writers[&quot;Writers into one folder&quot;]
+    direction TB
+    cc[&quot;Claude Code auto-memory&lt;br/&gt;feedback_, reference_&quot;]
+    obs[&quot;ingest_obs tool or&lt;br/&gt;Stop-hook distiller&lt;br/&gt;session_ts_slug.md&quot;]
+    dist[&quot;Distill publisher&lt;br/&gt;distill-session.md&quot;]
+    cc ~~~ obs ~~~ dist
+  end
+  rev[&quot;Two-model review&lt;br/&gt;receipt, SHA-256 bound&quot;] --&gt; dist
+  writers --&gt; dir[&quot;~/.claude/projects/&lt;br/&gt;project/memory/*.md&quot;]
+  dir --&gt; gate{&quot;_memory_index_eligible&lt;br/&gt;local daemon and hook&quot;}
+  gate --&gt;|&quot;distill- not reviewed,&lt;br/&gt;session_ not red&quot;| disk[&quot;Stays on disk,&lt;br/&gt;never indexed&quot;]
+  gate --&gt;|&quot;every other name&quot;| vec[&quot;BGE-m3 vectors,&lt;br/&gt;pickle keyed by mtime&quot;]
+  vec --&gt; life{&quot;forget_at passed?&quot;}
+  life --&gt;|&quot;yes&quot;| gone[&quot;Dropped from recall&quot;]
+  life --&gt;|&quot;no&quot;| rank[&quot;Cosine floor 0.35,&lt;br/&gt;rerank, top 5&lt;br/&gt;plus fresh_extra&quot;]
+  rank --&gt; bump[&quot;MCP recall rewrites&lt;br/&gt;each hit: reinforce_count&quot;]
+  bump --&gt;|&quot;new mtime,&lt;br/&gt;re-embed next scan&quot;| dir
+  dir -.-&gt;|&quot;one-way sync,&lt;br/&gt;no deletes&quot;| cloud[&quot;Cloud copy read by&lt;br/&gt;daemon_v33: no gate&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package installs as <code>nautilus_compass</code> with the
+repository root as its top-level package (<code>pyproject.toml</code>).
+Four processes carry the memory.</p>
+<ul>
+<li><strong>The daemon</strong>, <code>daemon.py</code>, a TCP server on
+127.0.0.1:9876. It loads BGE-m3 or calls an embedding proxy, keeps
+per-project vectors in a pickle, and answers <code>recall</code>,
+<code>drift</code>, <code>both</code>, <code>ingest</code>,
+<code>score</code> and <code>dedup_check</code>. Every action but
+<code>ping</code> needs a token read from
+<code>~/.claude/.cache/compass_daemon_token</code>
+(<code>daemon.py:2158-2162</code>, <code>:2215</code>).</li>
+<li><strong>The hook</strong>, <code>hook.sh</code> calling
+<code>recall.py</code>, on UserPromptSubmit. It finds the project folder
+from the working directory, asks the daemon, and prints hits and the
+drift verdict into the prompt (<code>recall.py:221-255</code>,
+<code>:1340-1420</code>).</li>
+<li><strong>The MCP server</strong>, <code>mcp_server.py</code>, stdlib
+JSON-RPC over stdio, or over TCP with TLS, per-token scopes and rate
+limits. It registers 18 tools, half of them platform and governance
+tools unrelated to memory (<code>mcp_server.py:1527-1848</code>).</li>
+<li><strong>The hosted services.</strong>
+<code>compass_http_v09.py</code> is a FastAPI app with JWT accounts, a
+SQLite observation table and the <code>/v1/v14</code> routes over the
+file store. <code>mcp_http_server.py</code> serves the same MCP tools
+over Streamable HTTP with self-service tokens.</li>
+</ul>
+<p><strong>There are two daemons.</strong> <code>daemon.py</code> is
+what <code>daemon_start.sh</code>, the launchd plist and
+<code>docker-compose.yml</code> start (<code>daemon_start.sh:87</code>,
+<code>ops/launchd/com.nautilus.compass-daemon.plist:7</code>,
+<code>docker-compose.yml:62</code>). <code>daemon_v33.py</code> is what
+the cloud host runs, per the 5 December 2026 handoff
+(<code>docs/RESTART_HANDOFF_20261205.md:285</code>). They have diverged.
+The cloud one keys its vector cache on content hashes and has no
+admission gate (<code>daemon_v33.py:992-1016</code>). The local one keys
+on mtime and has the gate.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Storing a card needs nothing: it is a file. Recalling needs the
+daemon, a 2.2 GB BGE-m3 download or an embedding endpoint, and
+<code>sentence-transformers</code> with PyTorch. The Stop-hook distiller
+needs an API key for Volc Ark or an Anthropic-compatible proxy
+(<code>session_writer.py:33-34</code>). The distill pipeline needs a
+local llama-server with a 9B model and two hosted review models, at
+paths under the author's home
+(<code>tools/distill_pilot/incremental_distill.py:38-41</code>,
+<code>ops/launchd/com.nautilus.distill-review-worker.plist</code>).</p>
+<p><code>install.sh</code> writes the UserPromptSubmit hook into
+<code>~/.claude/settings.json</code>. It prints a line for the Stop hook
+and does not write one (<code>install.sh:28-57</code>). The store is
+plain Markdown, readable and repairable by hand. Several scripts carry
+hard-coded paths such as
+<code>/Users/chunxiao.wang/Projects/nautilus-compass</code>
+(<code>mcp_server.py:31-34</code>), and <code>ingest_obs</code> falls
+back to the project name <code>C--Users-chunx</code>
+(<code>mcp_server.py:510-511</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Prompt-time recall.</strong> <code>hook.sh</code> throttles
+card recall to once per ten minutes per session, then runs
+<code>recall.py</code>. <code>main</code> resolves the folder, applies
+the admission rule, and calls <code>try_daemon_recall</code>, which
+sends <code>action: both</code> with the project and the daemon token
+(<code>recall.py:1340-1365</code>). Output is printed into the prompt
+context.</p>
+<p><strong>MCP recall.</strong> <code>tool_recall</code> resolves the
+project from the argument, <code>NAUTILUS_COMPASS_PROJECT</code>, or the
+project folder holding the most recently modified card
+(<code>mcp_server.py:236-263</code>, <code>:267-333</code>). It calls
+the daemon, then rewrites every returned file to add one to
+<code>reinforce_count</code> (<code>mcp_server.py:293-309</code>,
+<code>recall.py:1003-1060</code>), and mints a "recall token" for
+proof-of-recall on the next write (<code>mcp_server.py:132-152</code>,
+<code>:316</code>).</p>
+<p><strong>Daemon recall.</strong> <code>handle_request</code> picks one
+folder for <code>scope=project</code> or every folder under
+<code>~/.claude/projects</code> not starting with <code>_</code> for
+<code>scope=user</code> (<code>daemon.py:1601-1614</code>,
+<code>:1426-1446</code>). It loads eligible entries
+(<code>daemon.py:1178-1290</code>), applies the forget filter
+(<code>:1651</code>), scores cosine against a 0.35 floor
+(<code>:1655-1659</code>, <code>:733</code>), optionally fuses BM25 and
+chunk lists, reranks, and returns the top <code>k</code> with
+<code>fresh_extra</code>: every entry under 24 hours old not already in
+the top (<code>:1747-1759</code>).</p>
+<p><strong>Agent write.</strong> <code>tool_ingest_obs</code> builds
+frontmatter from the arguments, with <code>drift</code> defaulting to
+<code>green</code>, and writes <code>session_{ts}_{slug}.md</code> into
+the resolved project folder (<code>mcp_server.py:503</code>,
+<code>:574-577</code>, <code>:624</code>). Under the admission rule a
+green session card never reaches recall.</p>
+<p><strong>Session distillation.</strong> <code>stop_hook.py</code>
+calls <code>session_writer.main</code>
+(<code>stop_hook.py:218-224</code>). The writer parses the transcript,
+asks the LLM for the frontmatter shape in <code>SYSTEM_PROMPT</code>,
+probes the daemon for duplicates, tags a likely duplicate with
+<code>merge_target</code>, and writes
+(<code>session_writer.py:350-370</code>). Nothing merges.</p>
+<p><strong>Distill publication.</strong>
+<code>incremental_distill.py</code> runs every two hours under launchd
+(<code>ops/distill_pilot/com.nautilus.distill-incremental.plist</code>).
+For each stable session over 10 KB it summarises with the local model
+and checks anchor traceability. It publishes only when a review receipt
+exists; without one it records <code>review_required</code> and writes
+nothing to memory
+(<code>tools/distill_pilot/incremental_distill.py:203-212</code>,
+<code>:300-317</code>). <code>semantic_review_worker.py</code> produces
+receipts from MiniMax-M3 and Kimi reviews with quote checks
+(<code>tools/distill_pilot/semantic_review_worker.py:1-12</code>).
+<code>publish_document</code> validates the receipt, refuses to
+overwrite an existing card without one, refuses a receipt whose
+<code>previous_memory_sha256</code> does not match the card on disk,
+archives the old bytes by digest, writes atomically and reads back
+(<code>tools/distill_pilot/publish_to_memory.py:56-96</code>,
+<code>:150-173</code>).</p>
+<p><strong>Hosted observation store.</strong>
+<code>POST /v1/observations</code> inserts a row after checking the
+body's <code>user_id</code> against the JWT's
+(<code>compass_http_v09.py:839-865</code>). <code>GET /v1/recall</code>
+reads that user's newest <code>4 × top_k</code> rows and scores them
+through the daemon's <code>score</code> action or by substring
+(<code>compass_http_v09.py:891-937</code>).</p>
+<p><strong>Hosted file-store routes.</strong>
+<code>/v1/v14/recall</code> and <code>/v1/v14/ingest_obs</code> accept a
+project only if <code>COMPASS_V14_PROJECT_MAP</code> maps it to the
+JWT's user, and refuse path characters
+(<code>compass_http_v09.py:172-241</code>, <code>:1611-1685</code>,
+<code>:1688-1796</code>).</p>
+<p><strong>Fleet client.</strong> <code>compass_fleet_memory.py</code>
+gives the author's other agents <code>write_learning</code>,
+<code>compass_recall_pits</code> and <code>revoke_learning</code> over
+the hosted observation API
+(<code>compass_fleet_memory.py:80-189</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The daemon reads <code>name</code>, <code>description</code> (first
+120 characters), <code>type</code>, <code>forget_at</code>,
+<code>fact_status</code>, <code>verified_at</code>,
+<code>semantic_status</code> and <code>drift</code>, plus the first 500
+characters of body, and embeds description plus body up to a cap
+(<code>daemon.py:996-1034</code>). <code>ingest_obs</code> also writes
+<code>concept</code>, <code>drift_signals</code>,
+<code>agent_type</code>, <code>user_id</code> from the environment,
+<code>proof_of_recall</code>, <code>depends_on</code>,
+<code>declaration_type</code>, <code>supersedes</code>,
+<code>tier</code>, <code>decay_rate</code>, <code>promote_after</code>
+and <code>reinforce_count</code> (<code>mcp_server.py:604-616</code>).
+The daemon reads none of the last group except
+<code>forget_at</code>.</p>
+<p>Scope is the folder. <code>user_id</code> in the frontmatter is
+<code>COMPASS_USER_ID</code> or <code>u_local</code> and nothing reads
+it (<code>mcp_server.py:508</code>). Time is the file's mtime, which
+recall rewrites. There is no validity time and no record of when a value
+was superseded.</p>
+<p>Distill cards nest their provenance under <code>metadata:</code>:
+<code>session_id</code>, <code>source_sha256</code>,
+<code>summary_sha256</code>, <code>anchors_sha256</code>,
+<code>semantic_status</code> and <code>semantic_review_sha256</code>
+(<code>tools/distill_pilot/publish_to_memory.py:114-131</code>). The
+flat parser still finds <code>semantic_status</code>, because it strips
+each line before splitting on the colon.</p>
+<p>The hosted schema is <code>users</code>, <code>agents</code>,
+<code>observations</code> with <code>user_id</code>,
+<code>agent_id</code>, <code>ts</code>, <code>type</code>,
+<code>concept</code>, <code>drift</code>, <code>content_plain</code> and
+<code>encrypted_body</code>, and <code>audit_log</code>
+(<code>compass_http_v09.py:372-416</code>, <code>:1172-1189</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Dense retrieval is the default arm. BM25 with RRF, chunk-level
+fusion, tier weighting and query rewriting are all off unless an
+environment flag turns them on (<code>daemon.py:118</code>,
+<code>:358</code>, <code>:333</code>, <code>:339</code>). The launch
+script and the launchd plist turn on the cross-encoder rerank and point
+it at a model on another machine on the author's network
+(<code>daemon_start.sh:47-49</code>,
+<code>ops/launchd/com.nautilus.compass-daemon.plist:13-16</code>).</p>
+<p>Injection is bounded to <code>TOP_K = 5</code> hits with 140
+characters of description each in the MCP reply
+(<code>daemon.py:729</code>, <code>mcp_server.py:320-325</code>), plus
+up to five <code>fresh_extra</code> lines. <code>fresh_extra</code> is
+not matched to the query: any card written in the last day appears, and
+under <code>scope=user</code> that spans every project.</p>
+<p><code>[[name]]</code> links in a hit are followed one hop into a
+separate <code>chain_extra</code> field
+(<code>daemon.py:1523-1560</code>, <code>:1742-1746</code>). A result
+cache keyed on action, query, project, top_k, scope and agent type sits
+in front (<code>daemon.py:647-680</code>).</p>
+<p>The failure mode the code itself documents is noise. A board entry
+dated 17 November 2026 measured 76.2% of top-30 candidates as noise
+across eight queries, before the admission rule covered the daemon
+(<code>COLLAB_BOARD.md:98</code>). The 5 December handoff records 1,017
+distill cards moved into a <code>_auto_distill/</code> subfolder, which
+the <code>*.md</code> glob does not descend into
+(<code>docs/RESTART_HANDOFF_20261205.md:183</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path file writes with no model call, except the
+Stop-hook distiller, which blocks the hook on an LLM request with a
+60-second timeout (<code>session_writer.py:35</code>). A new card is
+retrievable at the next daemon scan: the entries cache is invalidated by
+the directory stamp or by the inotify watcher
+(<code>daemon.py:1141-1165</code>). Re-embedding is budgeted at 24 files
+per request, newest first, so a large backlog trails by several recalls
+(<code>daemon.py:1061</code>, <code>:1216-1222</code>).</p>
+<p>Deduplication is advisory. <code>dedup_check</code> returns merge,
+gray or new and "daemon does not automatically rewrite files"
+(<code>daemon.py:1489-1517</code>), and the distiller only tags
+<code>merge_target</code>.</p>
+<p><strong>Recall is a write.</strong> Each MCP recall rewrites up to 20
+returned files to bump <code>reinforce_count</code>
+(<code>recall.py:1003-1060</code>), unless
+<code>COMPASS_NO_REINFORCE=1</code>. Those files include Claude Code's
+own memory files. The rewrite changes mtime, and <code>daemon.py</code>
+treats a changed mtime as a cache miss, so each returned card is
+re-embedded on the next scan (<code>daemon.py:1212</code>). The cloud
+daemon added a content-hash check on 28 November 2026 for this reason
+(<code>tests/test_daemon_v33_content_hash_cache.py:1-10</code>); the
+local daemon has not. The counter has no reader on the daemon path: the
+daemon's parser does not return <code>tier</code> or
+<code>reinforce_count</code>, and the tier weight is off by default
+(<code>daemon.py:996-1034</code>, <code>:333</code>).</p>
+<p>No pass rewrites the whole store. The distill job reads new sessions
+only. <code>memory_sync_to_cloud.py</code> copies changed cards to the
+cloud host one way and <em>"nothing is ever deleted there"</em>
+(<code>ops/memory_sync_to_cloud.py:11-12</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent gets <code>recall</code>, <code>thread_recall</code>,
+<code>verbatim_recall</code>, <code>session_search</code>,
+<code>ingest_obs</code>, <code>drift_check</code>,
+<code>drift_history</code>, <code>profile</code> and
+<code>feedback_log</code>, among the 18 tools
+(<code>mcp_server.py:1527-1848</code>). It has no delete, edit or forget
+verb, but it can set <code>forget_at</code>, <code>drift</code> and
+<code>supersedes</code> on its own writes. Because a green
+<code>session_</code> card is never recalled, an agent that wants its
+observation recalled has to label its own work <code>red</code>.</p>
+<p><code>verbatim_recall</code> searches raw transcript turns, mail,
+GitHub and platform caches and the repository's own documents, with file
+and line references (<code>mcp_server.py:1486-1520</code>). It is the
+transcript-search half of the design and sits outside the admission
+rule.</p>
+<p>The prompt hook is automatic. Adapting this to another agent means
+pointing it at a folder of Markdown files with frontmatter; the folder
+layout is Claude Code's.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The admission rule is the strongest mechanism, and it holds
+on two of the three read paths.</strong> The local daemon and the hook
+enforce it. The cloud daemon, <code>daemon_v33.py</code>, filters only
+by an optional operator regex, <code>COMPASS_RETRIEVAL_SKIP_RE</code>
+(<code>daemon_v33.py:959-1016</code>). Cards reach the cloud through the
+one-way sync. An unreviewed <code>distill-</code> card or a green
+<code>session_</code> card copied there is recallable through the hosted
+routes.</p>
+<p><strong>The review is a model's, not a person's.</strong>
+<code>validate_review</code> checks <em>"review custody, not
+natural-language truth or reviewer independence"</em>
+(<code>tools/distill_pilot/publish_to_memory.py:58</code>). It requires
+a non-empty <code>reviewer</code> string, three named checks with bound
+evidence, and hashes that still match the files on disk
+(<code>:59-95</code>). The worker fills it from two hosted models.
+Nothing in the tree has a person approve a card.
+<code>human_review</code> is withheld.</p>
+<p><strong>Correction does not reach every copy.</strong>
+<code>revoke_learning</code> writes a tombstone observation keyed on an
+<code>obs_id</code> or a substring of the learning's text
+(<code>compass_fleet_memory.py:126-149</code>).
+<code>compass_recall_pits</code> collects tombstones from the same
+response and drops matching learnings
+(<code>compass_fleet_memory.py:98-117</code>). That is a value-keyed
+refusal on a read path, with three limits. It counts only when the
+tombstone ranks inside the same <code>top_k</code> hits as its target.
+<code>revoke_learning</code> has no caller in the tree besides its test.
+And <code>memory_bridge.should_bridge</code> skips the tombstone row
+itself but not the learning it revokes, so a bridged capsule outlives
+the revoke in the file store (<code>memory_bridge.py:37-41</code>).
+<code>tombstone</code> is withheld.</p>
+<p><strong>The audit table records accounts, not memory.</strong>
+<code>write_audit</code> is called for signup, login, OAuth, profile
+derivation, deletion requests and export
+(<code>compass_http_v09.py:650-1393</code>). Observation inserts are not
+audited. Rows pass through an in-memory deque of 1,000 flushed every
+five seconds, best effort (<code>compass_http_v09.py:1196</code>,
+<code>:1253-1270</code>). <code>merkle_chain.py</code> builds a hash
+chain over the current <code>session_*.md</code> files to detect
+tampering, which is integrity over a snapshot, not a mutation log
+(<code>merkle_chain.py:1-16</code>). The distill publisher keeps each
+replaced card's bytes by digest
+(<code>tools/distill_pilot/publish_to_memory.py:34-45</code>).
+<code>audit_log</code> is withheld.</p>
+<p><strong>Deletion is partial.</strong>
+<code>DELETE /v1/users/me</code> sets <code>deleted_at</code> on the
+user and promises a cron hard delete
+(<code>compass_http_v09.py:1338-1360</code>). No statement in the tree
+deletes observations. <code>auth_user</code> does not read
+<code>deleted_at</code> (<code>compass_http_v09.py:432-455</code>), so
+nothing on that path refuses a token issued before the request.</p>
+<p><strong>Authorisation history is public.</strong> The
+<code>/v1/v14</code> routes once took identity from headers and allowed
+a path escape in project names; the fix shipped in 3.3.1 and the
+advisory, GHSA-5f3j-px8j-54xj, is listed in <code>SECURITY.md</code>. At
+the pin those routes take identity only from the JWT and require an
+explicit mapping.</p>
+<p><strong>Prompt injection into memory.</strong>
+<code>ingest_obs</code> and <code>/v1/v14/ingest_obs</code> interpolate
+<code>name</code> and <code>description</code> into frontmatter without
+escaping newlines (<code>mcp_server.py:604-613</code>,
+<code>compass_http_v09.py:1767-1775</code>), so a caller can append keys
+such as <code>drift: red</code> or <code>forget_at</code>. Within one
+project this changes only what the caller could already set.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>CI runs a fixed list of 35 test entries, a drift AUC check against a
+small embedder, a wheel smoke test and an import-only gate over every
+other module (<code>.github/workflows/ci.yml:36-58</code>,
+<code>:181</code>). The admission-rule tests, the fleet-memory tests and
+the lifecycle tests are outside the list. They run under a plain
+<code>pytest</code>.</p>
+<p>Memory tests that assert exclusion:</p>
+<ul>
+<li><code>test_unreviewed_distill_is_kept_out_of_recall_index</code> and
+<code>test_session_recall_requires_red_drift</code> check the admission
+predicate on both sides
+(<code>tests/test_daemon_lifecycle_prod.py:73-84</code>).</li>
+<li><code>test_flag_on_drops_archived</code> drops a card past
+<code>forget_at</code> and keeps two others
+(<code>tests/test_daemon_lifecycle_prod.py:100-110</code>).</li>
+<li><code>test_recall_suppresses_revoked_by_substring</code> asserts a
+revoked learning is absent and an unrevoked one present
+(<code>tests/test_compass_fleet_memory.py:121-132</code>).</li>
+<li><code>tests/test_v14_auth_boundary.py</code> asserts unmapped users
+and path escapes get 403, and that <code>scope=user</code> queries only
+mapped projects.</li>
+</ul>
+<p>No test writes to one user through <code>/v1/recall</code> and reads
+from another.</p>
+<p><strong>The headline LongMemEval figure.</strong> The README's P@1
+0.890, P@5 0.978 and MRR 0.929 against mem0's 0.774, 0.916 and 0.834
+come from <code>S500_FINAL_v3_4type_dateanchor</code> in
+<code>docs/evidence/headhead_mem0_full500_20260826.json:236-250</code>.
+Three things qualify it.</p>
+<ul>
+<li>The harness chooses chunk-level retrieval per question by the
+dataset's <code>question_type</code> field
+(<code>tests/eval_longmemeval_accuracy.py:93-94</code>,
+<code>:605</code>, <code>:620</code>). That label is the benchmark's,
+and the production daemon has no equivalent.</li>
+<li>The reproduction script sets
+<code>ZMM_UTTERANCE_TYPES=ssu,ssp,ku,tr</code>
+(<code>scripts/reproduce_lmes_retrieval.sh:52</code>). The harness
+compares those strings with <code>question_type</code> unchanged, and
+the same file uses full names such as <code>single-session-user</code>
+for that field (<code>:120-122</code>). No mapping between them is in
+the tree; as committed the routed branch may never fire.</li>
+<li>The per-question rows are recorded as <code>local /c/tmp/...</code>
+or <code>cloud ...</code> paths and are not in the tree, so the numbers
+do not recompute from committed artifacts.</li>
+</ul>
+<p>The benchmarked configuration also differs from production. It uses
+hybrid retrieval with no reranker. The evidence file's own verdict on 30
+questions is <em>"RERANKER IS THE CULPRIT on LongMemEval-S"</em>, and
+the production launch scripts turn the reranker on.</p>
+<p>The project's paper is <em>Nautilus Compass: Black-box Persona Drift
+Detection for Production LLM Agents</em> (<a
+href="https://arxiv.org/abs/2605.09863">arXiv:2605.09863</a>, Chunxiao
+Wang, 11 May 2026). It covers the drift detector, not recall. A second
+paper is LaTeX in <code>paper/</code> with no arXiv identifier in the
+tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Admit to recall by status, keep the file.</strong> A
+generated summary can sit on disk for review and stay invisible to
+retrieval. Put the rule in one predicate and call it from every
+reader.</li>
+<li><strong>Bind a review to bytes.</strong> Hash the source, the
+candidate and the record it replaces into the receipt, and refuse a
+receipt whose prior hash does not match. A stale approval then cannot
+overwrite.</li>
+<li><strong>Refuse to overwrite without review.</strong> Return
+<code>review_required</code> with the existing card's digest instead of
+writing.</li>
+<li><strong>Map tenants to projects explicitly, and fail closed when the
+map is absent.</strong> The <code>/v1/v14</code> helpers are short and
+tested.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Two copies of the reader.</strong> The gate lives in the
+local daemon and the hook and not in the cloud daemon. A predicate
+implemented per process drifts per process.</li>
+<li><strong>Writing on read.</strong> A recall that rewrites the files
+it returns changes their mtime, defeats an mtime-keyed cache, and edits
+files another tool owns. Keep access counts in a side table.</li>
+<li><strong>A tombstone that must rank to count.</strong> Look refusals
+up by key before or after retrieval, not among the hits.</li>
+<li><strong>Benchmarking with the dataset's labels as router
+input.</strong> Route on something the product sees at query time, and
+commit the rows.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer on Claude Code who wants semantic recall
+over the auto-memory folder and is willing to run a resident embedding
+daemon. The distill and review lanes, the hosted services and the fleet
+client are wired to the author's machines, accounts and other
+repositories, and need porting before use. A team needing multi-tenant
+memory should treat the hosted side as a prototype. Anyone who needs
+memory that can be corrected, deleted across every copy, or audited will
+have to build those parts.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the cloud daemon meant to receive
+<code>_memory_index_eligible</code>, or is the cloud copy meant to hold
+only reviewed cards?</li>
+<li>Does the copy of LongMemEval used for the headline carry abbreviated
+<code>question_type</code> values, and will the per-question rows be
+committed?</li>
+<li>Is <code>reinforce_count</code> meant to feed ranking on the daemon
+path, and should recall stop rewriting files Claude Code owns?</li>
+<li>Does anything run <code>revoke_learning</code>, and should the
+bridge carry revocations into the file store?</li>
+<li>Which releases are the ones the licence's historical note leaves
+under plain MIT?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>daemon.py</code>
+(<code>parse_memory_file</code>, <code>_memory_index_eligible</code>,
+<code>get_memory_entries</code>, <code>_flush_memory_pkl</code>),
+<code>compass_http_v09.py</code> (<code>init_db</code>,
+<code>init_audit_table</code>).</li>
+<li><strong>Write path:</strong> <code>mcp_server.py</code>
+(<code>tool_ingest_obs</code>), <code>session_writer.py</code>,
+<code>stop_hook.py</code>, <code>daemon.py</code>
+(<code>handle_ingest</code>),
+<code>tools/distill_pilot/publish_to_memory.py</code>,
+<code>tools/distill_pilot/incremental_distill.py</code>,
+<code>tools/distill_pilot/semantic_review_worker.py</code>,
+<code>memory_bridge.py</code>.</li>
+<li><strong>Retrieval path:</strong> <code>daemon.py</code>
+(<code>handle_request</code>, <code>_apply_lifecycle_filter</code>),
+<code>daemon_v33.py</code> (<code>get_memory_entries</code>),
+<code>recall.py</code> (<code>main</code>,
+<code>try_daemon_recall</code>, <code>reinforce_on_recall_hit</code>),
+<code>compass_http_v09.py</code> (<code>recall</code>,
+<code>v14_recall</code>), <code>compass_fleet_memory.py</code>.</li>
+<li><strong>Integration:</strong> <code>mcp_server.py</code>,
+<code>mcp_http_server.py</code>, <code>hook.sh</code>,
+<code>install.sh</code>, <code>.claude-plugin/plugin.json</code>.</li>
+<li><strong>Operations:</strong> <code>daemon_start.sh</code>,
+<code>ops/launchd/*.plist</code>,
+<code>ops/distill_pilot/com.nautilus.distill-incremental.plist</code>,
+<code>ops/memory_sync_to_cloud.py</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>tests/test_daemon_lifecycle_prod.py</code>,
+<code>tests/test_compass_fleet_memory.py</code>,
+<code>tests/test_v14_auth_boundary.py</code>,
+<code>tests/test_daemon_v33_content_hash_cache.py</code>,
+<code>tests/eval_longmemeval_accuracy.py</code>,
+<code>scripts/reproduce_lmes_retrieval.sh</code>,
+<code>docs/evidence/headhead_mem0_full500_20260826.json</code>.</li>
+</ul>
+<p><strong>Not read:</strong></p>
+<ul>
+<li><code>ops/</code> beyond the launchd and distill units and the sync
+script, including the 6,682 files under <code>ops/ali30q</code>.</li>
+<li><code>runtime/</code>, including 2,520 files under
+<code>runtime/memory_corpus</code>; <code>vtf/</code>;
+<code>outputs/</code>.</li>
+<li><code>kernelbench</code>, <code>ale_bench</code>, the
+<code>bench*</code> folders, <code>gep/</code>, <code>judges/</code>,
+<code>assay/</code>, <code>drift/</code>, <code>proof/</code> and
+<code>kairos/</code>.</li>
+<li><code>metamemory/</code> and <code>storage/</code> beyond their
+module headers.</li>
+<li>The drift detector's anchors and scoring, the papers' bodies, and
+the root-level letters and handoffs except where cited.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -E 'semantic_status' -- '*.py'</code> — writers
+only in <code>tools/distill_pilot/publish_to_memory.py:125</code>,
+<code>:179</code> and <code>incremental_distill.py:312</code>,
+<code>:317</code>; readers <code>daemon.py:1047</code>,
+<code>recall.py:1571</code>; plus tests and
+<code>tools/org_continuity_snapshot.py</code>.</li>
+<li><code>git grep -n -E '_memory_index_eligible|semantic_status' -- daemon_v33.py</code>
+— no match; control
+<code>git grep -c 'def get_memory_entries' -- daemon_v33.py</code> —
+1.</li>
+<li><code>git grep -n -E 'revoke_learning\(' -- '*.py'</code> (outside
+<code>ops/</code>, <code>runtime/</code>, <code>vtf/</code>) — the
+definition at <code>compass_fleet_memory.py:126</code> and
+<code>tests/test_compass_fleet_memory.py:115</code> only.</li>
+<li><code>git grep -n -E "get\(.supersedes|\[.supersedes.\]" -- '*.py'</code>
+— <code>mcp_server.py:537</code> and <code>recall.py:307</code>, both
+parsing; no filter.</li>
+<li><code>git grep -n -E 'DELETE FROM observations' -- '*.py'</code> —
+no match outside <code>ops/</code>, <code>runtime/</code>,
+<code>vtf/</code>; control
+<code>git grep -c 'INSERT INTO observations' -- compass_http_v09.py</code>
+— 1.</li>
+<li><code>grep -n -E 'reinforce_count|"tier"' daemon.py</code> — only
+<code>daemon.py:2080</code>, the ingest frontmatter keys; the parser at
+<code>:996-1034</code> returns neither.</li>
+<li><code>git ls-files | grep -i -E '(^|/)hooks\.json$'</code> —
+<code>.codex/hooks.json</code> only, outside <code>ops/ali30q</code>,
+<code>runtime/</code> and <code>vtf/</code>.</li>
+<li><code>grep -n -E 'ssu|abbr|single-session' scripts/lmes_metrics.py</code>
+and
+<code>grep -n -E "ssp|'ku'|short" tests/eval_longmemeval_accuracy.py</code>
+— no mapping from abbreviations to <code>question_type</code> values;
+comments only.</li>
+<li><code>git grep -n -E 'arxiv\.org/abs/' -- README.md paper</code> —
+README cites three third-party papers; <code>paper/OUTREACH.md:29</code>
+cites <code>2605.09863</code>, which resolves to the drift paper.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_until|valid_to' -- '*.py'</code>
+— token-table names in <code>mcp_http_server.py</code> only; no validity
+time on memory.</li>
+<li><code>grep -n write_audit compass_http_v09.py</code> — account,
+OAuth, profile, deletion and export events; none on an observation
+write.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/chunxiaoxx/nautilus-compass/commit/7226a703b6daf699da8c18d80d9587812a235e06"><code class="commit-id" title="7226a703b6daf699da8c18d80d9587812a235e06">7226a703…</code></a>
+— first report, at a handoff-notes commit dated 15 December 2026,
+version 3.3.3. Three marks: <code>trust_state</code> on distill cards,
+<code>scope_enforced</code> on the hosted observation API,
+<code>negative_eval</code> on the fleet recall client (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: auto-run surfaces in <code>.claude-plugin/</code>,
+<code>.claude/settings.json</code>, <code>server.json</code> and
+<code>smithery.yaml</code>, and build-time execution in
+<code>package.json</code> and nine <code>conftest.py</code> and
+<code>setup.py</code> files, all under <code>ops/ali30q</code>. Taken
+from the triage ranked pool. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run. The arXiv abstract
+page was read for the paper's title and date.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

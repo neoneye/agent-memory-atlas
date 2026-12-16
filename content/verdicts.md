@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1072 reports.**
+**This page covers all 1073 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10043,3 +10043,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 13,956 lines of Python in `backend/app` plus an 867-line MCP server, and a Vue site of about 31,000 lines; 255 commits from 23 November 2025 to 16 September 2026 by one author; 10 pytest functions, none on memory, and 24 assertion-free scripts. Two engine versions coexist behind a flag with diverging read predicates, and README features (ChromaDB, logarithmic decay, subject-and-predicate supersession, the extension and OpenClaw plugin directories) have no code at this commit.
 - Study when: you want event-dated fact extraction with a model gatekeeper against nearby facts, or a review inbox that keeps captures out of the index until approved.
 - Do not copy when: you need deletes or corrections to hold, a review the agent cannot pass, or tests that pin either.
+
+### [`nautilus-compass`](../systems/nautilus-compass/)
+- Best idea: an admission predicate that keeps unreviewed generated cards on disk and out of the recall index, fed by a review receipt bound by hash to the source, the summary, the anchors and the card it would replace, so a stale review cannot overwrite.
+- Second idea: publication that refuses to overwrite an existing card without a receipt, returns `review_required` with the existing card's digest, archives the replaced bytes by digest and reads the result back.
+- Biggest risk: the predicate is reimplemented per reader; the local daemon and the hook enforce it, while the cloud daemon (`daemon_v33.py`) that serves the one-way-synced copy has only an operator regex.
+- Second risk: recall writes; each MCP recall rewrites up to 20 returned files, Claude Code's own included, and the local daemon's mtime-keyed cache re-embeds them, for a counter the daemon never reads.
+- Most reusable component: `tools/distill_pilot/publish_to_memory.py`, `validate_review` and `publish_document`.
+- Maturity impression: Modified MIT with a hosted-service cap the licensor amended in the file; 3,154 commits from 27 April to 15 December 2026, nearly all by one author; 238 test modules, of which CI runs a fixed list of 35 entries; the core is wrapped in operations packs, run logs and letters wired to the author's machines.
+- Study when: you want generated summaries to wait outside retrieval until a check against their source passes, without deleting them.
+- Do not copy when: you would run more than one reader over the same store, or you plan to cite a retrieval benchmark whose router reads the dataset's question-type label.

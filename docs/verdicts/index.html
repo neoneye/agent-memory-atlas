@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1072 reports.</strong></p>
+<p><strong>This page covers all 1073 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44515,6 +44515,39 @@ gatekeeper against nearby facts, or a review inbox that keeps captures
 out of the index until approved.</li>
 <li>Do not copy when: you need deletes or corrections to hold, a review
 the agent cannot pass, or tests that pin either.</li>
+</ul>
+<h3 id="nautilus-compass"><a
+href="../systems/nautilus-compass/"><code>nautilus-compass</code></a></h3>
+<ul>
+<li>Best idea: an admission predicate that keeps unreviewed generated
+cards on disk and out of the recall index, fed by a review receipt bound
+by hash to the source, the summary, the anchors and the card it would
+replace, so a stale review cannot overwrite.</li>
+<li>Second idea: publication that refuses to overwrite an existing card
+without a receipt, returns <code>review_required</code> with the
+existing card's digest, archives the replaced bytes by digest and reads
+the result back.</li>
+<li>Biggest risk: the predicate is reimplemented per reader; the local
+daemon and the hook enforce it, while the cloud daemon
+(<code>daemon_v33.py</code>) that serves the one-way-synced copy has
+only an operator regex.</li>
+<li>Second risk: recall writes; each MCP recall rewrites up to 20
+returned files, Claude Code's own included, and the local daemon's
+mtime-keyed cache re-embeds them, for a counter the daemon never
+reads.</li>
+<li>Most reusable component:
+<code>tools/distill_pilot/publish_to_memory.py</code>,
+<code>validate_review</code> and <code>publish_document</code>.</li>
+<li>Maturity impression: Modified MIT with a hosted-service cap the
+licensor amended in the file; 3,154 commits from 27 April to 15 December
+2026, nearly all by one author; 238 test modules, of which CI runs a
+fixed list of 35 entries; the core is wrapped in operations packs, run
+logs and letters wired to the author's machines.</li>
+<li>Study when: you want generated summaries to wait outside retrieval
+until a check against their source passes, without deleting them.</li>
+<li>Do not copy when: you would run more than one reader over the same
+store, or you plan to cite a retrieval benchmark whose router reads the
+dataset's question-type label.</li>
 </ul>
         </article>
       </div>

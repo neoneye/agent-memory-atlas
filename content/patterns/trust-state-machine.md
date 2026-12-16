@@ -514,6 +514,8 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [Agora KB](../../systems/agora-kb/) honours its withholding state in one consumer. `MARK_CONTESTED` sets `status: contested`, and the gold standing-context pack admits only `active` notes (`src/agora_kb/curator/apply.py:1841-1850`, `src/agora_kb/core/gold.py:610-655`). `kb_query` scores `contested` the same as `stub` or no status, and its hits carry no status field (`src/agora_kb/core/wiki.py:1612-1624`, `:735-747`). No curator op moves a note out of `contested`, and a merge's declared status is validated and then never applied.
 
+[nautilus-compass](../../systems/nautilus-compass/) keeps its withholding state on disk and puts the check in each reader separately. A `distill-` card is published `unreviewed_j1_only` without a review receipt and `source_reviewed_scoped` only with one bound by SHA-256 to the source, the summary, the anchors and the card it replaces (`tools/distill_pilot/publish_to_memory.py:56-96`, `:125`, `:150-170`). The local daemon and the prompt hook both drop unreviewed distill cards from the recall index while the files stay (`daemon.py:1037-1050`, `recall.py:1566-1584`). The cloud daemon that serves the one-way-synced copy has no such predicate (`daemon_v33.py:992-1016`), and the receipt comes from two models rather than a person.
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.

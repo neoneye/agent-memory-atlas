@@ -1146,6 +1146,20 @@ run, and the sandbox scheduler starts a run after each ten idle minutes
 (<code>src/lib/dream.ts:1428-1463</code>). No committed test runs the
 sweep twice on one memory. <strong>Decay from a base value, or move the
 anchor when you write the decayed one.</strong></p>
+<p><strong><a
+href="../../systems/nautilus-compass/">nautilus-compass</a> writes
+reinforcement into the memory file on every recall and reads it nowhere
+on that path.</strong> MCP <code>recall</code> rewrites up to 20
+returned files to add one to <code>reinforce_count</code> in their
+frontmatter, Claude Code's own memory files included
+(<code>mcp_server.py:293-309</code>, <code>recall.py:1003-1060</code>).
+The daemon's parser returns neither <code>tier</code> nor
+<code>reinforce_count</code>, and the tier weight is off by default
+(<code>daemon.py:996-1034</code>, <code>:333</code>). The rewrite
+changes mtime, and the local daemon's vector cache is keyed on mtime, so
+each recalled card is re-embedded on the next scan
+(<code>daemon.py:1212</code>); the cloud daemon added a content-hash
+check for exactly that cost.</p>
 <p><strong><a href="../../systems/ljftwq-dev-agent-memory-engine/">Agent
 Memory Engine (ljftwq-dev)</a> types its decay and reinforces everything
 it returns.</strong> Strength is

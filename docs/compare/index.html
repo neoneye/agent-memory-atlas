@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1072, generated from each report's frontmatter —
+1073, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1072, generated from each report's frontmatter —
+1073, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1072, generated from each report's frontmatter —
+1073, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1072, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1073, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1072, generated from each report's frontmatter —
+1073, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1072 systems by the seven mechanisms
+filters all 1073 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -31205,6 +31205,61 @@ doctrine</td>
 has, and it is the wider audience of the two</td>
 </tr>
 <tr>
+<td><a
+href="../systems/nautilus-compass/"><code>nautilus-compass</code></a></td>
+<td>A Markdown card with flat frontmatter in Claude Code's per-project
+auto-memory folder: Claude Code's own feedback and reference files,
+session cards written by ingest_obs or a Stop-hook distiller, distill
+cards from a review pipeline, daemon ingest files and fleet capsules. A
+separate hosted SQLite table holds JSON observations per user</td>
+<td>~/.claude/projects/{project}/memory/*.md as the store; per-project
+pickled BGE-m3 vectors and chunk vectors keyed by path and mtime in the
+plugin cache; a SQLite file of users, agents, observations and audit_log
+for the hosted API</td>
+<td>BGE-m3 cosine over every eligible card with a 0.35 floor, optional
+BM25 and chunk RRF (off by default), a cross-encoder rerank the
+production launch scripts switch on, top 5 plus every card under 24
+hours old as fresh_extra; the hosted API reads the user's newest rows
+and scores them with the daemon or by substring</td>
+<td>Claude Code writes its own memory files; the agent calls ingest_obs,
+which writes one session card per call; a Stop hook can distil the last
+30 turns through an LLM into a session card; a scheduled pipeline
+publishes distill cards only with a review receipt; recall itself
+rewrites each returned file to bump reinforce_count</td>
+<td>No delete tool on the MCP surface. forget_at hides a card from the
+daemon once passed; supersedes is written on deletion declarations and
+read by nothing; the hosted account delete soft-deletes the user row and
+no path in the tree deletes observations; the cloud sync never
+deletes</td>
+<td>A directory per project; MCP recall takes an explicit, environment
+or most recently modified project, and scope=user unions every directory
+under the user's home; hosted token grants name projects; the hosted
+observation API filters rows on the user_id in the verified JWT</td>
+<td>A Claude Code plugin with a UserPromptSubmit hook, an 18-tool stdio
+MCP server that also serves TCP with TLS and tokens, a hosted Streamable
+HTTP MCP with self-service tokens, a FastAPI REST service, an A2A
+adapter, a Cursor extension and an npm wrapper</td>
+<td>A resident daemon re-embeds changed files on each scan; on the
+author's machine launchd runs the daemon, a two-hourly distill job and a
+15-minute two-model review worker; an ops script copies memory files to
+the cloud host one way</td>
+<td>distill cards need semantic_status source_reviewed_scoped to be
+recalled, set only with a receipt from a two-model review; session cards
+are recalled only when the distiller or the agent labelled them drift
+red; fact_status measured, inferred or heard is shown beside a hit and
+filters nothing</td>
+<td>An admission gate that keeps unreviewed generated cards on disk and
+out of recall; a review receipt bound by SHA-256 to the source, the
+summary, the anchors and the card it replaces, so a stale review cannot
+overwrite; atomic publication with read-back; fail-closed project grants
+on the hosted routes</td>
+<td>The cloud daemon lacks the admission gate the local one enforces;
+recall rewrites the files it returns and the daemon re-embeds them; the
+revoke tombstone counts only inside one top-k and is lost across the
+bridge to the file store; the headline benchmark routes on the dataset's
+question-type label and its rows are not committed</td>
+</tr>
+<tr>
 <td><a href="../systems/neko/"><code>neko</code></a></td>
 <td>A fact, reflection or persona entry with a scope and a source;
 reflections and persona entries also carry independent reinforcement and
@@ -49325,7 +49380,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>102 of 1072:</em> <a
+<p><em>102 of 1073:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -49431,7 +49486,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>276 of 1072:</em> <a
+<p><em>277 of 1073:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -49608,7 +49663,8 @@ href="../systems/mnemosyne-28naem-del/"><code>mnemosyne-28naem-del</code></a>,
 href="../systems/muninn/"><code>muninn</code></a>, <a
 href="../systems/muninndb/"><code>muninndb</code></a>, <a
 href="../systems/musclememory/"><code>musclememory</code></a>, <a
-href="../systems/neoth/"><code>neoth</code></a>, <a
+href="../systems/nautilus-compass/"><code>nautilus-compass</code></a>,
+<a href="../systems/neoth/"><code>neoth</code></a>, <a
 href="../systems/neural-memory/"><code>neural-memory</code></a>, <a
 href="../systems/neuralmind/"><code>neuralmind</code></a>, <a
 href="../systems/no-human/"><code>no-human</code></a>, <a
@@ -49717,7 +49773,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>188 of 1072:</em> <a
+<p><em>188 of 1073:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -49916,7 +49972,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>492 of 1072:</em> <a
+<p><em>493 of 1073:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -50249,7 +50305,8 @@ href="../systems/muse-brain/"><code>muse-brain</code></a>, <a
 href="../systems/mushroomdb/"><code>mushroomdb</code></a>, <a
 href="../systems/mwe-mcp/"><code>mwe-mcp</code></a>, <a
 href="../systems/nanoclaw/"><code>nanoclaw</code></a>, <a
-href="../systems/neko/"><code>neko</code></a>, <a
+href="../systems/nautilus-compass/"><code>nautilus-compass</code></a>,
+<a href="../systems/neko/"><code>neko</code></a>, <a
 href="../systems/neo-agent-brain/"><code>neo-agent-brain</code></a>, <a
 href="../systems/neo4j-agent-memory/"><code>neo4j-agent-memory</code></a>,
 <a href="../systems/neurakeep/"><code>neurakeep</code></a>, <a
@@ -50434,7 +50491,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>360 of 1072:</em> <a
+<p><em>360 of 1073:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -50810,7 +50867,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>135 of 1072:</em> <a
+<p><em>135 of 1073:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -50950,7 +51007,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>737 of 1072:</em> <a
+<p><em>738 of 1073:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -51437,7 +51494,8 @@ href="../systems/mushroomdb/"><code>mushroomdb</code></a>, <a
 href="../systems/mwe-mcp/"><code>mwe-mcp</code></a>, <a
 href="../systems/nano-brain/"><code>nano-brain</code></a>, <a
 href="../systems/nanoclaw/"><code>nanoclaw</code></a>, <a
-href="../systems/neko/"><code>neko</code></a>, <a
+href="../systems/nautilus-compass/"><code>nautilus-compass</code></a>,
+<a href="../systems/neko/"><code>neko</code></a>, <a
 href="../systems/neo-agent-brain/"><code>neo-agent-brain</code></a>, <a
 href="../systems/neoth/"><code>neoth</code></a>, <a
 href="../systems/neurakeep/"><code>neurakeep</code></a>, <a
@@ -51733,8 +51791,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-737 repositories of
-1072 assert that particular material must
+738 repositories of
+1073 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -51807,7 +51865,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1072 is the real figure for the second kind, and
+of 1073 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

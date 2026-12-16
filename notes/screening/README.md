@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1071 of 1072 screened at the report's current pin.**
+**Progress: 1072 of 1073 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 519 |
+| Repositories with an auto-run surface (`RUNS`) | 520 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 474 |
-| Repositories with build-time execution (`EXEC`) | 759 |
+| Repositories with build-time execution (`EXEC`) | 760 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -360,6 +360,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`mwe-mcp`](../../content/systems/mwe-mcp.md) | `server.json` |
 | [`nano-brain`](../../content/systems/nano-brain.md) | `.claude/hooks/`, `.claude/settings.json`, `.opencode/` |
 | [`nanoclaw`](../../content/systems/nanoclaw.md) | `.claude/settings.json`, `.mcp.json` |
+| [`nautilus-compass`](../../content/systems/nautilus-compass.md) | `.claude-plugin/`, `.claude/settings.json`, `server.json`, `smithery.yaml` |
 | [`nemoclaw`](../../content/systems/nemoclaw.md) | `.gitmodules` |
 | [`neurakeep`](../../content/systems/neurakeep.md) | `server.json` |
 | [`neural-memory`](../../content/systems/neural-memory.md) | `.claude-plugin/`, `.claude-plugin/plugin.json` |

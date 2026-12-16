@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **1072 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **1073 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -768,6 +768,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/nano-brain/"><span class="az-id">nano-brain</span><span class="az-what">Postgres document memory beside a code graph</span><code class="az-repo">nano-step/nano-brain</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/nanobot/"><span class="az-id">nanobot</span><span class="az-what">Dual-cursor file memory</span><code class="az-repo">HKUDS/nanobot</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/nanoclaw/"><span class="az-id">NanoClaw</span><span class="az-what">Container-isolated agent host</span><code class="az-repo">nanocoai/nanoclaw</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
+<li><a class="az-row" href="../systems/nautilus-compass/"><span class="az-id">nautilus-compass</span><span class="az-what">A Claude Code memory plugin that embeds the auto-memory folder and admits cards to recall by name and status</span><code class="az-repo">chunxiaoxx/nautilus-compass</code><span class="az-caps"><span class="az-cap">Trust state</span><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/nemoclaw/"><span class="az-id">NemoClaw</span><span class="az-what">Memory as an operand</span><code class="az-repo">NVIDIA/NemoClaw</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/neo-agent-brain/"><span class="az-id">Neo Agent Brain (Memory Core)</span><span class="az-what">Turn-level memory for a multi-model maintainer team</span><code class="az-repo">neomjs/neo-agent-brain</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/neo4j-agent-memory/"><span class="az-id">Neo4j Agent Memory</span><span class="az-what">Memory of its own reasoning</span><code class="az-repo">neo4j-labs/agent-memory</code><span class="az-caps"><span class="az-cap">Bi-temporal</span><span class="az-cap">Scope enforced</span></span></a></li>
