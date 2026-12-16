@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1051 reports.**
+**This page covers all 1052 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9833,3 +9833,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 21,610 lines of Python in 108 files, 111 commits from 24 August to 6 November 2026, version 0.7.11; 714 test functions in 65 files, CI on two Python versions against a MongoDB replica set, though the shared fixture turns the audience requirement off. No paper; the README's model table has no committed run output. Three marks.
 - Study when: a bot serves several channels or rooms with different readers, and the failure that hurts is repeating something to someone who could not have seen it.
 - Do not copy when: memory must be correctable so that a retracted value stays retracted, or auditable across automatic retirements, or queried in world time.
+
+### [`superbrain`](../systems/superbrain/)
+- Best idea: **a fail-closed project filter tested at the hook.** The slug comes from the working directory's git root, never from the model; a note whose `notes.project` is `NULL` is treated as foreign; and `tests/sbRecallProjectScope.test.ts:57-66` runs the real `UserPromptSubmit` hook as a subprocess and asserts its output names one project and not the other (`src/recall.ts:33-36`, `bin/sb-recall.ts:31-41`).
+- Second idea: capture with no model and distillation at the host's own boundaries: a hook appends prompts and commands, a deterministic salience scorer flags commits, write bursts and pushback, and a detached, lock-serialised `claude -p` runs only at compaction, session end or a flagged stop, advancing a byte cursor after it writes (`src/salience.ts:30-64`, `bin/sb-checkpoint.ts:29-65`, `src/distillRun.ts:456-466`).
+- Biggest risk: **the filter excludes what the router writes without a project.** Lessons and person notes get no `project`, the index copies `NULL`, and only a sentinel-guarded one-time backfill ever writes `global`; a version-change reindex resets backfilled rows, so scoped recall never returns a lesson (`src/router.ts:98-140`, `src/indexer.ts:39-48`, `:80-98`).
+- Second risk: the isolation the README promises is narrower in code. Slot B of the session-start brief runs unscoped, pinned by a test; every daily note rides the reserved background slice; two repositories with the same root basename share a scope; and the vault dedup ignores the project it is passed (`src/sessionDigest.ts:61`, `src/searchIndex.ts:194-198`, `src/projectDetect.ts:132-134`, `src/distillRun.ts:331`).
+- Most reusable component: `hybridRecallWithProject` with its 75/25 split, a scoped foreground and a reserved background that is never starved, plus RRF, decay and an archive penalty, in about 300 lines (`src/recall.ts`).
+- Maturity impression: MIT, 6,268 lines of TypeScript under `src` and 955 under `bin`, 72 commits from 19 May to 12 June 2026, version 0.11.0; 148 vitest files of 14,586 lines and a CI gate that rebuilds and diffs the committed `dist/` the hooks run.
+- Study when: you are building Claude Code memory on hooks and want capture that cannot stall a turn, bounded per-prompt injection, and scope tests at the hook rather than the library.
+- Do not copy when: you need correction with identity, a record of why a note was believed, or a scope boundary that holds across every read path; status is written `active` and never read, the rejects file is never shown to the extractor, and the scope key is a basename.

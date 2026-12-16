@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Claude Code plugin that captures
+sessions with hooks, distils them into an Obsidian vault with claude -p,
+and injects project-scoped hybrid recall every prompt.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="SuperBrain — Agent Memory Atlas">
+    <meta property="og:description" content="A Claude Code plugin that
+captures sessions with hooks, distils them into an Obsidian vault with
+claude -p, and injects project-scoped hybrid recall every prompt.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SuperBrain — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Claude Code plugin that
+captures sessions with hooks, distils them into an Obsidian vault with
+claude -p, and injects project-scoped hybrid recall every prompt.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>SuperBrain — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "SuperBrain",
+      "description": "A Claude Code plugin that captures sessions with hooks, distils them into an Obsidian vault with claude -p, and injects project-scoped hybrid recall every prompt.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Claude Code plugin that distils sessions
+into an Obsidian vault and recalls it on every prompt, scoped by
+project</p>
+          <h1>SuperBrain</h1>
+          <p class="document-deck">A Claude Code plugin that captures
+sessions with hooks, distils them into an Obsidian vault with claude -p,
+and injects project-scoped hybrid recall every prompt.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/m3talux/superbrain">
+              <span>Source</span>
+              <strong>m3talux/superbrain</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/m3talux/superbrain/commit/571a73886c61551e8a2b5953de6e6c6c0cf4e2e4" title="571a73886c61551e8a2b5953de6e6c6c0cf4e2e4">
+              <span>Analyzed revision</span>
+              <code>571a7388…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/m3talux--superbrain" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>m3talux--superbrain</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json; the vendored static-embedding
+code carries its own MIT notice in src/staticEmbed/LICENSE.attribution;
+no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>6,268
+lines of TypeScript in 65 modules under src and 955 in 12 hook and CLI
+entry points under bin, plus 2,312 in eight one-off migration scripts;
+the compiled dist/ that the hooks run is committed beside
+it</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>72
+commits on main from 19 May to 12 June 2026; version 0.11.0,
+pre-1.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>148
+vitest files, 14,586 lines with helpers, 913 it() cases by a line count;
+CI runs typecheck, build, the suite and a diff proving the committed
+dist/ rebuilds</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>SuperBrain is a Claude Code plugin that turns each session into notes
+in an Obsidian vault and feeds them back on every prompt. Hooks log what
+the user typed and which tools ran, with no model; at a checkpoint a
+detached <code>claude -p</code> distils the log into decisions, gotchas,
+lessons, people and preferences. The notable part is the read: a project
+slug taken from the working directory is a fail-closed filter on
+per-prompt recall, tested at the hook. The weak part is what falls
+outside the slug. Lessons and person notes carry no project, so the
+filter that keeps other projects out keeps them out too.</p>
+<p>The design is single-user and local: no daemon, no server, no API key
+beyond Claude Code's own login. Correction is whatever a person does to
+a Markdown file. Nothing in the tree models whether a note is still
+true.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is a Markdown note the distiller chose to
+keep.</strong> The raw material is a per-session event log of the user's
+prompts, tool names, Bash commands, file paths and working directories
+(<code>bin/sb-observe.ts:30-39</code>). The agent's replies and tool
+output are not in it: <code>appendEvent</code> has two callers, both in
+that hook. A distillation prompt sets per-kind bars: a decision needs
+explicit deliberation, a gotcha a reproduced and diagnosed bug, a lesson
+user pushback that generalises (<code>src/distillRun.ts:144-154</code>).
+Empty output is declared the normal case.</p>
+<p><strong>What the model returns is written, not judged.</strong> The
+router maps each item to a path and frontmatter, always
+<code>status: active</code> (<code>src/router.ts:73-187</code>). Two
+checks stand between the envelope and the vault. A top-1 vector lookup
+drops an item whose nearest chunk has cosine at or above 0.85
+(<code>src/distillRun.ts:325-365</code>,
+<code>src/distillDedup.ts:72-86</code>). A template classifier coerces a
+malformed decision to a lesson or a capture rather than refusing it
+(<code>src/distillRun.ts:366-403</code>). Either outcome is appended to
+<code>meta/distill-rejects.md</code>.</p>
+<p><strong>Nothing moves a note between states.</strong>
+<code>status</code> accepts <code>active|paused|done|archived</code> at
+validation (<code>src/frontmatter.ts:4</code>, <code>:52-57</code>); the
+router writes only <code>active</code>, the index does not store it, and
+recall does not read it. A note stops being recalled in three ways. It
+ages under a 90-day decay (<code>src/recall.ts:293-299</code>). It is
+pushed into a quarterly <code>projects/_archive/</code> file, ranked at
+0.1, when its project note passes 32 KB
+(<code>src/vaultWriter.ts:53-120</code>). Or a person deletes or edits
+it in Obsidian, and the next reconcile drops or reindexes it
+(<code>src/indexer.ts:158-189</code>).</p>
+<p><strong>Preferences are the one belief the system
+reconciles.</strong> When a lesson qualifies, the model is told to emit
+the whole preferences document, with the new rule merged and
+contradictions resolved newest-wins
+(<code>src/distillRun.ts:174-176</code>). The router replaces
+<code>meta/preferences.md</code> wholesale
+(<code>src/router.ts:142-148</code>). A rule naming a known project is
+demoted into that project's note
+(<code>src/distillRun.ts:287-308</code>). A hand edit survives only if
+the next model call keeps it.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — SuperBrain's write-to-recall path; the project filter that keeps other repositories out also keeps out every note written without a project</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: SuperBrain&#39;s write-to-recall path; the project filter that keeps other repositories out also keeps out every note written without a project
+flowchart TD
+  hooks[&quot;PostToolUse and&lt;br/&gt;UserPromptSubmit hooks&lt;br/&gt;no model&quot;]
+  hooks --&gt; log[&quot;sessions/sid.ndjson&lt;br/&gt;prompts, tools, commands,&lt;br/&gt;paths, salience markers&quot;]
+  log --&gt; cp{&quot;PreCompact, SessionEnd,&lt;br/&gt;or Stop after a marker&quot;}
+  cp --&gt; distill[&quot;Detached claude -p&lt;br/&gt;Sonnet 4.6, one envelope&quot;]
+  distill --&gt; dedup{&quot;Top-1 vector match&lt;br/&gt;cosine 0.85 or more,&lt;br/&gt;any project&quot;}
+  dedup --&gt;|&quot;match&quot;| rej[&quot;meta/distill-rejects.md&lt;br/&gt;appended, no extractor&lt;br/&gt;reads it&quot;]
+  dedup --&gt;|&quot;no match&quot;| note[&quot;Vault note&lt;br/&gt;status active&quot;]
+  note --&gt; idx[&quot;index.db notes.project&lt;br/&gt;from frontmatter only&quot;]
+  rej -.-&gt;|&quot;reconcile walk&quot;| idx
+  idx --&gt; hook{&quot;Per-prompt hook&lt;br/&gt;slug = git-root&lt;br/&gt;basename&quot;}
+  hook --&gt;|&quot;75 percent&quot;| fg[&quot;project = slug or global&lt;br/&gt;NULL excluded&quot;]
+  hook --&gt;|&quot;25 percent&quot;| bg[&quot;project global, every&lt;br/&gt;daily note, preferences&quot;]
+  fg ~~~ lost
+  lost[&quot;Lessons, people,&lt;br/&gt;unscoped decisions:&lt;br/&gt;NULL, never returned&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>SuperBrain is a Claude Code plugin with no long-lived process. Six
+hook events in <code>hooks/hooks.json</code> run Node scripts from
+<code>dist/bin/</code>; <code>.mcp.json</code> starts a stdio MCP server
+on demand. The hooks run the compiled <code>dist/</code>, which is
+committed, and CI's last step diffs a fresh build against it
+(<code>.github/workflows/ci.yml</code>). Everything durable is under
+<code>~/.superbrain</code> (<code>src/paths.ts:12-28</code>), unless
+<code>/superbrain:adopt</code> records another vault path.</p>
+<ul>
+<li><strong>Vault</strong> (<code>~/.superbrain/vault</code>):
+<code>projects/</code>, <code>decisions/</code>, <code>lessons/</code>,
+<code>people/</code>, <code>capture/</code>, <code>daily/</code>,
+<code>sessions/</code>, <code>meta/</code>, all Markdown with YAML
+frontmatter.</li>
+<li><strong>Telemetry beside it</strong>: per-session NDJSON, byte
+cursors, salience state, pending flags, daily JSON state, transcript
+snapshots, locks, a failure sentinel and append-only logs for skips,
+injects and inject token counts.</li>
+<li><strong>Index</strong> (<code>index.db</code>): <code>notes</code>,
+<code>chunks</code>, an FTS5 table, a <code>vec0</code> table of int8
+vectors and a <code>vault_edges</code> table
+(<code>src/searchIndex.ts:73-102</code>,
+<code>src/edges.ts:42-52</code>). It is derived and rebuildable from the
+vault.</li>
+<li><strong>Embedding</strong>: <code>minishlab/potion-base-8M</code>, a
+256-dimension static model, fetched once from HuggingFace and run in
+pure JavaScript (<code>src/embed.ts:4-5</code>,
+<code>src/staticEmbed/modelCache.ts:11</code>). The README still says
+MiniLM (<code>README.md:106</code>).</li>
+</ul>
+<p>Concurrency is a directory lock per job with a token so only its
+owner releases it (<code>src/lockfile.ts</code>), WAL with a 10-second
+busy timeout on the index (<code>src/searchIndex.ts:109-114</code>), and
+a compare-and-swap writer for notes
+(<code>src/atomicWrite.ts:25-46</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs between sessions. Installation is two
+<code>/plugin</code> commands; the first session runs
+<code>npm ci</code> and rebuilds <code>better-sqlite3</code> in the
+background, so capture starts from the second
+(<code>bin/sb-session-start.ts:23-26</code>). Storing needs no key, but
+distilling spends Claude Code subscription or API quota on a hardcoded
+<code>claude-sonnet-4-6</code> (<code>src/model.ts:6-8</code>). It runs
+fully local apart from that call and the one-time model download. The
+vault is plain Markdown a person can read, fix and put under git; the
+index rebuilds itself from it.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>sb-observe</code> appends one event
+per prompt or tool call and scores it
+(<code>bin/sb-observe.ts:21-45</code>). <code>scoreEvent</code> raises a
+marker for a pushback regex, a <code>git commit</code>, a
+working-directory switch or five writes, and sets a pending flag
+(<code>src/salience.ts:24</code>, <code>:30-64</code>). The prompt hook
+also appends a one-line turn log to a vault session note
+(<code>bin/sb-recall.ts:16</code>,
+<code>src/sessionNote.ts:76-80</code>).</li>
+<li><strong>Checkpoint.</strong> <code>sb-checkpoint</code> acts on
+<code>PreCompact</code> and <code>SessionEnd</code>, and on
+<code>Stop</code> only with a pending flag
+(<code>bin/sb-checkpoint.ts:29</code>). It copies the transcript, takes
+the <code>distill</code> lock or leaves a <code>needs-distill</code>
+flag, and spawns a detached <code>sb-distill</code>
+(<code>:31-65</code>).</li>
+<li><strong>Distil.</strong> <code>distillSession</code> reads the
+NDJSON delta from the byte cursor, skips a low-signal delta locally, and
+advances the cursor after writing
+(<code>src/distillRun.ts:456-466</code>, <code>:222-234</code>).
+<code>getEnvelope</code> sends the prompt, the delta and the current
+preferences on stdin (<code>:198-210</code>). The call is
+<code>claude --model claude-sonnet-4-6 -p</code> with a 180-second
+timeout (<code>src/claudeCli.ts:8-42</code>).</li>
+<li><strong>Route and write.</strong> <code>distillFromEvents</code>
+fills <code>project</code> from the session's single working directory
+when absent, resolves links to existing notes, dedups, classifies,
+writes and indexes each item inline
+(<code>src/distillRun.ts:269-423</code>). <code>writeNote</code> refuses
+paths outside the vault or not ending <code>.md</code>
+(<code>src/vaultWriter.ts:18-34</code>).</li>
+<li><strong>Daily and project rebuild.</strong> After the items, the
+day's per-session entry is upserted and
+<code>daily/&lt;date&gt;.md</code> rebuilt and replaced; touched project
+indexes are rebuilt (<code>src/distillRun.ts:424-449</code>,
+<code>src/dailyNote.ts:12-38</code>).</li>
+<li><strong>Retrieval.</strong> <code>hybridRecall</code> embeds the
+query, runs BM25 and KNN, and routes to the scoped or unscoped path
+(<code>src/recall.ts:38-60</code>).</li>
+<li><strong>Injection.</strong> The prompt hook injects five pointers, a
+preference core and every tenth turn a mini-brief
+(<code>bin/sb-recall.ts:40-93</code>). The session-start hook runs
+<code>appendDigest</code>'s four slots
+(<code>src/sessionDigest.ts:15-118</code>).</li>
+<li><strong>Manual write.</strong> <code>/superbrain:inject</code>
+writes short input verbatim to <code>capture/</code> and sends longer
+input through an inject distiller, stamping <code>source: inject</code>
+(<code>src/injectRun.ts:48-54</code>, <code>:73-85</code>).</li>
+<li><strong>Reconcile.</strong> At session start, debounced to ten
+minutes, a detached <code>sb-reconcile</code> reindexes everything once
+per version, reconciles the vault by hash, sweeps orphaned sessions and
+runs the daily session GC (<code>bin/sb-reconcile.ts:25-48</code>,
+<code>src/reconcileGate.ts:7-19</code>).</li>
+<li><strong>MCP.</strong> <code>superbrain_search</code> takes
+<code>query</code>, <code>k</code> up to 20 and optional
+<code>project</code>, <code>type</code>, <code>since</code> and
+<code>role</code> (<code>bin/sb-mcp.ts:18-31</code>,
+<code>src/mcpSearch.ts:5-21</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>vault/&lt;kind&gt;/&lt;date&gt;-&lt;slug&gt;.md      decisions, lessons, capture: created per item
+vault/projects/&lt;slug&gt;.md           facts and gotchas as dated sections under &quot;## Recent activity&quot;
+vault/projects/_archive/&lt;slug&gt;-&lt;YYYY&gt;-Q&lt;n&gt;.md   overflow, type summary
+vault/meta/preferences.md          one document, replaced whole
+vault/meta/preferences-core.md     imperative lines from it, 250 tokens
+vault/meta/distill-rejects.md      &quot;## &lt;ts&gt; — proposed &lt;kind&gt; rejected&quot;, last 200 kept
+frontmatter: type, status, project?, created, updated, superbrain, session_id?, agent_role?, parent_session_id?, source?
+index.db notes(rel_path, mtime, hash, project, created, note_type, agent_role, generated)
+index.db chunks(id, rel_path, heading_path, anchor, text) + chunks_fts + vec_chunks(int8[256])
+index.db vault_edges(from_path, to_path, kind)</code></pre>
+<p><strong>Scope lives in two places that are written
+separately.</strong> The frontmatter <code>project</code> is set by the
+router for decisions, project facts, gotchas and captures when the item
+or the session supplies one (<code>src/router.ts:86</code>,
+<code>:94</code>, <code>:115</code>, <code>:180</code>). Lessons and
+person notes get none (<code>:98-104</code>, <code>:120-140</code>). The
+index copies it from frontmatter on every upsert, so a note without one
+is <code>NULL</code> in <code>notes.project</code>
+(<code>src/indexer.ts:39-48</code>,
+<code>src/searchIndex.ts:152</code>). The only code that writes
+<code>'global'</code> into the index is a one-time backfill behind a
+sentinel (<code>src/indexer.ts:80-88</code>, <code>:111-156</code>).</p>
+<p><strong>The edges table has a writer and no reader.</strong>
+<code>deriveEdges</code> records project, daily, related and
+<code>supersedes</code> edges from frontmatter, and the indexer
+refreshes them on every upsert (<code>src/edges.ts:9-40</code>,
+<code>src/indexer.ts:36</code>, <code>:49</code>). The only query of the
+table outside its own module is a <code>COUNT(*)</code> in a migration
+probe (<code>src/migrationDetect.ts:78</code>). No code writes
+<code>superseded_by</code>.</p>
+<p>Temporal fields are <code>created</code> and <code>updated</code>,
+both dates. A project note's dated section heading is the item's date,
+which is what the archiver sorts by. There is no validity interval.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Per-prompt recall is hybrid and scoped by the working
+directory.</strong> <code>resolveProjectSlug</code> classifies the cwd,
+asks <code>git rev-parse --show-toplevel</code>, and returns the
+lowercased basename of the root
+(<code>src/sessionProject.ts:13-35</code>,
+<code>src/projectDetect.ts:132-134</code>). With a slug,
+<code>hybridRecallWithProject</code> gives 75% of <code>k</code> to a
+foreground that runs both arms and drops any hit whose
+<code>notes.project</code> is neither the slug nor <code>global</code>.
+<code>NULL</code> counts as foreign (<code>src/recall.ts:33-36</code>,
+<code>:106-121</code>, <code>:214</code>, <code>:239</code>,
+<code>:273</code>). The other 25% is reserved for a background query
+whose candidates are filtered to <code>project = 'global'</code>, any
+path under <code>daily/</code>, or <code>meta/preferences.md</code>
+(<code>src/searchIndex.ts:180-243</code>), topped up by recency
+(<code>src/recall.ts:127-160</code>).</p>
+<p><strong>Ranking is RRF with three multipliers.</strong> Reciprocal
+rank at c=60, then 2x for the current project or <code>global</code>,
+<code>exp(-ageDays/90)</code> and 0.1 for any <code>_archive</code> path
+(<code>src/searchIndex.ts:66-71</code>,
+<code>src/recall.ts:268-291</code>). A vector hit past distance 1.0 is
+cut when BM25 also returned something
+(<code>src/recall.ts:81-83</code>). Notes flagged <code>generated</code>
+never pass (<code>:179</code>).</p>
+<p><strong>Injection is small and bounded.</strong> Five pointers with
+160-character excerpts (<code>src/recall.ts:20-25</code>), a preference
+core of at most 150 tokens, and every tenth turn a 200-token mini-brief
+(<code>src/injectBudget.ts:1-15</code>,
+<code>src/injectWindow.ts:8-11</code>). Pointers already injected in the
+session are excluded (<code>bin/sb-recall.ts:31</code>,
+<code>:62</code>). The text arrives as the hook's
+<code>additionalContext</code>, after the conversation prefix. The
+README calls this path <em>"BM25 pointers … (no model load)"</em>
+(<code>README.md:102</code>); <code>hybridRecall</code> embeds the query
+on every call (<code>src/recall.ts:47-50</code>).</p>
+<p><strong>The session-start brief runs one scoped and one unscoped
+query.</strong> Slot A recalls five notes with the project slug as both
+query and filter; slot B recalls three with the slug as query and no
+filter (<code>src/sessionDigest.ts:37-78</code>). A test fixes slot B as
+unscoped (<code>tests/sessionStartDigest.test.ts:66-78</code>). The
+README says the session brief is filtered to the repo and that one
+project's notes never surface in another
+(<code>README.md:103</code>).</p>
+<p><strong>The MCP search is vault-wide unless the model names a
+project.</strong> <code>handleSearch</code> sets
+<code>projectSlug</code> only from the tool's <code>project</code>
+argument (<code>src/mcpSearch.ts:9-14</code>), as the README states
+(<code>README.md:103</code>).</p>
+<p>Failure modes that follow from the code:</p>
+<ul>
+<li>A lesson, a person note or a decision with no project is excluded
+from the foreground as <code>NULL</code> and from the background as not
+<code>global</code>. Neither the per-prompt hook nor slot A returns it
+once the one-time backfill has run. The reindex on every version change
+resets backfilled rows to <code>NULL</code> too, because it rereads
+frontmatter (<code>src/indexer.ts:90-98</code>). The test at
+<code>tests/recall.test.ts:149-157</code> asserts the exclusion as
+intended.</li>
+<li>Two repositories whose roots share a basename share a slug and so a
+scope. The resolver's comment says the git root eliminates collisions
+between two repositories named <code>web</code> under different parents
+(<code>src/sessionProject.ts:7-9</code>); the slug is still the
+basename.</li>
+<li>Daily notes, which list every session's digest, threads and routed
+links for the day, are in every project's background slice.</li>
+<li><code>meta/distill-rejects.md</code> has no frontmatter, so the
+reconcile walk indexes it with a <code>NULL</code> project; the walk
+excludes only <code>.trash</code>, <code>.obsidian</code>,
+<code>.git</code>, <code>node_modules</code> and <code>sessions</code>
+(<code>src/indexer.ts:13</code>). Rejected excerpts are then candidates
+for any unscoped search.</li>
+</ul>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Capture is synchronous and cheap; distillation is deferred
+and detached.</strong> The observe hook is <code>async</code> in
+<code>hooks/hooks.json</code> and does one or two appends and a small
+state write. The checkpoint hook returns after spawning the distiller
+(<code>bin/sb-checkpoint.ts:62-72</code>). A note becomes retrievable as
+soon as its item is written, because <code>distillFromEvents</code>
+indexes inline (<code>src/distillRun.ts:404-406</code>). The lag is from
+the moment to the next checkpoint: a marker-carrying <code>Stop</code>,
+a compaction, or the session's end. A checkpoint that finds the lock
+held leaves a flag for the next sweep.</p>
+<p><strong>Each item is the model's judgement, and nothing checks it
+beyond shape.</strong> The dedup asks the index for one nearest chunk,
+re-embeds that chunk's text, and compares cosine
+(<code>src/distillRun.ts:328-346</code>). The <code>project</code> and
+<code>type</code> options the dedup passes arrive as <code>_opts</code>
+and are ignored (<code>:331</code>), so a decision can be dropped as a
+duplicate of another project's. The classifier reroutes a decision
+titled with <code>shipped</code>, <code>learned</code>,
+<code>always</code> or <code>never</code> and validates the template
+(<code>src/classification.ts:15-45</code>).</p>
+<p><strong>Writes append or create; preferences and daily notes
+replace.</strong> <code>writeNote</code> treats <code>create</code> and
+<code>append</code> alike once a file exists: it appends a timestamped
+section unless the normalised body is already a substring
+(<code>src/vaultWriter.ts:136-154</code>). Project notes append under
+<code>## Recent activity</code> with archive-on-overflow
+(<code>:53-120</code>). <code>replace</code> overwrites unless the body
+is unchanged, keeping <code>created</code> (<code>:36-48</code>).</p>
+<p><strong>A write that loses its compare-and-swap is reported as
+written.</strong> <code>casWrite</code> returns
+<code>{ ok: false }</code> after five contended attempts
+(<code>src/atomicWrite.ts:41-46</code>). Both <code>writeNote</code>
+call sites discard that result and return <code>ok: true</code>
+(<code>src/vaultWriter.ts:59-93</code>, <code>:141-154</code>), so the
+caller indexes the path and counts the note.</p>
+<p><strong>Forgetting is a person's edit.</strong> Session files and
+vault session notes are pruned after 30 days, the notes to
+<code>.trash</code> (<code>src/sessionGc.ts:39-132</code>,
+<code>bin/sb-reconcile.ts:47-48</code>). Nothing else deletes. Distilled
+notes stay until a person removes them, and the next reconcile drops
+them from the index.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<ul>
+<li><strong>Write path:</strong> no model on the turn. One Sonnet call
+per checkpoint with a non-trivial delta, carrying the full distill
+prompt, the delta and the whole preferences document. A skip rule
+declines empty or low-signal deltas locally
+(<code>src/distillRun.ts:222-234</code>).</li>
+<li><strong>Per item:</strong> two embeddings and a KNN for dedup, then
+chunk embeddings for indexing, all local.</li>
+<li><strong>Background:</strong> each session start, debounced to ten
+minutes, rehashes every vault file; each version change re-embeds the
+vault.</li>
+<li><strong>Read path:</strong> one query embedding and four index
+queries per prompt; at most five short excerpts and the preference core
+injected.</li>
+</ul>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The model has little agency over memory. It never writes a note
+directly: there is no write tool, and the vault is written by the
+distiller child. It reads through two MCP tools and a skill that tells
+it to search before answering from scratch
+(<code>skills/superbrain-recall/SKILL.md</code>). Recall arrives unasked
+on every prompt and at session start, compaction included, because
+<code>PreCompact</code> also runs the session-start hook
+(<code>hooks/hooks.json</code>).</p>
+<p>The person has four commands: <code>inject</code> to record something
+unseen, <code>discover</code> to map a repository into a project note
+once, and <code>migrate</code> or <code>adopt</code> for an existing
+vault (<code>commands/</code>). Child processes set
+<code>SUPERBRAIN_CHILD=1</code>, and every hook exits on it, so the
+distiller's own <code>claude -p</code> session does not capture itself
+(<code>src/distillerEngine.ts:3-5</code>). The design is specific to
+Claude Code's hook payloads and plugin layout; porting it means
+rewriting the entry points, not the core.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance is per note, not per claim.</strong> Frontmatter
+carries <code>session_id</code>, <code>agent_role</code> and
+<code>parent_session_id</code> when the environment sets them, and
+<code>source: inject</code> for manual input
+(<code>src/attribution.ts</code>,
+<code>src/sessionAttribution.ts</code>). A distilled decision does not
+say which prompts it came from.</p>
+<p><strong>The distiller infers decisions from half a
+conversation.</strong> It sees what the user typed and which commands
+ran, not what the agent answered or what a command printed. A decision's
+<em>Alternatives</em> and <em>Why</em> sections are written from that.
+The transcript is snapshotted at each checkpoint <em>"so async distill
+can never lose it"</em> (<code>bin/sb-checkpoint.ts:31</code>), and
+<code>gcTranscript</code> deletes it after the distill. No code reads
+the snapshot (<code>src/transcriptStore.ts:4-18</code>).</p>
+<p><strong>Prompt-injected memory has one route and no gate.</strong>
+User prompts, including text pasted into them, reach the distiller
+verbatim, and whatever it emits is written as <code>active</code>. A
+prompt starting <code>lesson:</code> raises a pushback marker
+(<code>src/salience.ts:24</code>). The preference core built from the
+model's preferences document is injected on every prompt
+(<code>bin/sb-recall.ts:72-84</code>). Tool output does not enter the
+log, which closes the larger injection surface by omission.</p>
+<p><strong>The README's isolation claim is wider than the
+code's.</strong> The per-prompt hook, slot A and inject recall are
+scoped and tested. Slot B is unscoped, the background slice carries
+every daily note, and the scope key collides on basename; section 6 has
+the anchors. The 0.8.0 changelog entry calls the background <em>"focus
+without isolation"</em> and says projects are keyed by git root to fix
+slug collisions (<code>CHANGELOG.md:19</code>).</p>
+<p><strong><code>trust_state</code> is withheld.</strong>
+<code>status</code> is a discrete field with four values and a
+validator, and nothing reads it after validation: it is not in the index
+and recall does not filter on it. Every writer sets
+<code>active</code>.</p>
+<p><strong><code>tombstone</code> is withheld, on a near miss.</strong>
+<code>meta/distill-rejects.md</code> is a durable, append-only record of
+rejected proposals with title and excerpt
+(<code>src/rejectQueue.ts:41-49</code>). It is keyed on time, not on the
+value, and no code reads it back: the distiller is not shown it, so the
+same proposal can be rejected again next session. The reconcile walk
+indexes it instead.</p>
+<p><strong><code>audit_log</code> is withheld.</strong> The append-only
+files are a skip log, an inject log, inject token telemetry, the rejects
+file and the session turn log (<code>src/distillRun.ts:239-246</code>,
+<code>src/injectRun.ts:87-94</code>,
+<code>src/injectTelemetry.ts:28</code>). None records a mutation of a
+stored note. The daily state that lists which notes each session routed
+is upserted per session, not appended
+(<code>src/dailyState.ts:26-32</code>).</p>
+<p><strong><code>human_review</code> and <code>bitemporal</code> are
+absent.</strong> Captures are tagged <code>triage</code> and nothing
+reads the tag (<code>src/router.ts:180</code>). There is one date pair
+per note.</p>
+<p>The vault is guarded on paths: <code>resolveSafe</code> keeps writes
+inside the vault and refuses non-Markdown files and excluded directories
+(<code>src/vaultWriter.ts:18-26</code>), and slugs are reduced to
+<code>[a-z0-9-]</code> (<code>src/router.ts:57-59</code>). Sync and
+backup are left to the user, and the README warns that two machines on
+one vault will conflict on regenerated files.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large for the code: 148 vitest files and 14,586 lines
+against about 7,200 lines of <code>src</code> and <code>bin</code>.
+Hooks are exercised as subprocesses with stub embeddings and a stub
+distiller, and one test installs from a fresh clone. I ran none of
+it.</p>
+<p><strong>Negative retrieval assertions are committed at two
+layers.</strong> At the library,
+<code>tests/recall.test.ts:134-140</code> seeds a note per project and
+asserts <code>proj-a</code> present and <code>proj-b</code> absent, and
+<code>:149-157</code> asserts a <code>NULL</code>-project note absent.
+<code>tests/recallScoped.test.ts:84-102</code> composes project, type
+and date filters with one positive and three negatives.
+<code>tests/recallGeneratedExclusion.test.ts</code> keeps a generated
+map note out while asserting the real note present. At the hook,
+<code>tests/sbRecallProjectScope.test.ts:57-66</code> runs
+<code>bin/sb-recall.ts</code> and asserts its output names
+<code>my-project</code> and not <code>other-project</code>. Each has a
+populated positive control, so none passes on an empty result. These
+earn <code>negative_eval</code> and evidence
+<code>scope_enforced</code>.</p>
+<p>No test pins four things. A lesson written after the backfill is
+never shown to be recallable inside a project, and two same-named
+repositories are never shown to be separate scopes. Nothing keeps slot B
+or the daily background within a project, and nothing checks that a
+contended <code>casWrite</code> is reported. The tests that touch slot B
+and <code>NULL</code> notes assert the current behaviour as
+intended.</p>
+<p>No benchmark or retrieval-quality eval is committed. No paper
+describes the system; the only arXiv reference in the tree is in the
+vendored embedder's attribution file.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep the model off the capture hook</strong> and distil at
+the host's own boundaries: compaction, session end, and a stop only
+after a deterministic salience marker. A failed or skipped distill
+leaves the byte cursor where it was.</li>
+<li><strong>Derive the scope from the environment, not the
+model,</strong> and fail closed on a missing key. Test it at the hook as
+a subprocess, not only at the library.</li>
+<li><strong>Reserve a fixed slice of recall for cross-cutting
+notes</strong> instead of hoping they outrank project notes; then decide
+explicitly which notes belong in it.</li>
+<li><strong>Bound injection by count and characters,</strong> dedupe
+against what was already injected this session, and pin the few hard
+rules separately.</li>
+<li><strong>Gate the shipped build in CI</strong> when the host runs
+compiled code from the repository: rebuild and diff.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A fail-closed filter with writers that leave the key
+unset.</strong> Every kind the router writes without a project becomes
+unreachable through the scoped path. Write <code>global</code>
+explicitly at creation, or let the filter admit it.</li>
+<li><strong>A scope key from a basename.</strong> Use the canonical path
+or a stable id.</li>
+<li><strong>A rejection record nothing reads.</strong> If the extractor
+is not shown what it rejected, it will propose it again; if the record
+is indexed, rejected text becomes recallable.</li>
+<li><strong>A dedup that ignores the scope it is handed.</strong>
+Cross-scope dedup drops real memories as duplicates.</li>
+<li><strong>Discarding a compare-and-swap failure.</strong> Return
+it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer on Claude Code who wants a browsable journal
+of their sessions and is happy to curate it in Obsidian. The recall is
+tuned for staying out of the way: short, scoped, bounded. It does not
+suit anyone who needs to know why the system believes something, or to
+correct a model-written note other than by hand. Nor does it suit work
+that must keep clients' repositories apart: the boundary is a basename,
+and three read paths cross it. A consultant with two repositories called
+<code>api</code> should not rely on it as written.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should new lessons and person notes be written with
+<code>project: global</code>, as
+<code>scripts/backfill-frontmatter.ts:74-98</code> assigns to existing
+ones, or should the background slice admit <code>NULL</code>?</li>
+<li>Is slot B's unscoped query meant to outlive the README's claim, or
+the other way round?</li>
+<li>Was <code>vault_edges</code> built for a graph read that has not
+landed?</li>
+<li>Should the distiller see <code>meta/distill-rejects.md</code>, and
+should the index skip it?</li>
+<li>What share of distills does the low-signal skip decline in practice,
+and what does a typical checkpoint cost in tokens? The telemetry records
+injection, not distillation.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/searchIndex.ts</code>, <code>src/edges.ts</code>,
+<code>src/frontmatter.ts</code>, <code>src/templates.ts</code>,
+<code>src/paths.ts</code>, <code>src/dailyState.ts</code>.</li>
+<li><strong>Write path:</strong> <code>bin/sb-observe.ts</code>,
+<code>src/salience.ts</code>, <code>bin/sb-checkpoint.ts</code>,
+<code>bin/sb-distill.ts</code>, <code>src/distillRun.ts</code>,
+<code>src/router.ts</code>, <code>src/vaultWriter.ts</code>,
+<code>src/projectWriter.ts</code>, <code>src/atomicWrite.ts</code>,
+<code>src/distillDedup.ts</code>, <code>src/classification.ts</code>,
+<code>src/rejectQueue.ts</code>, <code>src/preferences.ts</code>,
+<code>src/preferenceClassify.ts</code>,
+<code>src/injectRun.ts</code>.</li>
+<li><strong>Retrieval and injection:</strong>
+<code>src/recall.ts</code>, <code>bin/sb-recall.ts</code>,
+<code>src/sessionDigest.ts</code>, <code>src/injectWindow.ts</code>,
+<code>src/injectBudget.ts</code>, <code>src/sessionProject.ts</code>,
+<code>src/projectDetect.ts</code>.</li>
+<li><strong>Background:</strong> <code>bin/sb-session-start.ts</code>,
+<code>bin/sb-reconcile.ts</code>, <code>src/indexer.ts</code>,
+<code>src/sessionGc.ts</code>, <code>src/distillSweep.ts</code>,
+<code>src/autoUpgrade.ts</code>.</li>
+<li><strong>MCP:</strong> <code>bin/sb-mcp.ts</code>,
+<code>src/mcpSearch.ts</code>, <code>src/mcpChildren.ts</code>.</li>
+<li><strong>Tests read:</strong> <code>tests/recall.test.ts</code>,
+<code>tests/recallScoped.test.ts</code>,
+<code>tests/sbRecallProjectScope.test.ts</code>,
+<code>tests/recallGeneratedExclusion.test.ts</code>,
+<code>tests/injectRunRecallScope.test.ts</code>,
+<code>tests/sessionStartDigest.test.ts</code>.</li>
+<li><strong>Not read:</strong> <code>dist/</code>, the compiled copy the
+hooks run, which CI diffs against a rebuild; the scripts under
+<code>scripts/</code> beyond <code>backfill-frontmatter.ts</code>'s
+project inference; <code>src/discoverer.ts</code>,
+<code>src/workspaces.ts</code>,
+<code>src/reattributeFromHistory.ts</code> and the
+<code>src/staticEmbed/</code> internals; the other 142 test files.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> at the tree root of the pinned
+checkout. Each empty or narrow result was preceded by a control the
+pattern ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'distill-rejects|recordRejection' -- src bin scripts</code>
+— the writer in <code>src/rejectQueue.ts</code> and five calls in
+<code>src/distillRun.ts</code>; no reader.</li>
+<li><code>git grep -n -E 'vault_edges' -- src bin scripts</code> — DDL,
+insert and delete in <code>src/edges.ts</code>, and
+<code>SELECT name</code> and <code>SELECT COUNT(*)</code> at
+<code>src/migrationDetect.ts:75</code>, <code>:78</code>; no row is
+read.</li>
+<li><code>git grep -n -E 'superseded_by' -- src bin scripts</code> —
+<code>src/edges.ts:35-36</code> and an error message at
+<code>src/templates.ts:261</code>; no writer.</li>
+<li><code>git grep -n -E 'data\.status|fm\.status|note_status' -- src bin</code>
+— only <code>src/frontmatter.ts:56</code>; control
+<code>git grep -c 'status: "active"' -- src/router.ts</code> returns
+6.</li>
+<li><code>git grep -n -E '"global"' -- src bin</code> — assignments only
+in the backfill at <code>src/indexer.ts:119-147</code>; the rest are
+comparisons in <code>src/recall.ts</code>,
+<code>src/searchIndex.ts</code>, <code>src/edges.ts</code> and
+<code>src/reattributeFromHistory.ts</code>.</li>
+<li><code>git grep -n -E 'appendEvent\(' -- src bin</code> —
+<code>bin/sb-observe.ts:35</code>, <code>:39</code>, and the definition
+at <code>src/ndjson.ts:5</code>.</li>
+<li><code>git grep -n -E 'snapshotPath' -- src bin scripts</code> — only
+inside <code>src/transcriptStore.ts</code>; the snapshot is written and
+deleted, never read.</li>
+<li><code>git grep -n -E 'hybridRecall\(' -- src bin scripts</code> —
+<code>bin/sb-recall.ts:41</code>, <code>src/injectRun.ts:154</code>,
+<code>src/mcpSearch.ts:16</code> and
+<code>src/sessionDigest.ts:39</code> with a <code>projectSlug</code> or
+a caller-supplied one, and <code>src/sessionDigest.ts:61</code> with
+none.</li>
+<li><code>git grep -n -E 'triage' -- src bin</code> — only
+<code>src/router.ts:180</code>.</li>
+<li><code>git grep -n -i -E 'audit' -- src bin</code> — no match;
+control <code>git grep -n -E 'appendFileSync' -- src bin</code> lists
+ten append sites, none a record of a note mutation.</li>
+<li><code>git grep -n -i -E 'approve|approval' -- src bin commands skills</code>
+— no match.</li>
+<li><code>git grep -n -E 'valid_(from|to|until)|validFrom|valid_at|event_time' -- src bin</code>
+— no match; control <code>git grep -c created -- src/router.ts</code>
+returns 1.</li>
+<li><code>git grep -n -i -E 'arxiv' -- . ':!dist' ':!package-lock.json'</code>
+— only <code>src/staticEmbed/LICENSE.attribution:33</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/m3talux/superbrain/commit/571a73886c61551e8a2b5953de6e6c6c0cf4e2e4"><code class="commit-id" title="571a73886c61551e8a2b5953de6e6c6c0cf4e2e4">571a7388…</code></a>
+— first report, at <code>571a738</code> (the stabilisation fix merged as
+#80 after the 0.10.1 release, package version 0.11.0, dated 12 June
+2026). Two marks, <code>scope_enforced</code> and
+<code>negative_eval</code>, on the per-prompt recall path;
+<code>trust_state</code>, <code>tombstone</code> and
+<code>audit_log</code> withheld with the near misses in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: five auto-run entries (<code>.claude-plugin/</code>,
+<code>.claude/settings.json</code>, <code>.mcp.json</code>,
+<code>hooks/</code> and <code>hooks/hooks.json</code>), an
+agent-instruction file in <code>CLAUDE.md</code>, no build-time
+execution, nothing inside the cooldown, and <code>package.json</code>
+the one unpinned surface. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

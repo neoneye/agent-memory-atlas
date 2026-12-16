@@ -2665,6 +2665,20 @@ exactly the seed
 (<code>packages/core/test/recall-leak.test.ts:45</code>,
 <code>:64-70</code>). Client isolation, the one filter keyed on a value
 the agent declares, is a relevance default rather than authority.</p>
+<p><a href="../../systems/superbrain/">SuperBrain</a> fails closed on a
+missing key and then writes notes without one. The per-prompt hook
+derives the project from the git root and drops any hit whose
+<code>notes.project</code> is <code>NULL</code> or another project's,
+tested by running the hook (<code>src/recall.ts:33-36</code>,
+<code>tests/sbRecallProjectScope.test.ts:57-66</code>). The router
+writes lessons and person notes with no project, and only a one-time
+backfill ever stores <code>global</code>
+(<code>src/router.ts:98-140</code>,
+<code>src/indexer.ts:111-156</code>), so every new lesson is unreachable
+through the scoped path. The key is the root's basename, so two
+repositories named alike share a scope
+(<code>src/projectDetect.ts:132-134</code>). Fail-closed needs a writer
+that always sets the key, or a default the filter admits.</p>
 <p><a href="../../systems/icelake/">icelake</a> takes a fact's scope
 from every message it cites and checks it against the reply's whole
 audience. <code>guild_id</code> filters every arm, and under an

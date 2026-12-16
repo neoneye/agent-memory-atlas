@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1051 reports.</strong></p>
+<p><strong>This page covers all 1052 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43713,6 +43713,59 @@ who could not have seen it.</li>
 <li>Do not copy when: memory must be correctable so that a retracted
 value stays retracted, or auditable across automatic retirements, or
 queried in world time.</li>
+</ul>
+<h3 id="superbrain"><a
+href="../systems/superbrain/"><code>superbrain</code></a></h3>
+<ul>
+<li>Best idea: <strong>a fail-closed project filter tested at the
+hook.</strong> The slug comes from the working directory's git root,
+never from the model; a note whose <code>notes.project</code> is
+<code>NULL</code> is treated as foreign; and
+<code>tests/sbRecallProjectScope.test.ts:57-66</code> runs the real
+<code>UserPromptSubmit</code> hook as a subprocess and asserts its
+output names one project and not the other
+(<code>src/recall.ts:33-36</code>,
+<code>bin/sb-recall.ts:31-41</code>).</li>
+<li>Second idea: capture with no model and distillation at the host's
+own boundaries: a hook appends prompts and commands, a deterministic
+salience scorer flags commits, write bursts and pushback, and a
+detached, lock-serialised <code>claude -p</code> runs only at
+compaction, session end or a flagged stop, advancing a byte cursor after
+it writes (<code>src/salience.ts:30-64</code>,
+<code>bin/sb-checkpoint.ts:29-65</code>,
+<code>src/distillRun.ts:456-466</code>).</li>
+<li>Biggest risk: <strong>the filter excludes what the router writes
+without a project.</strong> Lessons and person notes get no
+<code>project</code>, the index copies <code>NULL</code>, and only a
+sentinel-guarded one-time backfill ever writes <code>global</code>; a
+version-change reindex resets backfilled rows, so scoped recall never
+returns a lesson (<code>src/router.ts:98-140</code>,
+<code>src/indexer.ts:39-48</code>, <code>:80-98</code>).</li>
+<li>Second risk: the isolation the README promises is narrower in code.
+Slot B of the session-start brief runs unscoped, pinned by a test; every
+daily note rides the reserved background slice; two repositories with
+the same root basename share a scope; and the vault dedup ignores the
+project it is passed (<code>src/sessionDigest.ts:61</code>,
+<code>src/searchIndex.ts:194-198</code>,
+<code>src/projectDetect.ts:132-134</code>,
+<code>src/distillRun.ts:331</code>).</li>
+<li>Most reusable component: <code>hybridRecallWithProject</code> with
+its 75/25 split, a scoped foreground and a reserved background that is
+never starved, plus RRF, decay and an archive penalty, in about 300
+lines (<code>src/recall.ts</code>).</li>
+<li>Maturity impression: MIT, 6,268 lines of TypeScript under
+<code>src</code> and 955 under <code>bin</code>, 72 commits from 19 May
+to 12 June 2026, version 0.11.0; 148 vitest files of 14,586 lines and a
+CI gate that rebuilds and diffs the committed <code>dist/</code> the
+hooks run.</li>
+<li>Study when: you are building Claude Code memory on hooks and want
+capture that cannot stall a turn, bounded per-prompt injection, and
+scope tests at the hook rather than the library.</li>
+<li>Do not copy when: you need correction with identity, a record of why
+a note was believed, or a scope boundary that holds across every read
+path; status is written <code>active</code> and never read, the rejects
+file is never shown to the extractor, and the scope key is a
+basename.</li>
 </ul>
         </article>
       </div>

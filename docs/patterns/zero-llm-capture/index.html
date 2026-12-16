@@ -695,6 +695,19 @@ availability guarantee holds trivially, since nothing is written without
 an agent; the cost is that recall quality is whatever the last agent
 chose to distil, and <code>save_summary</code> overwrites it with no
 prior version.</p>
+<p><a href="../../systems/superbrain/">SuperBrain</a> keeps the model
+off capture and decides when to spend it by rule. A
+<code>PostToolUse</code> and <code>UserPromptSubmit</code> hook appends
+the prompt, tool name, Bash command and file path, and a scorer raises a
+marker on a commit, five writes, a directory switch or a pushback phrase
+(<code>bin/sb-observe.ts:21-45</code>,
+<code>src/salience.ts:24-64</code>). A detached <code>claude -p</code>
+distils the delta from a byte cursor only at compaction, session end or
+a marked stop (<code>bin/sb-checkpoint.ts:29</code>). The cost of
+keeping capture this small is what the distiller cannot see: the agent's
+replies and tool output never enter the log, and the transcript snapshot
+taken at each checkpoint is deleted unread
+(<code>src/transcriptStore.ts:4-18</code>).</p>
 <p><a href="../../systems/citadel/">Citadel</a> keeps the model out of
 capture and publishes a benchmark run on that basis.
 <code>remember</code> embeds the caller's text and inserts it in one
