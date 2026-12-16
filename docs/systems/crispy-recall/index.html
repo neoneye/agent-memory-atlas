@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Node CLI that indexes Claude
+Code and Codex conversation text verbatim into SQLite with FTS5 and
+local embeddings, searched per repository by default.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="crispy-recall — Agent Memory Atlas">
+    <meta property="og:description" content="A Node CLI that indexes
+Claude Code and Codex conversation text verbatim into SQLite with FTS5
+and local embeddings, searched per repository by default.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="crispy-recall — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Node CLI that indexes
+Claude Code and Codex conversation text verbatim into SQLite with FTS5
+and local embeddings, searched per repository by default.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>crispy-recall — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "crispy-recall",
+      "description": "A Node CLI that indexes Claude Code and Codex conversation text verbatim into SQLite with FTS5 and local embeddings, searched per repository by default.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A verbatim index of Claude Code and Codex
+transcripts, scoped to the repository by default</p>
+          <h1>crispy-recall</h1>
+          <p class="document-deck">A Node CLI that indexes Claude Code
+and Codex conversation text verbatim into SQLite with FTS5 and local
+embeddings, searched per repository by default.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/TheSylvester/crispy-recall">
+              <span>Source</span>
+              <strong>TheSylvester/crispy-recall</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/TheSylvester/crispy-recall/commit/7fb5d0a2bb2b9cd446a99391c73bcdd7f50547f8" title="7fb5d0a2bb2b9cd446a99391c73bcdd7f50547f8">
+              <span>Analyzed revision</span>
+              <code>7fb5d0a2…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/TheSylvester--crispy-recall" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>TheSylvester--crispy-recall</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json; no rider. THIRD-PARTY-LICENSES
+names the downloaded llama.cpp binary (MIT) and Nomic Embed Text v1.5
+weights (Apache-2.0)</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>25,458
+lines of TypeScript in 74 files under src; the memory core is db.ts (866
+lines), recall/message-store.ts (1,125), recall/message-ingest.ts (574),
+recall/vector-search.ts (222), recall/project-key.ts (377) and
+cli/recall.ts (1,661)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>211
+commits from 22 May to 11 September 2026 under one author name; the pin
+is the 0.4.0 release commit</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>101
+test files with 829 it and test calls by grep, 20,499 lines under
+vitest; CI runs the suite on Node 22 and 24 on Linux; 27 files skip some
+cases by platform</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>crispy-recall is a Node CLI that copies the conversation text of
+Claude Code and Codex sessions into one local SQLite file and lets the
+agent search it. It stores messages verbatim, with no language model,
+and searches them with FTS5 and local Nomic embeddings fused by rank.
+What is notable is the scope: every row carries a key derived from the
+repository, so worktrees and clones of one repo search together and
+other repos stay out unless <code>--all</code> is passed. The weakness
+is forgetting: no path removes one session, and the index is built to
+outlive the transcripts it came from.</p>
+<p>The agent model is pull-based. A skill tells the agent to run
+<code>recall "query"</code> before non-trivial work and read the matched
+message by id. Nothing is injected unasked. The tool was spun out of the
+recall subsystem of the author's Crispy project (<code>README.md</code>,
+<em>Project status</em>). Version 0.4.0 added an experimental hub that
+holds the index for several machines.</p>
+<p>The strongest part is the read path's discipline about what it
+returns: a filtered FTS5 view keeps subagent transcripts out of default
+search, the same class filter is repeated on the vector arm, and both
+have populated must-not tests. The least proven part is the hub, whose
+live reboot and platform acceptance the README calls pending. No paper
+exists, and LoCoMo appears only in source comments, with no harness or
+result committed.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is one message as it was said. The Stop hook reads the
+finished transcript, keeps the text blocks of user and assistant
+entries, drops tool calls, tool results, thinking and
+<code>isMeta</code> boilerplate, and inserts one row per message
+(<code>src/recall/transcript-utils.ts:34-71</code>,
+<code>src/recall/message-ingest.ts:301-332</code>). Nothing is
+extracted, summarised or believed. The skill says so to the agent:
+<em>"Transcripts record what was believed, not what is"</em>
+(<code>skill/SKILL.md.template:31-32</code>).</p>
+<p>A row has one state that matters, <code>retrieval_class</code>, fixed
+at ingest from evidence about where the transcript came from.
+<code>hot</code> is a root conversation. <code>agent</code> is a
+subagent leaf, kept and readable by id but out of default search,
+listing and embedding
+(<code>src/recall/session-classifier.ts:1-27</code>). A later
+SubagentStop that proves a hot session was a child flips its rows to
+<code>agent</code> and deletes their vectors
+(<code>src/recall/message-store.ts:240-254</code>). That is a statement
+about provenance and redundancy, not about truth.</p>
+<p>Rows do not change after they land. The insert is
+<code>INSERT OR IGNORE</code> keyed on the message id
+(<code>src/recall/message-store.ts:149-153</code>), so a rewritten or
+truncated transcript leaves the indexed text in place. A deleted
+transcript leaves it too, which the README presents as the point. A
+message stops being recallable only when the whole index is deleted or
+rebuilt.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — crispy-recall stores each message as said, keeps subagent leaves out of default search, scopes search by repository, and forgets only by rebuilding everything</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: crispy-recall stores each message as said, keeps subagent leaves out of default search, scopes search by repository, and forgets only by rebuilding everything
+flowchart TD
+  stop[&quot;Stop / SubagentStop hook&lt;br/&gt;or mtime scan per query&quot;]
+  stop --&gt; strip[&quot;Strip tool calls, output,&lt;br/&gt;thinking, isMeta&quot;]
+  strip --&gt; cls{&quot;Session classifier:&lt;br/&gt;root or subagent?&quot;}
+  cls --&gt;|&quot;root&quot;| hot[&quot;messages row&lt;br/&gt;retrieval_class hot&lt;br/&gt;project_key, project_id&quot;]
+  cls --&gt;|&quot;subagent&quot;| cold[&quot;messages row&lt;br/&gt;retrieval_class agent&quot;]
+  hot --&gt; fts[&quot;FTS5 over view&lt;br/&gt;WHERE class = hot&quot;]
+  hot --&gt; vec[&quot;Detached embedder:&lt;br/&gt;q8 vector, hot only&quot;]
+  fts --&gt; q
+  vec --&gt; q
+  q{&quot;recall query&lt;br/&gt;scope from cwd repo&quot;}
+  q --&gt;|&quot;default&quot;| scoped[&quot;key OR cwd predicate&lt;br/&gt;on both arms&quot;]
+  q --&gt;|&quot;--all&quot;| everything[&quot;Every hot row&quot;]
+  scoped --&gt; rrf[&quot;RRF, score-gap cut,&lt;br/&gt;group by session&quot;]
+  everything --&gt; rrf
+  rrf --&gt; read[&quot;read session id, message id&lt;br/&gt;no scope, any class&quot;]
+  cold --&gt; read
+  read ~~~ forget
+  forget[&quot;Forget: uninstall --purge,&lt;br/&gt;or repair --full from&lt;br/&gt;transcripts still on disk&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package is a TypeScript bundle built by esbuild into five entry
+points: <code>recall</code>, the stop hook, <code>embed-pending</code>,
+<code>push-pending</code> and the statusline
+(<code>package.json</code>). Storage is <code>better-sqlite3</code> with
+WAL, <code>busy_timeout</code> and <code>synchronous=NORMAL</code>,
+because the hook, embedder, CLI and backfill are separate processes on
+one file (<code>src/db.ts:1-20</code>). Embeddings come from
+<code>llama-embedding</code> or a resident <code>llama-server</code>
+running Nomic Embed Text v1.5, downloaded at install
+(<code>src/recall/embedder.ts</code>,
+<code>THIRD-PARTY-LICENSES</code>).</p>
+<p>Satellite mode moves the database to one hub. A satellite pushes
+transcript bytes over HTTP to <code>recall hub serve</code>, which
+mirrors them under <code>~/.recall/remote/&lt;host&gt;/</code>, ingests
+them through the same function and answers forwarded queries by spawning
+the CLI (<code>src/hub/query.ts:1-11</code>). Each host has one bearer
+token, stored as a SHA-256 hash and re-read per request
+(<code>src/hub/tokens.ts:1-10</code>,
+<code>src/hub/server.ts:444-445</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>On one machine nothing resident runs: the hook, a detached embedder
+and the CLI. Install is <code>npm install -g crispy-recall</code> then
+<code>recall install</code>, which downloads the llama.cpp binary and
+the model, writes hooks and the skill, and backfills transcripts on
+disk. No API key is involved and no language model is called. The store
+is plain SQLite and <code>recall doctor</code> checks it; repair modes
+rebuild FTS, clear vectors or re-ingest. The hub needs a private
+network: it speaks plain HTTP without TLS (<code>README.md</code>,
+<em>Privacy and data</em>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>runStopHook</code> resolves the
+transcript, derives the project key from the payload's cwd and calls
+<code>ingestSessionMessages</code>, swallowing every error so the hook
+exits 0 (<code>src/hooks/stop-hook.ts:131-204</code>). On a satellite it
+spawns a detached push and returns at once (<code>:155-162</code>). It
+then spawns <code>embed-pending</code> unless the ingest was a subagent
+leaf (<code>:213-227</code>).</li>
+<li><strong>Ingest.</strong> <code>ingestSessionMessages</code>
+classifies first, so the canonical id exists before message ids are
+minted (<code>src/recall/message-ingest.ts:204-219</code>). It takes
+<code>project_id</code> from the hook's cwd or the transcript's own
+entries (<code>:266-267</code>), the key from the caller, a mirror
+sidecar or a local derivation (<code>:290-296</code>), and the timestamp
+from the entry, falling back to now (<code>:319-321</code>).</li>
+<li><strong>Store.</strong> <code>insertMessages</code> runs in one
+<code>BEGIN IMMEDIATE</code> transaction: optional whole-session
+replace, renumbering when a sequence moved, insert or ignore, provenance
+upsert, cold reclassification, and adoption of a key onto rows stored
+without one (<code>src/recall/message-store.ts:104-281</code>).</li>
+<li><strong>Index.</strong> <code>searchable_messages</code> is a view
+of hot rows, <code>messages_fts</code> is an external-content FTS5 table
+over it, and three triggers keep the index right across the four hot and
+agent transitions (<code>src/db.ts:695-730</code>).</li>
+<li><strong>Embed.</strong> <code>embed-pending</code> takes a host-wide
+lockfile, drains <code>getUnembeddedMessages</code> in batches of 80,
+then rescans transcripts and drains once more
+(<code>src/cli/embed-pending.ts:1-25</code>). Messages under 50
+characters are embedded only with the preceding turn as context
+(<code>src/recall/message-store.ts:990-997</code>).</li>
+<li><strong>Search.</strong> <code>runSearch</code> resolves the scope
+and calls <code>dualPathSearch</code>
+(<code>src/cli/recall.ts:806-821</code>), which runs
+<code>searchMessagesFts</code> and <code>searchMessagesSemantic</code>
+with the same filters and fuses them
+(<code>src/recall/vector-search.ts:114-221</code>).</li>
+<li><strong>Read.</strong> <code>runRead</code> resolves a session by
+exact id, alias or unique prefix and pages its messages by sequence
+(<code>src/cli/recall.ts:457-497</code>, <code>:1631-1640</code>,
+<code>src/recall/message-store.ts:661-683</code>).</li>
+<li><strong>Catch-up.</strong> Every CLI query except maintenance
+commands runs <code>mtimeScan</code> first, comparing each transcript's
+mtime and size against <code>ingest_watermark</code>
+(<code>src/cli/recall.ts:1248-1266</code>,
+<code>src/recall/mtime-scan.ts:1-20</code>).</li>
+<li><strong>Delete.</strong> <code>recall backfill --purge-meta</code>
+deletes boilerplate rows by re-reading their source transcripts
+(<code>src/recall/purge-meta.ts:1-19</code>). <code>repairFull</code>
+deletes every message, watermark, provenance and alias row and
+re-ingests (<code>src/installer/repair.ts:157-224</code>).
+<code>uninstall --purge</code> removes <code>~/.recall</code>
+(<code>src/installer/uninstall.ts:64-68</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>messages</code> holds <code>message_id</code>,
+<code>session_id</code>, <code>message_seq</code>,
+<code>message_text</code>, <code>project_id</code>,
+<code>created_at</code>, <code>message_role</code>,
+<code>retrieval_class</code> defaulting to <code>hot</code>, and
+<code>project_key</code> (<code>src/db.ts:637-648</code>,
+<code>:813-823</code>). <code>message_vectors</code> holds a q8 BLOB,
+its norm, the quantisation scale and an <code>embed_version</code>, with
+<code>ON DELETE CASCADE</code> to its message (<code>:775-781</code>).
+<code>session_provenance</code> records vendor, kind, parent session,
+depth and transcript path; <code>session_aliases</code> maps hook agent
+ids to canonical ids (<code>:663-682</code>).</p>
+<p>The scope key is the interesting field. <code>deriveProjectKey</code>
+returns <code>git:&lt;root commit&gt;</code>, else
+<code>origin:&lt;normalised URL&gt;</code>, else
+<code>path:&lt;folded path&gt;</code>, so a worktree, a clone and a
+subdirectory of one repository share a key
+(<code>src/recall/project-key.ts:1-28</code>). The cwd is kept beside
+it, and the filter matches either. Forks that share a root commit merge,
+which the module states as accepted.</p>
+<p>There is one time per row. <code>created_at</code> is the transcript
+entry's own timestamp, or the ingest time when the entry has none
+(<code>src/recall/message-ingest.ts:319-321</code>). No column records
+when a row was stored, and nothing expires one.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Two arms run on every query. FTS5 matches a sanitised query, with an
+IDF pass dropping very common terms unless <code>--no-idf</code> is set,
+ranked by BM25 (<code>src/recall/message-store.ts:360-414</code>). The
+semantic arm selects every vector row passing the filters and computes
+an approximate cosine in JavaScript (<code>:902-945</code>). There is no
+ANN index, so query cost grows with the scoped corpus.</p>
+<p>Fusion is reciprocal rank with k 60, each arm fetching three times
+the limit (<code>src/recall/vector-search.ts:83-86</code>,
+<code>:183-202</code>). Sessions that only the semantic arm found get a
+1.05 lift (<code>:204-209</code>). Recency is off unless
+<code>--recent</code> applies <code>1/(1 + ageDays·0.10)</code>
+(<code>:96-100</code>). If the query embed fails, the search degrades to
+FTS5 alone and says so (<code>:136-152</code>).</p>
+<p>The CLI then cuts the list at the largest relative drop above 15%
+after rank 10, collapses hits by session, and prints 75 sessions a page
+with a tag naming which arm found each
+(<code>src/cli/recall.ts:857-940</code>). <code>--raw-messages</code>
+prints the unshaped per-message list. Output is for the agent to judge:
+the skill warns that <em>"Semantic fill returns plausible rows for ANY
+query"</em> (<code>skill/SKILL.md.template:26-27</code>).</p>
+<p>Two failure modes follow from the shape. The CLI passes no
+<code>excludeSessionId</code>, so the running session's own earlier
+turns can rank in its results. And the default scope is the current
+repository, which misses a decision made in another repo until the agent
+retries with <code>--all</code>.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes happen in the Stop hook, synchronously, on the agent's turn
+boundary. FTS rows are searchable when the hook's transaction commits.
+Vectors follow from the detached <code>embed-pending</code> child, so a
+message is keyword-searchable at once and semantically searchable after
+the drain. The skill puts that lag at <em>"a few seconds"</em>, and on a
+satellite after the push lands.</p>
+<p>No pass rewrites the store. The embedder reads only unembedded hot
+rows, the mtime scan re-ingests only changed files, and insert-or-ignore
+makes repeated ingest idempotent, which <code>agent-cold.test.ts</code>
+asserts for both classes. A full re-embed happens only when
+<code>EMBED_VERSION</code> changes, and semantic search keeps scoring
+older vectors while coverage is below 95%
+(<code>src/recall/vector-search.ts:123-128</code>).</p>
+<p>Agent-generated text is stored like user text: assistant narration is
+the memory. Tool results are stripped, so a <code>recall</code>
+command's own output, which arrives as a Bash tool result, is not
+re-indexed as a new memory. Nothing filters prompt-injected content or
+secrets before indexing; a search for <code>redact</code>,
+<code>scrub</code> and <code>secret</code> in <code>src</code> finds
+nothing.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The hook blocks the turn's end for one transcript parse and one
+SQLite transaction. The embedder keeps one <code>llama-server</code>
+resident, about 1.5 GB by its own comment, and only one per host
+(<code>src/cli/embed-pending.ts:5-7</code>). Each query embeds the text
+through a cross-process coordinator and scans vectors in JavaScript.
+Nothing is injected into the prompt unasked, so no turn pays for memory
+unless the agent runs <code>recall</code>.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The surface is a CLI and a skill, with no MCP server in the tree. The
+skill's description tells the agent to use it <em>"PROACTIVELY"</em>
+before non-trivial tasks, and its body teaches the search-then-read
+pattern, date flags and the <code>--all</code> retry
+(<code>skill/SKILL.md.template:1-44</code>). The installer can append a
+short <code>## Recall</code> block to CLAUDE.md or AGENTS.md as an
+opt-out item, backing the file up first
+(<code>src/installer/claudemd-nudge.ts:1-25</code>).</p>
+<p>The agent holds every verb the CLI offers: search, list, read,
+<code>--commit</code> and <code>--blame</code>. <code>--blame</code>
+scans local transcripts for edits that match a commit's diff by trigram,
+with no index (<code>src/git-attribution.ts:1-36</code>). It cannot
+delete or edit a memory, because no such verb exists. The statusline
+shows the session id so a person can paste it into a fresh session and
+say <em>"Recall {id} and continue"</em>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The scope boundary is a relevance filter the agent is told to
+lift.</strong> Default search and list carry
+<code>(project_key = ? OR project_id = ?)</code> on both arms
+(<code>src/recall/message-store.ts:337-358</code>,
+<code>:377-378</code>, <code>:870-871</code>). <code>--all</code>
+returns <code>{}</code> from <code>resolveProjectScope</code>
+(<code>src/cli/recall.ts:171-173</code>), and the skill tells the agent
+to use it when results are thin. Reading a session by id or prefix
+consults no scope (<code>src/cli/recall.ts:457-497</code>). For one
+person's history across their own repositories, that is the intended
+shape.</p>
+<p><strong>On a hub the server owns the scope.</strong>
+<code>buildHubArgv</code> rejects <code>--project</code> and
+<code>--project-key</code> from a satellite, appends both from the
+request's cwd and key unless <code>--all</code> is present, and refuses
+any flag outside an allowlist (<code>src/hub/query.ts:75-118</code>,
+<code>src/hub/protocol.ts:31-38</code>). The allowlist includes
+<code>--all</code>, so every token can read the whole hub, as the README
+states. A token can upload only under its own host's mirror, and a
+session id already held by another host is refused rather than merged
+(<code>src/hub/ingest-queue.ts:86-100</code>).</p>
+<p><strong>Forgetting is all or nothing.</strong> No reachable path
+deletes one session. <code>deleteSessionMessages</code> exists and has
+no caller (<code>src/recall/message-store.ts:287-300</code>). The README
+says per-session deletion is not offered. <code>repair --full</code>
+rebuilds from transcripts still on disk, so removing one transcript and
+running it forgets that session along with every session whose
+transcript Claude Code has already cleaned up
+(<code>src/installer/repair.ts:152-200</code>). The index is
+unencrypted.</p>
+<p><strong>Local and hub disagree on a rewritten transcript.</strong>
+Locally a rewrite keeps the stored rows, because the insert ignores
+known ids and a session whose source lost rows keeps its indexed prefix
+(<code>src/recall/message-store.ts:172-191</code>). On a hub, a
+satellite file whose first bytes changed triggers a reset, the mirror
+copy is renamed aside, and the session is re-ingested with
+<code>force</code>, replacing its rows
+(<code>src/hub/server.ts:296-306</code>,
+<code>src/hub/mirror.ts:142-160</code>,
+<code>src/hub/ingest-queue.ts:102-116</code>). The same edit forgets on
+one topology and not on the other.</p>
+<p><strong>No state withholds a row as untrue.</strong>
+<code>retrieval_class = 'agent'</code> keeps a row out of default
+search, but it records where the transcript came from, fixed at ingest
+from hook and path evidence, not whether its content holds. That is why
+<code>trust_state</code> is withheld.</p>
+<p>There is no mutation record either: <code>stop-hook.log</code>
+records failures, the hub log records requests, and the
+<code>.superseded-</code> mirror files keep old bytes, none of them a
+record of what changed in the index, so <code>audit_log</code> is
+withheld. No value-keyed rejection exists, and <code>purge-meta</code>
+recomputes its doomed set from the source transcripts each run, so
+<code>tombstone</code> is withheld. The only confirmations are an
+operator's yes before destructive repairs, so <code>human_review</code>
+is withheld.</p>
+<p><strong>Concurrency is handled with care.</strong> Every writer takes
+<code>BEGIN IMMEDIATE</code>, the stem scratch tables are per-connection
+temp tables after a measured race (<code>src/db.ts:226-251</code>), and
+an old-generation database fails closed until the attended migration
+runs (<code>src/db.ts:79-102</code>, <code>:179-207</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is broad and mostly about storage correctness: WAL
+contention, migrations, Codex re-keying, the hub protocol, installers
+and the statusline. The memory-relevant cases are retrieval-shaped and
+populated.</p>
+<p><code>project-key-filter.test.ts</code> seeds four sessions, every
+row containing the query term, and asserts that each of the scoped reads
+returns exactly the sessions of one project
+(<code>test/integration/project-key-filter.test.ts:124-160</code>). The
+two sessions outside the scope are present and matching, so the equality
+is a must-not assertion that cannot pass on an empty result. Two of the
+five functions it covers, <code>grepMessages</code> and
+<code>searchMessagesFtsMeta</code>, have no product caller in
+<code>src</code>. The other three are the live search and list
+paths.</p>
+<p><code>agent-cold.test.ts</code> ingests real-shaped parent and child
+transcripts for both vendors and asserts that child-only tokens return
+nothing from default FTS and grep while a session-scoped grep finds them
+(<code>:170-176</code>, <code>:249-260</code>). It also checks that
+copied parent history inside a Codex child never surfaces the child
+(<code>:178-185</code>) and that a late reclassification removes a row
+from FTS (<code>:274-305</code>). <code>hub-server.test.ts</code> runs a
+daemon and asserts that a query from another cwd omits a session that
+<code>--all</code> returns (<code>:336-345</code>).</p>
+<p><code>fts-filtered-view.test.ts</code> proves the trigger design on
+its own copy of the DDL, <em>"isolated from the production code
+paths"</em>, and shows that FTS5's rank-less integrity check passes a
+view and index mismatch that the rank-1 form catches. The project-key
+suites skip on Windows.</p>
+<p>No retrieval-quality evaluation is committed. Source comments cite a
+LoCoMo harness and an <em>"R@5-neutral"</em> result
+(<code>src/recall/message-store.ts:897-900</code>, <code>:997</code>),
+and the satellite e2e script queries for <em>"LoCoMo recall@5 DRAGON
+baseline"</em> as test data. Neither harness nor result is in this
+tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Key scope on repository identity, not the cwd
+string.</strong> Root commit, else origin, else path, stored beside the
+path and matched on either, so old rows and odd checkouts still scope
+correctly.</li>
+<li><strong>Make the server the only writer of scope on a proxied
+query.</strong> Refuse the client's scope flags and append your
+own.</li>
+<li><strong>Keep a class out of the index with a view, not a query
+clause.</strong> An external-content FTS5 table over a filtered view,
+with transition-aware triggers, then repeat the predicate on the read as
+defence in depth.</li>
+<li><strong>Use FTS5's rank-1 integrity check</strong> for an
+external-content index; the rank-less form misses a view mismatch.</li>
+<li><strong>Strip tool results before indexing a transcript,</strong> so
+recall output is never re-ingested as memory.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A store designed to outlive its sources with no way to
+forget one item.</strong> If retention beyond the source is the feature,
+a per-item delete has to ship with it.</li>
+<li><strong>Two topologies with different forgetting semantics.</strong>
+If a rewrite replaces rows on one path, it should on the other, or
+neither should.</li>
+<li><strong>Telling the agent to widen the scope when results are
+thin.</strong> That turns a boundary into a ranking hint; say which one
+it is.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who works across several repositories with
+Claude Code or Codex and wants exact past wording back without a model
+deciding what mattered. It costs a 500 MB install, a resident embedder
+during drains and a brute-force vector scan. It is not a memory of
+facts. Nothing is ever corrected, so a reader who needs a superseded
+decision to stop surfacing, or needs to delete what a session leaked, is
+not served by it. The hub suits machines one person owns on a private
+network, not a team.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is per-session deletion planned, and would it also reach the hub's
+mirror and its <code>.superseded-</code> copies?</li>
+<li>Should a local rewrite of a transcript replace rows the way a hub
+reset does, or should the hub keep them the way the local path
+does?</li>
+<li>Will the LoCoMo harness cited in <code>message-store.ts</code> be
+committed, and on which corpus is the <em>"R@5-neutral"</em> claim
+measured?</li>
+<li>Should the running session be excluded from its own searches by
+default?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>src/db.ts</code>
+(<code>RETRIEVAL_SCHEMA_DDL</code>, <code>ensureSchema</code>,
+<code>ensureStemScratch</code>),
+<code>src/recall/project-key.ts</code>.</li>
+<li><strong>Write path:</strong> <code>src/hooks/stop-hook.ts</code>,
+<code>src/recall/message-ingest.ts</code>
+(<code>ingestSessionMessages</code>),
+<code>src/recall/transcript-utils.ts</code>,
+<code>src/recall/session-classifier.ts</code>,
+<code>src/recall/message-store.ts</code> (<code>insertMessages</code>),
+<code>src/recall/mtime-scan.ts</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/recall/vector-search.ts</code>
+(<code>dualPathSearch</code>), <code>src/recall/message-store.ts</code>
+(<code>projectScopeSql</code>, <code>searchMessagesFts</code>,
+<code>searchMessagesSemantic</code>, <code>readSessionMessages</code>),
+<code>src/cli/recall.ts</code> (<code>resolveProjectScope</code>,
+<code>runSearch</code>, <code>runRead</code>).</li>
+<li><strong>Background:</strong> <code>src/cli/embed-pending.ts</code>,
+<code>src/recall/catchup.ts</code>.</li>
+<li><strong>Delete and repair:</strong>
+<code>src/installer/repair.ts</code>,
+<code>src/recall/purge-meta.ts</code>,
+<code>src/installer/uninstall.ts</code>.</li>
+<li><strong>Hub:</strong> <code>src/hub/query.ts</code>,
+<code>src/hub/server.ts</code>, <code>src/hub/protocol.ts</code>,
+<code>src/hub/ingest-queue.ts</code>, <code>src/hub/mirror.ts</code>,
+<code>src/hub/tokens.ts</code>.</li>
+<li><strong>Agent surface:</strong>
+<code>skill/SKILL.md.template</code>,
+<code>src/installer/claudemd-nudge.ts</code>,
+<code>src/git-attribution.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>test/integration/project-key-filter.test.ts</code>,
+<code>test/integration/agent-cold.test.ts</code>,
+<code>test/integration/hub-server.test.ts</code>,
+<code>test/integration/project-key-cli.test.ts</code>,
+<code>test/unit/fts-filtered-view.test.ts</code>.</li>
+</ul>
+<p>Not read: the installer beyond uninstall and repair
+(<code>install.ts</code>, <code>doctor.ts</code>, <code>gpu.ts</code>,
+<code>preflight.ts</code>, the migrations), the embedder's download and
+server management, the Claude and Codex JSONL adapters beyond the ingest
+entry, the satellite push client, the statusline and the e2e shell
+scripts.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each empty result was paired with a search that matches.</p>
+<ul>
+<li><code>git grep -n 'deleteSessionMessages'</code> — one hit, the
+definition at <code>src/recall/message-store.ts:287</code>.</li>
+<li><code>git grep -n -E 'grepMessages\(|searchMessagesFtsMeta\(' -- src</code>
+— one non-definition hit, <code>src/recall/memory-queries.ts:161</code>,
+itself unreached;
+<code>git grep -n -E 'searchTranscriptMeta|readMessageTurn' -- src/cli</code>
+returns nothing.</li>
+<li><code>git grep -n -i -E 'redact|scrub|secret' -- src</code> — no
+match; control <code>git grep -c -i 'token' -- src</code> matches 14
+times in <code>src/cli/recall.ts</code>.</li>
+<li><code>git grep -n -i -E 'modelcontextprotocol|McpServer' -- src package.json</code>
+— no match; control
+<code>git grep -c 'better-sqlite3' -- package.json</code> matches.</li>
+<li><code>git grep -n -i -E 'tombstone|forget|rejected' -- src</code> —
+help text, <code>RejectedMirrorPath</code> and
+<code>REJECTED_POSITIONALS</code>; no value-keyed record.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|invalid_at|supersed' -- src</code>
+— mirror file renames in <code>src/hub/mirror.ts:102-176</code> and
+comments; no validity column.</li>
+<li><code>git grep -n -i -E 'audit|event_log|mutation' -- src</code> —
+comments about migrations and the installer manifest; no event
+table.</li>
+<li><code>git grep -n 'excludeSessionId' -- src/cli/recall.ts</code> —
+no match; control
+<code>git grep -c 'excludeSessionId' -- src/recall/message-store.ts</code>
+matches.</li>
+<li><code>git ls-files | grep -i -E 'locomo|bench|eval'</code> —
+<code>src/installer/retrieval-class-migration.ts</code> and its test,
+matched on "retrieval"; no harness.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org' -- . ':!package-lock.json'</code>
+— no match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/TheSylvester/crispy-recall/commit/7fb5d0a2bb2b9cd446a99391c73bcdd7f50547f8"><code class="commit-id" title="7fb5d0a2bb2b9cd446a99391c73bcdd7f50547f8">7fb5d0a2…</code></a>
+— first report, at the 0.4.0 release commit dated 11 September 2026. Two
+marks, <code>scope_enforced</code> and <code>negative_eval</code>, with
+the unscoped read by id and the advisory <code>--all</code> as the scope
+mark's limits (<a href="#9-reliability-safety-and-trust">section 9</a>).
+Screened before reading: no auto-run surface, one build-time execution
+point and unpinned dependency ranges in <code>package.json</code>,
+<code>package-lock.json</code> present. Read with <code>git grep</code>
+and <code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

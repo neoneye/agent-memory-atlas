@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1070 reports.**
+**This page covers all 1071 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10023,3 +10023,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 2,834 lines of Python; 112 commits from 13 November to 15 December 2026; twelve test scripts and a demo, all run in CI, plus a packaged-command smoke test.
 - Study when: several agents share one store and a later writer must not silently overwrite an earlier one.
 - Do not copy when: writer identity cannot be taken from an authenticated transport, or valid time has to come from the world rather than the write.
+
+### [`crispy-recall`](../systems/crispy-recall/)
+- Best idea: **scope on the repository, not the directory.** `deriveProjectKey` keys every row on `git:<root commit>`, else `origin:`, else `path:`, stored beside the cwd and matched on either, so a worktree, a clone and a subdirectory share history and older unkeyed rows still scope (`src/recall/project-key.ts:1-28`, `src/recall/message-store.ts:337-358`).
+- Second idea: subagent leaves are a cold class kept out of the FTS5 index by an external-content table over a filtered view with transition-aware triggers, the predicate repeated on both read arms and the vector write, and tool results stripped at ingest so recall output is never re-indexed (`src/db.ts:695-730`, `src/recall/transcript-utils.ts:52-71`).
+- Biggest risk: **no way to forget one session.** `deleteSessionMessages` has no caller, the index is built to outlive transcript cleanup, and `repair --full` rebuilds only from transcripts still on disk, so the only per-session forget also loses every session already cleaned up (`src/recall/message-store.ts:287-300`, `src/installer/repair.ts:152-200`).
+- Second risk: a rewritten transcript keeps its indexed rows locally but replaces them on a hub reset, so the same edit forgets on one topology and not the other; nothing is redacted before indexing, and the skill tells the agent to lift the default scope with `--all` when results are thin.
+- Most reusable component: `projectScopeSql` and `deriveProjectKey` in `src/recall/`, with `buildHubArgv` in `src/hub/query.ts` for a server that owns the scope of a proxied query.
+- Maturity impression: MIT; 25,458 lines of TypeScript in 74 files, 211 commits from 22 May to 11 September 2026 under one author name, version 0.4.0; 101 test files with 829 cases by grep, CI on Node 22 and 24. No paper; LoCoMo appears only in source comments, with no harness or result committed. The hub's live platform and reboot acceptance is pending by its own README.
+- Study when: one developer wants the exact wording of past Claude Code or Codex sessions back, across worktrees of one repository, with no language model on the write path.
+- Do not copy when: memory must be correctable, a single session must be deletable, or the store will hold secrets pasted into a conversation.

@@ -343,6 +343,8 @@ is the thing a deletion request has to survive.
 
 [Citadel](../../systems/citadel/) keeps the model out of capture and publishes a benchmark run on that basis. `remember` embeds the caller's text and inserts it in one transaction, with no summariser or extractor, and the adapters store raw turns or documents (`crates/citadel-mem/src/engine.rs:3914-3916`). `RESULTS.md` reports LoCoMo at 87.2% over three runs with `gpt-4o-mini` reading and judging, from raw turns plus supplied photo captions and date prefixes, ranked by vector, BM25, recency and a cross-encoder (`crates/citadel-membench/RESULTS.md:22-35`). The per-question reports are gitignored and the runs predate the 3.x line, so the number is recorded rather than recomputable. What a capture model would have done for correction is left to the agent, which links `supersedes` by hand.
 
+[crispy-recall](../../systems/crispy-recall/) keeps a language model off both sides, with a local embedder the only model, and strips tool results before anything is stored. A Stop hook inserts the user and assistant text of the finished transcript, with tool calls, tool output, thinking and `isMeta` boilerplate dropped, so the agent's own `recall` output, which arrives as a tool result, is never re-indexed (`src/recall/transcript-utils.ts:34-71`, `src/recall/message-ingest.ts:301-332`). Insert-or-ignore by message id makes re-ingest idempotent, and the index deliberately outlives the transcripts. The cost is on the other end: no path forgets one session (`src/recall/message-store.ts:287-300`).
+
 ## Implementation checklist
 
 - Assign a stable event ID before acknowledging capture.

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1070 reports.</strong></p>
+<p><strong>This page covers all 1071 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44416,6 +44416,51 @@ not silently overwrite an earlier one.</li>
 <li>Do not copy when: writer identity cannot be taken from an
 authenticated transport, or valid time has to come from the world rather
 than the write.</li>
+</ul>
+<h3 id="crispy-recall"><a
+href="../systems/crispy-recall/"><code>crispy-recall</code></a></h3>
+<ul>
+<li>Best idea: <strong>scope on the repository, not the
+directory.</strong> <code>deriveProjectKey</code> keys every row on
+<code>git:&lt;root commit&gt;</code>, else <code>origin:</code>, else
+<code>path:</code>, stored beside the cwd and matched on either, so a
+worktree, a clone and a subdirectory share history and older unkeyed
+rows still scope (<code>src/recall/project-key.ts:1-28</code>,
+<code>src/recall/message-store.ts:337-358</code>).</li>
+<li>Second idea: subagent leaves are a cold class kept out of the FTS5
+index by an external-content table over a filtered view with
+transition-aware triggers, the predicate repeated on both read arms and
+the vector write, and tool results stripped at ingest so recall output
+is never re-indexed (<code>src/db.ts:695-730</code>,
+<code>src/recall/transcript-utils.ts:52-71</code>).</li>
+<li>Biggest risk: <strong>no way to forget one session.</strong>
+<code>deleteSessionMessages</code> has no caller, the index is built to
+outlive transcript cleanup, and <code>repair --full</code> rebuilds only
+from transcripts still on disk, so the only per-session forget also
+loses every session already cleaned up
+(<code>src/recall/message-store.ts:287-300</code>,
+<code>src/installer/repair.ts:152-200</code>).</li>
+<li>Second risk: a rewritten transcript keeps its indexed rows locally
+but replaces them on a hub reset, so the same edit forgets on one
+topology and not the other; nothing is redacted before indexing, and the
+skill tells the agent to lift the default scope with <code>--all</code>
+when results are thin.</li>
+<li>Most reusable component: <code>projectScopeSql</code> and
+<code>deriveProjectKey</code> in <code>src/recall/</code>, with
+<code>buildHubArgv</code> in <code>src/hub/query.ts</code> for a server
+that owns the scope of a proxied query.</li>
+<li>Maturity impression: MIT; 25,458 lines of TypeScript in 74 files,
+211 commits from 22 May to 11 September 2026 under one author name,
+version 0.4.0; 101 test files with 829 cases by grep, CI on Node 22 and
+24. No paper; LoCoMo appears only in source comments, with no harness or
+result committed. The hub's live platform and reboot acceptance is
+pending by its own README.</li>
+<li>Study when: one developer wants the exact wording of past Claude
+Code or Codex sessions back, across worktrees of one repository, with no
+language model on the write path.</li>
+<li>Do not copy when: memory must be correctable, a single session must
+be deletable, or the store will hold secrets pasted into a
+conversation.</li>
 </ul>
         </article>
       </div>
