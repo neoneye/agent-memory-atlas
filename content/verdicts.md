@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1053 reports.**
+**This page covers all 1054 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9853,3 +9853,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, 254,549 lines of Go of which memory/ is 5,443 non-test lines, 357 commits from 17 April to 12 December 2026 by one author plus dependabot, version v0.7.1; 573 test files and CI, with the Qdrant user-memory integration tests committed as TODO stubs that always skip.
 - Study when: you want per-user personalisation inside an agent pipeline with fact lifetimes, typed reconciliation and a user key that cannot be left off a vector query.
 - Do not copy when: a user may dispute what the system believes, erasure must be reachable, or lessons shared between agents need review; the correction path keeps nothing and the shared knowledge store has no delete.
+
+### [`agora-kb`](../systems/agora-kb/)
+- Best idea: The model only proposes a closed-vocabulary plan; deterministic code grades it in ten checks, performs every write, lints the result and fails the run if the final diff touches a path off the allowlist, so what publishes is bounded by the gates, not the model.
+- Second idea: Memory harvested from other agents enters as a gated candidate that may merge, contest or be dropped and may never create a note, enforced in the plan validator rather than in a prompt.
+- Biggest risk: Correction has no machinery: no op deletes, deprecates or clears a contest, a merge's declared status is validated and discarded, and a wrong merge is permanent.
+- Second risk: The one withholding state is honoured only by the gold pack; `kb_query` scores a contested note like an untriaged one and its hits carry no status.
+- Most reusable component: `curator/plan.py`'s `validate_plan` with `constants.is_allowlisted_path` and `worker._assert_final_diff_allowlisted`: a model-free gate over a model's plan and over the diff it produced.
+- Maturity impression: Apache-2.0; 40,641 lines of Python in 71 modules; 237 commits from 13 June to 6 September 2026 by one maintainer; 2,574 test functions in 98 files, including a recorded ranking golden, run in CI on Linux and macOS; version 0.1.0b1 with no tag cut.
+- Study when: You want a model to curate shared memory unattended and need its output bounded by code: closed ops, an allowlisted diff, a single writer and crash-recoverable runs.
+- Do not copy when: You need forgetting, per-user access control, or a contested fact kept out of search results, or you cannot host a model of tens of gigabytes or send content to a hosted one.

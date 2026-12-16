@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted markdown-and-git
+knowledge base where agents append to an immutable inbox and one
+curator, a model behind deterministic gates, files it into a wiki.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Agora KB — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted
+markdown-and-git knowledge base where agents append to an immutable
+inbox and one curator, a model behind deterministic gates, files it into
+a wiki.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Agora KB — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted
+markdown-and-git knowledge base where agents append to an immutable
+inbox and one curator, a model behind deterministic gates, files it into
+a wiki.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Agora KB — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Agora KB",
+      "description": "A self-hosted markdown-and-git knowledge base where agents append to an immutable inbox and one curator, a model behind deterministic gates, files it into a wiki.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A markdown wiki in git that one gated
+curator writes for every agent</p>
+          <h1>Agora KB</h1>
+          <p class="document-deck">A self-hosted markdown-and-git
+knowledge base where agents append to an immutable inbox and one
+curator, a model behind deterministic gates, files it into a wiki.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/handochan/agora-kb">
+              <span>Source</span>
+              <strong>handochan/agora-kb</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/handochan/agora-kb/commit/0f1243dffa55ff400fb59e98cb729015121efb0a" title="0f1243dffa55ff400fb59e98cb729015121efb0a">
+              <span>Analyzed revision</span>
+              <code>0f1243df…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/handochan--agora-kb" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>handochan--agora-kb</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml; no rider; vendored htmx (0BSD)
+and force-graph (MIT) are named in one-line headers</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>40,641
+lines of Python in 71 modules under src/agora_kb; the memory core is
+core/inbox.py (887 lines), core/wiki.py (1,708), core/gold.py (999),
+curator/worker.py (2,838), curator/apply.py (2,301) and curator/plan.py
+(734)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>237
+commits from 13 June to 6 September 2026, all by one maintainer under
+three author identities; version 0.1.0b1, no tag cut</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>2,574
+test functions in 98 files under tests (59,625 lines), run by CI on
+ubuntu-latest and macos-latest with Windows allowed to
+fail</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Agora KB is a self-hosted knowledge base for coding agents, kept as
+markdown in a git repository. Agents append facts to an immutable inbox
+over MCP, and a scheduled curator model files them into a wiki searched
+by deterministic lexical ranking. The notable part is the write
+boundary. The model only proposes a plan in a closed six-op vocabulary;
+code applies it, lints it, logs it to <code>log.md</code>, refuses any
+diff outside an allowlist and publishes one commit by compare-and-swap.
+The weak part is correction. A note the curator marks
+<code>contested</code> leaves the standing context pack, but
+<code>kb_query</code> scores it like any untriaged note and shows no
+status. No path removes or supersedes a wrong note short of a person
+rewriting git history.</p>
+<p>The repository is unusually explicit about its own limits.
+<code>docs/LIMITATIONS.md</code> is titled a data-safety contract and
+states that deletion and correction do not exist;
+<code>SECURITY.md</code> lists each defence beside the limit it leaves.
+Most claims below can be checked against those documents as well as the
+code, though their line anchors refer to older commits.</p>
+<p><strong>Licence.</strong> Apache-2.0, the unmodified text with
+<code>Copyright 2026 dochan</code> in the appendix, agreeing with
+<code>pyproject.toml</code>; no rider and no contributor agreement. The
+two vendored browser libraries, <code>htmx.min.js</code> 2.0.4 and
+<code>force-graph.min.js</code> 1.51.4, each name their upstream licence
+(0BSD and MIT) in a one-line header, and the MIT permission notice
+itself is not in the tree. No release is tagged, so the grant covers
+whatever <code>main</code> holds when it is cloned.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A capture is an event, not a belief.</strong>
+<code>kb_remember</code>, a web upload and the harvester each append one
+immutable markdown file to
+<code>_kb/inbox/&lt;writer&gt;/&lt;id&gt;.md</code>
+(<code>src/agora_kb/core/inbox.py:213-232</code>). Its lifecycle is its
+location: <code>inbox/</code>, then
+<code>processing/&lt;run-id&gt;/</code>, then
+<code>processed/&lt;date&gt;/</code> or
+<code>failed/&lt;date&gt;/&lt;run-id&gt;/</code>. Nothing on the read
+path sees an event. A fact becomes retrievable only when a curator run
+files it into <code>wiki/</code>.</p>
+<p><strong>Events arrive in two kinds.</strong> A <code>capture</code>
+is an agent or person asserting something. A <code>candidate</code> with
+<code>confidence: low</code> is what the harvester writes when it reads
+another agent's memory files without being asked
+(<code>src/agora_kb/harvester/harvester.py:473-486</code>). The
+curator's plan validator lets a gated candidate only merge into an
+existing note, contest one or be dropped; it may never create a note
+(<code>GATE_ALLOWED_OPS</code>,
+<code>src/agora_kb/curator/plan.py:79-81</code>, enforced at
+<code>:719-732</code>).</p>
+<p><strong>A note is what the curator decided, and it has a
+status.</strong> The model's plan picks one of six ops per candidate
+(<code>src/agora_kb/curator/plan.py:52-63</code>).
+<code>CREATE_THEME</code> writes a concept with the status the plan
+names, defaulting to <code>active</code>
+(<code>src/agora_kb/curator/apply.py:954</code>).
+<code>MERGE_INTO_THEME</code> unions provenance and appends a new region
+below existing prose. <code>MARK_CONTESTED</code> sets
+<code>status: contested</code>, unions <code>contested_by</code> and
+stamps <code>contested_at</code>
+(<code>src/agora_kb/curator/apply.py:1841-1850</code>).
+<code>DROP</code> writes nothing.</p>
+<p><strong>How a note stops being acted on.</strong> Only one transition
+exists for an existing note: to <code>contested</code>. The plan
+validator accepts a <code>status</code> on a merge
+(<code>src/agora_kb/curator/plan.py:692-717</code>), and
+<code>_apply_merge</code> never reads it, so no curator op deprecates a
+note or clears a contest. <code>deprecated</code> arises only on
+creation or by hand. A contested note leaves the gold pack and stays in
+search. Nothing dies: the op vocabulary has no delete, by the comment
+above it (<code>src/agora_kb/curator/plan.py:50-51</code>).</p>
+<p><strong>People notes are the human exception.</strong>
+<code>wiki/people/**</code> is excluded from the curator's write
+allowlist and from every gold pack, and stays fully readable through
+<code>kb_query</code> and <code>kb_read</code>. It is authored memory,
+not reviewed memory.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Agora KB admits a fact only through a model plan graded by deterministic gates; a contested note leaves the standing pack and stays in search</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Agora KB admits a fact only through a model plan graded by deterministic gates; a contested note leaves the standing pack and stays in search
+flowchart TD
+  subgraph writers [Writers append events]
+    direction TB
+    rem[&quot;kb_remember, web upload:&lt;br/&gt;kind capture&quot;]
+    harv[&quot;harvester:&lt;br/&gt;kind candidate,&lt;br/&gt;confidence low&quot;]
+    rem ~~~ harv
+  end
+  writers --&gt; inbox[&quot;_kb/inbox/writer/id.md&lt;br/&gt;immutable, append-only&quot;]
+  inbox --&gt; claim[&quot;claim under lock:&lt;br/&gt;FIFO, writer:event_key&lt;br/&gt;dedup, cap 32&quot;]
+  claim --&gt; plan[&quot;PASS 1: model plan&lt;br/&gt;six-op vocabulary&quot;]
+  plan --&gt; gate{&quot;validate_plan&lt;br/&gt;candidate gate,&lt;br/&gt;status enum&quot;}
+  gate --&gt;|&quot;fails&quot;| retry[&quot;back to inbox;&lt;br/&gt;failed/ after 3&quot;]
+  gate --&gt;|&quot;CREATE, MERGE&quot;| note[&quot;note status active&lt;br/&gt;or plan-named&quot;]
+  gate --&gt;|&quot;MARK_CONTESTED&quot;| cont[&quot;status contested,&lt;br/&gt;contested_by, _at&quot;]
+  gate --&gt;|&quot;DROP, NOOP&quot;| gone[&quot;no note;&lt;br/&gt;event to processed/&quot;]
+  note --&gt; pub[&quot;lint, log.md entry,&lt;br/&gt;final-diff allowlist,&lt;br/&gt;CAS one commit&quot;]
+  cont --&gt; pub
+  gone --&gt; pub
+  pub --&gt; query[&quot;kb_query: contested&lt;br/&gt;scored like stub,&lt;br/&gt;no status in hit&quot;]
+  pub --&gt; gold[&quot;gold pack: status&lt;br/&gt;active only, no low,&lt;br/&gt;no harvest origin&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Python 3.12 package, <code>agora-kb</code>, installed from a source
+checkout with <code>uv</code>. <code>src/agora_kb/core/</code> holds the
+inbox, the read path (<code>wiki.py</code>), gold packs, layout and git
+access. <code>src/agora_kb/curator/</code> holds the run loop, plan
+validation, apply, claim, requeue and the OS sandbox adapters.
+<code>src/agora_kb/faces/</code> holds the MCP server and the web face,
+and <code>src/agora_kb/harvester/</code> the connectors that read other
+agents' files. The <code>auth</code> package is a two-line docstring
+(<code>src/agora_kb/auth/__init__.py:1-2</code>).</p>
+<p>The knowledge base is a git repository. <code>raw/</code>,
+<code>wiki/</code>, <code>index.md</code> and <code>log.md</code> are
+committed on a curated branch that the curator advances by
+compare-and-swap (<code>src/agora_kb/curator/worker.py:1285</code>).
+<code>_kb/</code> is git-ignored: the inbox spool,
+<code>state.json</code>, harvest cursors, the parsed-note cache and the
+gold packs. The curator's brain is a subprocess described in
+<code>adapters.yaml</code>: an Ollama model by default, or any headless
+CLI agent, routed per pass.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Storing a capture needs only the process and a git repository.
+Curating needs a model: by the README's figures, about 23 GB on disk for
+the default local Ollama model, or a hosted CLI agent that sends
+knowledge-base content off the machine. <code>agora doctor</code> runs a
+sandbox self-test and reports, per pass, whether the configured brain is
+actually confined. In the shipped default it is not, because the adapter
+declares <code>network: loopback</code>
+(<code>src/agora_kb/config.py:804</code>) and confinement applies only
+to <code>network: none</code>
+(<code>src/agora_kb/curator/subprocess_backend.py:377</code>).</p>
+<p>The store is plain markdown, readable in Obsidian and repairable with
+an editor and git. Native Windows cannot run it. Uncurated captures live
+only in the git-ignored spool, so <code>agora sync</code> does not back
+them up.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>Inbox.write</code> creates one file
+atomically with an exclusive create
+(<code>src/agora_kb/core/inbox.py:224-320</code>,
+<code>:429-442</code>). The MCP writer identity is server configuration,
+not an argument (<code>src/agora_kb/faces/mcp_server.py:130-153</code>).
+Retry idempotency checks only pending events of the same writer
+(<code>_find_by_event_key</code>, <code>:444-457</code>).</li>
+<li><strong>Harvest.</strong> <code>check_scope</code> refuses a
+connector unless its scope equals the repo's <code>scope_lock</code> and
+kind (<code>src/agora_kb/harvester/harvester.py:69-96</code>); facts are
+redacted at the connector, then written as gated candidates with the
+content hash as <code>event_key</code> (<code>:473-486</code>).</li>
+<li><strong>Claim.</strong> Under <code>curator_lock</code>, the claim
+snapshots the inbox in id order and drops any
+<code>writer:event_key</code> already recorded in
+<code>state.event_keys</code>
+(<code>src/agora_kb/curator/claim.py:219-236</code>).</li>
+<li><strong>Plan and apply.</strong> <code>build_bundle</code> groups
+claimed events by content hash and gives the model a read-only
+<code>related/</code> view from <code>query_lexical</code>
+(<code>src/agora_kb/curator/bundle.py:195-215</code>).
+<code>validate_plan</code> runs ten checks
+(<code>src/agora_kb/curator/plan.py:323</code>); <code>apply_plan</code>
+performs every structural write
+(<code>src/agora_kb/curator/apply.py:1203-1340</code>).</li>
+<li><strong>Publish.</strong> The run lints, appends
+<code>log.md</code>, asserts the final diff
+(<code>_assert_final_diff_allowlisted</code>,
+<code>src/agora_kb/curator/worker.py:1249</code>, defined at
+<code>:2035</code>), commits and compare-and-swaps the branch, then
+rebuilds the reader cache and gold packs (<code>:1377-1388</code>).</li>
+<li><strong>Retrieval.</strong> <code>Wiki.query</code> delegates to
+<code>query_lexical</code>
+(<code>src/agora_kb/core/wiki.py:789-895</code>). <code>kb_query</code>
+wraps it, and <code>kb_read</code>, <code>kb_neighbors</code> and
+<code>kb_context</code> are registered beside it
+(<code>src/agora_kb/faces/mcp_server.py:1507-1597</code>).</li>
+<li><strong>Recovery.</strong> <code>recover</code> walks the manifest
+truth table (<code>src/agora_kb/curator/worker.py:1421</code>);
+<code>_fail</code> returns events to the inbox inside the retry budget
+(<code>:1546</code>), which is derived from retained
+<code>error.json</code> records (<code>:1740</code>);
+<code>agora requeue</code> moves terminal failures back
+(<code>src/agora_kb/curator/requeue.py:222</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>_kb/inbox/&lt;writer&gt;/&lt;id&gt;.md        immutable event
+  id, source, writer, cwd, target, domain, tags, created,
+  kind: capture | candidate, confidence: high | medium | low,
+  event_key, content_sha256, raw_ref, attachments
+wiki/concepts/&lt;slug&gt;.md           concept note
+  title, kind, kb, subjects, aliases, tags, created, updated,
+  status: active | stub | contested | deprecated, summary,
+  sources, source_links, related, origin, confidence,
+  contested_by, contested_at, body_status
+wiki/notes/&lt;yyyy&gt;/&lt;mm&gt;/&lt;date&gt;.md  one journal per run date
+wiki/maps/&lt;subject&gt;.md            map of content per subject
+wiki/people/**                    human-owned, never curator-written
+raw/&lt;domain&gt;/&lt;event_id&gt;.md        the capture text a note cites
+raw/_blob/&lt;ab&gt;/&lt;sha256&gt;.&lt;ext&gt;     original bytes, content-addressed
+log.md                            curator run log
+_kb/state.json                    counters, event_keys, published_runs</code></pre>
+<p>Provenance is strong. A note's <code>sources:</code> lists the
+<code>raw/</code> captures it was written from, and <code>kb_read</code>
+opens them. <code>confidence</code> on a note is the worst value across
+its merged events, computed by the worker, never the model
+(<code>src/agora_kb/curator/apply.py:936-944</code>). Time is
+<code>created</code>, <code>updated</code> and
+<code>contested_at</code>, all record time; no field says when a fact
+held. <code>target</code> is stamped onto events and read by nothing
+(recorded search).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is deterministic and model-free by contract. BM25F scores
+six fields with fixed weights, and a structural term rewards notes close
+to a map or the index (<code>src/agora_kb/core/wiki.py:66-103</code>). A
+note with no lexical evidence is dropped even when structurally strong,
+and every hit must clear the 0.18 floor (<code>:872-877</code>). Order
+is total, so two runs return identical bytes. The default limit is 20
+hits.</p>
+<p>Status ranks; it does not filter. <code>_fm</code> adds 0.10 for
+<code>active</code>, subtracts 0.15 for <code>deprecated</code>, and
+gives <code>contested</code>, <code>stub</code> and a missing status the
+same 0.0 (<code>src/agora_kb/core/wiki.py:1612-1624</code>).
+<code>SearchHit</code> carries repo, path, anchor, line, excerpt, match
+reason and score, and no status (<code>:735-747</code>). An agent sees
+that a note is contested only if it opens it with <code>kb_read</code>,
+where the frontmatter and the <code>&gt; [!contested]</code> callout
+appear.</p>
+<p>The gold pack is the other channel: a 2,000-token default slice of
+the highest-scoring eligible concept notes
+(<code>src/agora_kb/core/gold.py:132</code>), rebuilt after each publish
+and served byte-identically by <code>kb_context</code>, a resource, a
+prompt and <code>GET /api/gold/{pack}</code>. Its eligibility rule is
+the filter the query lacks (<code>:610-655</code>). Nothing injects it
+automatically; the user adds an include line to an agent's
+configuration.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A capture blocks for one file write and returns. Lag before it is
+retrievable is the curator schedule: by default a 03:00 daily cron, an
+inbox depth of 10, or 30 minutes idle with a backlog
+(<code>src/agora_kb/curator/triggers.py:57-59</code>). A run claims at
+most 32 content groups
+(<code>src/agora_kb/curator/constants.py:71</code>) and makes two model
+passes, a plan and then prose for the regions it flagged.
+<code>kb_curate</code> lets the agent run one synchronously.</p>
+<p>No pass rewrites the store. Each candidate's <code>related/</code>
+view is a lexical query over the whole wiki, and the gold rebuild scores
+every note, both without a model. Deduplication is by exact normalised
+content within a run, and by <code>writer:event_key</code> across runs.
+The planning model decides semantic merges, and
+<code>query_lexical</code> is pinned so that choice stays reproducible,
+because a wrong merge is permanent
+(<code>src/agora_kb/core/wiki.py:807-826</code>).</p>
+<p>Agent-generated facts are trusted as captures.
+<code>kb_remember</code> and web upload go straight in as
+<code>kind: capture</code> with no redaction. Only harvested facts are
+scrubbed and gated. The model never writes <code>log.md</code>,
+<code>raw/</code>, <code>_meta/</code> or git internals: the diff gate
+rejects the run if it does.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Seven MCP tools over stdio. Writing is <code>kb_remember</code>;
+reading is the <code>kb_query</code> then <code>kb_read</code> then
+<code>kb_neighbors</code> loop each tool docstring describes;
+<code>kb_context</code> fetches standing context; <code>kb_status</code>
+and <code>kb_curate</code> run the engine. The agent holds
+<code>kb_curate</code> but no verb that edits a note, resolves a contest
+or deletes anything. <code>DESIGN.md</code> lists
+<code>kb_query(question, scope?)</code>
+(<code>docs/DESIGN.md:276</code>); the registered tool takes only
+<code>question</code>
+(<code>src/agora_kb/faces/mcp_server.py:1508</code>).</p>
+<p>The harvester is the second integration: connectors read other
+agents' memory files and session transcripts (for example
+<code>~/.claude/**/MEMORY.md</code>), strip Agora's own sentinel spans,
+redact, and queue candidates. The sentinel span on every gold pack lets
+a re-harvested pack drop out whole, which closes the verbatim half of a
+pack, memory, harvest loop.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The write boundary is the strongest thing here.</strong> The
+plan validator, the apply step, lint, a prose-diff check and the
+final-diff allowlist are all deterministic, and the published state is a
+pure function of their inputs. A model that writes off-allowlist, plants
+a symlink or edits <code>log.md</code> fails the whole run and publishes
+nothing. This is the <a
+href="../../patterns/governed-write-gateway/">governed write gateway</a>
+pattern with a model inside it rather than an agent in front of it.</p>
+<p><strong>Correction has no machinery.</strong> No op deprecates a note
+or clears a contest, and a merge's declared status is validated and
+discarded. A wrong merge cannot be undone by the system, and
+<code>docs/LIMITATIONS.md</code> §2 says retraction means rewriting
+history by hand on every clone. A DROP leaves only the candidate id in
+<code>log.md</code>; the text stays in the git-ignored spool, which no
+backup covers.</p>
+<p><strong>Rejected values come back.</strong> Nothing keyed on a
+dropped value stops it returning. <code>state.event_keys</code> does
+block an identical harvested fact from the same connector, but it
+records every delivery rather than rejections, and its own module calls
+it a derived cache (<code>src/agora_kb/core/state.py:1-6</code>,
+<code>:18-20</code>). An agent that re-asserts a dropped fact through
+<code>kb_remember</code> has no key at all.</p>
+<p><strong>Review is declared and unwired.</strong>
+<code>agora repo init</code> writes <code>review_mode: direct</code> and
+nothing reads it (recorded search). The forced review mode that the
+reduced-isolation fallback promises is open as issue 91, by
+<code>SECURITY.md</code>. <code>human_review</code> is withheld: no
+memory waits in a state for a person, and the one withholding state,
+<code>contested</code>, is set by the model and cleared by no one.</p>
+<p><strong>Scope is the repository.</strong> One knowledge base is one
+git repository, chosen at server start. That is a physical partition, so
+<code>scope_enforced</code> is withheld. The README's role- and
+subject-level access control (<code>README.md:77-78</code>) is
+<code>ADR-0036</code>, status Proposed. The web face has no
+authentication and relies on a loopback bind, a Host allowlist and an
+Origin check, as <code>SECURITY.md</code> §3(a) states.</p>
+<p><strong><code>audit_log</code> is withheld: the run log counts, it
+does not record.</strong> Each published curator run appends one
+<code>log.md</code> entry from deterministic code, naming the run, its
+base commit, per-op counts and contested targets
+(<code>src/agora_kb/curator/worker.py:2796-2838</code>). Created and
+merged notes are counted, not named, so the entry cannot say which note
+changed or what it said before; the git commit beside it can, and git
+history is a different mechanism from a mutation record in the system's
+own store.</p>
+<p><strong>Injection is a stated non-goal.</strong> A curated note can
+carry injected text out through every read tool. The gold pack excludes
+harvest-origin notes and wraps itself in sentinels; nothing classifies
+instruction-shaped prose.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific: 2,574 test functions across 98
+files. It covers the plan validator check by check, apply, the
+final-diff gate, crash recovery, requeue, the sandbox self-test and the
+read path. I ran none of it and installed, built and ran nothing.</p>
+<p>The retrieval contract has a recorded golden.
+<code>tests/rank_golden/</code> holds 44 queries over a fixture corpus,
+including ten negatives whose subject is absent, with full recorded hit
+lists for both wiki schemas, the older one frozen, and a gate that
+asserts exact ranks. Regressions are pinned as tests, and the known
+residual is a <code>strict=True</code> xfail rather than a comment
+(<code>tests/core/test_wiki_lexical_evidence_146.py:150-163</code>).</p>
+<p><code>negative_eval</code> rests on a populated case:
+<code>test_146_husk_never_outranks_a_note_that_actually_matches</code>
+asserts <code>status == "ok"</code> and the substantive note present,
+then the empty map-linked husk absent
+(<code>tests/core/test_wiki_lexical_evidence_146.py:132-139</code>). It
+asserts relevance, not correction or scope. The one test that a
+contested note is withheld
+(<code>tests/core/test_gold.py:230-248</code>) is on the gold pack, a
+projection.</p>
+<p>Missing before I would trust correction: a test that a contested note
+is marked or excluded in <code>kb_query</code> output; a test of
+<code>worker._append_log</code> itself, since
+<code>tests/curator/test_worker.py</code> never mentions
+<code>log.md</code>; and a test that a dropped fact re-captured through
+<code>kb_remember</code> is not filed again. No paper or external
+benchmark is cited; the README and docs contain no arXiv or DOI
+reference.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Let the model plan in a closed vocabulary and let code apply
+it.</strong> Validate the plan as data, perform every write
+deterministically, then check the final diff against an allowlist, so
+success depends on the gates and not the model.</li>
+<li><strong>Gate imported memory by kind at the validator.</strong> A
+harvested candidate that may merge or contest but never create is
+cheaper than any classifier.</li>
+<li><strong>Derive the retry budget from retained failure
+records,</strong> not a counter on the event, so a requeue grants
+exactly one more attempt and cannot loop.</li>
+<li><strong>Pin the write path's search separately from the read
+path's.</strong> The view a planner merges against should never move
+because someone tuned ranking.</li>
+<li><strong>Record a ranking golden with its negatives,</strong> and pin
+a known defect as a strict xfail.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A withholding state that only one consumer honours.</strong>
+If search returns a contested note with no status, the agent treats it
+as true.</li>
+<li><strong>A plan field the validator accepts and the applier
+ignores.</strong> It reads as a capability in review and does nothing at
+run time.</li>
+<li><strong>Idempotency keys standing in for rejection.</strong> A
+delivery cache is not a record of what was refused, and it vanishes with
+the cache.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person or a small team who want a git-reviewable wiki
+that agents feed and a local model tidies, and who will correct mistakes
+by editing markdown themselves. It assumes a resident model of tens of
+gigabytes or a hosted CLI agent, and a maintainer willing to read
+<code>log.md</code> and diffs. It does not suit anyone who needs
+forgetting, per-user access control, or a contested fact kept out of an
+agent's answers.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>MERGE_INTO_THEME</code>'s <code>status</code> meant to be
+applied, so that a plan can deprecate the note a new fact
+supersedes?</li>
+<li>Will <code>kb_query</code> hits carry <code>status</code>, or
+exclude <code>contested</code> by default, as the gold pack does?</li>
+<li>Does <code>review_mode</code>, written at init, have a planned
+reader, and is it the same mechanism as the forced review mode in issue
+91?</li>
+<li>How is a contested note meant to return to <code>active</code>: by a
+person editing the file, or by a future op?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/agora_kb/core/models.py</code>, <code>core/inbox.py</code>,
+<code>core/layout.py</code>, <code>core/state.py</code>,
+<code>schema/templates/kb_schema_v2.md</code>,
+<code>docs/DATA-MODEL.md</code>.</li>
+<li><strong>Write path:</strong> <code>faces/mcp_server.py</code>
+(<code>remember</code>), <code>harvester/harvester.py</code>,
+<code>harvester/connectors.py</code>, <code>core/redact.py</code>.</li>
+<li><strong>Curator:</strong> <code>curator/worker.py</code>,
+<code>curator/claim.py</code>, <code>curator/bundle.py</code>,
+<code>curator/plan.py</code>, <code>curator/apply.py</code>,
+<code>curator/constants.py</code>, <code>curator/requeue.py</code>,
+<code>curator/triggers.py</code>,
+<code>curator/subprocess_backend.py</code>.</li>
+<li><strong>Retrieval and context:</strong> <code>core/wiki.py</code>,
+<code>core/gold.py</code>, <code>core/index_cache.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/core/test_wiki.py</code>,
+<code>tests/core/test_wiki_lexical_evidence_146.py</code>,
+<code>tests/core/test_gold.py</code>,
+<code>tests/curator/test_apply.py</code>,
+<code>tests/curator/test_restamp.py</code>,
+<code>tests/rank_golden/</code>.</li>
+<li><strong>Not read:</strong> the ingest extractors and vault importer
+beyond containment, <code>adapters/ollama_brain.py</code> beyond its
+status enum, the isolation backends, the web templates and dashboard,
+<code>cli.py</code> beyond the isolation wiring, and the Korean-language
+<code>DEPLOY-TEAM.md</code> and <code>STRATEGY-2026-08.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'review_mode' -- src</code> —
+<code>config.py:569</code> (allowed key) and <code>:744</code> (init
+default <code>"direct"</code>), plus two lint signatures in the schema
+templates; no reader. Control
+<code>git grep -c -E 'allow_reduced_isolation' -- src</code> matches in
+<code>cli.py</code>, <code>config.py</code> and
+<code>curator/isolation/__init__.py</code>.</li>
+<li><code>git grep -n 'disp.status' -- src</code> —
+<code>apply.py:954</code> and <code>:1011</code> (create concept and
+journal) and three lines of <code>plan.py</code>; nothing in
+<code>_apply_merge</code> (<code>apply.py:1714-1786</code>).</li>
+<li><code>git grep -n -E 'target ==|\.target([^[:alnum:]_]|$)|target !=' -- 'src/*.py'</code>
+— <code>core/models.py:298</code> (the stamp) and an unrelated path
+variable in <code>ingest/vault_import.py:899</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_until|valid_at|as_of|observed_at' -- 'src/*.py'</code>
+— no match; control
+<code>git grep -c -i -E 'contested_at' -- 'src/*.py'</code> matches in
+<code>apply.py</code> and <code>lint.py</code>.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist|suppress' -- 'src/*.py'</code>
+— redaction allow/deny literals, path-safety comments and CLI output; no
+record keyed on a rejected value.</li>
+<li><code>git grep -n -i -E 'import sqlite3|embedding|faiss|chromadb|qdrant|lancedb' -- 'src/*.py'</code>
+— two comments about error-message formatting; no vector or SQLite
+store.</li>
+<li><code>git grep -n -E 'log\.md|_append_log' -- tests/curator/test_worker.py</code>
+— no match; control
+<code>git grep -c -E 'log\.md' -- tests/curator/test_restamp.py</code> —
+11.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/handochan/agora-kb/commit/0f1243dffa55ff400fb59e98cb729015121efb0a"><code class="commit-id" title="0f1243dffa55ff400fb59e98cb729015121efb0a">0f1243df…</code></a>
+— first report, at <code>0f1243d</code> (the merge of the repo-upgrade
+restamp branch, dated 6 September 2026). Two marks:
+<code>trust_state</code> and <code>negative_eval</code>;
+<code>audit_log</code>, <code>human_review</code>,
+<code>scope_enforced</code> and <code>tombstone</code> withheld as
+near-misses (<a href="#9-reliability-safety-and-trust">section 9</a>).
+Screened before reading: six files scanned, no auto-run surface, nothing
+inside the cooldown, no build-time execution and no unpinned surface,
+with <code>uv.lock</code> committed. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

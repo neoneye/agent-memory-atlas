@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1053, generated from each report's frontmatter —
+1054, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1053, generated from each report's frontmatter —
+1054, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1053, generated from each report's frontmatter —
+1054, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1053, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1054, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1053, generated from each report's frontmatter —
+1054, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1053 systems by the seven mechanisms
+filters all 1054 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -1997,6 +1997,57 @@ that produced the code</td>
 <td><code>optimize_memories</code> defaults to <code>apply=True</code>
 and replaces every memory with one model-written paragraph; PROPOSE-mode
 approval exists only in a prompt string</td>
+</tr>
+<tr>
+<td><a href="../systems/agora-kb/"><code>agora-kb</code></a></td>
+<td>A markdown note with YAML frontmatter under wiki/ in a git
+repository: concept notes, one dated journal per curator run date, maps
+of content, and human-owned people notes; below it, immutable inbox
+events and raw/ captures the notes cite</td>
+<td>A git repository of markdown: raw/, wiki/, index.md and log.md
+committed on a curated branch; a git-ignored _kb/ spool holding the
+per-writer inbox, processing and processed events, state.json, harvest
+cursors, a parsed-note cache and gold packs</td>
+<td>Deterministic, model-free BM25F over title, aliases, tags, headings,
+summary and body, unioned with a two-hop link walk from the index and
+maps, a lexical-evidence gate and a 0.18 floor; status adds 0.10 for
+active and subtracts 0.15 for deprecated</td>
+<td>Agents call kb_remember, the web face uploads, the harvester pulls
+other agents' memory files as low-confidence candidates; all append
+immutable inbox events. A scheduled curator claims a batch, a model
+plans closed-vocabulary ops, deterministic code applies and validates,
+and one commit is published by compare-and-swap</td>
+<td>No delete op: CREATE_THEME, APPEND_DAILY, MERGE_INTO_THEME,
+MARK_CONTESTED, DROP, NOOP. A merge appends below existing prose; a
+contest sets status contested; a drop writes no note and logs the
+candidate id. Retraction means rewriting git history by hand</td>
+<td>One git repository per knowledge base, chosen by the --repo
+argument; a target field on inbox events is stamped and never read; no
+scope key on notes or on kb_query; the harvester refuses a connector
+whose scope differs from the repo kind</td>
+<td>A stdio MCP server with seven tools (kb_remember, kb_query, kb_read,
+kb_neighbors, kb_context, kb_status, kb_curate), a gold resource and
+prompt, the agora CLI, an unauthenticated FastAPI and HTMX web face on
+loopback, launchd and systemd units</td>
+<td>agora watch runs the curator on a 03:00 daily cron, at an inbox
+depth of 10, or after 30 idle minutes; each run claims up to 32
+candidates, makes two model passes, rebuilds the reader cache and gold
+packs; harvest is a separate scheduled command</td>
+<td>Inbox events are capture or candidate with high, medium or low
+confidence; a candidate may only merge, contest or be dropped. Notes
+carry status active, stub, contested or deprecated; the gold pack admits
+only active, non-low, non-harvest notes; queries rank and do not
+filter</td>
+<td>A model that only proposes a closed-vocabulary plan while
+deterministic code applies it, lints it and gates the final diff to an
+allowlist; an immutable inbox with crash-recoverable claims and a
+derived retry budget; byte-reproducible retrieval with a recorded
+ranking golden</td>
+<td>Contested notes rank like unreviewed ones in kb_query and its hits
+carry no status; a wrong merge is permanent by design; the review_mode
+setting and the forced review mode are unwired; kb_remember and web
+upload write unredacted, and the default curator runs outside the
+sandbox</td>
 </tr>
 <tr>
 <td><a href="../systems/agora/"><code>agora</code></a></td>
@@ -48454,7 +48505,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>100 of 1053:</em> <a
+<p><em>100 of 1054:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -48558,7 +48609,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>269 of 1053:</em> <a
+<p><em>270 of 1054:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -48572,6 +48623,7 @@ href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/agentrecall-x/"><code>agentrecall-x</code></a>, <a
 href="../systems/agentrt/"><code>agentrt</code></a>, <a
 href="../systems/agents-remember/"><code>agents-remember</code></a>, <a
+href="../systems/agora-kb/"><code>agora-kb</code></a>, <a
 href="../systems/ai-knot/"><code>ai-knot</code></a>, <a
 href="../systems/aimee/"><code>aimee</code></a>, <a
 href="../systems/alphaonedev-ai-memory/"><code>alphaonedev-ai-memory</code></a>,
@@ -48837,7 +48889,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>187 of 1053:</em> <a
+<p><em>187 of 1054:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -49035,7 +49087,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>483 of 1053:</em> <a
+<p><em>483 of 1054:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -49544,7 +49596,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>356 of 1053:</em> <a
+<p><em>356 of 1054:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -49916,7 +49968,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>132 of 1053:</em> <a
+<p><em>132 of 1054:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -50053,7 +50105,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>721 of 1053:</em> <a
+<p><em>722 of 1054:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -50093,6 +50145,7 @@ href="../systems/agentos-framerslab/"><code>agentos-framerslab</code></a>,
 href="../systems/agents-memory/"><code>agents-memory</code></a>, <a
 href="../systems/agents-remember/"><code>agents-remember</code></a>, <a
 href="../systems/agno/"><code>agno</code></a>, <a
+href="../systems/agora-kb/"><code>agora-kb</code></a>, <a
 href="../systems/ai-agent-automation/"><code>ai-agent-automation</code></a>,
 <a
 href="../systems/ai-brain-starter/"><code>ai-brain-starter</code></a>,
@@ -50819,8 +50872,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-721 repositories of
-1053 assert that particular material must
+722 repositories of
+1054 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -50893,7 +50946,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1053 is the real figure for the second kind, and
+of 1054 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

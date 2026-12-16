@@ -247,6 +247,8 @@ columns does this pass have no input for, and what happens to them.
 
 [SpAIder](../../systems/spaider/) separates an outage from a bad input before charging an attempt. The episode is written before any model call; the sleep extract pass reads the error text, stops the whole batch on a provider outage without counting it, and backs off a bad input from 300 s doubling until it is marked `failed` after three (`backend/app/services/sleep_service.py:56-63`, `:316-337`). Supersession leaves an edge unchecked when any judge call failed, so the sleep `contradictions` pass retries it (`backend/app/services/supersession.py:254-274`). The cadence that runs those retries defaults to zero hours, which turns recovery off until someone sets it (`backend/app/config.py:291-294`).
 
+[Agora KB](../../systems/agora-kb/) derives the retry budget from the failures it kept. A run claims inbox events into `processing/<run-id>/` with a manifest, and `recover` finalises a run whose commit already landed without calling the model again, or returns its events (`src/agora_kb/curator/worker.py:1421`). The attempt count is read from the `error.json` records still under `failed/`, three by default (`src/agora_kb/curator/worker.py:1740`), so `agora requeue` grants exactly one more run unless `--reset-attempts` archives those records outside `failed/` (`src/agora_kb/curator/requeue.py:222`, `:512`).
+
 ## Tests to require
 
 - Crash before, during, and after each state mutation.

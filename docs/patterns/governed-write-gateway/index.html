@@ -1030,6 +1030,18 @@ an identity whose kind defaults to <code>human</code>
 passes a caller's <code>integrity</code> and <code>assertedBy</code>
 through (<code>packages/cli/src/server.ts:970-979</code>). A gateway is
 only as strict as the identity it is handed.</p>
+<p><a href="../../systems/agora-kb/">Agora KB</a> puts the model inside
+the gateway rather than in front of it. Every capture is an immutable
+inbox event, and only the curator writes the wiki: a model's plan in six
+ops is graded by <code>validate_plan</code>'s ten checks,
+<code>apply_plan</code> performs every write, and the run fails if the
+final diff touches a path <code>is_allowlisted_path</code> refuses
+(<code>src/agora_kb/curator/plan.py:323</code>,
+<code>src/agora_kb/curator/apply.py:1203</code>,
+<code>src/agora_kb/curator/worker.py:2035</code>). One commit publishes
+by compare-and-swap (<code>src/agora_kb/curator/worker.py:1285</code>).
+The gate bounds what the model may write, not whether it is right: no op
+deletes or deprecates, so a wrong merge stays.</p>
 <p><a href="../../systems/trellis-ai/">Trellis</a> builds the gateway
 once and varies what each door may ask it to do. Every surface sends a
 <code>Command</code> to <code>MutationExecutor</code>, which validates,

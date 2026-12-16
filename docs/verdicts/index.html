@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1053 reports.</strong></p>
+<p><strong>This page covers all 1054 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43813,6 +43813,39 @@ cannot be left off a vector query.</li>
 erasure must be reachable, or lessons shared between agents need review;
 the correction path keeps nothing and the shared knowledge store has no
 delete.</li>
+</ul>
+<h3 id="agora-kb"><a
+href="../systems/agora-kb/"><code>agora-kb</code></a></h3>
+<ul>
+<li>Best idea: The model only proposes a closed-vocabulary plan;
+deterministic code grades it in ten checks, performs every write, lints
+the result and fails the run if the final diff touches a path off the
+allowlist, so what publishes is bounded by the gates, not the
+model.</li>
+<li>Second idea: Memory harvested from other agents enters as a gated
+candidate that may merge, contest or be dropped and may never create a
+note, enforced in the plan validator rather than in a prompt.</li>
+<li>Biggest risk: Correction has no machinery: no op deletes, deprecates
+or clears a contest, a merge's declared status is validated and
+discarded, and a wrong merge is permanent.</li>
+<li>Second risk: The one withholding state is honoured only by the gold
+pack; <code>kb_query</code> scores a contested note like an untriaged
+one and its hits carry no status.</li>
+<li>Most reusable component: <code>curator/plan.py</code>'s
+<code>validate_plan</code> with
+<code>constants.is_allowlisted_path</code> and
+<code>worker._assert_final_diff_allowlisted</code>: a model-free gate
+over a model's plan and over the diff it produced.</li>
+<li>Maturity impression: Apache-2.0; 40,641 lines of Python in 71
+modules; 237 commits from 13 June to 6 September 2026 by one maintainer;
+2,574 test functions in 98 files, including a recorded ranking golden,
+run in CI on Linux and macOS; version 0.1.0b1 with no tag cut.</li>
+<li>Study when: You want a model to curate shared memory unattended and
+need its output bounded by code: closed ops, an allowlisted diff, a
+single writer and crash-recoverable runs.</li>
+<li>Do not copy when: You need forgetting, per-user access control, or a
+contested fact kept out of search results, or you cannot host a model of
+tens of gigabytes or send content to a hosted one.</li>
 </ul>
         </article>
       </div>

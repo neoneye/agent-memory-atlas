@@ -504,6 +504,8 @@ evidence-derived ladder this page argues for, without the field, so no
 
 [Continuity Plane](../../systems/continuity-plane/) filters on the state and leaves the transition to whoever holds the verb. A controller memory record is written `candidate`, and `records`, which the controller start packet calls, drops candidates and revoked rows (`continuity_plane/controller_memory.py:129`, `:180-216`). `decide` moves a record to `approved` with the current revision and a reason, and records the literal `operator-declared` and no actor (`:151-177`). The verb sits in the same operation table as the write, refused on MCP until one environment variable is set and open on the CLI (`continuity_plane/planning_api.py:13-28`, `:1355-1374`). Copies exported to the repository are injected with no state read at all (`continuity_plane/controller_session.py:13-50`).
 
+[Agora KB](../../systems/agora-kb/) honours its withholding state in one consumer. `MARK_CONTESTED` sets `status: contested`, and the gold standing-context pack admits only `active` notes (`src/agora_kb/curator/apply.py:1841-1850`, `src/agora_kb/core/gold.py:610-655`). `kb_query` scores `contested` the same as `stub` or no status, and its hits carry no status field (`src/agora_kb/core/wiki.py:1612-1624`, `:735-747`). No curator op moves a note out of `contested`, and a merge's declared status is validated and then never applied.
+
 ## Tests to require
 
 - Prove candidates cannot enter verified-only context.
