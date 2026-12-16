@@ -1602,6 +1602,24 @@ a guard refusal is appended with the rejected content
 (<code>packages/memory-core/src/server/routes.ts:123-157</code>), and
 the HMAC secret is stored beside the log, so the chain detects
 corruption rather than an editor with disk access.</p>
+<p><a href="../../systems/skalex/">Skalex</a> ships the log and leaves
+its memory outside it.
+<code>createCollection(name, { changelog: true })</code> appends each
+insert, update and delete with the document, its previous state and an
+optional session to <code>_changelog</code>, and <code>restore</code>
+rebuilds a collection at a timestamp from it
+(<code>src/features/changelog.js:33-44</code>, <code>:74-113</code>).
+<code>useMemory</code> creates its collection with the default
+<code>changelog: false</code> (<code>src/engine/registry.js:80</code>),
+so memory writes are logged only if the host pre-creates
+<code>_memory_&lt;id&gt;</code>. Two mutation paths skip the log by
+design: historical replay, under the comment that it <em>"must not
+append its own changes to the archive"</em>, and the TTL sweep
+(<code>src/engine/pipeline.js:104-109</code>,
+<code>src/engine/ttl.js:58-81</code>). After either, replaying the log
+no longer reproduces the collection. <strong>An opt-in log needs every
+mutation path inside it, its own restore included, or the replay it
+offers stops matching the store.</strong></p>
 <p><a href="../../systems/thor-memory-bible-for-ai/">THOR</a> makes the
 log the only truth and leaves authorship outside the hash. Every create,
 revise, retraction, resolve, delivery, mark and refusal is an

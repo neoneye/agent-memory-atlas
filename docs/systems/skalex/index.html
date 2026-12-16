@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A zero-dependency JavaScript
+document database whose agent memory is one embedded collection per
+session, recalled by cosine scan and compacted by an LLM summary.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Skalex — Agent Memory Atlas">
+    <meta property="og:description" content="A zero-dependency
+JavaScript document database whose agent memory is one embedded
+collection per session, recalled by cosine scan and compacted by an LLM
+summary.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Skalex — Agent Memory Atlas">
+    <meta name="twitter:description" content="A zero-dependency
+JavaScript document database whose agent memory is one embedded
+collection per session, recalled by cosine scan and compacted by an LLM
+summary.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Skalex — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Skalex",
+      "description": "A zero-dependency JavaScript document database whose agent memory is one embedded collection per session, recalled by cosine scan and compacted by an LLM summary.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An in-heap JavaScript document database
+with a per-session episodic memory class</p>
+          <h1>Skalex</h1>
+          <p class="document-deck">A zero-dependency JavaScript document
+database whose agent memory is one embedded collection per session,
+recalled by cosine scan and compacted by an LLM summary.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/TarekRaafat/skalex">
+              <span>Source</span>
+              <strong>TarekRaafat/skalex</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/TarekRaafat/skalex/commit/430e81803b436b7a7bddfdf980d71c5bdc418a6c" title="430e81803b436b7a7bddfdf980d71c5bdc418a6c">
+              <span>Analyzed revision</span>
+              <code>430e8180…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/TarekRaafat--skalex" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>TarekRaafat--skalex</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with package.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>9,245
+lines of JavaScript in 58 files under src; the memory is
+src/features/memory.js (206 lines) over src/engine/collection.js (1,515)
+and the changelog in src/features/changelog.js (116)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>222
+commits from 20 May 2023 to 7 September 2026, all by Tarek Raafat under
+three author names; version 4.0.0-alpha.7</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>61
+Vitest files under tests/unit, tests/integration and tests/conformance,
+21 cross-runtime smoke files and 3 type-test files; the memory has
+tests/unit/memory.test.js and
+tests/integration/memory-compression.test.js. The README states 1,164
+tests. None run for this report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Skalex is a zero-dependency JavaScript document database that holds
+every collection in the process heap. Its agent memory,
+<code>db.useMemory(sessionId)</code>, is one collection per session with
+embedding on write, cosine recall, a token-budgeted context string and
+LLM compression. The compression order is the notable part: the summary
+is embedded and inserted before any original is deleted, and a test
+injects a failure at each stage. The weakness is that the memory sits on
+the engine's defaults: changelog and soft delete apply only if the host
+creates the collection first, and when soft delete is on, recall still
+returns forgotten memories.</p>
+<p>The audience is a JavaScript developer who owns the agent loop and
+wants a local store that runs on Node, Bun, Deno, a browser or an edge
+worker. The README is explicit about fit: the dataset must fit in RAM,
+in one process (<code>README.md:19</code>). The agent model is
+application-driven. The memory class has no tool surface, and the MCP
+server refuses every collection whose name starts with <code>_</code>,
+which includes every <code>_memory_</code> collection
+(<code>src/connectors/mcp/tools.js:55-61</code>, <code>:244</code>).</p>
+<p>At the pin the package is <code>4.0.0-alpha.7</code>, and the README
+notes that a plain <code>npm install skalex</code> still installs v3
+(<code>README.md:120</code>). Summary embedding moved ahead of deletion
+in a commit dated 7 September 2026, the same day as the pin. No paper is
+cited in the tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a string the host chose to keep.
+<code>remember(text)</code> stores it verbatim with an embedding
+(<code>src/features/memory.js:64-74</code>). Nothing extracts facts,
+resolves entities or rates confidence. The store is a log of utterances,
+and the system treats each row as ground truth for retrieval.</p>
+<p>There is one state, present, and two exits. <code>forget(id)</code>
+deletes one row (<code>src/features/memory.js:104-106</code>).
+<code>compress()</code> replaces the oldest rows with one LLM summary
+marked <code>compressed: true</code>
+(<code>src/features/memory.js:153-181</code>). The summary carries no
+list of the rows it covers. A summary is itself an ordinary row, so a
+later compression summarises the summary again.</p>
+<p>Deletion has a second shape that the memory class does not choose. If
+the host called
+<code>createCollection("_memory_&lt;id&gt;", { softDelete: true })</code>
+before <code>useMemory</code>, <code>forget</code> sets
+<code>_deletedAt</code> instead of removing the row
+(<code>src/engine/collection.js:1084-1089</code>). The unit test does
+exactly this to exercise the soft-delete path
+(<code>tests/unit/memory.test.js:222-235</code>). From that point a
+forgotten memory is gone from <code>history</code>, <code>context</code>
+and <code>tokenCount</code>, which read through <code>find</code>, and
+still present in <code>recall</code>, which does not.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Skalex memory is one heap collection per session; history and context honour soft delete through find, while recall searches every raw row, so a soft-deleted memory comes back</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Skalex memory is one heap collection per session; history and context honour soft delete through find, while recall searches every raw row, so a soft-deleted memory comes back
+flowchart TD
+  app[&quot;Host calls&lt;br/&gt;useMemory(sessionId)&quot;]
+  app --&gt; col[&quot;_memory_{id}&lt;br/&gt;collection, in heap&quot;]
+  col --&gt; rem[&quot;remember(text):&lt;br/&gt;embed, insertOne&quot;]
+  rem --&gt; cap{&quot;maxEntries set&lt;br/&gt;and exceeded?&quot;}
+  cap --&gt;|&quot;yes&quot;| comp[&quot;compress: summarize,&lt;br/&gt;insert summary,&lt;br/&gt;then deleteMany&quot;]
+  cap --&gt;|&quot;no&quot;| row[&quot;Row: text, sessionId,&lt;br/&gt;createdAt, _vector&quot;]
+  comp --&gt; row
+  row --&gt; save[&quot;autoSave, saveData&lt;br/&gt;or disconnect&quot;]
+  save --&gt; file[&quot;Whole collection&lt;br/&gt;rewritten to one file&quot;]
+  file ~~~ forget
+  forget[&quot;forget(id)&quot;] --&gt; soft{&quot;Collection pre-created&lt;br/&gt;with softDelete?&quot;}
+  soft --&gt;|&quot;no&quot;| gone[&quot;Row removed&quot;]
+  soft --&gt;|&quot;yes&quot;| mark[&quot;_deletedAt set,&lt;br/&gt;row kept&quot;]
+  mark --&gt; rec[&quot;recall: search with&lt;br/&gt;no filter, raw rows&quot;]
+  mark --&gt; ctx[&quot;history, context:&lt;br/&gt;find skips the row&quot;]
+  rec --&gt; back[&quot;Forgotten memory&lt;br/&gt;returned by cosine&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Skalex is a library. <code>src/index.js</code> is the facade;
+<code>src/engine/</code> holds the collection, query planner,
+transaction manager, persistence manager, TTL sweeper and vector search;
+<code>src/features/</code> holds the memory class, the changelog,
+<code>ask</code>, events, plugins and session statistics;
+<code>src/connectors/</code> holds storage, embedding and LLM adapters
+and the MCP server.</p>
+<p>All data lives in arrays in the heap. <code>connect()</code> loads
+every collection, runs migrations and sweeps expired TTL rows
+(<code>src/index.js:376-377</code>). A save serialises a whole
+collection and hands it to the adapter
+(<code>src/engine/persistence.js:409</code>). The default
+<code>FsAdapter</code> writes <code>&lt;dir&gt;/&lt;name&gt;.gz</code>
+as deflated JSON to a temp file and renames it into place
+(<code>src/connectors/storage/fs.js:54-65</code>). The SQLite adapters
+store one row per collection,
+<code>name TEXT PRIMARY KEY, data TEXT</code>
+(<code>src/connectors/storage/bun-sqlite.js:45-49</code>).
+<code>EncryptedAdapter</code> wraps any of them with AES-256-GCM
+(<code>src/index.js:264</code>).</p>
+<p>Vector search is a linear cosine scan over rows that carry
+<code>_vector</code> (<code>src/engine/vector-search.js:13-30</code>).
+There is no index for vectors. The embedding and LLM adapters call
+OpenAI, Anthropic or Ollama over <code>fetch</code>.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the host process. Storing a memory needs
+an embedding adapter, because <code>remember</code> always embeds;
+Ollama makes that local. Compression needs an LLM adapter. Install is
+<code>npm install skalex@alpha</code>. The default store is deflated
+JSON, readable with any zlib tool; <code>format: "json"</code> writes
+plain JSON that can be repaired by hand. The project documents that
+<code>FsAdapter</code> gives no fsync guarantee
+(<code>docs/documentation.md:275</code>), and no fsync call appears
+under <code>src</code>.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>Memory.remember</code> calls
+<code>insertOne({ text, sessionId }, { embed: "text" })</code>
+(<code>src/features/memory.js:64-68</code>). <code>buildDoc</code>
+stamps <code>_id</code>, <code>createdAt</code> and
+<code>updatedAt</code> and awaits the embedding into
+<code>_vector</code>
+(<code>src/engine/document-builder.js:20-46</code>). The write pipeline
+marks the collection dirty, saves if <code>save</code> or
+<code>autoSave</code> is set, and appends a changelog entry only if the
+collection has <code>changelog</code> on
+(<code>src/engine/pipeline.js:98-109</code>).</li>
+<li><strong>Consolidation.</strong> <code>compress</code> sums the
+chars-over-four estimate, returns under the threshold, sorts
+oldest-first through <code>find</code>, keeps the newest
+<code>keepRecent</code>, calls <code>summarize</code> on the joined
+text, inserts the embedded summary, then <code>deleteMany</code> on the
+ids it read (<code>src/features/memory.js:153-181</code>).
+<code>remember</code> calls it with threshold 0 when
+<code>memory.maxEntries</code> is exceeded (<code>:69-72</code>).</li>
+<li><strong>Retrieval.</strong> <code>recall</code> is
+<code>this._col.search(query, { limit, minScore, clone })</code> with no
+filter (<code>src/features/memory.js:82-84</code>). <code>search</code>
+takes <code>this._ds.data</code> as candidates when no filter is given
+(<code>src/engine/collection.js:1044</code>).</li>
+<li><strong>Context assembly.</strong> <code>context</code> reads all
+rows through <code>find</code>, sorts newest-first, adds rows until the
+token budget would be exceeded, and returns them oldest-first joined by
+newlines (<code>src/features/memory.js:125-138</code>). The host places
+the string where it likes.</li>
+<li><strong>Forget.</strong> <code>forget</code> is
+<code>deleteOne({ _id: id })</code>
+(<code>src/features/memory.js:104-106</code>); the collection decides
+hard or soft (<code>src/engine/collection.js:1079-1095</code>).</li>
+<li><strong>Audit and restore.</strong> <code>ChangeLog.log</code>
+inserts
+<code>{ op, collection, docId, doc, prev, timestamp, session }</code>
+into <code>_changelog</code>
+(<code>src/features/changelog.js:33-44</code>); <code>restore</code>
+replays entries up to a timestamp and rehydrates the collection
+(<code>src/features/changelog.js:74-113</code>).</li>
+<li><strong>MCP.</strong> <code>db.mcp(opts)</code> builds the server
+(<code>src/index.js:945-947</code>), which checks a per-collection scope
+before each tool call
+(<code>src/connectors/mcp/index.js:165-170</code>).</li>
+<li><strong>Tests.</strong> <code>tests/unit/memory.test.js</code> and
+<code>tests/integration/memory-compression.test.js</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A memory row is
+<code>{ _id, text, sessionId, createdAt, updatedAt, _vector }</code>,
+plus <code>compressed: true</code> on a summary
+(<code>src/features/memory.js:65-67</code>, <code>:174-178</code>).
+Engine options add <code>_deletedAt</code> (soft delete),
+<code>_version</code> (versioning) and <code>_expiresAt</code> (TTL),
+each only when the collection was created with that option
+(<code>src/engine/registry.js:77-88</code>).</p>
+<p>The scope is the collection name. <code>useMemory</code> maps a
+validated session id to <code>_memory_&lt;id&gt;</code>
+(<code>src/features/memory.js:15</code>, <code>:55</code>).
+<code>sessionId</code> is written on every row (<code>:66</code>,
+<code>:176</code>) and no read in the class filters on it. That makes
+the boundary a physical partition, and <code>db.namespace(id)</code>
+adds a second one, a subdirectory per id for the file adapter only
+(<code>src/index.js:579-596</code>).</p>
+<p>There is one time axis. <code>createdAt</code> is set at insert, so a
+summary is dated when the compression ran, not when its sources were
+written (<code>src/engine/document-builder.js:24</code>). History
+therefore places the summary after the recent entries it predates, and
+<code>context</code> puts it last in the string.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>recall</code> is pure vector: embed the query, cosine against
+every row with a <code>_vector</code>, keep scores at or above
+<code>minScore</code>, sort, slice <code>limit</code>
+(<code>src/engine/vector-search.js:13-30</code>). Default
+<code>limit</code> is 10 and <code>minScore</code> 0, so any
+non-negative cosine is a hit. There is no recency, keyword or rerank
+stage.</p>
+<p>The failure is on the visibility check. <code>find</code> skips rows
+for which <code>_isVisible</code> is false
+(<code>src/engine/collection.js:973</code>, <code>:1281-1283</code>).
+<code>search</code> applies that check only when a filter is given,
+through <code>_findAllRaw</code>, and otherwise scores
+<code>this._ds.data</code> directly (<code>:1044</code>).
+<code>recall</code> never passes a filter. On a soft-delete memory
+collection, a forgotten row and every original a compression
+soft-deleted stay in recall. The same path serves the MCP
+<code>skalex_search</code> tool when the agent omits <code>filter</code>
+(<code>src/connectors/mcp/tools.js:278-284</code>), so a user
+collection's soft-deleted documents reach an agent there too.
+<code>similar</code> has the same shape (<code>:1066</code>).</p>
+<p>TTL expiry is not checked at read time either. The sweep runs at
+connect and on an optional timer (<code>src/engine/ttl.js:58-81</code>,
+<code>:121-126</code>); between sweeps an expired row is returned by
+every read.</p>
+<p><code>context</code> is budgeted at <code>memory.contextTokens</code>
+or 4000 estimated tokens, by newest first
+(<code>src/features/memory.js:125-138</code>).
+<code>history({ limit })</code> sorts oldest-first and then limits, so
+it returns the oldest entries (<code>:91-97</code>); the shipped example
+prints that call under the heading "Last 3 entries"
+(<code>examples/ai-chat-memory/index.js:110-111</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and host-initiated. <code>remember</code> blocks
+on the embedding call. With <code>maxEntries</code> set, the
+<code>remember</code> that crosses it also blocks on a summarisation
+call and a second embedding (<code>src/features/memory.js:69-72</code>).
+There is no deduplication, extraction or conflict check: two
+contradictory sentences are two rows.</p>
+<p>A new row is retrievable from the heap as soon as
+<code>remember</code> resolves. It is durable only after a save:
+<code>autoSave: true</code>, an explicit <code>saveData</code>, or
+<code>disconnect</code>, which saves everything
+(<code>src/index.js:395-399</code>). The test "default compression does
+not force persistence" pins that a compression without
+<code>autoSave</code> leaves storage untouched
+(<code>tests/integration/memory-compression.test.js:97-101</code>). Each
+save rewrites the whole collection, vectors included, so under
+<code>autoSave</code> every <code>remember</code> costs a write
+proportional to the session's size.</p>
+<p>Compression is the careful part. The summary is inserted, embedded
+and saved under the normal policy before <code>deleteMany</code> runs
+(<code>src/features/memory.js:173-180</code>). The documentation states
+the residue: replacement is not atomic, a failed cleanup leaves both
+versions, and the user should inspect history before retrying
+(<code>docs/documentation.md:1549</code>). The retry it asks for cannot
+be automated from the data, because the summary records nothing about
+its sources.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>One embedding call per <code>remember</code>. One summarisation and
+one embedding per compression, which <code>maxEntries</code> can make
+one per <code>remember</code> once the session sits at the cap. No
+background pass. <code>context</code> reads and sorts the whole session
+on every call, and <code>tokenCount</code> does the same. Injection is
+bounded by the token budget and is placed by the host, so prompt-cache
+placement is the host's choice.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The memory is a JavaScript API: <code>useMemory</code>,
+<code>remember</code>, <code>recall</code>, <code>history</code>,
+<code>forget</code>, <code>context</code>, <code>tokenCount</code>,
+<code>compress</code> (<code>src/index.js:870-872</code>). The model
+holds no memory verb. The host decides when to remember and where to
+inject <code>context()</code>, as
+<code>examples/ai-chat-memory/index.js</code> shows.</p>
+<p>The MCP server is a database surface, not a memory one. It exposes
+find, insert, update, delete, search, ask, schema and collections over
+stdio or HTTP, read-only by default, with a scope map per collection
+(<code>src/connectors/mcp/tools.js:120-229</code>,
+<code>src/connectors/mcp/index.js:57</code>). <code>$fn</code>
+predicates in agent filters are stripped unless named in an allowlist
+(<code>src/connectors/mcp/tools.js:91-118</code>). Underscore-prefixed
+collections are refused by name, so <code>_memory_*</code> and
+<code>_changelog</code> stay out of the agent's reach
+(<code>:55-61</code>). An agent that wants memory over MCP writes an
+ordinary collection, with none of the memory class's behaviour.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Provenance and trust.</strong> None on memory rows. A summary
+is an LLM paraphrase stored as a peer of the rows it replaced, and a
+prompt-injected sentence is stored and recalled like any other.</p>
+<p><strong>Forgetting.</strong> On a default collection
+<code>forget</code> removes the row from the heap and, at the next save,
+from the file. On a soft-delete collection it leaves a row that recall
+returns (section 6). No test covers recall after forget: the
+<code>forget</code> case reads <code>history</code>, and its fixture
+holds only the row it deletes, so it passes on an empty result
+(<code>tests/unit/memory.test.js:68-75</code>).</p>
+<p><strong>Audit.</strong> The changelog is real and opt-in. With
+<code>changelog: true</code>, every insert, update and delete appends
+the document and its previous state with an optional session
+(<code>src/engine/pipeline.js:104-109</code>,
+<code>src/features/changelog.js:33-44</code>). Three things keep it from
+covering memory. <code>useMemory</code> creates the collection with
+<code>changelog: false</code> (<code>src/engine/registry.js:80</code>).
+<code>remember</code> passes no <code>session</code>, so entries would
+carry none. And <code>restore</code> rehydrates with
+<code>replay: true</code>, which skips the log by design
+(<code>src/engine/pipeline.js:104</code>), as does the TTL sweep
+(<code>src/engine/ttl.js:58-81</code>). After either, replaying the log
+no longer yields the collection. <code>_changelog</code> is an ordinary
+collection the host can edit.</p>
+<p><strong>Concurrency.</strong> Single process by design
+(<code>README.md:19</code>). Within it, a <code>remember</code> that
+lands while <code>summarize</code> is pending survives the cleanup,
+because <code>deleteMany</code> takes the ids read before the call
+(<code>tests/integration/memory-compression.test.js:108-120</code>).</p>
+<p><strong>Durability.</strong> Temp file plus rename per collection, no
+fsync, no cross-collection atomicity outside transactions
+(<code>docs/documentation.md:275</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. The tree holds 61 Vitest files under
+<code>tests/unit</code>, <code>tests/integration</code> and
+<code>tests/conformance</code>, 21 smoke files across runtimes, and a CI
+workflow running <code>npm run verify</code>
+(<code>.github/workflows/verify.yml</code>).</p>
+<p>The memory tests are narrow and mostly sound.
+<code>memory.test.js</code> covers store, recall, history order and
+limit, forget, session isolation, the token estimate, the budget,
+compression and session-id validation.
+<code>memory-compression.test.js</code> is the strongest file: it fails
+summarisation, embedding, the insert hook, persistence, cleanup, the
+after-insert hook and the cleanup save in turn, and asserts originals or
+an embedded summary survive each
+(<code>tests/integration/memory-compression.test.js:29-144</code>).</p>
+<p>The <code>negative_eval</code> mark rests on two cases. Session B's
+history is asserted empty while session A's holds the entry it wrote
+(<code>tests/unit/memory.test.js:84-93</code>). After compression with
+<code>keepRecent: 0</code>, history is asserted to equal exactly the
+summary
+(<code>tests/integration/memory-compression.test.js:21-27</code>).
+Neither reads recall, and the case that would catch section 6's defect
+is missing: soft-delete a memory, recall a query that matches it, assert
+it absent beside a control.</p>
+<p><code>tests/reconciliation/memory-benchmark.mjs</code> times
+compression between two builds with deterministic adapters. Nothing
+measures retrieval quality.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Write the replacement before retiring the sources,</strong>
+embed it in the same step, and inject a failure at every stage in a
+test. A crash then costs a duplicate, never a loss.</li>
+<li><strong>Capture the ids to delete before the slow call,</strong> not
+after it, so rows written while the model runs survive the cleanup.</li>
+<li><strong>Refuse system collections on the agent surface by
+prefix,</strong> and check the same canonical name you execute, as the
+padded-name regression test does
+(<code>tests/integration/mcp-scope-regression.test.js:7-22</code>).</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A visibility rule applied by some read paths.</strong> Put
+the deleted-row check in the candidate source, not in each caller, or a
+fast path will skip it.</li>
+<li><strong>A summary with no source list.</strong> Record the ids it
+replaced, or a retry after partial cleanup summarises facts twice.</li>
+<li><strong>Dating a summary at compression time</strong> when readers
+order by date. Carry the newest source's time, or the summary reads as
+the latest memory.</li>
+<li><strong>An audit log that some mutations skip.</strong> If restore
+and expiry do not append, replaying the log no longer explains the
+state.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Skalex suits a JavaScript application that already wants an embedded,
+dependency-free document store and needs a session transcript with
+semantic lookup on the side, in one process, at a size that fits in RAM.
+The memory class is a few hundred lines on top of the engine and it is
+easy to read. It is not a memory system that decides anything: no
+extraction, no correction, no trust. Anyone who needs forgetting that
+holds across every read, or an agent that manages its own memory over
+MCP, should build those on the collections directly or start from a
+memory library such as <a href="../lmc-5/">LMC-5</a>, which applies one
+live-row predicate on every recall arm.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>search</code> apply <code>_isVisible</code> and an
+expiry check when no filter is given, as <code>find</code> does?</li>
+<li>Is <code>history({ limit })</code> meant to return the oldest
+entries, or should it sort newest-first before the limit, as the
+example's heading assumes?</li>
+<li>Will the "first-class memory primitives" and "session scope helper"
+in the 4.1 plan (<code>design/v4-release-plan.md:299-303</code>) replace
+the per-session collection with a filtered key?</li>
+<li><code>docs/documentation.md:1545</code> documents
+<code>context()</code> as synchronous; the method is async
+(<code>src/features/memory.js:125</code>). Which is intended?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Memory:</strong> <code>src/features/memory.js</code>
+(<code>Memory</code>), <code>src/index.js</code>
+(<code>useMemory</code>, <code>namespace</code>,
+<code>disconnect</code>).</li>
+<li><strong>Storage and schema:</strong>
+<code>src/engine/registry.js</code> (<code>createStore</code>),
+<code>src/engine/persistence.js</code>,
+<code>src/connectors/storage/fs.js</code>,
+<code>src/connectors/storage/bun-sqlite.js</code>,
+<code>src/engine/document-builder.js</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/engine/collection.js</code>
+(<code>search</code>, <code>find</code>, <code>_isVisible</code>),
+<code>src/engine/vector-search.js</code>,
+<code>src/engine/query-planner.js</code>.</li>
+<li><strong>Audit, expiry:</strong>
+<code>src/features/changelog.js</code>,
+<code>src/engine/pipeline.js</code>,
+<code>src/engine/ttl.js</code>.</li>
+<li><strong>MCP:</strong> <code>src/connectors/mcp/tools.js</code>,
+<code>src/connectors/mcp/index.js</code>.</li>
+<li><strong>LLM:</strong> <code>src/connectors/llm/prompts.js</code>
+(<code>SYSTEM_SUMMARIZE</code>), <code>src/engine/ai.js</code>.</li>
+<li><strong>Tests:</strong> <code>tests/unit/memory.test.js</code>,
+<code>tests/integration/memory-compression.test.js</code>,
+<code>tests/integration/mcp-scope-regression.test.js</code>.</li>
+<li><strong>Not read in full:</strong> the transaction manager,
+migrations, indexes, the browser, D1 and LibSQL adapters, the HTTP
+transport, and the non-memory integration suites.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -E '_ds\.data' -- src/engine/collection.js</code>
+— <code>search</code> at <code>:1044</code> and <code>similar</code> at
+<code>:1066</code> read raw rows; <code>_findRaw</code> and
+<code>_findAllRaw</code> at <code>:1286</code>, <code>:1290</code> pass
+<code>_isVisible</code>.</li>
+<li><code>git grep -n 'sessionId' -- src/features/memory.js</code> —
+validation, the collection name at <code>:55</code>, and the two writes
+at <code>:66</code>, <code>:176</code>; no read filters on it.</li>
+<li><code>git grep -n -i 'changelog' -- src/features/memory.js</code> —
+no match; control
+<code>git grep -c -i 'changelog' -- src/features/changelog.js</code> —
+7.</li>
+<li><code>git grep -n '_expiresAt' -- src</code> —
+<code>document-builder.js:29</code>, <code>ttl.js:4</code>,
+<code>:66</code>, <code>index.d.ts:362</code>; no read path checks
+expiry.
+<code>git grep -n -i 'expire' -- src/engine/query.js src/engine/query-planner.js src/engine/collection.js src/engine/vector-search.js</code>
+— no match; control
+<code>git grep -c -i 'expire' -- src/engine/ttl.js</code> matches.</li>
+<li><code>git grep -n -i 'fsync' -- src</code> — no match; control
+<code>git grep -c -i 'fsync' -- docs/documentation.md</code> — 1.</li>
+<li><code>git grep -n -i -E 'tombstone|supersed|verified|confidence|valid_?from|valid_?until|approve|pending_review' -- src</code>
+— two error strings about reopening verified storage; no memory status,
+validity or review field.</li>
+<li><code>git grep -n -E 'softDelete|recall\(' -- tests/unit/memory.test.js tests/integration/memory-compression.test.js</code>
+— soft delete only at <code>memory.test.js:228</code>, checked through
+<code>tokenCount</code>; every <code>recall(</code> assertion is
+positive.</li>
+<li><code>git grep -il skalex</code> in the atlas, and
+<code>grep -n -i -E 'renamed|formerly|previously known' README.md CHANGELOG.md</code>
+in the clone — no match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/TarekRaafat/skalex/commit/430e81803b436b7a7bddfdf980d71c5bdc418a6c"><code class="commit-id" title="430e81803b436b7a7bddfdf980d71c5bdc418a6c">430e8180…</code></a>
+— first report, at a roadmap documentation commit on the
+<code>4.0.0-alpha.7</code> line, dated 7 September 2026. One mark,
+<code>negative_eval</code>, on history isolation and compression;
+<code>audit_log</code> withheld because the changelog is off for memory
+collections and skipped by restore and expiry (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: no auto-run surface, one build-time execution entry in
+<code>package.json</code>, nothing inside the cooldown, five unpinned
+manifests. Read with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

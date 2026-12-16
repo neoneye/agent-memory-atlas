@@ -683,6 +683,23 @@ it (<code>backend/app/services/supersession.py:254-274</code>). The
 cadence that runs those retries defaults to zero hours, which turns
 recovery off until someone sets it
 (<code>backend/app/config.py:291-294</code>).</p>
+<p><a href="../../systems/skalex/">Skalex</a> orders an inline
+compaction so a failure costs a duplicate and never a loss, and tests
+the order stage by stage. <code>Memory.compress</code> reads the ids to
+retire before calling the model, inserts and embeds the summary, saves
+it under the normal policy, and only then deletes those ids, so a memory
+written while the summary is pending survives
+(<code>src/features/memory.js:153-181</code>). The suite fails
+summarisation, embedding, the insert hook, persistence, cleanup, the
+after-insert hook and the cleanup save in turn, and asserts originals or
+an embedded summary remain each time
+(<code>tests/integration/memory-compression.test.js:29-144</code>). The
+gap is the retry: the summary records no source ids, and the
+documentation's advice after a failed cleanup is to inspect history
+(<code>docs/documentation.md:1549</code>), so the next compression
+summarises the summary together with the originals it already covers.
+<strong>Write the replacement first, and give it the list of what it
+replaces, or the retry double-counts.</strong></p>
 <p><a href="../../systems/agora-kb/">Agora KB</a> derives the retry
 budget from the failures it kept. A run claims inbox events into
 <code>processing/&lt;run-id&gt;/</code> with a manifest, and

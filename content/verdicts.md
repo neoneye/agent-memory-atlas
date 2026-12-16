@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1068 reports.**
+**This page covers all 1069 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10003,3 +10003,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT with no licence in either pyproject.toml; 38,552 lines of Python; 334 commits from 2 June to 15 September 2026, most by one author and 60 by openhands; 126 committed test files with 1,534 test functions, hybrid retrieval tested only against a hashing mock embedder, and production branches that detect test doubles.
 - Study when: You want a rejection memory on a proposal generator, or a status ladder that keeps unvalidated aggregates out of the index by not materialising them.
 - Do not copy when: A retracted fact must stay retracted, a person must stand between the agent and its own skills, or two identities share a project directory.
+
+### [`skalex`](../systems/skalex/)
+- Best idea: Compression that writes and embeds the summary before deleting the originals, captures the ids to delete before the slow model call, and is tested by injecting a failure at summarise, embed, insert hook, persistence, cleanup and cleanup save.
+- Second idea: An MCP surface that refuses system collections by prefix and authorises the same trimmed name it executes, with a regression test for padded names.
+- Biggest risk: `search` without a filter reads raw rows and skips the soft-delete check that `find` applies, so `recall` returns forgotten and compressed-away memories on any soft-delete memory collection, and MCP search returns soft-deleted documents.
+- Second risk: The memory collection is created with engine defaults, so changelog, soft delete and TTL apply only if the host pre-creates it; restore and the TTL sweep mutate without a changelog entry; a summary has no source list and sorts as the newest memory.
+- Most reusable component: `Memory.compress` with `tests/integration/memory-compression.test.js` as the stage-by-stage failure suite.
+- Maturity impression: Apache-2.0; 9,245 lines of JavaScript in 58 source files, the memory class 206 of them; 222 commits by one author from May 2023 to September 2026, at 4.0.0-alpha.7; 61 Vitest files and 21 smoke files committed, two of them memory-specific; not run.
+- Study when: You need crash-safe summary compaction in an embedded store, or a zero-dependency vector-capable document store that runs on Node, Bun, Deno and browsers.
+- Do not copy when: You need forgetting that holds on every read path, memory an agent manages through tools, or any notion of fact, correction or trust.
