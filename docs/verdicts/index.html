@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1046 reports.</strong></p>
+<p><strong>This page covers all 1047 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43512,6 +43512,33 @@ with change proposals rather than overwrites.</li>
 <li>Do not copy when: the agent itself writes memory through tools and
 those writes must be reviewed, or a removed fact must stay removed after
 deletion.</li>
+</ul>
+<h3 id="timps"><a href="../systems/timps/"><code>timps</code></a></h3>
+<ul>
+<li>Best idea: Recording a refused write in the mutation log with its
+content, reason and actor, before any partial commit can happen.</li>
+<li>Second idea: A backdated write that resembles a current fact is
+recorded as a contradiction instead of superseding it.</li>
+<li>Biggest risk: The write guard refuses any general-domain fact
+sharing a quarter of its words with a stored one, so corrections and new
+facts in a shared sentence frame are dropped while the MCP tool reports
+Stored.</li>
+<li>Second risk: No MCP delete, a CLI forget that clears working state
+only, and REST deletes that skip the audit log and leave the Chronos
+copy that feeds the injected context.</li>
+<li>Most reusable component: <code>EngramLog</code>, an append-only HMAC
+chain with a head anchor, bounded segment rotation and a tail re-derived
+per append so engines sharing a backend keep one chain.</li>
+<li>Maturity impression: MIT; about 237,000 lines of TypeScript and
+14,600 of Rust in one monorepo, memory core 36,820 lines; 435 commits
+from 16 February to 5 November 2026, almost all by one author; 1,319
+committed test cases, none of which stores a correction through the
+guard.</li>
+<li>Study when: You want a mutation log that records gate refusals, or a
+concrete failure of lexical conflict gating on correction.</li>
+<li>Do not copy when: Your facts get revised, since an overlap refusal
+freezes the first version, or you need deletion to reach every copy of a
+fact.</li>
 </ul>
         </article>
       </div>

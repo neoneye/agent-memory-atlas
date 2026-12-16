@@ -1169,6 +1169,21 @@ over <code>/mcp</code> and asserts the winner is <code>accepted</code>
 (<code>evals/e2e/test/wave32-connectors-governance-e2e.test.ts:2929-2973</code>).
 Resolution is accountable, and the agent that contested can also settle
 it.</p>
+<p><a href="../../systems/timps/">TIMPS</a> turns detection into
+refusal, and the refusal lands on the correction. Before a write,
+<code>ChronosForge.checkConflict</code> compares it with the 30 newest
+valid nodes in domain <code>general</code> and reports a conflict at a
+trigram overlap of 0.45 or a word Jaccard of 0.25 against any node of
+higher importance, which every stored node has;
+<code>ConstitutionalGuard</code> then refuses the write
+(<code>packages/memory-core/src/ChronosForge.ts:745-781</code>,
+<code>packages/memory-core/src/ConstitutionalGuard.ts:72-80</code>).
+Supersession runs only after that, at 0.82, so a restated fact never
+supersedes in that domain, which the project's own test comment says
+(<code>packages/memory-core/src/Governed forgetting.test.ts:24-33</code>).
+The refusal is logged, the old value keeps serving, and the MCP tool
+replies <code>Stored</code>
+(<code>timps-mcp/src/registerTools.ts:105-107</code>).</p>
 <p><a href="../../systems/junto-memory/">Junto Memory</a> detects at
 write time, names the prior, and leaves the disposition to the writer.
 <code>memory_record_learning</code> looks up active learnings at

@@ -1556,6 +1556,21 @@ assertion and an audit record whose operation id names artifact and
 version (<code>FileGovernedKnowledgeStore.cs:97-113</code>).
 <strong>Dense sequencing proves nothing was removed; only the target in
 the record proves what was changed.</strong></p>
+<p><a href="../../systems/timps/">TIMPS</a> chains its writes and its
+refusals and lets its deletes out. <code>EngramLog</code> HMACs each
+line over the previous hash, keeps a head anchor, rotates segments at
+512, and re-derives its tail on every append so engines sharing a
+backend keep one chain
+(<code>packages/memory-core/src/EngramLog.ts:291-322</code>).
+<code>MemoryEngine.store</code> appends before the semantic commit, and
+a guard refusal is appended with the rejected content
+(<code>packages/memory-core/src/MemoryEngine.ts:885-893</code>,
+<code>:924-932</code>). The REST and gRPC deletes,
+<code>consolidate</code> and <code>runCompaction</code> rewrite
+<code>semantic.json</code> with no line
+(<code>packages/memory-core/src/server/routes.ts:123-157</code>), and
+the HMAC secret is stored beside the log, so the chain detects
+corruption rather than an editor with disk access.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

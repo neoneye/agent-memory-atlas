@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A TypeScript MCP server and coding
+CLI that keep per-project facts in JSON files behind a hash-chained
+audit log and a lexical write guard.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="TIMPS — Agent Memory Atlas">
+    <meta property="og:description" content="A TypeScript MCP server and
+coding CLI that keep per-project facts in JSON files behind a
+hash-chained audit log and a lexical write guard.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="TIMPS — Agent Memory Atlas">
+    <meta name="twitter:description" content="A TypeScript MCP server
+and coding CLI that keep per-project facts in JSON files behind a
+hash-chained audit log and a lexical write guard.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>TIMPS — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "TIMPS",
+      "description": "A TypeScript MCP server and coding CLI that keep per-project facts in JSON files behind a hash-chained audit log and a lexical write guard.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A coding-agent MCP memory whose write guard
+refuses the correction it was meant to catch</p>
+          <h1>TIMPS</h1>
+          <p class="document-deck">A TypeScript MCP server and coding
+CLI that keep per-project facts in JSON files behind a hash-chained
+audit log and a lexical write guard.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Sandeeprdy1729/timps">
+              <span>Source</span>
+              <strong>Sandeeprdy1729/timps</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Sandeeprdy1729/timps/commit/a97919511de0380ab73a71253ae35ec3520bb199" title="a97919511de0380ab73a71253ae35ec3520bb199">
+              <span>Analyzed revision</span>
+              <code>a9791951…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Sandeeprdy1729--timps" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Sandeeprdy1729--timps</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE and in each published package, agreeing with every manifest;
+no rider. The root also commits a 16 MB arm64 executable, mcp-publisher,
+with no source or terms in the tree</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>About
+237,000 lines of TypeScript and 14,600 of Rust in one monorepo; the
+memory read here is packages/memory-core (36,820 non-test lines in 139
+files), timps-mcp/src (3,411), the memory paths of timps-code, and the
+Postgres retrieval and routes of packages/server</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>435
+commits from 16 February to 5 November 2026: 368 by Sandeeprdy1729, 28
+by copilot-swe-agent[bot], 18 by Sandeep Thummala, 17 by sanjucoder-96,
+3 by dependabot[bot] and 1 by Sanjay Utchula; timps-mcp 2.0.3,
+memory-core 1.0.3</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,319
+it/test cases in 79 committed test files, 733 of them in
+packages/memory-core; one committed eval result, one passing case in
+five</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>TIMPS is a TypeScript monorepo whose core is an MCP server,
+<code>timps-mcp</code>, and a coding CLI, <code>timps-code</code>, both
+over one engine, <code>@timps-ai/memory-core</code>. Per project, it
+keeps facts in a JSON file and appends every write to an HMAC-chained
+log, <code>EngramLog</code>. The notable part is that log, and the care
+around it: every store and every refused store is recorded with an actor
+and a reason. The weakness is the write guard. It refuses any new fact
+whose wording overlaps a stored fact in the default domain, so a
+correction is dropped while the tool replies <code>Stored</code>.</p>
+<p>Around that core sit some twenty further "forge" layers with lattice,
+sheaf and reservoir vocabulary, a Postgres server
+(<code>packages/server</code>), a desktop app, a mobile app, IDE
+extensions and a Rust workspace. The README says the MCP server and CLI
+are the parts its author trusts and the rest is younger
+(<code>README.md:31</code>). This report reads the MCP local path end to
+end, the CLI's use of it, and the server's memory retrieval and route
+guards.</p>
+<p>The engine has honest internals. Its own test says that the
+write-time gate pre-empts the supersession it is trying to test, and
+turns it off to test it
+(<code>packages/memory-core/src/Governed forgetting.test.ts:24-41</code>).
+No shipped caller turns it off.</p>
+<p><strong>Licence.</strong> MIT, and the tree commits a binary the
+grant does not account for: <code>mcp-publisher</code>, a
+16,099,840-byte arm64 Mach-O executable at the root, added in
+<code>fc02f37</code> (<em>"opensourcing the memory core"</em>, 28 August
+2026), with no source and no licence text beside it;
+<code>git grep -n -I mcp-publisher</code> returns no text file that
+names it. Second, thresholds in the engine are justified by data the
+tree does not hold: <code>ConstitutionalGuard.ts:31-33</code> cites
+<code>data/write-time-trust-gating-v2.json</code> and
+<code>ChronosForge.ts:111</code> cites
+<code>eval/data/results-v2.json</code>, and neither file is
+committed.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a short string with a type and tags. Nothing extracts or
+summarises it in the local path: the MCP tool stores the agent's text as
+given, and <code>extractFacts</code> stores the first 300 characters of
+any assistant reply longer than 50
+(<code>packages/memory-core/src/MemoryEngine.ts:1589-1594</code>). Every
+stored string is treated as true until something hides it.</p>
+<p>A string becomes a memory only after two gates, both lexical:</p>
+<ul>
+<li><strong>Dedup.</strong> If any stored fact has word Jaccard above
+0.8, the write returns with nothing recorded
+(<code>MemoryEngine.ts:858-861</code>).</li>
+<li><strong>The guard.</strong> <code>store()</code> asks
+<code>ChronosForge.checkConflict</code> about domain
+<code>'general'</code> at incoming reliability 0.7
+(<code>MemoryEngine.ts:867</code>, <code>:874</code>). Every node
+<code>store()</code> weaves gets base importance 0.8
+(<code>ChronosForge.ts:292</code>), so every stored node counts as
+<em>more reliable</em> (<code>ChronosForge.ts:759</code>). A trigram
+overlap of 0.45 or a word Jaccard of 0.25 with any of the 30 newest
+valid general-domain nodes is a conflict
+(<code>ChronosForge.ts:106-117</code>, <code>:762-769</code>), and
+<code>ConstitutionalGuard.evaluate</code> refuses it first
+(<code>ConstitutionalGuard.ts:72-80</code>).</li>
+</ul>
+<p>The domain comes from keywords: content mentioning <code>bug</code>,
+<code>fix</code>, <code>code</code>, <code>goal</code>,
+<code>decide</code> and a few others lands in another domain, and
+everything else is <code>general</code>
+(<code>ChronosForge.ts:181-190</code>). By the dedup and guard formulas
+(<code>storage.ts:206-215</code>, <code>ChronosForge.ts:123-138</code>),
+<em>"The primary database is MySQL"</em> after <em>"The primary database
+is PostgreSQL"</em> scores 0.6 on dedup and 0.5 on the guard's word
+Jaccard, so it is refused. So is <em>"The project uses Tailwind"</em>
+after <em>"The project uses TypeScript"</em>, which is not a correction
+at all.</p>
+<p>A memory stops being served in one way on the MCP path. When a new
+write's trigram overlap with a same-domain node reaches 0.82 and its
+<code>validFrom</code> is not earlier, the old node gets
+<code>invalidAt</code> and a <code>supersedes</code> edge
+(<code>ChronosForge.ts:311-325</code>). <code>recall</code> maps each
+entry to its newest Chronos node and drops <code>'superseded'</code>
+unless <code>includeSuperseded</code> is set
+(<code>MemoryEngine.ts:1131-1134</code>, <code>:1166-1168</code>). In
+the <code>general</code> domain this cannot happen through
+<code>store()</code>, because the guard refuses at 0.45 before weave
+runs at 0.82, which the project's own test comment states.</p>
+<p>Nothing else retires a fact on the agent's side. There is no MCP
+delete. The CLI's <code>/forget</code> clears working state and leaves
+facts, episodes, Chronos nodes and the log in place
+(<code>timps-code/src/memory/memory.ts:342-345</code>,
+<code>packages/memory-core/src/MemoryEngine.ts:828-831</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A fact reaches semantic.json only past a dedup and a lexical guard; a refusal is logged but the MCP tool still answers Stored, and supersession can only fire in domains the guard does not check</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A fact reaches semantic.json only past a dedup and a lexical guard; a refusal is logged but the MCP tool still answers Stored, and supersession can only fire in domains the guard does not check
+flowchart TD
+  agent[&quot;timps_store_memory&lt;br/&gt;content, importance&quot;]
+  agent --&gt; dedup{&quot;Word Jaccard over 0.8&lt;br/&gt;with a stored fact?&quot;}
+  dedup --&gt;|&quot;yes&quot;| gone[&quot;Returns early&lt;br/&gt;no record at all&quot;]
+  dedup --&gt;|&quot;no&quot;| guard{&quot;checkConflict, domain&lt;br/&gt;general only: trigram&lt;br/&gt;0.45 or words 0.25&quot;}
+  guard --&gt;|&quot;conflict&quot;| rej[&quot;Engram op update&lt;br/&gt;rejectedContent&lt;br/&gt;fact not stored&quot;]
+  guard --&gt;|&quot;clear&quot;| weave[&quot;Chronos weave:&lt;br/&gt;same-domain trigram&lt;br/&gt;0.82 supersedes&quot;]
+  weave --&gt; commit[&quot;Engram op store,&lt;br/&gt;semantic.json&lt;br/&gt;rewritten whole&quot;]
+  gone ~~~ reply
+  rej --&gt; reply[&quot;Tool reply:&lt;br/&gt;Stored: content&quot;]
+  commit --&gt; reply
+  reply ~~~ recall
+  recall[&quot;recall: BM25 top 50,&lt;br/&gt;rescored, superseded&lt;br/&gt;dropped by default&quot;]
+  recall --&gt; ctx[&quot;getContextString:&lt;br/&gt;5 facts, 3 episodes,&lt;br/&gt;3 Chronos nodes&quot;]
+  ctx ~~~ forget
+  forget[&quot;CLI /forget&quot;] --&gt; wk[&quot;clearWorking only;&lt;br/&gt;facts, Chronos,&lt;br/&gt;Engram stay&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>timps-mcp</code> decides its mode at start. With
+<code>TIMPS_URL</code> unset it builds a <code>MemoryEngine</code> on
+the working directory and every tool runs locally
+(<code>timps-mcp/src/index.ts:28</code>, <code>:71</code>). With it set,
+tools proxy to <code>packages/server</code> over HTTP
+(<code>index.ts:33-42</code>). <code>timps-code</code> builds the same
+engine in-process
+(<code>timps-code/src/memory/memory.ts:55-72</code>).</p>
+<p>The local engine stores each layer as a JSON key under
+<code>~/.timps/memory/&lt;hash&gt;</code>, where the hash is the first
+12 hex of SHA-256 over the real project path
+(<code>packages/memory-core/src/storage.ts:48-71</code>,
+<code>:113-121</code>). <code>FileBackend</code> writes each key through
+a <code>.wal</code> file and an atomic rename
+(<code>packages/memory-core/src/backends/FileBackend.ts:1-12</code>).
+<code>semantic.json</code> is read and rewritten whole on every store,
+capped at 100,000 entries with the oldest discarded
+(<code>storage.ts:16</code>, <code>:175-183</code>).</p>
+<p><code>MemoryEngine</code> constructs some thirty layers lazily:
+ChronosForge, the other forges, provenance, a guard, a pruner,
+rehearsal, context vectors and more. Each store weaves four of the
+forges besides ChronosForge, three of them fire-and-forget
+(<code>MemoryEngine.ts:222-322</code>, <code>:911-956</code>). This
+report reads ChronosForge, the guard, EngramLog, provenance at the call
+sites, the pruner and the storage layer. It does not read the internals
+of AetherForgeERL, HarmonicSheafWeaver, EchoForge, ResonanceForge, QPTW,
+QERW, QISRD, QITRL, TitanicForge, EclipseForge, CausalSheafFlux or
+SupraSheaf.</p>
+<p><code>packages/server</code> is a second stack: Express on Postgres
+with optional Qdrant and an agent loop of its own. A third surface is
+the memory-core server, REST and gRPC over one <code>MemoryEngine</code>
+per process
+(<code>packages/memory-core/src/server/MemoryServer.ts:142</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The local path needs Node and nothing else, no key, and works
+offline: there is no model call in store or recall. <code>npx</code> or
+<code>npm install -g</code> is the install. The store is JSON a person
+can open and repair, though a fact is mirrored in several files
+(semantic, Chronos nodes, provenance, the engram segments), and editing
+one leaves the others. Server mode needs Postgres, a JWT secret and a
+model provider. The memory-core server warns at start that without
+<code>TIMPS_JWT_SECRET</code> or <code>TIMPS_API_KEY_AUTH</code>
+<em>"anyone who can reach port"</em> it listens on can read and write
+(<code>packages/memory-core/src/server/start.ts:90-95</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>timps_store_memory</code> calls
+<code>localEngine.store</code> and returns
+<code>Stored: &lt;content&gt;</code> whatever happened
+(<code>timps-mcp/src/registerTools.ts:98-108</code>).
+<code>timps_chat</code> in local mode stores every message as a fact
+(<code>registerTools.ts:33-49</code>). <code>timps-code</code> calls
+<code>extractFacts</code> after each turn
+(<code>timps-code/src/core/agent.ts:919</code>).</li>
+<li><strong>Write.</strong> <code>MemoryEngine.store</code>: dedup
+(<code>:858-861</code>), guard (<code>:867-894</code>), scope tags
+(<code>:898-904</code>), Chronos weave (<code>:914</code>), four other
+weaves, engram append (<code>:924-932</code>), provenance record with
+<code>sourceKind: 'agent_inference'</code> for every write
+(<code>:934-943</code>), then <code>facts.push</code> and
+<code>saveSemantic</code> (<code>:959-960</code>).</li>
+<li><strong>Retrieval.</strong> <code>_recallCompute</code>
+(<code>MemoryEngine.ts:1049-1174</code>): BM25 through
+<code>searchEntries</code>
+(<code>packages/memory-core/src/search.ts:18-38</code>), per-candidate
+provenance, calibration, false-memory scoring, boosts, supersession
+lookup, filters, sort, slice. <code>recall</code> wraps it in a
+60-second cache keyed per project
+(<code>MemoryEngine.ts:1177-1221</code>).</li>
+<li><strong>Context.</strong> <code>getContextString</code>
+(<code>MemoryEngine.ts:1224-1259</code>) joins five recalled facts with
+reliability and confidence percentages, three recent episodes, ten
+active files, three ChronosForge nodes
+(<code>ChronosForge.ts:584-597</code>) and a burnout line.</li>
+<li><strong>Conflict.</strong> Write-time:
+<code>ChronosForge.checkConflict</code>
+(<code>ChronosForge.ts:745-781</code>) feeding
+<code>ConstitutionalGuard.evaluate</code>
+(<code>ConstitutionalGuard.ts:59-130</code>). The MCP tool
+<code>timps_check_contradiction</code> is read-only advice built from
+the same overlap measures and a negation regex
+(<code>registerTools.ts:119-200</code>).</li>
+<li><strong>Delete.</strong> None on MCP. REST
+<code>DELETE /memory/delete</code> and gRPC delete filter
+<code>semantic.json</code> by id or by substring and save
+(<code>packages/memory-core/src/server/routes.ts:123-157</code>,
+<code>packages/memory-core/src/server/grpc.ts:200-212</code>).</li>
+<li><strong>Pruning.</strong> <code>runPruneSweep</code> logs each
+pruner decision to the engram (<code>MemoryEngine.ts:1646-1665</code>).
+<code>SynapticPruner.sweep</code> reads <code>memory-meta.json</code>
+(<code>packages/memory-core/src/SynapticPruner.ts:73</code>), and
+nothing outside tests writes that file, so a sweep finds nothing.</li>
+<li><strong>Server mode.</strong> <code>/api/chat</code> verifies the
+token, builds an <code>Agent</code>, and the agent reads
+<code>memoryIndex.retrieveContext(userId, projectId, message)</code>
+(<code>packages/server/api/routes.ts:159-176</code>,
+<code>packages/server/core/agent.ts:150</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>MemoryEntry</code> is <code>id</code>, <code>timestamp</code>,
+<code>type</code>, <code>content</code>, <code>tags</code> and optional
+CRDT fields (<code>packages/memory-core/src/types.ts:9-21</code>). The
+CRDT status values appear on branch metadata and are not read on recall.
+A <code>ChronosNode</code> adds <code>entryId</code>,
+<code>domain</code>, <code>validFrom</code>, <code>validTo</code>,
+<code>invalidAt</code>, causal parent and importance
+(<code>ChronosForge.ts:40-63</code>).</p>
+<p><strong>Temporal fields.</strong> The node separates when a fact
+holds from when it was superseded. <code>store()</code> passes no
+validity, so <code>validFrom</code> is the write time and
+<code>validTo</code> is null (<code>ChronosForge.ts:295</code>,
+<code>:346-347</code>). <code>MemoryEntry.timestamp</code> accepts a
+caller value and is not forwarded to the weave
+(<code>MemoryEngine.ts:857</code>, <code>:914</code>).
+<code>queryAt</code> reads the window, and the MCP tool that would reach
+it refuses in local mode (<code>registerTools.ts:1328-1329</code>). The
+server's ChronosForge has <code>validFromOverride</code> with no caller
+(<code>packages/server/memory/chronosForge.ts:242-249</code>). So
+validity time equals record time on every shipped path, and the
+<code>bitemporal</code> mark is withheld.</p>
+<p><strong>Scope.</strong> Locally the project is the directory, and a
+<code>MemoryScope</code> <code>{userId, teamId}</code> appends a suffix
+to it (<code>storage.ts:113-121</code>). An <code>OrgScope</code>
+prefixes backend keys, and no product constructor passes one: the MCP
+server, the CLI, the SDK and the memory-core server all omit it. Server
+mode stores <code>user_id</code> and <code>project_id</code> on each
+<code>memories</code> row and filters both on read
+(<code>packages/server/memory/longTerm.ts:118-158</code>).</p>
+<p><strong>Provenance.</strong> Every local write records
+<code>agent_inference</code> with confidence 0.7 and evidence 1
+(<code>MemoryEngine.ts:934-943</code>), including a fact the user
+dictated through the MCP tool. The source kind therefore never
+discriminates in the local path.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Recall is lexical by default. <code>searchEntries</code> builds a
+MiniSearch index over the whole semantic file on each call, with fuzzy
+0.2 and prefix matching and a 2x content boost
+(<code>search.ts:31-37</code>). An empty query returns the ten newest
+entries, which is what <code>timps_get_memories</code> sends
+(<code>search.ts:27-29</code>, <code>registerTools.ts:56</code>).</p>
+<p>The 50 candidates are rescored: BM25 normalised to the best hit, then
+a calibrator over similarity, source reliability, evidence and a
+one-year freshness term, times context and rehearsal boosts; a
+false-memory risk above 0.6 multiplies the score by its complement
+(<code>MemoryEngine.ts:1076-1139</code>). Filters on minimum confidence
+and maximum risk apply only when a caller passes them, and no MCP tool
+does (<code>MemoryEngine.ts:1157-1162</code>). The supersession filter
+applies by default (<code>:1166-1168</code>).</p>
+<p>Qdrant hybrid search with RRF and tag-graph expansion runs only when
+the engine has a Qdrant backend and 1,000 or more entries
+(<code>MemoryEngine.ts:1053-1063</code>); neither the MCP server nor the
+CLI passes one.</p>
+<p>Injection is bounded by count: five facts at full length, three
+Chronos nodes cut to 150 characters, three episodes and ten file names.
+The Chronos section is ranked by its own decay score and does not
+consult <code>semantic.json</code>, so a fact deleted through the REST
+route or merged away by <code>consolidate</code> can still be injected
+from its Chronos node (<code>ChronosForge.ts:584-597</code>,
+<code>routes.ts:123-157</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous and model-free on the local path. A store
+loads the whole semantic file, compares against every entry, loads the
+Chronos nodes twice, writes Chronos, engram, provenance, context,
+rehearsal and schema state, and rewrites <code>semantic.json</code>
+whole (<code>MemoryEngine.ts:851-960</code>). Cost grows with the store
+on every write. A new fact is retrievable at once, because the store
+invalidates the recall cache (<code>MemoryEngine.ts:991-995</code>).</p>
+<p>The commit order is deliberate: every side write precedes the
+semantic save, so a failed side write aborts with no fact stored
+(<code>MemoryEngine.ts:906-911</code>). The other direction is not
+covered: a semantic save that fails leaves an engram <code>store</code>
+line for a fact that does not exist.</p>
+<p>Concurrency is unguarded between processes. <code>storage.ts</code>
+and <code>FileBackend.ts</code> take no lock, and <code>store</code> is
+a read-modify-write of one file, so an MCP server and a CLI on the same
+project can each drop the other's write. EngramLog re-derives its tail
+from the head anchor on every append to keep one chain across engines
+(<code>packages/memory-core/src/EngramLog.ts:7-14</code>,
+<code>:291-322</code>).</p>
+<p>Agent-generated text is handled like user text. The CLI stores the
+head of every long reply as a <code>pattern</code>, so the agent's own
+prose accumulates as memory, and the guard then refuses later replies in
+the general domain that share its vocabulary.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>timps-mcp</code> registers 69 tools: core memory,
+contradiction, decisions, bugs, burnout, relationships, commitments,
+Chronos and Synapse, and the forge tools (<code>registerTools.ts</code>,
+1,615 lines). In local mode many server-flavoured tools degrade to
+<code>store</code> or <code>recall('')</code>. The model holds store and
+read verbs only; it has no delete, edit or supersede.</p>
+<p>The HTTP transport binds loopback by default, rejects foreign origins
+and Host headers, and requires a bearer token when
+<code>TIMPS_MCP_TOKEN</code> is set
+(<code>timps-mcp/src/options.ts:13</code>,
+<code>timps-mcp/src/httpTransport.ts:1-60</code>). Its tests cover those
+checks and nothing about memory behaviour
+(<code>timps-mcp/test/index.test.ts</code>).</p>
+<p><code>timps-code</code> injects <code>getContextString</code> into
+its prompt and stores after each turn
+(<code>timps-code/src/core/agent.ts:288</code>, <code>:919</code>). In
+server mode the MCP proxy sends no <code>Authorization</code> header
+(<code>timps-mcp/src/index.ts:33-42</code>), and <code>/api/chat</code>
+requires one (<code>packages/server/api/routes.ts:159</code>), so the
+proxy's chat tool gets 401; <code>public/chat.html</code> and the mobile
+app send none either.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Corrections are refused and reported as stored.</strong> The
+guard compares new content against existing general-domain nodes and
+refuses on modest overlap; the refusal is logged as op
+<code>update</code> with the content and reason
+(<code>MemoryEngine.ts:885-893</code>), and the MCP tool answers
+<code>Stored</code> regardless (<code>registerTools.ts:105-107</code>).
+The stale fact keeps serving. The agent cannot retire it: there is no
+delete tool, and supersession needs an overlap the guard refuses
+first.</p>
+<p><strong>Deletion is partial on every path that has one.</strong> REST
+and gRPC delete rewrite <code>semantic.json</code> only
+(<code>routes.ts:123-157</code>). The fact stays in the Chronos nodes,
+which feed the context string, in provenance and the forge stores, and
+in the engram payload, which is immutable by design. No engram line
+records the delete, and the 60-second recall cache is not invalidated
+(<code>MemoryEngine.ts:1753-1755</code>). The substring form deletes
+every entry containing the given text, one character included
+(<code>routes.ts:144</code>). The CLI's <code>forget</code> and
+<code>memory delete</code> print <em>"Memory cleared for this
+project"</em> and clear working state only
+(<code>timps-code/src/core/app.ts:571-575</code>,
+<code>:614-617</code>).</p>
+<p><strong>The audit chain detects accidents, not an adversary with disk
+access.</strong> Entries are HMAC-chained with a head anchor, and the
+secret is generated per project and stored as
+<code>engram/engram.secret</code> in the same backend
+(<code>EngramLog.ts:115-122</code>, <code>:298</code>). Anyone who can
+rewrite the log can read the key. <code>timps-code</code> also writes
+the engram directly with a size-only payload
+(<code>timps-code/src/memory/sessionIngestion.ts:271-276</code>) and
+calls the pruner around <code>runPruneSweep</code>, so those sweeps log
+nothing (<code>timps-code/src/memory/memory.ts:457-461</code>,
+<code>sessionIngestion.ts:280</code>).</p>
+<p><strong>Conflict review exists on the memory-core server and is not a
+gate.</strong> <code>POST /memory/store</code> returns 409 with a
+pending conflict when <code>checkBeforeStore</code> finds one
+(<code>routes.ts:41-76</code>). The queue is a process-local
+<code>Map</code> (<code>routes.ts:9</code>), resolution takes
+<code>resolvedBy</code> from the body (<code>routes.ts:426</code>), and
+the same authenticated caller that stored can resolve. The
+<code>human_review</code> mark is withheld on those three grounds.</p>
+<p><strong>Trust state.</strong> A memory carries no epistemic status
+field. <code>chronosStatus</code> is derived at read time from another
+store's timestamps, and the false-memory risk is a float that ranks and
+filters only on request. The <code>trust_state</code> mark is
+withheld.</p>
+<p><strong>Tombstone.</strong> The refusal record holds the rejected
+value, and nothing reads it: the only reader of the log,
+<code>audit</code>, keeps <code>store</code> lines
+(<code>MemoryEngine.ts:1886-1898</code>). A repeat is refused by the
+live overlap test, not by the record, so a rejected value returns once
+the fact it collided with is superseded or deleted. The
+<code>tombstone</code> mark is withheld.</p>
+<p><strong>Server mode routes.</strong> The chat and memory routes
+require a token, and the scoped ones check the path's
+<code>userId</code> against it
+(<code>packages/server/api/routes.ts:20-67</code>). Retrieval filters on
+the verified user and on <code>project_id</code>, which
+<code>/chat</code> leaves at <code>'default'</code>
+(<code>packages/server/core/agent.ts:84</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree commits 1,319 test cases in 79 files; I ran none.
+memory-core's 733 cover the forges, backends, cache, compaction,
+migrations and the engram chain. Several are unusually candid about what
+they do not show: <code>Audit reconstruction.test.ts:3-18</code> states
+it establishes log completeness, not that a person can reconstruct a
+pruning decision, and names a
+<code>paper2-audit-reconstruction-protocol.md</code> that is not
+committed.</p>
+<p>Negative cases, and which of them can fail:</p>
+<ul>
+<li><code>memory-unified.test.ts:100-116</code> stores a secret under
+each of two user scopes on one project and requires each recall to
+return exactly its own. It can fail: without the partition the second
+write would be deduplicated onto the first. This carries the
+<code>negative_eval</code> mark.</li>
+<li><code>tenantIsolation.test.ts:14-45</code> asserts
+<code>not.toContain</code> across orgs, and <code>createEngine</code>
+gives each engine a fresh <code>InMemoryBackend</code>. Separate objects
+cannot share data, so the key-prefix isolation the file names is not
+what it tests.</li>
+<li><code>Governed forgetting.test.ts:20-49</code> stores two
+near-identical facts with <code>skipGuard: true</code> and asserts no
+default result is superseded. It never asserts the default result holds
+anything, so a filter dropping everything passes. Its forensic half does
+show the superseded entry exists.</li>
+<li>The prune-audit case writes <code>memory-meta.json</code> by hand,
+the only writer of that file in the tree
+(<code>Governed forgetting.test.ts:95-124</code>).</li>
+</ul>
+<p>No test stores a correction through the guard and checks what recall
+returns.</p>
+<p>The README's benchmark, Recall@5 19/20 and contradiction 10/10 on a
+50-fact synthetic corpus, is described there as self-run
+(<code>README.md:134-144</code>); the runner and dataset are in
+<code>benchmark/</code>, and no result file is.
+<code>evals/results/run-1785243777365.json</code>, dated 28 July 2026,
+is the one committed eval run: one case passed in five, and the failures
+show the harness invoking <code>timps --prompt</code>, which the CLI
+rejected as an unknown option. No paper is committed or cited for the
+system.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Log the refusal, not only the write.</strong> Recording a
+rejected write with its content, reason and actor makes a gate's
+behaviour reviewable after the fact, which is the part most write gates
+leave dark.</li>
+<li><strong>Commit side writes before the fact.</strong> Ordering the
+audit line and derived-store writes before the primary save means a
+failure leaves no fact without an audit line.</li>
+<li><strong>Refuse backdated supersession.</strong> A write whose
+validity starts before the node it resembles records a contradiction
+instead of superseding it (<code>ChronosForge.ts:309-329</code>).</li>
+<li><strong>Say in the test what the test does not prove.</strong> The
+scope notes at the top of the audit and forgetting tests are a habit
+worth copying.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A conflict detector as a write refusal.</strong> Overlap
+says two statements are about the same thing, which is exactly what a
+correction is. Route an overlap to supersession or review; refusing it
+freezes the first version.</li>
+<li><strong>A tool reply that does not reflect the write.</strong>
+<code>store</code> returning void lets every caller report success;
+return the outcome and surface it.</li>
+<li><strong>A delete that reaches one copy.</strong> When a fact is
+mirrored into several stores, the delete has to walk all of them,
+including the one the context builder reads.</li>
+<li><strong>An HMAC key beside the log it protects.</strong> It detects
+corruption; for tamper evidence, anchor the head somewhere the writer
+cannot rewrite.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>For a single developer who wants project notes to survive sessions,
+the local MCP path is small to run: no key, no model, readable files. It
+assumes facts are added and rarely revised, which is the case it
+handles. Anyone whose facts change, a database, a convention, a
+decision, should expect the old version to persist and the new one to be
+dropped silently in the general domain. The surrounding forge layers add
+write cost and files without changing what recall returns on that path.
+A team deployment depends on <code>packages/server</code>, whose clients
+in the tree do not send the token its chat route requires.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the guard's refusals are visible to anyone in practice: does
+any surface read <code>op: 'update'</code> engram lines back to the
+user?</li>
+<li>Whether <code>memory-meta.json</code> was once written by a path
+since removed, which would explain a pruner with an audited delete and
+no input.</li>
+<li>What <code>data/write-time-trust-gating-v2.json</code> and
+<code>eval/data/results-v2.json</code> contained, since the thresholds
+the guard and supersession use are calibrated on them.</li>
+<li>Whether <code>mcp-publisher</code> is the Model Context Protocol
+registry publisher, and under what terms it is redistributed.</li>
+<li>How the server-mode tokens are issued in a real deployment, given
+that no in-tree client sends one.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>packages/memory-core/src/storage.ts</code>,
+<code>packages/memory-core/src/backends/FileBackend.ts</code>,
+<code>packages/memory-core/src/types.ts</code>,
+<code>packages/server/memory/longTerm.ts</code>.</li>
+<li><strong>Write path:</strong>
+<code>packages/memory-core/src/MemoryEngine.ts</code>
+(<code>store</code>, <code>extractFacts</code>,
+<code>consolidate</code>, <code>runCompaction</code>,
+<code>saveSemanticEntries</code>),
+<code>packages/memory-core/src/ChronosForge.ts</code>
+(<code>weave</code>, <code>checkConflict</code>,
+<code>inferDomain</code>),
+<code>packages/memory-core/src/ConstitutionalGuard.ts</code>.</li>
+<li><strong>Audit:</strong>
+<code>packages/memory-core/src/EngramLog.ts</code>,
+<code>packages/memory-core/src/SynapticPruner.ts</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>packages/memory-core/src/MemoryEngine.ts</code>
+(<code>_recallCompute</code>, <code>recall</code>,
+<code>getContextString</code>),
+<code>packages/memory-core/src/search.ts</code>,
+<code>packages/server/memory/memoryIndex.ts</code>,
+<code>packages/server/core/agent.ts</code>.</li>
+<li><strong>MCP, CLI and servers:</strong>
+<code>timps-mcp/src/index.ts</code>,
+<code>timps-mcp/src/registerTools.ts</code>,
+<code>timps-mcp/src/httpTransport.ts</code>,
+<code>timps-mcp/src/worker.ts</code>,
+<code>timps-code/src/memory/memory.ts</code>,
+<code>timps-code/src/memory/sessionIngestion.ts</code>,
+<code>timps-code/src/core/app.ts</code>,
+<code>packages/memory-core/src/server/routes.ts</code>,
+<code>packages/memory-core/src/server/MemoryServer.ts</code>,
+<code>packages/server/api/routes.ts</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>packages/memory-core/src/memory-unified.test.ts</code>,
+<code>tenantIsolation.test.ts</code>,
+<code>Governed forgetting.test.ts</code>,
+<code>Audit reconstruction.test.ts</code>,
+<code>engram-rotation.test.ts</code>,
+<code>packages/server/test/auth.test.ts</code>, <code>benchmark/</code>,
+<code>evals/</code>.</li>
+<li><strong>Not read:</strong> the forge internals named in section 3,
+<code>packages/timps-desktop</code>, <code>apps/</code>,
+<code>crates/</code>, <code>packages/memory-core-rs</code>, the IDE
+extensions, the Python harness, and <code>packages/server</code> beyond
+its memory store, agent read and route guards.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each pattern was first run against a term it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -E 'validFrom|validTo' -- timps-mcp/src timps-code/src</code>
+— no match; control
+<code>git grep -c -E 'validFrom' -- packages/memory-core/src/ChronosForge.ts</code>
+— 14.</li>
+<li><code>git grep -n -E 'validFromOverride|validToOverride' -- packages/server</code>
+— only the declaration and default at
+<code>memory/chronosForge.ts:242-249</code>.</li>
+<li><code>git grep -n -E 'orgScope:' -- timps-mcp timps-code packages/memory-core/src/server packages/sdk ':!*.test.ts'</code>
+— no match; control
+<code>git grep -c -E 'orgScope:' -- packages/memory-core/src/tenantIsolation.test.ts</code>
+— 3.</li>
+<li><code>git grep -n 'memory-meta.json' -- ':!*.test.ts' ':!*.md'</code>
+— <code>SynapticPruner.ts:73</code> and <code>:96</code>, the sweep's
+own read and rewrite; three test files write it.</li>
+<li><code>git grep -n -I mcp-publisher</code> — no match; control
+<code>git grep -c mcp-publisher</code> matches the binary itself
+only.</li>
+<li><code>git grep -n -I 'rejectedContent'</code> —
+<code>MemoryEngine.ts:890</code> only, the writer.</li>
+<li><code>git grep -n -i -E "registerTool\('timps_[a-z_]*(forget|delete|remove|purge)" -- timps-mcp/src</code>
+— no match; control
+<code>git grep -c -E "registerTool\('timps_" -- timps-mcp/src/registerTools.ts</code>
+— 69.</li>
+<li><code>git grep -n -E 'saveSemanticEntries\(' -- ':!*.test.ts' ':!*.md'</code>
+— the REST and gRPC deletes, <code>packages/sdk</code>, and the VS Code
+extension's own copy; none appends to the engram.</li>
+<li><code>git grep -n -i -E 'chronos|engramLog|invalidate' -- packages/memory-core/src/server/routes.ts</code>
+— no match; control
+<code>git grep -c 'engine\.' -- packages/memory-core/src/server/routes.ts</code>
+— 42.</li>
+<li><code>git grep -n -i -E 'flock|lockfile|proper-lockfile' -- packages/memory-core/src/backends/FileBackend.ts packages/memory-core/src/storage.ts</code>
+— no match; control
+<code>git grep -c -i -E 'fsync' -- packages/memory-core/src/backends/FileBackend.ts</code>
+— 8.</li>
+<li><code>git grep -n -i -E 'jwt\.sign|/auth/(login|token|register)' -- packages/server</code>
+— no match; control
+<code>git grep -c -E 'createHmac' -- packages/server/api/routes.ts</code>
+— 2.</li>
+<li><code>git grep -n -E 'Authorization' -- packages/server/public/chat.html timps-mcp/src/index.ts apps/mobile/src/screens/ChatScreen.tsx</code>
+— no match; control
+<code>git grep -c -E 'Content-Type' -- timps-mcp/src/index.ts</code> —
+1.</li>
+<li><code>git grep -n -E 'sqliteStore' -- timps-code/src</code> — no
+match: <code>timps-code/src/memory/sqliteStore.ts</code> has no
+importer.</li>
+<li><code>git grep -n -i -E 'qdrant' -- timps-code/src timps-mcp/src</code>
+— no match; control
+<code>git grep -c -i 'qdrant' -- packages/memory-core/src/MemoryEngine.ts</code>
+— 30.</li>
+<li><code>git grep -n -E 'minConfidence|maxFalseMemoryRisk' -- timps-mcp/src timps-code/src</code>
+— no match; control
+<code>git grep -c -E 'minConfidence' -- packages/memory-core/src/server/routes.ts</code>
+— 3.</li>
+<li><code>git ls-files | grep -E 'results-v2|write-time-trust-gating'</code>
+— no match; control
+<code>git ls-files | grep -c -E 'results/run-'</code> — 1.</li>
+<li><code>git grep -n -I 'mcp-publisher'</code> — no match outside the
+binary itself.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|citation' -- '*.md' 'CITATION*'</code>
+— no match; control
+<code>git grep -c -i 'arxiv' -- packages/memory-core/src/ChronosForge.ts</code>
+— 3, citations of other systems' papers.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/Sandeeprdy1729/timps/commit/a97919511de0380ab73a71253ae35ec3520bb199"><code class="commit-id" title="a97919511de0380ab73a71253ae35ec3520bb199">a9791951…</code></a>
+— first report, at <code>a979195</code> (a dependabot GitHub Actions
+update dated 5 November 2026). Three marks: <code>scope_enforced</code>
+on the server stack, <code>audit_log</code> on EngramLog and
+<code>negative_eval</code> on the user-scope recall test; the
+near-misses are in <a href="#9-reliability-safety-and-trust">section
+9</a>. Screened before reading: one auto-run surface
+(<code>.devcontainer/devcontainer.json</code>), five build-time
+execution surfaces (two <code>build.rs</code>, three
+<code>package.json</code> scripts) and eight unpinned dependency
+manifests. Read only with <code>git grep</code> and <code>sed</code>;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

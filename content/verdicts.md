@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1046 reports.**
+**This page covers all 1047 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9783,3 +9783,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; about 5,600 lines of Python in the API, a 946-line TypeScript MCP server and a Next.js dashboard; 162 commits from 17 May to 3 December 2026, nearly all by one author; 153 pytest functions run in CI against a pgvector container. The README's retrieval figures have no committed run output, and the retrieval evaluation asserts nothing.
 - Study when: you put memory behind a chat proxy for many end users and want a person to approve every extracted fact before it is injected, with change proposals rather than overwrites.
 - Do not copy when: the agent itself writes memory through tools and those writes must be reviewed, or a removed fact must stay removed after deletion.
+
+### [`timps`](../systems/timps/)
+- Best idea: Recording a refused write in the mutation log with its content, reason and actor, before any partial commit can happen.
+- Second idea: A backdated write that resembles a current fact is recorded as a contradiction instead of superseding it.
+- Biggest risk: The write guard refuses any general-domain fact sharing a quarter of its words with a stored one, so corrections and new facts in a shared sentence frame are dropped while the MCP tool reports Stored.
+- Second risk: No MCP delete, a CLI forget that clears working state only, and REST deletes that skip the audit log and leave the Chronos copy that feeds the injected context.
+- Most reusable component: `EngramLog`, an append-only HMAC chain with a head anchor, bounded segment rotation and a tail re-derived per append so engines sharing a backend keep one chain.
+- Maturity impression: MIT; about 237,000 lines of TypeScript and 14,600 of Rust in one monorepo, memory core 36,820 lines; 435 commits from 16 February to 5 November 2026, almost all by one author; 1,319 committed test cases, none of which stores a correction through the guard.
+- Study when: You want a mutation log that records gate refusals, or a concrete failure of lexical conflict gating on correction.
+- Do not copy when: Your facts get revised, since an overlap refusal freezes the first version, or you need deletion to reach every copy of a fact.

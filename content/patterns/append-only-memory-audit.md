@@ -656,6 +656,8 @@ outlives a person erasure in a table the erasure cannot change.
 
 [MCP Engram Memory](../../systems/mcp-engram-memory/) keeps two audits, and only the narrow one says what changed. Every MCP call writes to `audit.journal`, numbered from the file under a cross-process lock and fsynced for every mutating or denied record (`src/McpEngramMemory.Core/Services/Governance/Persistence/FileConstitutionAuditStore.cs:6-17`). A record names the tool and principal, not the entry, so it answers who called `delete_memory` and not what was deleted (`src/McpEngramMemory.Core/Models/Constitution/AuditModels.cs:6-41`). The governed knowledge snapshot appends a version, a provenance assertion and an audit record whose operation id names artifact and version (`FileGovernedKnowledgeStore.cs:97-113`). **Dense sequencing proves nothing was removed; only the target in the record proves what was changed.**
 
+[TIMPS](../../systems/timps/) chains its writes and its refusals and lets its deletes out. `EngramLog` HMACs each line over the previous hash, keeps a head anchor, rotates segments at 512, and re-derives its tail on every append so engines sharing a backend keep one chain (`packages/memory-core/src/EngramLog.ts:291-322`). `MemoryEngine.store` appends before the semantic commit, and a guard refusal is appended with the rejected content (`packages/memory-core/src/MemoryEngine.ts:885-893`, `:924-932`). The REST and gRPC deletes, `consolidate` and `runCompaction` rewrite `semantic.json` with no line (`packages/memory-core/src/server/routes.ts:123-157`), and the HMAC secret is stored beside the log, so the chain detects corruption rather than an editor with disk access.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1046, generated from each report's frontmatter —
+1047, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1046, generated from each report's frontmatter —
+1047, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1046, generated from each report's frontmatter —
+1047, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1046, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1047, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1046, generated from each report's frontmatter —
+1047, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1046 systems by the seven mechanisms
+filters all 1047 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -44295,6 +44295,57 @@ re-proposed after a restart, and the CLI never starts the synthesizer
 that produces skills in the first place</td>
 </tr>
 <tr>
+<td><a href="../systems/timps/"><code>timps</code></a></td>
+<td>A semantic entry: id, timestamp, type, content and tags in
+semantic.json, mirrored as a ChronosForge node with validity fields and
+into several derived forge stores; plus episodes, working state and an
+EngramLog line per mutation. Server mode stores rows in a Postgres
+memories table</td>
+<td>Local default: JSON files under ~/.timps/memory/&lt;sha256 of the
+real project path, 12 hex&gt;, written whole through a WAL FileBackend;
+Postgres, SQLite, Redis and Qdrant backends are optional.
+packages/server keeps Postgres tables and optional Qdrant vectors</td>
+<td>MiniSearch BM25 over the whole semantic file rebuilt per call, top
+50, rescored by provenance, a confidence calibrator, false-memory risk
+and boosts, ChronosForge-superseded entries dropped unless
+includeSuperseded; Qdrant hybrid with RRF only when configured and the
+store holds 1,000 or more entries</td>
+<td>Synchronous, no model: a word-Jaccard dedup at 0.8, then a write
+guard that refuses content overlapping any existing general-domain
+Chronos node, then Chronos supersession at trigram 0.82, the engram line
+and a whole-file rewrite of semantic.json; timps-code also stores the
+first 300 characters of every long assistant reply</td>
+<td>No MCP tool deletes or edits; supersession hides an older
+near-identical fact from recall; REST and gRPC delete filter
+semantic.json by id or substring and touch nothing else; the CLI's
+/forget clears working state only</td>
+<td>Local: one directory per canonical project path, plus a userId and
+teamId suffix when a scope is passed; no key on a record. Server mode:
+user_id from a verified token and project_id filtered on every memories
+read</td>
+<td>timps-mcp, 69 MCP tools over stdio or loopback HTTP with an optional
+bearer token; the timps-code CLI injecting getContextString into its
+prompt; a memory-core REST and gRPC server; a Cloudflare Worker proxy;
+packages/server for server mode</td>
+<td>None scheduled in the local path; store enqueues forge recomputation
+fire-and-forget; pruning, consolidation and compaction run only when
+called</td>
+<td>Provenance sourceKind, a calibrated confidence and a false-memory
+risk score rank results and are shown in the context line; a
+supersession status filters recall by default; nothing marks a fact as
+checked or doubted</td>
+<td>An append-only HMAC chain with a head anchor and segment rotation
+covering every store and every refusal; a validFrom guard against a
+backdated write superseding a current fact; a supersession filter on
+recall with an explicit opt-out; honest scope notes in its own
+tests</td>
+<td>The write guard refuses any general-domain fact sharing a quarter of
+its words with a stored one, so corrections are dropped while the MCP
+tool replies Stored; no MCP delete, and the CLI forget clears working
+state only; deletes outside the MCP path skip the audit and leave the
+Chronos copy in the injected context</td>
+</tr>
+<tr>
 <td><a href="../systems/tiramemsu/"><code>tiramemsu</code></a></td>
 <td>A statement occurrence (eid, s, p, o) with a transaction lifetime
 and a caller-stated valid interval. Confidence, source, graph membership
@@ -48096,7 +48147,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>100 of 1046:</em> <a
+<p><em>100 of 1047:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -48200,7 +48251,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>268 of 1046:</em> <a
+<p><em>268 of 1047:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -48478,7 +48529,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>186 of 1046:</em> <a
+<p><em>186 of 1047:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -48675,7 +48726,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>478 of 1046:</em> <a
+<p><em>479 of 1047:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -49140,6 +49191,7 @@ href="../systems/tencentdb-agent-memory/"><code>tencentdb-agent-memory</code></a
 href="../systems/the-vault/"><code>the-vault</code></a>, <a
 href="../systems/theurian/"><code>theurian</code></a>, <a
 href="../systems/tigrimosr/"><code>tigrimosr</code></a>, <a
+href="../systems/timps/"><code>timps</code></a>, <a
 href="../systems/titen/"><code>titen</code></a>, <a
 href="../systems/token-optimizer/"><code>token-optimizer</code></a>, <a
 href="../systems/token-savior/"><code>token-savior</code></a>, <a
@@ -49180,7 +49232,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>353 of 1046:</em> <a
+<p><em>354 of 1047:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -49514,6 +49566,7 @@ href="../systems/tencentdb-agent-memory/"><code>tencentdb-agent-memory</code></a
 <a href="../systems/the-vault/"><code>the-vault</code></a>, <a
 href="../systems/theurian/"><code>theurian</code></a>, <a
 href="../systems/tidemind/"><code>tidemind</code></a>, <a
+href="../systems/timps/"><code>timps</code></a>, <a
 href="../systems/tiramemsu/"><code>tiramemsu</code></a>, <a
 href="../systems/titen/"><code>titen</code></a>, <a
 href="../systems/tokenmizer/"><code>tokenmizer</code></a>, <a
@@ -49549,7 +49602,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>131 of 1046:</em> <a
+<p><em>131 of 1047:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -49685,7 +49738,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>714 of 1046:</em> <a
+<p><em>715 of 1047:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -50363,7 +50416,8 @@ href="../systems/throughline/"><code>throughline</code></a>, <a
 href="../systems/tideline-memory/"><code>tideline-memory</code></a>, <a
 href="../systems/tidemind/"><code>tidemind</code></a>, <a
 href="../systems/tigerless-agent-memory/"><code>tigerless-agent-memory</code></a>,
-<a href="../systems/tiramemsu/"><code>tiramemsu</code></a>, <a
+<a href="../systems/timps/"><code>timps</code></a>, <a
+href="../systems/tiramemsu/"><code>tiramemsu</code></a>, <a
 href="../systems/token-optimizer/"><code>token-optimizer</code></a>, <a
 href="../systems/token-savior/"><code>token-savior</code></a>, <a
 href="../systems/tokenmizer/"><code>tokenmizer</code></a>, <a
@@ -50444,8 +50498,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-714 repositories of
-1046 assert that particular material must
+715 repositories of
+1047 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -50518,7 +50572,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1046 is the real figure for the second kind, and
+of 1047 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not
