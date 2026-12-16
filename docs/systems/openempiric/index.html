@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first Python MCP server
+and CLI that records coding-session events to a JSONL ledger and
+promotes them into concepts and skills by counted evidence.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="OpenEmpiric — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first Python MCP
+server and CLI that records coding-session events to a JSONL ledger and
+promotes them into concepts and skills by counted evidence.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="OpenEmpiric — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first Python MCP
+server and CLI that records coding-session events to a JSONL ledger and
+promotes them into concepts and skills by counted evidence.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>OpenEmpiric — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "OpenEmpiric",
+      "description": "A local-first Python MCP server and CLI that records coding-session events to a JSONL ledger and promotes them into concepts and skills by counted evidence.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A coding-agent event ledger whose concepts
+are promoted by counting and whose skill proposals remember a
+rejection</p>
+          <h1>OpenEmpiric</h1>
+          <p class="document-deck">A local-first Python MCP server and
+CLI that records coding-session events to a JSONL ledger and promotes
+them into concepts and skills by counted evidence.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/xpajonx/openempiric">
+              <span>Source</span>
+              <strong>xpajonx/openempiric</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/xpajonx/openempiric/commit/f204a75c5ed81b6d221d41a94f2ee6c35bd7b108" title="f204a75c5ed81b6d221d41a94f2ee6c35bd7b108">
+              <span>Analyzed revision</span>
+              <code>f204a75c…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/xpajonx--openempiric" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>xpajonx--openempiric</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, no rider; neither pyproject.toml declares a licence and the
+package directory holds no copy</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>38,552
+lines of Python in 119 modules under packages/oem-knowledge/src, plus a
+695-line TypeScript OpenCode plugin; the memory core is
+services/state.py (1,751 lines), services/materialization.py (838),
+services/search.py (1,451), services/reflection.py (1,738),
+services/skill_promotion.py (405) and engine.py (3,005)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>334
+commits from 2 June to 15 September 2026, 254 by xpajonx and 60 by
+openhands; oem-knowledge version 1.1.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>126
+test files under packages/oem-knowledge/tests, 39,381 lines and 1,534
+functions named test*; a session-wide fixture replaces fastembed with a
+hashing mock; CI runs pytest on every push</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>OpenEmpiric (OEM) is a local-first Python MCP server and CLI that
+keeps long-term memory for coding agents in a project's
+<code>.oem/</code> directory. Events are appended to
+<code>events.jsonl</code> at session end, folded into concepts whose
+status climbs from <code>candidate</code> to <code>canonical</code> by
+counting evidence, and served through a BM25 or hybrid index and a
+session-start context file. The notable parts are a skill-proposal
+generator that remembers a rejection by slug and by content, and an
+append-only diff log behind every concept page. The weak part is the
+fact side of the same ledger. A deprecated concept is deleted rather
+than held, and the next event naming it rebuilds it.</p>
+<p>Three gaps sit between the README and the code. The README says every
+<code>session_end</code> rebuilds the registry from scratch through
+<code>rebuild_registry()</code>. At the pin <code>session_end</code>
+calls <code>materialize_concepts</code>, an incremental fold
+(<code>engine.py:2053</code>), and <code>rebuild_registry</code>'s only
+callers are CLI commands (<code>cli/commands/knowledge.py:271</code>,
+<code>:361</code>, <code>:391</code>). The extraction path named "dense
+LLM" runs a regex extractor when an API key is present
+(<code>services/reflection.py:207-239</code>, <code>:1262</code>); no
+model client is imported anywhere in the tree. And the skill approval
+surfaced as a <code>[User]</code> CLI command
+(<code>cli/parser.py:581</code>) is also an MCP tool the agent holds
+(<code>tools/skills.py:136-183</code>).</p>
+<p><strong>Licence.</strong> MIT in a 21-line <code>LICENSE</code> at
+the repository root, with no rider. Neither <code>pyproject.toml</code>
+declares a licence, and <code>packages/oem-knowledge/</code>, the
+directory that builds the wheel, holds no copy of the file. A package
+built from it ships without the grant in its metadata.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>knowledge event</strong>: an append-only JSON
+line with a type (<code>decision</code>, <code>failure</code>,
+<code>observation</code>, <code>validation</code>,
+<code>deprecation</code> and others), a summary, evidence text, a 1 to 5
+confidence and a scope (<code>models.py:37-69</code>). Events arrive at
+session end, either as structured dicts the agent passes, as
+<code>Decision:</code> and <code>Observation:</code> markers in the
+transcript, or as lines a regex recognises as "Fixed", "Added" or
+"Removed" (<code>services/reflection.py:620-644</code>). The inline tool
+<code>knowledge_add_memory</code> writes events between session
+ends.</p>
+<p>A belief is a <strong>concept</strong>. Each event with exactly one
+concept candidate is folded into the concept whose name or alias matches
+it, by exact match and then by a <code>difflib</code> ratio of 0.85
+(<code>services/state.py:779-831</code>). The concept's status then
+moves on a ladder in <code>evaluate_concept_status</code>
+(<code>services/state.py:833-941</code>):</p>
+<pre class="text"><code>candidate ──1 session, 1 evidence──▶ emerging ──evidence_count ≥ 2──▶ validated
+validated ──5 sessions, confidence ≥ 4──▶ canonical
+any ──fitness &lt; 0.60 over ≥ 3 failed sessions (5 if well-evidenced)──▶ needs_review
+needs_review ──fitness ≥ 0.80, 2 successes, 2 evidence──▶ validated
+any ──a deprecation event──▶ deprecated ──materialize──▶ file unlinked, registry entry deleted</code></pre>
+<p>Status decides presence. Only <code>validated</code>,
+<code>canonical</code> and <code>needs_review</code> concepts get a wiki
+page (<code>services/materialization.py:519</code>), and the search
+index reads wiki pages, not the registry. Only <code>validated</code>
+and <code>canonical</code> concepts are listed in the session-start
+context (<code>runtime/context.py:50</code>). A <code>candidate</code>
+is on record and not acted on, which is the shape the
+<code>trust_state</code> mark asks for. The ladder is arithmetic,
+though: a second evidence-bearing event about the same name validates
+it.</p>
+<p>A concept stops being believed in one way, and it is not a state. A
+<code>deprecation</code> event sends it to <code>deprecated</code>, and
+<code>materialize_concepts</code> then unlinks the page and deletes the
+registry entry (<code>:630-641</code>). The events stay in the ledger,
+and nothing records that the name was retired. The next event naming it
+goes through <code>_resolve_concept</code>, finds no match and allocates
+a fresh <code>candidate</code>.</p>
+<p>A <strong>skill candidate</strong> is the third unit: a trigger and a
+recommended behaviour proposed by <code>oem skills suggest</code> from a
+concept's events and session outcomes
+(<code>services/skill_promotion.py:82-405</code>). It waits in
+<code>proposed</code> until approved, rejected or deferred. A rejection
+is remembered by slug and by content, which is the one place the system
+refuses to re-derive what was turned down.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Events fold into concepts by counting; status decides which concepts reach the index and the session-start context, a deprecation deletes rather than holds, and only a rejected skill proposal is remembered against re-proposal</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Events fold into concepts by counting; status decides which concepts reach the index and the session-start context, a deprecation deletes rather than holds, and only a rejected skill proposal is remembered against re-proposal
+flowchart TD
+  sess[&quot;Session end:&lt;br/&gt;structured events,&lt;br/&gt;markers, regex lines&quot;]
+  inline[&quot;knowledge_add_memory&lt;br/&gt;no concept, 20 per bucket&quot;]
+  sess --&gt; ledger[&quot;events.jsonl&lt;br/&gt;append-only&quot;]
+  inline --&gt; ledger
+  sess --&gt; report[&quot;sessions/date.md&lt;br/&gt;knowledge_events block&quot;]
+  report --&gt; mat[&quot;materialize_concepts&lt;br/&gt;one concept per event&quot;]
+  mat --&gt; ladder{&quot;evaluate_concept_status&lt;br/&gt;counts and fitness&quot;}
+  ladder --&gt;|&quot;every status&quot;| reg[&quot;concept_registry.json&quot;]
+  ladder --&gt;|&quot;validated, canonical,&lt;br/&gt;needs_review&quot;| wiki[&quot;wiki/concept_N.md&lt;br/&gt;diff to .history.jsonl&quot;]
+  ladder --&gt;|&quot;deprecation&quot;| del[&quot;page unlinked,&lt;br/&gt;entry deleted&quot;]
+  del -.-&gt;|&quot;next mention:&lt;br/&gt;new candidate&quot;| ladder
+  wiki --&gt; idx[&quot;vectors.db&lt;br/&gt;BM25 and cosine&quot;]
+  reg --&gt;|&quot;validated, canonical&quot;| ctx[&quot;Session-start context&quot;]
+  ledger --&gt;|&quot;last 5 decisions,&lt;br/&gt;5 failures, no status&quot;| ctx
+  idx --&gt;|&quot;task-matched, 6,000 chars&quot;| ctx
+  ctx ~~~ sug
+  sug[&quot;oem skills suggest&quot;] --&gt; cand[&quot;skill_candidates/&lt;br/&gt;proposed&quot;]
+  cand --&gt; idx
+  cand --&gt;|&quot;reject&quot;| rej[&quot;skill_promotions.jsonl&lt;br/&gt;slug; file fingerprint&quot;]
+  rej --&gt;|&quot;refused before&lt;br/&gt;next proposal&quot;| sug</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python package, <code>oem-knowledge</code>, provides the
+<code>oem</code> CLI, an MCP server (<code>server.py:18-32</code>) and
+the <code>KnowledgeEngine</code> the two share. The README describes
+three layers, storage, computation and API. The storage and computation
+classes are thin wrappers that delegate to the service objects
+(<code>storage/event_store.py</code>,
+<code>computation/snapshot.py</code>), and the services and
+<code>engine.py</code> hold the logic.</p>
+<p>Everything for a project lives under its <code>.oem/</code>:
+<code>events.jsonl</code>, <code>concept_registry.json</code>,
+<code>wiki/</code> with <code>index.md</code>, <code>log.md</code> and
+<code>.history.jsonl</code>, <code>sessions/</code> reports,
+<code>skill_candidates/</code>, <code>skills/</code>,
+<code>skill_promotions.jsonl</code>, <code>state/</code> (metrics,
+outcomes, <code>dream_log.jsonl</code>) and
+<code>.local_vector_db/vectors.db</code>
+(<code>project_layout.py</code>). Three SQLite databases exist: the
+chunk store (<code>vector_store.py:39-55</code>), a source-code corpus
+(<code>services/source_corpus.py:594</code>) and an instruction ledger
+(<code>instructions/ledger.py:13</code>). Writes take
+<code>FileLock</code>s, and a commit pipeline records an intent with
+byte offsets and checksums so a crashed append can be rolled back
+(<code>runtime/commit_pipeline.py</code>).</p>
+<p>User-scope events live outside the project, in
+<code>~/.config/openempiric/users/{sha256 of identity}/events.jsonl</code>
+(<code>services/state.py:263-271</code>). The identity is
+<code>OEM_USER_ID</code>, then a request identity, then
+<code>git config user.email</code> (<code>:188-244</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run but the process. Storing needs no key and no
+model. Hybrid retrieval needs the optional <code>fastembed</code> extra
+and a downloaded embedding model; without it, <code>auto</code> mode
+resolves to BM25 (<code>services/search.py:154-164</code>). Install is
+<code>uv tool install</code> from the Git URL. The store is JSONL, JSON
+and Markdown, readable and editable by hand.
+<code>SecureFileSystem.write_text</code> refuses a rewrite that would
+shrink a file by more than half unless told otherwise
+(<code>fs.py:226-243</code>), which makes a careless hand repair fail
+loudly. The <code>oem run &lt;agent&gt;</code> wrapper starts the agent
+as a subprocess, compiles the context first and passes its path in
+<code>OEM_RUNTIME_CONTEXT_PATH</code>
+(<code>runtime/runner.py:619</code>, <code>:802</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture at session end.</strong>
+<code>KnowledgeEngine.session_end</code>
+(<code>engine.py:1322-1377</code>) takes the commit lock and calls
+<code>ReflectionService.extract_session_events</code>, which normalises
+events (<code>services/reflection.py:241-385</code>), drops noise
+(<code>services/state.py:41-121</code>), deduplicates and writes a
+session report with a JSON <code>knowledge_events</code> block
+(<code>services/reflection.py:1640-1659</code>). The engine appends
+project events to <code>events.jsonl</code> and user events to the user
+ledger (<code>engine.py:1894-1933</code>).</li>
+<li><strong>Inline capture.</strong> <code>knowledge_add_memory</code>
+(<code>tools/lifecycle.py:241-300</code>) calls
+<code>add_inline_memory</code>
+(<code>services/reflection.py:387-618</code>): type and scope
+validation, a command-log filter, at least 20 characters of evidence
+when confidence is 3 or more, a durable quota of 20 per
+project-session-scope bucket (<code>:586-596</code>), then an append.
+The event is written with <code>concept_candidates: []</code>
+(<code>:524</code>).</li>
+<li><strong>Consolidation.</strong> <code>materialize_concepts</code>
+(<code>services/materialization.py:217-698</code>) reads every session
+report whose name is not in any concept's <code>sessions</code> list
+(<code>:288-301</code>), skips non-project scope and OEM-generated
+sources, resolves one concept per event, runs the status ladder, and
+writes, deletes or leaves the page (<code>:519-641</code>).</li>
+<li><strong>Retrieval.</strong> <code>SearchService.search</code>
+(<code>services/search.py:1108-1255</code>) collects candidates over
+every chunk, ranks them, and applies the optional scope, type and time
+filters. <code>index_all</code> indexes <code>wiki/</code>,
+<code>skills/</code>, <code>skill_candidates/</code> and top-level
+Markdown (<code>:313-330</code>).</li>
+<li><strong>Context assembly.</strong> <code>_compile_oem_context</code>
+(<code>runtime/context.py:12-153</code>) lists active concepts, recent
+decisions and failures, open goals from the handoff, and task-relevant
+search results.</li>
+<li><strong>Correction.</strong> <code>knowledge_merge_concepts</code>
+(<code>tools/concepts.py:116-156</code>,
+<code>services/state.py:1243-1296</code>), a <code>deprecation</code>
+event, the dream pass (<code>engine.py:2415-2630</code>), and
+<code>oem review</code> for unassigned events
+(<code>cli/commands/review.py</code>).</li>
+<li><strong>Skills.</strong> <code>oem skills suggest</code>
+(<code>cli/commands/skills.py:69-72</code>) runs
+<code>evaluate_skill_candidates</code>; status changes go through
+<code>update_skill_candidate_status</code>
+(<code>services/skills.py:469-558</code>), reached from both the CLI and
+five MCP tools (<code>tools/skills.py</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>KnowledgeEvent  event_id, timestamp, project, session_id, event_type,
+                concept_candidates[], summary, evidence, confidence 1-5,
+                source, source_type, ingestion_eligible, scope, user_id,
+                project_id, created_by, tokens, cost, duration_s
+ConceptData     concept_id, canonical_name, aliases[], status, confidence,
+                evidence_count, sessions[], source_event_ids[], skills[],
+                scope, created_by, last_accessed_at, access_count,
+                promotion_history[] (added by the ladder)
+SkillCandidate  slug, title, status proposed|approved|rejected|deferred|superseded,
+                trigger, recommended_behavior, evidence[], source_event_ids[]
+SkillPromotionEvent  timestamp, candidate_id, slug, event_type,
+                previous_status, new_status, notes</code></pre>
+<p>(<code>models.py:13-69</code>, <code>:167-195</code>.) Time is one
+<code>timestamp</code> per event, the record time. The
+<code>since</code> and <code>until</code> filters compare it, so there
+is no validity interval. <code>promotion_history</code> records each
+status move with its reason (<code>services/state.py:928-937</code>),
+but it lives inside the registry entry and goes when a deprecation
+deletes the entry.</p>
+<p>The scope field takes <code>project</code>, <code>user</code> or
+<code>session</code>. Project and session events share
+<code>events.jsonl</code>. User events are normalised by
+<code>UserStore</code>, which stamps <code>user_id</code> with the owner
+hash, strips raw identity fields and refuses an event carrying another
+owner's id (<code>storage/user_store.py:66-81</code>). That check also
+makes an import of another person's export fail whole
+(<code>engine.py:383-392</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Every query reads every chunk. <code>_collect_raw_candidates</code>
+loads all chunks, computes BM25 over all of them, and, in hybrid mode,
+cosine against each stored embedding
+(<code>services/search.py:923-1020</code>). The score is
+<code>0.45 dense + 0.30 sparse + 0.15 recency + 0.10 importance</code>,
+or <code>0.75 sparse + 0.15 + 0.10</code> in BM25 mode
+(<code>:989-994</code>, <code>:1010</code>).
+<code>rank_search_result</code> then applies type and phrase boosts and
+multiplies by a status factor (<code>canonical</code> 1.3 down to
+<code>needs_review</code> 0.5) and a confidence factor
+(<code>memory_ranking.py:76-82</code>, <code>:779-832</code>). The cost
+is linear in the store per query, which suits a project and not an
+organisation.</p>
+<p>The <code>scope</code> filter is a value of <code>project</code>,
+<code>user</code> or <code>session</code> that the caller chooses and
+may omit (<code>services/search.py:1154-1161</code>). Owners are kept
+apart when user events are indexed: <code>index_user_events</code> loads
+only the current owner's events and deletes only that owner's stale
+chunks (<code>:806-875</code>). The search path itself carries no owner
+predicate. The project index keeps every owner's user chunks side by
+side, as the scope contract states and
+<code>test_user_event_indexes_are_isolated_between_owners</code> asserts
+(<code>tests/test_user_events_indexing.py:91-116</code>). A
+<code>scope="user"</code> search in a project used under two identities
+returns both identities' user memories.</p>
+<p>The session-start context is bounded. Concepts are sorted by a health
+score with a boost for the handoff's recommended files. Decisions and
+failures are the last five of each by evidence text, labelled
+<code>[User memory]</code> or <code>[Session memory]</code>. Task
+memories come from up to 10 search results trimmed to 6,000 characters
+of JSON (<code>runtime/context.py:179-297</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes block the session end and not the turn.
+<code>session_end</code> holds the commit lock through extraction,
+appending, materialisation and a search re-index bounded to 10 seconds
+in an isolated process (<code>engine.py:1322-1330</code>), and a partial
+index is reported rather than failed. A concept is searchable after the
+next index, which is that session end or an <code>oem index</code>. An
+inline memory reaches the session-start context at once if it is among
+the last five decisions or failures, and is never searchable. It has no
+concept, so <code>materialize_concepts</code> skips it as unassigned,
+and no indexer reads <code>events.jsonl</code> on the session-end
+path.</p>
+<p>No model is called on the write path. The "dense LLM" branch requires
+<code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>,
+<code>GEMINI_API_KEY</code> or a local provider variable
+(<code>services/reflection.py:15-27</code>). It then runs
+<code>_fallback_extract</code>, the regex over "Fixed", "Added",
+"Removed" and "Implemented" lines, at confidence 1
+(<code>:207-239</code>, <code>:620-644</code>). The <code>flagged</code>
+field <code>add_inline_memory</code> returns for confidence below 3 is
+not stored (<code>:610-616</code>), so a flagged memory and an accepted
+one are the same line in the ledger.</p>
+<p><code>events.jsonl</code> is append-only on every agent path.
+<code>oem review</code> is the exception: assigning an unassigned event
+to a concept rewrites the whole file with the event changed in place,
+outside the events lock
+(<code>cli/commands/review.py:94-118</code>).</p>
+<p>Nothing rewrites the whole store on a schedule. The dream cycle reads
+the registry and applies decay, promotion, archive and merge
+(<code>engine.py:2415-2630</code>), either on
+<code>knowledge_dream</code> or when auto-dream is enabled
+(<code>engine.py:2317</code>, <code>:2813</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers 34 tools across eight modules
+(<code>server.py:24-32</code>), pinned by
+<code>tests/test_mcp_tool_snapshot.py</code>. The agent holds the whole
+lifecycle: <code>knowledge_session_start</code>,
+<code>knowledge_reflect</code>, <code>knowledge_add_memory</code>,
+<code>knowledge_search</code>, <code>knowledge_merge_concepts</code>,
+<code>knowledge_dream</code>, <code>knowledge_session_end</code>, and
+the five skill-candidate verbs including approve, reject and defer. The
+shipped instructions tell it to call <code>knowledge_read</code> for
+orientation, conventions and approved skills
+(<code>runtime/instructions.py:14</code>).</p>
+<p>Context arrives two ways: the file <code>oem run</code> writes before
+the agent starts, and the tools. Adapters for OpenCode (a TypeScript
+plugin with hooks), Codex app, Grok and Antigravity read each harness's
+own session files into transcript text (<code>adapters/</code>).</p>
+<p><code>session_end</code> also carries product-specific logic. If the
+transcript mentions "wsl" together with "bridge", "split" or "oem", it
+files a fixed AGENTS.md patch about the OpenCode WSL bridge as an
+instruction-update candidate in every project
+(<code>engine.py:1601-1637</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Concept status filters, and the decisions underneath it do
+not.</strong> The <code>trust_state</code> mark rests on the registry
+status: a <code>candidate</code> or <code>emerging</code> concept has no
+page, so search never returns it, and the session-start context lists
+only <code>validated</code> and <code>canonical</code>
+(<code>runtime/context.py:50</code>). The decision and failure events
+that built a concept reach the same context with no status check
+(<code>:90-125</code>). A deprecated concept's decisions keep appearing
+among the last five. The <code>needs_review</code> state is withheld
+from the active-concept list and kept in search at half weight
+(<code>memory_ranking.py:81</code>), which is a ranking and not a
+hold.</p>
+<p><strong>Deprecation is a delete, and it does not stick.</strong> The
+ladder sends a <code>deprecation</code> event to <code>deprecated</code>
+(<code>services/state.py:878-880</code>), and
+<code>materialize_concepts</code> unlinks the page and deletes the
+registry entry (<code>services/materialization.py:630-641</code>). The
+ledger keeps the events, and no record keyed on the concept name says it
+was retired. The next mention allocates a new <code>candidate</code>,
+and a second validates it. Deleting the entry also drops the session ids
+it held. A report whose only concept was deprecated is no longer in
+<code>processed_sessions</code> (<code>:288-301</code>), so it is read
+again at the next materialisation. <code>rebuild_registry</code> keeps a
+deprecated entry, and the ladder has no branch for
+<code>deprecated</code> as the current status, so the next
+evidence-bearing event about it re-validates it
+(<code>services/state.py:900-918</code>).</p>
+<p><strong>The skill review is advisory.</strong> Candidates wait in
+<code>proposed</code>, the generator never approves
+(<code>tests/test_skills.py:607</code>), and the CLI help labels the
+verbs <code>[User]</code>. The same
+<code>update_skill_candidate_status</code> is registered as
+<code>knowledge_skill_candidate_approve</code>, <code>_reject</code> and
+<code>_defer</code> on the agent's MCP surface, with a
+<code>force</code> flag that approves a rejected candidate
+(<code>tools/skills.py:136-183</code>,
+<code>services/skills.py:479-482</code>). The agent that proposed can
+approve. <code>human_review</code> is withheld. Proposed and rejected
+candidates are also indexed for search, because <code>index_all</code>
+reads <code>skill_candidates/</code> and nothing reads the status in a
+chunk's metadata (<code>services/search.py:326</code>,
+<code>:276</code>).</p>
+<p><strong>The skill tombstone is real and narrow.</strong> A rejection
+appends to <code>skill_promotions.jsonl</code> and keeps the candidate
+file. <code>oem skills suggest</code> reads both before proposing:
+rejected slugs from the log, normalised trigger-plus-behaviour
+fingerprints from rejected files
+(<code>services/skill_promotion.py:100-121</code>). It refuses a match
+on the strict path (<code>:214-222</code>) and the relaxed path
+(<code>:339-341</code>). Because the slug derives from the concept name,
+one rejection retires proposals for that concept until a person forces
+an approval. That earns <code>tombstone</code> for the skill layer. The
+fact layer has nothing like it.</p>
+<p><strong>Owner isolation holds at the store and not in the
+index.</strong> The user ledger is keyed by an owner hash,
+<code>UserStore.load_events</code> drops rows of another owner
+(<code>storage/user_store.py:46-64</code>), and a foreign
+<code>user_id</code> is refused on append. <code>knowledge_search</code>
+reads the shared project index with no owner predicate (section 6). The
+boundary that holds is the per-owner file, a partition.
+<code>scope_enforced</code> is withheld: the store-side predicate never
+excludes a row in normal operation, and the read path where owners meet
+does not apply it.</p>
+<p><strong>The mutation logs are real and leave gaps.</strong>
+<code>.history.jsonl</code> takes a diff and the full content on every
+page write through <code>_safe_write_concept_file</code>
+(<code>services/materialization.py:107-194</code>).
+<code>dream_log.jsonl</code> takes every dream action
+(<code>services/evolution.py:109-124</code>,
+<code>engine.py:2513-2595</code>). <code>skill_promotions.jsonl</code>
+takes every candidate status change
+(<code>services/skills.py:546-574</code>). A deprecation's unlink and a
+merge's deletion are logged only as a line in <code>wiki/log.md</code>.
+<code>rebuild_registry</code> unlinks every concept page with no entry
+(<code>services/state.py:1093-1108</code>), and <code>consolidate</code>
+writes merged pages with <code>write_text</code> around the revision log
+(<code>:1067</code>).</p>
+<p><strong>Production code branches on whether it is under
+test.</strong> <code>append_events</code> falls back to per-event
+appends when <code>_append_event</code> looks like a <code>Mock</code>
+(<code>services/state.py:704-712</code>). <code>session_end</code> calls
+a different method when <code>reflect_session</code> looks patched
+(<code>engine.py:1446-1481</code>). The runner uses blocking
+<code>subprocess.run</code> when <code>pytest</code> is imported
+(<code>runtime/runner.py:837-844</code>). A test of those paths
+exercises the branch production does not take.</p>
+<p>No SECURITY.md is in the tree. The owner-predicate gap above is the
+one data-exposure finding, and it needs two identities on one project
+directory.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large: 126 test files, 1,534 functions named
+<code>test*</code>, 39,381 lines, run by CI on every push
+(<code>.github/workflows/ci.yml</code>). I read the memory-relevant ones
+and ran none of them. A session-wide fixture replaces
+<code>fastembed</code> with a hashing embedder and a four-word synonym
+map (<code>tests/conftest.py:7-40</code>), so every hybrid-mode test
+runs on that mock.</p>
+<p>Two committed cases assert that material must not be retrieved, both
+against a populated result.
+<code>test_scope_project_excludes_user_records</code> seeds one project
+and one user chunk and asserts each scoped search returns exactly its
+own id (<code>tests/test_search_filters.py:19-51</code>).
+<code>test_release_multi_project_isolation</code> seeds a canonical
+secret concept in three projects and asserts each project's context
+lists its own and neither other
+(<code>tests/integration/test_release_isolation.py:22-95</code>). That
+earns <code>negative_eval</code>. The second rests on the physical
+partition, not on a predicate.</p>
+<p><code>test_rejected_candidate_is_not_immediately_recreated</code>
+cannot fail on the tombstone alone
+(<code>tests/test_skills.py:811-878</code>). With the rejected-slug
+check removed, the same slug would meet the duplicate check, whose
+rejected branch skips it too
+(<code>services/skill_promotion.py:273-276</code>). A version that
+deletes the rejected candidate file before the second run would isolate
+the log.</p>
+<p>Untested at the pin, by name search: that a <code>candidate</code>
+concept stays out of <code>active_concepts</code> (the context test
+seeds one <code>canonical</code> concept,
+<code>tests/integration/test_context_injection.py:33-40</code>), that a
+deprecated concept stays retired, that an inline memory is searchable,
+and that a rejected candidate stays out of search.
+<code>tests/test_mcp_tool_snapshot.py:51</code> pins the approve verb on
+the agent's surface.</p>
+<p><code>docs/source-retrieval-benchmark.md</code> reports a source-code
+retrieval gate on 26 synthetic files: semantic hit@5 0.50 under BM25 and
+0.70 under a "deterministic noisy sparse hybrid proxy embedder". The
+document itself calls these proxy measurements and not real-model
+validation. No paper is cited, and no memory benchmark is committed.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Remember a rejected proposal twice: by the slot it fills and
+by its content.</strong> A rejected slug retires the topic; a normalised
+fingerprint catches the same text under another slug. Consult both
+before generating.</li>
+<li><strong>Let status decide presence, not only rank.</strong> Writing
+a page only for validated concepts keeps candidates out of the index
+without a filter on every read.</li>
+<li><strong>Append the diff, not only the event.</strong> A revision log
+holding the old-to-new unified diff and the full new content answers
+"what did this page say before" without replaying anything.</li>
+<li><strong>Refuse a foreign owner id at the store boundary,</strong> on
+write and on import, so a hand-edited export cannot plant memories under
+another identity.</li>
+<li><strong>Refuse a rewrite that shrinks a file by half</strong> unless
+the caller says so.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Retiring a belief by deleting its record.</strong> A retired
+name with no surviving key comes back at the next mention. Keep the
+retirement as a row keyed on the name and consult it at resolution.</li>
+<li><strong>A review verb on the proposer's tool surface,</strong>
+however the CLI labels it.</li>
+<li><strong>Feeding raw events into the context beside a status-filtered
+summary of them.</strong> The filter on the summary is defeated by the
+events it summarises.</li>
+<li><strong>Naming a code path after a mechanism it does not
+run.</strong> An "LLM" extractor that is a regex sets expectations the
+store will not meet.</li>
+<li><strong>Production branches that detect a test double.</strong> The
+tested path and the shipped path diverge exactly where the branch
+sits.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer driving one coding agent per project, who
+wants a readable <code>.oem/</code> folder and is content with memory
+that is mostly heuristic. The scan-every-chunk retrieval and per-session
+JSON reports set its ceiling at a project, not an organisation. Anyone
+who needs a retracted fact to stay retracted, or a person between the
+agent and its own skills, should take the skill tombstone and the
+revision log as ideas and build the rest differently.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should a deprecation leave a registry row in <code>deprecated</code>
+with its name and aliases, and should <code>_resolve_concept</code>
+refuse to revive it?</li>
+<li>Is the approve verb meant to stay on the MCP surface, given the
+CLI's <code>[User]</code> label?</li>
+<li>Should <code>knowledge_add_memory</code> attach a concept, or should
+an indexer read concept-less events, so an inline memory becomes
+searchable?</li>
+<li>Is the README's account of <code>rebuild_registry</code> at every
+session end a plan or a description of an earlier version?</li>
+<li>Should <code>index_all</code> skip rejected candidates, and should
+search apply the owner hash to user chunks?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>packages/oem-knowledge/src/oem_knowledge/models.py</code>,
+<code>services/state.py</code> (<code>append_event</code>,
+<code>append_events</code>, <code>_load_events</code>,
+<code>evaluate_concept_status</code>, <code>rebuild_registry</code>,
+<code>merge_concepts</code>), <code>storage/user_store.py</code>,
+<code>vector_store.py</code>, <code>project_layout.py</code>,
+<code>fs.py</code>.</li>
+<li><strong>Write path:</strong> <code>engine.py</code>
+(<code>session_end</code>, <code>_session_end_unlocked</code>),
+<code>services/reflection.py</code> (<code>add_inline_memory</code>,
+<code>_validate_and_normalize_event</code>,
+<code>extract_session_events</code>, <code>_fallback_extract</code>),
+<code>runtime/commit_pipeline.py</code>.</li>
+<li><strong>Consolidation:</strong>
+<code>services/materialization.py</code>
+(<code>materialize_concepts</code>, <code>_write_revision_log</code>,
+<code>_log_action</code>), <code>engine.py</code>
+(<code>_dream_unlocked</code>), <code>services/evolution.py</code>
+(<code>DreamLog</code>).</li>
+<li><strong>Retrieval and context:</strong>
+<code>services/search.py</code> (<code>index_all</code>,
+<code>index_user_events</code>, <code>_collect_raw_candidates</code>,
+<code>search</code>), <code>memory_ranking.py</code>,
+<code>runtime/context.py</code>, <code>runtime/runner.py</code>.</li>
+<li><strong>Skills:</strong> <code>services/skills.py</code>,
+<code>services/skill_promotion.py</code>, <code>tools/skills.py</code>,
+<code>cli/commands/skills.py</code>.</li>
+<li><strong>MCP and CLI:</strong> <code>server.py</code>,
+<code>tools/*.py</code>, <code>cli/parser.py</code>,
+<code>cli/commands/review.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_search_filters.py</code>,
+<code>tests/test_skills.py</code>,
+<code>tests/test_user_events_indexing.py</code>,
+<code>tests/integration/test_release_isolation.py</code>,
+<code>tests/integration/test_context_injection.py</code>,
+<code>tests/conftest.py</code>.</li>
+</ul>
+<p>Not read in depth: <code>services/source_corpus.py</code>
+(source-code retrieval), <code>runtime/recovery.py</code>,
+<code>runtime/active_work.py</code>,
+<code>runtime/working_set.py</code>, <code>preflight/</code>,
+<code>instructions/</code>, <code>clean.py</code>,
+<code>health.py</code>, the four adapters and the TypeScript plugin.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, paths relative
+to the repository root. Each pattern was first run against a term it
+ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'import (openai|anthropic)|from (openai|anthropic)|generativeai|litellm|chat\.completions|messages\.create' -- packages/oem-knowledge/src</code>
+— no match; control
+<code>git grep -c 'ANTHROPIC_API_KEY' -- packages/oem-knowledge/src</code>
+— one hit in <code>services/reflection.py</code>.</li>
+<li><code>git grep -n -E 'rebuild_registry\(' -- packages/oem-knowledge/src</code>
+— the definition, <code>computation/snapshot.py:24</code>, and
+<code>cli/commands/knowledge.py:271</code>, <code>:361</code>,
+<code>:391</code>;
+<code>git grep -n -E '\.snapshot\.' -- packages/oem-knowledge/src</code>
+— no match, control
+<code>git grep -c -E 'self\.snapshot' -- packages/oem-knowledge/src</code>
+— one hit, the assignment at <code>engine.py:225</code>.</li>
+<li><code>git grep -n -i -E 'def knowledge_(forget|delete|remove)|def (forget|delete_event|remove_event)' -- packages/oem-knowledge/src</code>
+— no match; control
+<code>git grep -c -E 'def knowledge_(search|merge)' -- packages/oem-knowledge/src</code>
+— matches in <code>tools/concepts.py</code> and
+<code>adapters/base.py</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_until|invalidated_at|valid_at' -- packages/oem-knowledge/src</code>
+— no match; control
+<code>git grep -c -i 'timestamp' -- packages/oem-knowledge/src/oem_knowledge/models.py</code>
+— 6.</li>
+<li><code>git grep -n 'concept_status' -- packages/oem-knowledge/src</code>
+— written at <code>services/search.py:276</code> and <code>:508</code>;
+every other hit is the unrelated <code>evaluate_concept_status</code> or
+a local variable in <code>skill_promotion.py</code>. No read path
+consults the chunk field.</li>
+<li><code>git grep -n -E 'rejected' -- packages/oem-knowledge/src/oem_knowledge/services/search.py packages/oem-knowledge/src/oem_knowledge/memory_ranking.py</code>
+— only the malformed-user-event counter in
+<code>index_user_events</code>; control
+<code>git grep -c 'rejected' -- packages/oem-knowledge/src/oem_knowledge/services/skill_promotion.py</code>
+— 12.</li>
+<li><code>awk 'NR&gt;=1108 &amp;&amp; NR&lt;=1335 &amp;&amp; /user_id|owner/' packages/oem-knowledge/src/oem_knowledge/services/search.py</code>
+— no line in <code>search</code> or
+<code>_search_registry_fallback</code>; control, the same over lines 757
+to 921 — <code>owner_key</code> at 781, 783 and 814.</li>
+<li><code>git grep -n -E 'index_user_events|index_all_events|index_concept_events' -- packages/oem-knowledge/src</code>
+— <code>index_concept_events</code> is reached only from
+<code>index_all_events</code>, whose one caller is
+<code>cli/commands/knowledge.py:285</code>.</li>
+<li><code>git grep -n -E 'evaluate_skill_candidates' -- packages/oem-knowledge/src</code>
+— one caller, <code>cli/commands/skills.py:72</code>.</li>
+<li><code>git grep -n -E 'history\.jsonl|skill_promotions|dream_log' -- packages/oem-knowledge/src</code>
+— writers at <code>services/materialization.py:112</code>,
+<code>services/skills.py:567</code> and <code>engine.py:2513</code>; no
+truncating writer.</li>
+<li><code>git grep -n '_compile_oem_context' -- packages/oem-knowledge/src</code>
+— <code>runtime/runner.py:619</code>,
+<code>runtime/readiness.py:167</code>,
+<code>adapters/antigravity/adapter.py:85</code>.</li>
+<li><code>git ls-files | grep -i -E 'security'</code> — no match;
+control <code>git ls-files | grep -i -E 'licen'</code> —
+<code>LICENSE</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/xpajonx/openempiric/commit/f204a75c5ed81b6d221d41a94f2ee6c35bd7b108"><code class="commit-id" title="f204a75c5ed81b6d221d41a94f2ee6c35bd7b108">f204a75c…</code></a>
+— first report, at "fix: harden isolated indexing deadlines and result
+handoff", dated 15 September 2026. Four marks: <code>tombstone</code> on
+the skill-candidate layer, <code>trust_state</code>,
+<code>audit_log</code> and <code>negative_eval</code>;
+<code>scope_enforced</code> and <code>human_review</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: no auto-run surface, one build-time execution surface (a test
+<code>conftest.py</code>), two unpinned manifests. Read only, with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

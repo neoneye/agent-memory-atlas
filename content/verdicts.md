@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1067 reports.**
+**This page covers all 1068 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9993,3 +9993,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT for code, with the name, logo, visual design and illustrations reserved; 41,236 lines of TypeScript in the backend, 18,802 in the frontend and 10,622 in packages; 1,042 commits from 2 May to 2 November 2026 by one author; about 2,600 vitest cases, the integration suites run in CI against a live backend with a stub embedder.
 - Study when: you are building shared memory for several agents of one person or team and need an unattended agent's writes held for review without trusting a flag the agent sets.
 - Do not copy when: the facts change and the current value must win, or the agent searches far more often than it decides and cannot be kept on a read-only path.
+
+### [`openempiric`](../systems/openempiric/)
+- Best idea: A skill-proposal generator that reads rejected slugs from an append-only promotion log and rejected trigger-plus-behaviour fingerprints from kept candidate files, and refuses to propose either again.
+- Second idea: Concept status decides presence rather than rank: only validated, canonical and needs_review concepts get a wiki page, the index reads only pages, and the session-start list takes only validated and canonical.
+- Biggest risk: A deprecation event unlinks the concept page and deletes its registry entry with no record keyed on the name, so the next mention allocates a fresh candidate and a second one validates it.
+- Second risk: The agent holds the skill approve, reject and defer verbs over MCP, with a force flag that approves a rejected candidate, and proposed and rejected candidates are indexed for search.
+- Most reusable component: `_write_revision_log`, which appends the unified diff and the full new content of every concept-page write to `wiki/.history.jsonl`.
+- Maturity impression: MIT with no licence in either pyproject.toml; 38,552 lines of Python; 334 commits from 2 June to 15 September 2026, most by one author and 60 by openhands; 126 committed test files with 1,534 test functions, hybrid retrieval tested only against a hashing mock embedder, and production branches that detect test doubles.
+- Study when: You want a rejection memory on a proposal generator, or a status ladder that keeps unvalidated aggregates out of the index by not materialising them.
+- Do not copy when: A retracted fact must stay retracted, a person must stand between the agent and its own skills, or two identities share a project directory.
