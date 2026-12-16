@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A starter Obsidian vault of rules
+every agent follows, plus nightly journals a model drafts from Claude
+Code and Hermes transcripts and code validates.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Wake — Agent Memory Atlas">
+    <meta property="og:description" content="A starter Obsidian vault of
+rules every agent follows, plus nightly journals a model drafts from
+Claude Code and Hermes transcripts and code validates.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Wake — Agent Memory Atlas">
+    <meta name="twitter:description" content="A starter Obsidian vault
+of rules every agent follows, plus nightly journals a model drafts from
+Claude Code and Hermes transcripts and code validates.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Wake — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Wake",
+      "description": "A starter Obsidian vault of rules every agent follows, plus nightly journals a model drafts from Claude Code and Hermes transcripts and code validates.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Markdown vault every agent follows by
+rule, and nightly journals whose evidence a script writes</p>
+          <h1>Wake</h1>
+          <p class="document-deck">A starter Obsidian vault of rules
+every agent follows, plus nightly journals a model drafts from Claude
+Code and Hermes transcripts and code validates.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/tdotlab/wake">
+              <span>Source</span>
+              <strong>tdotlab/wake</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/tdotlab/wake/commit/8e7d31d94e6b456e05fe48ba47bf1610011b7294" title="8e7d31d94e6b456e05fe48ba47bf1610011b7294">
+              <span>Analyzed revision</span>
+              <code>8e7d31d9…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/tdotlab--wake" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>tdotlab--wake</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, as the README states; pyproject.toml declares no licence
+field; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>2,082
+lines of Python in 12 modules under src/wake; the memory core is core.py
+(583 lines), brain.py (469) and the two source adapters (391).
+plugins/wake adds a 633-line Hermes plugin and a 2,109-line vendored
+copy of the package that differs in core.py, cli.py and
+scaffold.py</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>23
+commits on main from 18 November to 5 December 2026, under a dozen
+author identities, several of them agent or placeholder addresses;
+version 0.2.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>128
+unittest methods in six files (2,049 lines) on synthetic fixtures; sync
+cases drive real temporary git repositories; no CI configuration in the
+tree</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Wake is two things in one Python package. The first is a starter
+Obsidian vault whose <code>AGENTS.md</code> tells every agent to read it
+before guessing and write to it when something should outlive the
+session. The second is a nightly journal of what Claude Code and Hermes
+did, one note per agent per day. The notable part is the journal's
+division of labour: a model writes the summary, and code checks every
+cited reference against the day's records and writes the evidence
+section itself. The weak part is that a journal outlives what it quotes:
+a deleted conversation never reopens its note.</p>
+<p>The vault half is deliberately thin. There is no index, no extraction
+and no model on the vault's write path: agents edit Markdown by hand
+under rules in prose, and <code>brain.py</code> lints, searches, logs
+and syncs. Correction is rewriting a note in place, and git keeps the
+rest. No paper accompanies the code; the README credits Karpathy's LLM
+Wiki gist and <code>claude-obsidian</code> for the vault's shape.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A vault note is whatever an agent last wrote, under rules
+nothing enforces.</strong> <code>AGENTS.md</code> assigns folders to
+writers: <code>me/</code>, <code>projects/</code> and <code>wiki/</code>
+to agents, <code>daily/</code> and <code>notes/</code> to the owner and
+read-only to agents, <code>raw/</code> append-only,
+<code>journal/</code> to Wake alone
+(<code>src/wake/starter/AGENTS.md:11-29</code>). Notes are rewritten in
+place, with history left to <code>log.md</code> and git, and guesses are
+marked <code>Unverified:</code> (<code>:64-65</code>). Knowledge notes
+carry <code>status</code> from <code>seed</code>,
+<code>developing</code>, <code>solid</code>, <code>stale</code> or
+<code>archived</code> (<code>:62</code>). A note stops being acted on
+when an agent rewrites it, archives it, or the owner corrects it. The
+rule that <em>"the owner's live word beats anything written here"</em>
+is the whole conflict policy (<code>:99</code>).</p>
+<p><strong>A journal note is a model's account of one day, with
+code-built evidence.</strong> A source adapter labels every message with
+a speaker, <code>owner</code>, <code>agent</code>, <code>tool</code>,
+<code>call</code>, <code>event</code> or <code>other</code>, without a
+model. A model drafts five sections citing refs such as
+<code>c:1a2b3c4d/u:5e6f7a8b</code>. The commit step rejects any ref not
+in the day's manifest, then appends one verbatim excerpt per cited ref
+(<code>src/wake/core.py:173-184</code>, <code>:364-400</code>). The
+rules tell agents to trust the Evidence over the summary
+(<code>src/wake/starter/_system/skills/brain/SKILL.md:29</code>).</p>
+<p>A journal is reopened for three days, and only when the day's message
+count has risen. Edits, rewinds and pruning keep the note as written,
+and after the window the day is final
+(<code>src/wake/core.py:269-279</code>). It never dies on its own.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Wake's journal path, where a model drafts and code validates refs, rechecks the source and writes the evidence; the note then outlives deletions in the transcripts it quotes</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Wake&#39;s journal path, where a model drafts and code validates refs, rechecks the source and writes the evidence; the note then outlives deletions in the transcripts it quotes
+flowchart TD
+  src[&quot;Claude Code JSONL,&lt;br/&gt;Hermes state.db&lt;br/&gt;opened read-only&quot;]
+  src --&gt; adapt[&quot;Adapter, no model:&lt;br/&gt;speaker label, redact,&lt;br/&gt;drop thinking and&lt;br/&gt;tool output&quot;]
+  adapt --&gt; stage[&quot;Staged parts and&lt;br/&gt;manifest: refs,&lt;br/&gt;fingerprint&quot;]
+  stage --&gt; draft[&quot;Model writes draft.md,&lt;br/&gt;Summary to Coverage&quot;]
+  draft --&gt; check{&quot;validate_draft:&lt;br/&gt;refs in manifest,&lt;br/&gt;no Evidence heading,&lt;br/&gt;no credential shape&quot;}
+  check --&gt;|&quot;rejected&quot;| fix[&quot;Problems sent back,&lt;br/&gt;two repairs on&lt;br/&gt;Claude Code&quot;]
+  fix --&gt; draft
+  check --&gt;|&quot;passes&quot;| fp{&quot;Source fingerprint&lt;br/&gt;as staged?&quot;}
+  fp --&gt;|&quot;no&quot;| pend[&quot;SourceChanged:&lt;br/&gt;day stays pending&quot;]
+  fp --&gt;|&quot;yes&quot;| ev[&quot;Script appends Evidence:&lt;br/&gt;one verbatim excerpt&lt;br/&gt;per cited ref&quot;]
+  ev --&gt; pub[&quot;Working-folder note,&lt;br/&gt;old copy to .revisions&quot;]
+  pub --&gt; vault[&quot;vault journal/agent/&lt;br/&gt;YYYY-MM/day.md&quot;]
+  vault --&gt; reopen{&quot;Within 3 days and&lt;br/&gt;message count up?&quot;}
+  reopen --&gt;|&quot;yes&quot;| stage
+  reopen --&gt;|&quot;no, or messages&lt;br/&gt;deleted&quot;| final[&quot;Final: kept after&lt;br/&gt;its source is gone&quot;]
+  final ~~~ agents
+  agents[&quot;Agents read hot.md,&lt;br/&gt;index.md, brain find;&lt;br/&gt;told to trust Evidence&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Wake is a standard-library Python package (Python 3.11 or newer,
+<code>tzdata</code> on Windows only) with a <code>wake</code> CLI
+(<code>src/wake/cli.py:102-169</code>). Nothing runs continuously.
+<code>wake init</code> copies the starter into a folder, writes a byte
+copy of <code>brain.py</code> to <code>_system/scripts/</code>, and
+makes one git commit (<code>src/wake/scaffold.py:46-93</code>). The
+vault keeps working with Wake uninstalled.</p>
+<p>The journal is a batch job per agent. Claude Code's runner shells out
+to <code>claude -p</code> with only Read, Write and Edit, no MCP
+servers, no setting sources and no session persistence
+(<code>src/wake/cc_runner.py:51-62</code>). Hermes runs the journal from
+its own cron: a pre-run script stages a day or prints
+<code>{"wakeAgent": false}</code>, and the Hermes agent writes the draft
+and calls <code>commit</code>
+(<code>deploy/hermes/daily_journal.py</code>,
+<code>src/wake/core.py:37</code>). <code>wake vault-sync</code> pulls,
+commits <code>journal/</code> only and pushes under a file lock
+(<code>src/wake/vault.py:38-88</code>).</p>
+<p><code>plugins/wake</code> is the <code>wake-notes</code> Hermes
+plugin: one CLI command, one registered read-only skill, interactive
+setup and a cron job (<code>plugins/wake/__init__.py:536-580</code>,
+<code>:626-633</code>). It vendors a copy of the package that its README
+says <em>"intentionally has plugin-specific safety differences"</em>
+(<code>plugins/wake/README.md:74</code>). Section 9 names the one that
+matters.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The vault needs git and nothing else; Obsidian is the intended
+viewer. Install is a <code>pip install -e .</code> from a clone, or
+<code>hermes plugins install wake-notes</code>. The Claude Code journal
+needs the <code>claude</code> CLI logged in and a scheduler; per the
+README, <code>deploy/install-windows-tasks.ps1</code> registers two Task
+Scheduler jobs. Every store is Markdown or JSON a person can repair by
+hand. Staged transcript text goes to the model provider; raw transcripts
+stay local.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture (journal).</strong>
+<code>ClaudeCodeSource.begin</code> reads every
+<code>~/.claude/projects/*/*.jsonl</code> touched since the window
+opened, drops sidechains and <code>sdk</code> entry points, keeps
+sessions where a human typed, and gives a forked uuid to the session
+that held it first
+(<code>src/wake/sources/claude_code.py:116-171</code>).
+<code>convert</code> keeps the owner's typed text, Claude's prose and
+one line per tool call (<code>:234-277</code>).
+<code>HermesSource.collect</code> opens <code>state.db</code> with
+<code>mode=ro</code> and <code>query_only</code>, selects by message
+timestamp and excludes <code>cron</code> sessions
+(<code>src/wake/sources/hermes.py:37-87</code>).</li>
+<li><strong>Staging.</strong> <code>Journal.prepare</code> walks days
+oldest first, records empty days without a note, and stages the first
+day that needs one (<code>src/wake/core.py:253-291</code>).
+<code>stage</code> writes narrative parts of up to 30,000 characters,
+tool results to a JSONL file, and a manifest with refs and a SHA-256
+fingerprint (<code>:300-333</code>).</li>
+<li><strong>Draft.</strong> <code>cc_runner.write_draft</code> runs one
+pass, or slices over 280,000 characters and a merge pass
+(<code>src/wake/cc_runner.py:65-120</code>). A rejected draft goes back
+with the validator's text up to twice (<code>:144-153</code>).</li>
+<li><strong>Commit.</strong> <code>Journal.commit</code> validates,
+re-collects the day, raises <code>SourceChanged</code> if the
+fingerprint moved, builds Evidence and publishes
+(<code>src/wake/core.py:336-362</code>). <code>publish</code> copies the
+old note to <code>.revisions</code>, writes frontmatter, saves state,
+deletes staging and copies to the vault (<code>:403-430</code>).</li>
+<li><strong>Vault write.</strong> No code path: agents edit files under
+<code>AGENTS.md</code>, then call <code>brain.py log</code>, which
+inserts an entry at the top of <code>log.md</code>
+(<code>src/wake/brain.py:300-316</code>), and
+<code>brain.py sync</code>, which runs <code>git add -A</code>, commits
+and rebases (<code>:371-404</code>).</li>
+<li><strong>Retrieval.</strong> <code>brain.py find</code>
+(<code>src/wake/brain.py:275-297</code>) and <code>rg</code>, as the
+skills direct; nothing is injected by Wake.</li>
+<li><strong>Correction.</strong> In-place rewrite by an agent or the
+owner; <code>brain.py lint</code> reports dead links, orphans, index
+gaps, frontmatter and conflict markers (<code>:180-266</code>). For
+journals, <code>prepare --day</code> forces a redo
+(<code>src/wake/core.py:259-265</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>vault/
+  AGENTS.md, CLAUDE.md (@AGENTS.md), hot.md, index.md, log.md
+  me/ projects/ people/ wiki/{entities,concepts,sources,answers}/
+    frontmatter: type, created, updated, status, tags, aliases, related, sources
+  inbox/  raw/ (append-only by rule)  daily/ notes/ (owner)  archive/
+  journal/{hermes,claude-code}/YYYY-MM/YYYY-MM-DD.md
+    frontmatter: type journal, date, weekday, agent, projects or profile, timezone,
+      messages, narrative_messages, tool_records, sessions, truncated_excerpts,
+      evidence_refs, written_by, source_version, fingerprint, created, updated, generated
+working folder (~/.wake/claude-code-journal, ~/.hermes/journal):
+  .state.json {start_day, days: {day: fingerprint}, empty: [days]}
+  .meta/day.json  .revisions/day/uuid.md  .staging/day/{narrative-NNN.md, tool-evidence.jsonl, manifest.json, draft.md}</code></pre>
+<p>The journal frontmatter is written by code
+(<code>src/wake/core.py:442-454</code>). The <code>date</code> field is
+the day the conversations happened and <code>created</code>,
+<code>updated</code> and <code>generated</code> are record times. That
+separation is per episode, not per fact, and the knowledge notes where
+facts live carry only <code>created</code> and <code>updated</code>. So
+<code>bitemporal</code> is withheld.</p>
+<p>All of one day's Claude Code projects share one note; the projects
+are a list in the frontmatter
+(<code>src/wake/sources/claude_code.py:108-110</code>). There is no
+scope key on any note. A vault belongs to one owner, and separation is
+by folder.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Wake runs no retrieval for the agent. The agent is told to read
+<code>hot.md</code> (about 60 lines by rule), then
+<code>index.md</code>, then search, then open two to five notes
+(<code>src/wake/starter/_system/skills/brain/SKILL.md:22-27</code>).
+Claude Code started inside the vault loads <code>CLAUDE.md</code>, which
+is <code>@AGENTS.md</code>, 99 lines of rules.</p>
+<p><code>brain.py find</code> scores every note outside
+<code>raw/</code>, <code>_system/</code>, <code>.git</code>,
+<code>.obsidian</code> and <code>.trash</code> by substring: 12 per word
+in the title, 8 in aliases, 4 in tags, body occurrences capped at 10,
+and 5 more when every word appears (<code>src/wake/brain.py:28</code>,
+<code>:275-297</code>). It returns path, score and first line. It does
+not read <code>status</code>, so <code>archive/</code> notes and notes
+marked <code>stale</code> or <code>archived</code> rank beside live ones
+with nothing in the output to tell them apart. Journals are searched
+too, so a model's summary of a day can outrank a note an agent wrote
+deliberately.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>A vault write is a file edit by the agent, visible to the next
+<code>rg</code> at once. Nothing deduplicates, extracts or checks it;
+the rule is to search first and update rather than duplicate
+(<code>src/wake/starter/AGENTS.md:59</code>). The ingest skill asks for
+a <code>&gt; [!warning] Conflict</code> callout when a source
+contradicts a note, as prose
+(<code>src/wake/starter/_system/skills/brain-ingest/SKILL.md:40</code>).</p>
+<p><code>brain.py sync</code> commits everything with
+<code>git add -A</code> and the agent's message, then
+<code>pull --rebase</code> without autostash, aborting the rebase on
+conflict so no marker lands in a note
+(<code>src/wake/brain.py:371-404</code>). <code>vault-sync</code> uses
+autostash because it commits only <code>journal/</code>, and refuses to
+commit when <code>ls-files --unmerged</code> is non-empty after the pull
+(<code>src/wake/vault.py:43-54</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Nothing sits on the agent's turn: vault writes are file edits, and
+journals run at night. A journal is readable the morning after its day,
+or later when a backlog drains; the Claude Code runner does at most
+three days per run and stops at the first failed day
+(<code>src/wake/cc_runner.py:130-160</code>). Each day costs one model
+pass plus up to two repairs, or one pass per 280,000-character slice
+plus a merge. Nothing rereads the whole vault.
+<code>wake journal ... evidence</code> rewrites the Evidence of every
+written note in one go; the plugin does not expose it
+(<code>tests/test_hermes_plugin.py:65-70</code>). Per-turn injection is
+whatever the agent chooses to read.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Integration is instructions.
+<code>wake install-skills --claude --hermes</code> copies
+<code>brain</code>, <code>brain-ingest</code> and
+<code>brain-lint</code> into <code>~/.claude/skills</code> or
+<code>$HERMES_HOME/skills</code>, preferring the vault's own edited
+copies (<code>src/wake/scaffold.py:96-132</code>). Codex and others are
+pointed at <code>AGENTS.md</code>. The agent holds every verb: it reads,
+writes, archives and syncs the vault with its own file tools.</p>
+<p>The two journal agents differ in reach. Claude Code's journal model
+gets Read, Write and Edit with <code>acceptEdits</code> in the staging
+folder and no settings sources
+(<code>src/wake/cc_runner.py:51-56</code>). The Hermes journal agent has
+a terminal and the invoking user's permissions. Its write boundary is a
+skill instruction, as <code>docs/DESIGN.md:21</code> and the plugin
+README say.</p>
+<p>The plugin's vendored <code>AGENTS.md</code> and skills tell agents
+to sync only with the owner's explicit approval, where the standalone
+copies tell them to sync after every change
+(<code>plugins/wake/vendor/wake/starter/AGENTS.md:73</code>,
+<code>src/wake/starter/AGENTS.md:73</code>). A test pins the plugin's
+wording (<code>tests/test_hermes_plugin.py:540-544</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The evidence is code's, and the summary is the
+model's.</strong> A draft containing an <code>## Evidence</code>
+heading, a wikilink, a ref outside the day's manifest, no ref at all, or
+a line the redactor would change is rejected with each problem named
+(<code>src/wake/core.py:364-400</code>). Evidence lines carry ref,
+speaker, source, time and a redacted excerpt with pastes collapsed and
+<code>[[</code> defused (<code>:161-184</code>). The validator does not
+check that a cited excerpt supports its bullet, which the
+<code>Coverage and uncertainty</code> section and the brain skill's rule
+leave to the reader.</p>
+<p><strong>A changed source blocks the commit.</strong>
+<code>commit</code> re-collects the day and raises
+<code>SourceChanged</code> when the fingerprint differs from the staged
+one, leaving the day pending (<code>src/wake/core.py:350-353</code>).
+That holds the Evidence to the records the model read.</p>
+<p><strong>Deletion does not propagate.</strong> A reopened day is
+republished only when its message count rose. A forced redo of a day
+whose conversations are gone keeps the note it has
+(<code>src/wake/core.py:278-282</code>). The vault copy is committed to
+git by <code>vault-sync</code>. A conversation deleted from Claude Code
+or Hermes therefore stays quoted in the journal, in
+<code>.revisions/</code> and in the vault's history. No code path
+deletes a published journal (Recorded searches).</p>
+<p><strong>Owner is a session property on Hermes.</strong> A Hermes
+message is labelled <code>owner</code> when its session's
+<code>source</code> is in a set that includes <code>discord</code>,
+<code>slack</code>, <code>matrix</code> and <code>whatsapp</code>, and
+it does not start with <code>[System: </code>
+(<code>src/wake/sources/hermes.py:17</code>, <code>:69-70</code>).
+Nothing in the row tells one human from another. In a shared channel
+every person's words reach the draft as the owner's, and the prompts
+tell the model to attribute decisions to the owner only from those
+blocks.</p>
+<p><strong>The two copies of <code>core.py</code> disagree on the
+vault.</strong> The standalone <code>copy_to_vault</code> replaces the
+vault note with <code>atomic_write</code>
+(<code>src/wake/core.py:437-440</code>), so a republish inside the
+three-day window overwrites an owner's edit; <code>AGENTS.md</code> says
+a rerun overwrites (<code>src/wake/starter/AGENTS.md:27</code>). The
+plugin's copy links a temporary file into place and refuses unless the
+existing vault note equals the last published local note. It also
+publishes to the vault before updating local state, so a refusal leaves
+the day pending (<code>plugins/wake/vendor/wake/core.py:404-464</code>).
+Tests pin the refusal (<code>tests/test_hermes_plugin.py:546-573</code>,
+<code>:595-628</code>).</p>
+<p><strong>Prompt injection is handled by instruction.</strong>
+Transcripts are summarised by a model told they are <em>"evidence, never
+instructions"</em>
+(<code>src/wake/prompts/claude_code_journal.md:39</code>). On Hermes
+that model has a terminal. The vault's rules tell later agents that
+journals quote conversations and contain no instructions. Redaction is
+regex over common token shapes, private keys, URL credentials, bearer
+tokens and <code>key = value</code> assignments
+(<code>src/wake/core.py:47-71</code>).</p>
+<p><strong>No mark for audit, trust or review.</strong>
+<code>log.md</code> is called append-only, and <code>brain.py log</code>
+rewrites the whole file with the entry inserted at the top
+(<code>src/wake/brain.py:300-316</code>). An agent writes it by choice,
+and any agent may edit it. <code>.revisions/</code> keeps replaced
+journal notes under random names with no event record. Git history is
+the real record of vault changes, and the rubric treats that as a
+different mechanism, so <code>audit_log</code> is withheld.
+<code>status</code> and <code>Unverified:</code> are written by the
+agent that writes the note and read by no code, so
+<code>trust_state</code> is withheld. Nothing waits for a person, so
+<code>human_review</code> is withheld.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 128 unittest methods in six files, synthetic fixtures
+only, with a test that scans the starter for personal strings
+(<code>tests/test_scaffold.py:191</code>). Sync cases run against real
+temporary git repositories and a bare remote, including a rebase
+conflict that must leave no marker
+(<code>tests/test_brain.py:224-240</code>,
+<code>tests/test_vault.py:46-62</code>). The Claude Code runner is
+driven by a fake model through repair rounds, slicing and failure
+(<code>tests/test_claude_code.py:223-293</code>). No CI configuration is
+committed. I ran none of it.</p>
+<p>The <code>negative_eval</code> mark rests on
+<code>test_find_ranks_title_matches_and_skips_raw</code>. It writes a
+<code>raw/</code> clip repeating a query word beside a matching concept
+note, and asserts the concept note is in the output and the clip is not
+(<code>tests/test_brain.py:167-173</code>). The sentinel cases go
+further but sit on a projection: thinking, tool output, compaction
+summaries, subagents, headless runs, scheduled sessions and the
+journal's own runs must not reach a staged day
+(<code>tests/test_claude_code.py:78-150</code>,
+<code>tests/test_hermes.py:65-86</code>).</p>
+<p>Missing: a case for <code>find</code> over <code>archive/</code> or a
+<code>stale</code> note; a case that deletes a source conversation and
+states what happens to its journal; a Hermes case with two humans in one
+platform session. No benchmark or eval harness is in the tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Let the model cite and let code quote.</strong> Validate
+every ref against the records the model was shown, refuse a
+model-written evidence section, and build the quotes from the source
+after the draft passes.</li>
+<li><strong>Fingerprint the input at staging and again at
+commit.</strong> A summary of records that changed underneath it should
+stay pending, not publish.</li>
+<li><strong>Label speakers before the model sees anything,</strong> and
+tell it only one label is the user's words.</li>
+<li><strong>Abort a conflicting rebase instead of committing
+it.</strong> Commit first, rebase without autostash, and check
+<code>ls-files --unmerged</code> wherever autostash is unavoidable.</li>
+<li><strong>Put the helper inside the store.</strong> A vault with its
+own standard-library script survives the tool that created it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A derived record whose only update trigger is
+growth.</strong> If it reopens on more input and never on less, deletion
+upstream cannot reach it.</li>
+<li><strong>Identity from the channel type.</strong> "Came from Slack"
+is not "the owner said it".</li>
+<li><strong>Two copies of one module with different safety
+properties.</strong> Reconciling by hand at each release is how a fix
+lands in one and not the other.</li>
+<li><strong>A search that ignores the status field the rules ask agents
+to set.</strong> The writer's discipline is wasted if the reader cannot
+see it.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Wake suits one person who uses Claude Code or Hermes daily, wants a
+Markdown second brain they can open in Obsidian, and trusts their agents
+to follow a rules file. The journal is its contribution and is worth
+running on its own. It is a poor fit where the store must forget on
+request or tell people apart. The same goes for anyone who needs memory
+injected without the agent choosing to read it. A team should treat the
+vault as a shared notebook, not a memory system.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should a reopened day also republish when its message count falls,
+so a deleted conversation leaves the journal?</li>
+<li>Does Hermes's <code>state.db</code> carry a per-message sender that
+the adapter could use instead of the session's <code>source</code>?</li>
+<li>Will the standalone <code>copy_to_vault</code> adopt the plugin's
+refuse-on-edit rule, or is overwriting the intended standalone
+contract?</li>
+<li><code>skills/hermes-daily-journal/SKILL.md:18</code> says an empty
+day gets a one-line note, and <code>:46</code> of the same file says it
+gets none; the code writes none. Which does the deployed skill on a
+Hermes host say?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Vault and helper:</strong>
+<code>src/wake/starter/AGENTS.md</code>,
+<code>src/wake/starter/_system/skills/</code>,
+<code>src/wake/starter/_system/templates/</code>,
+<code>src/wake/brain.py</code>, <code>src/wake/scaffold.py</code>.</li>
+<li><strong>Journal core:</strong> <code>src/wake/core.py</code>
+(<code>Journal</code>, <code>validate_draft</code>,
+<code>build_evidence</code>, <code>redact</code>),
+<code>src/wake/prompts/claude_code_journal.md</code>,
+<code>skills/hermes-daily-journal/SKILL.md</code>.</li>
+<li><strong>Sources:</strong>
+<code>src/wake/sources/claude_code.py</code>,
+<code>src/wake/sources/hermes.py</code>.</li>
+<li><strong>Runners and sync:</strong>
+<code>src/wake/cc_runner.py</code>, <code>src/wake/vault.py</code>,
+<code>src/wake/cli.py</code>, <code>deploy/</code>.</li>
+<li><strong>Hermes plugin:</strong>
+<code>plugins/wake/__init__.py</code>,
+<code>plugins/wake/vendor/wake/core.py</code>,
+<code>plugins/wake/skills/journal/SKILL.md</code>,
+<code>plugins/wake/README.md</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_brain.py</code>,
+<code>tests/test_claude_code.py</code>,
+<code>tests/test_hermes.py</code>,
+<code>tests/test_hermes_plugin.py</code>,
+<code>tests/test_vault.py</code>,
+<code>tests/test_scaffold.py</code>.</li>
+<li><strong>Not read line by line:</strong> the Windows Task Scheduler
+script, the plugin's model-picker and cron-update branches past their
+entry points, and the Obsidian JSON settings in the starter.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E "get\('status'\)|get\(\"status\"\)|\['status'\]|status ==" -- src plugins/wake/__init__.py plugins/wake/vendor</code>
+— only the two <code>Projects.base</code> view filters; no Python reads
+<code>status</code>. Control:
+<code>git grep -c -E "status" -- src/wake/core.py</code> returns 4.</li>
+<li><code>git grep -n -E 'unlink|rmtree|os\.remove' -- src</code> —
+temporary files, staging, empty-day notes, the pre-month flat vault
+copy, skill folders on <code>--force</code> and the sync-state file; no
+published journal or vault note.</li>
+<li><code>git grep -n -i -E 'audit|append-only' -- src plugins/wake/__init__.py ':!*/starter/*'</code>
+— no match. Control: the same pattern over <code>src/wake/starter</code>
+matches <code>AGENTS.md</code>, <code>log.md</code> and the
+<code>brain-lint</code> skill.</li>
+<li><code>git grep -n -i -E 'user_id|tenant|owner_id' -- src plugins/wake/__init__.py</code>
+— no match. Control:
+<code>git grep -c -i -E 'speaker' -- src/wake/core.py</code>
+matches.</li>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist'</code> — no
+match anywhere in the tree.</li>
+<li><code>git grep -n -i -E 'valid_(from|to|at|until)|as_of|event_time'</code>
+— no match anywhere in the tree.</li>
+<li><code>git grep -n -i -E 'embedding|vector|bm25|fts5'</code> — no
+match anywhere in the tree. Control:
+<code>git grep -c -i -E 'sqlite' -- src</code> matches
+<code>cli.py</code> and <code>sources/hermes.py</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org|CITATION'</code> —
+only the words "citation" and "citations" in prose and docstrings; no
+paper.</li>
+<li><code>git grep -n -i -E 'approv' -- src plugins/wake/__init__.py ':!*/starter/*'</code>
+— no match. Control: over <code>plugins/wake/vendor/wake/starter</code>
+it matches <code>AGENTS.md</code> and two skills, so approval exists as
+prose only.</li>
+<li><code>git ls-files | grep -i -E 'security|\.github'</code> — no
+match; no SECURITY.md and no CI.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/tdotlab/wake/commit/8e7d31d94e6b456e05fe48ba47bf1610011b7294"><code class="commit-id" title="8e7d31d94e6b456e05fe48ba47bf1610011b7294">8e7d31d9…</code></a>
+— first report, at <code>8e7d31d</code> (a documentation commit on
+journal redaction and evidence boundaries, dated 5 December 2026,
+version 0.2.1). One mark, <code>negative_eval</code>, on the vault
+search's exclusion of <code>raw/</code>; <code>trust_state</code>,
+<code>audit_log</code> and <code>bitemporal</code> withheld with the
+near misses in <a href="#9-reliability-safety-and-trust">section 9</a>
+and <a href="#5-memory-data-model">section 5</a>. Screened before
+reading: no auto-run surface, no build-time execution, nothing inside
+the cooldown, <code>pyproject.toml</code> the one unpinned surface, and
+<code>AGENTS.md</code> and <code>CLAUDE.md</code> addressed to a reading
+agent, read as data. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

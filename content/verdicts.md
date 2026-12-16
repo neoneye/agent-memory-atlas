@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1073 reports.**
+**This page covers all 1074 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10053,3 +10053,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Modified MIT with a hosted-service cap the licensor amended in the file; 3,154 commits from 27 April to 15 December 2026, nearly all by one author; 238 test modules, of which CI runs a fixed list of 35 entries; the core is wrapped in operations packs, run logs and letters wired to the author's machines.
 - Study when: you want generated summaries to wait outside retrieval until a check against their source passes, without deleting them.
 - Do not copy when: you would run more than one reader over the same store, or you plan to cite a retrieval benchmark whose router reads the dataset's question-type label.
+
+### [`tdotlab-wake`](../systems/tdotlab-wake/)
+- Best idea: the model cites and code quotes; every ref in a journal draft is checked against the day's manifest, a draft carrying its own Evidence heading is refused, and the excerpts are built from the source records after validation (`src/wake/core.py:173-184`, `:364-400`).
+- Second idea: the source is fingerprinted at staging and again at commit, and a day that changed in between stays pending instead of publishing a summary of records nobody read (`src/wake/core.py:350-353`).
+- Biggest risk: a journal outlives the conversation it quotes; a reopened day republishes only when its message count rises, a forced redo of an emptied day keeps the note, and the vault copy is in git (`src/wake/core.py:278-282`).
+- Second risk: Hermes labels a message `owner` by its session's platform, so in a shared Slack, Discord or Matrix channel every human's words reach the draft as the owner's (`src/wake/sources/hermes.py:17`, `:69-70`).
+- Most reusable component: `Journal.commit` with `validate_draft` and `build_evidence`, the staged-manifest, validate, recheck and publish sequence in `src/wake/core.py`, which is source-agnostic.
+- Maturity impression: MIT; 2,082 lines of Python under src/wake plus a 633-line Hermes plugin and a vendored copy that intentionally differs; 23 commits from 18 November to 5 December 2026; 128 unittest methods on synthetic fixtures, with git sync tested against real temporary repositories; no CI configuration committed.
+- Study when: you want a model to summarise agent activity into a record a later agent can check, or a git-synced Markdown vault whose sync can never commit a conflict marker.
+- Do not copy when: the store must forget on request, tell several people apart, or inject memory without the agent choosing to read it.

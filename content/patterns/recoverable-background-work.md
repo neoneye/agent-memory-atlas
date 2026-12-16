@@ -251,6 +251,8 @@ columns does this pass have no input for, and what happens to them.
 
 [Agora KB](../../systems/agora-kb/) derives the retry budget from the failures it kept. A run claims inbox events into `processing/<run-id>/` with a manifest, and `recover` finalises a run whose commit already landed without calling the model again, or returns its events (`src/agora_kb/curator/worker.py:1421`). The attempt count is read from the `error.json` records still under `failed/`, three by default (`src/agora_kb/curator/worker.py:1740`), so `agora requeue` grants exactly one more run unless `--reset-attempts` archives those records outside `failed/` (`src/agora_kb/curator/requeue.py:222`, `:512`).
 
+[Wake](../../systems/tdotlab-wake/) keeps the job's state and leaves the input in someone else's store. Each nightly journal records per-day fingerprints in `.state.json`, stages the oldest day that needs a note, and leaves a day pending on a rejected draft, a failed model call or a source whose fingerprint moved after staging (`src/wake/core.py:253-291`, `:350-353`; `src/wake/cc_runner.py:130-160`). The transcripts themselves stay in Claude Code's and Hermes's stores under their own retention, so a backlog older than that window loses its evidence; the runner raises Claude Code's cleanup period for its own model run only (`src/wake/cc_runner.py:32`).
+
 ## Tests to require
 
 - Crash before, during, and after each state mutation.

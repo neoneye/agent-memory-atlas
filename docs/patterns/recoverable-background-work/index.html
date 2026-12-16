@@ -713,6 +713,17 @@ read from the <code>error.json</code> records still under
 <code>--reset-attempts</code> archives those records outside
 <code>failed/</code> (<code>src/agora_kb/curator/requeue.py:222</code>,
 <code>:512</code>).</p>
+<p><a href="../../systems/tdotlab-wake/">Wake</a> keeps the job's state
+and leaves the input in someone else's store. Each nightly journal
+records per-day fingerprints in <code>.state.json</code>, stages the
+oldest day that needs a note, and leaves a day pending on a rejected
+draft, a failed model call or a source whose fingerprint moved after
+staging (<code>src/wake/core.py:253-291</code>, <code>:350-353</code>;
+<code>src/wake/cc_runner.py:130-160</code>). The transcripts themselves
+stay in Claude Code's and Hermes's stores under their own retention, so
+a backlog older than that window loses its evidence; the runner raises
+Claude Code's cleanup period for its own model run only
+(<code>src/wake/cc_runner.py:32</code>).</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Crash before, during, and after each state mutation.</li>

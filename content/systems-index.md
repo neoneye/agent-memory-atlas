@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **1073 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **1074 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -1164,6 +1164,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <ul class="az">
 <li><a class="az-row" href="../systems/waggle/"><span class="az-id">Waggle</span><span class="az-what">Governed corrections, ungoverned defaults</span><code class="az-repo">Abhigyan-Shekhar/Waggle-mcp</code><span class="az-caps"><span class="az-cap">Bi-temporal</span><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/waifu-companion/"><span class="az-id">Waifu Companion</span><span class="az-what">A companion&#x27;s memory in browser storage</span><code class="az-repo">waifuai/waifu-companion</code><span class="az-caps"></span></a></li>
+<li><a class="az-row" href="../systems/tdotlab-wake/"><span class="az-id">Wake</span><span class="az-what">A Markdown vault every agent follows by rule, and nightly journals whose evidence a script writes</span><code class="az-repo">tdotlab/wake</code><span class="az-caps"><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/waku-agent/"><span class="az-id">Waku Agent</span><span class="az-what">Gated memory</span><code class="az-repo">ShenSeanChen/waku-agent</code><span class="az-caps"></span></a></li>
 <li><a class="az-row" href="../systems/wallaby-agent-rules/"><span class="az-id">wallaby-agent-rules</span><span class="az-what">Markdown memory files, a checked write CLI with a hash-chained event log, and an approval queue the agent drains itself</span><code class="az-repo">Dawncoral/wallaby-agent-rules</code><span class="az-caps"><span class="az-cap">Mutation audit</span></span></a></li>
 <li><a class="az-row" href="../systems/walrus-memory/"><span class="az-id">Walrus Memory</span><span class="az-what">Encrypted blobs under a disposable index</span><code class="az-repo">MystenLabs/walrus-memory</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
