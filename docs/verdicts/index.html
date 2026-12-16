@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1031 reports.</strong></p>
+<p><strong>This page covers all 1032 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -42892,6 +42892,53 @@ provably stops serving the old value on every retrieval mode.</li>
 <li>Do not copy when: You need a person, not the agent, to decide what
 enters memory; the gate here is a rule pasted into the agent's
 instructions.</li>
+</ul>
+<h3 id="gnosys"><a
+href="../systems/gnosys/"><code>gnosys</code></a></h3>
+<ul>
+<li>Best idea: <strong>deletion refused by process role inside the
+storage method.</strong> <code>markAgentSurface("mcp")</code> runs at
+module load, and <code>assertMemoryDeletionAllowed</code> throws there
+before it reads a grant or the override, so no tool argument or
+environment variable lets an agent delete a row; outside agent processes
+a person types the id at a TTY
+(<code>src/lib/memoryDeleteGuard.ts:71-76</code>,
+<code>src/index.ts:100</code>).</li>
+<li>Second idea: supersession that respects scope in both directions:
+links refuse cycles and cross-project targets, a project-scoped search
+drops a replacement that lives in another project while keeping the
+superseded label, and search ranks the replacement before what it
+replaced (<code>src/lib/supersession.ts:10-80</code>,
+<code>src/lib/db.ts:1559-1576</code>,
+<code>src/lib/searchStatus.ts:24-46</code>).</li>
+<li>Biggest risk: <strong>the automatic read has the widest
+scope.</strong> The Claude Code hook and the
+<code>gnosys://recall</code> resource call recall with no project, the
+hook event's <code>cwd</code> is declared and unread, and a test pins
+the hook without a project argument
+(<code>src/lib/recallHookCommand.ts:79-84</code>,
+<code>src/test/recall-hook.test.ts:76-106</code>).</li>
+<li>Second risk: correction leaves little trace: an edit replaces
+content in place, <code>audit_log</code> records changed field names
+only, and the CLI, sandbox, decay and merge writers skip it; Dream's
+decay compounds on reinforced memories because
+<code>last_reinforced</code> never moves
+(<code>src/lib/dbWrite.ts:124-133</code>,
+<code>src/lib/dream.ts:797-823</code>).</li>
+<li>Most reusable component: <code>src/lib/memoryDeleteGuard.ts</code>
+with <code>GnosysDB.deleteMemory</code> and the per-target one-shot
+grant from <code>confirmMemoryDeletion</code>.</li>
+<li>Maturity impression: MIT; 56,303 lines of TypeScript in 258 files
+outside the tests; 665 commits from 22 March to 7 December 2026, 657 by
+one author; 262 vitest files run in CI on two operating systems and
+three Node versions after a build. No paper and no committed benchmark
+result; a golden top-three ranking set pins stability.</li>
+<li>Study when: one developer wants one memory across many repositories
+and machines over MCP, with deletion kept for a person and supersession
+instead of overwrite.</li>
+<li>Do not copy when: projects must stay out of each other's prompts
+without the agent naming one, an edit must keep the earlier text, or the
+audit must cover every writer.</li>
 </ul>
         </article>
       </div>

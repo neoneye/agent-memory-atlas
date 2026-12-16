@@ -1132,6 +1132,20 @@ the lesson under its name, and a re-record with new text keeps them
 (<code>core/learning/learning_store.py:767</code>).
 <strong>Reinforcement earned by one text should not transfer to its
 replacement unchecked.</strong></p>
+<p><strong><a href="../../systems/gnosys/">Gnosys</a> decays from the
+stored value against an anchor that does not move, so reinforcement
+speeds the decay.</strong> Dream's sweep multiplies the stored
+confidence by <code>e^(-0.005 × days since last_reinforced)</code> and
+writes it back with a new <code>modified</code>, leaving
+<code>last_reinforced</code> as it was
+(<code>src/lib/dream.ts:797-823</code>,
+<code>src/lib/dbWrite.ts:200-210</code>). A memory never reinforced
+counts from <code>modified</code>, so its decay is incremental; a
+reinforced one has the whole elapsed exponent applied again on every
+run, and the sandbox scheduler starts a run after each ten idle minutes
+(<code>src/lib/dream.ts:1428-1463</code>). No committed test runs the
+sweep twice on one memory. <strong>Decay from a base value, or move the
+anchor when you write the decayed one.</strong></p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Store retrieval strength separately from confidence and trust.</li>

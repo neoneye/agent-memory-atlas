@@ -2605,6 +2605,22 @@ search to raise and asserts the unapproved account is absent
 The formation pass never reads the scope, so the boundary covers the
 conversation model only. <strong>When the boundary is hard, serve a
 bundle rather than filter a ranking.</strong></p>
+<p><a href="../../systems/gnosys/">Gnosys</a> applies the project
+boundary wherever the agent names a project and nowhere it does not.
+Given a registered <code>projectRoot</code>, every keyword, discover,
+wildcard and embedding read appends
+<code>scope IN ('user','global') OR project_id = ?</code>, and a
+superseded hit whose replacement lives in another project loses the
+replacement id (<code>src/lib/db.ts:142-151</code>,
+<code>:1559-1576</code>). Without one, the tools read every project by
+design, and so do the Claude Code hook and the recall resource, which
+pass no project although the hook event carries <code>cwd</code>
+(<code>src/lib/recallHookCommand.ts:19-26</code>, <code>:79-84</code>).
+The scope tests seed the other project's note as the strongest match and
+drive the built server
+(<code>src/test/mcp-project-root-visibility.test.ts:95-138</code>).
+<strong>The read nobody asks for should carry the narrowest boundary,
+not the widest.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

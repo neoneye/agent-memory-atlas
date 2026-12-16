@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1031 reports.**
+**This page covers all 1032 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9633,3 +9633,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, 50,058 lines of Python in 102 modules, 419 commits from 5 April to 14 December 2026, 1,135 committed test functions run in CI on three operating systems and four Python versions; much of the tree is release, run-ledger and benchmark machinery.
 - Study when: You want a correction model that keeps history and provably stops serving the old value on every retrieval mode.
 - Do not copy when: You need a person, not the agent, to decide what enters memory; the gate here is a rule pasted into the agent's instructions.
+
+### [`gnosys`](../systems/gnosys/)
+- Best idea: **deletion refused by process role inside the storage method.** `markAgentSurface("mcp")` runs at module load, and `assertMemoryDeletionAllowed` throws there before it reads a grant or the override, so no tool argument or environment variable lets an agent delete a row; outside agent processes a person types the id at a TTY (`src/lib/memoryDeleteGuard.ts:71-76`, `src/index.ts:100`).
+- Second idea: supersession that respects scope in both directions: links refuse cycles and cross-project targets, a project-scoped search drops a replacement that lives in another project while keeping the superseded label, and search ranks the replacement before what it replaced (`src/lib/supersession.ts:10-80`, `src/lib/db.ts:1559-1576`, `src/lib/searchStatus.ts:24-46`).
+- Biggest risk: **the automatic read has the widest scope.** The Claude Code hook and the `gnosys://recall` resource call recall with no project, the hook event's `cwd` is declared and unread, and a test pins the hook without a project argument (`src/lib/recallHookCommand.ts:79-84`, `src/test/recall-hook.test.ts:76-106`).
+- Second risk: correction leaves little trace: an edit replaces content in place, `audit_log` records changed field names only, and the CLI, sandbox, decay and merge writers skip it; Dream's decay compounds on reinforced memories because `last_reinforced` never moves (`src/lib/dbWrite.ts:124-133`, `src/lib/dream.ts:797-823`).
+- Most reusable component: `src/lib/memoryDeleteGuard.ts` with `GnosysDB.deleteMemory` and the per-target one-shot grant from `confirmMemoryDeletion`.
+- Maturity impression: MIT; 56,303 lines of TypeScript in 258 files outside the tests; 665 commits from 22 March to 7 December 2026, 657 by one author; 262 vitest files run in CI on two operating systems and three Node versions after a build. No paper and no committed benchmark result; a golden top-three ranking set pins stability.
+- Study when: one developer wants one memory across many repositories and machines over MCP, with deletion kept for a person and supersession instead of overwrite.
+- Do not copy when: projects must stay out of each other's prompts without the agent naming one, an edit must keep the earlier text, or the audit must cover every writer.

@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local TypeScript MCP memory
+server: one SQLite brain across projects, FTS5 plus optional embeddings,
+supersession instead of deletion, and deletes only a person confirms.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Gnosys — Agent Memory Atlas">
+    <meta property="og:description" content="A local TypeScript MCP
+memory server: one SQLite brain across projects, FTS5 plus optional
+embeddings, supersession instead of deletion, and deletes only a person
+confirms.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Gnosys — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local TypeScript MCP
+memory server: one SQLite brain across projects, FTS5 plus optional
+embeddings, supersession instead of deletion, and deletes only a person
+confirms.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Gnosys — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Gnosys",
+      "description": "A local TypeScript MCP memory server: one SQLite brain across projects, FTS5 plus optional embeddings, supersession instead of deletion, and deletes only a person confirms.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">One SQLite brain for every project: tool
+reads take a project, the prompt hook reads them all</p>
+          <h1>Gnosys</h1>
+          <p class="document-deck">A local TypeScript MCP memory server:
+one SQLite brain across projects, FTS5 plus optional embeddings,
+supersession instead of deletion, and deletes only a person
+confirms.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/proticom/gnosys">
+              <span>Source</span>
+              <strong>proticom/gnosys</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/proticom/gnosys/commit/d1c8f9bd1d9b3cbf7e697df3ec331061ea07e874" title="d1c8f9bd1d9b3cbf7e697df3ec331061ea07e874">
+              <span>Analyzed revision</span>
+              <code>d1c8f9bd…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/proticom--gnosys" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>proticom--gnosys</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE (Proticom - IT Intelligence), agreeing with package.json; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>56,303
+lines of TypeScript in 258 files under src outside src/test; the MCP
+server is src/index.ts (4,829 lines) and the store src/lib/db.ts
+(2,160)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>665
+commits from 22 March to 7 December 2026, 657 of them by Edward Tadros
+under two names; package version 7.0.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>262
+vitest files (39,624 lines) under src/test, run in CI on Ubuntu and
+macOS across three Node versions after a build; vitest.config.ts sets
+GNOSYS_ALLOW_MEMORY_DELETE=1 for the whole suite</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Gnosys is a single-user memory server for coding agents, written in
+TypeScript. One SQLite file, <code>~/.gnosys/gnosys.db</code>, holds
+every project's memories beside user and global ones, served over MCP
+(56 tools in three tiers), a CLI and Claude Code hooks. Retrieval is
+FTS5 with optional local embeddings fused by reciprocal rank. A memory
+is retired by a supersession link or an archive status, not deleted.
+Deleting a row needs a person at a terminal, a check placed inside the
+storage class itself.</p>
+<p>The notable parts are that delete guard and the care around
+supersession. <code>deleteMemory</code> cannot run in the MCP or sandbox
+process whatever the environment says. Supersession links refuse cycles
+and, by default, cross-project targets, and a project-scoped read keeps
+another project's replacement id out. Those read boundaries have
+populated exact-list tests driven through the built server.</p>
+<p>The weak part is the automatic path. The per-prompt hook and the
+<code>gnosys://recall</code> resource pass no project, so every
+project's memories compete for each prompt. <code>audit_log</code>
+covers the MCP write tools and misses the CLI, the sandbox socket, decay
+and merges. An edit overwrites content with no earlier version kept.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a titled Markdown row written by the agent or a person,
+with tags, a keyword cloud for search, and a scope of
+<code>project</code>, <code>user</code> or <code>global</code>
+(<code>src/lib/db.ts:209-238</code>). The system treats what is stored
+as true until something replaces it. There is no candidate state and no
+review queue.</p>
+<p><strong>Provenance is a label the writer chooses.</strong>
+<code>author</code> (<code>human</code>, <code>ai</code>,
+<code>human+ai</code>) and <code>authority</code>
+(<code>declared</code>, <code>observed</code>, <code>imported</code>,
+<code>inferred</code>) are arguments on
+<code>gnosys_add_structured</code>
+(<code>src/index.ts:1165-1170</code>). The only reader that filters on
+<code>authority</code> is the <code>gnosys_lens</code> view a caller
+asks for (<code>src/index.ts:2001</code>). Confidence is a float that
+ranks: federated search multiplies it into the score
+(<code>src/lib/federated.ts:166-167</code>) and wildcard recall orders
+by it (<code>src/lib/db.ts:1706-1716</code>).</p>
+<p><strong>A memory stops being current in three ways.</strong> A writer
+links it with <code>supersedes</code> or <code>superseded_by</code>;
+<code>applySupersession</code> sets the predecessor to
+<code>superseded</code>, refuses a target in another scope or project
+unless <code>allowCrossScope</code> is passed, and walks the chain to
+refuse a cycle (<code>src/lib/supersession.ts:10-80</code>). A writer
+sets <code>status</code> to <code>archived</code> or
+<code>completed</code> through <code>gnosys_update</code>
+(<code>src/lib/dbWrite.ts:24</code>). Or <code>maintain</code> with
+<code>autoApply</code> asks an LLM to merge a duplicate pair, writes the
+merge, and supersedes both sources
+(<code>src/lib/maintenance.ts:465-475</code>).</p>
+<p>The agent holds every one of those verbs, and
+<code>gnosys_update</code> with <code>superseded_by: ""</code> unlinks a
+superseded memory and returns it to <code>active</code>
+(<code>src/lib/supersession.ts:39-44</code>, <code>:59-63</code>). What
+it cannot do is delete: <code>src/index.ts:100</code> marks the MCP
+process as an agent surface, and
+<code>assertMemoryDeletionAllowed</code> refuses there before any other
+check (<code>src/lib/memoryDeleteGuard.ts:71-76</code>).</p>
+<p><strong>Superseded is withheld from recall and shown in
+search.</strong> Query recall and wildcard recall both drop it
+(<code>src/lib/recall.ts:291</code>,
+<code>src/lib/db.ts:1706-1716</code>). The search tools default to
+<code>activeOnly: false</code> and return it labelled, after its
+replacement (<code>src/lib/searchStatus.ts:1-15</code>,
+<code>:24-46</code>). Archived rows are excluded from wildcard recall
+and included, marked <code>[ARCHIVED]</code>, in query recall after the
+live hits, up to the limit (<code>src/lib/recall.ts:266-305</code>,
+<code>:350-356</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Gnosys retires a memory by link or status and reserves deletion for a person at a terminal; which projects a read sees depends on whether the caller named one</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Gnosys retires a memory by link or status and reserves deletion for a person at a terminal; which projects a read sees depends on whether the caller named one
+flowchart TD
+  write[&quot;Agent or CLI write&lt;br/&gt;status active&quot;]
+  write --&gt; active[&quot;Active row&lt;br/&gt;project, user or global&quot;]
+  active --&gt;|&quot;supersedes link,&lt;br/&gt;update, LLM merge&quot;| sup[&quot;superseded&lt;br/&gt;superseded_by set&quot;]
+  active --&gt;|&quot;update or&lt;br/&gt;maintain autoApply&quot;| arch[&quot;archived&quot;]
+  active --&gt;|&quot;person types the id&lt;br/&gt;at a terminal&quot;| del[&quot;Row deleted&lt;br/&gt;refused on MCP, sandbox&quot;]
+  sup --&gt;|&quot;unlink with&lt;br/&gt;superseded_by empty&quot;| active
+  del ~~~ reads
+  reads{&quot;Which read?&quot;}
+  reads --&gt;|&quot;tool given a&lt;br/&gt;registered projectRoot&quot;| scoped[&quot;project_id = ?&lt;br/&gt;plus user, global&quot;]
+  reads --&gt;|&quot;tool without one,&lt;br/&gt;prompt hook, resource&quot;| all[&quot;Every project&quot;]
+  scoped --&gt; out[&quot;Recall drops superseded;&lt;br/&gt;search labels it&quot;]
+  all --&gt; out</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Gnosys ships as one npm package with two binaries,
+<code>gnosys</code> and <code>gnosys-mcp</code>
+(<code>package.json</code>). The store is <code>node:sqlite</code>, so
+it needs Node 22.16 or 24 and no native module
+(<code>src/lib/db.ts:17-23</code>). Inserts, updates and deletes keep
+<code>memories_fts</code> in step through three triggers
+(<code>src/lib/db.ts:397-414</code>). Embeddings live in a BLOB column
+of <code>memories</code> and are compared by brute-force cosine in
+process (<code>src/lib/dbSearch.ts:162-199</code>). They come from an
+optional <code>@huggingface/transformers</code> model or an embedding
+API.</p>
+<p>Five entry points open the database:</p>
+<ul>
+<li>The MCP server, over stdio or Streamable HTTP. On a non-loopback
+address it refuses to start without a bearer token
+(<code>src/lib/mcpHttp.ts:121-131</code>).</li>
+<li>The CLI.</li>
+<li>The Claude Code hook command, a short-lived process per prompt.</li>
+<li>A sandbox socket server that hosts the Dream scheduler
+(<code>src/sandbox/server.ts:102</code>, <code>:711-714</code>).</li>
+<li>Multi-machine sync, either a legacy NAS mirror
+(<code>src/lib/remote.ts:1-15</code>) or the v13 master and client roles
+with JSON staging and snapshots.</li>
+</ul>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>npm install -g gnosys</code> and <code>gnosys setup</code> are
+the install path. Storing a memory needs no API key:
+<code>gnosys_add_structured</code> makes no LLM call
+(<code>src/index.ts:1151-1153</code>). The LLM is needed for freeform
+add, <code>gnosys_ask</code>, Dream critique and relationships, and
+maintain merges. The store is one SQLite file, readable with any SQLite
+client, and <code>gnosys export</code> regenerates an Obsidian vault
+from it. The HTTP topology puts one brain on one host for several
+machines. The documentation warns against placing the database on SMB or
+NFS.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>gnosys_add_structured</code> resolves
+the write scope, refusing a project write when no project identity is
+reachable (<code>src/index.ts:585-608</code>). It then writes the row
+and any supersession in one transaction, audits, and rebuilds the
+in-memory search index (<code>src/index.ts:1174-1245</code>).
+<code>syncMemoryToDb</code> maps frontmatter to a row and queues an
+embedding (<code>src/lib/dbWrite.ts:39-84</code>).
+<code>insertMemory</code> is <code>INSERT OR REPLACE</code>
+(<code>src/lib/db.ts:1104-1129</code>). <code>gnosys_add</code> returns
+an error unless <code>GNOSYS_ALLOW_FREEFORM_ADD=1</code>
+(<code>src/index.ts:1014-1036</code>).</p>
+<p><strong>Update and correction.</strong> <code>gnosys_update</code>
+builds an update object from its arguments and calls
+<code>syncUpdateToDb</code> (<code>src/index.ts:1556-1645</code>). That
+function replaces <code>content</code>, recomputes the hash and applies
+supersession in one transaction
+(<code>src/lib/dbWrite.ts:89-145</code>). The link logic is
+<code>src/lib/supersession.ts:10-80</code>.</p>
+<p><strong>Retrieval.</strong> <code>searchFts</code> and
+<code>discoverFts</code> run an AND query, then OR, with an optional
+status filter and the visibility clause
+(<code>src/lib/db.ts:1416-1557</code>).
+<code>GnosysDbSearch.hybridSearch</code> fuses keyword and semantic legs
+with RRF and appends archived keyword hits when short
+(<code>src/lib/dbSearch.ts:76-122</code>, <code>:204-249</code>).
+<code>federatedSearch</code> scores across scopes with boosts
+(<code>src/lib/federated.ts:91-211</code>).</p>
+<p><strong>Injection.</strong> <code>runRecallHookCommand</code> reads
+the hook event, takes the prompt as the query or <code>*</code> at
+session start, and writes the <code>&lt;gnosys-recall&gt;</code> block
+to stdout (<code>src/lib/recallHookCommand.ts:68-97</code>).
+<code>recallFromDb</code> serves both the query and the wildcard case
+(<code>src/lib/recall.ts:209-337</code>).</p>
+<p><strong>Delete.</strong> <code>GnosysDB.deleteMemory</code> calls
+<code>assertMemoryDeletionAllowed</code> first
+(<code>src/lib/db.ts:1228-1233</code>). The CLI commands that delete
+call <code>confirmMemoryDeletion</code>, which prompts on a TTY and
+grants a one-shot pass per target
+(<code>src/lib/memoryDeleteGuard.ts:94-116</code>):
+<code>pref delete</code>, <code>import project --strategy replace</code>
+and <code>restore</code>.</p>
+<p><strong>Background.</strong> <code>GnosysDreamEngine.dream</code>
+runs decay, embedding health, critique, summaries and relationships
+(<code>src/lib/dream.ts:420-788</code>).
+<code>DreamScheduler.checkIdle</code> starts a run after
+<code>idleMinutes</code> (default 10) of inactivity and resets the timer
+afterwards (<code>src/lib/dream.ts:1428-1463</code>).
+<code>GnosysMaintenanceEngine.maintain</code> defaults to a dry run
+(<code>src/lib/maintenance.ts:117-118</code>).</p>
+<p><strong>Schema.</strong> <code>src/lib/db.ts:190-393</code>, with
+migrations to schema version 5 in the same file.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>memories</code> carries the content, the labels,
+<code>confidence</code>, <code>reinforcement_count</code>,
+<code>last_reinforced</code>, <code>status</code>, <code>tier</code>,
+<code>supersedes</code>, <code>superseded_by</code>,
+<code>created</code>, <code>modified</code>, the embedding, source
+fields, an inline attachment, <code>project_id</code> and
+<code>scope</code> (<code>src/lib/db.ts:209-238</code>).
+<code>scope</code> has a <code>CHECK</code> constraint.
+<code>status</code> does not, and the update tool's schema limits it to
+four values (<code>src/lib/dbWrite.ts:24</code>).</p>
+<p>Time is <code>created</code> and <code>modified</code>. Some writers
+stamp them as a date (<code>src/lib/dbWrite.ts:71-72</code>,
+<code>:151-158</code>, <code>:184-210</code>) and
+<code>syncUpdateToDb</code> as a full timestamp
+(<code>src/lib/dbWrite.ts:129</code>). Nothing records when a fact held
+apart from when it was written.</p>
+<p><code>relationships</code> holds typed edges,
+<code>contradicts</code> among them. The sandbox's reflect writes one on
+a failed outcome, Dream's relationship discovery may propose one, and
+<code>gnosys_traverse</code> walks them
+(<code>src/sandbox/server.ts:505-513</code>,
+<code>src/lib/dream.ts:141</code>, <code>src/index.ts:4066-4071</code>).
+No read path excludes a memory because it is contradicted.
+<code>summaries</code> holds category summaries and Dream review
+suggestions keyed by scope (<code>src/lib/db.ts:268-276</code>,
+<code>src/lib/dream.ts:875-885</code>).</p>
+<p><code>audit_log</code> is an
+<code>INTEGER PRIMARY KEY AUTOINCREMENT</code> table of operation,
+memory id, JSON details, duration and trace id
+(<code>src/lib/db.ts:279-287</code>). The only writer is an
+<code>INSERT</code> in <code>logAudit</code>
+(<code>src/lib/db.ts:1627-1634</code>). No statement in the tree updates
+or deletes it.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Keyword search uses an FTS5 <code>porter unicode61</code> index over
+id, title, category, tags, relevance, content and summary
+(<code>src/lib/db.ts:195-206</code>). <code>discoverFts</code> first
+matches the metadata columns, then all columns, then OR, so long queries
+still return something (<code>src/lib/db.ts:1537-1557</code>). Hybrid
+fuses the two legs at <code>RRF_K = 60</code>
+(<code>src/lib/dbSearch.ts:204-249</code>). Without stored embeddings it
+falls back to keyword and says so in the tool result.</p>
+<p>Search returns history by default. With <code>activeOnly</code>
+false, a superseded hit pulls its replacement into the candidates and
+<code>rankReplacements</code> puts the replacement first
+(<code>src/lib/searchStatus.ts:25-45</code>). Each line carries
+<code>[superseded; date; superseded by id]</code>. The tests pin that
+ordering across hybrid and keyword fallback
+(<code>src/test/hybrid-fallback-supersession.test.ts:49-84</code>).</p>
+<p>Recall is the injected path. The query form takes twice the limit
+from <code>discoverFts</code> with superseded rows excluded and
+normalises FTS rank to 0.3 to 1.0 (<code>src/lib/recall.ts:68-80</code>,
+<code>:266-305</code>). In aggressive mode, the default, the top three
+are kept regardless of score and the rest must reach
+<code>minRelevance</code> 0.4 (<code>src/lib/recall.ts:350-356</code>).
+The hook caps output at 8,000 characters
+(<code>src/lib/recallHookCommand.ts:31</code>). A short prompt with weak
+FTS matches still injects three memories.</p>
+<p>The project boundary is a parameter. With a registered
+<code>projectRoot</code>, <code>projectReadVisibility</code> returns the
+project id and every read appends the clause at
+<code>src/lib/db.ts:142-151</code>. Without one,
+<code>resolveToolContext</code> sets the boundary to <code>all</code>
+even when the server's write target belongs to a project
+(<code>src/index.ts:500-527</code>). The tool descriptions state it:
+<em>"omit it to search all projects"</em>
+(<code>src/index.ts:613</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and synchronous.
+<code>gnosys_add_structured</code> blocks only on SQLite and on
+<code>reindexAllStores</code>, which clears the in-memory index and
+reloads every active memory after each MCP write
+(<code>src/index.ts:2962-2978</code>). The FTS mirror is current when
+the transaction commits. The embedding is queued 25 ms later
+(<code>src/lib/embedQueue.ts:49-63</code>), so semantic recall of a new
+memory lags by one embedding call.</p>
+<p>There is no write-time deduplication. The structured add reports up
+to three active overlaps in its reply and writes anyway
+(<code>src/index.ts:1241-1243</code>). An edit replaces
+<code>content</code> in place (<code>src/lib/dbWrite.ts:124-133</code>).
+The earlier text survives only if the writer chose to supersede rather
+than update.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Dream is off by default (<code>src/lib/dream.ts:85</code>). When
+enabled through the sandbox, it re-runs after every idle window. Each
+run reads every active memory for the decay sweep and critique, and
+sends at most twelve LLM calls (<code>src/lib/dream.ts:98</code>). The
+per-prompt hook is one FTS query and at most 8,000 characters appended
+at the user turn, after any cached prefix.</p>
+<p><strong>Decay compounds on reinforced memories.</strong>
+<code>decaySweep</code> multiplies the stored confidence by
+<code>e^(-0.005 × days since last_reinforced)</code>
+(<code>src/lib/dream.ts:797-823</code>). It writes the result back and
+stamps <code>modified</code>, but <code>last_reinforced</code> does not
+move (<code>src/lib/dbWrite.ts:200-210</code>). A memory never
+reinforced counts from <code>modified</code>, so its decay is
+incremental. A reinforced one counts from the reinforcement on every
+run, so each run applies the whole elapsed exponent again. Reinforcing a
+memory makes it decay faster.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><code>gnosys init</code> writes Claude Code <code>SessionStart</code>
+and <code>UserPromptSubmit</code> hooks that run
+<code>gnosys recall-hook</code>
+(<code>src/lib/projectIdentity.ts:266-330</code>). The hook event
+carries a <code>cwd</code> field, which <code>HookEvent</code> declares
+and nothing reads (<code>src/lib/recallHookCommand.ts:19-26</code>). The
+hook calls <code>recall</code> with no visibility
+(<code>src/lib/recallHookCommand.ts:79-84</code>).
+<code>gnosys init</code> rewrites an older hook in place, one that
+passed <code>--projectRoot "$CLAUDE_PROJECT_DIR"</code> to options the
+test calls <em>"options that never existed"</em>. The test asserts the
+rewritten hook carries no <code>--projectRoot</code>
+(<code>src/test/recall-hook.test.ts:76-106</code>).</p>
+<p>The MCP surface starts on the <code>core</code> tier of 14 tools, and
+<code>gnosys_toolset</code> lets the agent enable <code>standard</code>
+or <code>full</code> itself (<code>src/index.ts:240-290</code>,
+<code>README.md</code> toolset table). Every tool, maintenance with
+<code>autoApply</code> and conflict resolution included, is reachable by
+the agent. The descriptions steer it: <code>gnosys_remote_resolve</code>
+asks the agent to present both versions to the user first
+(<code>src/index.ts:3677-3679</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Deletion is the one human-only act.</strong>
+<code>markAgentSurface("mcp")</code> runs at module load
+(<code>src/index.ts:100</code>) and the sandbox makes the same call
+(<code>src/sandbox/server.ts:672</code>). After that,
+<code>assertMemoryDeletionAllowed</code> throws before it looks at
+grants or the override. Outside those processes a delete needs the typed
+id at a TTY or <code>GNOSYS_ALLOW_MEMORY_DELETE=1</code> in the process
+environment (<code>src/lib/memoryDeleteGuard.ts:63-76</code>). The
+variable is not read from <code>.env</code> files, which
+<code>docs/memory-deletion.md</code> says an agent can write. An agent
+with a shell tool can still set it on a CLI command. The guard covers
+the verb and not its effect: superseding or archiving removes a memory
+from recall just as surely, and the agent holds both.</p>
+<p><strong><code>scope_enforced</code>: awarded, with the automatic path
+outside it.</strong> The mechanism is in the evidence record. The limit
+is that the reads which happen without the agent asking, the hook on
+every prompt and the recall resource, carry no predicate. The sandbox's
+recall uses the project as a ranking boost
+(<code>src/sandbox/server.ts:180-190</code>). The design calls the
+unscoped view the whole brain and tests it
+(<code>src/test/mcp-project-root-visibility.test.ts:140-143</code>). For
+one person's projects that is a relevance cost, not a breach.</p>
+<p><strong><code>negative_eval</code>: awarded.</strong> The cases are
+populated and exact. In
+<code>mcp-project-root-visibility.test.ts</code>, p2's note is seeded as
+the strongest BM25 match so a leak would rank first, and the server
+under test is the built <code>dist/index.js</code>
+(<code>src/test/mcp-project-root-visibility.test.ts:95-138</code>).</p>
+<p><strong><code>audit_log</code>: withheld.</strong> The table is
+append-only, and the MCP write tools record <code>write</code>,
+<code>reinforce</code>, <code>maintain</code> and <code>dearchive</code>
+(<code>src/index.ts:1237</code>, <code>:1344</code>, <code>:1641</code>,
+<code>:2640</code>, <code>:2707</code>). Several paths that change
+memories write nothing to it:</p>
+<ul>
+<li>the CLI's <code>add</code>, <code>add-structured</code> and
+<code>update</code> (<code>src/lib/addStructuredCommand.ts:43</code>,
+<code>src/lib/updateCommand.ts:68</code>);</li>
+<li>the sandbox socket's add, reinforce and reflect
+(<code>src/sandbox/server.ts:151</code>, <code>:242</code>,
+<code>:454</code>);</li>
+<li>Dream's per-memory decay;</li>
+<li>maintain's merges, which reach <code>audit_log</code> only as a run
+count on the MCP path and otherwise go to a JSONL file
+(<code>src/lib/maintenance.ts:251</code>);</li>
+<li>attachments and preferences
+(<code>src/lib/attachments.ts:280</code>,
+<code>src/lib/preferences.ts:81</code>).</li>
+</ul>
+<p>The update record keeps the names of changed fields, not their values
+(<code>src/index.ts:1641</code>), so the table cannot say what a memory
+said before.</p>
+<p><strong><code>trust_state</code>: withheld.</strong>
+<code>status</code> records replacement and lifecycle, and recall
+filters on it. Nothing holds a memory as unverified or doubted, and the
+agent that superseded a memory can unlink it again.
+<code>authority</code> is caller-set and read only by a lens;
+<code>confidence</code> ranks.</p>
+<p><strong><code>human_review</code>: withheld.</strong> No memory waits
+for anyone. Dream's critique writes suggestions into
+<code>summaries</code> and the memories keep serving
+(<code>src/lib/dream.ts:826-880</code>). The delete prompt guards
+removal, not admission.</p>
+<p><strong><code>tombstone</code> and <code>bitemporal</code>:
+withheld.</strong> Nothing records a rejected value, and there is no
+validity time.</p>
+<p><strong>Legacy NAS sync can skip writes.</strong> <code>push</code>
+selects rows whose <code>modified</code> is greater than
+<code>remote_last_synced_at</code> as strings
+(<code>src/lib/remote.ts:504-507</code>). That value is a full ISO
+timestamp (<code>src/lib/remote.ts:747</code>). Add, archive and decay
+stamp a bare date. <code>"2026-12-07"</code> sorts before
+<code>"2026-12-07T09:00:00Z"</code>, so a memory added later on the day
+of a sync is not selected then or after, until a timestamped update. The
+replay queue <code>pending_sync</code> is read at
+<code>src/lib/remote.ts:584</code> and written by
+<code>enqueuePendingSync</code>, which has no caller
+(<code>src/lib/db.ts:1909-1913</code>). The v13 master and client path
+was not traced.</p>
+<p><strong>Injection.</strong> ADR-0010 accepts prompt injection as a
+bounded risk and relies on provenance labels and SSRF guards
+(<code>docs/adr/0010-prompt-injection-threat-model.md</code>). The
+labels are caller-set, so an agent that read hostile text can store it
+as <code>author: human</code>, <code>authority: declared</code>.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific: 262 test files, many named after a
+dated bug. Memory-relevant ones cover project visibility through the
+built server and the DB class, supersession ordering and labels,
+current-only recall, the delete guard on every deleting command and on
+both agent surfaces
+(<code>src/test/memory-delete-guard.test.ts:79-307</code>), FTS
+adversarial input, and a golden top-three ranking set over a 50-memory
+fixture with a hash embedder
+(<code>src/test/search-golden.test.ts</code>). The harness sets the
+delete override for every test, and the guard tests strip it.</p>
+<p>Three behaviours in sections 7 and 9 have no test: two Dream runs on
+a reinforced memory, a legacy push after a same-day add, and project
+scope on the hook. The hook test asserts the opposite of scope, that the
+project argument is gone. No paper is cited, and no retrieval benchmark
+result is committed. The golden set pins ranking stability, not
+quality.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the delete check in the storage method, keyed on the
+process.</strong> A process that serves agents marks itself once at
+load, and the row delete refuses there before reading any override.</li>
+<li><strong>Carry scope into derived links.</strong> A superseded hit
+pulls in its replacement; check the replacement against the same
+boundary and drop only its id.</li>
+<li><strong>Seed the leak as the best match.</strong> A scope test where
+the forbidden row ranks first fails loudly if the predicate goes, even
+under a score cutoff.</li>
+<li><strong>Rank the replacement before the replaced, and label
+both,</strong> rather than hiding history from search.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A per-prompt injection with less scope than the
+tools.</strong> The automatic read is the one nobody reviews; it should
+carry the narrowest boundary, not the widest.</li>
+<li><strong>Decaying from a stored value against a fixed
+anchor.</strong> Either decay from the base value or move the anchor
+when you write the decayed one.</li>
+<li><strong>An audit hook per caller.</strong> Put the audit write in
+the storage method every writer reaches, or several writers will skip
+it.</li>
+<li><strong>Comparing timestamps of mixed precision as
+strings.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Gnosys suits one developer who wants one memory across many
+repositories and machines and is content for the agent to manage it. The
+delete rule is the only line the agent cannot cross, and it is a good
+one. Anyone who needs a project's memories kept out of another project's
+prompts should pass a project on every read and replace the hook. Anyone
+who needs to reconstruct what a memory said before an edit should look
+elsewhere. Teams sharing one brain over HTTP share one undifferentiated
+store under one token.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the unscoped hook a deliberate choice for the whole-brain view,
+or a side effect of replacing a hook whose options never existed? The
+hook event already carries <code>cwd</code>.</li>
+<li>Does the v13 sync path compare <code>modified</code> the same way as
+the legacy push?</li>
+<li>Is decay meant to compound after a reinforcement?</li>
+<li>Should a merge by <code>maintain</code> stamp
+<code>author: human+ai</code> when no person saw it
+(<code>src/lib/maintenance.ts:450</code>)?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>src/lib/db.ts</code>
+(<code>SCHEMA_SQL</code>, <code>insertMemory</code>,
+<code>updateMemory</code>, <code>deleteMemory</code>,
+<code>logAudit</code>, <code>visibilitySql</code>).</li>
+<li><strong>Write path:</strong> <code>src/index.ts</code>
+(<code>gnosys_add_structured</code>, <code>gnosys_update</code>,
+<code>resolveWriteScope</code>), <code>src/lib/dbWrite.ts</code>,
+<code>src/lib/supersession.ts</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/lib/db.ts</code>
+(<code>searchFts</code>, <code>discoverFts</code>,
+<code>getTopRecallMemories</code>), <code>src/lib/dbSearch.ts</code>,
+<code>src/lib/hybridSearch.ts</code>, <code>src/lib/federated.ts</code>,
+<code>src/lib/searchStatus.ts</code>.</li>
+<li><strong>Injection:</strong> <code>src/lib/recall.ts</code>,
+<code>src/lib/recallHookCommand.ts</code>,
+<code>src/lib/projectIdentity.ts</code>, <code>src/index.ts</code>
+(<code>gnosys://recall</code>).</li>
+<li><strong>Delete guard:</strong>
+<code>src/lib/memoryDeleteGuard.ts</code>,
+<code>docs/memory-deletion.md</code>.</li>
+<li><strong>Background:</strong> <code>src/lib/dream.ts</code>,
+<code>src/lib/maintenance.ts</code>,
+<code>src/sandbox/server.ts</code>.</li>
+<li><strong>Sync:</strong> <code>src/lib/remote.ts</code> (legacy push
+and pull only).</li>
+<li><strong>Tests:</strong>
+<code>src/test/db-project-visibility-replacements.test.ts</code>,
+<code>mcp-project-root-visibility.test.ts</code>,
+<code>recall-excludes-superseded.test.ts</code>,
+<code>recall-wildcard.test.ts</code>,
+<code>hybrid-fallback-supersession.test.ts</code>,
+<code>memory-delete-guard.test.ts</code>,
+<code>recall-hook.test.ts</code>.</li>
+</ul>
+<p>Not read: the setup wizard (<code>src/lib/setup.ts</code>, 3,571
+lines, and <code>src/lib/setup/</code>), the web knowledge base
+(<code>webIngest.ts</code>, <code>webIndex.ts</code>,
+<code>staticSearch.ts</code>), multimodal ingestion, the v13 staging,
+ingest and snapshot modules, the portfolio and dashboard, and
+<code>extensions/vscode</code>.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E "enqueuePendingSync" -- .</code> — the
+definition at <code>src/lib/db.ts:1909</code> only.</li>
+<li><code>git grep -n -i -E "(delete from|update|drop table)[[:space:]]+audit_log" -- .</code>
+— no match; control
+<code>git grep -c -i -E "insert into audit_log" -- src/lib/db.ts</code>
+— 1.</li>
+<li><code>git grep -n -E "audit" -- src/lib/updateCommand.ts src/lib/addCommand.ts src/lib/addStructuredCommand.ts src/lib/attachments.ts src/lib/preferences.ts src/sandbox/server.ts</code>
+— no match; control
+<code>git grep -c -E "auditToDb" -- src/index.ts</code> — 11.</li>
+<li><code>git grep -n -i -E "valid_from|valid_until|valid_to|invalid_at|validFrom" -- src</code>
+— no match; control
+<code>git grep -c -E "last_reinforced" -- src/lib/db.ts</code> — 6.</li>
+<li><code>git grep -n -i -E "tombstone|rejected_values|blocklist|denylist" -- src</code>
+— no match; control
+<code>git grep -c -i "superseded" -- src/lib/supersession.ts</code> —
+11.</li>
+<li><code>git grep -n -E "visibility|projectRoot" -- src/lib/recallHookCommand.ts</code>
+— no match; control
+<code>git grep -c -E "visibility" -- src/lib/recall.ts</code> — 6.</li>
+<li><code>git grep -n -i -E "pending_review|needs_review|approv(e|ed|al)" -- src/lib src/index.ts src/sandbox src/cli</code>
+— tag-registry proposals, setup comments and portfolio prompt text; no
+memory approval.</li>
+<li><code>grep -n "cwd" src/lib/recallHookCommand.ts</code> — the
+<code>HookEvent</code> field declaration at line 25 only.</li>
+<li><code>git grep -n "contradicts" -- src ':!src/test'</code> — two
+tool descriptions in <code>src/index.ts</code>, the Dream relationship
+enum and prompt, and two writes in <code>src/sandbox/server.ts</code>;
+none is a read filter.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/proticom/gnosys/commit/d1c8f9bd1d9b3cbf7e697df3ec331061ea07e874"><code class="commit-id" title="d1c8f9bd1d9b3cbf7e697df3ec331061ea07e874">d1c8f9bd…</code></a>
+— first report, at the commit dated 7 December 2026 (package version
+7.0.1). Two marks, <code>scope_enforced</code> and
+<code>negative_eval</code>, with the unscoped hook as the limit of the
+first (<a href="#9-reliability-safety-and-trust">section 9</a>).
+Screened before reading: no auto-run surface, two build-time scripts in
+<code>package.json</code>, one unpinned surface, nothing inside the
+cooldown. Read with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

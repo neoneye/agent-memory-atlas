@@ -587,6 +587,22 @@ adoption is a no-op for entry proposals on the SQLite backend
 sweep updates and supersedes entries without reading the switch
 (<code>src/review/sweep.ts:270-310</code>). <strong>A gate on a write
 path covers every writer, background maintenance included.</strong></p>
+<p><a href="../../systems/gnosys/">Gnosys</a> gates one verb by process
+role and leaves its effect ungated. <code>GnosysDB.deleteMemory</code>
+calls <code>assertMemoryDeletionAllowed</code>, which refuses in any
+process that marked itself an agent surface before it reads a grant or
+the override; the MCP server and the sandbox socket mark themselves at
+load (<code>src/lib/db.ts:1228-1233</code>,
+<code>src/lib/memoryDeleteGuard.ts:71-76</code>,
+<code>src/index.ts:100</code>, <code>src/sandbox/server.ts:672</code>).
+Elsewhere a person types the id at a terminal for a one-shot grant. The
+agent still holds <code>gnosys_update</code> with
+<code>superseded_by</code> and <code>status: archived</code>, and
+<code>maintain</code> with <code>autoApply</code>, each of which takes a
+memory out of recall as surely as a delete
+(<code>src/lib/supersession.ts:10-80</code>,
+<code>src/lib/maintenance.ts:465-475</code>). <strong>Guard the outcome
+you are protecting, not the one verb that names it.</strong></p>
 <p><a href="../../systems/deeplaw/">DeepLaw</a> puts the gateway in a
 different process from the read tool. The agent's
 <code>knowledge_support</code> server is annotated read-only and holds
