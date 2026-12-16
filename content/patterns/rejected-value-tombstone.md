@@ -481,19 +481,24 @@ paragraph of the same kind of system.
 
 **[OpenMake LLM](../../systems/openmake-llm/) is a small instance, and
 it arrived by removing a filter.** Its memory is one table of sentences with an
-`is_active` flag; a delete flips the flag and leaves the row. The duplicate
-check that the regex extractor, the per-message LLM extractor and the CLI
-backfill all run before writing reads the user's newest 500 rows through a
-query with no `is_active` clause, so a sentence the person deleted matches its
-own tombstone and the write is refused — by normalised text, by containment,
-or by a token-overlap threshold of 0.75 whose measured scores are in the config
-comments. The settings tab, where the person types a sentence by hand, does no
-check at all, which is the right boundary: the tombstone binds the machines and
-not the author. The test that pins it mocks the old active-only query to an
-empty list on purpose, with a comment that the previous code path must stay
-runnable so the case cannot pass vacuously — the same worry this page raises
-about Nova AI, written down as a test fixture. The reach is 500 rows and the
-match is the dedup's, so a paraphrase below the threshold is a new sentence.
+`is_active` flag; a delete flips the flag and leaves the row. The regex
+extractor, the per-message LLM extractor and the CLI backfill all run one
+duplicate check before writing, and it reads the user's newest 500 rows
+through a query with no `is_active` or expiry clause. A sentence the person
+deleted, or a model-detected one that expired after 90 days, matches its own
+tombstone and the write is refused — by normalised text, by containment, or
+by a token-overlap threshold of 0.75 whose measured scores are in the config
+comments.
+
+The settings tab does no check, and neither does the agent-task
+`memory_save` tool, which dedups against active rows only; both re-add a
+sentence only through a person's explicit act — typing it, or approving the
+card the tool raises — which is the right boundary: the tombstone binds the
+machines and not the author. The test that pins it mocks the old active-only
+query to an empty list on purpose, with a comment that the previous code path
+must stay runnable so the case cannot pass vacuously. The
+reach is 500 rows and the match is the dedup's, so a paraphrase below the
+threshold is a new sentence.
 
 **[Argos](../../systems/argos/) keeps two of them and checks both on both
 write paths.** A hard delete writes `deletion_tombstones`, keyed on a

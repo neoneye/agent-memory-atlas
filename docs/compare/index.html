@@ -34977,46 +34977,54 @@ retention is configured</td>
 <td><a
 href="../systems/openmake-llm/"><code>openmake-llm</code></a></td>
 <td>A row in <code>user_memories</code> — a sentence of up to 2,000
-characters, a <code>source</code> of explicit, candidate or batch, an
-<code>is_active</code> flag and an <code>accessed_at</code> nothing
-reads</td>
+characters with a <code>source</code> of explicit, candidate or batch,
+an <code>is_active</code> flag, a numeric <code>confidence</code>
+derived from the source, a <code>sensitivity</code> marker, an
+<code>expires_at</code>, and a <code>scope</code> nothing filters
+on</td>
 <td>One Postgres table with a partial index on the active rows per user,
-beside the workspace's conversation, preference and audit tables</td>
-<td>None. The newest fifty active rows are injected into every system
-prompt as a numbered list under a 2,000-token cap, after the static
-guard blocks; nothing is searched, ranked or matched to the query</td>
+beside the workspace's conversation, preference and audit tables; a
+separate per-Space table in the knowledge add-on, written by hand</td>
+<td>None in chat: the newest fifty active, unexpired rows go into every
+system prompt as a numbered list under a 2,000-token cap, after the
+static blocks. Agent tasks reorder up to 200 rows by keyword overlap
+with the goal times confidence times a 180-day half-life before the same
+cap</td>
 <td><code>POST /api/users/me/memories</code> from the settings tab,
-capped at fifty per user and audited; an optional regex extractor and an
-optional one-call-per-message LLM extractor, both off by default, the
-model's lines kept only when they begin <em>the user…</em>, deduplicated
-by normalised text and by token overlap against every row the user has
-ever had, active or deleted; a CLI backfill over past sessions with a
-dry run</td>
-<td>Soft delete by id or all at once from the same tab; no edit, no
-expiry, no decay; the deleted row is a tombstone the extractors and the
-backfill consult, and the person can re-add the same sentence by
-hand</td>
+capped at fifty and audited; a regex extractor on every chat turn and an
+optional one-call-per-message LLM extractor, deduplicated against every
+row the user has had, deleted or expired; a CLI backfill with a dry run;
+an agent-task <code>memory_save</code> tool behind a per-call approval
+card</td>
+<td>Soft delete by id or all at once from the tab; model-detected rows
+expire after 90 days; no edit; deleted and expired rows are tombstones
+the extractors and the backfill consult, and the tab and the agent tool
+do not</td>
 <td><code>user_id</code> on every query, taken from the session; the
-whole block is skipped for guests and for a user whose stored preference
-is off</td>
-<td>A Next.js workspace over an Express API, a WebSocket chat, agent
-tasks, an MCP layer, native clients and a Discord gateway; the memory
+block is skipped for guests and when the stored preference is off;
+conversations bound to a knowledge Space are not written to global
+memory; a row stored with scope session or task is injected like any
+other</td>
+<td>A Next.js workspace over an Express API, a WebSocket and REST chat,
+sandboxed agent tasks, add-ons, native clients and a Discord bot; the
 block is assembled for the chat pipeline and for agent-task system
-prompts, both behind the same stored preference</td>
+prompts behind the same stored preference, and agent tasks get one write
+tool</td>
 <td>None. Extraction runs fire-and-forget inside the request; the
-backfill is a manual CLI command; a shell script aggregates the table,
-the audit rows and the cap logs into the daily report</td>
-<td>None. <code>source</code> records how a row arrived — a person, the
-per-message model call, or the backfill — and nothing reads it but a
-badge in the tab</td>
-<td>A memory that costs the local model nothing unless an operator turns
-extraction on, a stored toggle the client can tighten but not loosen, a
-delete that the extractors remember, and an observability script that
-names the numbers that would justify adding search</td>
-<td>Account deletion writes no audit entry, the prompt block is tested
-only against a mocked repository, the tombstone reaches only the newest
-500 rows, and the fifty-row cap is first-come with nothing retiring a
-stale sentence</td>
+backfill is a manual CLI command; expiry is a read-time predicate; a
+shell script aggregates the table, the audit rows and the cap logs</td>
+<td><code>source</code> and a derived <code>confidence</code> record how
+a row arrived; confidence multiplies the agent-task ranking score and
+filters nothing. Agent-task writes wait on an approval card a person
+resolves; extractor rows land active</td>
+<td>A stored toggle the client can only tighten, a delete the automatic
+writers remember, every writer audited, an agent write that waits on a
+person, and an observability script that names the numbers that would
+justify search</td>
+<td>The regex extractor runs on every chat turn and matches questions as
+well as requests; expired rows count against the cap while hidden from
+the tab; the agent tool and the backfill skip parts of the gate; the
+prompt block is tested only against a mock</td>
 </tr>
 <tr>
 <td><a href="../systems/openmasq/"><code>openmasq</code></a></td>
@@ -51087,7 +51095,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>134 of 1075:</em> <a
+<p><em>135 of 1075:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -51179,6 +51187,7 @@ href="../systems/omnimem/"><code>omnimem</code></a>, <a
 href="../systems/one-agent-many-hats/"><code>one-agent-many-hats</code></a>,
 <a href="../systems/openjarvis/"><code>openjarvis</code></a>, <a
 href="../systems/openkb/"><code>openkb</code></a>, <a
+href="../systems/openmake-llm/"><code>openmake-llm</code></a>, <a
 href="../systems/openvurp/"><code>openvurp</code></a>, <a
 href="../systems/orbital/"><code>orbital</code></a>, <a
 href="../systems/ownmem/"><code>ownmem</code></a>, <a
