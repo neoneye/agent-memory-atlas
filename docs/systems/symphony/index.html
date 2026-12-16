@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust local-mesh coding harness
+whose agent saves key-addressed notes per workspace in SQLite and gets
+the six newest injected into every run.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Symphony — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust local-mesh coding
+harness whose agent saves key-addressed notes per workspace in SQLite
+and gets the six newest injected into every run.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Symphony — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust local-mesh coding
+harness whose agent saves key-addressed notes per workspace in SQLite
+and gets the six newest injected into every run.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Symphony — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Symphony",
+      "description": "A Rust local-mesh coding harness whose agent saves key-addressed notes per workspace in SQLite and gets the six newest injected into every run.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A local-mesh coding harness whose agent
+keeps per-workspace notes it may also delete</p>
+          <h1>Symphony</h1>
+          <p class="document-deck">A Rust local-mesh coding harness
+whose agent saves key-addressed notes per workspace in SQLite and gets
+the six newest injected into every run.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Knoir-0/symphony">
+              <span>Source</span>
+              <strong>Knoir-0/symphony</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Knoir-0/symphony/commit/dd1d63820f975d6d555ae5edb8f8d9ebfaf4dc48" title="dd1d63820f975d6d555ae5edb8f8d9ebfaf4dc48">
+              <span>Analyzed revision</span>
+              <code>dd1d6382…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-16</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Knoir-0--symphony" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Knoir-0--symphony</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+OR Apache-2.0 at the user's option, in LICENSE-MIT and LICENSE-APACHE,
+agreeing with the workspace Cargo.toml and package.json; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>73,606
+lines of Rust in 91 files across eight crates and the Tauri shell, plus
+20,724 lines of TypeScript in 42 files under apps/symphony-app/src; the
+memory is store/skills.rs (250 lines), three tool handlers in
+agent_loop/tool_dispatch.rs and eight lines of
+agent_loop/mod.rs</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>70
+commits by one author, Knoir-0, from 8 to 16 December 2026; version
+0.1.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>178
+Rust test attributes in 24 files; one test touches the memory, a
+positive save-and-list in agent_loop/tests.rs; not run for this
+report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Symphony is a Rust agentic code harness that spreads LLM inference
+across a user's own Macs, Linux machines and Android phones over an mTLS
+mesh, with a Tauri app and a headless daemon. Its memory is small: one
+SQLite table of agent-written notes per registered workspace, keyed by a
+short name. The agent writes and deletes them with two tools, and every
+later run in that workspace starts with the six newest in its system
+prompt. What is notable is the scope: the workspace id comes from the
+harness, never from the model. What is weak is everything else around a
+note. It has no source, status or history. The agent that is told to
+save conventions may also delete them. A deleted note's text survives in
+the tool-call log, which travels to every paired device.</p>
+<p>The rest of what persists is orchestration state. Chats and their
+messages, task graphs, leases, runs, tool-call traces and a
+<code>domain_events</code> log are stored and replicated so any device
+can follow a running goal. None of it is recalled into a later run as
+knowledge, except a chat's own messages when that chat continues. The
+report reads the note table as the memory and places the rest on the
+other side of the line in <a href="#5-memory-data-model">section
+5</a>.</p>
+<p><strong>Licence.</strong> MIT or Apache-2.0 at the user's option.
+Both texts are the standard ones with "Symphony Contributors" as
+copyright holder, and the workspace <code>Cargo.toml</code> and
+<code>apps/symphony-app/package.json</code> say
+<code>MIT OR Apache-2.0</code>. The README's tree lists
+<code>third_party/llama.cpp</code> as vendored source; it is gitignored
+(<code>.gitignore:34</code>) and cloned at build time from upstream at
+tag <code>v1.1.1</code> by
+<code>scripts/build-android-arm64.sh:109-115</code>, so its terms are
+llama.cpp's and are not in this tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a note an agent chose to keep: <code>key</code>,
+<code>content</code>, <code>tags</code>, scoped to one workspace
+(<code>crates/symphony-core/src/domain.rs:1287-1296</code>). The tool
+description frames it as <em>"an important workspace convention,
+architecture note, or gotcha"</em>
+(<code>crates/symphony-skills/src/registry.rs:661-678</code>). It is
+ground truth on arrival: nothing extracts it, checks it, or marks it
+doubtful.</p>
+<p>The state machine has one live state. A note exists, or it does
+not.</p>
+<ul>
+<li><strong>Born</strong> when an agent calls
+<code>save_memory(key, content, tags)</code>. The store upserts on
+<code>(workspace_id, key)</code>
+(<code>crates/symphony-core/src/store/skills.rs:94-130</code>).</li>
+<li><strong>Changed</strong> when any later call uses the same key.
+Content, tags and <code>updated_at</code> are overwritten; the old text
+is gone from the table.</li>
+<li><strong>Dead</strong> by one of four routes, all hard deletes: the
+agent's <code>delete_memory(key)</code>, whose description invites it to
+remove <em>"an outdated or incorrect workspace memory note"</em>
+(<code>registry.rs:694-709</code>); the daemon's
+<code>DELETE /v1/workspaces/{workspace_id}/memories/{memory_id}</code>;
+the matching Tauri command; or a cascade when the workspace row
+goes.</li>
+</ul>
+<p>Control is the agent's. Every role is offered all three tools, and
+the only restriction is Plan mode, where the read-only filter withholds
+the two writers and keeps <code>recall_memory</code>
+(<code>crates/symphony-skills/src/registry.rs:127-129</code>). A person
+can delete a single note only by calling the daemon or Tauri directly:
+the frontend defines <code>listWorkspaceMemories</code> and
+<code>deleteWorkspaceMemory</code>
+(<code>apps/symphony-app/src/api/skills.ts:155-186</code>) and no
+component calls either.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A Symphony workspace note is written, overwritten and deleted by the agent, read back into every later run's system prompt, and leaves its text in a tool-call log that replicates to paired devices</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A Symphony workspace note is written, overwritten and deleted by the agent, read back into every later run&#39;s system prompt, and leaves its text in a tool-call log that replicates to paired devices
+flowchart TD
+  save[&quot;save_memory&lt;br/&gt;key, content, tags&quot;]
+  save --&gt; up{&quot;Same workspace&lt;br/&gt;and key exists?&quot;}
+  up --&gt;|&quot;no&quot;| row[&quot;workspace_memories row&lt;br/&gt;this node&#39;s symphony.db&quot;]
+  up --&gt;|&quot;yes&quot;| over[&quot;Content and tags&lt;br/&gt;overwritten in place&quot;]
+  over --&gt; row
+  row --&gt; inject[&quot;Next run_agent_loop:&lt;br/&gt;6 newest by updated_at&lt;br/&gt;into system prompt&quot;]
+  inject ~~~ recall
+  row --&gt; recall[&quot;recall_memory query:&lt;br/&gt;substring over key,&lt;br/&gt;content and tags&quot;]
+  recall ~~~ del
+  del[&quot;delete_memory key&lt;br/&gt;any role but Plan&quot;] --&gt; gone[&quot;Row deleted,&lt;br/&gt;no record kept&quot;]
+  http[&quot;Loopback DELETE by id,&lt;br/&gt;no auth, any origin&quot;] --&gt; gone
+  ws[&quot;Workspace removed&lt;br/&gt;or owner unpaired&quot;] --&gt;|&quot;ON DELETE CASCADE&quot;| gone
+  save -.-&gt; trace[&quot;tool_invocations row:&lt;br/&gt;full arguments_json&quot;]
+  trace --&gt; peers[&quot;Goal bundle sync&lt;br/&gt;to every paired device&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Eight crates and a Tauri v2 app. <code>symphony-core</code> holds the
+domain types, the SQLite store and the mTLS certificate authority.
+<code>symphony-mesh</code> does mDNS discovery, pairing, transport and
+replication between devices. <code>symphony-orchestrator</code> runs the
+agent loop, conductor election and the task planner.
+<code>symphony-exec</code> runs file and shell tools inside git
+worktrees. <code>symphony-skills</code> holds the tool registry, the
+<code>SKILL.md</code> loader and an MCP client.
+<code>symphony-inference</code> supervises <code>llama-server</code> or
+a JNI llama.cpp build. <code>symphony-daemon</code> serves a loopback
+HTTP API. The app embeds a runtime of its own and talks to it through
+Tauri commands, or to the daemon over HTTP.</p>
+<p>Every node keeps one SQLite file, <code>data/symphony.db</code> under
+the user's data directory
+(<code>crates/symphony-core/src/config.rs:88-90</code>), opened in WAL
+mode with foreign keys on
+(<code>crates/symphony-core/src/store/mod.rs:68-70</code>). The schema
+is one squashed migration
+(<code>crates/symphony-core/src/store/migrations.rs:9-257</code>). The
+note table is one of twenty in the base schema.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The memory needs nothing beyond the process: no model call, no
+embedding, no service. Storing a note needs no key. Running the agent
+that writes one needs a local GGUF model under
+<code>llama-server</code>, or an external provider configured in the
+app. Install is a Rust and Node build, or the platform scripts under
+<code>scripts/</code>. The store is a plain SQLite table a person can
+read and edit with <code>sqlite3</code>; the shipped app offers no view
+of it.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Write.</strong> The model emits <code>save_memory</code>;
+<code>dispatch_single_tool</code> refuses any tool not in the role's
+filtered set
+(<code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs:48-56</code>),
+trims key and content, refuses either empty, and calls
+<code>upsert_workspace_memory</code> with
+<code>config.workspace.id</code> (<code>:91-133</code>). The raw
+argument may be up to 128 KiB, the ceiling given to bulk write tools
+(<code>crates/symphony-inference/src/supervisor.rs:1919-1938</code>);
+the store adds no cap.</li>
+<li><strong>Read, automatic.</strong> <code>run_agent_loop</code> calls
+<code>list_workspace_memories(id, None)</code> once, before the first
+turn, and appends up to six as <code>- `key`: content</code> under
+<em>"Workspace Memory Notes:"</em> in the system prompt
+(<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:476-483</code>).
+The SQL orders by <code>updated_at DESC</code>
+(<code>crates/symphony-core/src/store/skills.rs:138-143</code>).</li>
+<li><strong>Read, on request.</strong> <code>recall_memory(query)</code>
+lists the workspace's notes and keeps those whose key, content or a tag
+contains the lowercased query (<code>skills.rs:158-165</code>,
+<code>tool_dispatch.rs:423-450</code>). It is dispatched concurrently
+with other read tools (<code>mod.rs:1015-1017</code>), and its output is
+capped like any tool result to a share of the context window
+(<code>crates/symphony-orchestrator/src/agent_loop/background_jobs.rs:1310</code>,
+<code>context.rs:773-780</code>).</li>
+<li><strong>Delete.</strong> <code>delete_memory(key)</code> runs
+<code>DELETE … WHERE workspace_id = ?1 AND key = ?2</code>
+(<code>tool_dispatch.rs:135-166</code>, <code>skills.rs:178-185</code>).
+The daemon's <code>handle_delete_workspace_memory</code> takes
+<code>(_workspace_id, memory_id)</code> and deletes by id alone
+(<code>crates/symphony-daemon/src/skills_api.rs:256-267</code>); the
+Tauri command parses the workspace id and discards it
+(<code>apps/symphony-app/src-tauri/src/commands/skills.rs:216-231</code>).</li>
+<li><strong>Call sites.</strong> Two: workspace chat
+(<code>crates/symphony-mesh/src/agent_chat.rs:1093-1106</code>) and
+autonomous goal tasks
+(<code>crates/symphony-orchestrator/src/engine/pipeline.rs:718-725</code>).
+Both pass the node's own store.</li>
+<li><strong>Trace.</strong> Every finished tool call, memory tools
+included, is written to <code>tool_invocations</code> with its full
+<code>arguments_json</code> and an output preview capped at 4,000
+characters (<code>background_jobs.rs:1271-1279</code>,
+<code>crates/symphony-core/src/store/skills.rs:11-62</code>).</li>
+<li><strong>Tests.</strong> One:
+<code>multi_turn_react_loop_loads_skill_reads_edits_and_persists_invocations</code>
+(<code>crates/symphony-orchestrator/src/agent_loop/tests.rs:200-275</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>workspace_memories
+  id            TEXT PRIMARY KEY       uuid v7, fixed at first insert
+  workspace_id  TEXT NOT NULL          REFERENCES workspaces(id) ON DELETE CASCADE
+  key           TEXT NOT NULL          UNIQUE(workspace_id, key)
+  content       TEXT NOT NULL
+  tags_json     TEXT NOT NULL DEFAULT &#39;[]&#39;
+  updated_at    TEXT NOT NULL          index (workspace_id, updated_at DESC)</code></pre>
+<p>(<code>crates/symphony-core/src/store/migrations.rs:159-168</code>.)
+There is no <code>created_at</code>, no author, no goal or task id, no
+status and no validity time. The upsert's <code>ON CONFLICT</code> sets
+content, tags and <code>updated_at</code> and keeps the stored id
+(<code>skills.rs:113-119</code>), while the returned struct carries a
+freshly minted one (<code>:103-110</code>). So on an overwrite,
+<code>save_memory</code> tells the model it saved a note under an id
+that is not in the table (<code>tool_dispatch.rs:122-126</code>).</p>
+<p><strong>The scope is the registered workspace.</strong> A workspace
+row is owned by a node and unique on
+<code>(owner_node_id, root_path)</code>
+(<code>migrations.rs:19-29</code>). Peers learn each other's workspaces
+from announcements and upsert them locally
+(<code>crates/symphony-mesh/src/peer_sync.rs:733-767</code>), so one
+workspace has one id across the mesh.</p>
+<p><strong>What else persists, and which side of the line it is
+on.</strong></p>
+<ul>
+<li><code>goals</code> and <code>messages</code> are chats and their
+turns. A continued chat reloads its own messages as history
+(<code>crates/symphony-mesh/src/agent_chat.rs:925</code>), and they
+replicate to every online peer as a <code>GoalDetailBundle</code>
+(<code>peer_sync.rs:203-238</code>,
+<code>crates/symphony-core/src/domain.rs:1158-1168</code>). Session
+history, not recalled across chats.</li>
+<li><code>deleted_goals</code> is a delete-sync marker keyed on the goal
+id, written by <code>delete_goal</code> and checked by
+<code>sync_goal_bundle</code> so a stale peer cannot resurrect a deleted
+chat (<code>crates/symphony-core/src/store/goals.rs:227-251</code>,
+<code>:521-541</code>). Keyed on a record, about chats.</li>
+<li><code>domain_events</code> is an append-only log of goal, task,
+message, artifact, model, workspace and peer events
+(<code>migrations.rs:113-119</code>). No memory event is among its
+eighteen event types.</li>
+<li><code>tool_invocations</code> records every agent tool call per
+goal, cascading when the goal is deleted
+(<code>migrations.rs:146-157</code>).</li>
+<li><code>tasks</code>, <code>leases</code>, <code>runs</code>,
+<code>artifacts</code>, <code>automations</code>,
+<code>automation_runs</code> and <code>peer_model_profiles</code> are
+orchestration and scheduling state.</li>
+<li><code>recall_context</code> archives, added at the pin, live in
+process memory for one loop run
+(<code>crates/symphony-orchestrator/src/agent_loop/context.rs:10-24</code>).
+Context-window management.</li>
+<li><code>SKILL.md</code> playbooks are procedural memory a person
+writes: built-in, global under the data directory, or
+<code>&lt;repo&gt;/.symphony/skills/</code>
+(<code>crates/symphony-skills/src/loader.rs:80-106</code>). The agent's
+file tools refuse any path through <code>.symphony</code>
+(<code>crates/symphony-exec/src/tools.rs:89-95</code>).</li>
+</ul>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is two lists over one predicate. Injection takes the six
+notes with the newest <code>updated_at</code>, whatever the task. Recall
+takes the whole query as one substring, so <code>"test setup"</code>
+does not match a note that says <em>setup of tests</em>, and returns
+every match with no limit beyond the tool-output cap. There is no
+ranking, no tokenisation, no embedding and no model call on the read
+path.</p>
+<p>The cost is predictable. A workspace with seven notes always hides
+the oldest from the prompt, and a note that is rewritten to fix a typo
+jumps ahead of one that matters more. Each injected note is unbounded:
+one 128 KiB <code>save_memory</code> argument lands whole in every later
+system prompt in that workspace.</p>
+<p>The block is built once per <code>run_agent_loop</code>, so the
+system prompt is stable within a run. It is rebuilt at every chat turn,
+beside auto-matched skills that already vary with the user's prompt
+(<code>mod.rs:441-459</code>), so a save changes the next turn's prefix
+rather than the current one.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes happen on the hot path, inside the tool call, synchronously,
+with one <code>INSERT … ON CONFLICT</code> under the store's mutex.
+There is no extraction, no summarisation and no background pass. A note
+is readable by the next <code>recall_memory</code> in the same run and
+by the next run's injection.</p>
+<p>Deduplication is the key and nothing else. Two notes saying the same
+thing under different keys both persist; two different notes under one
+key leave the later. Two loops running in the same workspace at once
+overwrite each other with no conflict signal. Nothing filters what is
+saved: text the agent read from a file or a web page can become a note,
+and from then on it is part of every system prompt in the workspace.</p>
+<p>Correction is overwrite or delete. The model is told to delete notes
+it judges <em>"outdated or incorrect"</em>, and nothing stops it
+re-saving the same text later.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The three memory tools sit in the built-in registry with
+<code>allowed_roles: all_roles()</code>
+(<code>registry.rs:661-709</code>). <code>tools_for_filter</code> drops
+writers when <code>read_only</code> is set, which workspace chat sets in
+Plan mode, mapping it to the Researcher role
+(<code>agent_chat.rs:1056-1074</code>). Goal tasks pass the task's own
+role and read-only flag (<code>pipeline.rs:695-709</code>). The built-in
+<code>codebase-explorer</code> skill lists <code>recall_memory</code>
+among its tools
+(<code>crates/symphony-skills/src/builtin_skills.rs:12</code>).</p>
+<p>Injection is automatic; the agent is not told to recall before
+working, and is not told when to save beyond the tool description.
+Adapting the mechanism to another harness is a matter of copying one
+table and three handlers.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>No provenance on a note.</strong> The row does not say which
+goal, task, role or model wrote it. The only link is the
+<code>tool_invocations</code> row for the <code>save_memory</code> call,
+keyed on the goal, which is deleted when the chat is.</p>
+<p><strong>Deleting a note does not delete its text.</strong> The
+<code>save_memory</code> call's <code>arguments_json</code> keeps the
+content in full (<code>skills.rs:28-34</code>), and a later
+<code>recall_memory</code> output keeps up to 4,000 characters of every
+note it returned. Both are in the goal bundle
+(<code>goals.rs:493-517</code>) and replicate to every paired device
+with <code>INSERT OR IGNORE</code> (<code>goals.rs:704-722</code>). The
+note table itself never leaves the node: nothing in
+<code>symphony-mesh</code> names it (see Recorded searches). So a note
+deleted on one device is gone from recall there, and its text sits in
+chat traces on every other.</p>
+<p><strong>Memory is per device, and the split is reachable.</strong> A
+chat in a workspace owned by another node is normally run on the owner
+(<code>crates/symphony-mesh/src/chat_routing.rs:297-320</code>). When
+the owner answers 404 to <code>/mesh/v1/chat/agent</code>, the loop runs
+on the requesting node with remote exec
+(<code>agent_chat.rs:1443-1467</code>), so its notes are read from and
+written to the requester's store under the same workspace id. When the
+owner later drops the workspace or is unpaired,
+<code>prune_peer_workspaces</code> deletes the local workspace row and
+the cascade takes those notes
+(<code>crates/symphony-core/src/store/workspaces.rs:144-173</code>,
+<code>peer_sync.rs:1625-1644</code>).</p>
+<p><strong>The daemon API has no authentication and answers any
+origin.</strong> It binds <code>127.0.0.1</code> on port 51741 by
+default (<code>crates/symphony-daemon/src/http_api.rs:81-90</code>,
+<code>crates/symphony-core/src/protocol.rs:22</code>), mounts
+<code>GET /v1/workspaces</code>, <code>GET …/memories</code> and
+<code>DELETE …/memories/{memory_id}</code>
+(<code>http_api.rs:372-375</code>, <code>:501-508</code>), and a
+middleware sets <code>Access-Control-Allow-Origin: *</code> and allows
+<code>DELETE</code> on every response, preflight included
+(<code>:514-534</code>). A web page open in the user's browser can
+therefore list workspaces, read every note, and delete them, to the
+extent the browser's private-network rules let a page reach loopback.
+The repository has no <code>SECURITY.md</code>, so the finding is stated
+here. The same exposure covers the rest of the API, which this report
+did not trace.</p>
+<p><strong>Prompt injection becomes permanent.</strong> An instruction
+the agent reads in a file or a fetched page, saved as a note, is
+replayed into every later run in the workspace, Plan mode included, with
+no marker that it came from the model. The agent's delete tool is the
+only cleanup, and the person has no UI.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>One test exercises the memory. A scripted model saves a note during a
+four-call run, and the test asserts that
+<code>list_workspace_memories(ws.id, Some("math"))</code> returns one
+row with key <code>math-module</code>
+(<code>crates/symphony-orchestrator/src/agent_loop/tests.rs:200-275</code>).
+A second asserts only that <code>delete_memory</code> is registered
+(<code>crates/symphony-skills/src/lib.rs:79</code>). Nothing tests the
+upsert overwrite, delete by key, the read-only refusal of
+<code>save_memory</code>, the six-note injection, or that a note in one
+workspace stays out of another.</p>
+<p>The nearest negative assertion is on chats:
+<code>deleted_goal_tombstone_blocks_bundle_resurrection</code> asserts a
+stale bundle cannot restore a deleted goal
+(<code>crates/symphony-core/src/store/mod.rs:210-226</code>). It guards
+a sync write, not a retrieval, and not the note table.</p>
+<p>No paper, benchmark or eval harness is in the tree. I ran
+nothing.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Take the scope from the harness, not the tool call.</strong>
+The memory tools have no workspace argument; the loop configuration
+supplies it, so a model cannot ask for another project's notes.</li>
+<li><strong>Offer recall in read-only modes and withhold the writers
+there.</strong> A planning agent gets the conventions without the means
+to change them.</li>
+<li><strong>Refuse a tool call the role was not offered,</strong> at
+dispatch, with the role and mode in the error. A model that invents a
+tool name gets a refusal it can read.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Giving the writing agent an unreviewed delete.</strong> A
+tool described as removing <em>"incorrect"</em> notes is a correction
+channel with no record and no second actor.</li>
+<li><strong>Injecting agent-written text into the system prompt with no
+source and no size cap.</strong> Bound each note and the block, and mark
+where each came from.</li>
+<li><strong>Logging full tool arguments in a replicated trace when one
+of the tools writes memory.</strong> The log outlives the delete and
+spreads further than the store.</li>
+<li><strong>An unauthenticated loopback API with a wildcard CORS
+header.</strong> Loopback is not a trust boundary against the browser on
+the same machine.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>The note table suits one developer running Symphony on their own
+devices, who wants an agent to remember a test command or a module
+layout and does not mind finding a stale note by opening the database.
+It is a feature of a harness, not a memory system, and its weight is in
+the mesh and the agent loop. Anyone who needs to know why the agent
+believes something, to keep a correction from being undone, or to share
+memories across devices should take only the scoping idea.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the frontend's unused <code>listWorkspaceMemories</code> and
+<code>deleteWorkspaceMemory</code> pair waiting for a view, or left from
+one that was removed?</li>
+<li>Should notes follow the workspace across the mesh, as chats and
+workspace records do, or stay with the device that wrote them?</li>
+<li>Does the daemon's wildcard CORS header serve a browser build of the
+app, and could it be narrowed to that origin with a token?</li>
+<li>Should <code>save_memory</code> return the stored id on
+overwrite?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>crates/symphony-core/src/store/migrations.rs</code>,
+<code>crates/symphony-core/src/store/skills.rs</code>
+(<code>upsert_workspace_memory</code>,
+<code>list_workspace_memories</code>,
+<code>delete_workspace_memory</code>,
+<code>delete_workspace_memory_by_key</code>,
+<code>record_tool_invocation</code>),
+<code>crates/symphony-core/src/domain.rs</code>
+(<code>WorkspaceMemory</code>, <code>GoalDetailBundle</code>).</li>
+<li><strong>Agent tools and dispatch:</strong>
+<code>crates/symphony-skills/src/registry.rs</code>
+(<code>save_memory</code>, <code>recall_memory</code>,
+<code>delete_memory</code>, <code>tools_for_filter</code>),
+<code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs</code>
+(<code>dispatch_single_tool</code>,
+<code>execute_recall_memory</code>).</li>
+<li><strong>Context assembly:</strong>
+<code>crates/symphony-orchestrator/src/agent_loop/mod.rs</code>
+(<code>run_agent_loop</code>),
+<code>crates/symphony-orchestrator/src/agent_loop/context.rs</code>.</li>
+<li><strong>Call sites:</strong>
+<code>crates/symphony-mesh/src/agent_chat.rs</code>
+(<code>run_workspace_agent_turn_on_node</code>,
+<code>run_remote_workspace_agent_turn</code>),
+<code>crates/symphony-mesh/src/chat_routing.rs</code>,
+<code>crates/symphony-orchestrator/src/engine/pipeline.rs</code>.</li>
+<li><strong>Replication:</strong>
+<code>crates/symphony-mesh/src/peer_sync.rs</code>,
+<code>crates/symphony-core/src/store/goals.rs</code>,
+<code>crates/symphony-core/src/store/workspaces.rs</code>.</li>
+<li><strong>API and UI:</strong>
+<code>crates/symphony-daemon/src/http_api.rs</code>,
+<code>crates/symphony-daemon/src/skills_api.rs</code>,
+<code>apps/symphony-app/src-tauri/src/commands/skills.rs</code>,
+<code>apps/symphony-app/src/api/skills.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>crates/symphony-orchestrator/src/agent_loop/tests.rs</code>,
+<code>crates/symphony-core/src/store/mod.rs</code>,
+<code>crates/symphony-skills/src/lib.rs</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>/usr/bin/git grep</code> in the checkout at the pin,
+from the tree root. Each was paired with a control the same pattern
+ought to match.</p>
+<ul>
+<li><code>git grep -n -E '"memory\.' -- crates</code> — no match;
+control <code>git grep -c '"goal.deleted"' -- crates</code> — 1 in
+<code>goals.rs</code>.</li>
+<li><code>git grep -n -i -E 'workspace_memor|WorkspaceMemory' -- crates/symphony-mesh</code>
+— no match; control
+<code>git grep -c 'GoalDetailBundle' -- crates/symphony-mesh</code> —
+six files.</li>
+<li><code>git grep -n -E 'listWorkspaceMemories|deleteWorkspaceMemory'</code>
+— the two definitions in
+<code>apps/symphony-app/src/api/skills.ts</code> only; control
+<code>git grep -n 'listSkills'</code> — <code>App.tsx:42</code>,
+<code>:940</code> and <code>SkillsView.tsx</code>.</li>
+<li><code>git grep -n -i -E 'tombstone|suppress' -- crates</code> —
+<code>deleted_goals</code> in <code>goals.rs</code> and its test, and
+idle, inference and parser hits; nothing on the note table.</li>
+<li><code>git grep -n -i -E 'status|state|verified|confidence' -- crates/symphony-core/src/store/skills.rs</code>
+— no match; control
+<code>git grep -c -i 'status' -- crates/symphony-core/src/store/goals.rs</code>
+— 27.</li>
+<li><code>git grep -n -E 'save_memory|delete_memory|recall_memory|list_workspace_memories|delete_workspace_memory' -- 'crates/*/src/tests.rs' 'crates/*/src/*/tests.rs' 'crates/symphony-skills/src/lib.rs' 'crates/symphony-core/src/store/mod.rs' 'crates/symphony-core/src/lib.rs' 'crates/symphony-daemon/src/tests.rs'</code>
+— <code>agent_loop/tests.rs:175</code>, <code>:271</code> and
+<code>symphony-skills/src/lib.rs:79</code> only.</li>
+<li><code>git grep -n -i -E 'embedding|cosine|fts5|bm25' -- crates apps</code>
+— provider model-list filters and model-architecture comments only;
+control
+<code>git grep -c -i sqlite -- crates/symphony-core/src/store/mod.rs</code>
+— 8.</li>
+<li><code>git grep -n -i -E 'authorization|bearer' -- crates/symphony-daemon</code>
+— the CORS allow-headers string at <code>http_api.rs:531</code> only;
+control
+<code>git grep -c -i mtls -- crates/symphony-mesh/src/transport.rs</code>
+— 17.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org|CITATION'</code> — no
+match; control <code>git grep -c -i license -- README.md</code> —
+5.</li>
+<li><code>git ls-files | grep -c -i security</code> — 0; control
+<code>git ls-files | grep -c -i readme</code> — 1.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-16</strong> — <a
+href="https://github.com/Knoir-0/symphony/commit/dd1d63820f975d6d555ae5edb8f8d9ebfaf4dc48"><code class="commit-id" title="dd1d63820f975d6d555ae5edb8f8d9ebfaf4dc48">dd1d6382…</code></a>
+— first report, at <code>dd1d638</code> (<em>Add recallable archives for
+compacted tool output</em>, the head of <code>main</code>, dated 16
+December 2026), read at the maintainer's request. One mark,
+<code>scope_enforced</code>, on the note table (<a
+href="#5-memory-data-model">section 5</a>). Screened before reading: no
+auto-run surface, six manifests inside the seven-day cooldown
+(<code>Cargo.lock</code> and five <code>Cargo.toml</code> files), one
+build-time execution point
+(<code>apps/symphony-app/src-tauri/build.rs</code>) and one unpinned
+surface (<code>apps/symphony-app/package.json</code>, 14 floating ranges
+with a lockfile). Read only, with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

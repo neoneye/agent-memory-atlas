@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1075 reports.**
+**This page covers all 1076 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10074,3 +10074,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Hicortex License 1.0, source-available for internal use, no product or service use and no redistribution; 64,689 lines of TypeScript in 120 files; 50 release commits mirrored from a private repository between 6 April and 11 December 2026, nearly all by one author; one committed test file, for the Hermes client, and the project's own suite and eval harness withheld. No paper.
 - Study when: several coding agents on one or more machines should share decisions and corrections without anyone curating, and private pools must stay out of each other's recall and consolidation.
 - Do not copy when: a corrected or deleted memory must stay out of every read, the reader's identity must be authenticated rather than named, or you intend to build a product on it.
+
+### [`symphony`](../systems/symphony/)
+- Best idea: **the scope comes from the runtime, not the tool call.** `list_workspace_memories` applies `workspace_id = ?1` in SQL on the injection and on `recall_memory`, the id is `AgentLoopConfig.workspace` set by the harness, and the three memory tools' schemas have no workspace field (`crates/symphony-core/src/store/skills.rs:132-143`, `crates/symphony-orchestrator/src/agent_loop/mod.rs:476-483`, `crates/symphony-skills/src/registry.rs:661-709`).
+- Second idea: recall stays available in read-only Plan mode while the two writers are filtered out, and dispatch refuses any tool the role was not offered, naming role and mode in the error (`crates/symphony-skills/src/registry.rs:127-129`, `crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs:48-56`).
+- Biggest risk: **agent-written notes reach every later system prompt in the workspace with no source, no size cap and no review, and the same agent may delete any of them.** A person has no view: the frontend's list and delete functions have no caller (`crates/symphony-orchestrator/src/agent_loop/mod.rs:476-483`, `crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs:135-166`, `apps/symphony-app/src/api/skills.ts:155-186`).
+- Second risk: a deleted note's text survives in `tool_invocations.arguments_json`, which the goal bundle replicates to every paired device, and the daemon's loopback API carries no authentication and answers `Access-Control-Allow-Origin: *` (`crates/symphony-core/src/store/skills.rs:28-34`, `crates/symphony-core/src/store/goals.rs:704-722`, `crates/symphony-daemon/src/http_api.rs:514-534`).
+- Most reusable component: `crates/symphony-core/src/store/skills.rs` (`upsert_workspace_memory`, `list_workspace_memories`) with the role-filtered dispatch gate in `crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs`.
+- Maturity impression: MIT OR Apache-2.0, standard texts, no rider; 73,606 lines of Rust in 91 files and 20,724 lines of TypeScript in 42; 70 commits by one author from 8 to 16 December 2026, version 0.1.0; 178 Rust test attributes, one of which touches the memory, positively. No paper.
+- Study when: you want the smallest agent-writable per-project note store inside a harness, with the project boundary supplied by the runtime.
+- Do not copy when: a note must say where it came from, survive the writing agent's own judgement, be removed everywhere when deleted, or follow a project across devices.
