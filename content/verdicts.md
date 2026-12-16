@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1055 reports.**
+**This page covers all 1056 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9873,3 +9873,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 1,041 lines of Python in 11 modules, 68 commits from 22 March to 16 November 2026, version 0.3.0 marked alpha; 116 test functions in four files, mem0 and CrewAI exercised through mocks, not run for this report. No paper. One mark: `negative_eval`, on the checkpoint's read path.
 - Study when: you are adding an off-the-record mode to a host whose memory you do not own, and want the adapter shape and the restore discipline.
 - Do not copy when: a refused fact must stay refused after the window, more than one process writes the memory, or the window has to hold against writes that do not go through Python's `open`.
+
+### [`graphiti-local`](../systems/graphiti-local/)
+- Best idea: no write verb on the agent's MCP surface, asserted by a registry test and by a `kg verify` check that fails any tool named with add, write, delete, approve, drain, ingest or propose.
+- Second idea: a rejected proposal's text refuses its own rewording by word-set Jaccard at 0.75, and the override must name the rejection and always waits for a person.
+- Biggest risk: the person approves the sentence handed to graphiti-core's extraction, which may end other facts; the drain's dry run shows the episode body, not the edges it will end.
+- Second risk: `kg-workspace approve` checks no actor or terminal and records no approver, and the approval digest is an unkeyed SHA-256, so any shell that can file a proposal can clear it.
+- Most reusable component: `workspace.py`'s queue with content-digest-bound approval, claim-before-write under a lock, and partial-drain resume, together with `gates.py`.
+- Maturity impression: Apache-2.0, 6,509 lines of Python in 24 modules, 40 commits from 25 August to 24 November 2026 at version 0.12.0, 256 committed test functions run in CI; several graphiti-core workarounds name the upstream issue they answer.
+- Study when: you put a human gate in front of an LLM-extracting graph memory and want the agent confined to reads.
+- Do not copy when: you need erasure, an audit of what extraction changed, or group isolation on the embedded single-file backend.

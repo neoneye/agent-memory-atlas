@@ -2665,6 +2665,21 @@ exactly the seed
 (<code>packages/core/test/recall-leak.test.ts:45</code>,
 <code>:64-70</code>). Client isolation, the one filter keyed on a value
 the agent declares, is a relevance default rather than authority.</p>
+<p><a href="../../systems/graphiti-local/">Graphiti Local</a> repairs a
+scope bug in the engine beneath it and reports a scope on the backend
+that cannot hold one. graphiti-core joins a multi-group Neo4j full-text
+filter as <code>group_id:"a" OR group_id:"b" AND (q)</code>, which
+Lucene binds to the last group; <code>GroupFilterNeo4jDriver</code>
+parenthesises it on every full-text query, and a test pins the string
+sent (<code>src/kg_mcp/runtime.py:315-326</code>, <code>:387-393</code>,
+<code>tests/test_neo4j_group_filter.py:42-54</code>). On single-file
+Ladybug, ingestion writes <code>group_id=None</code> and
+<code>allowed_groups</code> returns <code>None</code>, so every read
+sees every group while the payload names the one asked for
+(<code>src/kg_mcp/ingest.py:386</code>,
+<code>src/kg_mcp/config.py:345-354</code>). Config validation refuses a
+partial token scope there, which keeps the HTTP boundary honest and
+leaves the label misleading (<code>config.py:302-320</code>).</p>
 <p><a href="../../systems/truva-g3/">TruvaG3</a> starts every user-fact
 read and delete from one filter, and reads one namespace nothing writes.
 <code>userIDFilter</code> is the first condition of each Qdrant query,

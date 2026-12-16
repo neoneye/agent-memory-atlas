@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A wrapper over graphiti-core that
+serves six read-only MCP tools and routes agent-proposed facts through a
+CLI queue a person approves.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Graphiti
+Local — Agent Memory Atlas">
+    <meta property="og:description" content="A wrapper over
+graphiti-core that serves six read-only MCP tools and routes
+agent-proposed facts through a CLI queue a person approves.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Graphiti
+Local — Agent Memory Atlas">
+    <meta name="twitter:description" content="A wrapper over
+graphiti-core that serves six read-only MCP tools and routes
+agent-proposed facts through a CLI queue a person approves.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Graphiti Local — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Graphiti Local",
+      "description": "A wrapper over graphiti-core that serves six read-only MCP tools and routes agent-proposed facts through a CLI queue a person approves.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A read-only MCP over Graphiti whose
+agent-proposed facts wait in a reviewed queue</p>
+          <h1>Graphiti Local</h1>
+          <p class="document-deck">A wrapper over graphiti-core that
+serves six read-only MCP tools and routes agent-proposed facts through a
+CLI queue a person approves.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/renezander030/graphiti-local">
+              <span>Source</span>
+              <strong>renezander030/graphiti-local</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/renezander030/graphiti-local/commit/9315572c97edacbbd822ecf8e41463ca082c1299" title="9315572c97edacbbd822ecf8e41463ca082c1299">
+              <span>Analyzed revision</span>
+              <code>9315572c…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/renezander030--graphiti-local" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>renezander030--graphiti-local</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml; no rider. Depends on
+graphiti-core 0.30.2, also Apache-2.0, pinned exactly</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>6,509
+lines of Python in 24 modules under src/kg_mcp; the memory governance is
+workspace.py (779 lines), gates.py (129), ingest.py (865) and server.py
+(572)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>40
+commits from 25 August to 24 November 2026 under three author identities
+(René Zander, renezander030, KG-MCP Builder); version 0.12.0. Renamed
+from KG-MCP on 25 August 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>256
+test functions in 30 files (5,865 lines); CI runs pytest and ruff.
+Ladybug cases skip when the database's search extensions are not
+installed</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Graphiti Local is a Python package that wraps <a
+href="../graphiti/">Graphiti</a>'s <code>graphiti-core</code> 0.30.2
+with a read-only MCP server, a JSON-first CLI and a proposal queue. An
+agent reads the temporal graph through six tools and cannot write
+through any of them. New facts are proposed on the command line, pass
+deterministic gates, and wait until a person runs
+<code>kg-workspace approve</code>. A rejected proposal's words refuse
+any close rewording later. The weakness is where the review stops: a
+person approves a sentence, and the LLM extraction that lands it decides
+which existing facts it ends.</p>
+<p>The rest of the package is defensive engineering around the engine.
+It ships an embedded LadybugDB adapter over graphiti-core's deprecated
+Kuzu driver, fixes a Neo4j multi-group search filter, records which
+embedder wrote a graph and refuses to mix in another, and bounds every
+graph call with a timeout. Several workarounds name the upstream issue
+they answer. The default local setup uses Ladybug's single-file layout,
+where groups are labels and nothing separates their data.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a Graphiti fact edge: a sentence between two entity
+nodes, with <code>valid_at</code>, <code>invalid_at</code>,
+<code>created_at</code> and <code>expired_at</code>, and the uuids of
+the episodes it came from. Facts are extracted by an LLM from episodes.
+Nothing in this package edits an edge's text or deletes one.</p>
+<p><strong>A fact reaches the graph by one of two roads.</strong> The
+governed road is a proposal: <code>kg propose GROUP "fact"</code> files
+one sentence, <code>kg bundle</code> several from one source, and
+<code>kg retire</code> names edges that stopped being true. A proposed
+fact passes four gates before it is queued: the group must be
+allow-listed, a proposal must be one sentence, no API key or credential
+shape may appear, and its words must not resemble a rejected proposal's
+(<code>src/kg_mcp/workspace.py:230-298</code>). The ungoverned road is
+<code>kg-ingest --apply</code>, which extracts documents straight into
+the graph (<code>src/kg_mcp/ingest.py:401-534</code>).</p>
+<p><strong>A proposal moves through three states, and only one of them
+is believed.</strong></p>
+<pre class="text"><code>filed ──gates──▶ pending ──approve──▶ approved ──drain──▶ archived, landed
+                    │                    │  (bound to content digest;
+                    │                    │   edit after approval refuses drain)
+                    └──reject──▶ rejected (archive.jsonl, with reason)
+                                    │
+                                    └─▶ refuses later proposals with ≥0.75 word overlap
+                                        unless --supersedes-rejection names it,
+                                        and then it always waits for a person</code></pre>
+<p>An approved item can still be rejected until a drain claims it under
+the workspace lock (<code>src/kg_mcp/workspace.py:387-398</code>,
+<code>:502-520</code>). Once a drain lands any of its facts, rejecting
+it would leave them unreviewed, so it can only be retired
+(<code>:597-619</code>).</p>
+<p><strong>A fact stops being current in two ways.</strong> An approved
+<code>retire</code> sets <code>invalid_at</code> to when the fact
+stopped being true and <code>expired_at</code> to the drain time, with
+no model call (<code>src/kg_mcp/ingest.py:537-573</code>). An approved
+<code>revise</code> or <code>invalidate</code> becomes an episode worded
+<em>"Correction as of …: … This supersedes: …"</em>
+(<code>src/kg_mcp/workspace.py:426-431</code>), and graphiti-core's
+extraction decides what to end. Reads drop any edge whose
+<code>invalid_at</code> has passed
+(<code>src/kg_mcp/retrieval.py:22-36</code>). An ended fact stays in the
+graph and returns with <code>kg ask --history</code> or
+<code>include_invalidated</code>.</p>
+<p><strong>The review covers the proposal, not the mutation.</strong> An
+<code>assert</code> is just as much an episode, and extraction may end
+existing edges it judges contradicted. A run the project published, at
+version 0.3.0, records a small model ending an unrelated
+reporting-database fact when a documentation fact arrived
+(<code>docs/local-demo-results.md:109-111</code>). The drain's dry run
+shows the episode body and its date
+(<code>src/kg_mcp/workspace.py:478-490</code>), not the edges it will
+end.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A proposal passes deterministic gates and waits for kg-workspace approve; the drain hands the approved sentence to graphiti-core's extraction, which can end facts the reviewer never saw, while retire ends named edges with both clocks and kg-ingest skips the queue</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A proposal passes deterministic gates and waits for kg-workspace approve; the drain hands the approved sentence to graphiti-core&#39;s extraction, which can end facts the reviewer never saw, while retire ends named edges with both clocks and kg-ingest skips the queue
+flowchart TD
+  prop[&quot;kg propose, bundle,&lt;br/&gt;retire: any shell caller&quot;]
+  prop --&gt; gates{&quot;Gates at filing:&lt;br/&gt;allow-listed group,&lt;br/&gt;one sentence, no secret,&lt;br/&gt;word overlap vs rejected&quot;}
+  gates --&gt;|&quot;resembles a rejection,&lt;br/&gt;not acknowledged&quot;| refused[&quot;exit 5,&lt;br/&gt;nothing queued&quot;]
+  gates --&gt; pending[&quot;pending.jsonl&lt;br/&gt;status pending&quot;]
+  pending --&gt; review{&quot;kg-workspace approve&lt;br/&gt;or reject: no actor,&lt;br/&gt;no terminal check&quot;}
+  review --&gt;|&quot;reject&quot;| archive[&quot;archive.jsonl&lt;br/&gt;rejected, with reason&quot;]
+  archive -.-&gt;|&quot;read at every filing&quot;| gates
+  review --&gt;|&quot;approve&quot;| bound[&quot;approved, bound to&lt;br/&gt;content digest&quot;]
+  bound --&gt; drain[&quot;kg-workspace drain&lt;br/&gt;--apply&quot;]
+  drain --&gt;|&quot;retire&quot;| retire[&quot;invalid_at = valid_at&lt;br/&gt;expired_at = now&quot;]
+  drain --&gt;|&quot;assert, revise,&lt;br/&gt;invalidate&quot;| extract[&quot;graphiti add_episode:&lt;br/&gt;LLM extraction&quot;]
+  ingest[&quot;kg-ingest --apply:&lt;br/&gt;no queue, no gate&quot;] --&gt; extract
+  extract --&gt;|&quot;new edges, and may&lt;br/&gt;end others unreviewed&quot;| graph[&quot;Fact edges&lt;br/&gt;valid_at, invalid_at&quot;]
+  retire --&gt; graph
+  graph --&gt; read[&quot;Six MCP read tools, kg ask:&lt;br/&gt;groups filter, past&lt;br/&gt;invalid_at hidden&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python package, <code>graphiti-local</code>, with six console
+scripts: <code>kg</code> (reads, proposals, export, doctor, verify),
+<code>graphiti-local</code> (the MCP server), <code>kg-ingest</code>,
+<code>kg-workspace</code> (approve, reject, drain),
+<code>kg-ladybug-setup</code> and <code>kg-demo</code>
+(<code>pyproject.toml</code>). Configuration is one YAML file with
+environment and <code>${file:…}</code> secret expansion
+(<code>src/kg_mcp/config.py:38-55</code>).</p>
+<p>The graph is graphiti-core's, behind one of three drivers chosen in
+<code>_graph_driver</code> (<code>src/kg_mcp/runtime.py:329-397</code>):
+a portable FalkorDB driver that creates full-text indexes as DDL
+FalkorDB 6 accepts, the Ladybug adapter in
+<code>src/kg_mcp/ladybug.py</code>, or a Neo4j driver that parenthesises
+the multi-group Lucene filter. Readers open read-only and never build
+indexes, so they coexist with Ladybug's single writer; writers take a
+file lock beside the database (<code>src/kg_mcp/write_lock.py</code>).
+The workspace directory holds the queue and the ingest ledger as
+JSONL.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The local path needs Ollama with <code>qwen2.5:7b</code> and
+<code>nomic-embed-text</code>, and an embedded Ladybug file; no Docker
+and no API key. FalkorDB or Neo4j is a server to run.
+<code>kg-demo</code> answers from a packaged synthetic graph with BM25
+alone and calls no model. Reads with <code>--keyword</code> need no
+inference backend; any write needs the LLM, since every fact is
+extracted. Install is <code>uv sync --frozen</code> against a committed
+<code>uv.lock</code>. The queue is human-readable JSONL; the graph is
+repairable only through the database's own query language.
+<code>kg export</code> writes a backend-independent JSONL snapshot
+without embeddings, and <code>--restore</code> replays it under the
+configured embedder.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Proposal.</strong> <code>kg propose</code> →
+<code>_propose_command</code> (<code>src/kg_mcp/cli.py:51-76</code>) →
+<code>file_facts</code> (<code>src/kg_mcp/workspace.py:230-298</code>).
+<code>_config_for</code> checks the group, and
+<code>_refuse_secrets</code> checks every field against
+<code>SECRET_SHAPES</code> (<code>src/kg_mcp/gates.py:18-44</code>).
+<code>_check_fact</code> runs the sentence split and the rejection match
+(<code>workspace.py:149-171</code>), <code>_approving_rule</code>
+consults <code>workspace.auto_approve</code> (<code>:309-314</code>),
+and the item is appended to <code>pending.jsonl</code> under the
+workspace lock.</li>
+<li><strong>Decision.</strong> <code>kg-workspace approve|reject</code>
+→ <code>_human_set_status</code>
+(<code>src/kg_mcp/workspace.py:401-423</code>). Approval stamps
+<code>decided_at</code> and <code>approved_digest</code>, a SHA-256 over
+the canonical JSON of fifteen content fields
+(<code>src/kg_mcp/gates.py:106-129</code>). Rejection stamps
+<code>decided_by: "reviewer"</code>, keeps the reason and moves the item
+to <code>archive.jsonl</code>.</li>
+<li><strong>Drain.</strong> <code>drain(apply=True)</code>
+(<code>src/kg_mcp/workspace.py:627-647</code>) takes a non-blocking
+drain lock, releases claims a stopped drain left, and
+<code>_drain_approved</code> (<code>:650-669</code>) checks each item's
+digest, claims it, and lands it. Facts go through <code>_land</code> →
+<code>ingest_records</code> with one episode per fact, archiving only
+when every fact landed and recording which did (<code>:572-594</code>).
+Retirements go to <code>retire_edges</code>, all or nothing
+(<code>src/kg_mcp/ingest.py:537-573</code>).</li>
+<li><strong>Retraction.</strong>
+<code>kg retire GROUP --proposal ID</code> reads the drained item's
+episodes and splits the facts they name into those only it supports,
+those another episode restates, and those it ended
+(<code>src/kg_mcp/queries.py:257-282</code>). Only the first are
+retired; the ended ones are listed for their own review, because
+<em>"graphiti-core keeps no record of what ended a fact"</em>
+(<code>:265-268</code>).</li>
+<li><strong>Direct ingest.</strong> <code>kg-ingest</code> reads JSONL,
+JSON, Markdown or a directory, chunks at paragraph boundaries, keys each
+record by a content hash so a re-run skips it, retries transient
+failures with one stable episode uuid, and appends receipts and failures
+(<code>src/kg_mcp/ingest.py:236-251</code>, <code>:364-398</code>,
+<code>:401-534</code>).</li>
+<li><strong>Staged review.</strong>
+<code>kg-ingest --review-output</code> extracts into a throwaway Ladybug
+file, exports it, and writes one <code>review</code> decision row per
+fact edge (<code>src/kg_mcp/ingest.py:576-666</code>,
+<code>src/kg_mcp/review.py:25-55</code>).
+<code>--restore --review-decisions</code> refuses any row still
+<code>review</code> or <code>contested</code>, drops refused edges, and
+promotes the rest (<code>src/kg_mcp/review.py:83-155</code>).</li>
+<li><strong>Read.</strong> MCP tools and <code>kg ask</code> both call
+<code>queries.search_facts</code>
+(<code>src/kg_mcp/queries.py:90-144</code>), which runs graphiti-core's
+hybrid recipe, drops ended edges, and reranks
+(<code>src/kg_mcp/retrieval.py:32-67</code>).</li>
+<li><strong>Tests.</strong> 256 test functions, most in files named for
+the release that introduced the behaviour
+(<code>tests/test_v0*_release.py</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>graph (graphiti-core 0.30.2)
+  Episodic   uuid, name, content, source_description (provenance string), valid_at, created_at, group_id, entity_edges[]
+  Entity     uuid, name, summary, labels, attributes, name_embedding, group_id
+  RELATES_TO uuid, name, fact, fact_embedding, episodes[], valid_at, invalid_at, created_at, expired_at, group_id
+workspace/
+  pending.jsonl   {id, created_at, domain, fact_type, provenance, source?, link?, valid_at?, learned_at?, said?,
+                   operation: assert|revise|invalidate|retire, text, facts?, edges?, supersedes,
+                   supersedes_rejection?, retracts?, status, decided_at?, decided_by?, approved_digest?,
+                   draining_at?, landed?, episodes?}
+  archive.jsonl   the same items once rejected or fully drained, with drained_at and retired lists
+  ingest-ledger.jsonl, ingest-receipts.jsonl, ingest-failures.jsonl</code></pre>
+<p>Provenance reaches the graph as text: <code>_provenance</code> joins
+the fact type, provenance, source, link, <code>learned_at</code> and
+<code>said</code> into the episode's <code>source_description</code>
+(<code>src/kg_mcp/workspace.py:434-448</code>), and <code>kg edge</code>
+prints it beside each fact. The fact type is fixed at filing and read
+only by the auto-approve rules. On Ladybug, ingestion writes
+<code>group_id=None</code> (<code>src/kg_mcp/ingest.py:386</code>), so a
+single-file graph holds every group's records under the empty group. The
+per-group layout names each file by the group's SHA-256 inside one
+directory (<code>src/kg_mcp/config.py:261-281</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated; nothing is injected.
+<code>search_memory_facts</code> and <code>kg ask</code> take a query,
+groups, a limit of 1 to 100, and optional edge-type,
+<code>valid_at</code> and <code>invalid_at</code> range and centre-node
+filters (<code>src/kg_mcp/server.py:294-344</code>). The engine runs
+graphiti-core's <code>EDGE_HYBRID_SEARCH_RRF</code> recipe, BM25 and
+cosine fused by reciprocal rank, or
+<code>EDGE_HYBRID_SEARCH_NODE_DISTANCE</code> around a centre node, at
+three times the limit (<code>src/kg_mcp/queries.py:117-134</code>,
+<code>src/kg_mcp/retrieval.py:70-73</code>). <code>--keyword</code>
+swaps in a BM25-only config that calls no model
+(<code>src/kg_mcp/retrieval.py:98-119</code>).</p>
+<p>The wrapper then drops edges whose <code>invalid_at</code> has passed
+and reports how many it suppressed, reranks, and reports
+<code>recall_may_be_incomplete</code> when the candidate ceiling was hit
+(<code>src/kg_mcp/retrieval.py:76-95</code>). The default reranker is a
+passthrough; a cross-encoder reranker keys its scores back to edges by a
+queue per fact text, so two edges with the same sentence keep their own
+uuids (<code>:39-67</code>). On FalkorDB, a multi-group search is
+reranked as one list rather than concatenated per group
+(<code>src/kg_mcp/queries.py:50-87</code>).</p>
+<p>The read is bounded: every graph call has a 30-second timeout and
+fails loudly (<code>src/kg_mcp/runtime.py:57-64</code>).
+<code>StrictFastMCP</code> refuses an argument a tool does not declare,
+so a misspelled <code>group_id</code> errors instead of reading the
+default groups (<code>src/kg_mcp/server.py:157-174</code>). The failure
+mode left is graphiti-core's: a stale fact whose contradiction
+extraction missed stays current.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every write is synchronous and explicit. Filing a proposal takes a
+file append and no model call: 0.167 s in the published run
+(<code>docs/local-demo-results.md:21</code>). Landing it waits for a
+person and then for one LLM extraction per fact: 44.6 s for the demo's
+one fact on a local <code>qwen2.5:7b</code>, and 34.4 s for one ingested
+note (<code>:25</code>, <code>:19</code>). The lag before a proposal is
+retrievable is therefore the review, then the drain. No background pass
+exists and nothing rewrites the graph wholesale.</p>
+<p>Deduplication is graphiti-core's entity resolution, with a patch
+making its tie-break deterministic: the pinned release keeps the first
+of equal-scoring candidates from a set, whose order depends on
+<code>PYTHONHASHSEED</code> (<code>src/kg_mcp/dedup.py:10-21</code>).
+<code>kg duplicates</code> reports entities and facts that differ only
+in casing and punctuation, and merges nothing
+(<code>src/kg_mcp/duplicates.py:1-7</code>).</p>
+<p>The staged review cannot resolve against the production graph. It
+extracts into an empty throwaway Ladybug file
+(<code>src/kg_mcp/ingest.py:598-628</code>), and the restore saves
+records by their staged uuids (<code>src/kg_mcp/restore.py:4-7</code>,
+<code>:217</code>). A promoted entity is therefore a new node beside any
+existing one of the same name, and no promoted fact ends a production
+fact it contradicts.</p>
+<p>Noisy input is filtered at filing for proposals only: one sentence,
+no secret shape, no close rewording of a rejection.
+<code>kg-ingest</code> applies none of these. An extraction that
+produces no fact leaves the proposal approved and reported as not landed
+(<code>src/kg_mcp/workspace.py:537-547</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent holds six MCP tools, all annotated read-only and
+idempotent: <code>search_nodes</code>, <code>search_memory_facts</code>,
+<code>get_entity_edge</code>, <code>get_episodes</code>,
+<code>get_episode_entities</code> and <code>get_status</code>
+(<code>src/kg_mcp/server.py:34-36</code>, <code>:257-482</code>). The
+server's instructions say <em>"Read-only access to an allow-listed
+temporal knowledge graph"</em> (<code>:199</code>). Proposing is a CLI
+act: <code>kg</code> prints JSON by default and exits non-zero on any
+refusal with a distinct code per gate, so an agent with a shell can file
+and read proposals without parsing prose
+(<code>src/kg_mcp/cli.py:1-6</code>,
+<code>docs/reference.md:52-59</code>). Approval lives on a separate
+entry point, <code>kg-workspace</code>, and the quickstart labels it a
+human step (<code>docs/local-quickstart.md:89-108</code>).</p>
+<p>There is no session hook, no context injection and no compaction
+handling. Adapting it to another agent means pointing an MCP client at
+the stdio server, and giving the agent the <code>kg</code> CLI if it
+should propose.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The agent's MCP surface cannot write, and that is pinned
+twice.</strong> <code>tests/test_server.py:17-20</code> asserts the
+registry is exactly the six read tools, and <code>kg verify</code> fails
+any installation where a tool name contains <em>add, write, delete,
+clear, approve, drain, ingest</em> or <em>propose</em>
+(<code>src/kg_mcp/verify.py:21-48</code>). This earns
+<code>human_review</code> on the no-reach shape, with the limits below
+stated in its evidence record.</p>
+<p><strong>The approve verb is a shell command with no actor.</strong>
+<code>kg-workspace approve</code> checks neither who runs it nor whether
+a terminal is attached, and an approval records no approver:
+<code>decided_by</code> is written only for a policy rule, and displays
+default to <code>reviewer</code>
+(<code>src/kg_mcp/workspace.py:301-306</code>, <code>:488</code>,
+<code>:724</code>). An agent given the <code>kg</code> CLI to propose
+holds the same shell. The content digest binds an approval to the
+proposal's text, but it is an unkeyed SHA-256, so it detects an edit,
+not a forgery. Anyone who can write <code>pending.jsonl</code> can write
+an approved item with a matching digest.</p>
+<p><strong>Auto-approval is off by default and trusts the caller when
+on.</strong> <code>workspace.auto_approve</code> is empty unless the
+operator lists a rule (<code>src/kg_mcp/config.py:194-196</code>). A
+<code>belief</code> cannot be listed, and corrections, retirements and
+facts filed over a rejection always wait (<code>:173</code>,
+<code>src/kg_mcp/workspace.py:309-314</code>). A
+<code>source-link</code> rule approves on any non-empty
+<code>--source</code> and <code>--link</code>, and a <code>said</code>
+rule on any <code>--said</code> text; the reference says the latter
+<em>"trusts the caller to pass the reviewer's own words"</em>
+(<code>docs/reference.md:111-113</code>).</p>
+<p><strong>Network exposure is gated.</strong> The streamable-HTTP
+transport refuses to start without a bearer token
+(<code>src/kg_mcp/config.py:124-134</code>), compares every configured
+token in constant time, and binds the matching grant's groups to the
+request (<code>src/kg_mcp/server.py:487-542</code>). A token may not
+grant a group outside <code>graph.groups</code>, and on single-file
+Ladybug it may not grant a subset at all, because that layout cannot
+isolate one (<code>src/kg_mcp/config.py:302-320</code>). stdio carries
+no token, and its reads are bounded by <code>graph.groups</code>
+alone.</p>
+<p><strong>Scope is a key on Neo4j, a database on FalkorDB, a file or
+nothing on Ladybug.</strong> <code>allowed_groups</code> returns
+<code>None</code> for any Ladybug read
+(<code>src/kg_mcp/config.py:345-354</code>), and
+<code>group_scopes</code> sweeps the empty group too
+(<code>src/kg_mcp/queries.py:16-26</code>). On the single-file layout,
+<code>kg ask q alpha</code> therefore searches every group's facts,
+while the payload reports <code>groups: ["alpha"]</code>. The README's
+multi-user example uses the per-group layout, where a read opens only
+its group's file.</p>
+<p><strong>Nothing deletes.</strong> No path removes an episode, node or
+edge (Recorded searches). A wrong fact is ended and stays retrievable
+through history reads; a fact containing personal data has no erasure
+path in this package.</p>
+<p><strong><code>trust_state</code> is withheld: the status is on the
+queue, not the memory.</strong> A proposal is pending, approved or
+rejected, and the drain lands only approved items
+(<code>src/kg_mcp/workspace.py:387-423</code>). Once it lands, the graph
+fact carries no status, and nothing in the graph can later mark it
+doubted or rejected; retirement is the validity window instead. The
+staging is what earns <code>human_review</code>.</p>
+<p><strong>Audit: withheld, and the near-miss is close.</strong>
+<code>archive.jsonl</code> is only ever appended
+(<code>src/kg_mcp/workspace.py:375-384</code>) and holds every rejected
+and fully drained proposal with its decision time, episodes and retired
+edges. <code>ingest-receipts.jsonl</code> holds every episode
+<code>kg-ingest</code> landed. Three gaps keep it from being a record of
+mutations. Restore writes the graph and appends nothing
+(<code>src/kg_mcp/restore.py:187-236</code>). The edges an extraction
+ends are recorded nowhere, which
+<code>src/kg_mcp/queries.py:265-268</code> says outright. And approval
+rewrites <code>pending.jsonl</code> in place
+(<code>src/kg_mcp/workspace.py:76-79</code>), under a module docstring
+that reads <em>"Append-only proposal queue"</em> (<code>:1</code>).</p>
+<p><strong>Restore may undo a retirement.</strong> A snapshot taken
+before a retirement carries the edge with <code>invalid_at</code> empty,
+and restore saves each record by its original uuid
+(<code>src/kg_mcp/restore.py:4-7</code>). Whether graphiti-core's save
+overwrites the stored <code>invalid_at</code> was not checked in the
+engine.</p>
+<p><strong>Embedder drift is refused rather than mixed.</strong> The
+first write records the embedder, later writes must match under the same
+lock, and <code>kg doctor</code> compares the configuration to the
+record (<code>src/kg_mcp/fingerprint.py:1-12</code>,
+<code>src/kg_mcp/runtime.py:430-454</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite pins the queue's contract closely: every proposal waits
+without a rule, an inference cannot be ruled, changed words unbind an
+approval, an approved item can be rejected until claimed, a partly
+drained bundle cannot, and a drain skips an item rejected after it read
+the queue (<code>tests/test_v09_release.py:48-261</code>). The rejection
+gate has a positive control: the acknowledged rewording, a different
+value and a different subject are all accepted
+(<code>tests/test_v07_release.py:179-195</code>).</p>
+<p><code>negative_eval</code> rests on two read-path cases.
+<code>current_edges</code> over three edges returns exactly the two
+current ones and counts the ended one
+(<code>tests/test_v04_release.py:137-148</code>). A token for Alice
+reads a per-group layout holding Alice's and Bob's facts and gets
+exactly Alice's, and Bob's file is never opened
+(<code>tests/test_v05_multi_user.py:229-254</code>); that case skips
+without Ladybug's search extensions.</p>
+<p>The Neo4j group filter is tested by the Lucene string sent, not by a
+query against a populated database
+(<code>tests/test_neo4j_group_filter.py:42-54</code>). No committed case
+exercises the drain's extraction against a real model, so the
+collateral-invalidation risk in section 2 has only the published run in
+<code>docs/local-demo-results.md</code> behind it. That document reports
+timings from one machine and one synthetic fixture and says it is not a
+benchmark. No paper is cited in the tree. I installed, built and ran
+nothing.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep every write verb off the agent's tool surface and
+assert it.</strong> A test of the exact registry plus a runtime check
+for forbidden substrings catches the regression that adds one.</li>
+<li><strong>Bind an approval to a digest of what was approved.</strong>
+An edit after approval then fails the drain instead of landing
+unreviewed text.</li>
+<li><strong>Gate a proposal against rejected text by word overlap, and
+make the override cost a person.</strong> The acknowledgement must name
+the rejection, and it disables auto-approval.</li>
+<li><strong>Retire named edges deterministically, with both
+clocks.</strong> A correction that needs no model is the one a reviewer
+can predict.</li>
+<li><strong>Distinct exit codes per refusal,</strong> so an agent learns
+why it was refused without reading prose.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Approving the input to an LLM writer.</strong> If extraction
+decides what a fact ends, show the reviewer the planned edge changes, or
+stage against a copy of the live graph and diff it.</li>
+<li><strong>An unkeyed digest as an approval token.</strong> It proves
+the content did not change, not that a person approved it.</li>
+<li><strong>Accepting a scope argument on a backend that ignores
+it,</strong> and echoing it back in the response as if it held.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer or a small team who wants an existing
+Graphiti graph readable by agents, and wants nothing to enter it without
+someone running a command. The review is real against an agent confined
+to MCP. It is a convention against one with a shell. Teams needing
+erasure, an audit trail of what extraction changed, or tenant isolation
+on the embedded backend should not adopt it as is. Anyone wanting
+automatic memory from conversation should look elsewhere: nothing here
+captures a session.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does graphiti-core 0.30.2's <code>EntityEdge.save</code> overwrite
+<code>invalid_at</code> and <code>expired_at</code>, so that restoring
+an older snapshot reopens a retired fact?</li>
+<li>Could the drain's dry run show which edges an extraction would end,
+by staging against a copy of the live graph?</li>
+<li>Is the <code>said</code> auto-approve rule used in practice, and by
+which caller?</li>
+<li>Should approval record an approver, or refuse without an interactive
+terminal?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/kg_mcp/runtime.py</code> (<code>_graph_driver</code>,
+<code>build_graphiti</code>, <code>writing</code>,
+<code>parenthesize_group_filter</code>),
+<code>src/kg_mcp/ladybug.py</code>, <code>src/kg_mcp/config.py</code>,
+<code>src/kg_mcp/fingerprint.py</code>,
+<code>src/kg_mcp/write_lock.py</code>.</li>
+<li><strong>Write path:</strong> <code>src/kg_mcp/workspace.py</code>
+(<code>file_facts</code>, <code>retire_facts</code>,
+<code>_human_set_status</code>, <code>drain</code>,
+<code>_drain_approved</code>), <code>src/kg_mcp/gates.py</code>,
+<code>src/kg_mcp/ingest.py</code> (<code>ingest_records</code>,
+<code>retire_edges</code>, <code>stage_extraction</code>),
+<code>src/kg_mcp/review.py</code>, <code>src/kg_mcp/restore.py</code>,
+<code>src/kg_mcp/dedup.py</code>.</li>
+<li><strong>Retrieval path:</strong> <code>src/kg_mcp/queries.py</code>,
+<code>src/kg_mcp/retrieval.py</code>,
+<code>src/kg_mcp/reranker.py</code>.</li>
+<li><strong>MCP and CLI:</strong> <code>src/kg_mcp/server.py</code>,
+<code>src/kg_mcp/cli.py</code>, <code>src/kg_mcp/verify.py</code>,
+<code>server.json</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_server.py</code>,
+<code>tests/test_v04_release.py</code>,
+<code>tests/test_v05_multi_user.py</code>,
+<code>tests/test_v07_release.py</code>,
+<code>tests/test_v08_release.py</code>,
+<code>tests/test_v09_release.py</code>,
+<code>tests/test_neo4j_group_filter.py</code>,
+<code>tests/test_retraction_history.py</code>.</li>
+<li><strong>Not read:</strong> graphiti-core 0.30.2 itself;
+<code>src/kg_mcp/demo.py</code>, <code>doctor.py</code>,
+<code>attributes.py</code> and <code>export.py</code> beyond their
+headers.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the root of the checkout at the pinned revision. Each
+pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'isatty|getpass|/dev/tty'</code> — no match;
+control <code>git grep -c -E 'FileLock' -- src</code> matches in three
+files.</li>
+<li><code>git grep -n -i -w -E 'reviewer_id|approved_by|actor|getuser|USER' -- src</code>
+— two docstring words, no approver field;
+<code>git grep -n 'decided_by' -- src/kg_mcp/workspace.py</code> —
+written at <code>:305</code> (policy rule) and <code>:416</code>
+(rejection), read at <code>:488</code>, <code>:724</code>,
+<code>:771</code>.</li>
+<li><code>git grep -n -E 'rejected_for|rejected_matches' -- src</code> —
+<code>gates.py:89</code> and <code>workspace.py</code> only;
+<code>ingest.py</code> does not call the gate.</li>
+<li><code>git grep -n -E 'append_locked|_append\(' -- src</code> —
+<code>workspace.py</code> and <code>ingest.py</code> only; nothing in
+<code>restore.py</code>.</li>
+<li><code>git grep -n 'archive.jsonl' -- src</code> — two reads and one
+append (<code>workspace.py:381</code>); no rewrite.</li>
+<li><code>git grep -n -i -E 'delete|DETACH|remove_episode' -- src</code>
+— index rebuild, a temporary file and the <code>verify.py</code>
+forbidden list; no graph deletion.</li>
+<li><code>git grep -n -E 'expired_at *=|expired_at=' -- src</code> —
+<code>ingest.py:569</code> only.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org|CITATION'</code> — a
+test attribute named <code>citation</code>; no paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/renezander030/graphiti-local/commit/9315572c97edacbbd822ecf8e41463ca082c1299"><code class="commit-id" title="9315572c97edacbbd822ecf8e41463ca082c1299">9315572c…</code></a>
+— first report, at the commit after the 0.12.0 release that stops
+repairing a Responses-mode answer cut off at the output ceiling, dated
+24 November 2026. Five marks; <code>trust_state</code> and
+<code>audit_log</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: one auto-run surface, <code>server.json</code>, an MCP registry
+manifest launching the PyPI package over stdio; a committed
+<code>uv.lock</code>; nothing inside the cooldown, no build-time
+execution and no unpinned surface. Read only; nothing installed, built
+or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -1030,6 +1030,19 @@ an identity whose kind defaults to <code>human</code>
 passes a caller's <code>integrity</code> and <code>assertedBy</code>
 through (<code>packages/cli/src/server.ts:970-979</code>). A gateway is
 only as strict as the identity it is handed.</p>
+<p><a href="../../systems/graphiti-local/">Graphiti Local</a> puts the
+gateway in front of an LLM writer, so it governs the input and not the
+mutation. The agent's MCP surface has no write verb, a proposal passes
+deterministic gates, and <code>kg-workspace approve</code> binds the
+approval to a SHA-256 of the proposal's content before a drain lands it
+(<code>src/kg_mcp/workspace.py:230-298</code>, <code>:493-520</code>).
+The drain then hands the approved sentence to graphiti-core's
+extraction, which may end existing facts the reviewer never saw, and the
+dry run shows only the episode body (<code>workspace.py:478-490</code>).
+The project's published run records a small model ending an unrelated
+fact that way (<code>docs/local-demo-results.md:109-111</code>).
+<code>kg-ingest --apply</code> reaches the same writer with no gateway
+at all.</p>
 <p><a href="../../systems/agora-kb/">Agora KB</a> puts the model inside
 the gateway rather than in front of it. Every capture is an immutable
 inbox event, and only the curator writes the wiki: a model's plan in six

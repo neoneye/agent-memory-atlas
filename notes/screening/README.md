@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1054 of 1055 screened at the report's current pin.**
+**Progress: 1055 of 1056 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 512 |
+| Repositories with an auto-run surface (`RUNS`) | 513 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 470 |
 | Repositories with build-time execution (`EXEC`) | 749 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -221,6 +221,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`goodmemory`](../../content/systems/goodmemory.md) | `server.json` |
 | [`graft`](../../content/systems/graft.md) | `.claude-plugin/`, `.gitmodules`, `plugins/graft/.claude-plugin/plugin.json`, `plugins/graft/hooks/`, `plugins/graft/hooks/hooks.json` |
 | [`graphicle`](../../content/systems/graphicle.md) | `server.json` |
+| [`graphiti-local`](../../content/systems/graphiti-local.md) | `server.json` |
 | [`graphnosis`](../../content/systems/graphnosis.md) | `.githooks/` |
 | [`graqle`](../../content/systems/graqle.md) | `.claude-plugin/`, `plugins/claude-code/graqle/.claude-plugin/plugin.json`, `plugins/claude-code/graqle/hooks/`, `plugins/claude-code/graqle/hooks/hooks.json`, `server.json` |
 | [`graymatter`](../../content/systems/graymatter.md) | `.mcp.json`, `server.json`, `smithery.yaml` |
