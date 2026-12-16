@@ -1842,6 +1842,22 @@ result object's <code>cwd</code> and <code>path</code> are not in
 repository arrives with nothing to say so. <code>search_sessions</code>,
 the coarser tool beside it, does return the cwd
 (<code>:82-90</code>).</p>
+<p><a href="../../systems/dsh-session-recall/">dsh-session-recall</a>
+applies the same cwd key on three read paths and adds a second key that
+empties the first. The indexed search sends a <code>cwd</code> session
+filter to the harness, and the CJK substring scan and the degraded
+raw-log scan compare each session header's normalised cwd themselves, so
+the fallbacks do not widen when the index fails
+(<code>src/tool.ts:605-608</code>, <code>:276-280</code>,
+<code>src/resilient.ts:385-386</code>). A test on real log files
+requires the other project's session absent from the scoped scan and
+present from the widened one on the same store
+(<code>test/resilient.test.ts:121-126</code>). The second key is the
+caller's fork and delegation lineage, on by default
+(<code>src/config.ts:154</code>), which drops every independent earlier
+conversation in the same project; and both keys are applied to a page
+the backend already cut, so a scoped page can be empty while matches sit
+on the next one (<code>src/tool.ts:612-614</code>).</p>
 <p><a href="../../systems/mebular/">Mebular</a> scopes one surface of
 two and keys it on a name the caller gives. Every node stores a
 namespace; the capability API defaults a read to <code>user</code>, the

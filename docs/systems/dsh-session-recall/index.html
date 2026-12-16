@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A DeepSeek Harness plugin that
+turns on a persistent FTS5 index over past session transcripts and gives
+the model one scoped, read-only recall tool.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="dsh-session-recall — Agent Memory Atlas">
+    <meta property="og:description" content="A DeepSeek Harness plugin
+that turns on a persistent FTS5 index over past session transcripts and
+gives the model one scoped, read-only recall tool.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="dsh-session-recall — Agent Memory Atlas">
+    <meta name="twitter:description" content="A DeepSeek Harness plugin
+that turns on a persistent FTS5 index over past session transcripts and
+gives the model one scoped, read-only recall tool.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>dsh-session-recall — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "dsh-session-recall",
+      "description": "A DeepSeek Harness plugin that turns on a persistent FTS5 index over past session transcripts and gives the model one scoped, read-only recall tool.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A recall tool over DeepSeek Harness
+transcripts whose default hides every earlier conversation</p>
+          <h1>dsh-session-recall</h1>
+          <p class="document-deck">A DeepSeek Harness plugin that turns
+on a persistent FTS5 index over past session transcripts and gives the
+model one scoped, read-only recall tool.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/kittimzhe/dsh-session-recall">
+              <span>Source</span>
+              <strong>kittimzhe/dsh-session-recall</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/kittimzhe/dsh-session-recall/commit/c1297997c24d0a46af3278cb372b1e1438fbb9a0" title="c1297997c24d0a46af3278cb372b1e1438fbb9a0">
+              <span>Analyzed revision</span>
+              <code>c1297997…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/kittimzhe--dsh-session-recall" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>kittimzhe--dsh-session-recall</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>2,146
+lines of TypeScript in 11 files under src, of which src/tool.ts is 709
+and the degraded scan in src/resilient.ts 461; 2,367 lines of tests in
+10 files</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>40
+commits from 25 August to 3 December 2026, 34 by kittimzhe, five by
+mengzhe gan and one by varshith84; version 0.10.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>186
+vitest cases in 10 files, run in CI on Node 20 and 22; the tool's cases
+run against a fake sessionQuery engine, the degraded scan's against real
+log files in a temporary DSH_HOME</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>dsh-session-recall is a <a href="../deepseek-harness/">DeepSeek
+Harness</a> plugin that makes the harness's own session logs searchable
+by the model. Its bundle patch turns on the harness's FTS5 index, which
+every shipped profile leaves off and in memory, and moves it to disk. It
+registers one read-only tool, <code>recall</code>. The notable part is
+that the project-directory boundary is enforced on all three retrieval
+paths and tested on real log files. The weak part is that a second
+filter, on by default since 14 September 2026, keeps only the caller's
+own fork and delegation tree. That drops every independent earlier
+conversation, which is the use case the README leads with.</p>
+<p>The plugin stores nothing and extracts nothing. It owns no schema:
+the session format, the index and the cwd filter on the indexed path are
+the harness's, and the plugin's job is to compose them, constrain the
+caller and render the result. No paper is cited, and the README's
+benchmark table has no committed script or corpus behind it.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory here is a transcript event the harness already wrote: a user
+message, an assistant message, a tool call or a tool result in one
+session's append-only log. Nothing becomes a belief, so nothing has a
+state. A hit is a pointer: session id, its best-matching event and a
+snippet, plus the newest report <code>dsh-session-export</code> wrote
+for that session if one exists (<code>src/tool.ts:200-212</code>,
+<code>src/artifacts.ts:88-113</code>). The tool description tells the
+model that the tool <em>"only points at history, it does not resume
+sessions"</em> (<code>src/tool.ts:113</code>).</p>
+<p>An event stops being returned in three ways, none of which this tree
+causes. It falls outside the caller's scope. A newer, better-ranked hit
+pushes it off the page. Or the harness's compaction shadows it, which
+per the <a href="../deepseek-harness/">DeepSeek Harness report</a> keeps
+it searchable as <code>shadowed</code>. The plugin copies
+<code>seq</code>, <code>type</code>, <code>time</code> and
+<code>snippet</code> from each hit and drops the harness's
+<code>surface</code> field (<code>src/tool.ts:210</code>), so the model
+cannot tell a compacted-away event from one still in its context.</p>
+<p>The one field that sounds epistemic is
+<code>reportFreshness.stale</code>. It describes an exported report, not
+the event: <code>true</code> when the report predates the matched event,
+and the code explains why <code>false</code> proves nothing
+(<code>src/artifacts.ts:132-147</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every recall call passes a lineage cut and a cwd cut before the index, and the same cuts are re-applied on each fallback path</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every recall call passes a lineage cut and a cwd cut before the index, and the same cuts are re-applied on each fallback path
+flowchart TD
+  call[&quot;recall query&lt;br/&gt;from the model&quot;]
+  call --&gt; lin{&quot;callerTreeOnly&lt;br/&gt;true by default&quot;}
+  lin --&gt;|&quot;trace succeeds&quot;| tree[&quot;allowed ids =&lt;br/&gt;caller&#39;s fork and&lt;br/&gt;delegation tree&quot;]
+  lin --&gt;|&quot;trace throws&quot;| pol{&quot;lineageFailurePolicy&quot;}
+  pol --&gt;|&quot;open, default&quot;| any[&quot;no lineage cut&quot;]
+  pol --&gt;|&quot;closed&quot;| refuse[&quot;empty result&lt;br/&gt;with a hint&quot;]
+  tree --&gt; wide
+  any --&gt; wide
+  wide{&quot;all_projects&lt;br/&gt;granted?&quot;}
+  wide --&gt;|&quot;no, deny,&lt;br/&gt;or not approved&quot;| cwd[&quot;request carries&lt;br/&gt;sessionFilters cwd&quot;]
+  wide --&gt;|&quot;allow, or user&lt;br/&gt;approved once&quot;| nocwd[&quot;no cwd filter&quot;]
+  cwd --&gt; fts[&quot;harness FTS5 index&lt;br/&gt;one page of limit hits&quot;]
+  nocwd --&gt; fts
+  fts --&gt; post[&quot;page post-filters:&lt;br/&gt;allow and deny lists,&lt;br/&gt;lineage set, since_days,&lt;br/&gt;tools, errors_only&quot;]
+  post --&gt; cjk{&quot;zero hits and&lt;br/&gt;CJK query?&quot;}
+  cjk --&gt;|&quot;yes&quot;| scan[&quot;substring scan,&lt;br/&gt;newest 50 sessions,&lt;br/&gt;cwd checked here&quot;]
+  cjk --&gt;|&quot;no&quot;| out
+  scan --&gt; out[&quot;optional redaction,&lt;br/&gt;export path attached,&lt;br/&gt;text to the model&quot;]
+  fts -.-&gt;|&quot;PERSISTENCE_FAILED&quot;| raw[&quot;raw scan of&lt;br/&gt;DSH_HOME/sessions logs,&lt;br/&gt;cwd checked per header&quot;]
+  raw --&gt; out</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package is a Cordis plugin named <code>session-recall</code> that
+injects the harness's <code>tools</code> and <code>sessionQuery</code>
+services (<code>src/index.ts:22-23</code>). <code>apply</code> registers
+the tool and, when the host exposes a skill registry, an embedded skill,
+inside one effect so teardown runs in reverse
+(<code>src/index.ts:73-82</code>). An optional <code>approval</code>
+service is read with <code>ctx.get</code> for the confirm policy, and
+its absence fails closed (<code>src/index.ts:52-64</code>).</p>
+<p><code>cordis.patch.yml</code> is the other half. Applied after the
+shipped bundle layers, it overrides the
+<code>session-query-sqlite</code> row to
+<code>openAt: first-search</code> and a path of
+<code>DSH_HOME/session-recall/index.db</code>, and inserts the plugin
+row (<code>cordis.patch.yml:16-23</code>). Without the override, search
+calls fail with <code>SESSION_QUERY_SEARCH_DISABLED</code>, and the
+tool's hint explains the two keys
+(<code>src/tool.ts:129-134</code>).</p>
+<p>The degraded mode, <code>src/resilient.ts</code>, reads
+<code>DSH_HOME/sessions/&lt;workspace&gt;/&lt;id&gt;/</code> directly.
+It decompresses <code>session.jsonl.zstd</code> with the bundled pure-JS
+<code>fzstd</code>, or reads <code>session.jsonl</code> plain
+(<code>src/resilient.ts:46-49</code>, <code>:218-238</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides the harness. No model call and no API key is
+involved in recall. Install is
+<code>dsh plugin --profile web add dsh-session-recall</code>, and the
+first search builds the index from every durable log. The README
+measures that at about 4.7 s for 49.7 MB of compressed logs, inside the
+tool's timeout; the timeout in code is 30 s
+(<code>src/tool.ts:446</code>). The index is single-writer SQLite, so
+one process owns it (README.md:227). The store is the harness's:
+repairable by deleting the index file, since the logs are the
+source.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> None in this tree. The harness writes the
+logs and maintains the index; <code>git grep</code> finds no
+file-writing call under <code>src</code>.</li>
+<li><strong>Scope resolution.</strong> <code>execute</code> normalises
+the calling agent's <code>session.header.cwd</code> and reads its
+session id (<code>src/tool.ts:468-474</code>). With
+<code>callerTreeOnly</code> on, it calls <code>traceSession</code> on
+that id and collects ancestors, self and descendants into
+<code>allowedIds</code> (<code>:477-489</code>, <code>:80-92</code>).
+<code>all_projects</code> is honoured under
+<code>allProjectsPolicy</code> <code>allow</code>, ignored under
+<code>deny</code>, and put to the approval seam under
+<code>confirm</code>, where only <code>allowed-once</code> widens
+(<code>:492-503</code>, <code>:434-441</code>). A calling cwd the allow
+or deny list refuses returns an empty result before any search
+(<code>:506-518</code>).</li>
+<li><strong>Indexed retrieval.</strong> The request is
+<code>{query, limit}</code> plus a <code>cwd</code> session filter
+unless widened (<code>src/tool.ts:605-608</code>). Titles are fetched as
+a best-effort batch (<code>:182-198</code>). The page is then re-ranked,
+cut by the allow and deny lists, cut to <code>allowedIds</code>, and cut
+by the dimension filters (<code>:610-614</code>).</li>
+<li><strong>CJK fallback.</strong> On zero hits for a query containing
+CJK, <code>cjkScanSessions</code> lists every session, keeps those whose
+normalised cwd equals the caller's, applies the allow and deny lists,
+sorts newest first, takes <code>cjkFallbackScanMax</code> (default 50)
+and probes each with <code>filterEvents</code> text clauses, eight at a
+time (<code>src/tool.ts:266-311</code>).</li>
+<li><strong>Degraded mode.</strong> An error coded
+<code>SESSION_QUERY_PERSISTENCE_FAILED</code> triggers
+<code>rawScanSessions</code> (<code>src/tool.ts:645-687</code>). It
+lists session directories newest by mtime, reads only the header line
+through the streaming decompressor, applies session id, cwd and age
+filters, skips logs over <code>rawScanMaxSessionBytes</code>, and parses
+only logs whose bytes contain every term
+(<code>src/resilient.ts:371-398</code>). It stops on
+<code>maxSessions</code> or a 20 s wall clock and reports the coverage
+(<code>:373-376</code>, <code>src/tool.ts:676-678</code>).</li>
+<li><strong>Context assembly.</strong> <code>renderRecallText</code>
+writes one header line, three lines per hit and any cursor and hint
+(<code>src/render.ts</code>). Redaction runs last, over titles and
+snippets only (<code>src/tool.ts:411-426</code>).</li>
+<li><strong>Skill.</strong> <code>RETROSPECTIVE_SKILL</code> is a
+Markdown body teaching the model to chain <code>recall</code>,
+<code>/transcript</code> and <code>/eval</code>
+(<code>src/skill.ts:57-93</code>).</li>
+<li><strong>Tests.</strong> <code>test/tool.test.ts</code> (65 cases)
+against a fake engine; <code>test/resilient.test.ts</code> (11) against
+fixture logs in a temporary <code>DSH_HOME</code>;
+<code>test/patch.test.ts</code> parses the shipped patch.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>RecallItem   sessionId, id8, title?, createdAt, cwd?, live, persisted,
+             artifactPath?, reportFreshness? {exportedAt?, stale?},
+             bestMatch {seq, type, time, snippet}
+RecallResult query, scope {cwd, allProjects, sessionId}, count, hasMore,
+             items, nextCursor, hint, redacted, diagnostics?
+             diagnostics.source: fts | cjk-fallback | session-scan | raw-scan</code></pre>
+<p>The types are in <code>src/types.ts:4-45</code> and the declared
+output schema in <code>src/tool.ts:315-377</code>. There is no record of
+the plugin's own: no id, no version, no provenance beyond the session id
+and event sequence number, which are the harness's. Scope comes from the
+session header's <code>cwd</code> and from the harness's
+<code>parent_session</code> lineage, both written by the harness at
+session start. Nothing in the tree separates episodic from semantic
+content, because there is only one kind.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is lexical and deterministic. FTS5 with the
+<code>unicode61</code> tokenizer matches whole tokens, so a CJK run is
+one token and a short Chinese phrase inside a sentence never matches.
+The substring scan exists for that case, and it ANDs
+whitespace-separated terms so <code>简历 模板</code> recovers
+<code>简历模板</code> (<code>src/tool.ts:238-241</code>). The raw scan
+uses the same rule: ASCII terms on word boundaries, CJK as substrings
+(<code>src/resilient.ts:168-181</code>).</p>
+<p>Ranking is the backend's order unless configured.
+<code>recencyHalfLifeDays</code> multiplies <code>1/rank</code> by
+<code>0.5^(age/halfLife)</code>, and <code>pinnedCwds</code> floats a
+project's hits first (<code>src/rank.ts:46-82</code>). Both apply to one
+page, which the README states (README.md:221).</p>
+<p><strong>Every cut runs after the backend has cut the page.</strong>
+The request carries <code>limit</code> (default 5), and the lineage set,
+the allow and deny lists, <code>since_days</code>, <code>tools</code>
+and <code>errors_only</code> all filter the hits that came back
+(<code>src/tool.ts:605-614</code>). A page can therefore empty while
+<code>hasMore</code> is true and matches sit on later pages. Under the
+default lineage cut this is the common case: five same-project hits from
+other conversations, all dropped, with a cursor.</p>
+<p><strong>The two paths filter on different evidence.</strong> On the
+indexed path <code>tools</code> matches the snippet text of a
+<code>tool/*</code> event, and <code>errors_only</code> matches
+<code>[error]</code>, <code>error</code> or <code>failed</code> in the
+snippet (<code>src/tool.ts:59-75</code>). On the raw scan both use the
+tool name from the call and the result's <code>isError</code> flag
+(<code>src/resilient.ts:427-432</code>). The tool description promises
+the tool name (<code>src/tool.ts:115</code>).</p>
+<p>The output is bounded: at most <code>maxLimit</code> (default 10,
+ceiling 25) hits of three lines each, snippets clipped to 120 characters
+(<code>src/config.ts:94-95</code>, <code>src/render.ts</code>).
+Retrieval is tool-mediated only; nothing is injected unasked.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The plugin writes nothing. Session events are written by the harness
+as they happen, and the index is reconciled incrementally at the next
+search, so a new event is retrievable by the next <code>recall</code>
+call. The README states that the first search walks every durable log.
+The degraded scan excludes live, unpersisted sessions
+(<code>src/resilient.ts:379</code>). No background pass exists, and no
+model is called anywhere in the tree. Recall blocks the agent's turn for
+the search, up to the 30 s tool timeout.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The model holds one tool with eight arguments: <code>query</code>,
+<code>session_id</code>, <code>all_projects</code>, <code>limit</code>,
+<code>cursor</code>, <code>since_days</code>, <code>tools</code> and
+<code>errors_only</code> (<code>src/tool.ts:448-457</code>). It is
+marked concurrency-safe. The result renders as a search card in the web
+UI (<code>:690-707</code>).</p>
+<p>The embedded skill is the agency. It tells the model to call
+<code>recall</code> whenever the user points at past work, then
+<code>/transcript</code> or <code>transcript_export</code>, then
+<code>/eval</code>, and to cite the report path and session id with
+every claim (<code>src/skill.ts:62-92</code>). It says the default scope
+is the current project directory (<code>:69</code>). Neither the skill,
+the tool description nor either README mentions the lineage cut.</p>
+<p>Adapting this to another harness means replacing
+<code>RecallQueryEngine</code>, a six-method structural interface
+(<code>src/tool.ts:97-105</code>). The scope logic does not depend on
+the harness beyond a cwd on each session header and a lineage trace.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The cwd boundary is enforced on every retrieval path, and the
+re-implementation is the point.</strong> The indexed path asks the
+backend for it. The CJK scan and the raw scan implement it themselves,
+on normalised paths, so <code>/proj/</code> and
+<code>/proj/../proj</code> are one directory
+(<code>src/tool.ts:277-280</code>,
+<code>src/resilient.ts:385-386</code>,
+<code>src/config.ts:129-133</code>). The fallbacks therefore do not
+widen the scope when the index fails. One gap is shared: a calling agent
+with no cwd gets no filter on any path, which a test asserts
+(<code>test/tool.test.ts:350-354</code>). The harness's own history
+tools refuse in that case, per the <a
+href="../deepseek-harness/">DeepSeek Harness report</a>.</p>
+<p><strong>The lineage cut is on by default and not documented where an
+operator looks.</strong> <code>callerTreeOnly</code> defaults to
+<code>true</code> (<code>src/config.ts:154</code>), and the config
+comment states the effect: <em>"other agents in the same project are
+invisible unless this is set to <code>false</code>"</em>
+(<code>:45-48</code>). The test of that default drops a same-project
+sibling session and keeps the caller's own
+(<code>test/tool.test.ts:820-838</code>). Lineage in the harness is a
+fork or delegation parent, per the <a
+href="../deepseek-harness/">DeepSeek Harness report</a>, so a
+conversation started fresh shares no tree with an earlier one. The
+README's examples of what to ask need
+<code>callerTreeOnly: false</code>, and the key appears in neither
+README; nearly every tool test sets it to <code>false</code>. When the
+trace fails, <code>lineageFailurePolicy</code> defaults to
+<code>open</code> and the cut is skipped
+(<code>src/tool.ts:483-488</code>), which README.md:187 documents.</p>
+<p><strong>The confirm policy asks a person through the harness's
+approval seam.</strong> <code>allowed-once</code> is the only grant, and
+an absent service, an absent agent or a throwing answerer each count as
+<code>unavailable</code> (<code>src/tool.ts:434-441</code>,
+<code>src/index.ts:52-64</code>). It gates a read widening, not a
+memory.</p>
+<p><strong>Redaction is off by default and regex-shaped.</strong> Four
+rules cover private-key blocks, bearer tokens, prefixed API keys and
+email addresses (<code>src/redact.ts:24-37</code>). With the default
+<code>off</code>, a secret pasted into an earlier session is returned
+verbatim, which the README says (README.md:228).</p>
+<p><strong>The degraded mode is honest about coverage.</strong> A
+corrupt line or log is skipped and counted, and the hint names
+unreadable and oversized logs and the share of the store the budget
+reached (<code>src/tool.ts:676-678</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>There are 186 cases in 10 files, matching the CHANGELOG's count
+(CHANGELOG.md:9), run on Node 20 and 22 by
+<code>.github/workflows/test.yml</code>. I ran none of them.</p>
+<p>The strongest are in <code>test/resilient.test.ts</code>. The fixture
+writes seven session logs into a temporary <code>DSH_HOME</code>: two
+projects, a poisoned v2 subagent descriptor, a garbage line, an old
+session, a failed bash call and corrupt zstd bytes
+(<code>:50-92</code>). The scope case asserts the other project's
+session absent from the scoped scan and present with
+<code>allProjects</code> on the same store (<code>:121-126</code>), and
+the tool in degraded mode is asserted to keep it out
+(<code>:194-197</code>). That pairing rules out an empty result passing
+the test.</p>
+<p>The tool cases run against a fake engine that applies no cwd filter
+of its own. They assert the plugin's own cuts: a denylisted hit dropped
+beside a kept one (<code>test/tool.test.ts:562-567</code>), the denylist
+honoured in the CJK scan (<code>:591-598</code>), the lineage cut
+(<code>:820-838</code>), and fail-closed refusal before any search
+(<code>:884-894</code>). Whether the backend applies the
+<code>cwd</code> session filter is asserted only as the request's shape
+(<code>:323-336</code>). The README's benchmark, 31 sessions and 187,706
+events with warm latencies, has no committed script or corpus.</p>
+<p>Missing tests: a populated case under the default config where an
+independent earlier session in the same project is expected; and
+agreement between the indexed and raw paths on <code>tools</code> and
+<code>errors_only</code>.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Re-implement the scope check on every fallback
+path.</strong> A fallback that bypasses the index must not also bypass
+the boundary the index enforced.</li>
+<li><strong>Pair each exclusion test with the same query
+widened.</strong> The other project absent when scoped and present when
+widened, on one fixture.</li>
+<li><strong>Read the header before the body.</strong> A streaming read
+of one line per log makes a scope filter cheap enough to run over a
+whole store.</li>
+<li><strong>Return the engine that produced a hit and the coverage of a
+partial scan,</strong> so the model can say what it did not search.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Post-filtering a page the backend already cut.</strong> Push
+every predicate into the request, or keep fetching until the page
+fills.</li>
+<li><strong>A default that empties the headline use case.</strong> An
+authorisation cut that is on by default belongs in the README, the tool
+description and the skill.</li>
+<li><strong>Dropping the field that says whether an event is still
+current.</strong> A compacted-away event is evidence of something; the
+reader should know which.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a DeepSeek Harness user who wants verbatim recall of
+earlier sessions in the same project and is willing to set
+<code>callerTreeOnly: false</code>. It needs no model, no key and no
+service, and it is small enough to read in an afternoon. It is a search
+layer, not a memory: nothing is learned, corrected or forgotten. Anyone
+who needs a fact to stop being returned once it is wrong, or a store
+shared between people, should look elsewhere.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the default <code>callerTreeOnly: true</code> intended for
+multi-agent deployments only, and would a fresh conversation resumed
+from an earlier one share its lineage in the harness?</li>
+<li>Should <code>bestMatch</code> carry the harness's
+<code>surface</code>, so a shadowed event is labelled?</li>
+<li>Will <code>tools</code> and <code>errors_only</code> on the indexed
+path move to event metadata, as the raw scan already does?</li>
+<li>Is the README's benchmark corpus or script available anywhere?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Plugin entry and patch:</strong> <code>src/index.ts</code>,
+<code>cordis.patch.yml</code>.</li>
+<li><strong>Tool, scope and fallbacks:</strong> <code>src/tool.ts</code>
+(<code>createRecallTool</code>, <code>applyDimensionFilters</code>,
+<code>collectLineageIds</code>, <code>cjkScanSessions</code>),
+<code>src/config.ts</code> (<code>normalizeRecallConfig</code>,
+<code>cwdAllowed</code>, <code>normalizeCwdPath</code>).</li>
+<li><strong>Degraded mode:</strong> <code>src/resilient.ts</code>
+(<code>rawScanSessions</code>, <code>readSessionHeaderStreaming</code>,
+<code>isIndexOutage</code>).</li>
+<li><strong>Ranking, redaction, rendering:</strong>
+<code>src/rank.ts</code>, <code>src/redact.ts</code>,
+<code>src/render.ts</code>, <code>src/util.ts</code>.</li>
+<li><strong>Evidence handoff and skill:</strong>
+<code>src/artifacts.ts</code>, <code>src/skill.ts</code>.</li>
+<li><strong>Tests:</strong> <code>test/tool.test.ts</code>,
+<code>test/resilient.test.ts</code>, <code>test/config.test.ts</code>,
+<code>test/patch.test.ts</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -E 'writeFile|writeSync|appendFile|mkdir|unlink|rmSync|renameSync' -- src</code>
+— no match; control
+<code>git grep -c -E 'readFileSync|readdirSync' -- src</code> — 4 in
+<code>resilient.ts</code>, 2 in <code>tool.ts</code>.</li>
+<li><code>git grep -n -E 'callerTreeOnly' -- README.md README.zh.md CONTRIBUTING.md src/skill.ts</code>
+— no match; control
+<code>git grep -c 'callerTreeOnly' -- src/config.ts</code> — 5.</li>
+<li><code>git grep -n 'surface' -- src/tool.ts src/types.ts src/resilient.ts</code>
+— two comments, no field; control
+<code>git grep -c 'bestMatch' -- src/tool.ts</code> — 13.</li>
+<li><code>git grep -n -E 'sessionFilters' -- src</code> — one site,
+<code>src/tool.ts:606</code>.</li>
+<li><code>git ls-files | grep -c -i -E 'bench|eval'</code> — 0; control
+<code>git ls-files | grep -c -i -E 'test'</code> — 11.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi|citation'</code> — README
+and skill text about citing reports; no paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/kittimzhe/dsh-session-recall/commit/c1297997c24d0a46af3278cb372b1e1438fbb9a0"><code class="commit-id" title="c1297997c24d0a46af3278cb372b1e1438fbb9a0">c1297997…</code></a>
+— first report, at the 0.10.0 release commit adding the embedded
+session-retrospective skill, dated 3 December 2026. Two marks,
+<code>scope_enforced</code> and <code>negative_eval</code>, both on the
+cross-session recall paths (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: no auto-run surface, no build-time execution, nothing inside
+the cooldown, and one floating surface, <code>package.json</code> ranges
+under a committed <code>package-lock.json</code>. Read only; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

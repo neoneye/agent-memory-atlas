@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1062 reports.**
+**This page covers all 1063 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9943,3 +9943,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 4,095 lines of Python in 17 modules; 47 commits by one author from 25 July to 27 October 2026; 115 committed pytest functions on a hash embedder, none asserting material stays out of a populated result.
 - Study when: You want per-kind decay with purge protection, or a compact reference for vector plus BM25 fusion over sqlite-vec and FTS5.
 - Do not copy when: Users must retract specific facts, several projects or agents share one store, or you need to know why the agent believes something.
+
+### [`dsh-session-recall`](../systems/dsh-session-recall/)
+- Best idea: the cwd boundary is re-implemented on both fallback paths, the CJK substring scan and the raw log scan, so losing the index never widens the scope, and a test on real log files pairs the excluded project with the widened query.
+- Second idea: a degraded mode that reads one header line per log through a streaming decompressor, skips corrupt lines and logs, and tells the model what share of the store its budget reached.
+- Biggest risk: `callerTreeOnly` defaults to true and keeps only the caller's fork and delegation tree, so the README's own example, recalling an earlier conversation in the same project, returns nothing until an undocumented key is set to false.
+- Second risk: lineage, allow and deny lists and the `since_days`, `tools` and `errors_only` filters all run on a page the backend already cut to five hits, and on the indexed path `tools` and `errors_only` match snippet text rather than event metadata.
+- Most reusable component: `rawScanSessions` in `src/resilient.ts`, a budgeted, scope-first, poison-tolerant scan of zstd JSONL session logs.
+- Maturity impression: MIT, 2,146 lines of TypeScript, 40 commits from 25 August to 3 December 2026 by one main author and two contributors, 186 committed vitest cases run in CI on Node 20 and 22; the tool cases use a fake engine, the degraded-scan cases real files.
+- Study when: you are adding model-facing search over an existing transcript store and want the scope check to survive the index failing.
+- Do not copy when: you need memory that can be corrected or forgotten; this returns verbatim events and has no write path.

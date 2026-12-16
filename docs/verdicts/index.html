@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1062 reports.</strong></p>
+<p><strong>This page covers all 1063 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44142,6 +44142,38 @@ FTS5.</li>
 <li>Do not copy when: Users must retract specific facts, several
 projects or agents share one store, or you need to know why the agent
 believes something.</li>
+</ul>
+<h3 id="dsh-session-recall"><a
+href="../systems/dsh-session-recall/"><code>dsh-session-recall</code></a></h3>
+<ul>
+<li>Best idea: the cwd boundary is re-implemented on both fallback
+paths, the CJK substring scan and the raw log scan, so losing the index
+never widens the scope, and a test on real log files pairs the excluded
+project with the widened query.</li>
+<li>Second idea: a degraded mode that reads one header line per log
+through a streaming decompressor, skips corrupt lines and logs, and
+tells the model what share of the store its budget reached.</li>
+<li>Biggest risk: <code>callerTreeOnly</code> defaults to true and keeps
+only the caller's fork and delegation tree, so the README's own example,
+recalling an earlier conversation in the same project, returns nothing
+until an undocumented key is set to false.</li>
+<li>Second risk: lineage, allow and deny lists and the
+<code>since_days</code>, <code>tools</code> and <code>errors_only</code>
+filters all run on a page the backend already cut to five hits, and on
+the indexed path <code>tools</code> and <code>errors_only</code> match
+snippet text rather than event metadata.</li>
+<li>Most reusable component: <code>rawScanSessions</code> in
+<code>src/resilient.ts</code>, a budgeted, scope-first, poison-tolerant
+scan of zstd JSONL session logs.</li>
+<li>Maturity impression: MIT, 2,146 lines of TypeScript, 40 commits from
+25 August to 3 December 2026 by one main author and two contributors,
+186 committed vitest cases run in CI on Node 20 and 22; the tool cases
+use a fake engine, the degraded-scan cases real files.</li>
+<li>Study when: you are adding model-facing search over an existing
+transcript store and want the scope check to survive the index
+failing.</li>
+<li>Do not copy when: you need memory that can be corrected or
+forgotten; this returns verbatim events and has no write path.</li>
 </ul>
         </article>
       </div>

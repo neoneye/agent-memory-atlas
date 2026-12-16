@@ -575,6 +575,20 @@ would resume, so an exchange the user rewound is dropped at the next
 re-index, with a populated test
 (<code>session_sdk/converters.py:611-653</code>,
 <code>tests/test_omp.py:662-675</code>).</p>
+<p><a href="../../systems/dsh-session-recall/">dsh-session-recall</a>
+has no capture path either, and handles the derived index failing as a
+whole. In <a href="../../systems/deepseek-harness/">DeepSeek Harness</a>
+one log the index cannot migrate fails every indexed search with
+<code>SESSION_QUERY_PERSISTENCE_FAILED</code>; on that code the plugin
+scans the source logs instead (<code>src/tool.ts:645-687</code>). The
+scan reads one header line per log through a streaming zstd decoder,
+filters scope and age before decompressing a body, skips a corrupt line
+or log and counts it, and stops at a session count or a 20-second
+budget, telling the model which share of the store it covered
+(<code>src/resilient.ts:371-398</code>,
+<code>src/tool.ts:676-678</code>). Because the transcript is the record
+and the index only derived from it, the read can always fall back to the
+record.</p>
 <p><a href="../../systems/llmslim/">LLMSlim</a> keeps the model off both
 sides and puts the interpretation a capture model would have done into a
 deterministic selector. Every writer — the <code>remember</code> tool,
