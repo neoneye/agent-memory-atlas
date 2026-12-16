@@ -27420,45 +27420,41 @@ href="../systems/memesh/"><code>memesh</code></a></h3>
 unasked".</strong> <code>isAutoInjectable</code> in
 <code>src/core/work-topology.ts</code> refuses an untrusted marker or an
 import source, fails closed on unparseable metadata, and is imported by
-the session-start hook, the pre-edit hook and the MCP
-<code>briefing</code> tool through a generated copy, so the three
-automatic paths cannot drift. Explicit recall stays ungated on purpose,
-and a committed case asserts both halves.</li>
-<li>Biggest risk: <strong>the ordinary write path promotes.</strong>
-<code>buildLocalMetadata</code> stamps <code>trust: 'trusted'</code> and
-<code>source: 'local'</code> on every <code>remember</code>, and no
-transport exposes an override, so appending one observation to an
-imported memory's name makes the imported text injectable. The importer
-guards the same transition on its own append path and tests it;
-<code>remember</code> does not.</li>
-<li>Most reusable component: the forgotten-observation hash in
-<code>src/knowledge-graph.ts:1219-1230</code> and
-<code>scripts/hooks/_shared.js:1947-1953</code> — a SHA-256 of the
-removed line, written in the forget's transaction and consulted by the
-hook that restates the snapshot every turn, cleared only by a trusted
-explicit write.</li>
-<li>Second risk: <strong>declared and unwired proposals.</strong> Guard
-and relation proposals have appliers, a review UI and a PreToolUse
-evaluator, and none of the three
-<code>INSERT INTO dream_proposals</code> statements writes either kind.
-Separately, note-file ingestion sets the untrusted marker through the
-same argument meant to stop a confidence bump, so Claude Code's own
-notes are recallable and never auto-injected.</li>
-<li>Maturity impression: MIT, 42,987 lines of TypeScript in
-<code>src/</code> plus hooks and dashboard, 2,917 commits on main from
-five contributor identities since December 2025, 281 test files. Five
-marks — <code>tombstone</code>, <code>trust_state</code>,
+the session-start hook, the pre-edit hook, the prompt-recall hook and
+the MCP <code>briefing</code> tool, so the automatic paths cannot drift.
+A write that does not decide trust leaves an untrusted row untrusted,
+and an end-to-end case asserts the imported sentence absent from three
+surfaces beside a trusted control.</li>
+<li>Biggest risk: <strong>captured conversation passes the gate by
+default.</strong> The UserPromptSubmit and Stop hooks store every prompt
+and assistant reply verbatim with no trust marker, and the gate reads
+absence as allowed. Text a tool returned and the assistant repeated
+reaches the next session's handoff block and later prompts as project
+memory, fenced as data but unasked.</li>
+<li>Most reusable component: <code>isAutoInjectable</code> with
+<code>buildLocalMetadata</code> and the trust-keeping metadata update in
+<code>src/core/operations.ts:422-431</code> — one injection predicate,
+and a write path that cannot promote what it did not vouch for.</li>
+<li>Second risk: <strong>declared and unwired.</strong> Guard and
+relation proposals have appliers and a PreToolUse evaluator, and none of
+the three <code>INSERT INTO dream_proposals</code> statements writes
+either kind. The forgotten-observation hash is consulted on write, and
+the snapshot entities it is keyed to have no producer.</li>
+<li>Maturity impression: MIT, 50,873 lines of TypeScript in
+<code>src/</code> plus 7,662 lines of hook scripts, 3,192 commits on
+main from five contributor identities since December 2025, 394 test
+files. Four marks — <code>trust_state</code>,
 <code>scope_enforced</code>, <code>human_review</code>,
 <code>negative_eval</code> — each narrower than its name, and each limit
 stated in the report. The committed LongMemEval-S session-retrieval
-results recompute to R@5 95.60%.</li>
+results, labelled a historical measurement of v4.2.11, recompute to R@5
+95.60%.</li>
 <li>Study when: you are building local memory for a coding agent and
 want a worked separation between what is recallable and what is
-injected, or a hook-driven capture loop that respects a person's
-deletions.</li>
-<li>Do not copy when: memories must stay per user or per tenant, recall
-must be scoped by default, or corrections need an event history;
-explicit recall spans every project in the file and no mutation is
+injected, with trust that survives later writes.</li>
+<li>Do not copy when: memories must stay per user or per tenant, the
+store should keep only what someone chose to keep, or corrections need
+an event history; every turn is stored verbatim and no mutation is
 logged.</li>
 </ul>
 <h3 id="mama"><a href="../systems/mama/"><code>mama</code></a></h3>

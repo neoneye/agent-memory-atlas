@@ -18,7 +18,7 @@ Neither counts as screened.
 | Result | Count |
 | --- | ---: |
 | Repositories with an auto-run surface (`RUNS`) | 523 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 475 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 474 |
 | Repositories with build-time execution (`EXEC`) | 762 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -306,7 +306,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`memanto`](../../content/systems/memanto.md) | `.gitattributes` |
 | [`memcontinuum`](../../content/systems/memcontinuum.md) | `hooks/` |
 | [`memcp`](../../content/systems/memcp.md) | `hooks/` |
-| [`memesh`](../../content/systems/memesh.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
+| [`memesh`](../../content/systems/memesh.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json` |
 | [`memex-stifler7`](../../content/systems/memex-stifler7.md) | `server.json` |
 | [`memex-zero-rag`](../../content/systems/memex-zero-rag.md) | `.mcp.json` |
 | [`memex-zettel`](../../content/systems/memex-zettel.md) | `.claude-plugin/`, `.cursorrules`, `hooks/`, `hooks/hooks.json`, `server.json`, `smithery.yaml` |
