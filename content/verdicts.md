@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1066 reports.**
+**This page covers all 1067 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9983,3 +9983,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 16,333 lines of TypeScript in 52 modules, memory core about 2,800; 465 commits from 22 September to 9 December 2026, almost all by one author; 90 test files with 815 cases, committed dev and held-out eval sets with result files, and a published comparison in which jevmem alone trails Claude Code's auto memory.
 - Study when: You keep shared memory in a committed file and need lines arriving through git kept from agents until checked, or want a worked example of evals committed before the change.
 - Do not copy when: A correction must stick against re-extraction, you need a record of what changed and why beyond git, or chat text must not leave the machine.
+
+### [`soupnet`](../systems/soupnet/)
+- Best idea: the deposit level lives on the API key, so an unattended agent's every write is a draft it cannot resolve, decided by one fail-closed predicate with no call parameter that opts out.
+- Second idea: draft resolution and its audit row in one data-modifying CTE that matches only an unverified row whose subject is the actor and whose current book the actor can write.
+- Biggest risk: every check is a write, so an agent's hypotheses enter the corpus as recipes and come back to it; the project measured accuracy falling from 0.714 to 0.591 on PERMA when one agent reread its own deposits.
+- Second risk: correction is by addition only, with no supersession link and the planned decay unbuilt, so the old and new preference rank together; deleted text also survives in audit_log metadata, the vector cache and uploaded files.
+- Most reusable component: `apps/backend/src/authz/draft-sql.ts`, the visibility rule as composable SQL fragments with a test that it matches the JavaScript by-id check on every combination of facts.
+- Maturity impression: MIT for code, with the name, logo, visual design and illustrations reserved; 41,236 lines of TypeScript in the backend, 18,802 in the frontend and 10,622 in packages; 1,042 commits from 2 May to 2 November 2026 by one author; about 2,600 vitest cases, the integration suites run in CI against a live backend with a stub embedder.
+- Study when: you are building shared memory for several agents of one person or team and need an unattended agent's writes held for review without trusting a flag the agent sets.
+- Do not copy when: the facts change and the current value must win, or the agent searches far more often than it decides and cannot be kept on a read-only path.

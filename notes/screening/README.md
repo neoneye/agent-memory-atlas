@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1065 of 1066 screened at the report's current pin.**
+**Progress: 1066 of 1067 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 516 |
+| Repositories with an auto-run surface (`RUNS`) | 517 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 473 |
 | Repositories with build-time execution (`EXEC`) | 755 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -471,6 +471,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`skillmem`](../../content/systems/skillmem.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json`, `mcp.json`, `server.json` |
 | [`slowave`](../../content/systems/slowave.md) | `server.json` |
 | [`smythos-sre`](../../content/systems/smythos-sre.md) | `.claude/settings.local.json`, `.cursor/rules/` |
+| [`soupnet`](../../content/systems/soupnet.md) | `.claude-plugin/`, `.claude/settings.json`, `plugins/soupnet/.claude-plugin/plugin.json` |
 | [`spaider`](../../content/systems/spaider.md) | `server.json` |
 | [`sqlite-graph-memory`](../../content/systems/sqlite-graph-memory.md) | `server.json` |
 | [`sqlite-memory-mcp`](../../content/systems/sqlite-memory-mcp.md) | `hooks/` |

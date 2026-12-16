@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A hosted, self-hostable Postgres
+service where agents record a person's judgment calls as evidence-backed
+recipes; each check searches and deposits at once.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Soup.net — Agent Memory Atlas">
+    <meta property="og:description" content="A hosted, self-hostable
+Postgres service where agents record a person's judgment calls as
+evidence-backed recipes; each check searches and deposits at once.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Soup.net — Agent Memory Atlas">
+    <meta name="twitter:description" content="A hosted, self-hostable
+Postgres service where agents record a person's judgment calls as
+evidence-backed recipes; each check searches and deposits at once.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Soup.net — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Soup.net",
+      "description": "A hosted, self-hostable Postgres service where agents record a person's judgment calls as evidence-backed recipes; each check searches and deposits at once.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Shared judgment memory for agents, where
+every check is also a write and a draft waits for the person it is
+about</p>
+          <h1>Soup.net</h1>
+          <p class="document-deck">A hosted, self-hostable Postgres
+service where agents record a person's judgment calls as evidence-backed
+recipes; each check searches and deposits at once.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/AndyForest/SoupNet">
+              <span>Source</span>
+              <strong>AndyForest/SoupNet</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/AndyForest/SoupNet/commit/2c5c1e079b59929ad33e68badc19255092762c46" title="2c5c1e079b59929ad33e68badc19255092762c46">
+              <span>Analyzed revision</span>
+              <code>2c5c1e07…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/AndyForest--SoupNet" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>AndyForest--SoupNet</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE for the application code only; a trademark notice in the same
+file withholds the name, logo, visual design and the illustrations in
+apps/frontend/src/assets. SECURITY.md asks for private
+disclosure</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>41,236
+lines of TypeScript in apps/backend/src, 18,802 in apps/frontend/src and
+10,622 in packages, tests and generated clients excluded; the memory
+core read here is trace.service.ts, the authz drafts and scope modules,
+vector-search.service.ts, the MCP routes and the db
+schema</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>1,042
+commits from 2 May to 2 November 2026, 1,039 by Andy Forest under two
+names, two by copilot-swe-agent and one by dependabot; the pin is the
+merge of pull request 156</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>About
+2,600 vitest cases in 195 test files; the integration suites skip
+without BACKEND_URL and CI sets it. Benchmark harness and frozen corpora
+are not committed</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Soup.net is a multi-user memory service for a person's taste and
+judgment, shared by every agent that person connects. Its unit is a
+recipe, one decision with quoted evidence, and its one write verb is
+also its search: <code>check_recipe</code> stores the agent's hypothesis
+and returns the nearest prior recipes in the same call. The notable part
+is the draft lifecycle around that write. A headless key can deposit
+only drafts, cannot resolve them, and one SQL module decides who sees an
+unresolved one. The weak part is correction: nothing supersedes or
+decays a recipe, so a reversed preference and its reversal come back
+together.</p>
+<p>It runs as a hosted service at soup.net and self-hosts as a Hono
+backend on PostgreSQL with pgvector. There is no paper;
+<code>docs/benchmarks.md</code> reports self-run results on three
+third-party benchmarks and says the harness and corpora that produced
+them are not published.</p>
+<p><strong>Licence.</strong> MIT covers <em>"the application code
+only"</em>. The trademark notice in the same <code>LICENSE</code> file
+(<code>LICENSE:25-63</code>) withholds the name, the logo, <em>"the
+in-product visual style"</em> and <em>"the illustrations in
+apps/frontend/src/assets/"</em>. Those files are in the tree with no
+grant, and a fork that hosts an instance must replace the logo artwork
+before deploying. The other reservations are ordinary trademark
+terms.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a stated judgment, not an extracted fact. The agent
+writes it in a fixed sentence shape, with evidence entries that each
+carry an interpretation, a verbatim quote and a citation.
+<code>scoreFormatAdherence</code> refuses text below 0.3 before anything
+is stored
+(<code>apps/backend/src/services/format-adherence.ts:15</code>,
+<code>apps/backend/src/services/trace.service.ts:649-659</code>). No
+model runs on the server for this path. The server stores, embeds and
+searches; the agent does the reasoning.</p>
+<p><strong>Searching is writing.</strong> <code>check_recipe</code>
+takes the agent's current guess about the person's preference as
+<code>recipe</code>, stores it, and uses the same vector as the query
+(<code>trace.service.ts:732-753</code>, <code>:945-973</code>). The
+design calls this stigmergy: each check leaves a trace the next agent
+can find. The read-only <code>search_recipes</code> tool and the
+<code>/check</code> <code>filter</code> parameter exist for lookups that
+should not deposit (<code>trace.service.ts:1286</code>).</p>
+<p><strong>A recipe has one lifecycle field,
+<code>draft_state</code></strong>
+(<code>packages/db/src/schema/traces.ts:72-89</code>):</p>
+<ul>
+<li><code>NULL</code> is an ordinary recipe, visible to every reader of
+its book.</li>
+<li><code>unverified</code> is a draft. The agent asks for one with
+<code>draft: true</code>; a headless key and an
+<code>on_behalf_of</code> deposit get one whatever the call says
+(<code>trace.service.ts:715-717</code>).</li>
+<li><code>verified</code>, <code>rejected</code> and
+<code>not_chosen</code> are the one-way exits. Verified reads as an
+ordinary recipe everywhere.</li>
+</ul>
+<p>A belief stops being served three ways: a person deletes it, a person
+moves it out of a reader's books, or a draft is rejected or marked not
+chosen. A published recipe that turns out wrong has no state to move to.
+The design's answer is to check a new recipe and let a planned temporal
+decay demote the old one, and that decay is not implemented
+(<code>docs/design-thinking.md:411-416</code>). A <code>wrong</code>
+reaction on a published recipe is recorded per reader and filters
+nothing.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every check stores the agent's hypothesis; the key's deposit level decides whether it lands published or as a draft, and only a draft has a way out other than deletion</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every check stores the agent&#39;s hypothesis; the key&#39;s deposit level decides whether it lands published or as a draft, and only a draft has a way out other than deletion
+flowchart TD
+  call[&quot;check_recipe&lt;br/&gt;recipe + evidence&quot;]
+  call --&gt; fmt{&quot;Format score&lt;br/&gt;below 0.3?&quot;}
+  fmt --&gt;|&quot;yes&quot;| refuse[&quot;Refused,&lt;br/&gt;nothing stored&quot;]
+  fmt --&gt;|&quot;no&quot;| lvl{&quot;Headless key or&lt;br/&gt;on_behalf_of or&lt;br/&gt;draft: true?&quot;}
+  lvl --&gt;|&quot;no&quot;| pub[&quot;Ordinary recipe&lt;br/&gt;draft_state NULL&quot;]
+  lvl --&gt;|&quot;yes&quot;| unv[&quot;Draft&lt;br/&gt;draft_state unverified&quot;]
+  pub --&gt; readers[&quot;Every reader&lt;br/&gt;of the book&quot;]
+  unv --&gt; own[&quot;Subject and depositor&lt;br/&gt;only, labelled&quot;]
+  own ~~~ who
+  who{&quot;Who resolves?&quot;}
+  unv --&gt; who
+  who --&gt;|&quot;person, JWT queue&quot;| out[&quot;verified / rejected&lt;br/&gt;/ not_chosen&quot;]
+  who --&gt;|&quot;subject&#39;s full key,&lt;br/&gt;new quote + citation&quot;| out
+  who --&gt;|&quot;headless key:&lt;br/&gt;refused&quot;| unv
+  out --&gt;|&quot;verified&quot;| readers
+  out --&gt;|&quot;rejected, not_chosen&quot;| gone[&quot;Out of every&lt;br/&gt;result set&quot;]
+  readers ~~~ fix
+  fix[&quot;A wrong published recipe:&lt;br/&gt;no state, no decay;&lt;br/&gt;delete or check a new one&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>An npm-workspaces monorepo. <code>apps/backend</code> is a Hono
+server holding auth, REST, the <code>/check</code> page, the remote MCP
+endpoint at <code>/mcp</code> and in-process pg-boss embedding
+consumers. <code>apps/frontend</code> is a Vite React dashboard with the
+recipe map and the draft queue. <code>apps/mcp-server</code> is a
+759-line stdio proxy that forwards to the backend.
+<code>packages/db</code> holds the Drizzle schema for one
+<code>claimnet</code> Postgres schema, and <code>packages/domain</code>
+holds ranking rules and agent-facing copy with no I/O.</p>
+<p>Persistence is PostgreSQL 17 with pgvector. Vectors are
+<code>halfvec(3072)</code> behind an HNSW index, reached through four
+tables (<code>embedding_sources</code>,
+<code>embedding_chunk_strategies</code>, <code>embedding_chunks</code>,
+<code>embedding_vectors</code>) so one recipe carries several embedding
+strategies. <code>vector_cache</code> keeps full-precision vectors keyed
+on a SHA-256 of the text, with no source text
+(<code>packages/db/src/schema/vector-cache.ts:1-16</code>). Uploaded
+evidence files go to <code>uploads/artifacts/{sha256}.{ext}</code> on
+local disk and are never served
+(<code>apps/backend/src/lib/file-store.ts:1-12</code>,
+<code>apps/backend/src/routes/uploads.ts:1-12</code>).</p>
+<p>Embeddings default to Google's Gemini API. A deterministic
+<code>stub</code> serves tests, and <code>local</code> (an in-process
+ONNX model) and <code>openai-compatible</code> run without a key.
+Sub-3072 vectors are zero-padded into the same column.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Self-hosting is <code>docker compose up</code> for Postgres, the
+backend and Mailpit, plus the Vite frontend. Postgres is mandatory.
+Storing a recipe needs an embedding provider; with the local provider
+the whole path runs offline. When the provider fails, the vector row is
+inserted <code>pending</code> for the worker, so a write does not fail
+on it (<code>apps/backend/src/lib/embeddings/enqueue.ts:243-258</code>).
+The store is relational and repairable with SQL, and the whole corpus
+exports to one JSON file that <code>POST /import</code> reads back. A
+hosted instance is the default path in the README.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>submitAndSearch</code>
+(<code>apps/backend/src/services/trace.service.ts:560</code>) resolves
+the write book from the key's effective write set and refuses rather
+than redirects when there is no default (<code>:592-612</code>). It
+checks <code>on_behalf_of</code> against the book
+(<code>:617-633</code>), scores the format (<code>:649-659</code>),
+parses <code>decided_at</code> and refuses a future date
+(<code>:664-683</code>), and decides the draft state
+(<code>:715-717</code>). It embeds the recipe text and the full-context
+text in parallel before opening a transaction (<code>:732-753</code>).
+The insert is
+<code>ON CONFLICT (api_key_id, group_id, claim_text_hash) DO NOTHING</code>
+(<code>:772-777</code>).</li>
+<li><strong>Search on the same call.</strong>
+<code>runSearchPipeline</code> with
+<code>audience: { viewerUserId }</code> and the pre-computed vector
+(<code>trace.service.ts:945-973</code>), then
+<code>findOpenQuestion</code> for a live draft near the check that this
+caller may answer.</li>
+<li><strong>Read-only search.</strong> <code>searchWithoutLogging</code>
+(<code>trace.service.ts:1286</code>) routes qualifier-only queries to a
+flat date-ordered listing and text queries to the same pipeline, with
+the same scope and visibility predicates.</li>
+<li><strong>Retrieval core.</strong> <code>hybridSearch</code>
+(<code>apps/backend/src/services/vector-search.service.ts:259</code>):
+an exact count, then an ANN top-k under
+<code>SET LOCAL hnsw.iterative_scan = relaxed_order</code>, with an
+exhaustive fallback, all sharing one predicate block
+(<code>:315-324</code>).</li>
+<li><strong>Draft resolution.</strong> <code>resolveDraft</code>
+(<code>apps/backend/src/authz/draft-resolution.ts:105-160</code>), one
+data-modifying CTE that updates the row only while it is
+<code>unverified</code>, only where the subject equals the actor, and
+only with write authority on the row's current book, and inserts the
+audit row from the same statement. Its callers are the person's reaction
+and not-chosen routes
+(<code>apps/backend/src/routes/traces.ts:583-655</code>,
+<code>:720-770</code>) and the agent's <code>verifyDraft</code>
+(<code>apps/backend/src/services/draft-verify.service.ts:92-211</code>).</li>
+<li><strong>Delete and move.</strong> <code>DELETE /traces/:id</code>
+and the move route, JWT only (<code>traces.ts:72</code>,
+<code>:1043-1114</code>). <code>deleteTraceCascade</code> locks the row,
+removes the embedding chain and prunes orphaned evidence
+(<code>apps/backend/src/services/trace-delete.service.ts:51-75</code>).
+A move rewrites <code>embedding_sources.group_id</code>
+(<code>apps/backend/src/services/trace-move.service.ts:227</code>,
+<code>:250</code>).</li>
+<li><strong>MCP surface.</strong> Nine tools in
+<code>apps/backend/src/routes/mcp.ts</code>: <code>check_recipe</code>
+(<code>:368</code>), <code>search_recipes</code> (<code>:674</code>),
+<code>get_briefing</code> (<code>:787</code>), <code>get_recipes</code>
+(<code>:851</code>), <code>verify_draft</code> (<code>:901</code>),
+<code>list_my_recipe_books</code> (<code>:947</code>),
+<code>update_recipe_book_description</code> (<code>:1000</code>),
+<code>log_feedback</code> (<code>:1117</code>) and
+<code>get_profile</code> (<code>:1206</code>). None deletes or
+moves.</li>
+<li><strong>Tests.</strong> The draft suites under
+<code>apps/backend/src/routes/drafts*.test.ts</code>,
+<code>draft-sql.test.ts</code>, <code>ranking-isolation.test.ts</code>
+and the audit suites; see section 10.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>traces          id, user_id, group_id, api_key_id, claim_text, claim_text_hash,
+                format_adherence_score, decided_at, session_id, impact, uncertainty,
+                draft_state, draft_resolved_at, draft_resolved_by_user_id,
+                draft_resolved_by_key_id, subject_user_id, intent_id, created_at, updated_at
+evidence        id, content           (linked through trace_evidence, stance &#39;for&#39;)
+references      quote, source, file   (linked to traces and evidence)
+audit_log       actor_user_id, actor_node_id, api_key_id, action, target_type,
+                target_id, metadata jsonb, occurred_at
+api_keys        read_group_ids, write_group_ids, default_write_group_id,
+                key_type, deposit_level (&#39;full&#39; | &#39;drafts&#39;)</code></pre>
+<p>Scope is the recipe book (<code>group_id</code>), with members and
+roles, inside organizations. A key stores the books it was granted; what
+it may touch is recomputed at every request
+(<code>apps/backend/src/authz/key-auth.ts:20-29</code>).</p>
+<p><code>decided_at</code> is when the person originally made the
+judgment, for decisions mined from history; <code>created_at</code>
+stays the insertion time (<code>traces.ts:40-46</code>). Every reader
+and the date filters use <code>COALESCE(decided_at, created_at)</code>
+as one judgment date
+(<code>apps/backend/src/services/vector-search.service.ts:215-220</code>).
+<code>impact</code> and <code>uncertainty</code> are the depositing
+agent's own triage ratings, and the schema comment and a static test
+keep them out of ranking. There is no supersession pointer, validity end
+or version table.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is pure vector cosine over the production strategies, the
+recipe text and the full-recipe context; the <code>tsvector</code>
+column is in the schema and not queried
+(<code>vector-search.service.ts:1-13</code>). The pool extends to every
+candidate within 0.15 of the top score, clamped between 100 and 1,500,
+and display selection is MMR at λ 0.6
+(<code>packages/domain/src/ranking-config.ts:187-190</code>). Ranking is
+declared a pure function of the check's inputs and the corpus: no
+identity state, recency or rating reorders results
+(<code>ranking-config.ts:6-14</code>).</p>
+<p>Session awareness is rendering only. Recipes this session deposited
+or was shown in the last seven days render as id stubs, and the freed
+budget backfills with the next results
+(<code>trace.service.ts:914-943</code>). The response size is set by
+<code>verbosity</code> and the deprecated <code>max_chars</code>; the
+README's field evaluation reports one to three kilobytes returned per
+check.</p>
+<p>Quoted terms and qualifiers (<code>author:</code>,
+<code>after:</code>, <code>before:</code>, <code>intent:</code>,
+<code>is:draft</code>) become SQL predicates inside the same queries, so
+the count, ANN and fallback agree
+(<code>vector-search.service.ts:155-222</code>, <code>:293-313</code>).
+A qualifier-only query lists every match by date rather than ranking
+(<code>trace.service.ts:1401-1426</code>).</p>
+<p>The failure the project measured itself is self-pollution: an agent
+re-reading a corpus it keeps depositing guesses into retrieves its own
+fresh traces. <code>docs/benchmarks.md</code> reports 0.714 against
+0.591 on PERMA between isolated and self-polluting runs, and treats it
+as run hygiene rather than a product defect.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and synchronous. The agent blocks on up to two
+embedding calls, run in parallel and skipped on a cache hit, then one
+transaction. A new recipe is retrievable as soon as that transaction
+commits, because the vectors are inserted <code>complete</code> in it
+(<code>enqueue.ts:235-249</code>). Six experimental strategies are
+backfilled by the worker about a minute later and do not compete in
+search.</p>
+<p>Deduplication is exact and narrow: identical text from the same key
+into the same book returns the stored row, its ratings and its draft
+state (<code>trace.service.ts:859-893</code>). A paraphrase, another key
+or another book makes a new recipe. A daily key expires at midnight UTC
+(<code>apps/backend/src/services/api-key.service.ts:105-119</code>), so
+the key half of that index changes every day.</p>
+<p>There is no update. A recipe's text, evidence and judgment date are
+written once; a draft's resolution and a person's move or delete are the
+only changes. No background pass rewrites recipe content, and no model
+extracts anything server-side on this path. The worker backfills
+embeddings, and a model switch re-embeds the whole corpus through the
+content-hash cache.</p>
+<p>An agent can write shared context outside the draft machinery.
+<code>update_recipe_book_description</code> lets a key whose user owns
+or administers a book overwrite that book's description, which every
+member's briefing shows (<code>mcp.ts:985-1105</code>,
+<code>apps/backend/src/services/briefing.ts:302</code>,
+<code>:341</code>). The deposit level does not reach it, so a headless
+key of an owner rewrites it directly, with an audit row.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Agents reach the store through the remote MCP server, the stdio
+proxy, REST, or a <code>/check</code> URL that a web chatbot builds or a
+person clicks. The plugin in <code>plugins/soupnet</code> registers the
+hosted MCP server and four skills. The model has wide agency over writes
+and none over deletion: it chooses when to check, what to claim, whether
+to file a draft, which book, and whom a draft is about.</p>
+<p>Nothing is injected automatically by the server.
+<code>get_briefing</code> returns the recipe format, guidance and
+clustered exemplars for a session, and the README asks the person to
+tell the agent to use the service, again after compaction. The
+<code>session_id</code> and <code>intent</code> parameters carry
+continuity across a compaction: an intent id re-supplied after a context
+wipe still stubs what was delivered under it.</p>
+<p>Adapting another agent is cheap because the surface is a URL. The
+cost is behavioural: the field data in the README counts 178 checks over
+64 sessions from one developer, all Claude-family agents.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The draft state filters, in one place.</strong>
+<code>authz/draft-sql.ts</code> writes the visibility rule once as SQL
+fragments, and <code>draft-sql.test.ts</code> checks that it agrees with
+the JavaScript <code>mayReadTrace</code> on every combination and fails
+when another backend file writes the condition by hand
+(<code>apps/backend/src/authz/draft-sql.ts:1-42</code>). Shared surfaces
+use published recipes only; a viewer's result sets add their own live
+unverified drafts (<code>:127-143</code>). Rejected and not-chosen
+drafts leave everyone's results. This earns <code>trust_state</code>. An
+unverified draft is withheld from collaborators but not from its own
+person's agents, which rank it as if published and see a label.</p>
+<p><strong>The headless key is a gate the producer cannot open.</strong>
+<code>keyForcesDrafts</code> and <code>keyMayVerifyDrafts</code> read
+one column and fail closed on anything but <code>full</code>
+(<code>apps/backend/src/authz/roles.ts:145-179</code>). A headless key's
+deposits are all drafts, its <code>verify_draft</code> is refused before
+lookup, and no route changes a key's level after minting
+(<code>drafts-headless.test.ts:241-253</code>). The level is chosen only
+on the JWT key routes (<code>apps/backend/src/routes/keys.ts:43</code>);
+OAuth tokens take the column default, <code>full</code>.
+<code>requireAuth</code> accepts a signed session token, never an API
+key (<code>apps/backend/src/auth.ts:94-110</code>). The person resolves
+from the review queue. An on-behalf draft resolves only where
+<code>COALESCE(subject_user_id, user_id)</code> equals the actor, inside
+the UPDATE (<code>draft-resolution.ts:138-142</code>). These two shapes
+earn <code>human_review</code>.</p>
+<p>The limits are stated in the code. Any ordinary key of the subject
+may verify, with a new quoted and cited evidence entry, so the resolver
+can be another agent (<code>draft-verify.service.ts:15-21</code>). For
+an ordinary key's own opt-in draft the depositing key may verify itself;
+the audit row records <code>verifiedByDepositingKey</code> and nothing
+refuses it (<code>draft-resolution.ts:151-152</code>). An ordinary key
+deposits published recipes with no gate at all.</p>
+<p><strong>The tombstone that is an idempotency key.</strong> Repeating
+a rejected draft's exact text from the same key into the same book
+returns the rejected row and says it was rejected;
+<code>drafts-headless.test.ts:329-346</code> asserts it. The key is
+<code>(api_key_id, group_id, claim_text_hash)</code>, an idempotency
+index on the record rather than a record of the rejected value. Another
+key, a rotated daily key, another book or one changed character
+re-asserts the value as a new recipe. <code>tombstone</code> is
+withheld.</p>
+<p><strong>Judgment date is not a second clock.</strong>
+<code>decided_at</code> is caller-supplied, refused in the future, and
+kept apart from <code>created_at</code>. Every read, filter, order and
+index collapses the two into
+<code>COALESCE(decided_at, created_at)</code>, and no field closes a
+recipe's validity. <code>bitemporal</code> is withheld: the store cannot
+answer what the corpus held on a date apart from when judgments were
+made.</p>
+<p><strong>Scope is computed, not stored.</strong>
+<code>authenticateKey</code> intersects the key's grant with the owner's
+live memberships and drops expired workspaces in one statement, so
+removing a member takes effect on the next request
+(<code>key-auth.ts:20-29</code>). Every recipe read ANDs
+<code>inBooks(group_id, …)</code>; <code>inBooks</code> of an empty list
+is <code>FALSE</code>
+(<code>apps/backend/src/authz/scope-sql.ts:26-29</code>). A move
+rewrites the embedding rows' book so the vector query's scope follows
+the recipe. This earns <code>scope_enforced</code>.</p>
+<p><strong>The audit log is append-only and partly
+transactional.</strong> <code>audit_log</code> has no delete anywhere in
+the code; its one UPDATE is the account-deletion anonymisation, which
+nulls the actor and strips recipe and book text while keeping every row
+(<code>apps/backend/src/services/audit-log.service.ts:59-135</code>).
+Draft resolution and the on-behalf deposit write their rows inside the
+mutation's statement or transaction. An ordinary deposit's
+<code>recipe.checked</code> and a <code>trace.deleted</code> are written
+after commit, and <code>writeAudit</code> logs and swallows a failed
+insert (<code>audit-log.service.ts:17-37</code>,
+<code>trace.service.ts:1007-1030</code>). A crash between the two leaves
+a mutation with no row. This earns <code>audit_log</code> with that
+limit.</p>
+<p><strong>Deletion leaves three copies.</strong> A hard delete removes
+the recipe and its embedding chain. The <code>trace.deleted</code> row
+keeps the recipe's text in <code>metadata.claimText</code> for as long
+as the author's account exists (<code>traces.ts:1097-1110</code>).
+<code>vector_cache</code> keeps the full-precision vector under a
+SHA-256 of the text; the schema calls it safe because <em>"the vector is
+not reversible to text"</em>, which is an assumption about embedding
+inversion and not a property the code establishes. Uploaded evidence
+files under <code>uploads/artifacts</code> are never unlinked by any
+backend path.</p>
+<p><strong>Prompt-injected memories.</strong> The format check refuses
+non-recipes, and every evidence entry needs a quote and a citation.
+Nothing checks that a quote came from the person. A published recipe
+written from a poisoned page is served to every member of the book until
+a person deletes it.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I counted about 2,600 vitest cases in 195 files. Most memory
+behaviour is covered by integration suites that run against a live
+backend and database, named after rubric ids in the project's planning
+documents. They open with
+<code>describe.skipIf(!BASE || !canConnect())</code>
+(<code>apps/backend/src/routes/drafts.test.ts:51</code>), so a run
+without a backend is green having asserted nothing; the CI workflow sets
+<code>BACKEND_URL</code> and starts the backend with the stub embedding
+provider (<code>.github/workflows/ci.yml:40-58</code>,
+<code>:178</code>).</p>
+<p>The negative cases are the strongest part.
+<code>drafts.test.ts:227-240</code> has a collaborator check the draft's
+exact text and search by text, marker and author over a book seeded with
+three published recipes, and asserts the draft's id and quote are
+absent. <code>:420-425</code> asserts the depositor's own key without
+read scope on the book does not find it.
+<code>drafts-headless.test.ts:366-383</code> asserts a headless key's
+verify is refused with nothing changed, and <code>:399-417</code> that
+another key of the same person can verify.
+<code>ranking-isolation.test.ts</code> is a static test that ratings,
+draft state, subject and intent never reach ranking.</p>
+<p>What is not tested in the tree: retrieval quality under the stub
+provider, whose vectors are near-orthogonal; a CI job runs a keyless
+local model on one paraphrase-versus-unrelated case.
+<code>npm run eval:ranking</code> runs the real pipeline over golden
+datasets in <code>eval/golden</code>. The PERMA, SWE-Lancer and π-Bench
+numbers in <code>docs/benchmarks.md</code> are self-run, and the page
+says the harness and frozen corpora that produced them are not yet
+published. They cannot be recomputed from this repository. I would want
+a test that a reversed preference is not served beside its reversal,
+which the design does not attempt.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the deposit level on the credential.</strong> A key
+minted for unattended runs whose every write is a draft, and which
+cannot resolve drafts, closes the self-approval path without trusting a
+parameter. Decide it in one predicate that fails closed on unknown
+values.</li>
+<li><strong>Write the visibility rule once and test the two expressions
+against each other.</strong> One SQL module for set-returning reads, one
+function for by-id reads, and a test that they agree on every
+combination of facts and that no other file writes the condition.</li>
+<li><strong>Resolve and audit in one statement.</strong> A
+data-modifying CTE that matches only an unresolved row, checks the actor
+and the write authority, and inserts the audit row from the same
+<code>RETURNING</code> cannot be resolved without a record.</li>
+<li><strong>Make unreadable and missing ids return identical
+bytes,</strong> and test it by replacing the id in both answers.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A search verb that writes.</strong> Every guess becomes
+corpus, and the project's own measurement shows an agent retrieving its
+own fresh guesses. If you want the trace, write it to a separate table
+the next search does not rank.</li>
+<li><strong>Correction by addition with the decay deferred.</strong>
+Without a supersession link or a validity end, the old and new
+preference come back together, and the reader has to work out which is
+current.</li>
+<li><strong>Calling a content-hash vector cache PII-safe.</strong> A
+hash of a short sentence confirms membership, and inversion of
+embeddings is an active research area. Delete the cache entry with the
+last referencing row, or say what the retention is.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Soup.net suits a person or a small team who want several agents,
+across vendors, to consult one record of decisions, and who will look at
+a review queue. The hosted path is the easy one; self-hosting means
+Postgres with pgvector, an embedding provider and a backend that owns
+auth, OAuth and organizations. It is a poor fit where facts change and
+the current value must win, because it has no notion of current. It is
+also a poor fit for an agent loop that searches far more often than it
+decides, unless that loop is kept on the read-only path.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will temporal decay or a supersession link ship, and will it key on
+<code>COALESCE(decided_at, created_at)</code> as
+<code>ranking-config.ts:21-23</code> requires?</li>
+<li>Should an ordinary key be refused when it verifies a draft it
+deposited, rather than recorded as having done so?</li>
+<li>Should <code>update_recipe_book_description</code> respect the
+deposit level, since a book description reaches every member's
+briefing?</li>
+<li>What is the retention for <code>vector_cache</code> rows and
+uploaded files whose last referencing recipe is deleted?</li>
+<li>Do the benchmark corpora and harness get published, so the
+<code>docs/benchmarks.md</code> tables can be recomputed?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>packages/db/src/schema/traces.ts</code>,
+<code>audit-log.ts</code>, <code>vector-cache.ts</code>,
+<code>evidence.ts</code>,
+<code>packages/db/migrations/0037_traces_triage_ratings.sql</code> to
+<code>0040_api_keys_deposit_level.sql</code>.</li>
+<li><strong>Write path:</strong>
+<code>apps/backend/src/services/trace.service.ts</code>
+(<code>submitAndSearch</code>, <code>insertEvidenceEntries</code>),
+<code>apps/backend/src/services/format-adherence.ts</code>,
+<code>apps/backend/src/lib/embeddings/enqueue.ts</code>,
+<code>apps/backend/src/lib/file-store.ts</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>apps/backend/src/services/vector-search.service.ts</code>
+(<code>hybridSearch</code>),
+<code>apps/backend/src/services/search-pipeline.ts</code>,
+<code>packages/domain/src/ranking-config.ts</code>,
+<code>trace.service.ts</code> (<code>searchWithoutLogging</code>).</li>
+<li><strong>Authorisation and drafts:</strong>
+<code>apps/backend/src/authz/key-auth.ts</code>,
+<code>scope-sql.ts</code>, <code>draft-sql.ts</code>,
+<code>draft-resolution.ts</code>, <code>roles.ts</code>;
+<code>apps/backend/src/services/draft-verify.service.ts</code>.</li>
+<li><strong>Correction and deletion:</strong>
+<code>apps/backend/src/routes/traces.ts</code>,
+<code>apps/backend/src/services/trace-delete.service.ts</code>,
+<code>trace-move.service.ts</code>, <code>audit-log.service.ts</code>,
+<code>audit-actions.ts</code>.</li>
+<li><strong>MCP and API:</strong>
+<code>apps/backend/src/routes/mcp.ts</code>,
+<code>apps/backend/src/routes/keys.ts</code>,
+<code>apps/backend/src/auth.ts</code>,
+<code>apps/backend/src/routes/uploads.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>apps/backend/src/routes/drafts.test.ts</code>,
+<code>drafts-headless.test.ts</code>,
+<code>drafts-resolution.test.ts</code>,
+<code>apps/backend/src/services/ranking-isolation.test.ts</code>,
+<code>audit-actions.test.ts</code>,
+<code>.github/workflows/ci.yml</code>.</li>
+</ul>
+<p>Not read: the frontend beyond file names, OAuth, Google sign-in,
+organization directory and domain services, clustering and the recipe
+map, the import service, and the benchmark detail pages.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'DELETE FROM claimnet\.audit_log|delete\(auditLog\)' -- .</code>
+— one hit, in <code>docs/backlog.md</code>, stating that none exists;
+control
+<code>git grep -c -E 'DELETE FROM claimnet\.traces' -- apps/backend/src</code>
+matches in three test files.</li>
+<li><code>git grep -n -i -E 'UPDATE claimnet\.audit_log|update\(auditLog\)' -- apps packages scripts</code>
+— six statements in <code>anonymiseAuditLogOf</code> and the on-behalf
+metadata merge at <code>trace.service.ts:1013</code>.</li>
+<li><code>git grep -n -i -E 'supersed' -- apps/backend/src packages/db packages/domain/src</code>
+— comments about superseded defaults and parameters only; no column,
+table or pointer.</li>
+<li><code>git grep -n -i -E 'valid_(to|until|from)|invalid_at' -- packages/db/src apps/backend/src</code>
+— no schema hit; matches only OAuth error strings.</li>
+<li><code>git grep -n -i -E 'decay|half.?life|recency' -- packages/domain/src apps/backend/src/services</code>
+— a standing constraint comment in <code>ranking-config.ts:21</code> and
+a stats comment; no decay lever.</li>
+<li><code>git grep -n -E 'trace_reactions' -- apps/backend/src</code>
+(non-test, non-write) — the reaction read at
+<code>traces.ts:542-547</code>, book statistics and a changed-at sort;
+no result filter.</li>
+<li><code>git grep -n -i -E 'tombstone' -- apps packages</code> —
+workspace-expiry wording in <code>integrity.ts</code> and
+<code>workspaces.ts</code>; nothing keyed on a recipe value.</li>
+<li><code>git grep -n -E 'unlink|rmSync|fs\.rm|rm\(' -- apps/backend/src</code>
+(non-test) — no file removal; control
+<code>git grep -c -E 'writeFile' -- apps/backend/src/lib/file-store.ts</code>
+matches.</li>
+<li><code>git grep -n -E 'resolveDraft\(' -- apps packages</code>
+(non-test) — <code>traces.ts:647</code>, <code>:749</code> and
+<code>draft-verify.service.ts:166</code>; the only callers.</li>
+<li><code>git grep -n -E 'keyForcesDrafts|keyMayVerifyDrafts' -- apps/backend/src</code>
+(non-test) — read by the deposit, verify, briefing and
+<code>/check</code> page paths; decided in
+<code>roles.ts:160-178</code>.</li>
+<li><code>git grep -l -i -E 'arxiv' -- .</code> — documentation and the
+recipe map page cite third-party papers; no paper for this system.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/AndyForest/SoupNet/commit/2c5c1e079b59929ad33e68badc19255092762c46"><code class="commit-id" title="2c5c1e079b59929ad33e68badc19255092762c46">2c5c1e07…</code></a>
+— first report, at 2c5c1e0 (the merge of pull request 156, the
+organization console, dated 2 November 2026). Five marks:
+<code>trust_state</code>, <code>scope_enforced</code>,
+<code>audit_log</code>, <code>human_review</code>,
+<code>negative_eval</code>; <code>tombstone</code> and
+<code>bitemporal</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Taken from the
+triage ranked pool. Screened before reading: three auto-run surfaces
+(<code>.claude-plugin/</code>, a <code>SessionStart</code> echo hook in
+<code>.claude/settings.json</code>, the plugin manifest), floating
+ranges in nine <code>package.json</code> files beside a lockfile, and
+<code>CLAUDE.md</code> read as data. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

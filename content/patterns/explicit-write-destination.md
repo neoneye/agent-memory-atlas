@@ -165,6 +165,8 @@ lands at all.
 
 [n2n-memory](../../systems/n2n-memory/) requires the destination on every call and accepts any directory as one. Each tool takes an absolute `projectPath`, a directory without a project marker is refused, and a directory with a marker but no store is refused until `confirmNewProjectRoot` repeats the root the server detected (`src/handlers/mcp-handlers.ts:46-85`, `src/utils/path-utils.ts:43-77`). The same agent supplies both values, so the handshake stops a write to a subdirectory by mistake and does not stop a write to another project. `.mcp` is itself a root marker, so a cloned repository's committed store is accepted with no handshake, which [ais](../../systems/ais/) refuses (`src/utils/path-utils.ts:9`). **A destination the caller must name is only as narrow as the set of values it may name.**
 
+[Soup.net](../../systems/soupnet/) lets a key carry a default book and refuses rather than redirects when that default has gone. `submitAndSearch` resolves `recipe_book` only within the key's effective write set, and when the key's stored default is outside it, because the owner left that book or the workspace expired, the deposit is refused with the recovery path in the message: *"a recipe must not land in a book its author did not choose"* (`apps/backend/src/services/trace.service.ts:592-614`). The effective set is recomputed from live membership at every request (`apps/backend/src/authz/key-auth.ts:20-29`), so the refusal arrives on the first write after the membership changes.
+
 ## Implementation checklist
 
 - Make the destination a required argument of every write and mutate call, and

@@ -373,6 +373,17 @@ accepted with no handshake, which <a href="../../systems/ais/">ais</a>
 refuses (<code>src/utils/path-utils.ts:9</code>). <strong>A destination
 the caller must name is only as narrow as the set of values it may
 name.</strong></p>
+<p><a href="../../systems/soupnet/">Soup.net</a> lets a key carry a
+default book and refuses rather than redirects when that default has
+gone. <code>submitAndSearch</code> resolves <code>recipe_book</code>
+only within the key's effective write set, and when the key's stored
+default is outside it, because the owner left that book or the workspace
+expired, the deposit is refused with the recovery path in the message:
+<em>"a recipe must not land in a book its author did not choose"</em>
+(<code>apps/backend/src/services/trace.service.ts:592-614</code>). The
+effective set is recomputed from live membership at every request
+(<code>apps/backend/src/authz/key-auth.ts:20-29</code>), so the refusal
+arrives on the first write after the membership changes.</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Make the destination a required argument of every write and mutate
