@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 520 |
+| Repositories with an auto-run surface (`RUNS`) | 521 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 475 |
-| Repositories with build-time execution (`EXEC`) | 761 |
+| Repositories with build-time execution (`EXEC`) | 762 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -150,6 +150,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`cortexdb`](../../content/systems/cortexdb.md) | `.claude-plugin/`, `plugins/cortexdb/.claude-plugin/plugin.json`, `plugins/cortexdb/.mcp.json`, `plugins/cortexdb/hooks/`, `plugins/cortexdb/hooks/hooks.json` |
 | [`cortexes`](../../content/systems/cortexes.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |
 | [`cortexgraph`](../../content/systems/cortexgraph.md) | `.envrc`, `.github/copilot-instructions.md`, `.vscode/settings.json`, `server.json`, `smithery.yaml` |
+| [`counterparts`](../../content/systems/counterparts.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json`, `hooks/sidebar/.claude-plugin/plugin.json`, `hooks/sidebar/hooks/`, `hooks/sidebar/hooks/hooks.json`, `hosted/plugin/counterparts-cloud/.claude-plugin/plugin.json` |
 | [`craft`](../../content/systems/craft.md) | `.claude-plugin/`, `.mcp.json`, `hooks/`, `hooks/hooks.json` |
 | [`crbro-memory`](../../content/systems/crbro-memory.md) | `hooks/`, `mods/crbro-pending/.claude-plugin/plugin.json`, `mods/crbro-pending/hooks/`, `mods/crbro-pending/hooks/hooks.json`, `server.json` |
 | [`cross-agent-memory-kit`](../../content/systems/cross-agent-memory-kit.md) | `hooks/` |

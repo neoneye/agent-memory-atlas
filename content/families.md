@@ -3348,7 +3348,7 @@ it drops the mark. The agent cannot delete or supersede what it captured.
 
 **[Engram MCP (edg-l)](../systems/engram-mcp/) retires a memory by redirecting to its successor, and its own housekeeping can undo the redirect.** A Rust MCP server over one SQLite file, with typed memories, branch-chained handoffs, ADRs and todos. A `supersedes` edge makes retrieval return the successor at the old memory's rank with a `matched_via` note, a `dead` flag drops a memory whose subject is gone, and every destructive path snapshots row, edges and embedding to a trash. Decay counts days of curated activity rather than the calendar. The 6-hourly and CLI dedup passes merge across supersedes edges and dead flags, and `handoff_resume` and the `recall_context` prompt skip the status filter. Two marks: `trust_state`, `negative_eval`; `scope_enforced` is withheld because `memory_graph` reads across projects.
 
-**[Counterparts](../systems/counterparts/) models a Claude Code companion on human memory and types every correction.** Hooks and a stdio MCP server feed one SQLite file per owner: the model writes its own memories at the Stop ask, recall surfaces them each turn inside 2,048 bytes, and a lived-day clock decays and archives them. Two memories that disagree are settled as `changed`, `corrected` or `open` on an undoable trail with actor and reason, and a `corrected` one leaves recall. Removal is owner-only by import-graph test and interactive confirmation. The weak side is the boundary: any session can archive an unprotected memory by id, removal leaves a content hash in two logs, and nothing scopes by project. Three marks: `trust_state`, `audit_log`, `negative_eval`.
+**[Counterparts](../systems/counterparts/) models a companion for Claude hosts on human memory and types every correction.** Claude Code hooks, a stdio MCP server and remote connectors feed one SQLite file per owner: the model writes its own memories at the Stop ask, recall surfaces them each turn inside 2,048 bytes, and a lived-day clock decays and archives them. Two memories that disagree are settled as `changed`, `corrected` or `open` on an undoable trail with actor and reason, and a `corrected` one leaves recall. The erase is fenced by an import-graph test, and a model's delete is a 24-hour hold a clock finishes. Work memories stay in their project's wake lanes, while ambient recall only lifts the bar for another project's work. The weak side is the boundary: any session can archive an unprotected memory by id, and removal leaves a content hash in two logs. Three marks: `trust_state`, `audit_log`, `negative_eval`.
 
 **[Claude Engram (mlapeter)](../systems/claude-engram-mlapeter/) buffers Claude Code transcripts and lets a nightly sleep decide what survives.** Hooks append each turn to a per-project buffer with no model call; a detached runner sends 16 KB chunks to Sonnet, and once per active day consolidation prunes below a strength floor, gists old craft memories, merges within a register and rewrites model-authored identity documents, committing the JSON store to git before and after. Nothing is deleted by compression: originals and merge sources go to a deep archive. That is also the weakness: `forget` removes only the active row, so a verbatim pre-gist copy stays where `deep_recall` can reactivate it, and the dashboard serves every memory with no bind address or credential. One mark: `negative_eval`.
 
@@ -5145,16 +5145,16 @@ stop, which is a state machine and not a half-life.
 [Counterparts](../systems/counterparts/) takes the retrieval side of the boundary
 dispute below on purpose. A dated memory's arriving window is not a scheduled
 fire: *"Arrival is a cue, not a command. There is no bypass lane"*
-(`src/core/prospective/CONTRACT.md:20`), so the calendar reaching the date enters
+(`src/core/prospective/CONTRACT.md:22`), so the calendar reaching the date enters
 the same activation, gate and tier competition as a word in the user's turn
-(`src/core/counterpart.ts:1998-2013`). Its stated rule is *"Hold debts, lose
-deadlines"* (`CONTRACT.md:13`): a memory that surfaces at its first retrievable
+(`src/core/counterpart.ts:3581-3601`). Its stated rule is *"Hold debts, lose
+deadlines"* (`CONTRACT.md:15`): a memory that surfaces at its first retrievable
 moment is a task queue, not memory. Of the three requirements below it meets
 none outright. The trigger is a date, not a meaning. Prospectivity is derived
 from the event date and never stored, so there is no open or done state
-(`CONTRACT.md:40-43`). Archival keeps a row from arriving, but it is keyed on the
+(`CONTRACT.md:118-121`). Archival keeps a row from arriving, but it is keyed on the
 row. The one bypass lane is a `remind: "plain"` item the author asked to be told
-outright on its day (`CONTRACT.md:25`).
+outright on its day (`CONTRACT.md:26-27`).
 
 Four occupants bracket the design question rather than settling it. A declared
 commitment is a memory; an inferred commitment is a claim about someone's

@@ -60,10 +60,11 @@ distinction maps onto code exactly: a filter on reads is a retrieval failure,
 and a delete is forgetting. The two need different guarantees. A retrieval
 failure should be reversible and readable by id; forgetting should be a
 deliberate act with a record. [Counterparts](../../systems/counterparts/) keeps
-them apart. Its nightly prune archives an episodic row below strength 0.02 after 90 lived
-days of dwell, and an archived row leaves every recall read but stays readable
-by its own id. Removal is a separate owner verb with its own append-only
-`removal_record`. [roampal-core](../../systems/roampal-core/) shows the
+them apart. Its nightly prune archives a memory after 14 lived days under
+strength 0.02, and an archived row leaves every recall read but stays readable
+by its own id. Erasure is a separate act with its own append-only
+`removal_record`: the owner's console removal, or a model's delete held for
+24 hours, undoable, and then finished by the worker's sweep. [roampal-core](../../systems/roampal-core/) shows the
 collapse. `delete_memory` sets `status=archived`, `restore()` has no caller
 outside tests, and `cleanup_archived()` hard-deletes every archived row on the
 first access to the profile after a server start. An archive that reads as
