@@ -1030,6 +1030,26 @@ an identity whose kind defaults to <code>human</code>
 passes a caller's <code>integrity</code> and <code>assertedBy</code>
 through (<code>packages/cli/src/server.ts:970-979</code>). A gateway is
 only as strict as the identity it is handed.</p>
+<p><a href="../../systems/trellis-ai/">Trellis</a> builds the gateway
+once and varies what each door may ask it to do. Every surface sends a
+<code>Command</code> to <code>MutationExecutor</code>, which validates,
+applies a policy gate, checks idempotency, runs the handler and appends
+an audit event (<code>src/trellis/mutate/executor.py:350</code>,
+<code>:858-900</code>). The generic doors, MCP
+<code>execute_mutation</code> and REST
+<code>POST /commands/batch</code>, get the curate handler set;
+correction resolve, settings, classify rules and API keys each get a
+separate executor, so a generic call for them fails with no handler
+registered rather than passing a check
+(<code>src/trellis/mutate/__init__.py:56-231</code>,
+<code>src/trellis/mutate/handlers/factories.py:167-181</code>). Over
+authenticated HTTP the actor is the key id and a claimed
+<code>actor</code> is kept beside it as a claim
+(<code>src/trellis/mcp/tools/mutation.py:255-260</code>); over stdio
+every scope is granted. The gap is a second door to the same outcome:
+<code>save_memory(supersedes=...)</code> stamps the document a pending
+correction targets. <strong>A gateway that separates verbs must also
+separate the outcomes those verbs share.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Exercise every adapter against the same invariant suite.</li>

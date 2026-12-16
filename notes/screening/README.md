@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1046 of 1047 screened at the report's current pin.**
+**Progress: 1047 of 1048 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 507 |
+| Repositories with an auto-run surface (`RUNS`) | 508 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 469 |
-| Repositories with build-time execution (`EXEC`) | 744 |
+| Repositories with build-time execution (`EXEC`) | 745 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -497,6 +497,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`tomc`](../../content/systems/tomc.md) | `.claude-plugin/`, `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/.mcp.json` |
 | [`tracedecay`](../../content/systems/tracedecay.md) | `.githooks/`, `.gitmodules`, `server.json` |
 | [`tree-ring-memory`](../../content/systems/tree-ring-memory.md) | `.claude-plugin/`, `plugins/tree-ring-memory/.claude-plugin/plugin.json`, `plugins/tree-ring-memory/hooks/`, `plugins/tree-ring-memory/hooks/claude-hooks.json` |
+| [`trellis-ai`](../../content/systems/trellis-ai.md) | `.claude/settings.json` |
 | [`trilium`](../../content/systems/trilium.md) | `.envrc`, `.mcp.json`, `.vscode/settings.json` |
 | [`trueforge`](../../content/systems/trueforge.md) | `.cursor/rules/` |
 | [`tsubasa`](../../content/systems/tsubasa.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |

@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted Python memory
+service whose governed write pipeline audits each mutation and whose
+packs withhold archived, demoted, unconfirmed and above-clearance
+items.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Trellis — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted Python memory
+service whose governed write pipeline audits each mutation and whose
+packs withhold archived, demoted, unconfirmed and above-clearance
+items.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Trellis — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted Python
+memory service whose governed write pipeline audits each mutation and
+whose packs withhold archived, demoted, unconfirmed and above-clearance
+items.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Trellis — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Trellis",
+      "description": "A self-hosted Python memory service whose governed write pipeline audits each mutation and whose packs withhold archived, demoted, unconfirmed and above-clearance items.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A self-hosted memory service for agent
+teams whose corrections wait for a person and whose packs say what they
+withheld</p>
+          <h1>Trellis</h1>
+          <p class="document-deck">A self-hosted Python memory service
+whose governed write pipeline audits each mutation and whose packs
+withhold archived, demoted, unconfirmed and above-clearance items.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/ronsse/trellis-ai">
+              <span>Source</span>
+              <strong>ronsse/trellis-ai</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/ronsse/trellis-ai/commit/8843860de1ec9167a4077572eca3a214b88691b2" title="8843860de1ec9167a4077572eca3a214b88691b2">
+              <span>Analyzed revision</span>
+              <code>8843860d…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/ronsse--trellis-ai" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>ronsse--trellis-ai</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider. A vendored Cytoscape
+carries its own LICENSE and NOTICE, the bundled fonts OFL. SECURITY.md
+asks for private disclosure by email</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>220,810
+lines of Python in 518 files under src, 150,188 of them in the core
+trellis package; the memory core read here is mutate/, retrieve/, mcp/,
+stores/sqlite and feedback/corrections.py</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>1,267
+commits from 17 April to 6 December 2026, 1,232 by Nate Ronsse under two
+names, 19 by Claude and 15 by dependabot; last tag v0.12.0 dated 13
+November 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>17,858
+test functions in 1,049 files under tests; eight committed eval reports
+whose harness moved to another repository on 12 July 2026</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip is-present" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Trellis is a self-hosted Python memory service for agents that share
+a store: documents, immutable traces, a versioned entity graph and
+promoted precedents, behind MCP, REST, an SDK and a CLI. Two things are
+notable. Writes on every surface are commands run by one executor class
+that validates, applies policy, deduplicates and appends an audit event.
+And a context pack withholds archived, noise-demoted, unconfirmed and
+above-clearance items and says so in the pack. The weakness is that its
+strongest gate guards a tool rather than an outcome: an agent's
+correction waits for a person, while the same agent can replace the same
+document directly with <code>save_memory(supersedes=...)</code>.</p>
+<p>The design bets on attribution. Each pack carries a
+<code>pack_id</code> and per-item refs, feedback names the items that
+helped, and background passes turn that into noise tags, advisory
+confidence and tuned retrieval parameters. That loop is the product the
+README sells; the memory mechanisms this report reads sit underneath
+it.</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, agreeing with
+<code>pyproject.toml</code>, with no rider. The tree does not hold what
+produced its own evaluation: the eight reports in
+<code>eval/reports/</code> were generated by scenarios that commit
+<code>385ff8d2</code> relocated to a separate <code>trellis-evals</code>
+repository on 12 July 2026, so none of them can be regenerated from this
+checkout. The vendored Cytoscape under
+<code>src/trellis_api/static/vendor/cytoscape/</code> carries its own
+<code>LICENSE</code> and <code>NOTICE.md</code>, and the web fonts ship
+with <code>OFL.txt</code>.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Memory is anything an agent might be served in a pack: a saved
+document, a trace summary, a graph entity, a precedent. Nothing becomes
+a belief by being extracted. What decides whether a stored item is
+served is a set of per-item states, each with its own writer, and a pack
+builder that applies them all at one seam.</p>
+<p><strong>A document is current until something stamps it
+otherwise.</strong> <code>retention.prune</code> stamps
+<code>Lifecycle.state="archived"</code> and
+<code>retention.restore</code> clears it. A supersession stamps
+<code>superseded</code> with the successor's id, and the loser is
+withheld only while its successor is a candidate in the same pack
+(<code>src/trellis/retrieve/lifecycle.py:1-40</code>). The feedback loop
+tags a document <code>signal_quality="noise"</code> when its post-hoc
+success rate falls, and noise is withheld from every axis by default
+(<code>src/trellis/retrieve/noise.py:1-30</code>).</p>
+<p><strong>An extracted entity starts as a mention.</strong> Memory
+extraction stamps each fresh mint
+<code>extraction_status: unconfirmed</code> and
+<code>epistemic_status: mentioned</code>, because <em>"extraction from
+prose can only attest that something was mentioned"</em>
+(<code>src/trellis/schemas/extraction.py:22-33</code>,
+<code>src/trellis/extract/draft_policy.py:163-180</code>). The graph
+axis drops unconfirmed nodes unless the caller asks for them
+(<code>src/trellis/retrieve/strategies.py:2606-2617</code>). Nothing in
+<code>src</code> writes <code>confirmed</code>; the schema comment says
+a human or a downstream process confirms through
+<code>entity.update</code>, which merges properties
+(<code>src/trellis/mutate/handlers/graph.py:705</code>).</p>
+<p><strong>An agent's correction is a proposal.</strong>
+<code>propose_correction</code> records the proposed text in one event
+and changes nothing served. A person at
+<code>trellis curate corrections apply</code> turns it into a new
+document that supersedes the target; <code>reject</code> records a
+verdict and writes nothing else. A repeat of the same text for the same
+target returns the existing proposal and its status.</p>
+<p><strong>A label decides who may read.</strong> A document labelled
+<code>confidential</code> or <code>restricted</code> is withheld from a
+key that lacks the clearance, on every read surface
+(<code>src/trellis/retrieve/sensitivity.py:1-20</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Trellis withholds by state at one pack seam, and routes an agent's correction through a person; the agent's own supersede reaches the same stamp without one</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Trellis withholds by state at one pack seam, and routes an agent&#39;s correction through a person; the agent&#39;s own supersede reaches the same stamp without one
+flowchart TD
+  agent[&quot;Agent over MCP&quot;]
+  agent --&gt; save[&quot;save_memory&lt;br/&gt;content, supersedes&quot;]
+  save --&gt; exec[&quot;MutationExecutor&lt;br/&gt;validate, policy,&lt;br/&gt;idempotency, handler&quot;]
+  exec --&gt; ev[(&quot;events table&lt;br/&gt;INSERT only&quot;)]
+  exec --&gt; doc[&quot;Document row&lt;br/&gt;lifecycle, label&quot;]
+  save --&gt;|&quot;extraction flag on&quot;| mint[&quot;Entity minted&lt;br/&gt;unconfirmed, mentioned&quot;]
+  agent --&gt; prop[&quot;propose_correction&quot;]
+  prop --&gt; pend[&quot;correction.proposed&lt;br/&gt;pending, nothing served&quot;]
+  pend --&gt; cli{&quot;trellis curate&lt;br/&gt;corrections&quot;}
+  cli --&gt;|&quot;reject&quot;| rej[&quot;correction.rejected&lt;br/&gt;nothing written&quot;]
+  cli --&gt;|&quot;apply&quot;| succ[&quot;New document&lt;br/&gt;supersedes target&quot;]
+  save --&gt;|&quot;supersedes=id,&lt;br/&gt;no review&quot;| succ
+  succ --&gt; doc
+  doc --&gt; seam{&quot;PackBuilder&lt;br/&gt;collect seam&quot;}
+  mint --&gt; seam
+  seam --&gt;|&quot;archived, noise,&lt;br/&gt;above clearance,&lt;br/&gt;loser beside successor,&lt;br/&gt;unconfirmed mint&quot;| held[&quot;Withheld and&lt;br/&gt;named in the pack&quot;]
+  seam --&gt;|&quot;rest, in budget&quot;| pack[&quot;Pack served&lt;br/&gt;with pack_id&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Trellis is one Python package (<code>trellis-ai</code>) holding six
+import roots: the core <code>trellis</code>, <code>trellis_api</code>
+(FastAPI and a web UI), <code>trellis_cli</code>,
+<code>trellis_sdk</code> (an HTTP client), <code>trellis_workers</code>
+and <code>trellis_wire</code>. Stores are split into a knowledge plane
+(graph, documents, vectors, blobs) and an operational plane (traces,
+event log), each bound to a backend in
+<code>~/.trellis/config.yaml</code>.</p>
+<p>Every mutation is a <code>Command</code> executed by
+<code>MutationExecutor</code>. The executor is built per surface by a
+factory that chooses the handler set: the curate set backs MCP
+<code>execute_mutation</code> and REST
+<code>POST /commands/batch</code>, and settings, classify rules, API
+keys, schedules and corrections each get a separate executor so the
+generic surfaces cannot reach them
+(<code>src/trellis/mutate/__init__.py:56-231</code>). Reads go through
+<code>PackBuilder</code> and its strategies
+(<code>src/trellis/retrieve/pack_builder.py</code>,
+<code>src/trellis/retrieve/strategies.py</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>SQLite backs every store by default and blobs go to local files, so a
+single <code>pip install trellis-ai</code> and
+<code>trellis admin init</code> give a working store with no service and
+no API key. Embedding, classification, extraction and reconcile-on-write
+are each behind a flag and need a provider when on. Postgres with
+pgvector, ArcadeDB, Neo4j and S3 are per-store alternatives; changing a
+backend does not copy data, and only the graph has a migration command.
+The SQLite files are inspectable, but state is spread across several
+stores and an event log, so repair by hand is not the intended path.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> MCP <code>save_memory</code>
+(<code>src/trellis/mcp/tools/memory.py:339-347</code>) checks the
+supersede target, deduplicates by content hash and then MinHash under a
+lock, and stores through an <code>evidence.ingest</code> command. With
+<code>TRELLIS_ENABLE_MEMORY_EXTRACTION</code> on and the document not
+labelled above <code>internal</code>, it runs
+<code>run_memory_extraction</code> inline
+(<code>src/trellis/mcp/tools/memory.py:148-162</code>,
+<code>src/trellis/extract/memory_ingest_hook.py:124-180</code>).
+<code>save_experience</code> ingests a trace,
+<code>save_knowledge</code> an entity and relationship.</li>
+<li><strong>Governed mutation.</strong>
+<code>MutationExecutor.execute</code> runs validate, policy, idempotency
+and the handler, then <code>_emit</code> appends
+<code>mutation.executed</code> or <code>mutation.rejected</code>
+(<code>src/trellis/mutate/executor.py:350</code>,
+<code>:858-900</code>). <code>execute_mutation</code> refuses any
+operation outside <code>NON_DESTRUCTIVE_OPERATIONS</code> without the
+admin scope (<code>src/trellis/mcp/tools/mutation.py:237</code>,
+<code>src/trellis/mutate/immutable_core.py:220-262</code>).</li>
+<li><strong>Correction.</strong> <code>propose_correction</code>
+(<code>src/trellis/mcp/tools/correction.py:39-136</code>) derives the
+proposal id from target and content digest
+(<code>src/trellis/feedback/corrections.py:150-153</code>); the handler
+refuses a repeat and emits <code>correction.proposed</code>
+(<code>src/trellis/mutate/handlers/corrections.py:45-70</code>).
+<code>apply_correction</code> and <code>reject_correction</code> live in
+the CLI (<code>src/trellis_cli/curate_corrections.py:376</code>,
+<code>:515</code>).</li>
+<li><strong>Retrieval.</strong> <code>get_context</code>
+(<code>src/trellis/mcp/tools/context.py:597-607</code>) builds a pack
+through <code>build_pack_builder</code>; strategies are keyword (FTS5),
+semantic (cosine over stored vectors) and graph (seeded neighbourhood).
+<code>exclude_archived</code> and <code>exclude_noise</code> run at the
+collect seam and <code>partition_superseded</code> over the merged pool
+(<code>src/trellis/retrieve/lifecycle.py:163</code>, <code>:205</code>,
+<code>src/trellis/retrieve/noise.py:170</code>).</li>
+<li><strong>Forget.</strong> <code>retention.prune</code> archives with
+<code>dry_run</code> defaulting true; <code>redaction.apply</code>
+blanks a document and leaves a tombstone row that
+<code>put_document</code> refuses to overwrite without
+<code>reingest_redacted</code>
+(<code>src/trellis/core/document_write.py:98-127</code>).</li>
+<li><strong>Feedback.</strong> <code>record_feedback</code> writes
+per-item attribution; <code>run_effectiveness_feedback</code> screens
+noise candidates and calls <code>apply_noise_tags</code>
+(<code>src/trellis/retrieve/effectiveness.py:435</code>,
+<code>:480-497</code>,
+<code>src/trellis/classify/feedback.py:42</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>Documents carry content, a content hash and free metadata in which
+three keys govern serving: <code>lifecycle</code> (<code>current</code>,
+<code>archived</code>, <code>superseded</code>, <code>deprecated</code>,
+<code>draft</code>, plus <code>demoted</code> on precedents),
+<code>content_tags.signal_quality</code> and
+<code>data_classification</code>. Graph nodes and edges are SCD-2: an
+update closes the current version's <code>valid_to</code> and inserts a
+new version (<code>src/trellis/stores/sqlite/graph.py:104-116</code>,
+<code>:434-470</code>). <code>node_role</code> is a three-value enum,
+immutable across versions, and <code>structural</code> nodes are kept
+off the graph axis.</p>
+<p>Time is record time. Every <code>valid_from</code> and
+<code>valid_to</code> is written as <code>utc_now()</code>
+(<code>src/trellis/stores/sqlite/graph.py:386-387</code>), so
+<code>as_of</code> answers what the store held, not when a fact held. An
+observation's <code>observed_at</code> defaults to now and
+<code>record_observation</code> takes no argument for it.</p>
+<p>The event log row has <code>event_type</code>, <code>source</code>,
+<code>entity_id</code>, <code>occurred_at</code>,
+<code>recorded_at</code>, a payload and metadata
+(<code>src/trellis/stores/sqlite/event_log.py:76-88</code>). Correction
+proposals have no table: a proposal and its verdict are events, and
+status is derived from them.</p>
+<p>There is no user, project or tenant column on a read. A trace written
+over MCP is stamped with the server's project, and neither
+<code>strategies.py</code> nor <code>pack_builder.py</code> filters on
+it (<code>src/trellis/mcp/wiring.py:64-78</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>A pack is assembled fresh per call. Strategies run in parallel axes,
+results are deduped by item id, reranked, and fitted to a token budget
+that defaults to 2,000 on <code>get_context</code>. Items served to the
+same session in the previous 60 minutes are dropped
+(<code>src/trellis/retrieve/pack_builder.py:200</code>). Recency decay,
+importance and domain boosts are tunable per
+<code>(component, domain)</code> cell.</p>
+<p>The gates are the interesting part. Archived and noise items are
+removed at the collect seam, so a strategy added later cannot skip them.
+Supersession runs over the merged pool, so a loser is withheld only when
+its successor is also a candidate. The sensitivity gate runs after that,
+and a <code>public</code> caller sees only documents carrying the exact
+public label record. Each removal becomes a <code>RejectedItem</code>,
+and the pack text states what was withheld and why
+(<code>src/trellis/retrieve/withholding.py:1-60</code>).</p>
+<p><code>domain</code> narrows a read only when the caller passes it,
+and a domain-less item always passes
+(<code>src/trellis/retrieve/strategies.py:915-942</code>). The
+unconfirmed and structural filters on the graph axis drop rows before a
+<code>PackItem</code> exists, so the withheld report cannot count them;
+the module says so itself.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous and on the hot path. <code>save_memory</code>
+stores the document, with optional classification, LLM extraction under
+<code>asyncio.run</code> and embedding, all before it returns; each
+optional step is fail-soft. With extraction on, the agent waits on a
+model call per save. A document is keyword-retrievable when the call
+returns, and semantically retrievable only if embed-on-ingest is on or
+after <code>trellis admin reindex-vectors</code>.</p>
+<p>Deduplication is exact hash then MinHash. With
+<code>TRELLIS_ENABLE_RECONCILE_ON_WRITE</code> a local model decides
+ADD, UPDATE, SUPERSEDE or NOOP against a near match instead
+(<code>src/trellis/mcp/tools/memory.py:412</code>). An explicit
+<code>supersedes=</code> skips the judge. Traces are immutable once
+stored.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The read path makes no chat-model call in the paths read here; the
+semantic axis embeds the query when an embedder is configured, and the
+rerankers were not read. Background passes are operator-run or
+scheduled, and the effectiveness pass reads pack and feedback events
+over a window of days rather than the whole store. Packs are injected as
+markdown in a tool result, so prefix caching is the client's
+concern.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers twenty tools in a fixed roster
+(<code>src/trellis/mcp/tools/__init__.py:12-26</code>): four pack tools
+and <code>search</code>, three save tools, five lookups,
+<code>record_feedback</code>, <code>propose_correction</code>, two
+observation tools, <code>execute_mutation</code>, and two admin key
+tools. The model is expected to retrieve before a task, record after it,
+and grade the pack; <code>trellis admin install-skills</code> and
+<code>trellis admin show-prompt</code> ship that loop as skills and as a
+system prompt.</p>
+<p>Transport decides authority. On stdio, <code>caller_has_scope</code>
+is always true and <code>current_clearance</code> is
+<code>restricted</code>, so the local agent holds every scope and reads
+every label (<code>src/trellis/mcp/auth.py:311-336</code>,
+<code>:368-387</code>). Over HTTP with enforcement on, the bearer key's
+scopes and clearance apply, and <code>requested_by</code> is the key id
+rather than the caller's <code>actor</code> string
+(<code>src/trellis/mcp/tools/mutation.py:255-260</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Human review holds for the queue and not for the
+outcome.</strong> The correction operations are registered only in
+<code>build_correction_executor</code>, whose callers are
+<code>propose_correction</code> and the CLI
+(<code>src/trellis/mutate/__init__.py:210-231</code>,
+<code>src/trellis/mutate/handlers/factories.py:167-181</code>).
+Submitting <code>correction.resolve</code> through
+<code>execute_mutation</code> reaches the curate executor, which has no
+handler for it and fails
+(<code>src/trellis/mutate/executor.py:458</code>). No REST route names a
+correction. The agent cannot clear its own proposal. It does not need
+to: <code>save_memory(content=..., supersedes=TARGET)</code> stamps the
+target superseded with no proposal at all, and the project's own test
+does exactly that
+(<code>tests/unit/mcp/test_propose_correction.py:487-511</code>). The
+CLI has no <code>isatty</code> check, so an agent with a shell could
+also run <code>trellis curate corrections apply</code>.</p>
+<p><strong>The extraction floor has a reader and no confirmer.</strong>
+The unconfirmed stamp is read by GraphSearch and
+<code>get_file_context</code>; <code>get_graph</code> and
+<code>find_entity</code> do not read it. Promotion out of it is a
+property merge through <code>entity.update</code>, which is in
+<code>NON_DESTRUCTIVE_OPERATIONS</code>, so any mutate-scoped caller,
+the stdio agent included, can confirm a mint. That is the
+<code>trust_state</code> mark's limit, not a reason to withhold it: the
+field is discrete, epistemic and filters.</p>
+<p><strong>The audit covers the executor.</strong>
+<code>SQLiteEventLog._append</code> is an INSERT, and no statement in
+<code>src</code> updates or deletes an <code>events</code> row. The
+write paths read here, on MCP, REST and the CLI, go through the
+executor, so the log names each governed mutation with its actor. Two
+things fall outside. A failed emit is logged at error and stated on the
+result while the write stands
+(<code>src/trellis/mutate/executor.py:148-187</code>). And
+<code>apply_noise_tags</code> demotes documents through
+<code>put_document</code> directly, leaving only a structured log line
+(<code>src/trellis/classify/feedback.py:135</code>,
+<code>src/trellis/retrieve/effectiveness.py:480-497</code>).</p>
+<p><strong>Removal is by record.</strong> A rejected correction keeps
+its verdict under an id derived from the target and the proposed text's
+digest, so the same proposal is refused again, but only
+<code>propose_correction</code> consults it. A redaction tombstone is
+keyed on the document id. Neither stops <code>save_memory</code> storing
+the rejected or redacted text under a new id. That is why
+<code>tombstone</code> is withheld.</p>
+<p><strong>Scope is clearance, not identity.</strong> A key's clearance
+withholds labelled documents on every read surface, and a malformed
+label reads as <code>restricted</code>. That is an access tier: two keys
+at one clearance read the same store, and <code>domain</code> is a
+filter the caller chooses. <code>scope_enforced</code> is withheld.</p>
+<p><code>bitemporal</code> is withheld for the reason in section 5:
+SCD-2 here is record time only.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large: 17,858 test functions over 418,381 lines. I ran
+nothing, so this section reports what the tests assert, not that they
+pass.</p>
+<p>The negative assertions are populated. The moved-archive case asserts
+the document is served while current, then absent and named
+<code>archived</code> in the withheld report, before and after a move
+(<code>tests/unit/ingest_corpus/test_move_keeps_lifecycle.py:167-186</code>).
+The graph case seeds three nodes and asserts exactly the two not
+unconfirmed come back
+(<code>tests/unit/retrieve/test_strategies.py:1236-1261</code>). The
+correction case asserts the pending text reaches no pack while the
+target still does
+(<code>tests/unit/mcp/test_propose_correction.py:101-123</code>).
+Sensitivity tests assert a withheld id is absent from a whole response
+and answers as not found.</p>
+<p>There is no paper, and no LoCoMo or LongMemEval result. The committed
+<code>eval/reports/</code> are synthetic convergence scenarios (one
+reports 101 noise tags over six effectiveness runs). Their harness is
+not in this tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>One executor, separate handler sets.</strong> Build the
+executor per surface and leave privileged operations out of the generic
+dict, so a generic mutate tool answers "no handler" instead of relying
+on a check.</li>
+<li><strong>Withhold at one seam and say so in the pack.</strong> A gate
+at the collect seam covers strategies added later; a withheld report
+stops an empty pack reading as an empty store.</li>
+<li><strong>Supersession as a pairwise rule.</strong> Keep the loser
+retrievable and refuse only to serve both sides at once.</li>
+<li><strong>A floor on extracted claims.</strong> Stamp what extraction
+can attest (<code>mentioned</code>), not what the model believes.</li>
+<li><strong>Derive a proposal id from target and content
+digest,</strong> so a repeat is the same proposal and its verdict is
+found by recomputing the id.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A review queue beside an agent verb that reaches the same
+outcome.</strong> Gate the stamp, not the tool that usually produces
+it.</li>
+<li><strong>A trust floor with no dedicated exit.</strong> If
+confirmation is a generic property write, the agent that minted the
+claim can confirm it.</li>
+<li><strong>A write that withholds items without an event.</strong> A
+demotion that only logs cannot answer why an item stopped being
+served.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Trellis suits a team running several agents against one self-hosted
+store that wants an operator to see, through events, what changed and
+what was withheld. It assumes someone runs the feedback, retention and
+correction passes; without that, it is a document store with a careful
+pack builder. A single developer on stdio gets every scope by design and
+none of the review boundaries. Anyone who needs per-user isolation,
+event-time validity or a value that stays rejected should look
+elsewhere.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should <code>save_memory(supersedes=...)</code> refuse a target that
+has a pending correction proposal, or file one instead?</li>
+<li>Is a dedicated confirm verb for extraction mints planned, kept off
+the agent surface?</li>
+<li>Should <code>apply_noise_tags</code> emit an event per demoted
+item?</li>
+<li>Will <code>trellis-evals</code> publish the scenarios at a commit
+that matches the committed reports?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage/schema:</strong>
+<code>src/trellis/stores/sqlite/event_log.py</code>,
+<code>src/trellis/stores/sqlite/graph.py</code>,
+<code>src/trellis/stores/sqlite/document.py</code>,
+<code>src/trellis/schemas/extraction.py</code>,
+<code>src/trellis/schemas/classification.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/trellis/mcp/tools/memory.py</code>,
+<code>src/trellis/mutate/executor.py</code>,
+<code>src/trellis/mutate/__init__.py</code>,
+<code>src/trellis/mutate/handlers/factories.py</code>,
+<code>src/trellis/mutate/immutable_core.py</code>,
+<code>src/trellis/core/document_write.py</code>,
+<code>src/trellis/extract/draft_policy.py</code>,
+<code>src/trellis/extract/memory_ingest_hook.py</code>.</li>
+<li><strong>Correction:</strong>
+<code>src/trellis/mcp/tools/correction.py</code>,
+<code>src/trellis/feedback/corrections.py</code>,
+<code>src/trellis/mutate/handlers/corrections.py</code>,
+<code>src/trellis_cli/curate_corrections.py</code>,
+<code>src/trellis/mcp/supersession.py</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>src/trellis/retrieve/pack_builder.py</code>,
+<code>src/trellis/retrieve/strategies.py</code>,
+<code>src/trellis/retrieve/lifecycle.py</code>,
+<code>src/trellis/retrieve/noise.py</code>,
+<code>src/trellis/retrieve/sensitivity.py</code>,
+<code>src/trellis/retrieve/withholding.py</code>.</li>
+<li><strong>MCP/API:</strong> <code>src/trellis/mcp/tools/</code>,
+<code>src/trellis/mcp/auth.py</code>,
+<code>src/trellis/mcp/wiring.py</code>.</li>
+<li><strong>Feedback:</strong>
+<code>src/trellis/retrieve/effectiveness.py</code>,
+<code>src/trellis/classify/feedback.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/unit/mcp/test_propose_correction.py</code>,
+<code>tests/unit/retrieve/test_strategies.py</code>,
+<code>tests/unit/ingest_corpus/test_move_keeps_lifecycle.py</code>,
+<code>tests/unit/mutate/test_evidence_overwrite_record.py</code>.</li>
+</ul>
+<p>Not read: the Postgres, ArcadeDB and Neo4j backends, the learning
+tuners and precedent miner, the enrichment, session-capture and
+code-authoring workers, most REST routes, the web UI and most of the
+test suite.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i 'correction' -- src/trellis_api</code> — no
+match; control
+<code>git grep -c -i 'retention' -- src/trellis_api/routes/mutations.py</code>
+matches 1.</li>
+<li><code>git grep -n 'CORRECTION_RESOLVE' -- src</code> — the enum, its
+schema, <code>factories.py:180</code> in
+<code>create_correction_handlers</code>, the
+<code>NON_DESTRUCTIVE_OPERATIONS</code> entry and
+<code>curate_corrections.py:168</code>;
+<code>create_curate_handlers</code> (<code>factories.py:57</code>) names
+no correction operation.</li>
+<li><code>git grep -n -E 'isatty' -- src/trellis_cli/curate_corrections.py</code>
+— no match; control <code>git grep -c 'isatty' -- src/trellis_cli</code>
+matches in <code>hooks.py</code>.</li>
+<li><code>git grep -n -E 'EXTRACTION_STATUS_CONFIRMED' -- src</code> —
+the constant and three reads in <code>retention.py</code>; no
+writer.</li>
+<li><code>git grep -n -i -E 'unconfirmed|extraction_status' -- src/trellis/mcp/tools/lookup.py</code>
+— lines 561, 576 and 593, all in <code>get_file_context</code>.</li>
+<li><code>git grep -n -E 'DELETE FROM events|UPDATE events' -- src</code>
+— no match; control
+<code>git grep -c -E 'INSERT INTO events' -- src/trellis/stores/sqlite/event_log.py</code>
+matches 1.</li>
+<li><code>git grep -n -i -E 'event' -- src/trellis/classify/feedback.py</code>
+— no match; control
+<code>git grep -c 'put_document' -- src/trellis/classify/feedback.py</code>
+matches 4.</li>
+<li><code>git grep -n -E 'find_proposal|proposal_id_for' -- src</code> —
+only <code>correction.py</code>, <code>handlers/corrections.py</code>,
+<code>feedback/corrections.py</code> and
+<code>curate_corrections.py</code>; <code>memory.py</code> does not
+consult a proposal.</li>
+<li><code>git grep -n -i -E 'blocklist|denylist|deny_list|rejected_value|forbidden_hash|never_store' -- src</code>
+— the entity-type anti-pattern blocklist only; control
+<code>git grep -c -i 'redaction_tombstone' -- src/trellis/core/document_write.py</code>
+matches 10.</li>
+<li><code>git grep -n -i 'project' -- src/trellis/retrieve/strategies.py</code>
+— no match; in <code>pack_builder.py</code> the project is stamped on
+<code>PACK_ASSEMBLED</code> telemetry only (<code>:943-945</code>,
+<code>:3003</code>); control
+<code>git grep -c -i 'domain' -- src/trellis/retrieve/strategies.py</code>
+matches.</li>
+<li><code>git grep -l 'agent_loop_convergence'</code> —
+<code>CHANGELOG.md</code> and four files under <code>docs/</code>; no
+scenario code.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/ronsse/trellis-ai/commit/8843860de1ec9167a4077572eca3a214b88691b2"><code class="commit-id" title="8843860de1ec9167a4077572eca3a214b88691b2">8843860d…</code></a>
+— first report, at 8843860 (a test-isolation commit for the
+domain-resolution CLI test, dated 6 December 2026, after v0.12.0). Four
+marks: <code>trust_state</code>, <code>audit_log</code>,
+<code>human_review</code>, <code>negative_eval</code>;
+<code>tombstone</code>, <code>bitemporal</code> and
+<code>scope_enforced</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: one auto-run surface, a <code>PostToolUse</code> lint hook in
+<code>.claude/settings.json</code>, and build-time execution in two
+Makefiles and eleven <code>conftest.py</code> files;
+<code>AGENTS.md</code> and <code>CLAUDE.md</code> read as data. Read
+with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -1556,6 +1556,23 @@ assertion and an audit record whose operation id names artifact and
 version (<code>FileGovernedKnowledgeStore.cs:97-113</code>).
 <strong>Dense sequencing proves nothing was removed; only the target in
 the record proves what was changed.</strong></p>
+<p><a href="../../systems/trellis-ai/">Trellis</a> gets coverage from
+the write path rather than from the log.
+<code>SQLiteEventLog._append</code> is an INSERT and nothing in
+<code>src</code> updates or deletes an <code>events</code> row
+(<code>src/trellis/stores/sqlite/event_log.py:76-88</code>,
+<code>:168-198</code>); because the MCP, REST and CLI write paths build
+executor commands, each governed mutation leaves
+<code>mutation.executed</code> or <code>mutation.rejected</code>, and an
+overwrite adds <code>document.overwritten</code> with content digests.
+The two holes are on its edges. A failed emit is logged and stated on
+the result while the write stands
+(<code>src/trellis/mutate/executor.py:148-187</code>), and the feedback
+loop's noise demotion, which withholds documents from every pack, writes
+through <code>put_document</code> with no event at all
+(<code>src/trellis/classify/feedback.py:135</code>). <strong>An audit
+inherited from a shared write path covers exactly the writes that take
+that path.</strong></p>
 <p><a href="../../systems/timps/">TIMPS</a> chains its writes and its
 refusals and lets its deletes out. <code>EngramLog</code> HMACs each
 line over the previous hash, keeps a head anchor, rotates segments at

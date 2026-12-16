@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1047 reports.**
+**This page covers all 1048 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9793,3 +9793,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; about 237,000 lines of TypeScript and 14,600 of Rust in one monorepo, memory core 36,820 lines; 435 commits from 16 February to 5 November 2026, almost all by one author; 1,319 committed test cases, none of which stores a correction through the guard.
 - Study when: You want a mutation log that records gate refusals, or a concrete failure of lexical conflict gating on correction.
 - Do not copy when: Your facts get revised, since an overlap refusal freezes the first version, or you need deletion to reach every copy of a fact.
+
+### [`trellis-ai`](../systems/trellis-ai/)
+- Best idea: **privileged operations left out of the generic executor rather than guarded in it.** `build_curate_executor` backs MCP `execute_mutation` and REST `POST /commands/batch`; correction resolve, settings, classify rules and API keys each get their own executor, so a generic call answers "no handler registered" (`src/trellis/mutate/__init__.py:56-231`, `src/trellis/mutate/handlers/factories.py:167-181`).
+- Second idea: withholding as a stated fact. Archived and noise gates run at the pack's collect seam, supersession is pairwise over the merged pool, and each removal is a `RejectedItem` the pack reports, so an empty pack is distinguishable from an empty store (`src/trellis/retrieve/withholding.py:1-60`, `src/trellis/retrieve/lifecycle.py:1-40`).
+- Biggest risk: **the correction queue guards a tool and not the outcome.** `propose_correction` waits for a person, while `save_memory(supersedes=...)` on the same agent surface stamps the target superseded with no review, which the project's own test exercises (`tests/unit/mcp/test_propose_correction.py:487-511`).
+- Second risk: the unconfirmed stamp on extraction mints has no dedicated exit. Confirmation is a generic `entity.update` property merge any mutate-scoped caller can send, and stdio grants every scope; `get_graph` and `find_entity` do not read the stamp.
+- Most reusable component: `propose_correction` with `proposal_id_for` (`src/trellis/mcp/tools/correction.py:39-136`, `src/trellis/feedback/corrections.py:150-153`): a proposal keyed on target and content digest, stored only as events, refused on repeat with its verdict reported, and resolvable only from a separate executor.
+- Maturity impression: MIT; 220,810 lines of Python in 518 files under `src`; 1,267 commits from 17 April to 6 December 2026, nearly all by one author, last tag v0.12.0; 17,858 test functions in 1,049 files, with populated negative pack assertions. The eight committed eval reports are synthetic scenarios whose harness lives in another repository.
+- Study when: you are building a shared memory service for several agents and want one audited write path, item-level feedback attribution, and packs that report what they withheld.
+- Do not copy when: you need per-user or per-tenant isolation on reads, event-time validity, or a correction that cannot be bypassed by the agent's own write tool.
