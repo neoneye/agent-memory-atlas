@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 100 systems of
-1045 carry the mark, and <a
+1046 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -293,7 +293,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>100 systems of
-1045 in the atlas carry the mark.</strong> The
+1046 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2446,6 +2446,23 @@ exact-match only, <code>export --active</code> drops it, and the agent's
 <code>remember</code> path checks active and proposed rows and never
 deleted ones, so an agent re-asserting the rejected value stores it,
 active at once unless it is typed as a preference.</p>
+<p><strong><a href="../../systems/macayu17-engram/">Engram
+(macayu17)</a> gets a meaning-keyed refusal by accident, from one
+missing predicate, and keeps it only while it is the nearest
+row.</strong> The dashboard's Forget sets a fact <code>rejected</code>
+and keeps the row and its embedding.
+<code>store_memory_with_deduplication</code> looks up the single nearest
+row in the project with no status filter, and an extracted fact whose
+nearest is a rejected row above 0.8 cosine is passed to
+<code>propose_revision</code>, which excludes rejected rows and so skips
+it (<code>api/services/deduplication.py:30-55</code>,
+<code>api/services/revisions.py:26-31</code>). Three things leak. A
+closer live memory takes the <code>LIMIT 1</code>; reconciliation, which
+runs first over approved and pending rows only, can route the value into
+a proposal on another memory; and a manual add near the rejected row
+overwrites its text and stays rejected. No test pins any of it.
+<strong>Query rejected rows on their own before the live-row lookup, or
+the tombstone depends on what else is nearby.</strong></p>
 <p><a href="../../systems/walrus-memory/">Walrus Memory</a> names a
 record-keyed table <code>memory_tombstones</code> and uses it well for
 what it is: <code>forget</code> tombstones the deleted rows and every

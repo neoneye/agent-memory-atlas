@@ -884,6 +884,24 @@ supplies the type: a statement about the user typed
 superseding an approved preference with another type retires it in the
 same transaction. The extractor's writes wait under the default policy
 whatever their type, which makes the agent's own path the open one.</p>
+<p><strong><a href="../../systems/macayu17-engram/">Engram
+(macayu17)</a> withholds <code>pending</code> and <code>rejected</code>
+on every injection path and lets the agent's tools skip
+<code>pending</code> altogether.</strong>
+<code>retrieve_memories</code>, which serves the proxy,
+<code>/memories/search</code>, the MCP search tool and the recall hook,
+filters <code>status = 'approved'</code>, and extraction writes only
+<code>pending</code> rows and proposals
+(<code>api/services/retrieval.py:74-78</code>,
+<code>api/services/extraction.py:144-171</code>). The seven MCP tools
+carry no status field. But <code>add_memory</code> writes through the
+route a person uses, whose default is <code>approved</code>, and
+<code>update_memory</code> rewrites an approved fact's content in place
+(<code>api/services/memories.py:32</code>,
+<code>mcp/src/client.ts:75-81</code>, <code>:121-133</code>). Where <a
+href="../../systems/kenfold/">Kenfold</a>'s gate opens on a type the
+agent chooses, this one is closed to the extractor and open to the agent
+by construction.</p>
 <p><a href="../../systems/veritasgraph/">VeritasGraph</a> puts the state
 machine on its vocabulary and resets it on every write. Glossary terms,
 types and predicates carry <code>proposed</code>, <code>certified</code>

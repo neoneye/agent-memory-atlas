@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1045 reports.**
+**This page covers all 1046 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9773,3 +9773,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, with five file headers naming a clause the LICENSE lacks; 32,681 lines of Python in 79 modules; 515 commits from 11 March to 10 December 2026, all by one author; 1,045 test functions in 114 modules run in CI against fakes, with 14 Mongo-backed modules skipping there. No paper and no committed benchmark.
 - Study when: several coding agents on one LAN share a project knowledge base and a person wants to strike entries out without deleting them.
 - Do not copy when: agents must be kept apart by credential without a scoped key per agent, a verdict must be bound to a person, or corrections must replicate between servers.
+
+### [`macayu17-engram`](../systems/macayu17-engram/)
+- Best idea: **extraction can only propose.** New facts are written `pending`, a model's UPDATE or CONFLICT becomes a `memory_revision_proposals` row with the original text, and accept refuses with 409 when the memory's content or project changed since (`api/services/extraction.py:144-171`, `api/services/revisions.py:59-102`).
+- Second idea: a rejection that is kept rather than deleted, and a deduplicator with no status predicate, so an extracted fact whose nearest row is a rejected one above 0.8 cosine is skipped (`api/services/deduplication.py:30-55`, `api/services/revisions.py:26-31`).
+- Biggest risk: **the agent writes around the queue.** MCP `add_memory` writes `approved` and `update_memory` rewrites an approved fact's content with no proposal, so the README's "nothing reaches a prompt without approval" holds for the proxy only (`mcp/src/client.ts:75-81`, `:121-133`, `api/services/memories.py:32`).
+- Second risk: the manual write path merges into its nearest neighbour above 0.8, overwriting an approved fact without review or landing inside a rejected row as `rejected`; and deleting a memory cascades its version history away (`api/services/deduplication.py:56-83`, `api/db/product.sql:59-72`).
+- Most reusable component: `propose_revision` and `decide_revision` in `api/services/revisions.py:16-102`: a proposal row carrying the original text, a pending-duplicate guard, and an accept that re-reads the memory under `FOR UPDATE` before applying.
+- Maturity impression: MIT; about 5,600 lines of Python in the API, a 946-line TypeScript MCP server and a Next.js dashboard; 162 commits from 17 May to 3 December 2026, nearly all by one author; 153 pytest functions run in CI against a pgvector container. The README's retrieval figures have no committed run output, and the retrieval evaluation asserts nothing.
+- Study when: you put memory behind a chat proxy for many end users and want a person to approve every extracted fact before it is injected, with change proposals rather than overwrites.
+- Do not copy when: the agent itself writes memory through tools and those writes must be reviewed, or a removed fact must stay removed after deletion.
