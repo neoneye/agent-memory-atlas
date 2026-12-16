@@ -1221,6 +1221,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 [Nyx](../../systems/nyx/) keys its tombstone on a hash of timestamp, sender and text, and its own history import walks past it. Forget blanks the hub row's `text` and `content_hash` and writes `tombstones(mem_id, …)`, which repair and rebuild honour (`nexsandglass/core/memid.py:476-479`, `:835-853`). `hermes nyx import` treats a message as already present only if a row with `deleted_at IS NULL` carries the same hash, and a session recorded live has no import watermark (`nexsandglass/history_import.py:192-218`). Importing that session writes the forgotten message back as a new record. No committed test imports after a forget.
 
+[Citadel](../../systems/citadel/) makes the correction a property of the corrector. A `supersedes` edge hides the older atom on every recall path, plaintext and sealed, but only while the superseding atom is live: the exclusion joins on its `expires_at`, and forgetting it deletes every edge it touches (`crates/citadel-mem/src/engine.rs:11061-11071`, `:12721-12725`). `mem_forget` on the correction, an expiry on it, or `mem_unlink` therefore returns the corrected value to recall, and a forgotten text remembered again is a new atom with nothing against it. A committed test pins the expiry half as intended (`crates/citadel-mem/src/engine_tests.rs:6930-6968`). Forgetting there destroys the key, so the erase is thorough and refuses nothing afterwards.
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a

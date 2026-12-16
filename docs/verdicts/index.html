@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1048 reports.</strong></p>
+<p><strong>This page covers all 1049 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43588,6 +43588,51 @@ and packs that report what they withheld.</li>
 <li>Do not copy when: you need per-user or per-tenant isolation on
 reads, event-time validity, or a correction that cannot be bypassed by
 the agent's own write tool.</li>
+</ul>
+<h3 id="citadel"><a
+href="../systems/citadel/"><code>citadel</code></a></h3>
+<ul>
+<li>Best idea: <strong>forgetting is key destruction with a
+receipt.</strong> Each atom in an encrypted region is sealed under its
+own key slot; <code>forget_atoms</code> destroys the slot before
+deleting the row, runs cleanup uncancelled after that point, and returns
+the slots erased and the ids an immutable flag protected
+(<code>crates/citadel-mem/src/engine.rs:7927-8003</code>,
+<code>:8098-8101</code>).</li>
+<li>Second idea: the supersession filter runs on both storage paths, as
+SQL on the plaintext table and as <code>superseded_ids</code> before any
+decrypt on the sealed one, and <code>tests/it/supersession.rs</code>
+asserts the old value absent and the opt-in restoring it in the same
+case (<code>engine.rs:7019-7021</code>, <code>:9008-9017</code>;
+<code>crates/citadel-mem/tests/it/supersession.rs:43-134</code>).</li>
+<li>Biggest risk: <strong>a correction is an edge that dies with the
+correcting atom.</strong> Forgetting it deletes the edge, its expiry
+ends the exclusion, and <code>mem_unlink</code> removes it, so the
+corrected value returns to recall; nothing records a rejected value
+(<code>engine.rs:11061-11071</code>, <code>:12721-12725</code>;
+<code>crates/citadel-mcp/src/server/memory.rs:1631-1679</code>).</li>
+<li>Second risk: the agent holds every write and erase verb, including
+<code>mem_forget</code> and <code>mem_evict</code>, with the plugin
+skill's request to confirm first as the only check; no memory mutation
+is logged, since the database audit log's event vocabulary is lifecycle
+only (<code>citadel/src/audit.rs:49-58</code>).</li>
+<li>Most reusable component: <code>forget_atoms</code> and
+<code>forget_atoms_with_dependents</code> with
+<code>ErasureReceipt</code>, and
+<code>live_supersession_exclusion</code> with
+<code>superseded_ids</code>, in
+<code>crates/citadel-mem/src/engine.rs</code>.</li>
+<li>Maturity impression: Apache-2.0; 434,366 lines of Rust and 14,235 of
+Python; 683 commits by one author from 11 March to 3 December 2026,
+pinned at the v3.2.0 tag; 8,519 Rust test attributes and 657 Python test
+functions. LoCoMo and LongMemEval figures are in <code>RESULTS.md</code>
+with per-question reports gitignored, measured before the 3.x line.</li>
+<li>Study when: memory must live in one encrypted local file and
+deletion must survive a copied disk, or a framework needs a drop-in
+encrypted store behind its own memory interface.</li>
+<li>Do not copy when: a correction must hold against a later delete or a
+re-assertion of the same text, or writes need review or an audit
+trail.</li>
 </ul>
         </article>
       </div>

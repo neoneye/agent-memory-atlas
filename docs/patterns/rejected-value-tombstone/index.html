@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 100 systems of
-1048 carry the mark, and <a
+1049 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -293,7 +293,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>100 systems of
-1048 in the atlas carry the mark.</strong> The
+1049 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2901,6 +2901,20 @@ carries the same hash, and a session recorded live has no import
 watermark (<code>nexsandglass/history_import.py:192-218</code>).
 Importing that session writes the forgotten message back as a new
 record. No committed test imports after a forget.</p>
+<p><a href="../../systems/citadel/">Citadel</a> makes the correction a
+property of the corrector. A <code>supersedes</code> edge hides the
+older atom on every recall path, plaintext and sealed, but only while
+the superseding atom is live: the exclusion joins on its
+<code>expires_at</code>, and forgetting it deletes every edge it touches
+(<code>crates/citadel-mem/src/engine.rs:11061-11071</code>,
+<code>:12721-12725</code>). <code>mem_forget</code> on the correction,
+an expiry on it, or <code>mem_unlink</code> therefore returns the
+corrected value to recall, and a forgotten text remembered again is a
+new atom with nothing against it. A committed test pins the expiry half
+as intended
+(<code>crates/citadel-mem/src/engine_tests.rs:6930-6968</code>).
+Forgetting there destroys the key, so the erase is thorough and refuses
+nothing afterwards.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li><strong>Run the laundering sequence</strong>: reject a value,

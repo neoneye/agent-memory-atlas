@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="An encrypted embedded Rust
+database whose memory engine stores raw atoms, recalls by fused vector
+and BM25 ranking, and forgets by destroying per-atom keys.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Citadel — Agent Memory Atlas">
+    <meta property="og:description" content="An encrypted embedded Rust
+database whose memory engine stores raw atoms, recalls by fused vector
+and BM25 ranking, and forgets by destroying per-atom keys.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Citadel — Agent Memory Atlas">
+    <meta name="twitter:description" content="An encrypted embedded Rust
+database whose memory engine stores raw atoms, recalls by fused vector
+and BM25 ranking, and forgets by destroying per-atom keys.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Citadel — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Citadel",
+      "description": "An encrypted embedded Rust database whose memory engine stores raw atoms, recalls by fused vector and BM25 ranking, and forgets by destroying per-atom keys.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An encrypted embedded database whose memory
+engine forgets by destroying keys</p>
+          <h1>Citadel</h1>
+          <p class="document-deck">An encrypted embedded Rust database
+whose memory engine stores raw atoms, recalls by fused vector and BM25
+ranking, and forgets by destroying per-atom keys.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/yp3y5akh0v/citadel">
+              <span>Source</span>
+              <strong>yp3y5akh0v/citadel</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/yp3y5akh0v/citadel/commit/606a4de7d6e7fd8916679d2b690d2dadef0e7833" title="606a4de7d6e7fd8916679d2b690d2dadef0e7833">
+              <span>Analyzed revision</span>
+              <code>606a4de7…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/yp3y5akh0v--citadel" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>yp3y5akh0v--citadel</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE-APACHE, agreeing with Cargo.toml, every adapter's
+pyproject.toml and the plugin manifest; no rider. The vendored
+sql-json-path fork keeps RisingWave's Apache-2.0 LICENSE and a
+NOTICE</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>434,366
+lines of Rust in 771 files and 14,235 lines of Python; the memory is
+crates/citadel-mem (45,063 lines with tests, engine.rs alone 14,315) and
+crates/citadel-mcp (14,347), over a SQL engine of about 201,000
+lines</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>683
+commits from 11 March to 3 December 2026, all by Yuriy Peysakhov; the
+pin is the v3.2.0 tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>8,519
+Rust test attributes across the workspace, 669 of them in citadel-mem
+and 193 in citadel-mcp, and 657 Python test functions across the
+bindings and nine framework adapters</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Citadel is an encrypted embedded database in Rust with SQL, key-value
+and vector storage in one file. Its memory engine,
+<code>citadeldb-mem</code>, keeps raw text atoms in named regions and
+recalls them by a fusion of vector, BM25, recency and importance
+signals. It is served to agents through an MCP server, a Claude Code
+plugin and nine framework adapters. No model writes or summarises
+memory.</p>
+<p>The notable part is forgetting. An encrypted region seals each atom
+under its own key slot, <code>forget</code> destroys the slot before it
+deletes the row, and the caller gets an erasure receipt. Correction is
+the weak part. A superseding edge hides the old atom only while the
+newer one lives, so forgetting the correction brings the corrected value
+back. Nothing records a rejected value, and the agent holds every write
+and erase verb.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>An atom is whatever a caller stored: a fact the agent chose to keep,
+a raw turn an adapter copied, or a document chunk. Each carries a
+<code>kind</code>, a text, a JSON payload, <code>importance</code> and
+<code>confidence</code> floats, and one timestamp that is the event time
+when supplied and the ingest clock otherwise
+(<code>crates/citadel-mem/src/types.rs:245-260</code>). The engine
+treats atoms as stored data. The MCP tool description and the plugin
+skill both say to treat recalled text as untrusted
+(<code>crates/citadel-mcp/src/server/memory.rs:567-577</code>,
+<code>plugin/skills/encrypted-memory/SKILL.md:17</code>).</p>
+<p>There is no state field. An atom is live from insert until one of
+four things ends it. Its <code>expires_at</code> passes and every read
+skips it. A newer live atom links to it with <code>supersedes</code>,
+and default recall leaves it out. <code>forget</code>,
+<code>evict</code> or a region drop erases it. Or a framework adapter
+replaces it under the same key, which deletes the old row in the same
+transaction
+(<code>crates/citadel-mem/src/engine.rs:4262-4267</code>).</p>
+<p>Supersession is a derived condition, not a status.
+<code>live_supersession_exclusion</code> removes an atom only when a
+<code>supersedes</code> edge points at it from an atom in the same
+region whose own expiry has not passed
+(<code>engine.rs:11061-11071</code>). The sealed path computes the same
+set in <code>superseded_ids</code> (<code>engine.rs:12907-12945</code>).
+Forgetting an atom deletes every edge it touches
+(<code>engine.rs:12721-12725</code>). So the old value returns to recall
+when its correction is forgotten, expires, or is unlinked through
+<code>mem_unlink</code>. A committed test pins the expiry half as
+intended behaviour (<code>engine_tests.rs:6930-6968</code>).</p>
+<p>Who moves memory: the agent, through the MCP tools, or the
+application, through an adapter. The plugin skill asks the agent to show
+the user what it will erase and wait for confirmation
+(<code>SKILL.md:70-78</code>). That is a request to the model;
+<code>mem_forget</code> takes ids and erases.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Citadel stores raw atoms under a region key, hides a superseded atom only while its successor lives, and forgets by destroying the atom's key</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Citadel stores raw atoms under a region key, hides a superseded atom only while its successor lives, and forgets by destroying the atom&#39;s key
+flowchart TD
+  w[&quot;mem_remember or an adapter&lt;br/&gt;raw text, no model&quot;]
+  w --&gt; atom[&quot;Atom row: region_id,&lt;br/&gt;kind, sealed blob,&lt;br/&gt;own key slot&quot;]
+  atom --&gt; rec{&quot;recall in&lt;br/&gt;one region&quot;}
+  rec --&gt;|&quot;region, expiry,&lt;br/&gt;kind, payload&quot;| fuse[&quot;Vector + BM25 +&lt;br/&gt;recency + importance,&lt;br/&gt;optional rerank&quot;]
+  fuse --&gt; hits[&quot;Hits to the agent&quot;]
+  hits ~~~ fix
+  fix[&quot;Correction: new atom&lt;br/&gt;plus mem_link supersedes&quot;]
+  fix --&gt; hide[&quot;Old atom left out&lt;br/&gt;while the new one lives&quot;]
+  hide --&gt;|&quot;forget or expire&lt;br/&gt;the new atom,&lt;br/&gt;or mem_unlink&quot;| back[&quot;Edge gone:&lt;br/&gt;old value ranks again&quot;]
+  back ~~~ fg
+  fg[&quot;mem_forget on&lt;br/&gt;the old atom&quot;]
+  fg --&gt; erase[&quot;Key slot destroyed,&lt;br/&gt;row and edges deleted,&lt;br/&gt;receipt returned&quot;]
+  erase --&gt;|&quot;same text&lt;br/&gt;remembered again&quot;| atom</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The workspace is one Rust database with a memory engine on top.
+Storage is <code>citadel</code> with copy-on-write B+ trees, shadow
+paging, AES-256-CTR with HMAC-SHA256 per page, and a three-tier key
+hierarchy. <code>citadel-sql</code> provides SQL,
+<code>citadel-vector</code> the <code>VECTOR(N)</code> type and an ANN
+index from the <code>prism-ann</code> crate
+(<code>Cargo.toml:97</code>). Memory is <code>crates/citadel-mem</code>,
+and <code>crates/citadel-mcp</code> serves it.
+<code>crates/citadel-ai</code> is an agent runtime that uses the engine
+for its own state. Python, C and WebAssembly bindings wrap the same
+engine, and <code>packaging/</code> holds the nine framework
+adapters.</p>
+<p>The memory schema is six fixed tables plus one atoms table per
+embedding width and metric (<code>engine.rs:1069-1110</code>,
+<code>:11926-11933</code>). An encrypted atoms table has no plaintext
+column: text, payload and vector live in one <code>sealed</code> blob
+beside a <code>key_slot</code> and <code>key_gen</code>
+(<code>engine.rs:11994-12007</code>). A plaintext table carries a
+<code>VECTOR</code> column with an ANN index filtered on
+<code>region_id,kind</code>, and a GIN index on the payload
+(<code>engine.rs:12017-12043</code>).</p>
+<p>Embeddings come from a caller-supplied <code>Embedder</code>, or from
+<code>KodamaEmbedder</code> and <code>CrossEncoder</code> behind the
+<code>kodama-embed</code> feature, which run local models on the
+processor or a GPU through the <code>kodamaembed</code> crate
+(<code>crates/citadel-mem/Cargo.toml:33-34</code>). The ANN engine and
+the embedding runtime are dependencies from crates.io and were not
+read.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the process. One encrypted file holds
+everything, and a passphrase is required to open it. No API key is
+needed to store or recall; the recommended setup downloads
+<code>e5-large</code> and <code>ms-marco-minilm</code> once with
+<code>citadeldb-mcp pull</code>. The plugin's <code>.mcp.json</code>
+starts <code>uvx citadeldb-mcp==3.2.0 managed</code>, which downloads
+the two models on first start and serves a vault in the folder the user
+chose (<code>plugin/.mcp.json</code>). Several MCP processes can share
+one vault: the first holds it, later ones relay over an encrypted
+loopback channel (<code>crates/citadel-mcp/src/relay.rs</code>,
+<code>holder.rs</code>). The store is not human-readable. Citadel
+Studio, a desktop client, and the <code>citadel</code> CLI open it with
+the passphrase.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> MCP <code>mem_remember</code> validates
+sources and an optional idempotency key, then calls
+<code>remember_if_absent_keyed</code>, <code>remember</code> or
+<code>remember_derived</code>
+(<code>crates/citadel-mcp/src/server/memory.rs:1375-1404</code>).
+<code>remember</code> is <code>remember_derived</code> with no sources
+(<code>engine.rs:3914-3916</code>). The insert stamps
+<code>created_at</code> from the caller's event time or the wall clock
+(<code>engine.rs:5096</code>). <code>mem_remember_batch</code> requires
+a distinct key per entry and rejects the whole batch on a changed reuse
+(<code>memory.rs:1512-1545</code>).</li>
+<li><strong>Adapter capture.</strong> The Microsoft Agent Framework
+context provider stores every user, assistant and system message of a
+turn verbatim in <code>after_run</code> and recalls before each run
+(<code>packaging/citadeldb-ms-agent-framework/src/citadeldb_ms_agent_framework/memory.py:128-162</code>).
+The ADK service writes session events with keys built from app, user,
+session and event id
+(<code>packaging/citadeldb-google-adk/src/citadeldb_google_adk/memory.py:127-187</code>).</li>
+<li><strong>Retrieval.</strong> <code>recall</code> runs
+<code>recall_impl</code> (<code>engine.rs:6584-6588</code>,
+<code>:6858</code>). The plaintext path builds
+<code>region_id = $2</code>, kinds, payload containment, expiry and the
+supersession exclusion into one SQL query, over-fetches by ANN distance,
+ranks keyword terms with <code>assign_bm25_ranks</code>, and fuses
+(<code>engine.rs:6996-7034</code>). The sealed path takes ANN or scan
+candidates, drops superseded ids before any decrypt, rebinds each to its
+live key slot, and filters the payload after decryption
+(<code>engine.rs:9005-9035</code>, <code>:9066-9075</code>).</li>
+<li><strong>Correction.</strong> No dedicated verb. The plugin skill
+tells the agent to store the corrected fact and call
+<code>mem_link</code> with <code>kind: supersedes</code>
+(<code>plugin/skills/encrypted-memory/SKILL.md:56-66</code>).
+<code>Supersedes</code> and <code>DependsOn</code> refuse cycles
+(<code>types.rs:369-413</code>).</li>
+<li><strong>Forget.</strong> <code>forget_atoms</code> skips immutable
+atoms unless <code>force</code>, destroys each key slot, deletes rows
+and edges, and returns an <code>ErasureReceipt</code>
+(<code>engine.rs:7927-8003</code>).
+<code>forget_atoms_with_dependents</code> extends that over the reverse
+<code>derived_from</code> closure, capped at 10,000 atoms
+(<code>engine.rs:8005-8124</code>). MCP does not expose
+<code>delete_atoms</code>, and <code>force</code> needs a server started
+with <code>--allow-protected-memory-erasure</code>
+(<code>memory.rs:1-5</code>,
+<code>crates/citadel-mcp/src/serve.rs:22-24</code>,
+<code>:515</code>).</li>
+<li><strong>Eviction.</strong> <code>evict</code> takes
+<code>Stale</code>, <code>Lru</code>, <code>Expired</code>,
+<code>LowImportance</code>, <code>PurgeRegion</code> or
+<code>PredicateMatch</code>, and crypto-erases what it removes
+(<code>types.rs:711-729</code>, <code>engine.rs:7702-7709</code>).
+<code>mem_evict</code> puts this on the agent's tool surface.</li>
+<li><strong>Integrity.</strong> <code>verify_atoms</code> reads sealed
+bytes from disk, recomputes the id-bound HMAC and reports a verdict per
+id (<code>engine.rs:8136-8160</code>); MCP <code>mem_verify</code> and
+<code>mem_recall</code>'s <code>attest</code> flag return it.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>Atoms carry <code>id</code>, <code>region_id</code>,
+<code>kind</code>, the sealed blob or the plaintext
+<code>embedding</code>, <code>payload</code> and
+<code>text_content</code>, then <code>score</code>,
+<code>confidence</code>, <code>access_count</code>,
+<code>immutable</code>, <code>created_at</code>,
+<code>accessed_at</code> and <code>expires_at</code>
+(<code>engine.rs:11994-12031</code>). Regions record the embedder's
+model id, dimension, metric, whether they are encrypted, and the region
+key slot (<code>engine.rs:1071-1081</code>). Edges are
+<code>(src_id, dst_id, kind)</code> with a weight and a JSONB
+<code>evidence_ref</code> (<code>engine.rs:1082-1088</code>). Edge kinds
+are <code>causes</code>, <code>contradicts</code>, <code>refines</code>,
+<code>precedes</code>, <code>supersedes</code>,
+<code>derived_from</code>, <code>depends_on</code> and
+<code>similar_to</code> (<code>types.rs:371-383</code>).</p>
+<p><strong>Scope.</strong> A region is the boundary. Regions of the same
+width and metric share one atoms table, so the boundary is a column and
+a predicate, not a separate file
+(<code>crates/citadel-mem/tests/it/remember_recall.rs:72</code>). An
+encrypted region also has its own key. Inside a region, adapters keep
+their host's scope in the payload: ADK writes
+<code>{"app", "user"}</code>, the Microsoft adapter
+<code>{"scope"}</code>, and LangGraph an encoded namespace with its
+ancestors (<code>citadeldb_google_adk/memory.py:114-115</code>,
+<code>citadeldb_ms_agent_framework/memory.py:46-51</code>,
+<code>packaging/citadeldb-langgraph/src/citadeldb_langgraph/store.py:98-128</code>).</p>
+<p><strong>Time.</strong> One clock per atom. <code>created_at</code> is
+the event time when the caller supplies it and the ingest time when not;
+the other is not kept (<code>types.rs:251-254</code>,
+<code>engine.rs:5096</code>). <code>RecallQuery::as_of_micros</code>
+moves the recency anchor and filters nothing
+(<code>types.rs:500-503</code>).</p>
+<p><strong>Provenance.</strong> <code>remember_derived</code> writes
+<code>derived_from</code> edges in the same transaction as the atom
+(<code>engine.rs:3918-3920</code>). <code>audit_provenance</code> checks
+that each derived atom's closure reaches a non-derived atom within eight
+hops (<code>crates/citadel-mem/src/graph/audit.rs:1-35</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Fusion weights default to semantic 0.45, keyword 0.2, recency 0.2 and
+importance 0.15 (<code>types.rs:325-334</code>), with a 30-day recency
+half-life (<code>crates/citadel-mem/src/fusion.rs:14</code>). BM25 runs
+in Rust over the candidate pool rather than through SQL full-text
+search, so the plaintext and sealed paths rank keywords the same way
+(<code>engine.rs:6994-6995</code>). A cross-encoder reranks at most 256
+candidates and fuses by reciprocal rank with <code>k = 20</code>
+(<code>fusion.rs:17</code>, <code>types.rs:360-367</code>).
+<code>confidence</code> is carried on each candidate and does not enter
+the score (<code>fusion.rs:28</code>, <code>:42</code>).</p>
+<p>MCP <code>mem_recall</code> defaults differ from the library. Recency
+is weighted zero and only <code>evidence</code>, <code>fact</code> and
+<code>reflection</code> kinds are searched unless <code>kinds</code>
+replaces the guard (<code>memory.rs:567-577</code>,
+<code>crates/citadel-mem/src/profile.rs:12</code>). The tool's own
+description says graph expansion can return superseded atoms through
+edges.</p>
+<p>Retrieval is tool-mediated over MCP: the skill asks the agent to call
+<code>mem_recall</code> before work that may depend on an earlier
+session (<code>SKILL.md:20-33</code>). The Microsoft adapter injects
+automatically, a <code>## Memories</code> user message with up to five
+distinct texts
+(<code>citadeldb_ms_agent_framework/memory.py:128-145</code>). The bound
+on injected text is <code>k</code>, in atoms rather than tokens.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous and model-free. The caller blocks on the
+embedder and one transaction; a remembered atom is recallable when the
+call returns. Deduplication is opt-in through idempotency keys.
+<code>memory_idempotency</code> stores a MAC of the key and of the
+request, and a changed request under a used key is refused, or, through
+<code>remember_replacing_keyed</code>, replaces the earlier atom and
+deletes it (<code>engine.rs:1103-1110</code>, <code>:4262-4267</code>,
+<code>:4390-4396</code>). Seven adapters write through the replacing
+form; the Microsoft Agent Framework and OpenAI Agents adapters do
+not.</p>
+<p><code>mem_update</code> replaces a live mutable atom's payload in
+place and keeps its id, edges and embedding
+(<code>engine.rs:6415-6416</code>). Text cannot be edited.
+<code>mem_evolve</code> recomputes an atom's similarity edges and
+importance. No background pass rewrites the store; the engine starts no
+threads of its own.</p>
+<p>Agent-generated facts are stored as given: <code>mem_remember</code>
+checks the shape, the source ids and the key, then writes the text
+(<code>memory.rs:1375-1404</code>). The defence against injected
+instructions is the advice to treat recalled text as data.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Each write costs one embedding call and one fsynced commit;
+<code>remember_batch</code> batches both. Recall on an encrypted region
+decrypts its candidates, which is why the sealed path drops superseded
+ids first. The LoCoMo results file reports p95 recall latency of 0.7 to
+1.7 s under load and 447 to 516 ms idle for a top-50 with reranking
+(<code>crates/citadel-membench/RESULTS.md:35</code>,
+<code>:43-44</code>). Injection over MCP is whatever the agent asks for,
+<code>k</code> defaulting to 5.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers fifteen tools: seven reads
+(<code>mem_recall</code>, <code>mem_fetch</code>, <code>mem_get</code>,
+<code>mem_edges</code>, <code>mem_profile</code>,
+<code>mem_summarize</code>, <code>mem_verify</code>) and eight writes
+(<code>mem_remember</code>, <code>mem_remember_batch</code>,
+<code>mem_update</code>, <code>mem_link</code>, <code>mem_unlink</code>,
+<code>mem_evolve</code>, <code>mem_evict</code>,
+<code>mem_forget</code>) (<code>memory.rs:22-40</code>). The agent holds
+all of them. One server process serves one region, <code>default</code>
+unless <code>--region</code> names another (<code>serve.rs:469</code>,
+<code>:502</code>).</p>
+<p>The Claude Code plugin adds no hook. It is a manifest, an
+<code>.mcp.json</code> and one skill telling the agent when to recall,
+store, correct and forget. Memory is agent-controlled over MCP and
+application-controlled through the adapters, which implement each host's
+own interface: LangGraph <code>BaseStore</code>, CrewAI
+<code>StorageBackend</code>, OpenAI Agents <code>Session</code>, ADK
+<code>BaseMemoryService</code>, LlamaIndex and LangChain vector stores,
+Haystack <code>DocumentStore</code>, Microsoft
+<code>HistoryProvider</code> and <code>ContextProvider</code>, and
+Strands <code>SessionRepository</code>.</p>
+<p><code>crates/citadel-ai</code> uses the engine as its own state
+store: goals, tasks, hypotheses, evidence, reflections, a superseded
+self-model chain, and an immutable hash-chained <code>audit</code> atom
+per co-instantiation check
+(<code>crates/citadel-ai/src/graph.rs:1066-1124</code>). It is not on
+the MCP or plugin path.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Erasure is what the design guarantees.</strong> Key
+destruction precedes row deletion, and cleanup after it runs uncancelled
+so a completed erasure returns its receipt
+(<code>engine.rs:7932-7934</code>, <code>:8098-8101</code>). Per-atom
+erasure needs <code>enable_region_keys(true)</code> and an encrypted
+region; on a plaintext region forget is a logical delete and the receipt
+says so. The README states the limit: backups taken before erasure,
+copied keys and exported plaintext are outside it.</p>
+<p><strong>Correction is not durable.</strong> Supersession is an edge
+from a live atom. The three ways it lapses are all on the agent's tool
+surface: <code>mem_forget</code> on the newer atom deletes the edge
+(<code>engine.rs:12721-12725</code>), an <code>expires_at</code> on it
+ends the exclusion (<code>engine.rs:11068</code>), and
+<code>mem_unlink</code> removes it (<code>memory.rs:1631-1679</code>).
+Forgetting the old atom works, but the same text remembered again is a
+new atom with nothing standing against it. The forget path also deletes
+the atom's idempotency row (<code>engine.rs:12704-12707</code>).</p>
+<p><strong>No mutation record.</strong> The database keeps an
+HMAC-chained audit log, enabled by default, whose closed event
+vocabulary is database lifecycle: created, opened, closed, passphrase
+changed, key backup exported, backup created, compaction and integrity
+check (<code>citadel/src/audit.rs:31-58</code>). No memory write,
+update, link or forget produces an entry. The erasure receipt is
+returned to the caller and not stored.</p>
+<p><strong>Trust is integrity.</strong> <code>mem_verify</code>
+distinguishes <code>authentic</code>, <code>tampered</code>,
+<code>key_erased</code>, <code>missing</code> and
+<code>plaintext_unattested</code>. That establishes the bytes are the
+ones written, not that the claim is true. <code>confidence</code> is
+read by the <code>LowImportance</code> eviction policy and by nothing
+that filters recall (<code>types.rs:720-724</code>).</p>
+<p><strong>Agent reach.</strong> <code>force</code> and
+<code>PurgeRegion</code> need an operator flag at server start
+(<code>serve.rs:22-24</code>). Ordinary <code>mem_forget</code> and
+<code>mem_evict</code> with <code>Lru</code>, <code>Stale</code> or
+<code>LowImportance</code> erase without one, and erasure cannot be
+undone.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p><code>crates/citadel-mem</code> carries 669 test attributes. The ones
+bearing on memory semantics are concrete.
+<code>tests/it/supersession.rs</code> stores an old and a new fact
+sharing the query terms, links them, and asserts the new id is returned
+and the old one is not, on plaintext and sealed regions, through
+<code>recall_many</code>, and down a three-atom chain;
+<code>include_superseded</code> restores the old one in the same test
+(<code>supersession.rs:43-134</code>). That is a negative retrieval
+assertion about a corrected value, with a positive control in each
+case.</p>
+<p><code>foreign_or_expired_superseders_do_not_hide_a_live_local_atom</code>
+pins that an expired or foreign superseder does not hide its target
+(<code>crates/citadel-mem/src/engine_tests.rs:6930-6968</code>). The
+suite has no case that forgets a superseding atom and asserts what
+recall then returns. Region isolation is tested by
+<code>regions_are_isolated</code>, which asserts an empty result from a
+region holding nothing (<code>remember_recall.rs:67-85</code>). That
+case cannot fail on its own; the ADK adapter's
+<code>test_users_do_not_see_each_other</code> can, because Alice's own
+text must come back beside Bob's absence
+(<code>packaging/citadeldb-google-adk/tests/test_memory.py:85-90</code>).</p>
+<p><code>RESULTS.md</code> reports LoCoMo at 87.2% as the mean of three
+runs measured 2026-08-18 with <code>gpt-4o-mini</code> as reader and
+judge, and LongMemEval_S (<a
+href="https://arxiv.org/abs/2410.10813">arXiv:2410.10813</a>) at 86.2%
+in one run with a <code>gpt-4o</code> reader
+(<code>RESULTS.md:22-35</code>, <code>:95-111</code>). It compares the
+first figure with full-context and other systems' numbers from the Mem0
+paper, <a href="https://arxiv.org/abs/2504.19413">arXiv:2504.19413</a>,
+and says the paper's results were not reproduced. The file says neither
+benchmark was rerun for Citadel 2.3 (<code>RESULTS.md:5</code>); the pin
+is 3.2.0. The harness is committed
+(<code>crates/citadel-membench</code>), and its <code>.gitignore</code>
+excludes <code>runs/</code> and every <code>*-report.json</code> and
+<code>*-audit.json</code>, so no headline recomputes from the tree. The
+LoCoMo memory is built by the harness with photo captions and date
+prefixes, not through the MCP path. No paper describes Citadel
+itself.</p>
+<p>Missing before trusting the correction path: a test that forgets or
+unlinks a superseding atom and asserts the old value stays out, and one
+that re-remembers a forgotten text.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Make forgetting key destruction, and return a
+receipt.</strong> One key slot per atom, destroyed before the row is
+deleted, with the count of slots erased and the ids an immutability flag
+protected.</li>
+<li><strong>Apply the correction filter before decrypting.</strong>
+Dropping superseded ids ahead of any cache read or decrypt keeps the
+sealed path's cost and its answer the same as the plaintext path's.</li>
+<li><strong>Test the correction both ways in one case.</strong> Assert
+the old value is gone by default and present with the opt-in, so a
+filter that drops everything fails.</li>
+<li><strong>Rank keywords in your own code when two storage paths must
+agree.</strong> A BM25 pass over the candidate pool gives plaintext and
+encrypted regions one ranking.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A correction that lives on the corrector.</strong> If the
+record of a correction is an edge that dies with either endpoint, any
+delete of the newer fact is an undo. Keep the rejected value keyed on
+its text, or refuse to delete a superseding atom without resolving its
+target.</li>
+<li><strong>Erase verbs on the producer's tool surface, gated only by
+skill prose.</strong> A skill asking the model to confirm first does not
+constrain the call.</li>
+<li><strong>An audit log that records the database and not the
+memory.</strong> Lifecycle events do not answer why a fact changed.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Citadel suits a developer who wants memory in one encrypted local
+file, needs forgetting that survives a stolen disk, and is content to
+let the agent or the application decide what to keep. Its adapters make
+it a drop-in store for nine frameworks. It is a storage engine with
+careful erasure, not a belief system: anyone who needs corrections to
+hold against a re-extraction, a review step, or a record of who changed
+what must build those above it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should forgetting an atom that supersedes another require the caller
+to forget or keep the target explicitly?</li>
+<li>Will the LoCoMo and LongMemEval runs be repeated at a 3.x release,
+with the per-question reports committed?</li>
+<li>Is <code>confidence</code> meant to filter recall, or only to choose
+eviction victims?</li>
+<li>Does the shared-vault relay record which client session made each
+write?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>crates/citadel-mem/src/engine.rs</code>
+(<code>BOOTSTRAP_SQL</code>, <code>ensure_atoms_table</code>,
+<code>delete_atoms_statements</code>),
+<code>crates/citadel-mem/src/types.rs</code> (<code>AtomInput</code>,
+<code>EdgeKind</code>, <code>RecallQuery</code>,
+<code>EvictionPolicy</code>).</li>
+<li><strong>Write path:</strong> <code>engine.rs</code>
+(<code>remember</code>, <code>remember_derived</code>,
+<code>remember_if_absent_keyed</code>,
+<code>remember_replacing_keyed_batch</code>,
+<code>update_atom_payload</code>, <code>link_in_region</code>).</li>
+<li><strong>Retrieval:</strong> <code>engine.rs</code>
+(<code>recall_impl</code>, <code>live_supersession_exclusion</code>,
+<code>superseded_ids</code>, <code>decrypt_scan</code>,
+<code>assign_bm25_ranks</code>),
+<code>crates/citadel-mem/src/fusion.rs</code>,
+<code>crates/citadel-mem/src/profile.rs</code>.</li>
+<li><strong>Forget and erase:</strong> <code>engine.rs</code>
+(<code>forget_atoms</code>, <code>forget_atoms_with_dependents</code>,
+<code>evict</code>, <code>erase_and_delete</code>).</li>
+<li><strong>MCP and plugin:</strong>
+<code>crates/citadel-mcp/src/server/memory.rs</code>,
+<code>crates/citadel-mcp/src/serve.rs</code>,
+<code>plugin/skills/encrypted-memory/SKILL.md</code>,
+<code>plugin/.mcp.json</code>.</li>
+<li><strong>Adapters:</strong>
+<code>packaging/citadeldb-google-adk/src/citadeldb_google_adk/memory.py</code>,
+<code>packaging/citadeldb-ms-agent-framework/src/citadeldb_ms_agent_framework/memory.py</code>,
+<code>packaging/citadeldb-langgraph/src/citadeldb_langgraph/store.py</code>.</li>
+<li><strong>Database audit log:</strong>
+<code>citadel/src/audit.rs</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>crates/citadel-mem/tests/it/supersession.rs</code>,
+<code>tests/it/remember_recall.rs</code>,
+<code>src/engine_tests.rs</code>,
+<code>packaging/citadeldb-google-adk/tests/test_memory.py</code>,
+<code>crates/citadel-membench/RESULTS.md</code>.</li>
+</ul>
+<p>Not read: <code>citadel-sql</code>, <code>citadel-txn</code>,
+<code>citadel-buffer</code>, <code>citadel-crypto</code> beyond the
+key-file audit flags, <code>citadel-sync</code>,
+<code>citadel-studio</code>, the FFI and WebAssembly bindings, the
+membench harness code, <code>citadel-ai</code> beyond its use of the
+engine, and six of the nine adapters beyond their write calls.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'AuditEventType::[A-Za-z]+' -- '*.rs'</code> —
+only the eight lifecycle variants and <code>from</code>; no memory
+event. Control: the same pattern returns 44 <code>DatabaseOpened</code>
+uses.</li>
+<li><code>git grep -n -i -E 'mutation_log|memory_audit|memory_events|audit_log' -- crates/citadel-mem crates/citadel-mcp</code>
+— no match. Control:
+<code>git grep -c -i supersed -- crates/citadel-mcp/src</code>
+matches.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected' -- crates/citadel-mem/src crates/citadel-mcp/src</code>
+— <code>tombstone</code> names destroyed key slots
+(<code>types.rs:736</code>, <code>engine.rs:2017</code>);
+<code>rejected</code> names refused frames, keys and caches. No
+value-keyed record.</li>
+<li><code>git grep -n -i -E 'approve|approval|pending_review|needs_review' -- crates/citadel-mem/src crates/citadel-mcp/src packaging plugin</code>
+— no match. Control: <code>git grep -c -i confirm -- plugin</code>
+matches the skill.</li>
+<li><code>grep -n confidence crates/citadel-mem/src/fusion.rs</code> —
+the field and three test constructors; no use in a score.</li>
+<li><code>git grep -n -E 'remember_replacing_keyed' -- ':!crates/citadel-mem/src/engine.rs' ':!*tests*'</code>
+— the Python binding and seven adapters (CrewAI, ADK, Haystack,
+LangChain, LangGraph, LlamaIndex, Strands).</li>
+<li><code>git grep -n -i -E 'supersed' -- crates/citadel-mem/src/engine_tests.rs crates/citadel-mem/tests crates/citadel-mcp | grep -i -E 'expir|forget|erase|ttl'</code>
+— the expired-superseder test and three re-embed cases; none forgets a
+superseding atom and recalls.</li>
+<li><code>git ls-files crates/citadel-membench | grep -c -E 'json|jsonl'</code>
+— 0.</li>
+<li><code>git ls-files plugin</code> — manifest, icon,
+<code>.mcp.json</code>, README and one skill; no hooks file.</li>
+<li><code>git grep -n -E 'thread::spawn|tokio::spawn' -- crates/citadel-mem/src</code>
+— no match outside tests. Control: the same pattern matches
+<code>crates/citadel-mcp/src/holder.rs:118</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/yp3y5akh0v/citadel/commit/606a4de7d6e7fd8916679d2b690d2dadef0e7833"><code class="commit-id" title="606a4de7d6e7fd8916679d2b690d2dadef0e7833">606a4de7…</code></a>
+— first report, at the v3.2.0 tag (a documentation commit dated 3
+December 2026), taken from the triage ranked pool. Two marks,
+<code>scope_enforced</code> and <code>negative_eval</code>; the
+near-misses are in <a href="#9-reliability-safety-and-trust">section
+9</a>. Screened before reading: four auto-run surfaces (the Claude Code
+marketplace and plugin manifests, the plugin's <code>.mcp.json</code>
+and the MCP registry <code>server.json</code>), three build-time
+execution points (two <code>build.rs</code> and a pytest
+<code>conftest.py</code>), and seven adapter <code>pyproject.toml</code>
+files with floating dependencies. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

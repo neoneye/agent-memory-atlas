@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1048 reports.**
+**This page covers all 1049 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9803,3 +9803,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 220,810 lines of Python in 518 files under `src`; 1,267 commits from 17 April to 6 December 2026, nearly all by one author, last tag v0.12.0; 17,858 test functions in 1,049 files, with populated negative pack assertions. The eight committed eval reports are synthetic scenarios whose harness lives in another repository.
 - Study when: you are building a shared memory service for several agents and want one audited write path, item-level feedback attribution, and packs that report what they withheld.
 - Do not copy when: you need per-user or per-tenant isolation on reads, event-time validity, or a correction that cannot be bypassed by the agent's own write tool.
+
+### [`citadel`](../systems/citadel/)
+- Best idea: **forgetting is key destruction with a receipt.** Each atom in an encrypted region is sealed under its own key slot; `forget_atoms` destroys the slot before deleting the row, runs cleanup uncancelled after that point, and returns the slots erased and the ids an immutable flag protected (`crates/citadel-mem/src/engine.rs:7927-8003`, `:8098-8101`).
+- Second idea: the supersession filter runs on both storage paths, as SQL on the plaintext table and as `superseded_ids` before any decrypt on the sealed one, and `tests/it/supersession.rs` asserts the old value absent and the opt-in restoring it in the same case (`engine.rs:7019-7021`, `:9008-9017`; `crates/citadel-mem/tests/it/supersession.rs:43-134`).
+- Biggest risk: **a correction is an edge that dies with the correcting atom.** Forgetting it deletes the edge, its expiry ends the exclusion, and `mem_unlink` removes it, so the corrected value returns to recall; nothing records a rejected value (`engine.rs:11061-11071`, `:12721-12725`; `crates/citadel-mcp/src/server/memory.rs:1631-1679`).
+- Second risk: the agent holds every write and erase verb, including `mem_forget` and `mem_evict`, with the plugin skill's request to confirm first as the only check; no memory mutation is logged, since the database audit log's event vocabulary is lifecycle only (`citadel/src/audit.rs:49-58`).
+- Most reusable component: `forget_atoms` and `forget_atoms_with_dependents` with `ErasureReceipt`, and `live_supersession_exclusion` with `superseded_ids`, in `crates/citadel-mem/src/engine.rs`.
+- Maturity impression: Apache-2.0; 434,366 lines of Rust and 14,235 of Python; 683 commits by one author from 11 March to 3 December 2026, pinned at the v3.2.0 tag; 8,519 Rust test attributes and 657 Python test functions. LoCoMo and LongMemEval figures are in `RESULTS.md` with per-question reports gitignored, measured before the 3.x line.
+- Study when: memory must live in one encrypted local file and deletion must survive a copied disk, or a framework needs a drop-in encrypted store behind its own memory interface.
+- Do not copy when: a correction must hold against a later delete or a re-assertion of the same text, or writes need review or an audit trail.

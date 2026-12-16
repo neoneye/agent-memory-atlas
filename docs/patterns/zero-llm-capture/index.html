@@ -695,6 +695,21 @@ availability guarantee holds trivially, since nothing is written without
 an agent; the cost is that recall quality is whatever the last agent
 chose to distil, and <code>save_summary</code> overwrites it with no
 prior version.</p>
+<p><a href="../../systems/citadel/">Citadel</a> keeps the model out of
+capture and publishes a benchmark run on that basis.
+<code>remember</code> embeds the caller's text and inserts it in one
+transaction, with no summariser or extractor, and the adapters store raw
+turns or documents
+(<code>crates/citadel-mem/src/engine.rs:3914-3916</code>).
+<code>RESULTS.md</code> reports LoCoMo at 87.2% over three runs with
+<code>gpt-4o-mini</code> reading and judging, from raw turns plus
+supplied photo captions and date prefixes, ranked by vector, BM25,
+recency and a cross-encoder
+(<code>crates/citadel-membench/RESULTS.md:22-35</code>). The
+per-question reports are gitignored and the runs predate the 3.x line,
+so the number is recorded rather than recomputable. What a capture model
+would have done for correction is left to the agent, which links
+<code>supersedes</code> by hand.</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Assign a stable event ID before acknowledging capture.</li>

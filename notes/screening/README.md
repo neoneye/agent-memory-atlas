@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1047 of 1048 screened at the report's current pin.**
+**Progress: 1048 of 1049 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 508 |
+| Repositories with an auto-run surface (`RUNS`) | 509 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 469 |
-| Repositories with build-time execution (`EXEC`) | 745 |
+| Repositories with build-time execution (`EXEC`) | 746 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -105,6 +105,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`chump`](../../content/systems/chump.md) | `.claude/settings.json`, `.cursor/rules/`, `.gitmodules` |
 | [`cindy`](../../content/systems/cindy.md) | `.gitattributes`, `.githooks/` |
 | [`ciris-agent`](../../content/systems/ciris-agent.md) | `.githooks/` |
+| [`citadel`](../../content/systems/citadel.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json`, `server.json` |
 | [`claude-engram-mlapeter`](../../content/systems/claude-engram-mlapeter.md) | `hooks/` |
 | [`claude-mem`](../../content/systems/claude-mem.md) | `.claude-plugin/`, `.claude/settings.json`, `.github/copilot-instructions.md`, `cowork/.claude-plugin/plugin.json`, `cowork/hooks/`, `cowork/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json` |
 | [`claude-mem-lite`](../../content/systems/claude-mem-lite.md) | `.claude-plugin/`, `.githooks/`, `.mcp.json`, `hooks/`, `hooks/hooks.json` |
