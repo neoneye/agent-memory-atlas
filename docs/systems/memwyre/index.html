@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A FastAPI memory vault over
+Postgres and Pinecone that extracts dated fact triples, scopes reads by
+user and project, and queues captures in an inbox.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Memwyre — Agent Memory Atlas">
+    <meta property="og:description" content="A FastAPI memory vault over
+Postgres and Pinecone that extracts dated fact triples, scopes reads by
+user and project, and queues captures in an inbox.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Memwyre — Agent Memory Atlas">
+    <meta name="twitter:description" content="A FastAPI memory vault
+over Postgres and Pinecone that extracts dated fact triples, scopes
+reads by user and project, and queues captures in an inbox.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Memwyre — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Memwyre",
+      "description": "A FastAPI memory vault over Postgres and Pinecone that extracts dated fact triples, scopes reads by user and project, and queues captures in an inbox.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A hosted memory vault whose inbox gates the
+indexer, and whose own MCP server holds the approve verb</p>
+          <h1>Memwyre</h1>
+          <p class="document-deck">A FastAPI memory vault over Postgres
+and Pinecone that extracts dated fact triples, scopes reads by user and
+project, and queues captures in an inbox.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/memwyreai/Memwyre">
+              <span>Source</span>
+              <strong>memwyreai/Memwyre</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/memwyreai/Memwyre/commit/e7f083d8516909ce66c8491d317f901f747209a1" title="e7f083d8516909ce66c8491d317f901f747209a1">
+              <span>Analyzed revision</span>
+              <code>e7f083d8…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/memwyreai--Memwyre" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>memwyreai--Memwyre</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE with a NOTICE, agreeing with backend/pyproject.toml and the
+cli and grok-plugin manifests; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>13,956
+lines of Python in 90 modules under backend/app plus an 867-line MCP
+server; the memory core is retrieval_service_v2.py (816 lines),
+retrieval_service.py (523), the two Celery workers (366 and 432),
+fact_service.py (242) and memory_service.py (153); a Vue site of about
+31,000 lines beside it</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>255
+commits from 23 November 2025 to 16 September 2026, all by one author
+under two spellings of his name</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>10
+pytest functions in three files under backend/tests, none on retrieval,
+scope or deletion, and an end-to-end script with positive checks against
+a running server; 24 scripts under backend/test_scripts that print
+results and assert nothing; the CI workflows build and deploy without
+running tests</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Memwyre is a hosted memory vault for chat clients and coding agents:
+FastAPI over Postgres and Pinecone, reached by an MCP server, REST, a
+CLI, a browser extension and a Grok or Claude Code plugin. A capture is
+chunked, enriched and mined for subject-predicate-object facts dated by
+the event they describe, and every <code>search_memories</code> call
+filters on user and project in both Pinecone and SQL. The weak part is
+correction. Delete through MCP calls the vector store without
+<code>await</code> and removes nothing from Pinecone. Delete through
+REST removes one vector. In both cases the memory's chunks and facts
+stay and are served.</p>
+<p>The design's bet is a review inbox in front of the index: with
+<code>auto_approve</code> off, a capture from an external source waits
+as <code>pending</code> and is never embedded. The same MCP server that
+writes it registers <code>approve_memory</code>, and a caller that names
+its source <code>user</code> skips the inbox. The default engine is v1
+(<code>backend/app/core/config.py:118</code>); v2 adds reranking and
+entity profiles and drops the filter on superseded facts.</p>
+<p><strong>Licence.</strong> Apache-2.0 with a NOTICE, and the tree
+withholds two components the README tells a reader to install from it.
+The setup steps say to load the Chrome extension from the
+<code>extension/</code> folder <em>"from the root of this project"</em>
+(<code>README.md:308</code>), and list an <code>openclaw-plugin/</code>
+module (<code>README.md:99</code>); neither directory has a tracked file
+at this commit. The README's LoCoMo figure of 73.5%
+(<code>README.md:237</code>) has no harness, run or result in the tree.
+The NOTICE still names the earlier
+<code>ramblinghermit0403/Memwyre</code> location.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a row of captured text with a status. It becomes
+retrievable only when it is <code>approved</code>: approval queues
+<code>ingest_memory_task</code>, which chunks the text, has a model
+write a summary and questions per chunk, embeds the chunks into Pinecone
+and extracts fact triples. Until then it is <code>pending</code>, shown
+in the inbox and absent from every vector read
+(<code>backend/app/services/memory_service.py:57-71</code>,
+<code>:136-148</code>).</p>
+<p>Whether a capture waits depends on two things. The user's
+<code>auto_approve</code> setting defaults to true. A capture whose
+<code>source</code> is one of <code>user</code>,
+<code>user-upload</code>, <code>web-app</code>,
+<code>extension-manual</code> or <code>manual</code>, or whose tags
+include <code>manual</code>, is approved regardless. The agent drop
+route, <code>POST /inbox/drop/{token}</code>, is the one writer that
+always queues, and marks its rows <code>trusted=False</code>
+(<code>backend/app/routers/inbox.py:296-306</code>); nothing reads
+<code>trusted</code>.</p>
+<p><strong>A fact is the belief layer.</strong> Each chunk batch yields
+triples with <code>valid_from</code>, a location and a model-set
+confidence. Before writing, a model "Fact Gatekeeper" sees the three
+nearest existing facts in the same user and project and answers
+<code>DUPLICATE</code>, <code>SUPERSEDE</code> with a target id, or
+<code>NEW</code>
+(<code>backend/app/services/fact_service.py:135-216</code>).
+<code>SUPERSEDE</code> sets the target's <code>valid_until</code> to now
+and <code>is_superseded</code> to true; <code>DUPLICATE</code> drops the
+new triple (<code>:59-71</code>). Two other paths flip
+<code>is_superseded</code> without a validity end: the v2 dedupe job,
+when a model says a new memory <code>UPDATES</code> a fact, and a
+retrieval-time cleanup of near-identical facts
+(<code>backend/app/services/dedupe_job_v2.py:92-113</code>,
+<code>backend/app/services/retrieval_service_v2.py:524-532</code>). The
+README describes supersession as a subject-and-predicate match
+(<code>README.md:258</code>). That function,
+<code>_supersede_old_facts</code>, has no caller
+(<code>fact_service.py:219-240</code>).</p>
+<p>A superseded fact leaves the v1 state search. In v2 it is never
+withdrawn, since both predicates are commented out of the hydration
+query (<code>retrieval_service_v2.py:377-383</code>). It is never
+deleted by any route.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A capture is indexed only once approved, and the agent's own MCP server can approve it; deletion removes the row and leaves chunks, facts and vectors that search still serves</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A capture is indexed only once approved, and the agent&#39;s own MCP server can approve it; deletion removes the row and leaves chunks, facts and vectors that search still serves
+flowchart TD
+  mcp[&quot;MCP save_memory,&lt;br/&gt;REST save, extension&quot;]
+  mcp --&gt; gate{&quot;auto_approve on, or&lt;br/&gt;source named user&lt;br/&gt;or manual?&quot;}
+  gate --&gt;|&quot;no&quot;| pend[&quot;pending:&lt;br/&gt;not embedded&quot;]
+  drop[&quot;Agent drop token&quot;] --&gt; pend
+  gate --&gt;|&quot;yes&quot;| appr[&quot;approved&quot;]
+  pend --&gt;|&quot;approve_memory MCP&lt;br/&gt;or dashboard inbox&quot;| appr
+  appr --&gt; ingest[&quot;Celery ingest:&lt;br/&gt;chunk, enrich,&lt;br/&gt;embed to Pinecone&quot;]
+  ingest --&gt; extract[&quot;Model extracts triples,&lt;br/&gt;valid_from from text&quot;]
+  extract --&gt; judge{&quot;Fact Gatekeeper&lt;br/&gt;vs 3 nearest facts&quot;}
+  judge --&gt;|&quot;NEW&quot;| fact[&quot;fact row&lt;br/&gt;and vector&quot;]
+  judge --&gt;|&quot;SUPERSEDE&quot;| closed[&quot;old fact:&lt;br/&gt;valid_until = now&quot;]
+  fact --&gt; search[&quot;search: user_id and&lt;br/&gt;project_id in Pinecone&lt;br/&gt;and SQL&quot;]
+  closed --&gt; eng{&quot;engine&quot;}
+  eng --&gt;|&quot;v1&quot;| hidden[&quot;withheld&quot;]
+  eng --&gt;|&quot;v2&quot;| served[&quot;served beside&lt;br/&gt;its replacement&quot;]
+  search ~~~ hook
+  hook[&quot;Plugin Stop hook:&lt;br/&gt;transcript signals&quot;] --&gt; rows[&quot;approved rows,&lt;br/&gt;never embedded&quot;]
+  rows --&gt; start[&quot;SessionStart: 10 newest&lt;br/&gt;rows, any status&quot;]
+  pend -.-&gt; start
+  start ~~~ del
+  del[&quot;MCP delete_memory&quot;] --&gt;|&quot;delete not awaited&quot;| orphan[&quot;chunks, facts, vectors&lt;br/&gt;stay and are served&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The backend is one FastAPI application
+(<code>backend/app/main.py</code>) with 24 routers, a Celery worker on
+Redis, and a FastMCP server (<code>backend/mcp_server.py</code>) that
+runs over stdio or, through <code>mcp_server_app.py</code>, streamable
+HTTP. A feature flag picks the engine:
+<code>worker_router.py:3-18</code> binds the v1 or v2 task set, and each
+read route imports <code>retrieval_service</code> or
+<code>retrieval_service_v2</code> by the same flag.</p>
+<p>SQL holds users, API keys, projects, memories, documents, chunks,
+facts, entity profiles, clusters, chat sessions and billing. SQLite is
+the default when <code>DATABASE_URL</code> is unset
+(<code>backend/app/core/config.py:59-65</code>). Vectors live in one
+Pinecone index for every user, separated by metadata
+(<code>backend/app/services/vector_store.py:12-33</code>); ChromaDB
+appears in the README and in comments, and no client for it is imported.
+Models are NVIDIA NIM (Kimi K2.6) by default, Azure OpenAI, Gemini or
+Bedrock, through LangChain.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Running it needs the API, a Celery worker, Redis, a Pinecone index
+and keys for an embedding model and an LLM. Pinecone is the only vector
+store implemented, so nothing is retrievable without it, and there is no
+offline mode. A Docker image is built from
+<code>backend/Dockerfile</code> and pushed to ECR by
+<code>.github/workflows/deploy.yml</code>. The hosted service at
+<code>server.memwyre.tech</code> is what <code>server.json</code>
+registers for MCP clients. The SQL store is readable; the vector side
+holds the only copy of enriched chunk text and is not repairable by
+hand.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>MemoryService.create_memory</code>
+(<code>backend/app/services/memory_service.py:12-150</code>) sets the
+status, writes the row, and queues metadata extraction, ingestion when
+approved, and the dedupe check in every case. MCP
+<code>save_memory</code> calls it with a project from
+<code>get_or_create_project</code>
+(<code>backend/mcp_server.py:243-282</code>, <code>:205-241</code>). The
+extension's <code>POST /llm/save_memory</code> repeats the status logic
+inline and is the only writer of an <code>AuditLog</code> row
+(<code>backend/app/routers/llm_api.py:24-118</code>).</li>
+<li><strong>Ingestion.</strong> <code>ingest_memory_task_v2</code>
+(<code>backend/app/worker_v2.py</code>) calls
+<code>IngestionServiceV2.process_text</code>
+(<code>backend/app/services/ingestion_v2.py:46-140</code>), which chunks
+under 500, 3,000 and above-3,000 character rules, batches chunks to
+about 10,000 characters, and runs enrichment and fact extraction
+concurrently. Facts go through <code>FactService.create_facts</code>
+(<code>backend/app/services/fact_service.py:17-133</code>).</li>
+<li><strong>Plugin capture.</strong> The Stop hook posts a transcript to
+<code>/plugin/capture</code>
+(<code>backend/app/routers/plugin.py:60-80</code>);
+<code>process_plugin_transcript_task_v2</code> has a model pick
+"high-value signals" and writes each as a <code>Memory</code> with no
+status, so the column default <code>approved</code> applies, and queues
+no ingestion (<code>backend/app/worker_v2.py:416-421</code>,
+<code>backend/app/models/memory.py:29</code>).</li>
+<li><strong>Retrieval.</strong> <code>search_memories</code> with
+<code>view="auto"</code> makes one Pinecone query, splits facts from
+chunks, ranks facts in <code>_search_state</code> and chunks in
+<code>_search_semantic</code>, reranks, and prepends matching entity
+profiles
+(<code>backend/app/services/retrieval_service_v2.py:10-165</code>).</li>
+<li><strong>Session start.</strong> The plugin's
+<code>inject-memory.js</code> calls <code>GET /plugin/context</code> and
+writes the result as <em>Past Memories</em>
+(<code>grok-plugin/plugin/scripts/inject-memory.js:116-134</code>); the
+route returns the ten newest rows in the project with no status
+predicate (<code>backend/app/routers/plugin.py:41-45</code>).</li>
+<li><strong>Review.</strong> Dashboard
+<code>POST /inbox/{id}/action</code> approves, discards or edits
+(<code>backend/app/routers/inbox.py:67-159</code>). MCP
+<code>approve_memory</code> and <code>discard_memory</code> do the same
+from the agent's tool list
+(<code>backend/mcp_server.py:357-458</code>).</li>
+<li><strong>Delete.</strong> REST <code>DELETE /memory/{id}</code>
+(<code>backend/app/routers/memory.py:429-480</code>), MCP
+<code>delete_memory</code> (<code>backend/mcp_server.py:611-677</code>),
+and the extension's archive
+(<code>backend/app/routers/llm_api.py:192-221</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>memories</code> carries <code>user_id</code>,
+<code>project_id</code>, <code>content</code>, <code>tags</code>,
+<code>source_llm</code>, <code>status</code>,
+<code>show_in_inbox</code>, <code>trusted</code>, <code>version</code>
+and <code>created_at</code>
+(<code>backend/app/models/memory.py:8-42</code>). <code>chunks</code>
+belongs to a memory or a document and holds the text, its Pinecone id, a
+summary, generated questions, entities, a <code>feedback_score</code>
+the feedback route moves and a <code>trust_score</code> that nothing
+writes (<code>backend/app/models/document.py:30-50</code>).
+<code>facts</code> holds the triple, <code>confidence</code>,
+<code>source_memory_id</code>, <code>source_chunk_id</code>,
+<code>valid_from</code>, <code>valid_until</code>,
+<code>location</code>, <code>is_superseded</code> and
+<code>project_id</code>
+(<code>backend/app/models/fact.py:6-49</code>).</p>
+<p>Neither <code>Chunk.memory</code> nor <code>Fact.memory</code>
+declares a delete cascade (<code>document.py:50</code>,
+<code>fact.py:48</code>); only <code>Document.chunks</code> does
+(<code>document.py:28</code>). SQLAlchemy's default for a backref
+without one is to null the child's foreign key when the parent is
+deleted, so a deleted memory's chunks and facts survive with
+<code>memory_id</code> empty. A document delete removes its chunks, and
+the facts extracted from them keep their text with
+<code>source_chunk_id</code> nulled.</p>
+<p><code>memory_history</code> (old and new content, actor, actor type,
+change type) is declared and has no writer; the extension's update route
+says <code># TODO: Create History entry</code> where it would go
+(<code>backend/app/models/history.py:5-16</code>,
+<code>backend/app/routers/llm_api.py:169</code>).
+<code>audit_logs</code> has no user column and one writer, on one create
+route. <code>memory_clusters</code> rows are written
+<code>pending</code> by the v1 dedupe job and read by no route.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Every engine path starts with one Pinecone query whose filter is
+<code>{"user_id": str, "project_id": str}</code>, at ten times
+<code>top_k</code> (<code>retrieval_service_v2.py:252-269</code>). Fact
+hits are hydrated in SQL with the same user and project, scored as
+confidence plus a rank bonus of up to 2.0 plus a recency step of 0.5,
+0.3 or 0.1 by the age of <code>valid_from</code>, fuzzily deduplicated,
+and labelled <em>"This event took place on"</em> their date
+(<code>:319-540</code>). In v2 a similarity below 0.2 is dropped. Chunk
+hits go through MMR at λ 0.7, are hydrated with a project predicate on
+the parent, and rescored by feedback, the constant trust score and a
+recency term (<code>:575-814</code>).</p>
+<p><strong>A vector hit with no hydrated chunk is served
+anyway.</strong> When the chunk row is missing or its parent fails the
+project test, the fallback returns the text stored in the Pinecone
+metadata (<code>retrieval_service_v2.py:772-780</code>,
+<code>retrieval_service.py:508-516</code>). That is the path every
+orphan of a deletion takes.</p>
+<p>v2 reranks with Pinecone's <code>bge-reranker-large</code>, then
+falls back to NVIDIA's reranker. The fallback reads
+<code>settings</code>, which <code>retrieval_service_v2.py</code> never
+imports (<code>:96</code>), so it raises <code>NameError</code> into the
+outer handler, and the list is returned in facts-then-chunks order
+whenever Pinecone's rerank returns nothing. Profiles matched by entity
+name in the query are prepended after reranking at score 1.0
+(<code>:167-250</code>). The README's Ebbinghaus logarithmic decay is
+the step bonus above; no logarithm is applied.</p>
+<p><code>view="episodic"</code> on <code>POST /retrieval/search</code>
+runs an <code>ILIKE</code> over memory content with no status predicate
+(<code>retrieval_service_v2.py:542-573</code>). MCP
+<code>generate_prompt</code> bypasses all of this:
+<code>context_builder</code> returns the raw Pinecone texts for the user
+and project, superseded facts included
+(<code>backend/app/services/context_builder.py:9-48</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes return at once; everything a search needs is deferred to
+Celery. A new approved memory is retrievable after chunking, one
+enrichment call per batch, one fact-extraction call per batch, embedding
+and upsert, and the per-fact gatekeeper call against Pinecone. That is
+several model round trips, seconds to a minute per memory. Each fact's
+gatekeeper decision runs in parallel and the writes run in sequence
+(<code>fact_service.py:41-118</code>). No pass rewrites the whole
+store.</p>
+<p>The dedupe task runs on every new memory, pending or not
+(<code>memory_service.py:148</code>). In v2 it asks a model whether the
+memory updates any of five nearby facts and marks those superseded
+(<code>dedupe_job_v2.py:54-113</code>). An unreviewed capture can
+therefore retire an approved fact before anyone opens the inbox.</p>
+<p>The chat agent defers fact extraction to
+<code>extract_chat_facts_task</code>
+(<code>backend/app/services/agent_service.py:620-621</code>). Both
+versions build <code>Fact</code> with <code>content</code> and
+<code>source</code>, columns <code>Fact</code> does not have, so the
+constructor raises and the task's own <code>except</code> swallows it
+(<code>backend/app/worker.py:77-86</code>,
+<code>backend/app/worker_v2.py:82-91</code>). Chat never produces a
+fact.</p>
+<p><strong>Updates do not reach the index on two of three
+routes.</strong> MCP <code>update_memory</code> changes the SQL content,
+then calls <code>vector_store.delete</code> and
+<code>vector_store.add_documents</code> without <code>await</code>, so
+neither runs (<code>backend/mcp_server.py:576-606</code>). Its metadata
+also omits <code>project_id</code>. The extension's update route sets
+content and status and, for a newly approved row, reaches a
+<code>pass</code> where ingestion should be
+(<code>llm_api.py:166-179</code>). Only the dashboard's
+<code>PUT /memory/{id}</code> re-ingests in <code>replace</code> mode,
+which deletes every old chunk vector before writing
+(<code>backend/app/worker.py:133-164</code>). None of the three removes
+the memory's old facts; the dashboard route only adds new ones beside
+them.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers <code>save_memory</code>,
+<code>search_memwyre</code>, <code>get_inbox</code>,
+<code>approve_memory</code>, <code>discard_memory</code>,
+<code>get_document</code>, <code>generate_prompt</code>,
+<code>update_memory</code>, <code>delete_memory</code>,
+<code>list_memories</code>, <code>search_by_date</code> and
+<code>get_all_tags</code>, plus an inbox resource and two prompts.
+<code>save_memory</code>'s docstring tells the model to save when the
+user asks or when it meets important information;
+<code>search_memwyre</code> says to use it before any question that
+might need personal context. Every tool takes an optional
+<code>workspace_name</code>; without one, the project is the basename of
+the server process's working directory
+(<code>mcp_server.py:205-219</code>), which over HTTP is the same for
+every client.</p>
+<p>The Grok plugin wires SessionStart to inject the ten newest project
+rows and Stop to post the transcript for signal extraction
+(<code>grok-plugin/plugin/hooks/hooks.json</code>). Adapting it to
+another client is a matter of the two scripts and an API key.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong><code>bitemporal</code> is withheld: the window ends in
+record time.</strong> A fact's <code>valid_from</code> is the event date
+the extractor reads from the text, beside a server-stamped
+<code>created_at</code>
+(<code>backend/app/services/llm_service_v2.py:361-364</code>,
+<code>backend/app/models/fact.py:27-41</code>). Its end is the
+supersession instant, <code>valid_until = now()</code>
+(<code>backend/app/services/fact_service.py:62-71</code>); the dedupe
+job and the retrieval cleanup set <code>is_superseded</code> with no end
+at all; and no read asks an as-of question on either clock, with the v2
+engine's validity predicates commented out
+(<code>backend/app/services/retrieval_service_v2.py:379-380</code>).</p>
+<p><strong>Deletion leaves the memory retrievable.</strong> MCP
+<code>delete_memory</code> deletes the row and calls
+<code>vector_store.delete</code> un-awaited, for a memory or for each
+chunk of a document (<code>mcp_server.py:640-670</code>). Pinecone keeps
+every vector, and the fallback serves their text. REST delete awaits but
+removes only <code>memory.embedding_id</code>, the first chunk's vector
+(<code>memory.py:461-464</code>, <code>worker.py:219-224</code>). In
+every case the memory's facts stay in SQL with their user and project
+and in Pinecone, and the state search returns them. The inbox discard
+and MCP <code>discard_memory</code> have the same un-awaited delete
+(<code>inbox.py:117</code>, <code>mcp_server.py:449</code>), so
+discarding an already-indexed memory leaves it searchable.</p>
+<p><strong>The status is a gate on the indexer, not on readers.</strong>
+Pending rows are kept out of Pinecone, and the dashboard's list, review,
+compose and insight routes filter <code>status == "approved"</code>
+(<code>memory.py:171</code>, <code>context.py:45</code>). Four surfaces
+read memory rows with no status predicate: <code>/plugin/context</code>,
+MCP <code>list_memories</code> and <code>search_by_date</code>, and the
+episodic view. So a pending, discarded or archived memory reaches a
+coding agent's session start verbatim. The plugin's own transcript
+extracts are written approved and never embedded, so they reach the next
+session without passing the inbox, whatever <code>auto_approve</code>
+says.</p>
+<p><strong>The agent clears its own review.</strong>
+<code>approve_memory</code> is a registered MCP tool whose only check is
+the <code>mcp:write</code> scope the same key used to save
+(<code>mcp_server.py:357-413</code>). A <code>save_memory</code> call
+with <code>source="user"</code> or a <code>manual</code> tag is approved
+at write. Under v2, MCP approval still imports the v1 ingestion task
+(<code>mcp_server.py:396</code>).</p>
+<p><strong>API key scopes bind the MCP server only.</strong>
+<code>get_current_authenticated_user</code> accepts a
+<code>bv_sk_</code> key behind every REST route that depends on it, and
+never reads its scopes (<code>backend/app/api/deps.py:31-53</code>). A
+key minted with <code>mcp:read</code> alone can create, edit, approve,
+delete and change <code>auto_approve</code> over REST. The repository's
+<code>frontend/docs/security.md</code> describes privacy practice and
+gives no private disclosure route.</p>
+<p><strong>Unauthenticated MCP falls back to the environment.</strong>
+With no key in the request, <code>get_current_user</code> uses
+<code>MEMWYRE_API_KEY</code>, then <code>MEMWYRE_USER_EMAIL</code> or
+<code>MEMWYRE_USER_ID</code> (<code>mcp_server.py:145-147</code>,
+<code>:186-199</code>). That is correct for stdio. On an HTTP deployment
+with any of those set, every header-less caller becomes that user.</p>
+<p>The scope filter itself is sound on the paths that use it: the user
+comes from the key, and <code>resolve_project_id</code> checks a numeric
+project id against the user (<code>deps.py:175-180</code>). Guardrails
+screen <code>/llm/chat</code> queries for injection phrases and do not
+touch memory writes (<code>backend/app/routers/llm.py:44</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The committed pytest suite has 10 functions: input length and
+injection guardrails, a budget rejection, email verification, and
+markdown normalisation of agent output. None exercises capture,
+retrieval, scoping, supersession or deletion.
+<code>backend/tests/check_backend_e2e.py</code> walks registration,
+capture, inbox approval, upload, search and document delete against a
+running server with positive checks only, and does not search after the
+delete. <code>backend/test_scripts/test_workspace_isolation.py</code>
+writes one fact in each of two projects and searches from each, which is
+the right negative case, but prints the results and asserts nothing, and
+runs against whatever database and first user it finds.
+<code>test_memory_proposition.py</code> prints <code>SUCCESS</code> or
+<code>FAILURE</code> for supersession.
+<code>scripts/evaluate_rag.py</code> scores the REST search against
+<code>tests/data/rag_gold_dataset.json</code> and needs a running
+server.</p>
+<p>The README's LoCoMo table, 73.5% overall against 43.7% for flat
+vector RAG on 1,540 questions (<code>README.md:230-238</code>), has no
+harness, configuration or result file in the tree. What is committed are
+hooks a harness would use: <code>create_memory</code> skips a repeated
+<code>MemoryBench Session</code> title and accepts a backdated
+<code>created_at</code> for a <code>memorybench</code> tag
+(<code>memory_service.py:33-40</code>, <code>:107-112</code>), and the
+chat agent logs a <em>"LocoMo Misroute"</em> warning
+(<code>agent_service.py:368</code>). No paper is cited.</p>
+<p>Before trusting it I would want: delete then search, for a memory,
+its facts and a document; an MCP update followed by a search for the old
+text; a pending capture against <code>/plugin/context</code>; and the
+isolation script with assertions.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Date a fact by what it describes, with the capture date as
+the fallback,</strong> and keep the row's own <code>created_at</code>
+apart. Give the extractor the reference date so a relative date resolves
+against it.</li>
+<li><strong>Put the user and project in the vector filter and again in
+the SQL hydration.</strong> A filter missed on one side is caught on the
+other, for the paths that hydrate.</li>
+<li><strong>Keep unreviewed captures out of the index entirely</strong>
+rather than filtering them at read time; a read path you forget cannot
+serve what was never embedded.</li>
+<li><strong>A separate drop token for external agents</strong> that can
+only enqueue, never approve.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Fire-and-forget calls to an async store.</strong> A delete
+that is never awaited passes every manual test that checks the SQL row.
+Assert on the vector store.</li>
+<li><strong>A fallback that serves a vector's stored text when its row
+is gone.</strong> It turns every incomplete delete into a live
+memory.</li>
+<li><strong>Deleting the parent and leaving derived facts.</strong>
+Cascade to every artifact mined from a memory, in SQL and in the
+index.</li>
+<li><strong>An approve verb on the producer's tool list,</strong> and a
+source string the producer chooses deciding whether review happens.</li>
+<li><strong>A status the indexer honours and the context injector
+ignores.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a single user who wants one vault shared across chat
+clients and coding tools, accepts a hosted stack of Postgres, Redis,
+Celery and Pinecone, and treats memories as add-mostly. It does not suit
+anyone who needs a delete or a correction to hold, or a review step the
+agent cannot pass on its own. Running it on the default v1 engine keeps
+superseded facts out of search; v2 does not. Without memory tests in the
+tree, each of those properties is something an adopter has to verify
+against a live deployment.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Which engine does the hosted service run? The README's environment
+example sets v2 (<code>README.md:368</code>) and the code defaults to
+v1.</li>
+<li>Were the v2 superseded-fact predicates disabled for the LoCoMo run,
+and is that the intended production behaviour?</li>
+<li>Is the LoCoMo result reproducible from a harness outside this
+repository?</li>
+<li>Are <code>mcp:</code> scopes meant to bind the REST API?</li>
+<li>Where do the browser extension and the OpenClaw plugin live?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>backend/app/models/memory.py</code>, <code>fact.py</code>,
+<code>document.py</code>, <code>history.py</code>,
+<code>audit.py</code>, <code>entity_profile.py</code>,
+<code>api_key.py</code>;
+<code>backend/app/services/vector_store.py</code>,
+<code>vector_store_v2.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>backend/app/services/memory_service.py</code>,
+<code>ingestion_v2.py</code>, <code>fact_service.py</code>,
+<code>llm_service_v2.py</code> (<code>extract_facts_from_text</code>,
+<code>evaluate_memory_relations</code>,
+<code>extract_plugin_signals</code>),
+<code>backend/app/worker.py</code>, <code>worker_v2.py</code>,
+<code>worker_router.py</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>backend/app/services/retrieval_service.py</code>,
+<code>retrieval_service_v2.py</code>, <code>context_builder.py</code>,
+<code>agent_service.py</code>
+(<code>_build_memwyre_context</code>).</li>
+<li><strong>Background:</strong>
+<code>backend/app/services/dedupe_job.py</code>,
+<code>dedupe_job_v2.py</code>, <code>profile_service.py</code>.</li>
+<li><strong>MCP, API, plugins:</strong>
+<code>backend/mcp_server.py</code>,
+<code>backend/app/api/deps.py</code>,
+<code>backend/app/routers/inbox.py</code>, <code>memory.py</code>,
+<code>llm_api.py</code>, <code>plugin.py</code>,
+<code>retrieval.py</code>; <code>grok-plugin/plugin/</code>.</li>
+<li><strong>Tests:</strong> <code>backend/tests/</code>,
+<code>backend/test_scripts/</code>,
+<code>backend/scripts/evaluate_rag.py</code>.</li>
+<li><strong>Not read:</strong> the Vue frontend beyond its settings
+toggle, the billing, Notion, YouTube and web ingestion services, the CLI
+beyond its size, and the alembic migrations beyond the foreign
+keys.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E '^[[:space:]]+vector_store\.(delete|add_documents)\(' -- backend | grep -v await</code>
+— six calls without <code>await</code>: <code>inbox.py:117</code>,
+<code>mcp_server.py:449</code>, <code>:584</code>, <code>:601</code>,
+<code>:644</code>, <code>:666</code>; control
+<code>git grep -n -E 'await vector_store\.delete' -- backend</code>
+returns eight awaited calls.</li>
+<li><code>git grep -n -E 'AuditLog\(|MemoryHistory\(' -- backend</code>
+— the two model classes and <code>llm_api.py:98</code>; no
+<code>MemoryHistory</code> writer.</li>
+<li><code>git grep -n -E '_supersede_old_facts' -- backend</code> — the
+definition at <code>fact_service.py:219</code> only; control
+<code>git grep -n 'create_facts' -- backend</code> finds both
+workers.</li>
+<li><code>git grep -n -E 'delete\(Fact' -- backend</code> —
+<code>scripts/purge.py:27</code> only; no route deletes a fact.</li>
+<li><code>git grep -n 'cascade' -- backend/app/models</code> —
+<code>Document.chunks</code>, chat messages, sessions and API keys;
+nothing on <code>Memory</code>'s children.</li>
+<li><code>git grep -n 'MemoryCluster' -- backend/app</code> — the model,
+its export, an import in each dedupe job and one insert at
+<code>dedupe_job.py:163</code>; no router reads it.</li>
+<li><code>git grep -n -E 'trust_score *=' -- backend</code> — the column
+default at <code>document.py:43</code> only.</li>
+<li><code>git grep -n -E 'trusted' -- backend/app backend/mcp_server.py</code>
+— the column and <code>inbox.py:303</code>; no reader.</li>
+<li><code>git grep -n -E 'settings' -- backend/app/services/retrieval_service_v2.py</code>
+— <code>:96</code> only; no import.</li>
+<li><code>git grep -n -E 'ENABLE_BM25_FILTER|rank_bm25|BM25Okapi' -- backend/app backend/mcp_server.py</code>
+— <code>config.py:111</code> only; control
+<code>git grep -n -i 'bm25' -- backend/pyproject.toml</code> matches the
+unused dependency.</li>
+<li><code>git grep -n -i -E 'ebbinghaus|log1p|math\.log|np\.log' -- backend/app</code>
+— no match; control
+<code>git grep -n 'recency_mod' -- backend/app</code> matches both
+retrieval services.</li>
+<li><code>git grep -n -i 'locomo' -- backend</code> — the log line at
+<code>agent_service.py:368</code> only.</li>
+<li><code>git grep -c -E 'assert' -- backend/test_scripts</code> — no
+file matches; control
+<code>git grep -c -E 'assert' -- backend/tests</code> counts four
+files.</li>
+<li><code>git grep -n -i 'import chromadb'</code> — no match; control
+<code>git grep -n 'from pinecone import Pinecone' -- backend</code>
+matches both stores.</li>
+<li><code>git ls-files | grep -c -E '^(extension|openclaw-plugin)/'</code>
+— 0; control <code>git ls-files | grep -c '^grok-plugin/'</code> —
+6.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/memwyreai/Memwyre/commit/e7f083d8516909ce66c8491d317f901f747209a1"><code class="commit-id" title="e7f083d8516909ce66c8491d317f901f747209a1">e7f083d8…</code></a>
+— first report, at e7f083d (a docs commit adding OpenCode to the
+integrations index, dated 16 September 2026). One mark,
+<code>scope_enforced</code>; <code>bitemporal</code>,
+<code>trust_state</code>, <code>human_review</code> and
+<code>audit_log</code> withheld for the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: <code>server.json</code> registers a remote MCP endpoint,
+<code>grok-plugin/package.json</code> carries a build-time script,
+<code>cli</code> and <code>frontend</code> have unpinned dependency
+ranges, and nothing sits inside the cooldown. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

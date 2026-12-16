@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1071 reports.**
+**This page covers all 1072 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10033,3 +10033,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 25,458 lines of TypeScript in 74 files, 211 commits from 22 May to 11 September 2026 under one author name, version 0.4.0; 101 test files with 829 cases by grep, CI on Node 22 and 24. No paper; LoCoMo appears only in source comments, with no harness or result committed. The hub's live platform and reboot acceptance is pending by its own README.
 - Study when: one developer wants the exact wording of past Claude Code or Codex sessions back, across worktrees of one repository, with no language model on the write path.
 - Do not copy when: memory must be correctable, a single session must be deletable, or the store will hold secrets pasted into a conversation.
+
+### [`memwyre`](../systems/memwyre/)
+- Best idea: **an inbox in front of the indexer rather than a filter behind it.** A pending capture is never chunked or embedded, so no vector read path can serve it, and approval is what queues ingestion (`backend/app/services/memory_service.py:57-71`, `:136-148`; `backend/app/routers/inbox.py:92-109`).
+- Second idea: fact triples dated by the event in the text, with the capture's creation date as the fallback, beside a server-stamped `created_at`; the extractor is given the reference date so a relative date resolves (`backend/app/services/llm_service_v2.py:322-364`, `backend/app/models/fact.py:27-41`).
+- Biggest risk: **deletion does not delete.** MCP `delete_memory`, `discard_memory` and the inbox discard call an async `vector_store.delete` without `await`; REST delete removes only the first chunk's vector; no route removes a memory's chunks or facts, and the retrieval fallback serves a vector's stored text when its row is gone (`backend/mcp_server.py:640-670`, `backend/app/routers/memory.py:461-464`, `backend/app/services/retrieval_service_v2.py:772-780`).
+- Second risk: the agent clears its own review. `approve_memory` is a registered MCP tool, a `save_memory` with `source="user"` skips the inbox, an `mcp:read` key writes through REST because `deps.get_current_authenticated_user` never reads scopes, and `/plugin/context` injects rows of any status at session start (`backend/mcp_server.py:357-413`, `backend/app/api/deps.py:31-53`, `backend/app/routers/plugin.py:41-45`).
+- Most reusable component: the two-sided scope filter, `{"user_id", "project_id"}` in the Pinecone query and `Fact.user_id`, `Fact.project_id` and a parent-project `has()` in the SQL hydration (`backend/app/services/retrieval_service_v2.py:252-269`, `:377-383`, `:707-713`).
+- Maturity impression: Apache-2.0; 13,956 lines of Python in `backend/app` plus an 867-line MCP server, and a Vue site of about 31,000 lines; 255 commits from 23 November 2025 to 16 September 2026 by one author; 10 pytest functions, none on memory, and 24 assertion-free scripts. Two engine versions coexist behind a flag with diverging read predicates, and README features (ChromaDB, logarithmic decay, subject-and-predicate supersession, the extension and OpenClaw plugin directories) have no code at this commit.
+- Study when: you want event-dated fact extraction with a model gatekeeper against nearby facts, or a review inbox that keeps captures out of the index until approved.
+- Do not copy when: you need deletes or corrections to hold, a review the agent cannot pass, or tests that pin either.

@@ -1283,6 +1283,21 @@ then (<code>:490-500</code>,
 <code>nexsandglass/core/memory_provider.py:1213-1249</code>). A replayed
 old conversation is filed as history and does not displace a value
 learned later (<code>:348-369</code>).</p>
+<p><a href="../../systems/memwyre/">Memwyre</a> takes the start of
+validity from the text and the end from the clock. The extractor is
+given the capture's date and told to use a date the text states, resolve
+a relative one against it, or fall back to it, and the fact row keeps
+its own <code>created_at</code>
+(<code>backend/app/services/llm_service_v2.py:338-364</code>,
+<code>backend/app/models/fact.py:27-41</code>). A model gatekeeper's
+<code>SUPERSEDE</code> sets the old fact's <code>valid_until</code> to
+now (<code>backend/app/services/fact_service.py:62-71</code>), and two
+other paths set <code>is_superseded</code> with no end at all. The v1
+state search keeps <code>valid_until IS NULL</code>; v2 has both
+predicates commented out and serves the superseded fact beside its
+replacement
+(<code>backend/app/services/retrieval_service_v2.py:377-383</code>). No
+read asks an as-of question on either clock.</p>
 <p><a href="../../systems/mersad/">MIRSAD</a> carries both clocks'
 columns and fills validity from the write. A fact has
 <code>valid_from</code>, <code>valid_to</code>, <code>recorded_at</code>

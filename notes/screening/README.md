@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1070 of 1071 screened at the report's current pin.**
+**Progress: 1071 of 1072 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 518 |
+| Repositories with an auto-run surface (`RUNS`) | 519 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 474 |
-| Repositories with build-time execution (`EXEC`) | 758 |
+| Repositories with build-time execution (`EXEC`) | 759 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -330,6 +330,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`memspec`](../../content/systems/memspec.md) | `hooks/` |
 | [`memtomem`](../../content/systems/memtomem.md) | `.claude-plugin/`, `packages/memtomem-claude-automation-plugin/.claude-plugin/plugin.json`, `packages/memtomem-claude-automation-plugin/hooks/`, `packages/memtomem-claude-automation-plugin/hooks/hooks.json`, `packages/memtomem-claude-plugin/.claude-plugin/plugin.json`, `packages/memtomem-claude-plugin/.mcp.json`, `server.json` |
 | [`memv`](../../content/systems/memv.md) | `.claude/settings.json`, `.claude/settings.local.json` |
+| [`memwyre`](../../content/systems/memwyre.md) | `server.json` |
 | [`mengram`](../../content/systems/mengram.md) | `.claude-plugin/`, `.mcp.json`, `integrations/claude-code-plugin/.claude-plugin/plugin.json`, `integrations/claude-code-plugin/.mcp.json`, `integrations/claude-code-plugin/hooks/`, `integrations/claude-code-plugin/hooks/hooks.json`, `server.json` |
 | [`mentedb`](../../content/systems/mentedb.md) | `.github/copilot-instructions.md` |
 | [`meridian`](../../content/systems/meridian.md) | `.claude/settings.json`, `.githooks/` |
