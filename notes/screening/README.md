@@ -18,7 +18,7 @@ Neither counts as screened.
 | Result | Count |
 | --- | ---: |
 | Repositories with an auto-run surface (`RUNS`) | 523 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 475 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 474 |
 | Repositories with build-time execution (`EXEC`) | 762 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -387,7 +387,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`omega-memory`](../../content/systems/omega-memory.md) | `.mcp.json`, `hooks/`, `server.json`, `smithery.yaml` |
 | [`omi`](../../content/systems/omi.md) | `.cursor/mcp.json`, `.cursor/rules/`, `.githooks/` |
 | [`omniclaude`](../../content/systems/omniclaude.md) | `.claude-plugin/`, `plugins/onex-delegate/.claude-plugin/plugin.json`, `plugins/onex/.claude-plugin/plugin.json`, `plugins/onex/hooks/`, `plugins/onex/hooks/hooks.json` |
-| [`open-bridge`](../../content/systems/open-bridge.md) | `.claude/hooks/`, `.claude/settings.json`, `.github/copilot-instructions.md` |
+| [`open-bridge`](../../content/systems/open-bridge.md) | `.claude/hooks/`, `.claude/settings.json`, `.github/copilot-instructions.md`, `mods/cockpit-relay/.claude-plugin/plugin.json`, `mods/cockpit-relay/hooks/`, `mods/cockpit-relay/hooks/hooks.json` |
 | [`open-second-brain`](../../content/systems/open-second-brain.md) | `.claude-plugin/`, `.githooks/`, `.mcp.json`, `hooks/`, `hooks/hooks.json` |
 | [`openagents-control`](../../content/systems/openagents-control.md) | `.claude-plugin/`, `.opencode/`, `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/hooks/`, `plugins/claude-code/hooks/hooks.json` |
 | [`openai-codex`](../../content/systems/openai-codex.md) | `.vscode/settings.json` |
