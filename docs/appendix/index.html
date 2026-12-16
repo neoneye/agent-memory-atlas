@@ -15071,8 +15071,20 @@ to the server over TCP (<code>montycat/core/utils.py:47</code>), and the
 only data the client computes on is an xxh32 digest of custom keys. Its
 README calls Montycat open-source; on 26 November 2026 the
 organisation's public repositories were four language clients, a
-serialization derive crate and montycat-mcp, with no engine among
-them.</li>
+serialization derive crate and montycat-mcp, with no engine among them.
+The Rust client, <code>MontyGovernance/montycat_rust</code> (MIT),
+examined at <a
+href="https://github.com/MontyGovernance/montycat_rust/commit/dfc2480707b614450cd85ef138e638e259a8dbef"><code class="commit-id" title="dfc2480707b614450cd85ef138e638e259a8dbef">dfc24807…</code></a>,
+is one of those four and is not reported either: every keyspace verb,
+semantic search included, is a serialised request that
+<code>send_data</code> writes to the server over TCP
+(<code>src/keyspace/pubtrait.rs:1214</code>,
+<code>src/engine/utils.rs:161</code>), and its only local file write is
+a keyspace export the engine streams back
+(<code>src/engine/transfer.rs:163</code>). Its manifest calls it
+<em>"the async Rust client for Montycat"</em>
+(<code>Cargo.toml:7</code>), and nothing under <code>src/</code> or in
+<code>Cargo.toml</code> computes an embedding.</li>
 <li><strong>A repository was examined and carries no memory
 implementation to report on.</strong>
 <code>Dakera-AI/dakera-deploy</code> is MIT-licensed deployment
@@ -24579,6 +24591,261 @@ files (<code>cli/src/landscape.ts:345</code>) and a Markdown section
 appended to a file such as <code>AGENTS.md</code>
 (<code>cli/src/landscape.ts:361</code>), each derived from the
 catalogue, not from anything an agent observed.</li>
+<li><strong><code>ldclabs/MIB</code> was examined and has no report: it
+is the Memory Intelligence Benchmark, a harness that scores other
+systems' memory and keeps none of its own past a run.</strong> Read on
+16 December 2026 at <a
+href="https://github.com/ldclabs/MIB/commit/09948f59beca53c56bad7573c7a8dd7e86f78a9d"><code class="commit-id" title="09948f59beca53c56bad7573c7a8dd7e86f78a9d">09948f59…</code></a>,
+GPL-3.0-or-later with no rider. It comes from the organisation behind <a
+href="../systems/anda-db/">Anda DB</a> and <a
+href="../systems/anda-brain/">Anda Brain</a> and measures memory behind
+an HTTP seam, <code>mib-memory-backend/0.2</code>
+(<code>src/mib_runner/memory_backend.py:1-7</code>). Its own memory
+agents are fixtures reset per run, and a <code>persisted_state</code>
+session boundary restores a fresh instance inside the same run
+(<code>src/mib_runner/agents/v2.py:284-300</code>). What transfers is
+the scoring of withdrawal: a withdrawn value is searched for across the
+whole output, and a superseded one counts only as the answer
+(<code>src/mib_runner/evaluator.py:133-144</code>). Nothing was
+installed, built or run.</li>
+<li><strong><code>williamliu-ai/fidx</code> was examined and has no
+report: it is a local hybrid search engine over the user's own files,
+the <code>tobi/qmd</code> boundary again, and its README benchmarks
+itself against qmd.</strong> MIT with an AI Idea Attribution Addendum
+(<code>MIT AND LicenseRef-AI-Idea-Attribution-1.0</code>), which permits
+AI-assisted analysis and asks for attribution when it materially informs
+an outcome; no rider bars analysis. At <a
+href="https://github.com/williamliu-ai/fidx/commit/906001638a4f3fa85c830833bc03ba970cc2d2eb"><code class="commit-id" title="906001638a4f3fa85c830833bc03ba970cc2d2eb">90600163…</code></a>,
+a daemon vector-search change dated 15 November 2026, it has 136 commits
+since 4 July 2026, 6,147 lines of Python under <code>src/fidx</code> and
+11,041 under <code>tests/</code>. It indexes registered directories into
+one SQLite file and fuses FTS5 BM25 with sqlite-vec vectors by
+reciprocal-rank fusion, with no model call in the query path.
+<strong>The schema settles it.</strong> <code>meta</code>,
+<code>collections</code>, <code>documents</code>, <code>chunks</code>
+and the FTS table (<code>src/fidx/db.py:140-195</code>) hold file
+bodies, their hashes and derived chunks, and a file gone from disk is
+hard-deleted on the next index
+(<code>src/fidx/indexer.py:219-220</code>,
+<code>src/fidx/indexer.py:141-151</code>). Nothing in the store is a
+claim fidx made that a later reading could contradict. <strong>The agent
+surface is read-only from both sides.</strong> The MCP server binds
+three tools, <code>fidx_search</code>, <code>fidx_get</code> and
+<code>fidx_collections</code>
+(<code>src/fidx/mcp_server.py:55-82</code>), and the warm daemon answers
+<code>ping</code> and treats every other request as a search
+(<code>src/fidx/daemon.py:966-971</code>). The
+<code>documents.active</code> column is filtered on in every read path,
+and no statement under <code>src/</code> writes it:
+<code>git grep -n -w active -- src</code> returns the schema default at
+<code>src/fidx/db.py:158</code>, an index and reads only. <strong>What
+transfers is in the retrieval layer</strong>: an abstention floor
+calibrated from pseudo-queries drawn from the indexed documents
+themselves (<code>src/fidx/calibrate.py:9-29</code>), stored in
+<code>meta</code> and recomputed once enough documents change
+(<code>src/fidx/cli.py:418-434</code>). Screened before reading: one
+auto-run surface (<code>.github/copilot-instructions.md</code>), one
+build-time execution point (<code>tests/conftest.py</code>) and one
+unpinned surface (<code>obsidian-plugin/package.json</code>). fidx
+enters the day an agent can write a row the source files do not hold.
+Read only; nothing installed, built or run.</li>
+<li><strong><code>memcell-ai/cli</code> was examined and has no report:
+it is the client half of the hosted MemCell service, and the store,
+extraction, confidence scoring, supersession and deletion all run behind
+<code>https://memcell.ai</code>.</strong> Apache-2.0 with no rider and
+no <code>SECURITY.md</code>, 19,117 lines of TypeScript in 82 source
+files and 55 vitest files, 62 commits from 22 August to 7 October 2026,
+read at <a
+href="https://github.com/memcell-ai/cli/commit/ca14b2a8ecf5f26d33ddecbd9c0286cc17420533"><code class="commit-id" title="ca14b2a8ecf5f26d33ddecbd9c0286cc17420533">ca14b2a8…</code></a>,
+the commit that marks the repository archived and moved to
+<code>memcell-ai/devkit</code> (<code>README.md:19-25</code>). Its own
+<code>AGENTS.md</code> draws the line: <em>"The hosted platform behind
+it is licensed separately"</em>, and what lives here is the client
+(<code>AGENTS.md:8-10</code>). Every memory verb is one HTTP call to the
+default instance (<code>src/instance.ts:15</code>). Delete is
+<code>DELETE /api/v1/{ns}/memories/{id}</code>, optionally
+<code>?allVersions=true</code>
+(<code>src/commands/memories.ts:366-372</code>). Promotion review is
+<code>POST …/promotions/{id}/approve</code> or <code>/reject</code> with
+a <code>reviewReason</code>
+(<code>src/commands/promotions.ts:146-149</code>,
+<code>:195-197</code>). Consolidation is a server job at
+<code>…/lifecycle/sweep/consolidate</code>
+(<code>src/commands/sweep.ts:86-88</code>), and <code>memcell mcp</code>
+is a stdio proxy to the instance's <code>/mcp</code>
+(<code>src/commands/mcp.ts:18</code>, <code>:224</code>). Locally it
+keeps credentials, config, a hook log and a per-session cache of the
+memories last recalled, deleted at session end
+(<code>src/loop/session.ts:5-14</code>,
+<code>src/loop/hook.ts:896</code>). <strong>Recorded for what a reader
+can take.</strong> The hooks ship each turn's transcript delta, capped
+to its last 560,000 characters, with the list of memories served before
+which act, so the server can credit outcomes
+(<code>src/loop/hook.ts:297</code>, <code>:771-797</code>). A timed-out
+delivery rewinds the offset and relies on the turn's name for
+idempotence (<code>:827-850</code>). A recalled memory typed
+<code>guard</code>, or tagged <code>guard</code> or
+<code>security</code>, becomes a hard refusal in strict mode
+(<code>src/loop/pre-act.ts:54-59</code>, <code>:104</code>).
+<strong>Three things sit against it.</strong> The refusal is matched on
+the act class alone, so a staged guard refuses every tool call of its
+class, not the ones its text names
+(<code>src/loop/pre-act.ts:156-183</code>). Staged guards are replaced
+only by a recall that stages something, so a later recall returning
+none, or failing open, leaves the earlier guards refusing
+(<code>src/loop/hook.ts:685-687</code>), against the field comment
+<em>"Refreshed by every recall"</em>
+(<code>src/loop/session.ts:28-29</code>). And the <code>security</code>
+tag escalates in the guard but not in the <code>refuses</code> flag the
+injected context shows (<code>src/loop/hook.ts:692</code>). Searches,
+each with a positive control:
+<code>git grep -n -i -E 'sqlite|lancedb|chroma|faiss|embedding|vector|bm25|cosine|leveldb|duckdb' -- src</code>
+returns the OpenClaw and OpenCode adapters reading those tools' own
+transcript databases and one flag description for the server's sweep
+(<code>src/model.ts:142</code>);
+<code>git grep -n -i -E 'redact|scrub' -- src</code> returns nothing,
+while <code>transcript</code> matches 29 lines of
+<code>src/loop/hook.ts</code>;
+<code>git grep -n -E 'activeMemories[[:space:]]*=' -- src</code> returns
+only <code>hook.ts:686</code>. The organisation was listed with
+<code>gh api orgs/memcell-ai/repos</code>: <code>sdk</code>,
+<code>devkit</code> and <code>mcp</code> are SDKs, the CLI and a
+registry manifest, <code>community</code> is a roadmap and feedback hub,
+and <code>devkit</code> at <a
+href="https://github.com/memcell-ai/devkit/commit/c5179d4cffcdfc85dfb8c01f53c29bb85ff2e191"><code class="commit-id" title="c5179d4cffcdfc85dfb8c01f53c29bb85ff2e191">c5179d4c…</code></a>
+starts a local server by spawning a downloaded <code>server.js</code>
+bundle from <code>/api/v1/download/server</code> after a sign-in
+(<code>cli/src/commands/server.ts:115-133</code>, <code>:284</code>),
+whose source is in none of them. No paper is cited. Screened before
+reading: three auto-run surfaces (the Claude Code marketplace and plugin
+manifests and <code>server.json</code>), one unpinned surface in
+<code>package.json</code>, and <code>AGENTS.md</code> addressed to an
+agent, recorded as data; nothing was installed, built or run. If the
+engine were published, the first thing to read would be whether
+<code>DELETE … ?allVersions=true</code> stops the next transcript
+delivery from extracting the same memory again.</li>
+<li><strong><code>STiFLeR7/Cairn</code> was examined and has no report:
+what it persists is one task's crash checkpoint, which can be stale and
+cannot be wrong.</strong> Not <a href="../systems/cairn/">Cairn</a>
+(<code>oritera/Cairn</code>); the author also wrote <a
+href="../systems/memex-stifler7/">Memex (STiFLeR7)</a>. Apache-2.0, the
+stock text in <code>LICENSE</code> with no rider, agreeing with
+<code>pyproject.toml</code> and <code>CITATION.cff</code>. Read at <a
+href="https://github.com/STiFLeR7/Cairn/commit/2b74aa9def968e70abe20882f8ee10d103a4c122"><code class="commit-id" title="2b74aa9def968e70abe20882f8ee10d103a4c122">2b74aa9d…</code></a>
+(27 October 2026; 191 commits from 15 June 2026, version 1.0.0): 5,058
+lines of Python in 44 files under <code>src/cairn</code>, 355 test
+functions under <code>tests/</code>. It is a bring-your-own-model
+recovery library whose "Continuation State" the README calls the agent's
+working memory. That state is rebuilt whole at every step by a
+rule-based <code>distill</code> with no model call: one plan step and
+one decision per executed step, <code>done</code> or
+<code>ruled_out</code> from the return code, a world digest and a ledger
+offset (<code>src/cairn/harness/distill.py:12-13</code>,
+<code>:86-102</code>). <code>CheckpointStore</code> writes it as a new
+<code>ckpt_N.json</code> and <code>recover</code> loads only the
+highest, restores the world, and hands back the <code>done</code> steps
+as history for the same run to continue
+(<code>src/cairn/runtime/checkpoint_store.py:33-63</code>,
+<code>src/cairn/recovery.py:59-93</code>). Nothing carries a cross-task
+lesson, retrieves by content, or corrects a stored claim. The one
+correction path, re-opening a <code>done</code> step whose file
+diverged, is by its own docstring a no-op in v1 because the world is
+restored first (<code>src/cairn/harness/reconcile.py:15-19</code>). The
+project draws the same line: its continuation contract <em>"is not a
+framework API, a memory-library schema"</em>
+(<code>docs/design/continuation-contract-v0.md:25</code>). This is the
+boundary recorded for <code>shepherd-agents/shepherd</code> and
+<code>agent-substrate/substrate</code> above. <strong>One mechanism
+transfers</strong> to memory systems with restartable background passes:
+an append-only <code>INTENT</code>/<code>COMPLETE</code> effect ledger
+read on resume, where <code>check-before-retry</code> verifies and skips
+an effect already done and <code>never-retry</code> escalates instead of
+redoing it (<code>src/cairn/runtime/effect_ledger.py:44-68</code>,
+<code>src/cairn/harness/effects.py:85-132</code>). Searched at the pin:
+<code>git grep -n -i -E 'memory|remember|recall|long-term' -- src</code>
+matches only a benchmark field <code>used_in_memory_history</code> and
+Docker's <code>--memory</code> flag;
+<code>git grep -n -i -E 'sqlite|embedding|vector|bm25|faiss|chroma' -- src</code>
+matches nothing, against a control,
+<code>git grep -c -i checkpoint -- src</code>, that matches 16 files.
+Screened before reading: no auto-run surface, two build-time execution
+points (<code>Makefile</code>, <code>tests/conftest.py</code>), one
+unpinned surface (<code>pyproject.toml</code>); nothing was installed,
+built or run.</li>
+<li><strong><code>mthines/reaper-mcp</code> was examined and has no
+report: its memory is <a href="../systems/lorekit/">LoreKit</a>, by the
+same author, and this repository stores nothing itself.</strong> At <a
+href="https://github.com/mthines/reaper-mcp/commit/bf61f928676c08aeba277ab7b111dc6ea186ac61"><code class="commit-id" title="bf61f928676c08aeba277ab7b111dc6ea186ac61">bf61f928…</code></a>
+(MIT with no rider, no <code>SECURITY.md</code>, server version 0.111.4,
+542 commits since 21 March 2026, 187 test files) it is an MCP server and
+status page that drive the REAPER audio workstation. Plugin records,
+mixing lessons and user preferences are LoreKit rows under scope
+<code>project::reaper-mcp</code>. The user's own layer is read and
+written through the user's LoreKit connection, not through code here
+(<code>knowledge/reference/memory-protocol.md:26-30</code>). The
+repository's own memory code is a read-only client:
+<code>list_builtin_knowledge</code> and
+<code>get_builtin_knowledge</code>, registered at
+<code>apps/reaper-mcp-server/src/server.ts:277</code>, call LoreKit over
+JSON-RPC with a public <code>lk_ro_</code> token bundled in the source,
+refuse any other prefix, and cache answers in process for ten minutes
+(<code>apps/reaper-mcp-server/src/tools/knowledge.ts:20-28</code>,
+<code>:60-62</code>). The only memory-adjacent file the status page
+writes locally is the viewer's read-only token in
+<code>~/.config/reaper-mcp/lorekit.json</code>
+(<code>reaper/mcp_prefs_lib.lua:4</code>, <code>:41</code>).
+<strong>Recorded for what a reader can take.</strong> The contract is
+prose a model follows, and it records two LoreKit behaviours as reasons
+for its rules. Its memory protocol states that a
+<code>memory.read</code> returns whichever of a personal and an org row
+with the same scope and key was updated last, so the <code>user::</code>
+key prefix is mandatory. It also states that a
+<code>memory.delete</code> without <code>org</code> archives the org's
+row as well, behaviour of LoreKit not checked here against its pin, so
+skills never delete a built-in key
+(<code>memory-protocol.md:37-44</code>). Neither behaviour was checked
+against the LoreKit pin. Lessons carry <code>ttl_days: 90</code>,
+refreshed on each rewrite, while the store increments
+<code>seen_count</code>. A lesson at three recurrences is offered for
+promotion into a skill's <code>## Hard Rules</code> on the user's
+approval, and must never relax an existing rule (<code>:377-378</code>,
+<code>:399-422</code>). Because the contract lives in prompts,
+<code>apps/reaper-mcp-server/src/preferences-memory.test.ts:5-30</code>
+asserts that every skill carries the protocol's exact preference read
+call, so a drifted prompt fails a test instead of loading nothing. The
+shared layer has a contribution queue with an actor check. A user's
+records become a pull request, and the <code>publish</code> job writes
+them into the org only after a label added by a collaborator with write
+permission
+(<code>.github/workflows/plugin-contributions.yml:108-118</code>),
+stamping <code>origin_repo</code> and <code>origin_pr</code> on each
+write (<code>scripts/publish-plugin-contributions.mjs:54-64</code>). The
+queue gates outside contributors, not the layer. Any org member reaches
+the same rows directly, through the <code>/mix-memory publish</code>
+mode's <code>memory.write</code> with <code>org</code>
+(<code>.claude/skills/mix-memory/SKILL.md:108-117</code>), whose
+approval step is prose, and through the status page's
+<code>publishRecord</code>
+(<code>apps/bridge-ui/src/features/plugins/lorekit.ts:131-151</code>).
+One comment overstates its code. <code>knowledge.ts:13-14</code> says
+every row is filtered to the <code>layer::built-in</code> tag. The list
+path filters (<code>:133</code>); the single-record read checks only the
+key prefix (<code>:149-154</code>) and relies on the token's org-only
+tenancy. Searches, each with a positive control:
+<code>git grep -n -i -E 'sqlite|lancedb|chroma|embedding|pgvector'</code>
+outside the lockfile (only pitch-class chroma, metadata embedding in
+rendered audio files and binary media; <code>git grep -il lorekit</code>
+lists 113 files);
+<code>git grep -n -E 'writeFileSync|appendFileSync|writeFile\('</code>
+over <code>apps/reaper-mcp-server/src</code> (configuration, bridge
+commands, flags and instances, no memory);
+<code>arxiv|bibtex|@article|CITATION</code> over the tree (no match, so
+no paper). Screened before reading: three auto-run surfaces (a Claude
+Code plugin manifest, a plugin <code>.mcp.json</code> and
+<code>server.json</code>), three manifests inside the seven-day
+cooldown, one build-time execution point, three unpinned dependency
+surfaces and a <code>CLAUDE.md</code> addressed to agents; nothing was
+installed, built or run.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
