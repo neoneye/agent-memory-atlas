@@ -1169,6 +1169,20 @@ over <code>/mcp</code> and asserts the winner is <code>accepted</code>
 (<code>evals/e2e/test/wave32-connectors-governance-e2e.test.ts:2929-2973</code>).
 Resolution is accountable, and the agent that contested can also settle
 it.</p>
+<p><a href="../../systems/causal-memory/">causal-memory</a> resolves a
+contradiction at write time with no model, in one direction. Before
+inserting an edge, the writer finds valid edges with exactly the same
+decision text and invalidates any whose outcome reads negative when the
+new one reads positive
+(<code>crates/causal-memory/src/store/write.rs:316-348</code>). A later
+failure never retires an earlier success, and no reason is stored. Pairs
+the rule leaves go to an LLM judge in <code>sleep</code> or the agent's
+<code>resolve_updates</code>, whose shipped action retires the loser;
+the benchmark reporting C7 at 100% runs the annotate action that keeps
+it retrievable
+(<code>crates/causal-memory/src/consolidate/types.rs:87-93</code>,
+<code>:149</code>;
+<code>benches/causal_eval/main.rs:1065-1066</code>).</p>
 <p><a href="../../systems/timps/">TIMPS</a> turns detection into
 refusal, and the refusal lands on the correction. Before a write,
 <code>ChronosForge.checkConflict</code> compares it with the 30 newest

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1049 reports.**
+**This page covers all 1050 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9813,3 +9813,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 434,366 lines of Rust and 14,235 of Python; 683 commits by one author from 11 March to 3 December 2026, pinned at the v3.2.0 tag; 8,519 Rust test attributes and 657 Python test functions. LoCoMo and LongMemEval figures are in `RESULTS.md` with per-question reports gitignored, measured before the 3.x line.
 - Study when: memory must live in one encrypted local file and deletion must survive a copied disk, or a framework needs a drop-in encrypted store behind its own memory interface.
 - Do not copy when: a correction must hold against a later delete or a re-assertion of the same text, or writes need review or an audit trail.
+
+### [`causal-memory`](../systems/causal-memory/)
+- Best idea: An inhibitory `prevented` edge type that spreads at −0.3, so a recorded failure reaches a later intervention query as a warning rather than as one more match.
+- Second idea: A causal benchmark whose gold answers come from generated DAGs, plus a prediction ledger that resolves each counterfactual verdict when one option is later recorded.
+- Biggest risk: One later record of the same decision text with a positive outcome invalidates the earlier failure lesson at write time, with no count, no reason and no reverse rule.
+- Second risk: Retired facts revive on upsert, and the agent can pass `user_feedback` to exempt its own lesson from forgetting.
+- Most reusable component: `crates/causal-memory/src/hippocampus/types.rs` `Relation::spread_coeff` with the spread loop in `hippocampus/mod.rs`, a typed-coefficient spreading activation that lifts out without the store.
+- Maturity impression: Apache-2.0, no rider; 52,658 lines of Rust; 369 commits from 26 July to 6 December 2026, 342 under two author names; 482 Rust test attributes plus Python and JavaScript suites committed; CausalEval's v13 column recomputes from a committed results file, which records no arm or commit.
+- Study when: You want an agent to stop repeating a specific mistake, and want a recall signal that distinguishes what went wrong from what is merely related.
+- Do not copy when: A correction must hold against the next extraction or be explained afterwards, since every correction verb is the agent's and the automatic rules record no reason.

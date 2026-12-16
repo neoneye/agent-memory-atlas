@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1048 of 1049 screened at the report's current pin.**
+**Progress: 1049 of 1050 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 509 |
+| Repositories with an auto-run surface (`RUNS`) | 510 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 469 |
-| Repositories with build-time execution (`EXEC`) | 746 |
+| Repositories with build-time execution (`EXEC`) | 747 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -101,6 +101,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`carrymem`](../../content/systems/carrymem.md) | `server.json`, `smithery.yaml` |
 | [`cartographer`](../../content/systems/cartographer.md) | `server.json` |
 | [`caura`](../../content/systems/caura.md) | `.claude/hooks/`, `.claude/settings.json`, `.mcp.json` |
+| [`causal-memory`](../../content/systems/causal-memory.md) | `.claude-plugin/`, `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/.mcp.json` |
 | [`cc-memory`](../../content/systems/cc-memory.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `hooks/`, `hooks/hooks.json` |
 | [`chump`](../../content/systems/chump.md) | `.claude/settings.json`, `.cursor/rules/`, `.gitmodules` |
 | [`cindy`](../../content/systems/cindy.md) | `.gitattributes`, `.githooks/` |

@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 100 systems of
-1049 carry the mark, and <a
+1050 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -293,7 +293,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>100 systems of
-1049 in the atlas carry the mark.</strong> The
+1050 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2901,6 +2901,18 @@ carries the same hash, and a session recorded live has no import
 watermark (<code>nexsandglass/history_import.py:192-218</code>).
 Importing that session writes the forgotten message back as a new
 record. No committed test imports after a forget.</p>
+<p><a href="../../systems/causal-memory/">causal-memory</a> writes the
+inverse of a tombstone into its upsert. <code>record_fact</code> is
+idempotent on <code>(key, value, scope)</code>, and a match on a retired
+row sets <code>valid_to</code> and <code>superseded_by</code> back to
+null, which the docstring states as <em>"the fact is true again"</em>
+(<code>crates/causal-memory/src/store/facts.rs:9-33</code>). The CLI
+distiller and the MCP <code>remember</code> tool write facts through
+that upsert, so an extraction that restates a retired value revives it.
+The distilled-event path's exact-text dedup returns an existing chunk
+whether or not its edge is still valid, but the <code>[date]</code>
+prefix in that text makes the match fail on any other day
+(<code>crates/causal-memory/src/store/write.rs:399-421</code>).</p>
 <p><a href="../../systems/citadel/">Citadel</a> makes the correction a
 property of the corrector. A <code>supersedes</code> edge hides the
 older atom on every recall path, plaintext and sealed, but only while

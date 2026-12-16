@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust MCP memory server that
+stores decision-to-outcome edges in SQLite and recalls them by spreading
+activation, with inhibitory prevented edges.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="causal-memory — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust MCP memory server
+that stores decision-to-outcome edges in SQLite and recalls them by
+spreading activation, with inhibitory prevented edges.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="causal-memory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust MCP memory server
+that stores decision-to-outcome edges in SQLite and recalls them by
+spreading activation, with inhibitory prevented edges.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>causal-memory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "causal-memory",
+      "description": "A Rust MCP memory server that stores decision-to-outcome edges in SQLite and recalls them by spreading activation, with inhibitory prevented edges.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Decision-outcome graph with inhibitory
+edges</p>
+          <h1>causal-memory</h1>
+          <p class="document-deck">A Rust MCP memory server that stores
+decision-to-outcome edges in SQLite and recalls them by spreading
+activation, with inhibitory prevented edges.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/JingxuanC/causal-memory">
+              <span>Source</span>
+              <strong>JingxuanC/causal-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/JingxuanC/causal-memory/commit/9d1319f1e6c2846ecf4caed92b5bd280fca1b3f1" title="9d1319f1e6c2846ecf4caed92b5bd280fca1b3f1">
+              <span>Analyzed revision</span>
+              <code>9d1319f1…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/JingxuanC--causal-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>JingxuanC--causal-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with Cargo.toml, both pyproject.toml files and
+dsh-plugin/package.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>52,658
+lines of Rust under crates/, in-module tests included: the core library
+34,745, the CLI and MCP server 13,393; a 559-line Hermes provider in
+Python and a 425-line DeepSeek Harness plugin in
+JavaScript</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>369
+commits from 26 July to 6 December 2026, 342 of them under the author
+names jingxuanC and hejingxuan; version 0.10.0, marked
+alpha</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>482
+Rust test attributes, 42 Python test functions and 14 JavaScript cases
+committed; none run for this report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>causal-memory is a Rust memory server for coding agents, reached over
+MCP, Python bindings and a Hermes provider. It records what an agent did
+and what followed as a typed edge, <code>decision → outcome</code>, in
+one SQLite file, and recalls by spreading activation over those edges.
+The notable part is the inhibitory edge: a <code>prevented</code>
+relation spreads activation at −0.3, so a recorded failure surfaces as a
+warning when the agent proposes the same action again
+(<code>crates/causal-memory/src/hippocampus/types.rs:31-43</code>). The
+weak part is correction. A single later success for the same decision
+text silently invalidates the earlier failure, a retired fact revives
+when the extractor states it again, and the agent can label its own
+lesson <code>user_feedback</code> and so exempt it from forgetting.</p>
+<p>The repository is unusually well instrumented for its size: a
+committed deterministic benchmark built from typed graphs, results files
+beside it, migration tests per schema version, and a recall audit row
+per query. Its README describes several mechanisms in stronger terms
+than the shipped paths carry them, and section 10 lists which.</p>
+<p>A paper draft is committed under <code>docs/paper/</code>. The tree
+cites no arXiv id for it; the arXiv ids it cites are for prior work such
+as MemRL (<a
+href="https://arxiv.org/abs/2601.03192">arXiv:2601.03192</a>) and
+HeLa-Mem (<a
+href="https://arxiv.org/abs/2604.16839">arXiv:2604.16839</a>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a claim that doing X led to Y. It enters as text from the
+agent (<code>record_decision</code>), from an LLM distiller run over
+conversation text (<code>remember</code>,
+<code>causal-memory distill</code>), or from a rule-based extractor over
+agent transcripts (<code>causal-memory extract</code>). Flat facts sit
+beside it in <code>agent_facts</code>, keyed on
+<code>(key, value, scope)</code>. The store treats every valid row as
+usable evidence; there is no candidate state and nothing waits.</p>
+<p>A row has two observable conditions, derived from two columns.
+<code>valid_to IS NULL</code> means it is retrievable.
+<code>superseded_by</code> set with <code>valid_to</code> still null
+means it is retrievable and annotated as corrected. The search and trace
+paths filter on <code>valid_to</code>
+(<code>crates/causal-memory/src/store/retrieve/bm25.rs:20</code>,
+<code>crates/causal-memory/src/store/retrieve/semantic.rs:22</code>,
+<code>crates/causal-memory/src/store/retrieve/trace.rs:17</code>).</p>
+<p>An edge stops being believed in five ways, none of which deletes
+it:</p>
+<ul>
+<li><strong>Write-time contradiction.</strong> Before inserting a new
+edge, the writer looks for valid edges with exactly the same decision
+text. If the old outcome reads negative and the new one positive, the
+old edge is invalidated
+(<code>crates/causal-memory/src/store/write.rs:118</code>,
+<code>:316-348</code>). A paraphrase at cosine 0.85 or above gets the
+same treatment when an embedder is configured
+(<code>crates/causal-memory/src/store/write.rs:626-673</code>). The rule
+is one-way: a later failure never invalidates an earlier success.</li>
+<li><strong>LLM supersession.</strong> <code>resolve_updates</code>
+(agent tool) and stage 1.7 of <code>sleep</code> pair valid edges that
+share a decision chunk but differ in outcome, and ask a model whether
+the newer falsifies the older
+(<code>crates/causal-memory/src/store/write.rs:276-300</code>,
+<code>crates/causal-memory/src/consolidate/mod.rs:221-273</code>).</li>
+<li><strong>Agent invalidation.</strong>
+<code>invalidate_decision</code> and <code>invalidate_pattern</code> are
+ordinary agent tools. The <code>reason</code> argument is echoed and
+<em>"not persisted"</em>
+(<code>crates/causal-memory-cli/src/server/tools.rs:176-181</code>).</li>
+<li><strong>Forgetting.</strong> <code>sleep</code> decays confidence by
+age and soft-invalidates edges that are weak, dormant and untouched,
+except those whose source is <code>user_feedback</code>
+(<code>crates/causal-memory/src/consolidate/stages.rs:234-246</code>).</li>
+<li><strong>Distilled supersession.</strong> A distilled item that names
+what it replaces, or whose own text reads as a retraction, invalidates
+the matching older items and writes a new valid event whose text begins
+<code>Cancelled/superseded:</code> followed by the old text
+(<code>crates/causal-memory/src/store/write.rs:446-476</code>).</li>
+</ul>
+<p>Return is possible. <code>causal-memory restore</code> clears both
+columns on an edge
+(<code>crates/causal-memory/src/store/write.rs:849-858</code>). For
+facts, return is automatic: re-recording an invalidated
+<code>(key, value, scope)</code> sets <code>valid_to</code> and
+<code>superseded_by</code> back to null, and the docstring says so —
+<em>"the fact is true again"</em>
+(<code>crates/causal-memory/src/store/facts.rs:9-33</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — How a causal lesson enters, stops being retrievable and comes back; the one-way contradiction rule and the fact revival are where a correction does not hold</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: How a causal lesson enters, stops being retrievable and comes back; the one-way contradiction rule and the fact revival are where a correction does not hold
+flowchart TD
+  src[&quot;Agent tool, LLM distill,&lt;br/&gt;transcript extract&quot;]
+  src --&gt; chk{&quot;Same decision text&lt;br/&gt;already valid?&quot;}
+  chk --&gt;|&quot;old negative,&lt;br/&gt;new positive&quot;| inv[&quot;Old edge:&lt;br/&gt;valid_to = now&quot;]
+  chk --&gt;|&quot;otherwise&quot;| live[&quot;Edge valid,&lt;br/&gt;retrievable&quot;]
+  inv --&gt; live
+  live --&gt; judge{&quot;LLM judge in&lt;br/&gt;sleep or resolve_updates&quot;}
+  judge --&gt;|&quot;Retire, the default&quot;| gone[&quot;valid_to set,&lt;br/&gt;off every read&quot;]
+  judge --&gt;|&quot;Annotate,&lt;br/&gt;set by the benchmark&quot;| ann[&quot;superseded_by set,&lt;br/&gt;still retrievable&quot;]
+  live --&gt; gc{&quot;sleep: weak, dormant,&lt;br/&gt;untouched?&quot;}
+  gc --&gt;|&quot;source is not&lt;br/&gt;user_feedback&quot;| gone
+  live --&gt; agent[&quot;Agent calls&lt;br/&gt;invalidate_decision&quot;]
+  agent --&gt; gone
+  gone --&gt; rest[&quot;CLI restore&lt;br/&gt;clears valid_to&quot;]
+  rest --&gt; live
+  gone ~~~ fact
+  fact[&quot;Retired fact&quot;]
+  fact --&gt;|&quot;same key, value, scope&lt;br/&gt;recorded again&quot;| back[&quot;valid_to = NULL,&lt;br/&gt;fact live again&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Cargo workspace. <code>crates/causal-memory</code> is the library:
+the SQLite store and migrations, the distiller, the hippocampus graph
+engine, consolidation, the pattern miner and a <code>Memory</code>
+facade that every frontend calls. <code>crates/causal-memory-cli</code>
+is one binary that is an MCP stdio server when run bare, an MCP
+Streamable HTTP server with <code>http</code>, and a CLI for extraction,
+distillation, sleep, restore, export and a git-style snapshot sync
+(<code>crates/causal-memory-cli/src/lib.rs:108-167</code>,
+<code>crates/causal-memory-cli/src/commands/git.rs:1-22</code>).
+<code>crates/causal-memory-py</code> wraps the same facade with PyO3.
+<code>hermes-plugin/</code> and <code>dsh-plugin/</code> adapt it to two
+agent hosts.</p>
+<p>Everything lives in one SQLite file at schema version 19
+(<code>crates/causal-memory/src/migrate.rs:43</code>). The hippocampus
+graph is an in-memory CSR copy of chunks and edges, patched on each
+write and rebuilt after 512 writes or 900 seconds
+(<code>crates/causal-memory/src/memory/mod.rs:32-33</code>).
+Multi-tenant HTTP maps bearer tokens to tenants and opens one SQLite
+file per tenant
+(<code>crates/causal-memory-cli/src/tenant.rs:270-276</code>); the Agent
+Memory Challenge server does the same per <code>user_id</code>
+(<code>crates/causal-memory-cli/src/amc.rs:85</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing besides the process has to run. Storing a decision needs no
+key. <code>remember</code> and the LLM supersession judge need an
+OpenAI-compatible endpoint; without one, <code>remember</code> stores
+the raw text as a low-confidence edge
+(<code>crates/causal-memory/src/memory/ops.rs:263-282</code>) and the
+judge is skipped. Semantic search needs an HTTP embedding endpoint or a
+build with the <code>local-embed</code> feature, which downloads a BGE
+model once. Install is <code>cargo build --release</code>,
+<code>pip install causal-memory</code>, or an <code>install.sh</code>
+that registers the MCP server with several clients. The store is a
+SQLite file a person can query and repair; <code>export</code> writes
+JSONL.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Agent write.</strong> MCP <code>record_decision</code>
+(<code>crates/causal-memory-cli/src/server/tools.rs:281-297</code>) →
+<code>Memory::record_decision</code> maps <code>confidence_source</code>
+to a number, judges outcome polarity, and calls
+<code>record_decision_full</code> with <code>event_time = now</code>
+(<code>crates/causal-memory/src/memory/ops.rs:92-125</code>). The store
+reuses chunks by exact text, runs the contradiction pass, inserts the
+edge and links same-context forks
+(<code>crates/causal-memory/src/store/write.rs:86-161</code>). The
+facade then patches the live graph, resolves pending predictions and
+embeds the edge
+(<code>crates/causal-memory/src/memory/ops.rs:128-170</code>).</li>
+<li><strong>Extraction.</strong> <code>remember</code> splits text into
+turns, runs <code>Distiller::distill_session</code> synchronously and
+writes causal items as edges and everything else as facts, all stamped
+now (<code>crates/causal-memory/src/memory/ops.rs:233-375</code>). The
+CLI <code>distill</code> path writes lessons and events through
+<code>record_distilled</code>, which honours the item's date and its
+<code>supersedes</code> hint
+(<code>crates/causal-memory-cli/src/commands/distill.rs:150-200</code>).</li>
+<li><strong>Retrieval.</strong> <code>search_memory</code> →
+<code>ranked_hits</code> → <code>unified_spread_hits</code>
+(<code>crates/causal-memory/src/memory/ops.rs:1011-1058</code>,
+<code>crates/causal-memory/src/memory/unified.rs:59-122</code>), falling
+back to a dual-pool RRF path. <code>intervention_query</code> and
+<code>counterfactual_query</code> sit on the same graph
+(<code>crates/causal-memory/src/memory/ops.rs:1790</code>,
+<code>:1971</code>).</li>
+<li><strong>Correction.</strong> <code>invalidate_edge</code>,
+<code>invalidate_meta_edge</code>, <code>restore_edge</code>,
+<code>annotate_superseded</code>
+(<code>crates/causal-memory/src/store/write.rs:678-701</code>,
+<code>:849-902</code>); fact retirement in
+<code>crates/causal-memory/src/store/facts.rs:46-179</code>.</li>
+<li><strong>Background.</strong> <code>consolidate::consolidate</code>
+(<code>crates/causal-memory/src/consolidate/mod.rs:56-188</code>),
+called only from the <code>sleep</code> CLI
+(<code>crates/causal-memory-cli/src/commands/maintenance.rs:340-445</code>).</li>
+<li><strong>Schema.</strong> <code>CAUSAL_SCHEMA_SQL</code>
+(<code>crates/causal-memory/src/store/mod.rs:21-275</code>) and
+per-version migrations in
+<code>crates/causal-memory/src/migrate.rs</code>.</li>
+<li><strong>Tests.</strong> In-module suites in
+<code>crates/causal-memory/src/store/tests.rs</code>,
+<code>crates/causal-memory/src/memory/tests.rs</code> and
+<code>crates/causal-memory/src/hippocampus/tests.rs</code>; integration
+suites under <code>crates/causal-memory/tests/</code>; MCP end to end in
+<code>crates/causal-memory-cli/tests/mcp_e2e.rs</code> and the tenant
+test in <code>crates/causal-memory-cli/src/tenant.rs</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>causal_edges</code> holds <code>from_id</code> and
+<code>to_id</code> (chunk ids), <code>relation</code> checked against
+five values, <code>confidence</code>, <code>discovered_by</code>, three
+times, access counters, <code>outcome_polarity</code>,
+<code>superseded_by</code>, a context fingerprint and its text,
+<code>bias_flag</code> and an <code>influenced_by</code> JSON array of
+edge ids (<code>crates/causal-memory/src/store/mod.rs:65-103</code>).
+The schema comment defines the clocks: <em>"event_time = when the
+decision/outcome actually happened"</em>, <code>discovered_at</code>
+when the edge was written, <code>valid_to</code> when it was invalidated
+(<code>crates/causal-memory/src/store/mod.rs:56-60</code>).</p>
+<p><code>agent_facts</code> holds <code>key</code>, <code>value</code>,
+a <code>scope</code> checked to <code>user</code>, <code>session</code>,
+<code>agent</code> or any colon-namespaced string, <code>source</code>,
+<code>confidence</code>, <code>created_at</code>,
+<code>updated_at</code>, <code>valid_to</code> and
+<code>superseded_by</code>, unique on <code>(key, value, scope)</code>
+(<code>crates/causal-memory/src/store/mod.rs:162-175</code>). The scope
+says whom a fact is about. It carries no user, session or agent id, so
+<code>session</code> scope does not bind a fact to a session.</p>
+<p><code>session_logs</code> keeps raw turns and is not searched
+(<code>crates/causal-memory/src/store/mod.rs:41-54</code>).
+<code>decision_forks</code> pairs edges made under the same context
+fingerprint, and <code>pending_predictions</code> records each
+counterfactual verdict and resolves it when one option is later recorded
+(<code>crates/causal-memory/src/store/mod.rs:239-274</code>).
+<code>recall_audit</code> stores one row per recall and is swept to 30
+days and 10,000 rows
+(<code>crates/causal-memory/src/store/audit.rs:44-48</code>,
+<code>:84-96</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>A query is tokenised for BM25 over a persistent postings table and,
+when an embedder is live, embedded with an instruction prefix. The two
+supply up to 16 seeds
+(<code>crates/causal-memory/src/memory/unified.rs:15</code>). Spreading
+activation runs from those seeds over the typed graph:
+<code>caused</code> 1.0, <code>fact</code> 0.8, <code>meta</code> 0.6,
+<code>enabled</code> 0.5, co-occurrence at its learned weight,
+<code>prevented</code> −0.3, <code>no_effect</code> 0
+(<code>crates/causal-memory/src/hippocampus/types.rs:31-43</code>).
+Results sort by absolute activation, so a strongly negative node ranks
+with a strongly positive one
+(<code>crates/causal-memory/src/hippocampus/mod.rs:671-675</code>).</p>
+<p>Each spread strengthens the links between co-activated nodes
+(<code>crates/causal-memory/src/hippocampus/mod.rs:679-685</code>). The
+pairs are buffered and flushed into <code>cooccurrence_edges</code> at
+the next rebuild, capped at 1.0
+(<code>crates/causal-memory/src/memory/mod.rs:221-224</code>,
+<code>crates/causal-memory/src/store/mod.rs:501-512</code>). Retrieval
+therefore changes what retrieval returns next time.</p>
+<p>A query that names a time ("last March") yields a window, and hits
+inside it rank first by <code>event_time</code>
+(<code>crates/causal-memory/src/retrieval.rs:440-445</code>,
+<code>crates/causal-memory/src/memory/unified.rs:100-103</code>). Output
+size is set by <code>detail_level</code> and <code>max_tokens</code>;
+with <code>max_tokens</code> at its default of 0 there is no cap.
+Retrieval is tool-mediated over MCP. The Hermes provider injects a
+20-entry directory into the system prompt and a budgeted
+<code>search_memory</code> as prefetch
+(<code>hermes-plugin/src/hermes_causal_memory/provider.py:346-356</code>).</p>
+<p>The fact <code>scope</code> argument filters on the label when given,
+and the MCP <code>search_facts</code> and <code>search_memory</code>
+refuse any value other than the three canonical ones
+(<code>crates/causal-memory/src/memory/ops.rs:709-713</code>,
+<code>:1021-1025</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and synchronous. <code>record_decision</code>
+blocks on an embedding call when an embedder is configured and on the
+semantic contradiction scan that follows
+(<code>crates/causal-memory/src/memory/ops.rs:152-172</code>).
+<code>remember</code> blocks on a full LLM distillation
+(<code>crates/causal-memory/src/memory/ops.rs:286</code>). The Hermes
+provider moves <code>remember</code> onto a daemon thread so the turn
+does not wait
+(<code>hermes-plugin/src/hermes_causal_memory/provider.py:358-373</code>).
+A new edge is visible to the next query, because the facade patches the
+in-memory graph before returning
+(<code>crates/causal-memory/src/memory/ops.rs:128-136</code>).</p>
+<p>The two extraction paths disagree. MCP <code>remember</code> stamps
+every item now, ignores the date it was given for anything but the
+prompt, ignores the distiller's <code>supersedes</code> hint, and writes
+lessons and events as facts
+(<code>crates/causal-memory/src/memory/ops.rs:319-366</code>). CLI
+<code>distill</code> stamps the session date, writes lessons and events
+as distilled edges, and retires what <code>supersedes</code> names
+(<code>crates/causal-memory-cli/src/commands/distill.rs:163-194</code>).
+An agent using the MCP tool gets none of the distilled-supersession
+machinery.</p>
+<p>Dedup is by exact text. Identical decision or outcome text reuses a
+chunk, identical distilled text returns the existing item, and identical
+facts upsert
+(<code>crates/causal-memory/src/store/write.rs:105-113</code>,
+<code>:406-421</code>,
+<code>crates/causal-memory/src/store/facts.rs:24-33</code>). Because the
+fact upsert clears <code>valid_to</code>, an extractor that restates a
+retired value revives it.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p><code>sleep</code> re-reads every valid edge and rewrites the
+confidence of each one at least a day old
+(<code>crates/causal-memory/src/consolidate/stages.rs:186-296</code>),
+mines patterns over the store, and makes one LLM call per candidate pair
+up to 20. Its own header says it is <em>"NOT idempotent: running it
+twice in one day decays twice"</em>
+(<code>crates/causal-memory/src/consolidate/mod.rs:23-24</code>).
+Nothing in the tree schedules it. A cap of a fifth of the population per
+cycle limits how much one run can collect
+(<code>crates/causal-memory/src/consolidate/stages.rs:255-276</code>).
+On the read path, injection is unbounded unless the caller sets
+<code>max_tokens</code>.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers 17 tools
+(<code>crates/causal-memory-cli/src/server/tools.rs:279-516</code>). The
+agent holds every write and correction verb:
+<code>record_decision</code>, <code>record_fact</code>,
+<code>remember</code>, <code>invalidate_decision</code>,
+<code>invalidate_pattern</code> and <code>resolve_updates</code> with
+<code>apply=true</code>. <code>confidence_source</code> is a free
+argument, and <code>user_feedback</code> sets confidence 0.95 and
+exempts the edge from collection
+(<code>crates/causal-memory/src/memory/ops.rs:102-108</code>,
+<code>crates/causal-memory/src/consolidate/stages.rs:246</code>).</p>
+<p>Activation is by instruction: a skill and a <code>CLAUDE.md</code>
+paste tell the agent when to call <code>intervention_query</code> and
+when to record. The Claude Code plugin registers the MCP server and
+ships no hooks. The Hermes provider is the only integration with
+automatic capture: <code>sync_turn</code> remembers every turn and
+<code>on_memory_write</code> mirrors Hermes's own memory writes into
+facts with <code>replace_same_key=True</code>, without reading
+<code>action</code>
+(<code>hermes-plugin/src/hermes_causal_memory/provider.py:422-437</code>).
+If Hermes reports a removal through that hook, the removed content
+becomes the current fact. <code>on_pre_compress</code> is a no-op.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>One success erases a warning.</strong> The write-time rule
+invalidates a valid negative edge as soon as the same decision text is
+recorded with a positive outcome
+(<code>crates/causal-memory/src/store/write.rs:337-345</code>). The
+README's demo lesson, <code>git push --no-verify</code> followed by a
+forty-minute production login failure, would be retired by one later
+record of the same decision text with a positive outcome. There is no
+count, no review and no record of why beyond the timestamp. The reverse
+never fires, so the rule biases the store toward optimism.</p>
+<p><strong>The agent sets its own trust.</strong>
+<code>confidence_source: "user_feedback"</code> is an argument on an
+agent tool, and the collector exempts that label forever
+(<code>crates/causal-memory-cli/src/server/tools.rs:26-31</code>,
+<code>crates/causal-memory/src/consolidate/stages.rs:246</code>). A
+model following an injected instruction can pin a lesson beyond decay.
+<code>memsec.rs</code> documents the adjacent limit in its own header: a
+payload recorded as <code>caused</code> spreads positively, and the
+defence depends on the write being tagged <code>prevented</code>
+(<code>crates/causal-memory/tests/memsec.rs:11-15</code>).</p>
+<p><strong>A correction does not survive re-extraction.</strong> Retired
+facts revive on upsert, and no value-keyed record of a rejection exists.
+The nearest thing is the distilled path's exact-text dedup, which
+returns an existing chunk even when its edge is invalid; the
+<code>[date]</code> prefix in that text makes the match fail on any
+other date
+(<code>crates/causal-memory/src/store/write.rs:399-421</code>).</p>
+<p><strong>Invalidation leaves no account.</strong>
+<code>valid_to</code> records when, not who or why; the
+<code>reason</code> argument is dropped. <code>recall_audit</code> logs
+reads, not mutations, and expires them. The git-style
+<code>commit</code> and <code>pull</code> keep content-addressed
+snapshots of the whole store with parent pointers, which can show that a
+row changed between two snapshots a person chose to take
+(<code>crates/causal-memory-cli/src/commands/git.rs:1-22</code>).</p>
+<p><strong>Bias flags go nowhere.</strong> Stage 5 of <code>sleep</code>
+stamps <code>bias_flag</code> on edges in skewed or zero-variance
+patterns <em>"for human review"</em>, and retrieval, decay and
+collection ignore it by design
+(<code>crates/causal-memory/src/consolidate/stages.rs:578-580</code>,
+<code>crates/causal-memory/src/store/bias_audit.rs:22-24</code>).
+Nothing clears a flag and no surface resolves one.</p>
+<p><strong>Isolation is physical.</strong> The tenant and AMC servers
+give each identity its own file, which is a stronger boundary than a
+predicate. In the default HTTP mode <code>/mcp</code> and the
+observability routes are open until a tokens file or
+<code>CAUSAL_MEMORY_HTTP_AUTH_TOKEN</code> is set, which the README
+states.</p>
+<p>The SQLite store has a connection pool and a single-flight graph
+rebuild. No code path hard-deletes a memory row; the git-style
+<code>checkout</code> replaces the whole file with a snapshot after
+backing up the current one
+(<code>crates/causal-memory-cli/src/commands/git.rs:9</code>). No
+SECURITY.md is committed.</p>
+<p><strong>Marks withheld.</strong></p>
+<ul>
+<li><code>trust_state</code>: valid and superseded are two nullable
+columns, a derived condition rather than a discrete status, and no state
+holds a memory without treating it as true.</li>
+<li><code>scope_enforced</code>: the fact scope is a class label with no
+identity behind it. Isolation between people is a separate file, a
+physical partition.</li>
+<li><code>audit_log</code>: <code>recall_audit</code> is a read log with
+retention, and the consolidation <code>delta_log</code> lives in memory
+and is never persisted.</li>
+<li><code>human_review</code>: every correction verb is on the agent's
+tool surface, and the bias-flag queue has no drain.</li>
+<li><code>tombstone</code>: the fact upsert is the opposite
+mechanism.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is broad. Migration tests replay older schemas up to v19;
+the store, memory and hippocampus suites run over two thousand lines
+each; <code>memsec.rs</code> tests the injection case;
+<code>tenant.rs</code> runs an MCP isolation test end to end over HTTP.
+Several negative assertions have a present control: the retired-fact
+test requires the replacement to surface
+(<code>crates/causal-memory/src/memory/tests.rs:1137-1150</code>), and
+the retag test requires the <code>prevented</code> edge to spread
+negatively beside the invalidated <code>caused</code> edge's absence
+(<code>crates/causal-memory/tests/memsec.rs:216-234</code>).</p>
+<p>CausalEval generates typed DAGs, narrates them into conversations and
+derives gold answers from structure
+(<code>benches/causal_eval/main.rs</code>). The README's v13 column, 78%
+overall with C7 update at 100%, recomputes exactly from
+<code>benches/causal_eval/results_full140_20260818.jsonl</code>: 109
+correct answers in 140 rows, category 17 correct in all 20. A later
+file, <code>results_full140_20260819.jsonl</code>, scores 117 correct;
+neither file records the arm or commit that produced it.</p>
+<p>The README attributes C7 to soft supersession, the
+<code>Annotate</code> action. That action is set only in the benchmark
+harness (<code>benches/causal_eval/main.rs:1065-1066</code>). The
+shipped default is <code>Retire</code>, <em>"until the 140q A/B ... says
+otherwise"</em>
+(<code>crates/causal-memory/src/consolidate/types.rs:87-93</code>,
+<code>:149</code>), and the MCP <code>resolve_updates</code> tool
+description says the superseded lesson <em>"is annotated with its
+correction"</em> while running with that default
+(<code>crates/causal-memory-cli/src/server/tools.rs:414-418</code>,
+<code>crates/causal-memory/src/memory/ops.rs:1528-1539</code>).</p>
+<p>The README describes sleep as <em>"Immutable SWR 2.0: produces a
+delta + clone ... with full audit log"</em>, and says it <em>"Triggers
+automatically when novelty entropy exceeds threshold"</em>
+(<code>README.md:446-448</code>). <code>swr_consolidate_immutable</code>
+and its <code>delta_log</code> are called from one test
+(<code>crates/causal-memory/tests/longitudinal_dynamics.rs:271</code>).
+The shipped <code>sleep --immutable</code> copies the database file and
+consolidates the copy, and plain <code>sleep</code> writes in place;
+nothing triggers either
+(<code>crates/causal-memory-cli/src/commands/maintenance.rs:395-440</code>).</p>
+<p>LoCoMo, LongMemEval and Memora harnesses and results are committed
+under <code>benches/</code>; the README states that mem0 scores higher
+on fact recall. I did not recompute those.</p>
+<p>Tests I would want before trusting it:</p>
+<ul>
+<li>A later positive outcome does not silently retire a failure lesson
+without a count or a person.</li>
+<li>A retired fact stays retired when the distiller restates it.</li>
+<li>The agent cannot pin an edge by passing
+<code>user_feedback</code>.</li>
+</ul>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Give a negative lesson negative weight in recall.</strong> A
+<code>prevented</code> relation that spreads below zero lets a warning
+outrank a neutral match instead of merely appearing among the hits.</li>
+<li><strong>Make the causal benchmark's answer key the graph.</strong>
+Generate the DAG, narrate it, derive gold from structure; no annotation
+to argue with.</li>
+<li><strong>Record each counterfactual verdict as a prediction and
+resolve it when an option is later recorded.</strong> A calibration
+ledger falls out of normal use.</li>
+<li><strong>Pair a negative assertion with a control in the same
+fixture,</strong> as the retired-fact and retag tests do.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A contradiction rule that fires on one observation in one
+direction.</strong> Require repetition, record the reason, or leave both
+and let the reader see the disagreement.</li>
+<li><strong>An upsert that revives on match.</strong> A retired value
+restated by a model is the case a correction exists for; key a refusal
+on the value.</li>
+<li><strong>A trust label the producer supplies.</strong> If a source
+string exempts a row from forgetting, derive it from the channel, not
+from the argument.</li>
+<li><strong>A benchmarked behaviour that is not the default.</strong>
+Ship the setting the number was measured with, or publish the number for
+the default.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who wants an agent to stop repeating a
+specific mistake, runs a single process, and is willing to read the
+store when it misbehaves. The graph engine and benchmark are a serious
+piece of work for a project begun on 26 July 2026. It does not suit
+memory that must hold a correction, be explained after the fact, or be
+governed by anyone other than the agent: every correction verb belongs
+to the agent, and the rules that retire and revive rows act without a
+record. Multi-user deployments get real isolation from the per-tenant
+files.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the one-way contradiction rule intended to let a single success
+retire a failure lesson, or is it meant to wait for the LLM judge?</li>
+<li>Will <code>Annotate</code> become the default once the A/B the
+config comment names is run, and which committed results file is that
+A/B?</li>
+<li>Is fact revival on upsert intended for the distiller path as well as
+for an agent re-asserting a value?</li>
+<li>Does Hermes call <code>on_memory_write</code> for removals, and with
+which <code>target</code> values?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage/schema:</strong>
+<code>crates/causal-memory/src/store/mod.rs</code>,
+<code>crates/causal-memory/src/migrate.rs</code>,
+<code>crates/causal-memory/src/store/facts.rs</code>,
+<code>crates/causal-memory/src/store/audit.rs</code>.</li>
+<li><strong>Write path:</strong>
+<code>crates/causal-memory/src/store/write.rs</code>,
+<code>crates/causal-memory/src/memory/ops.rs</code>,
+<code>crates/causal-memory/src/distill.rs</code>,
+<code>crates/causal-memory/src/extractor.rs</code>,
+<code>crates/causal-memory-cli/src/commands/distill.rs</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>crates/causal-memory/src/memory/unified.rs</code>,
+<code>crates/causal-memory/src/hippocampus/mod.rs</code>,
+<code>crates/causal-memory/src/hippocampus/types.rs</code>,
+<code>crates/causal-memory/src/store/retrieve/</code>,
+<code>crates/causal-memory/src/retrieval.rs</code>.</li>
+<li><strong>Background:</strong>
+<code>crates/causal-memory/src/consolidate/mod.rs</code>,
+<code>crates/causal-memory/src/consolidate/stages.rs</code>,
+<code>crates/causal-memory/src/consolidate/types.rs</code>,
+<code>crates/causal-memory/src/store/bias_audit.rs</code>.</li>
+<li><strong>MCP/API/SDK:</strong>
+<code>crates/causal-memory-cli/src/server/tools.rs</code>,
+<code>crates/causal-memory-cli/src/tenant.rs</code>,
+<code>crates/causal-memory-cli/src/amc.rs</code>,
+<code>crates/causal-memory-py/src/lib.rs</code>,
+<code>hermes-plugin/src/hermes_causal_memory/provider.py</code>.</li>
+<li><strong>Tests/evals:</strong>
+<code>crates/causal-memory/tests/memsec.rs</code>,
+<code>crates/causal-memory/src/memory/tests.rs</code>,
+<code>crates/causal-memory/src/store/tests.rs</code>,
+<code>benches/causal_eval/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each pattern was checked against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'DELETE FROM' -- crates | grep -v -E 'tests?\.rs|/tests/|migrate.rs'</code>
+— <code>crates/causal-memory/src/store/audit.rs:88</code>,
+<code>:92</code> only; no memory row is hard-deleted.</li>
+<li><code>git grep -n -E 'swr_consolidate_immutable|delta_log' -- crates</code>
+— the definition in <code>hippocampus/mod.rs</code>, its type in
+<code>hippocampus/types.rs</code>, and
+<code>tests/longitudinal_dynamics.rs:271</code>, <code>:282</code>;
+nothing persists the log.</li>
+<li><code>git grep -n -E 'SupersessionAction::Annotate|supersession_action *[:=]' -- crates benches</code>
+— <code>benches/causal_eval/main.rs:1066</code>, the match arms, and the
+default <code>Retire</code> at
+<code>consolidate/types.rs:149</code>.</li>
+<li><code>git grep -n -i -E 'sleep --auto|auto_sleep|spawn.*consolidat|run_sleep|novelty_trigger' -- crates hermes-plugin dsh-plugin scripts integrations Makefile 'Dockerfile*'</code>
+— the CLI dispatcher and <code>run_sleep</code> only; nothing schedules
+sleep.</li>
+<li><code>git grep -n -E 'SET bias_flag|bias_flag *= *NULL' -- crates</code>
+— <code>store/bias_audit.rs:269</code>, the setter; nothing clears a
+flag.</li>
+<li><code>git grep -n -E 'restore_edge\(' -- crates hermes-plugin dsh-plugin</code>
+— the definition and
+<code>causal-memory-cli/src/commands/maintenance.rs:36</code>; no MCP
+tool restores.</li>
+<li><code>git grep -n -E 'record_fact(_replacing)?\(' -- crates hermes-plugin dsh-plugin</code>
+— product writers pass <code>"user"</code> or a scope the MCP handler
+limits to <code>user</code>, <code>session</code>, <code>agent</code>;
+colon-namespaced scopes are written only in
+<code>benches/longmemeval/main.rs:567</code>, <code>:1709</code>.</li>
+<li><code>git grep -n -i 'arxiv' -- docs/paper | grep -v -E '2601\.03192|2604\.27895|2607\.06401|2504\.19413|2604\.16839'</code>
+— no match; control <code>git grep -c -i 'arxiv' -- docs/paper</code>
+matches.</li>
+<li><code>git ls-files plugins/claude-code</code> —
+<code>plugin.json</code>, <code>.mcp.json</code>, a README, two commands
+and one skill; no hooks file. Control:
+<code>git ls-files .claude-plugin</code> lists
+<code>marketplace.json</code>.</li>
+<li><code>git ls-files | grep -i -c security</code> — 0; control
+<code>git ls-files | grep -i -c readme</code> — 20.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/JingxuanC/causal-memory/commit/9d1319f1e6c2846ecf4caed92b5bd280fca1b3f1"><code class="commit-id" title="9d1319f1e6c2846ecf4caed92b5bd280fca1b3f1">9d1319f1…</code></a>
+— first report, at <code>9d1319f</code> (a fix to the Hebbian recurrence
+in the hippocampus engine, pull request 37, dated 6 December 2026). Two
+marks, <code>bitemporal</code> and <code>negative_eval</code>; the
+withheld marks are in <a href="#9-reliability-safety-and-trust">section
+9</a>. Screened before reading: three auto-run surfaces (a Claude Code
+marketplace, a plugin manifest and an <code>.mcp.json</code> registering
+the stdio server), three build-time execution points (a Makefile, an
+eight-line <code>build.rs</code> linking CoreML on macOS, a pytest
+conftest), and two pyproject manifests without a lockfile beside a
+committed Cargo.lock. Read with <code>git grep</code>, <code>sed</code>
+and <code>jq</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
