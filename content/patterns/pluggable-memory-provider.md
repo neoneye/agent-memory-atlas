@@ -11,7 +11,7 @@ stance: mixed
 
 Let an agent runtime treat memory as a replaceable component: one interface, many backends, chosen by configuration. Then answer the question the interface makes urgent — when memory lives in someone else's store, who is responsible for forgetting?
 
-The page makes two kinds of claim. The first half is reported practice: host runtimes that mount memory behind one lifecycle contract are common in this atlas, from Hermes and OpenClaw to ADK, AutoGen, Agno and Strands. The second half is argued: carrying **scope and deletion across that contract**. ADK and MateClaw declare scope; the Pydantic AI Harness declares a targeted delete; no contract read here declares both. That half rests on one or two instances, and the page is arguing for it rather than reporting it.
+The page makes two kinds of claim. The first half is reported practice: host runtimes that mount memory behind one lifecycle contract are common in this atlas, from Hermes and OpenClaw to ADK, AutoGen, Agno and Strands. The second half is argued: carrying **scope and deletion across that contract**. ADK and MateClaw declare scope; the Pydantic AI Harness declares a targeted delete; TruvaG3 declares both, and nothing outside its reconciler calls the delete. That half rests on one or two instances, and the page is arguing for it rather than reporting it.
 
 ## The problem
 
@@ -173,6 +173,8 @@ with nowhere to go, and a correction story that depends on a ranking property
 the contract cannot require.
 
 **[Resonant](../../systems/resonant/) mounts its provider by tool name, and nothing notices when the names move.** Two hooks post JSON-RPC `tools/call` to [Resonant Mind](../../systems/resonant-mind/), the same organisation's store: `mind_orient` and `mind_ground` once per session, and `mind_search`, `mind_surface`, `mind_spark` and `mind_thread` on every prompt (`packages/backend/src/services/hooks.ts:248-258`, `:1846-1851`). At Resonant Mind's pinned commit and at its 4 October 2026 head, the registry has renamed the first two to `ritual_*` and holds none of the last three. Each unknown name comes back as a JSON-RPC error that `callMindTool` returns as `null` without logging, and the request carries no credential although the server requires one. The agent can hold the same server's tools directly through `.mcp.json` with headers, so the provider works for the model and fails for the host. **Check the provider's `tools/list` against the names the host calls, at startup.**
+
+[TruvaG3](../../systems/truva-g3/) declares both halves of the governance group and wires one. `UserMemory` takes a user id on every method, and `UserMemoryAdmin` adds `ForgetNamespace` and `ForgetFact` beside `Forget`, documented as GDPR erasure with no residue in indexes, embeddings or caches (`core/interfaces.go:960-995`). The Qdrant backend puts `user_id` into every query and delete filter (`memory/vector_user_memory.go:608-619`). Outside tests, the only caller of any forget method is the reconciler deleting a contradicted fact, so no route or tool reaches erasure (`orchestration/user_memory_extraction.go:612`). The shared-knowledge contract beside it carries a domain and no delete, so lessons written from a user's requests outlive `Forget`. **A declared forget needs a caller the user can reach, and a reach into every store that copied the user's words.**
 
 ## Tests to require
 

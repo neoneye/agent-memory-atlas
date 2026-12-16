@@ -1169,6 +1169,19 @@ over <code>/mcp</code> and asserts the winner is <code>accepted</code>
 (<code>evals/e2e/test/wave32-connectors-governance-e2e.test.ts:2929-2973</code>).
 Resolution is accountable, and the agent that contested can also settle
 it.</p>
+<p><a href="../../systems/truva-g3/">TruvaG3</a> types the finding and
+disposes of it in the same model call. Each candidate fact is shown its
+five nearest neighbours for the same user, and one batched call per turn
+returns <code>ADD</code>, <code>UPDATE</code>, <code>DUPLICATE</code> or
+<code>CONTRADICT</code> with a target id
+(<code>orchestration/user_memory_extraction.go:497</code>,
+<code>:2319-2338</code>). <code>CONTRADICT</code> deletes the target
+with <code>ForgetFact</code>, discarding the error, and then writes the
+replacement, so a failed write loses both values
+(<code>:609-634</code>). The target id is used as returned, and nothing
+keeps the old value, the verdict or the turn. <strong>A disposition that
+deletes before it writes, and keeps nothing, can be neither reviewed nor
+undone.</strong></p>
 <p><a href="../../systems/icelake/">icelake</a> treats a missing
 judgment as a reason to retry, not to add. A candidate whose neighbour
 scores high enough goes to one batched reconcile call, and decisions

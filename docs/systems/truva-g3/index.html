@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Go framework for
+Kubernetes-hosted agents with a per-user fact store, LLM-reconciled on
+every turn, beside domain-scoped episodic events and shared knowledge.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="TruvaG3 — Agent Memory Atlas">
+    <meta property="og:description" content="A Go framework for
+Kubernetes-hosted agents with a per-user fact store, LLM-reconciled on
+every turn, beside domain-scoped episodic events and shared knowledge.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="TruvaG3 — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Go framework for
+Kubernetes-hosted agents with a per-user fact store, LLM-reconciled on
+every turn, beside domain-scoped episodic events and shared knowledge.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>TruvaG3 — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "TruvaG3",
+      "description": "A Go framework for Kubernetes-hosted agents with a per-user fact store, LLM-reconciled on every turn, beside domain-scoped episodic events and shared knowledge.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Go microagents framework whose per-user
+fact store is reconciled by a model and keyed on a user id on every
+read</p>
+          <h1>TruvaG3</h1>
+          <p class="document-deck">A Go framework for Kubernetes-hosted
+agents with a per-user fact store, LLM-reconciled on every turn, beside
+domain-scoped episodic events and shared knowledge.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/truvaagents/truva-g3">
+              <span>Source</span>
+              <strong>truvaagents/truva-g3</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/truvaagents/truva-g3/commit/56bd4642786ac428c5fd5fba128d50dc466125ae" title="56bd4642786ac428c5fd5fba128d50dc466125ae">
+              <span>Analyzed revision</span>
+              <code>56bd4642…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/truvaagents--truva-g3" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>truvaagents--truva-g3</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, with NOTICE reserving the TruvaG3 mark and naming one ODbL
+dataset bundled in an example; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>254,549
+lines of Go in 750 non-test files, 131,820 of them outside examples/;
+the memory is memory/ (5,443 non-test lines), the memory interfaces in
+core/interfaces.go, and the hooks in orchestration/, chiefly
+user_memory_extraction.go (2,502 lines), user_memory_hooks.go (674) and
+memory_hooks.go (1,656)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>357
+commits from 17 April to 12 December 2026, 310 under three spellings of
+Neelabh Tripathi's name and 47 by dependabot; version
+v0.7.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>573
+Go test files with 5,383 test functions across the tree, 22 files in
+memory/; the eight VectorUserMemory integration tests are TODO stubs
+that skip unconditionally</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>TruvaG3 is a Go framework for agents deployed as Kubernetes services
+that find each other through a capability registry. Its memory has two
+halves. Per-user facts are extracted and reconciled by a model after
+every turn, then recalled under a user key before the next plan.
+Domain-scoped events and lessons are shared between agents. The notable
+part is the user-fact pipeline: lifetimes, typed reconciliation with
+neighbours, and prompt rules about whose words a fact came from. The
+weak part is correction. A <code>CONTRADICT</code> verdict deletes the
+old fact outright, and the read that is meant to carry identity looks in
+a namespace nothing writes.</p>
+<p>The framework is large and memory is one module of it. Everything
+else, from the DAG planner to provider adapters and telemetry, was read
+only where it touches memory. The project describes itself against a
+blog post on a "microagents reference architecture", not a paper; no
+arXiv id, citation file or BibTeX is in the tree.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A user fact is a sentence a model extracted and another model
+admitted.</strong> After synthesis, the extractor reads the user's
+message and the assistant's reply and returns facts with a category, a
+source of <code>explicit</code> or <code>inferred</code>, and a
+confidence
+(<code>orchestration/user_memory_extraction.go:1242-1294</code>,
+<code>:1347-1393</code>). Its rules say a name or decision that appears
+only in the assistant's reply is not a user fact until the user confirms
+it (<code>:1246</code>). A rule policy then drops task-funding
+statements (<code>:1575-1606</code>), and the lifetime is set from the
+category: identity, preference, constraint and relationship are
+<code>durable</code>, context is <code>transient</code>, and summaries
+are <code>summary</code> (<code>core/interfaces.go:934-952</code>).</p>
+<p><strong>Admission is a verdict against five neighbours.</strong> Each
+candidate is compared with the five nearest facts for the same user and
+namespace (<code>orchestration/user_memory_extraction.go:497</code>).
+One batched model call returns <code>ADD</code>, <code>UPDATE</code>,
+<code>DUPLICATE</code> or <code>CONTRADICT</code> per candidate, with a
+target fact id (<code>:2319-2338</code>, <code>:2470-2499</code>).
+<code>ADD</code> writes a new point. <code>UPDATE</code> writes under
+the target id the model returned, replacing the old text
+(<code>:2475-2480</code>). <code>CONTRADICT</code> deletes the target
+with <code>ForgetFact</code> and writes the new fact under a new id
+(<code>:609-614</code>, <code>:2481-2482</code>). Nothing records the
+verdict or the old value, and the target id is not checked against the
+neighbour list before the delete.</p>
+<p><strong>A fact stops being used in four ways.</strong> It is
+overwritten by an <code>UPDATE</code>, deleted by a
+<code>CONTRADICT</code>, aged out of recall when it is
+<code>transient</code> and older than 168 hours
+(<code>memory/user_memory_backend.go:31</code>, <code>:142-153</code>),
+or falls under the 0.3 confidence floor at read time
+(<code>orchestration/user_memory_hooks.go:383-402</code>). An aged
+transient fact stays in the store. The <code>correction</code> source a
+user's correction ought to carry is declared and never produced: the
+extractor is called with <code>corrections</code> set to
+<code>nil</code>, and its prompt offers only <code>explicit</code> and
+<code>inferred</code>
+(<code>orchestration/user_memory_extraction.go:328</code>,
+<code>:1293</code>, <code>core/interfaces.go:894</code>).</p>
+<p><strong>Events and lessons are records shared within a
+domain.</strong> An <code>AgentEvent</code> records what an agent did to
+which entities, and a <code>KnowledgeFragment</code> is a lesson a model
+wrote from a finished execution
+(<code>orchestration/knowledge_extraction_hook.go:200-215</code>).
+Neither carries a user. Knowledge is stored <code>shared_domain</code>
+with no review and has no delete path.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — TruvaG3's user facts are admitted by a model verdict against five neighbours, corrected by a hard delete, and read back under the user key, except the identity read, which looks where nothing writes</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: TruvaG3&#39;s user facts are admitted by a model verdict against five neighbours, corrected by a hard delete, and read back under the user key, except the identity read, which looks where nothing writes
+flowchart TD
+  turn[&quot;Turn ends:&lt;br/&gt;request and reply&quot;] --&gt; ext[&quot;Extractor LLM&lt;br/&gt;returns facts&quot;]
+  ext --&gt; pol[&quot;Rule policy&lt;br/&gt;drops funding facts&quot;]
+  pol --&gt; nb[&quot;Recall 5 neighbours&lt;br/&gt;same user, namespace&quot;]
+  nb --&gt; rec{&quot;Reconciler LLM&lt;br/&gt;one call per turn&quot;}
+  rec --&gt;|&quot;ADD&quot;| add[&quot;New point,&lt;br/&gt;new uuid&quot;]
+  rec --&gt;|&quot;UPDATE&quot;| upd[&quot;Upsert under the&lt;br/&gt;model&#39;s target id&quot;]
+  rec --&gt;|&quot;CONTRADICT&quot;| del[&quot;ForgetFact target,&lt;br/&gt;then write new&quot;]
+  rec --&gt;|&quot;DUPLICATE&quot;| dup[&quot;Nothing written&quot;]
+  add --&gt; store[&quot;Qdrant point&lt;br/&gt;or in-process map&quot;]
+  upd --&gt; store
+  del --&gt; store
+  store --&gt; read[&quot;Next turn: five reads&lt;br/&gt;filtered on user_id&quot;]
+  read --&gt; uni[&quot;Identity read from&lt;br/&gt;&#39;universal&#39;: no writer&quot;]
+  read --&gt; prof[&quot;Floor 0.3, budgets,&lt;br/&gt;user_profile block&quot;]
+  prof --&gt; plan[&quot;Planner and&lt;br/&gt;synthesizer prompts&quot;]
+  forget[&quot;Forget, ForgetNamespace:&lt;br/&gt;declared, no route&quot;] -.-&gt; store</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The repository is a Go workspace of seven modules. <code>core</code>
+defines the interfaces, <code>memory</code> implements the backends, and
+<code>orchestration</code> holds the pipeline hooks that call them
+(<code>memory/README.md</code>). The memory interfaces are
+<code>UserMemory</code> and <code>UserMemoryAdmin</code> for per-user
+facts, and <code>EpisodicMemory</code>, <code>SharedKnowledge</code>,
+<code>InvestigationCoordinator</code>, <code>MemoryReflector</code>,
+<code>ActivityCoordinator</code> and <code>DigestCache</code> for shared
+memory (<code>core/interfaces.go:555-578</code>, <code>:692-709</code>,
+<code>:960-995</code>).</p>
+<p>Per-user facts live in a Qdrant collection,
+<code>truvag3_user_memory</code>, with keyword indexes on
+<code>user_id</code>, <code>namespace</code>, <code>category</code> and
+<code>fact_id</code> (<code>memory/vector_user_memory.go:68-72</code>,
+<code>:157-172</code>). The backend embeds each fact itself through an
+injected <code>EmbeddingClient</code> (<code>:187-194</code>).
+<code>NewUserMemoryBackend</code> picks Qdrant only when
+<code>TRUVAG3_VECTOR_DB_URL</code> is set and an embedder is present.
+Otherwise, or when Qdrant is unreachable, it falls back to
+<code>InMemoryUserMemory</code>, a map from user id to a slice capped at
+1,000 facts (<code>memory/user_memory_backend.go:66-117</code>,
+<code>memory/inmemory_user_memory.go:28-46</code>).</p>
+<p>Shared memory runs on Redis and Qdrant. Events go to a per-domain
+stream with sorted-set indexes by entity and agent and a JSON value per
+event, kept 60 days. Global events are also written to a global stream
+(<code>memory/stream_episodic.go:107-240</code>). Knowledge fragments go
+to a second Qdrant collection
+(<code>memory/vector_shared_knowledge.go:109-200</code>).</p>
+<p>Conversation history is a separate, session-scoped store with its own
+compactor
+(<code>orchestration/conversation_history_processor.go</code>). That is
+context-window management and this report does not cover it.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The intended deployment is a Kubernetes cluster with Redis or Valkey
+and Qdrant, an embedding endpoint and an LLM provider. User memory runs
+with no infrastructure on the in-memory fallback. That fallback recalls
+by case-insensitive substring and loses everything on restart, and its
+own comment says tests passing on it may fail on Qdrant
+(<code>memory/inmemory_user_memory.go:16-27</code>). Extraction,
+reconciliation and the session summary all need a model; with no AI
+client, extraction returns nothing
+(<code>orchestration/user_memory_extraction.go:1299-1301</code>). The
+Qdrant store is not readable by hand.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Wiring.</strong> <code>BuildUserMemoryHooks</code> returns
+an enrichment hook and an extraction hook. Extraction is asynchronous
+unless the caller passes <code>WithSynchronousExtraction</code>
+(<code>orchestration/user_memory_hook_builder.go:249-311</code>). The
+travel chat example wires it with namespace <code>travel</code>
+(<code>examples/travel-chat-agent/chat_agent.go:256-267</code>).</li>
+<li><strong>Capture.</strong>
+<code>UserMemoryExtractionHook.AfterSynthesis</code> reads
+<code>pctx.Metadata["user_id"]</code> and normalises it. In asynchronous
+mode it runs <code>extractAndStore</code> in a goroutine on
+<code>context.WithoutCancel</code>
+(<code>orchestration/user_memory_extraction.go:236-271</code>).</li>
+<li><strong>Extraction and policy.</strong>
+<code>DefaultUserFactExtractor.ExtractFacts</code> and
+<code>normalizeExtractedFact</code> (<code>:1298-1393</code>), then
+<code>expandCandidatesForStorage</code> splits mixed statements
+(<code>:1395-1438</code>). <code>DefaultUserFactPersistencePolicy</code>
+drops funding facts (<code>:1539-1545</code>).</li>
+<li><strong>Reconciliation.</strong> Neighbours by
+<code>Recall(…, 5)</code> (<code>:497</code>), then
+<code>reconcileAll</code> with the batched <code>ReconcileBatch</code>
+and a per-candidate fallback (<code>:933-1145</code>,
+<code>:2354-2502</code>). <code>markRedundantDurableWrites</code> skips
+durable writes whose clause set is a subset of another in the same turn
+(<code>:1483-1536</code>).</li>
+<li><strong>Apply.</strong> The switch at <code>:577-647</code>:
+<code>Remember</code> for <code>ADD</code> and <code>UPDATE</code>,
+<code>ForgetFact</code> then <code>Remember</code> for
+<code>CONTRADICT</code>. The summary fact follows
+(<code>:650-893</code>).</li>
+<li><strong>Storage.</strong> <code>VectorUserMemory.Remember</code>
+embeds, keeps <code>use_count</code> from an existing point of the same
+id, and upserts
+(<code>memory/vector_user_memory.go:180-258</code>).</li>
+<li><strong>Retrieval.</strong>
+<code>UserMemoryEnrichmentHook.BeforePlanning</code> runs five reads,
+dedups, selects and formats <code>&lt;user_profile&gt;</code> into
+<code>pctx.Enrichments</code>
+(<code>orchestration/user_memory_hooks.go:172-361</code>). The planner,
+synthesizer and prompt builder read it
+(<code>orchestration/orchestrator.go:3539</code>,
+<code>orchestration/synthesizer.go:360</code>).</li>
+<li><strong>Deletion.</strong> <code>Forget</code>,
+<code>ForgetNamespace</code> and <code>ForgetFact</code> delete by
+filter with <code>user_id</code> always included
+(<code>memory/vector_user_memory.go:488-594</code>).</li>
+<li><strong>Shared memory.</strong>
+<code>MemoryRecordHook.AfterExecution</code> records events with a scope
+from <code>determineEventScope</code>
+(<code>orchestration/memory_hooks.go:898</code>,
+<code>:1332-1339</code>).
+<code>MemoryEnrichmentHook.BeforePlanning</code> reads entity history
+and searches knowledge with the agent's domain (<code>:427</code>,
+<code>:543</code>, <code>:614</code>, <code>:627</code>).
+<code>KnowledgeExtractionHook</code> stores up to three lessons per
+execution
+(<code>orchestration/knowledge_extraction_hook.go:200-347</code>).</li>
+<li><strong>Background.</strong> <code>ReflectionJob.RunOnce</code>
+calls <code>Reflect</code> and stores the fragments, and says in a
+comment that it deliberately does not call <code>Compact</code>, which
+deletes events (<code>memory/reflection_job.go:214-220</code>,
+<code>:350</code>, <code>:400</code>). The examples start it through
+<code>BuildReflectionJob</code>
+(<code>examples/devops-chat-agent/main.go:225</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>UserFact</code> carries <code>FactID</code>,
+<code>UserID</code>, <code>Namespace</code>, <code>Category</code>,
+<code>Content</code>, <code>Source</code>, <code>Confidence</code>,
+<code>CreatedAt</code>, <code>UpdatedAt</code> and a string map for
+metadata, where <code>lifetime</code> lives
+(<code>core/interfaces.go:906-930</code>). The Qdrant payload adds
+<code>use_count</code> and <code>last_used_at</code>
+(<code>memory/vector_user_memory.go:225-237</code>). The struct's
+comment says supersession tracking "stays in the implementation"
+(<code>core/interfaces.go:903-905</code>). No implementation in the tree
+tracks it.</p>
+<p>Two temporal fields exist and neither is validity time.
+<code>CreatedAt</code> is set at extraction and <code>UpdatedAt</code>
+at every write. Transient expiry and the recency labels in the prompt
+both read <code>UpdatedAt</code>.</p>
+<p>The namespace is an agent type such as <code>travel</code> or
+<code>devops</code>, with <code>universal</code> as the shared one by
+convention (<code>core/interfaces.go:909</code>). Every extracted fact
+is stamped with the hook's own namespace
+(<code>orchestration/user_memory_extraction.go:419</code>,
+<code>:493</code>). So the <code>universal</code> namespace the
+enrichment hook reads for identity has no writer in the tree outside
+tests (recorded search 2).</p>
+<p><code>AgentEvent</code> has <code>Scope</code> of
+<code>private</code>, <code>shared_domain</code> or <code>global</code>,
+an <code>Importance</code> of 1 to 10, a confidence and entity
+references (<code>core/interfaces.go:481-528</code>). Its comment calls
+it "immutable once recorded — append-only by design"
+(<code>:509</code>), and the same interface declares
+<code>DeleteEvents</code> for compaction (<code>:576</code>).
+<code>KnowledgeFragment</code> carries <code>SourceEvents</code>,
+domain, scope, importance and access counts (<code>:647-660</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>User facts are read through five calls before planning
+(<code>orchestration/user_memory_hooks.go:187-314</code>):</p>
+<ol type="1">
+<li><code>RecallByCategory</code> for <code>identity</code> in namespace
+<code>universal</code>, up to 5.</li>
+<li><code>RecallByCategory</code> for <code>summary</code> in the
+agent's namespace, up to 3.</li>
+<li>Up to two each of <code>constraint</code>, <code>preference</code>
+and <code>relationship</code> in the agent's namespace
+(<code>:365-378</code>).</li>
+<li>A dense <code>Recall</code> on the request text in the agent's
+namespace, up to 15.</li>
+<li>A dense <code>Recall</code> on the request in
+<code>universal</code>, up to 5.</li>
+</ol>
+<p>Category reads scroll Qdrant ordered by <code>created_at</code>
+descending, with an unsorted fallback when the range index is missing
+(<code>memory/vector_user_memory.go:350-424</code>). Dense reads
+overfetch three times the limit, drop aged transient facts, and truncate
+(<code>:262-344</code>). Results are deduplicated by id and floored at
+confidence 0.3. Durable facts are then taken first. Transient and
+summary facts enter only when a token of the request appears in them
+(<code>orchestration/user_memory_hooks.go:404-535</code>).</p>
+<p>The block is grouped by category. Durable facts carry a confidence
+band, and transient and summary facts carry their age instead
+(<code>:586-640</code>). The default budget is 15 facts per turn
+(<code>:68-75</code>). The block is rebuilt for every request; where the
+prompt builder places it relative to a provider's cached prefix was not
+traced.</p>
+<p><code>WithUserMemoryRetrievalWeights</code> stores recency, relevance
+and importance weights in the builder's config, and nothing reads them
+(<code>orchestration/user_memory_hook_builder.go:181-186</code>,
+<code>:261</code>). The test for the option asserts the field was set
+(<code>orchestration/user_memory_hooks_test.go:1188-1195</code>). The
+reconciler's <code>threshold</code> is commented "reserved for future"
+(<code>orchestration/user_memory_extraction.go:2161</code>).</p>
+<p>Shared knowledge is filtered to <code>global</code> or
+<code>shared_domain</code> of the caller's domain, then reranked by a
+weighted sum of a 24-hour-half-life recency, cosine relevance and
+importance (<code>memory/vector_shared_knowledge.go:268-325</code>,
+<code>:590-600</code>). The weights apply to the top K Qdrant already
+chose.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The default preset writes off the response path.
+<code>AfterSynthesis</code> returns the response and extraction runs in
+a goroutine the closer drains at shutdown
+(<code>orchestration/user_memory_hook_builder.go:298-310</code>). A fact
+is retrievable after three model calls and up to N neighbour searches:
+extraction, reconciliation and the summary. Nothing in the tree measures
+the lag, and a follow-up message sent within a few seconds may be
+planned without it.</p>
+<p>The reconciler is the only conflict handling. The two prompts give
+one example each: <em>"likes cricket"</em> to an <code>UPDATE</code>,
+<em>"window seats"</em> to <em>"aisle seats"</em> a
+<code>CONTRADICT</code>
+(<code>orchestration/user_memory_extraction.go:2189-2192</code>). The
+model's <code>target_fact_id</code> is used as given. On
+<code>UPDATE</code> it becomes the id of the write, and on
+<code>CONTRADICT</code> it is the id deleted (<code>:2479</code>,
+<code>:612</code>). An empty id on <code>UPDATE</code> writes a new
+fact. An unknown id on <code>CONTRADICT</code> deletes nothing and adds
+the new fact beside the old one. The delete's error is discarded, and it
+runs before the new write. If <code>Remember</code> then fails, the user
+loses both values (<code>:609-634</code>).</p>
+<p>A backend that does not implement <code>UserMemoryAdmin</code> skips
+the delete entirely (<code>:611</code>), so both values survive. The
+session summary is stored every turn as a <code>summary</code> fact with
+source <code>derived</code> and confidence 0.80
+(<code>:771-779</code>).</p>
+<p>Events are written after execution, summarised per step by a model
+when the builder has an AI client
+(<code>orchestration/memory_hook_builder.go:291-317</code>). Lessons are
+written after synthesis by one model call that may return up to three
+fragments. Each is embedded and stored <code>shared_domain</code> with
+the request id as its only source
+(<code>orchestration/knowledge_extraction_hook.go:200-347</code>). The
+reflection job reads week-old events every 24 hours and stores the
+fragments a model derives from them
+(<code>memory/reflection_job.go:37-38</code>,
+<code>:350-400</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent has no memory verb. Memory is injected by hooks around the
+orchestrator: user facts and events before planning, writes after
+execution and synthesis. The model never decides what is stored except
+through the extraction, reconciliation and lesson prompts. An example
+tool, <code>agentic-memory-tool</code>, exposes
+<code>query_events</code>, <code>query_knowledge</code> and
+<code>query_investigations</code> as read-only capabilities other agents
+can call
+(<code>examples/agentic-memory-tool/memory_tool.go:129-215</code>).</p>
+<p>Identity is the application's. Both user hooks read
+<code>pctx.Metadata["user_id"]</code> and skip when it is absent
+(<code>orchestration/user_memory_hooks.go:173-176</code>). The user
+guide says it typically comes from a header, a JWT claim or a session
+store
+(<code>docs/memory-and-chat/AGENT_MEMORY_USER_GUIDE.md:1031</code>). The
+travel example lowercases it at the edge and in the hooks, so recall and
+storage agree
+(<code>examples/travel-chat-agent/handlers.go:332-340</code>,
+<code>orchestration/user_memory_hook_builder.go:162-178</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Correction cannot be reviewed or undone.</strong> A
+<code>CONTRADICT</code> leaves no record of the old value, of the
+verdict, or of the turn that caused it. The LLM debug store does record
+<code>operation=… target=…</code> per candidate
+(<code>orchestration/user_memory_extraction.go:549-571</code>). It is a
+debugging trace with a 72-hour default TTL
+(<code>orchestration/llm_debug_store.go:295-300</code>). It is not a
+mutation log, and <code>audit_log</code> is withheld. Nothing keyed on a
+rejected value stops the next turn from re-extracting it, so
+<code>tombstone</code> is withheld.</p>
+<p><strong>Trust is a label, not a state.</strong> <code>Source</code>
+has four declared values, of which the pipeline produces three
+(<code>core/interfaces.go:890-897</code>, recorded search 7). It is
+printed beside each fact in the profile. No read filters on it. The only
+filter is the 0.3 confidence floor, and extracted facts default to 0.70
+(<code>orchestration/user_memory_extraction.go:1375-1378</code>).
+<code>trust_state</code> is withheld. Lifetimes are scheduling, not
+epistemic status.</p>
+<p><strong>No person reviews a write.</strong> No memory write in the
+user-fact, event or knowledge paths waits for anyone (recorded search
+10). The registry viewer displays the per-request memory interactions
+and edits nothing
+(<code>examples/registry-viewer-app/execution_detail.go:454-455</code>).
+<code>human_review</code> is withheld.</p>
+<p><strong>Deletion is declared, not offered.</strong>
+<code>Forget</code> is documented as GDPR erasure with "no residual data
+in indexes, embeddings, or caches"
+(<code>core/interfaces.go:974-976</code>). The only caller of any forget
+method outside tests is the <code>CONTRADICT</code> branch (recorded
+search 1). No HTTP route or tool in the tree reaches
+<code>Forget</code>. Lessons derived from a user's requests sit in
+shared knowledge with no user key and no delete (recorded search 8).</p>
+<p><strong>Lessons are shared and unreviewed.</strong> A fragment
+written from one execution is searched by every agent in the domain
+before its next plan
+(<code>orchestration/memory_hooks.go:614-627</code>). Its only
+provenance is a request id.</p>
+<p><strong>Other limits.</strong> Access tracking increments
+<code>use_count</code> by read-modify-write in a detached goroutine, so
+concurrent reads lose counts
+(<code>memory/vector_user_memory.go:636-657</code>). Recall fails open,
+so an embedding outage removes the profile silently
+(<code>:274-284</code>). Event compaction, which deletes events into
+digests, is implemented and has no caller
+(<code>memory/reflector.go:314-457</code>, recorded search 6).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree commits 573 test files, and the memory-relevant ones are
+thorough on the in-memory backend and the hooks. CI runs the framework
+tests through <code>scripts/framework-ci.sh test</code>
+(<code>.github/workflows/ci.yml:89</code>). I ran nothing.</p>
+<p>The negative assertions that earn <code>negative_eval</code> are
+populated and can fail.
+<code>TestInMemoryUserMemory_UserIsolation</code> stores one fact under
+each of two users and asserts each recall returns exactly one, its own
+(<code>memory/inmemory_user_memory_test.go:250-272</code>).
+<code>TestStreamEpisodicMemory_ScopeFiltering</code> records a global, a
+shared and a private event on the production stream backend over
+miniredis. It asserts another domain sees exactly one, the global one,
+and the owning domain sees two
+(<code>memory/stream_episodic_test.go:88-136</code>).
+<code>TestUserMemoryExtractionHook_HandlesContradict</code> asserts the
+contradicted <em>"window seats"</em> fact is gone and the correction
+present, with a stub reconciler in place of the model
+(<code>orchestration/user_memory_hooks_test.go:355-382</code>).</p>
+<p>The gaps are at the production store. All eight
+<code>VectorUserMemory</code> integration tests are TODO stubs.
+<code>skipIfNoQdrant</code> calls <code>t.Skip</code> without checking
+for Qdrant (<code>memory/vector_user_memory_test.go:22-25</code>,
+<code>:27-65</code>). So user isolation, <code>Forget</code> and
+<code>ForgetFact</code>'s user scoping are untested where they run in
+production. The shared-knowledge scope test checks the filter's shape
+(<code>memory/vector_shared_knowledge_test.go:151-158</code>). No
+committed case runs the real reconciler or the real extractor, and no
+benchmark or retrieval-quality eval is in the tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Put the user key in one filter builder that every read and
+delete starts from.</strong> <code>userIDFilter</code> is the first
+condition of every query, and <code>ForgetFact</code> deletes by user
+and id rather than by point id.</li>
+<li><strong>Give a fact a lifetime separate from its category</strong>,
+and let transient facts age out of recall on a clock while durable ones
+do not.</li>
+<li><strong>Tell the extractor whose words count.</strong> A name that
+appears only in the assistant's reply is not the user's until the user
+confirms it.</li>
+<li><strong>Batch reconciliation per turn, with neighbours retrieved per
+candidate</strong>, and fall back to one call per candidate when the
+batch does not parse.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Deleting the old value before the new one is
+written.</strong> Write the correction first, then mark the old fact
+superseded, and keep the old text.</li>
+<li><strong>Taking a model's target id as an address.</strong> Check it
+against the neighbour list the model was shown.</li>
+<li><strong>Reading a namespace no writer fills.</strong> A convention
+for a shared namespace needs a writer, or the read always returns
+nothing.</li>
+<li><strong>An option whose test only checks that it was
+stored.</strong> Assert the effect on a ranking.</li>
+<li><strong>Integration tests that skip unconditionally.</strong> They
+read as coverage in the file list.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team already running agents on Kubernetes with Redis and
+Qdrant that wants per-user personalisation with little code. It assumes
+a trusted caller supplies the user id. It also assumes that a model's
+verdict is good enough to correct a fact with no trace, which is
+acceptable for preferences and not for anything a user may later
+dispute. Anyone who must honour erasure needs to build the route, and to
+extend it to shared knowledge.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>universal</code> meant to be written by a second hook, or
+should identity facts be stamped <code>universal</code> at
+extraction?</li>
+<li>Is <code>CONTRADICT</code> meant to keep the old value, as the
+struct comment about supersession tracking implies?</li>
+<li>Will the Qdrant integration tests be implemented, and will they run
+in CI against a service container?</li>
+<li>Is <code>MemoryCompactor</code> meant to be wired, given the
+reflection job's comment that compaction would delete what reflection
+reads?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Interfaces:</strong> <code>core/interfaces.go</code>
+(<code>MemoryScope</code>, <code>AgentEvent</code>,
+<code>EpisodicMemory</code>, <code>KnowledgeFragment</code>,
+<code>SharedKnowledge</code>, <code>MemoryReflector</code>,
+<code>FactSource</code>, <code>UserFact</code>,
+<code>EffectiveUserFactLifetime</code>, <code>UserMemory</code>,
+<code>UserMemoryAdmin</code>).</li>
+<li><strong>User-fact storage:</strong>
+<code>memory/vector_user_memory.go</code>,
+<code>memory/inmemory_user_memory.go</code>,
+<code>memory/user_memory_backend.go</code>.</li>
+<li><strong>User-fact hooks:</strong>
+<code>orchestration/user_memory_hook_builder.go</code>,
+<code>orchestration/user_memory_hooks.go</code>,
+<code>orchestration/user_memory_extraction.go</code>.</li>
+<li><strong>Shared memory:</strong>
+<code>memory/stream_episodic.go</code>,
+<code>memory/episodic_query.go</code>,
+<code>memory/vector_shared_knowledge.go</code>,
+<code>memory/reflector.go</code>, <code>memory/reflection_job.go</code>,
+<code>orchestration/memory_hooks.go</code>,
+<code>orchestration/memory_hook_builder.go</code>,
+<code>orchestration/knowledge_extraction_hook.go</code>,
+<code>orchestration/memory_compaction.go</code>.</li>
+<li><strong>Example wiring:</strong>
+<code>examples/travel-chat-agent/chat_agent.go</code>,
+<code>examples/agentic-memory-tool/memory_tool.go</code>.</li>
+<li><strong>Tests:</strong>
+<code>memory/inmemory_user_memory_test.go</code>,
+<code>memory/vector_user_memory_test.go</code>,
+<code>memory/stream_episodic_test.go</code>,
+<code>orchestration/user_memory_hooks_test.go</code>.</li>
+</ul>
+<p>Not read: <code>ai/</code>, <code>telemetry/</code>,
+<code>resilience/</code>, the planner, DAG executor and most of the 169
+non-test files in <code>orchestration/</code>, the conversation-history
+processor, activity coordination, the digest cache, the investigation
+coordinator beyond its interface, the docs site, and most test files and
+examples.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run at the pinned revision from the tree root. Each pattern was first
+checked against a term it ought to match.</p>
+<ol type="1">
+<li><code>git grep -n -E 'ForgetFact|ForgetNamespace|Forget\(|ListFacts' -- '*.go' ':!*_test.go'</code>
+— 11 hits in <code>core/interfaces.go</code> (declarations and no-ops).
+The implementations take 7 in
+<code>memory/inmemory_user_memory.go</code> and 8 in
+<code>memory/vector_user_memory.go</code>, and there is one caller,
+<code>orchestration/user_memory_extraction.go:612</code>.</li>
+<li><code>git grep -n '"universal"' -- '*.go' ':!*_test.go'</code> — a
+comment at <code>core/interfaces.go:909</code>, and in
+<code>orchestration/user_memory_hooks.go</code> two reads
+(<code>:196</code>, <code>:299</code>), two span attributes
+(<code>:192</code>, <code>:296</code>) and a guard (<code>:366</code>);
+no write. Test files write it.</li>
+<li><code>git grep -n 'retrievalWeights' -- '*.go' ':!*_test.go'</code>
+— in <code>orchestration/user_memory_hook_builder.go</code>, only
+<code>:102</code>, <code>:183</code>, <code>:261</code>; the
+shared-memory builder passes its own at
+<code>orchestration/memory_hook_builder.go:267</code>.</li>
+<li><code>git grep -n 'UpdateImportance(' -- '*.go' ':!*_test.go'</code>
+— the interface, a mock, a no-op and the Qdrant implementation; no
+caller.</li>
+<li><code>git grep -n 'ImportanceThreshold' -- '*.go' ':!*_test.go'</code>
+— the field at <code>core/interfaces.go:715</code> and a log attribute
+at <code>orchestration/memory_compaction.go:205</code>.</li>
+<li><code>git grep -n -E 'RunCompaction\(|NewMemoryCompactor\(' -- '*.go' ':!*_test.go'</code>
+— the definitions and a comment at <code>core/config.go:274</code>;
+<code>git grep -n -E 'DeleteEvents\(' -- '*.go' ':!*_test.go'</code> —
+implementations and one caller, <code>memory/reflector.go:436</code>,
+inside <code>Compact</code>.</li>
+<li><code>git grep -n -E 'SourceCorrection|SourceDerived' -- '*.go' ':!*_test.go'</code>
+— the constants and one producer of <code>SourceDerived</code>,
+<code>orchestration/user_memory_extraction.go:776</code>; nothing
+produces <code>SourceCorrection</code>.</li>
+<li><code>git grep -n -E 'pointsClient.Delete' -- '*.go'</code> — three
+hits, all in <code>memory/vector_user_memory.go</code>; none in
+<code>memory/vector_shared_knowledge.go</code>.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected' -- memory 'orchestration/user_memory*.go' core/interfaces.go</code>
+— test names, documentation and the private-scope rejection; no record
+of a rejected value.</li>
+<li><code>git grep -n -i -E 'approv' -- memory 'orchestration/user_memory*.go' orchestration/memory_hooks.go orchestration/knowledge_extraction_hook.go</code>
+— no match; control
+<code>git grep -c -i 'approv' -- examples/agent-with-human-approval</code>
+matches.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|validfrom|valid_until' -- memory core/interfaces.go 'orchestration/*memory*.go'</code>
+— no match; control
+<code>git grep -c -i 'updated_at' -- memory/vector_user_memory.go</code>
+matches.</li>
+<li><code>git grep -n -E 'skipIfNoQdrant\(t\)$' -- memory/vector_user_memory_test.go | wc -l</code>
+— 8.</li>
+</ol>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/truvaagents/truva-g3/commit/56bd4642786ac428c5fd5fba128d50dc466125ae"><code class="commit-id" title="56bd4642786ac428c5fd5fba128d50dc466125ae">56bd4642…</code></a>
+— first report, at 56bd464 (a documentation commit after the v0.7.1
+release, dated 12 December 2026). Two marks, <code>scope_enforced</code>
+and <code>negative_eval</code> (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>). Screened before
+reading: one opt-in hook directory, <code>.githooks/</code>, one
+Makefile in an example that runs at build, and every <code>go.mod</code>
+and <code>go.sum</code> inside the cooldown. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

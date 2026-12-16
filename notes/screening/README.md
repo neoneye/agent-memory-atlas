@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1051 of 1052 screened at the report's current pin.**
+**Progress: 1052 of 1053 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 511 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 469 |
-| Repositories with build-time execution (`EXEC`) | 748 |
+| Repositories with an auto-run surface (`RUNS`) | 512 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 470 |
+| Repositories with build-time execution (`EXEC`) | 749 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -503,6 +503,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`trellis-ai`](../../content/systems/trellis-ai.md) | `.claude/settings.json` |
 | [`trilium`](../../content/systems/trilium.md) | `.envrc`, `.mcp.json`, `.vscode/settings.json` |
 | [`trueforge`](../../content/systems/trueforge.md) | `.cursor/rules/` |
+| [`truva-g3`](../../content/systems/truva-g3.md) | `.githooks/` |
 | [`tsubasa`](../../content/systems/tsubasa.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |
 | [`turbo-quant-memory`](../../content/systems/turbo-quant-memory.md) | `server.json` |
 | [`ulpia`](../../content/systems/ulpia.md) | `.claude/hooks/`, `.claude/settings.json`, `.githooks/`, `.mcp.json` |

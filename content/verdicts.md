@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1052 reports.**
+**This page covers all 1053 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9843,3 +9843,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, 6,268 lines of TypeScript under `src` and 955 under `bin`, 72 commits from 19 May to 12 June 2026, version 0.11.0; 148 vitest files of 14,586 lines and a CI gate that rebuilds and diffs the committed `dist/` the hooks run.
 - Study when: you are building Claude Code memory on hooks and want capture that cannot stall a turn, bounded per-prompt injection, and scope tests at the hook rather than the library.
 - Do not copy when: you need correction with identity, a record of why a note was believed, or a scope boundary that holds across every read path; status is written `active` and never read, the rejects file is never shown to the extractor, and the scope key is a basename.
+
+### [`truva-g3`](../systems/truva-g3/)
+- Best idea: **one user filter at the root of every read and delete.** `userIDFilter` is the first `Must` condition of each Qdrant query, scroll, count and delete, and `ForgetFact` deletes by user and fact id rather than by point id (`memory/vector_user_memory.go:286-303`, `:581-594`, `:608-619`).
+- Second idea: lifetimes separate from categories, with transient context aged out of recall after 168 hours, durable facts budgeted first, and an extraction prompt that refuses to credit the user with what only the assistant said (`core/interfaces.go:934-952`, `memory/user_memory_backend.go:142-153`, `orchestration/user_memory_extraction.go:1246`).
+- Biggest risk: **correction is a model verdict and a hard delete.** `CONTRADICT` calls `ForgetFact` on the model's target id, unchecked against the neighbours and with its error discarded, before writing the replacement; nothing records the old value or the verdict (`orchestration/user_memory_extraction.go:609-634`, `:2481-2482`).
+- Second risk: declared and unread: the identity read targets namespace `universal`, which nothing outside tests writes; `WithUserMemoryRetrievalWeights` is stored and never applied; `Forget` has no route; event compaction has no caller (`orchestration/user_memory_hooks.go:196`, `orchestration/user_memory_hook_builder.go:181-186`, `orchestration/user_memory_extraction.go:612`).
+- Most reusable component: the reconciliation batch, neighbours per candidate and one model call per turn with a per-candidate fallback when the array does not parse (`orchestration/user_memory_extraction.go:2354-2502`, `:933-1145`).
+- Maturity impression: Apache-2.0, 254,549 lines of Go of which memory/ is 5,443 non-test lines, 357 commits from 17 April to 12 December 2026 by one author plus dependabot, version v0.7.1; 573 test files and CI, with the Qdrant user-memory integration tests committed as TODO stubs that always skip.
+- Study when: you want per-user personalisation inside an agent pipeline with fact lifetimes, typed reconciliation and a user key that cannot be left off a vector query.
+- Do not copy when: a user may dispute what the system believes, erasure must be reachable, or lessons shared between agents need review; the correction path keeps nothing and the shared knowledge store has no delete.

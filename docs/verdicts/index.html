@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1052 reports.</strong></p>
+<p><strong>This page covers all 1053 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43766,6 +43766,53 @@ a note was believed, or a scope boundary that holds across every read
 path; status is written <code>active</code> and never read, the rejects
 file is never shown to the extractor, and the scope key is a
 basename.</li>
+</ul>
+<h3 id="truva-g3"><a
+href="../systems/truva-g3/"><code>truva-g3</code></a></h3>
+<ul>
+<li>Best idea: <strong>one user filter at the root of every read and
+delete.</strong> <code>userIDFilter</code> is the first
+<code>Must</code> condition of each Qdrant query, scroll, count and
+delete, and <code>ForgetFact</code> deletes by user and fact id rather
+than by point id (<code>memory/vector_user_memory.go:286-303</code>,
+<code>:581-594</code>, <code>:608-619</code>).</li>
+<li>Second idea: lifetimes separate from categories, with transient
+context aged out of recall after 168 hours, durable facts budgeted
+first, and an extraction prompt that refuses to credit the user with
+what only the assistant said (<code>core/interfaces.go:934-952</code>,
+<code>memory/user_memory_backend.go:142-153</code>,
+<code>orchestration/user_memory_extraction.go:1246</code>).</li>
+<li>Biggest risk: <strong>correction is a model verdict and a hard
+delete.</strong> <code>CONTRADICT</code> calls <code>ForgetFact</code>
+on the model's target id, unchecked against the neighbours and with its
+error discarded, before writing the replacement; nothing records the old
+value or the verdict
+(<code>orchestration/user_memory_extraction.go:609-634</code>,
+<code>:2481-2482</code>).</li>
+<li>Second risk: declared and unread: the identity read targets
+namespace <code>universal</code>, which nothing outside tests writes;
+<code>WithUserMemoryRetrievalWeights</code> is stored and never applied;
+<code>Forget</code> has no route; event compaction has no caller
+(<code>orchestration/user_memory_hooks.go:196</code>,
+<code>orchestration/user_memory_hook_builder.go:181-186</code>,
+<code>orchestration/user_memory_extraction.go:612</code>).</li>
+<li>Most reusable component: the reconciliation batch, neighbours per
+candidate and one model call per turn with a per-candidate fallback when
+the array does not parse
+(<code>orchestration/user_memory_extraction.go:2354-2502</code>,
+<code>:933-1145</code>).</li>
+<li>Maturity impression: Apache-2.0, 254,549 lines of Go of which
+memory/ is 5,443 non-test lines, 357 commits from 17 April to 12
+December 2026 by one author plus dependabot, version v0.7.1; 573 test
+files and CI, with the Qdrant user-memory integration tests committed as
+TODO stubs that always skip.</li>
+<li>Study when: you want per-user personalisation inside an agent
+pipeline with fact lifetimes, typed reconciliation and a user key that
+cannot be left off a vector query.</li>
+<li>Do not copy when: a user may dispute what the system believes,
+erasure must be reachable, or lessons shared between agents need review;
+the correction path keeps nothing and the shared knowledge store has no
+delete.</li>
 </ul>
         </article>
       </div>

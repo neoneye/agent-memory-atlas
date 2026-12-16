@@ -2665,6 +2665,22 @@ exactly the seed
 (<code>packages/core/test/recall-leak.test.ts:45</code>,
 <code>:64-70</code>). Client isolation, the one filter keyed on a value
 the agent declares, is a relevance default rather than authority.</p>
+<p><a href="../../systems/truva-g3/">TruvaG3</a> starts every user-fact
+read and delete from one filter, and reads one namespace nothing writes.
+<code>userIDFilter</code> is the first condition of each Qdrant query,
+scroll, count and delete
+(<code>memory/vector_user_memory.go:286-290</code>,
+<code>:608-619</code>). The identity read asks for namespace
+<code>universal</code>, while the extraction hook stamps every fact with
+its own namespace, such as <code>travel</code>, and no code outside
+tests writes <code>universal</code>
+(<code>orchestration/user_memory_hooks.go:196</code>,
+<code>orchestration/user_memory_extraction.go:419</code>,
+<code>:493</code>). The isolation test runs on the in-memory map, and
+the Qdrant one is a TODO that always skips
+(<code>memory/inmemory_user_memory_test.go:250-272</code>,
+<code>memory/vector_user_memory_test.go:22-35</code>). <strong>Test
+isolation on the backend that serves production.</strong></p>
 <p><a href="../../systems/superbrain/">SuperBrain</a> fails closed on a
 missing key and then writes notes without one. The per-prompt hook
 derives the project from the git root and drops any hit whose
