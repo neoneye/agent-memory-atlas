@@ -172,7 +172,7 @@ Where the atlas has an exact count — the seven mechanisms on
 <!-- BEGIN GENERATED SPREAD -->
 | Mechanism | Systems carrying it |
 | --- | --- |
-| Negative retrieval assertion | 739 of 1075 |
+| Negative retrieval assertion | 740 of 1075 |
 | Scope enforced in retrieval | 494 of 1075 |
 | Append-only mutation audit | 360 of 1075 |
 | Explicit trust state | 277 of 1075 |

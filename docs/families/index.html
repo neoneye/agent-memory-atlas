@@ -1928,25 +1928,26 @@ search "silently degrade to keyword-only", and the built-in MCP surface
 is off by default.</p>
 <p><strong><a href="../systems/contextstream-mcp/">ContextStream MCP
 Server</a> refuses to let a path be an identity.</strong> The
-MIT-licensed Rust client for a hosted memory service — 229,967 lines
-across seven crates, 455 commits, 2,820 committed test functions — whose
-NOTICE says plainly that the platform "includes proprietary backend
-services not included in this repository". So the memories are behind an
-API and what this tree decides is which project a machine may speak for,
-which is where its care goes. <code>checkout_identity.rs</code> opens by
-naming the threat: a canonical path is not sufficient identity, because
-a folder can be deleted and another appear at the same path. The answer
-is a random versioned marker written into Git's common directory and
-copied into the checkout-local config, with the rule that makes it work
-stated beside it — creating the marker is deliberately a different code
-path from reading it, "so ordinary init, context, and hook paths cannot
+MIT-licensed Rust client for a hosted memory service, whose NOTICE says
+plainly that the platform "includes proprietary backend services not
+included in this repository". So the memories are behind an API and what
+this tree decides is which project a machine may speak for, which is
+where its care goes. <code>checkout_identity.rs</code> opens by naming
+the threat: a canonical path is not sufficient identity, because a
+folder can be deleted and another appear at the same path. The answer is
+a random versioned marker written into Git's common directory and copied
+into the checkout-local config, with the rule that makes it work stated
+beside it — creating the marker is deliberately a different code path
+from reading it, "so ordinary init, context, and hook paths cannot
 silently bless a replacement folder." A managed git hook, which no human
 invoked, must satisfy five separate equalities before a single field
-reaches the wire, then re-reads the config immediately before sending
-and drops project attribution rather than misattribute it if ownership
-changed in between. One mark, on that binding and on a read cache whose
-key is a length-framed hash that comes back <code>None</code> — and so
-bypasses the cache entirely — for a caller with no identity. The
+reaches the wire, then asks the API uncached whether the project still
+belongs to the workspace and drops project attribution if not. Two
+marks: <code>scope_enforced</code> on that binding and on a read cache
+whose key is a length-framed hash that comes back <code>None</code> —
+and so bypasses the cache — for a caller with no identity; and
+<code>negative_eval</code> on the grounding admission that keeps aged
+operational telemetry out of what <code>context()</code> injects. The
 decision statuses are defined and validated here and filtered there,
 which is why <code>trust_state</code> is withheld: a string put on a
 wire is not a filter this atlas can read.</p>
