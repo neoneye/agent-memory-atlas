@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1043 reports.**
+**This page covers all 1044 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9753,3 +9753,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0-or-later with a DCO; 89,249 lines of Python; 1,089 commits from 18 May to 4 December 2026, nearly all by one author; 422 test files with committed boundary tests for project isolation, the local-only review and tombstone refusal, run in CI on Python 3.10 to 3.13.
 - Study when: You are building single-user memory shared across several coding agents and need the agent to propose while a person decides, with refusal enforced in the core rather than by leaving a tool off the list.
 - Do not copy when: You need a multi-user service, model-based extraction, or an admission rule a person can rely on without strict mode; the default classifier admits what it misses as verified.
+
+### [`recla93-neuron`](../systems/recla93-neuron/)
+- Best idea: Facts as an append-only table that concept merges, decay and orphan drops cannot touch, so graph maintenance never takes away what was said.
+- Second idea: Recall thresholds written beside their measurements (set, date, found and noise before and after), with committed benchmark sets and result files, and carried to a new embedder's scale by a per-model profile.
+- Biggest risk: The duplicate check reads active facts only, so a sentence a person retired is stored again as a new active fact by the next `store_turn`.
+- Second risk: `retire`, `move_facts` and `pending`, documented as the user's or the daemon's, are unlisted but dispatchable by the model, and `owner`/`space` on the shared team store are never read.
+- Most reusable component: `_search_facts` in `src/neuron/search.py`: cosine plus a rarity-weighted named-concept bonus, IDF wording and an unnamed-concept penalty under an absolute floor and a relative window, with `_with_newer` placing a later fact on the same subject ahead of the earlier.
+- Maturity impression: PolyForm Noncommercial or Internal Use, source-available; 15,890 lines of Python, 397 commits from 29 June to 12 December 2026 almost all by one author; 80 pytest files with mocked model and MCP; a read-only mirror whose cited design records and CI live elsewhere.
+- Study when: You want an agent-curated fact memory whose recall is tuned by measurement rather than taste, or a shared store whose saves never wipe another writer's rows.
+- Do not copy when: A person's correction must hold against the agent, team members must not read each other's memory, or you need to ship it in a commercial product.
