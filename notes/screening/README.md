@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1041 of 1042 screened at the report's current pin.**
+**Progress: 1042 of 1043 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 504 |
+| Repositories with an auto-run surface (`RUNS`) | 505 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 469 |
-| Repositories with build-time execution (`EXEC`) | 740 |
+| Repositories with build-time execution (`EXEC`) | 741 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -406,6 +406,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`pentagi`](../../content/systems/pentagi.md) | `.vscode/settings.json` |
 | [`people-context`](../../content/systems/people-context.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `.mcp.json`, `server.json` |
 | [`perseus-vault`](../../content/systems/perseus-vault.md) | `server.json`, `smithery.yaml` |
+| [`piia-engram`](../../content/systems/piia-engram.md) | `.claude-plugin/`, `.mcp.json`, `smithery.yaml` |
 | [`plur`](../../content/systems/plur.md) | `.claude-plugin/`, `.githooks/`, `server.json` |
 | [`pmb`](../../content/systems/pmb.md) | `server.json` |
 | [`pond`](../../content/systems/pond.md) | `.envrc`, `server.json` |

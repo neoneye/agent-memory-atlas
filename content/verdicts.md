@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1042 reports.**
+**This page covers all 1043 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9743,3 +9743,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 54,976 lines of Python in 92 modules, most of them workflows beyond memory; 296 commits from 8 April to 4 December 2026 by one maintainer plus dependabot; 244 test files run in CI on three operating systems and three Python versions with a coverage floor. A LongMemEval_S retrieval figure is documented with its script; the per-question results are not committed. No paper.
 - Study when: one developer runs several coding hosts on one machine, wants saves only on request, and needs a deterministic, budgeted handoff that can say what it excluded and why.
 - Do not copy when: corrections must disappear from every read, a lifecycle state must withdraw a claim everywhere, or a person must sit in the admission path.
+
+### [`piia-engram`](../systems/piia-engram/)
+- Best idea: The caller's authority is derived by the MCP dispatcher into a context variable that no tool argument reaches, and every decide verb in the core refuses a staged row under it, so a tool added later cannot forget the rule.
+- Second idea: A review stamp bound to the content version, so an edited row loses its reviewed standing without anyone revoking it, and a tombstone keyed on the normalised claim, field by field, checked on every insert route.
+- Biggest risk: The default admission is substring matching over a fixed marker list, and everything it does not rate high is written `verified` and reaches the resume brief without anyone looking.
+- Second risk: The local review records whether its caller is a terminal and does not refuse, so an agent with a shell can run it; the audit log is opt-out, off under the test suite, and keeps two 16 MB generations.
+- Most reusable component: `review_boundary.py` with `write_provenance.py`: a sixty-line refusal module keyed on a dispatcher-set origin, which any MCP server can copy in front of its own approve verbs.
+- Maturity impression: AGPL-3.0-or-later with a DCO; 89,249 lines of Python; 1,089 commits from 18 May to 4 December 2026, nearly all by one author; 422 test files with committed boundary tests for project isolation, the local-only review and tombstone refusal, run in CI on Python 3.10 to 3.13.
+- Study when: You are building single-user memory shared across several coding agents and need the agent to propose while a person decides, with refusal enforced in the core rather than by leaving a tool off the list.
+- Do not copy when: You need a multi-user service, model-based extraction, or an admission rule a person can rely on without strict mode; the default classifier admits what it misses as verified.

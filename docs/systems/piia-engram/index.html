@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local-first Python MCP server
+keeping one person's identity, lessons, decisions and playbooks as JSON,
+with review decided only off the MCP surface.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Piia
+Engram — Agent Memory Atlas">
+    <meta property="og:description" content="A local-first Python MCP
+server keeping one person's identity, lessons, decisions and playbooks
+as JSON, with review decided only off the MCP surface.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Piia
+Engram — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local-first Python MCP
+server keeping one person's identity, lessons, decisions and playbooks
+as JSON, with review decided only off the MCP surface.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Piia Engram — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Piia Engram",
+      "description": "A local-first Python MCP server keeping one person's identity, lessons, decisions and playbooks as JSON, with review decided only off the MCP surface.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A personal identity layer for coding
+agents, where the agent proposes over MCP and only a local review
+decides</p>
+          <h1>Piia Engram</h1>
+          <p class="document-deck">A local-first Python MCP server
+keeping one person's identity, lessons, decisions and playbooks as JSON,
+with review decided only off the MCP surface.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Patdolitse/piia-engram">
+              <span>Source</span>
+              <strong>Patdolitse/piia-engram</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Patdolitse/piia-engram/commit/3e410439f726457179a1f17135d9061e620e7bbd" title="3e410439f726457179a1f17135d9061e620e7bbd">
+              <span>Analyzed revision</span>
+              <code>3e410439…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Patdolitse--piia-engram" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Patdolitse--piia-engram</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>AGPL-3.0-or-later:
+the unmodified GNU text in LICENSE, agreeing with pyproject.toml, NOTICE
+and three plugin manifests; no rider; contributions under a DCO
+sign-off</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>89,249
+lines of Python in 172 modules under src/piia_engram; the memory core is
+core.py (3,959 lines), retrieval.py (1,595), knowledge_ops.py (2,115),
+recall_policy.py (508), tombstones.py (323), review_cli.py (1,408) and
+mcp_server.py (2,079) with four mcp_tools modules</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>1,089
+commits from 18 May to 4 December 2026, all but seven by Patdolitse
+under two addresses and seven by dependabot; version
+4.32.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>422
+test files with 5,376 test functions (130,338 lines) under tests, run by
+CI on Python 3.10 to 3.13; conftest.py sets ENGRAM_TEST=1, which turns
+the audit log off for the suite</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Piia Engram is a local-first MCP server in Python that keeps one
+person's identity, lessons, decisions and playbooks as JSON files,
+shared by Claude Code, Codex, Cursor and other clients. The notable part
+is where approval lives: the server stamps each MCP call's origin
+itself, and every verb that would approve, reject or promote a pending
+row refuses under that origin. Rejection writes a hash-keyed tombstone
+that every insert checks. The weak part is the default admission: a
+substring classifier decides what waits, and everything it does not flag
+is written as <code>verified</code>.</p>
+<p>The project calls itself an identity layer above other tools'
+memories, not an agent memory database. Approval is the product's
+argument, and the code carries it through three layers of trust. The
+stored tier says whether a row may be recalled at all. The recall policy
+says which reader sees it. A version-bound review stamp says whether a
+person actually looked
+(<code>src/piia_engram/recall_policy.py:318-349</code>). No language
+model runs inside the system: extraction from session summaries is
+sentence splitting and a quality gate
+(<code>src/piia_engram/context.py:784-810</code>).</p>
+<p><strong>Licence.</strong> AGPL-3.0-or-later, the unmodified GNU text,
+with every manifest agreeing. The clause that changes what a reader may
+do is §13: the server ships an SSE transport
+(<code>src/piia_engram/mcp_server.py:1707-1708</code>), so an operator
+who modifies it and serves it to users over a network must offer them
+the corresponding source. The README states that no separate commercial
+licence exists (<code>README.md:884</code>). Contributions are taken
+under a DCO sign-off, not a CLA.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a claim the user or an agent proposes about how the user
+works: a lesson, a decision with its reasoning, a playbook, or a change
+to an identity section. It becomes a belief through admission, and stops
+being one by archive, rejection, supersession or an edit that outdates
+its review.</p>
+<p><strong>Admission.</strong> A new lesson or decision passes
+<code>_insert_guard</code> first: an Owner tombstone on the same
+normalised claim refuses it as <code>rejected_before</code>, and a
+retired copy in the same file refuses it as
+<code>duplicate_retired</code>
+(<code>src/piia_engram/core.py:2249-2306</code>). Then
+<code>_apply_write_risk_gate</code> assigns the tier. Under
+<code>ENGRAM_APPROVAL=strict</code> every new write is
+<code>staging</code>. Otherwise text the classifier rates
+<code>high</code>, a credential value or a destructive or publishing
+command, is <code>staging</code>, and everything else is
+<code>verified</code> (<code>src/piia_engram/core.py:1335-1399</code>).
+The MCP write tools strip any tier or approval field an agent supplies
+(<code>src/piia_engram/mcp_tools_write.py:311-314</code>). Identity
+changes over MCP are always proposals
+(<code>src/piia_engram/core.py:927-928</code>), and so are revisions
+that supersede an existing row and edits to an approved playbook.</p>
+<p><strong>Decision.</strong> A staged row leaves <code>staging</code>
+only through the local review: <code>engram review</code> in a terminal
+or the <code>piia-engram-review</code> window. Approve promotes it and
+stamps an Owner confirmation with the reviewed version; reject writes
+the tombstone and archives the row
+(<code>src/piia_engram/staging_review.py:246-261</code>). Over MCP the
+same verbs answer <code>local_review_only</code> and write nothing
+(<code>src/piia_engram/review_boundary.py:21-66</code>).</p>
+<p><strong>States that withhold.</strong> <code>memory_state</code> is
+derived from the stored tier and status into <code>staging</code>,
+<code>verified</code>, <code>rejected</code> or <code>deprecated</code>.
+The recall policy maps rows to <code>trusted</code>,
+<code>pending</code>, <code>superseded</code>, <code>archived</code> or
+<code>withheld</code>, and context the agent receives unasked carries
+<code>trusted</code> only
+(<code>src/piia_engram/recall_policy.py:1-27</code>).
+<code>verified</code> means accepted by a person or by the default
+policy, and the trust document says so.</p>
+<p><strong>Death.</strong> Nothing deletes a lesson or decision row.
+Archive sets <code>outdated</code>; a content edit keeps the old body as
+a snapshot with <code>status: superseded</code>; capacity moves retired
+rows to an overflow archive file
+(<code>src/piia_engram/capacity.py:1-18</code>). Lifecycle decay is a
+proposal report that never mutates
+(<code>src/piia_engram/lifecycle.py:1-24</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — the risk gate decides what waits, only the local review decides a waiting row, and a reject becomes a hash-keyed refusal on the next insert</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: the risk gate decides what waits, only the local review decides a waiting row, and a reject becomes a hash-keyed refusal on the next insert
+flowchart TD
+  w[&quot;Agent write over MCP&lt;br/&gt;add_lesson, memory_store,&lt;br/&gt;wrap_up_session&quot;]
+  w --&gt; g{&quot;_insert_guard:&lt;br/&gt;claim hash matches&lt;br/&gt;a tombstone?&quot;}
+  g --&gt;|&quot;yes&quot;| refused[&quot;rejected_before&lt;br/&gt;nothing written&quot;]
+  g --&gt;|&quot;no&quot;| risk{&quot;Risk gate:&lt;br/&gt;strict mode or&lt;br/&gt;high-risk text?&quot;}
+  risk --&gt;|&quot;no&quot;| ver[&quot;tier verified&lt;br/&gt;auto-absorbed&quot;]
+  risk --&gt;|&quot;yes&quot;| stg[&quot;tier staging&lt;br/&gt;pending&quot;]
+  stg --&gt; mcpdec[&quot;MCP approve, reject,&lt;br/&gt;promote, confirm&quot;]
+  mcpdec --&gt;|&quot;origin is mcp&quot;| lro[&quot;local_review_only&lt;br/&gt;nothing written&quot;]
+  stg --&gt; local[&quot;engram review CLI&lt;br/&gt;or review window&quot;]
+  local --&gt;|&quot;approve&quot;| rev[&quot;verified, Owner stamp&lt;br/&gt;bound to version&quot;]
+  local --&gt;|&quot;reject&quot;| tomb[&quot;tombstones.jsonl:&lt;br/&gt;h1 of claim, scope&quot;]
+  tomb --&gt; g
+  ver --&gt; trusted[&quot;Resume brief, search:&lt;br/&gt;trusted rows&quot;]
+  rev --&gt; trusted
+  rev --&gt; hook[&quot;Per-prompt hook:&lt;br/&gt;Owner-reviewed only&quot;]
+  stg -.-&gt;|&quot;search, on request&quot;| pend[&quot;Separate pending&lt;br/&gt;group, labelled&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python package with two dependencies, <code>mcp</code> and
+<code>portalocker</code>. The MCP server
+(<code>src/piia_engram/mcp_server.py</code>) registers 59 tool
+definitions across four <code>mcp_tools_*</code> modules and runs over
+stdio or SSE. A mixin class, <code>Engram</code> in
+<code>core.py</code>, carries storage, the write gate, retrieval
+(<code>retrieval.py</code>), knowledge operations
+(<code>knowledge_ops.py</code>) and context assembly
+(<code>context.py</code>, <code>contexts.py</code>). The
+<code>engram</code> CLI and setup wizard live in
+<code>setup_wizard.py</code> and <code>cli_commands.py</code>, the
+review in <code>review_cli.py</code>, <code>review_interactive.py</code>
+and <code>review_ui.py</code>.</p>
+<p>Everything durable is under <code>~/.engram</code> or
+<code>ENGRAM_DIR</code>: <code>identity/</code>, <code>knowledge/</code>
+with <code>lessons.json</code>, <code>decisions.json</code>,
+<code>relations.json</code>, <code>tombstones.jsonl</code> and
+<code>overflow_archive/</code>, <code>playbooks/</code>,
+<code>projects/</code>, <code>contexts/</code> and
+<code>audit.log</code>. Writes take a per-directory
+<code>portalocker</code> lock and replace files atomically
+(<code>src/piia_engram/storage.py:541-560</code>).
+<code>search_index.db</code> is a rebuildable SQLite index with FTS5
+and, with the <code>vector</code> extra, sqlite-vec and FastEmbed
+(<code>src/piia_engram/search_index.py:1-25</code>).</p>
+<p>A second store, <code>isolated_store.py</code>, is a separate root
+for an automated decision process run under
+<code>isolated_store_launch</code>, with its own hash-chained receipts
+outside the root. It never opens the Owner's store. <code>worker/</code>
+is a Cloudflare Worker that receives telemetry and holds no memory.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>pip install piia-engram &amp;&amp; engram setup</code> detects
+clients, lists the config files it will change and writes them after one
+keystroke. Nothing has to run besides the MCP server the client starts;
+storing needs no key and no model. The store is human-readable JSON and
+Markdown. Optional extras add the browser dock, field encryption,
+vectors and a web reader. A daily usage ping, daily usage counts and a
+PyPI update check are on by default, per <code>SECURITY.md</code>;
+<code>engram telemetry off</code> or <code>DO_NOT_TRACK=1</code> turns
+them off.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>add_lesson</code>
+(<code>src/piia_engram/core.py:2390-2560</code>) normalises scope,
+stamps provenance from the call's origin, strips system fields, runs
+<code>_ensure_fields</code> (risk classification at
+<code>:1242-1313</code>), the risk gate, then <code>_insert_guard</code>
+and a three-tier dedup inside the knowledge lock.
+<code>add_decision</code> mirrors it at <code>:3022-3100</code>. Batch
+writes call <code>add_lesson</code> per item
+(<code>src/piia_engram/retrieval.py:1350-1381</code>).</li>
+<li><strong>Session extraction.</strong>
+<code>extract_session_insights</code> splits a summary into sentences
+and applies a quality gate; <code>force_staging=True</code> is the mode
+the opt-in hooks use (<code>src/piia_engram/context.py:784-810</code>).
+Writeback hooks are off unless an environment variable enables them and
+refuse unless staging is forced
+(<code>src/piia_engram/hooks/writeback_policy.py:15-27</code>).</li>
+<li><strong>Retrieval.</strong> <code>search_knowledge</code> filters by
+project visibility and status, partitions rows by recall policy and
+ranks each group separately
+(<code>src/piia_engram/retrieval.py:830-962</code>).
+<code>get_relevant_lessons</code> keeps <code>TRUSTED</code> rows
+(<code>:1105-1112</code>).</li>
+<li><strong>Context assembly.</strong> The cold-start context and resume
+brief pass rows through <code>trusted_only</code>
+(<code>src/piia_engram/context.py:1583-1584</code>,
+<code>:1680-1685</code>). The per-prompt hook requires
+<code>is_owner_reviewed</code> as well
+(<code>src/piia_engram/hooks/prompt_recall.py:278-302</code>).</li>
+<li><strong>Correction.</strong> <code>update_lesson</code> records an
+immutable snapshot and a <code>supersedes</code> edge on content change
+(<code>src/piia_engram/core.py:2844-3011</code>).
+<code>_archive_with_reject</code> writes the tombstone first under the
+knowledge lock, for an Owner reject of a staged row
+(<code>:2308-2340</code>).</li>
+<li><strong>Review.</strong> <code>batch_review_staging</code> maps
+approve to <code>promote_knowledge</code> and reject to
+<code>archive_knowledge</code> with <code>_owner_reject</code>
+(<code>src/piia_engram/staging_review.py:246-261</code>). The CLI and
+the window call it with an attribution record of operator, TTY flag,
+parent process and host
+(<code>src/piia_engram/review_cli.py:83-95</code>).</li>
+<li><strong>Tests.</strong> Project isolation, the local-only review,
+tombstone refusal and the recall eligibility matrix, cited in section
+10.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>knowledge/lessons.json   [{id, summary, detail, domain, applies_when, project_id, project,
+                           tier, status, memory_state, approval_status, approval_required,
+                           risk_level, risk_flags, provenance{origin, client_name, source_tool,
+                           confirmation_source, owner_reviewed_version, ...}, version,
+                           snapshot_of, superseded_by, pinned, access_count, timestamp, ...}]
+knowledge/decisions.json same shape with question, choice, reasoning, alternatives
+knowledge/tombstones.jsonl {id, kind, scope, h1, h2, hv, rejected_at, via, prior_rejection_id}
+knowledge/relations.json supersedes, led_to, implemented_by edges
+identity/*.json          profile, preferences, work_style, trust_boundaries, quality_standards
+identity/proposals.json  pending identity changes from MCP</code></pre>
+<p>Scope is <code>project_id</code>, a hash of the project folder, with
+a sanitised <code>project</code> label; a row with neither is global.
+Provenance records how a row was written (<code>mcp</code>,
+<code>cli</code>, <code>import</code>, <code>local</code>) and the
+client's self-reported name and version, which
+<code>update_knowledge</code> refuses to change. Time is
+<code>timestamp</code>, <code>created_at</code>,
+<code>last_updated</code> and <code>last_reviewed</code> in the Owner
+store, all record time. The isolated store adds
+<code>evidence_as_of</code> per card and an event clock in its
+receipts.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The default search is a weighted token-overlap scorer with CJK
+n-grams and alias expansion. <code>ENGRAM_SEARCH=hybrid</code> adds FTS5
+and, when installed, a vector arm, fused by reciprocal rank with k=60
+(<code>src/piia_engram/retrieval.py:283-285</code>,
+<code>src/piia_engram/search_index.py:11-21</code>). Each group is
+ranked on its own, so pending and superseded rows never interleave with
+trusted ones (<code>src/piia_engram/retrieval.py:921-931</code>).</p>
+<p>What reaches the model unasked is bounded and filtered twice. The
+resume brief and cold-start context cap each section and report what a
+budget dropped by id and section, without content. The per-prompt hook
+shows only Owner-reviewed rows, so a store where the person has reviewed
+nothing injects nothing per prompt. Governance, when enabled, withholds
+rows above a caller's sensitivity ceiling from search and every
+auto-injection surface, which a test asserts against an owner read that
+returns the row
+(<code>tests/test_recall_eligibility_matrix.py:491-501</code>).</p>
+<p>The project folder is the caller's argument. An MCP client that
+passes another folder reads that project's rows; this is one person's
+store, so the predicate separates contexts rather than people.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous on the MCP call under one process-wide write
+lock and the directory lock, and a row is readable by the next call.
+Nothing rewrites the whole store in the background.
+<code>wrap_up_session</code> runs extraction, a project snapshot, the
+daily log and <code>evaluate_tiers</code> in one call
+(<code>src/piia_engram/mcp_tools_admin.py:1087-1094</code>);
+<code>evaluate_tiers</code> only marks staged rows read three or more
+times with <code>promotion_suggested</code> for the review and never
+changes a tier (<code>src/piia_engram/retrieval.py:101-152</code>).</p>
+<p>Dedup is three-tier: an identical normalised claim in the same scope
+is refused with the path to revise it, a near match is stored and held
+as a duplicate candidate for the Owner, and a supplement is linked as
+related. The MCP write tools also ask the model to show the user the
+content and call again with <code>user_confirmed=true</code>
+(<code>src/piia_engram/mcp_tools_write.py:19-32</code>). That is a flag
+the caller sets, and the review boundary does not rest on it.</p>
+<p>The classifier is substring matching over a fixed marker list
+(<code>src/piia_engram/core.py:1242-1313</code>). Its docstring records
+the tuning: treating any keyword as high sent nearly every benign note
+to staging, so prose mentions of secrets, permissions or
+<code>git push</code> became medium and auto-verify.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Setup registers the MCP server with each detected client, and
+optional hooks for Claude Code, Codex and Cursor inject the resume brief
+at session start, run per-prompt recall and spool stop events. The agent
+saves explicitly with <code>add_lesson</code>, <code>add_decision</code>
+or <code>memory_store</code> and closes a session with
+<code>wrap_up_session</code>. A tier-one tool set keeps the default
+surface small (<code>src/piia_engram/tool_surface.py:6-30</code>). The
+agent may list and preview the staging queue through
+<code>review_staging</code>, and is told the decision is the
+Owner's.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The decide boundary is derived, not declared.</strong>
+<code>_locked_engram_call</code> wraps every store call from an MCP tool
+in <code>origin_scope(ORIGIN_MCP, …)</code>, a context variable the
+tool's arguments cannot reach
+(<code>src/piia_engram/mcp_server.py:71-86</code>,
+<code>src/piia_engram/write_provenance.py:50</code>,
+<code>:91-102</code>). Promotion, playbook approval and rejection,
+archive and tier or status edits of a pending row, confirmation stamps
+and review application all check it
+(<code>src/piia_engram/reports_review.py:573-574</code>,
+<code>src/piia_engram/knowledge_ops.py:776-778</code>,
+<code>src/piia_engram/core.py:2321-2322</code>). The review window
+refuses to start under that origin
+(<code>src/piia_engram/review_ui.py:318</code>). The agent's surface may
+list and preview the queue, and a decide tool added later would still be
+refused in the core.</p>
+<p><strong><code>human_review</code> is withheld at the other end of the
+queue.</strong> The boundary decides who may resolve a staged row, and
+in the default mode a keyword classifier decides which rows are staged.
+Everything it does not rate high is auto-verified at write
+(<code>src/piia_engram/core.py:1393-1399</code>), and the text it rates
+is chosen by the agent that wrote it. An automated rule resolves most
+admissions, so the person's door guards only what the writer's wording
+sends to it.</p>
+<p><strong>The local review is not isolated from the agent's
+process.</strong> The CLI records whether stdin is a terminal and does
+not refuse when it is not
+(<code>src/piia_engram/review_cli.py:83-95</code>); the window's
+docstring says it does not authenticate an agent's claim to be human
+(<code>src/piia_engram/review_ui.py:1-6</code>). An agent with a shell
+can run <code>engram review</code>. That is a general shell, not a
+declared approve tool, and the attribution record keeps the parent
+process for the person to read.</p>
+<p><strong>What waits is narrow by default.</strong> Outside strict mode
+only high-rated text, forced-staging writeback, revisions and identity
+changes wait. A lesson the classifier misses is <code>verified</code> on
+write and reaches the resume brief. The version-bound Owner stamp is the
+counterweight: the per-prompt hook shows only rows a person reviewed at
+their current version
+(<code>src/piia_engram/recall_policy.py:291-316</code>).</p>
+<p><strong>The tombstone is keyed on the claim.</strong> <code>h1</code>
+is the SHA-256 of the NFKC-folded, case-folded claim with labels,
+markdown and punctuation removed; a decision hashes question and choice
+as separate fields so a split cannot collide
+(<code>src/piia_engram/tombstones.py:67-143</code>). <code>h2</code>, a
+token-set hash, only flags near re-proposals in the review export
+(<code>:228-240</code>). The record holds hashes, not text. Two limits:
+only a reject of a staged row writes one
+(<code>src/piia_engram/core.py:2335-2339</code>), and the key is exact
+after normalisation, so a paraphrase is a new proposal.</p>
+<p><strong>The audit log is real and short-lived.</strong>
+<code>audit.log</code> takes every write, refusal, tier change and
+version snapshot by item id, and the review adds attributed receipts. It
+is renamed to <code>audit.log.1</code> at 16 MB, replacing the older
+generation (<code>src/piia_engram/audit.py:20-25</code>,
+<code>src/piia_engram/file_safety.py:33-41</code>). Content history
+lives in the snapshots instead, which the agent reads through
+<code>get_knowledge_history</code>.</p>
+<p><strong>The isolated store is the stricter design.</strong> One
+automated caller admits cards through an admission verdict; every
+operation appends a receipt with the previous receipt's hash, fsynced
+(<code>src/piia_engram/isolated_store.py:852-872</code>). Recall replays
+receipts to the decision's admission time and cuts evidence at the
+decision's <code>as_of</code>, so a replayed decision cannot see a card
+that arrived or held later (<code>:1709-1720</code>,
+<code>:1795-1800</code>). An Owner veto retires and tombstones a card at
+every time (<code>:1531-1550</code>). The two clocks are real, and
+<code>bitemporal</code> is still withheld: the callers of
+<code>admit</code> and <code>recall</code> in the tree are tests and the
+launcher for an external program, so no shipped read path in this
+repository uses them. The Owner's store has one clock.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and aimed at the boundaries.
+<code>test_project_memory_boundary.py</code> writes a project-scoped and
+a global lesson, then asserts the first is absent from another project's
+search and from the global read while the second is present in both
+(<code>tests/test_project_memory_boundary.py:23-47</code>). The same
+file pins the resume brief and recent context (<code>:77-137</code>).
+<code>test_mcp_review_local_only.py</code> runs approve, reject and
+archive through the real MCP tool and asserts a refusal and an unchanged
+store digest (<code>tests/test_mcp_review_local_only.py:87-100</code>),
+then that the local review still approves (<code>:195</code>). A
+rejected decision re-proposed with different case and punctuation
+returns <code>rejected_before</code>
+(<code>tests/test_dedup_candidates.py:461-472</code>). The eligibility
+matrix checks each auto-injection surface shows exactly the trusted rows
+(<code>tests/test_recall_eligibility_matrix.py:313-345</code>).</p>
+<p><code>docs/benchmarks/recall-eval-v1.md</code> describes eight
+synthetic recall cases, including forbidden ids for a superseded item
+and another project, with a baseline dated 5 June 2026; its fixture is
+<code>tests/fixtures/recall_eval_v1.json</code>. No paper is cited. I
+ran none of the suite and installed, built and ran nothing.
+<code>tests/conftest.py:24</code> sets <code>ENGRAM_TEST=1</code>, which
+disables the audit log, so no committed test exercises the audit trail
+of a write.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Derive the caller's authority at the dispatcher, in a
+context variable.</strong> Every decide verb in the core checks it, so a
+new tool cannot forget the rule and no argument can claim
+otherwise.</li>
+<li><strong>Bind a review stamp to the content version.</strong> A
+reviewed row edited afterwards loses its reviewed standing without
+anyone revoking it.</li>
+<li><strong>Hash the normalised claim, field by field, into the
+tombstone,</strong> check it inside the insert lock on every route, and
+keep a separate fuzzy hash that only flags.</li>
+<li><strong>One recall policy module every reader imports,</strong> with
+named states for pending, superseded and withheld rows, and budget
+omissions reported by id.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Letting a keyword classifier decide what a person never
+sees.</strong> A miss is silent and lands as verified; say what the
+default admits, as this project's trust document does, or stage by
+default.</li>
+<li><strong>An audit log that rotates over itself and is off under
+test.</strong> Either keep generations or say how far back "why does it
+believe this" reaches.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer moving between several coding agents who
+wants a small, inspectable store and is willing to run
+<code>engram review</code> now and then. Run it with
+<code>ENGRAM_APPROVAL=strict</code> if the agents' writes should all
+wait. It is not a multi-user service: governance grants are opt-in,
+scope is a folder argument, and the review trusts the local OS account.
+Anyone needing extraction by a model, graph recall or shared team memory
+should look elsewhere.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Would the local review refuse a non-terminal caller, as the
+attribution record already detects one?</li>
+<li>Is the default admission meant to stay auto-verify for medium risk
+once the per-prompt hook already excludes unreviewed rows?</li>
+<li>Which program calls <code>IsolatedStore.admit</code> and
+<code>recall</code> outside the tests, and is the isolated store meant
+for users or for the project's own evaluations?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/piia_engram/storage.py</code>, <code>core.py</code>
+(<code>_ensure_fields</code>, <code>_derive_memory_state</code>),
+<code>capacity.py</code>, <code>governance_store.py</code>.</li>
+<li><strong>Write path:</strong> <code>core.py</code>
+(<code>add_lesson</code>, <code>add_decision</code>,
+<code>_apply_write_risk_gate</code>, <code>_assess_memory_risk</code>,
+<code>_insert_guard</code>), <code>mcp_tools_write.py</code>,
+<code>context.py</code> (<code>extract_session_insights</code>),
+<code>hooks/writeback_policy.py</code>,
+<code>hooks/_processor.py</code>.</li>
+<li><strong>Review and correction:</strong>
+<code>review_boundary.py</code>, <code>staging_review.py</code>,
+<code>review_cli.py</code>, <code>review_ui.py</code>,
+<code>reports_review.py</code> (<code>promote_knowledge</code>),
+<code>tombstones.py</code>, <code>identity_review.py</code>,
+<code>knowledge_ops.py</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>recall_policy.py</code>, <code>retrieval.py</code>,
+<code>search_index.py</code>, <code>context.py</code>,
+<code>contexts.py</code>, <code>hooks/prompt_recall.py</code>.</li>
+<li><strong>MCP:</strong> <code>mcp_server.py</code>,
+<code>mcp_tools_knowledge.py</code>, <code>mcp_tools_admin.py</code>,
+<code>mcp_tools_read.py</code>, <code>write_provenance.py</code>,
+<code>tool_surface.py</code>.</li>
+<li><strong>Audit:</strong> <code>audit.py</code>,
+<code>file_safety.py</code>.</li>
+<li><strong>Isolated store:</strong> <code>isolated_store.py</code>,
+<code>isolated_store_launch.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/test_project_memory_boundary.py</code>,
+<code>tests/test_mcp_review_local_only.py</code>,
+<code>tests/test_dedup_candidates.py</code>,
+<code>tests/test_recall_eligibility_matrix.py</code>,
+<code>tests/test_isolated_lifecycle_time.py</code>.</li>
+<li><strong>Not read:</strong> the setup wizard, doctor, telemetry and
+usage modules, the dock UI beyond its security module, import and export
+beyond tombstone handling, playbook execution, the watcher adapters and
+<code>worker/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'import (openai|anthropic)|from (openai|anthropic)|chat\.completions|litellm' -- src</code>
+— no match; control
+<code>git grep -n -E 'from fastembed import' -- src</code> matches
+<code>search_index.py:187</code>.</li>
+<li><code>git grep -n -E 'def (delete|purge|forget|hard_delete|erase)[a-z_]*\(' -- src</code>
+— <code>delete_playbook</code>, <code>purge_search_index</code>,
+<code>purge_spool</code>, <code>delete_install_id</code>,
+<code>delete_external_config_file</code>; no lesson or decision
+delete.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_until|valid_to' -- src</code>
+— no match; control <code>git grep -c -E 'evidence_as_of' -- src</code>
+counts 9 in <code>isolated_store.py</code>.</li>
+<li><code>git grep -n -E 'isatty' -- src/piia_engram/review_cli.py</code>
+— <code>:83-91</code> only, in <code>attribution_record</code>; nothing
+refuses on it.</li>
+<li><code>git grep -n -E 'IsolatedStore\.open\(|IsolatedStore\(' -- src scripts</code>
+outside <code>isolated_store.py</code> — no match; the module's own
+<code>__main__</code> serves the launcher's init, reconcile and veto
+commands.</li>
+<li><code>git grep -n -E 'evaluate_tiers' -- src</code> — the definition
+at <code>retrieval.py:110</code> and the <code>wrap_up_session</code>
+call at <code>mcp_tools_admin.py:1092</code>.</li>
+<li><code>git grep -n -E '_owner_reject=' -- src</code> —
+<code>knowledge_ops.py:1345</code>, <code>:1348</code> and
+<code>staging_review.py:256</code>, <code>:259</code>; with
+<code>review_cli.py:1313</code> and <code>isolated_store.py:1547</code>
+these are the tombstone writers.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/Patdolitse/piia-engram/commit/3e410439f726457179a1f17135d9061e620e7bbd"><code class="commit-id" title="3e410439f726457179a1f17135d9061e620e7bbd">3e410439…</code></a>
+— first report, at the v4.32.0 documentation commit dated 4 December
+2026. The repository was <code>Patdolitse/engram</code> before a rename
+recorded in <code>CHANGELOG.md:2143</code>. Five marks, with
+<code>bitemporal</code> withheld because only tests and an external
+launcher reach the isolated store, and <code>human_review</code>
+withheld because the default admission is a keyword classifier (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: three auto-run surfaces (<code>.claude-plugin/</code>,
+<code>.mcp.json</code>, <code>smithery.yaml</code>), one build-time
+execution (<code>tests/conftest.py</code>), two unpinned fixture
+manifests, nothing inside the cooldown, and
+<code>requirements.lock</code> present. Read with <code>git grep</code>
+and <code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
