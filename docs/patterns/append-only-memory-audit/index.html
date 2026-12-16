@@ -1556,6 +1556,20 @@ assertion and an audit record whose operation id names artifact and
 version (<code>FileGovernedKnowledgeStore.cs:97-113</code>).
 <strong>Dense sequencing proves nothing was removed; only the target in
 the record proves what was changed.</strong></p>
+<p><a href="../../systems/icelake/">icelake</a> writes its history from
+the paths a person or the extractor drives and not from the ones that
+run on a timer. <code>dm_history</code> gets a row for an extracted
+creation, a supersession, an invalidation, a <code>forget</code> and a
+source edit (<code>src/icelake/ingest/executor.py:163-171</code>,
+<code>:248-282</code>,
+<code>src/icelake/api/facts_api.py:438-477</code>). Expiry, opt-in
+forgetting and cap pruning set <code>valid_until</code> with no row
+(<code>src/icelake/adapters/sqlite/store_facts.py:819-883</code>), and a
+manual <code>remember</code> and every reinforcement write none. Three
+of the six declared kinds, among them <code>reinstated</code>, have no
+producer, while <code>forget</code>'s docstring calls it <em>"reversible
+via history"</em>. <strong>The automatic retirement is the one most in
+need of a record, and the easiest to leave out.</strong></p>
 <p><a href="../../systems/trellis-ai/">Trellis</a> gets coverage from
 the write path rather than from the log.
 <code>SQLiteEventLog._append</code> is an INSERT and nothing in

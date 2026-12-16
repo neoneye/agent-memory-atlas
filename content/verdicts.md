@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1050 reports.**
+**This page covers all 1051 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9823,3 +9823,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, no rider; 52,658 lines of Rust; 369 commits from 26 July to 6 December 2026, 342 under two author names; 482 Rust test attributes plus Python and JavaScript suites committed; CausalEval's v13 column recomputes from a committed results file, which records no arm or commit.
 - Study when: You want an agent to stop repeating a specific mistake, and want a recall signal that distinguishes what went wrong from what is merely related.
 - Do not copy when: A correction must hold against the next extraction or be explained afterwards, since every correction verb is the agent's and the automatic rules record no reason.
+
+### [`icelake`](../systems/icelake/)
+- Best idea: **derive disclosure from the evidence, against the whole audience.** `AudienceGate.check` keeps a fact only when every channel it cites is allowed, and the Discord authorizer allows a source channel only when every member who can see the reply channel can read its history, turning errors and timeouts into `UNAVAILABLE` rather than an empty store (`src/icelake/permissions.py:92-130`, `src/icelake/integrations/discord_permissions.py:25-75`).
+- Second idea: profile digests carry SHA-256 fingerprints of their source facts and `get_summary` rejects one whose source changed, retired, expired or gained an opted-out participant; a purge bumps an erasure generation that fences every fact an in-flight worker stamped earlier (`src/icelake/consolidation/validity.py:20-96`, `src/icelake/governance.py:58-63`).
+- Biggest risk: **forgetting has no memory of the value.** `find_duplicate` and the reconcile neighbours read active rows only, so a value a person forgot is a direct add the next time someone states it, and a correction in one channel leaves the same fact live in another (`src/icelake/adapters/sqlite/store_facts.py:190-195`, `src/icelake/ingest/reconcile.py:225-232`).
+- Second risk: `dm_history` skips manual writes, every reinforcement and all three maintenance retirements, and three of its six declared kinds have no producer although the changelog and `forget`'s docstring rely on them; `valid_from` is the write time on every path, so `as_of` recall answers what the store believed.
+- Most reusable component: `AudienceGate` and `source_channels` in `src/icelake/permissions.py`, with `summary_source` and `summary_is_valid` in `src/icelake/consolidation/validity.py`.
+- Maturity impression: MIT; 21,610 lines of Python in 108 files, 111 commits from 24 August to 6 November 2026, version 0.7.11; 714 test functions in 65 files, CI on two Python versions against a MongoDB replica set, though the shared fixture turns the audience requirement off. No paper; the README's model table has no committed run output. Three marks.
+- Study when: a bot serves several channels or rooms with different readers, and the failure that hurts is repeating something to someone who could not have seen it.
+- Do not copy when: memory must be correctable so that a retracted value stays retracted, or auditable across automatic retirements, or queried in world time.

@@ -2665,6 +2665,22 @@ exactly the seed
 (<code>packages/core/test/recall-leak.test.ts:45</code>,
 <code>:64-70</code>). Client isolation, the one filter keyed on a value
 the agent declares, is a relevance default rather than authority.</p>
+<p><a href="../../systems/icelake/">icelake</a> takes a fact's scope
+from every message it cites and checks it against the reply's whole
+audience. <code>guild_id</code> filters every arm, and under an
+audience, required by default, the gate keeps a fact only when each
+cited channel is allowed (<code>src/icelake/permissions.py:64-70</code>,
+<code>:92-130</code>). The Discord authorizer allows a source channel
+only when every member who can see the reply channel can read its
+history, and an error is <code>UNAVAILABLE</code>, not empty
+(<code>src/icelake/integrations/discord_permissions.py:25-75</code>).
+Graph hops and digests are dropped from audience-bound reads because
+neither is partitioned
+(<code>src/icelake/retrieval/service.py:98-101</code>). The cost is that
+uncited manual facts never reach a reply, and raw
+<code>facts.search</code> skips the gate. <strong>When a fact's sources
+have readers, its audience is their intersection, not the
+requester's.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

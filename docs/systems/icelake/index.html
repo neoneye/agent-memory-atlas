@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python library that extracts
+facts about Discord members from chat and serves each one only into
+replies everyone reading could already see.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="icelake — Agent Memory Atlas">
+    <meta property="og:description" content="A Python library that
+extracts facts about Discord members from chat and serves each one only
+into replies everyone reading could already see.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="icelake — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python library that
+extracts facts about Discord members from chat and serves each one only
+into replies everyone reading could already see.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>icelake — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "icelake",
+      "description": "A Python library that extracts facts about Discord members from chat and serves each one only into replies everyone reading could already see.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Discord bot memory whose recall is gated by
+who can read the reply</p>
+          <h1>icelake</h1>
+          <p class="document-deck">A Python library that extracts facts
+about Discord members from chat and serves each one only into replies
+everyone reading could already see.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/nulzo/icelake">
+              <span>Source</span>
+              <strong>nulzo/icelake</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/nulzo/icelake/commit/58f63701a187daa20e3847dc1be61956ce600d07" title="58f63701a187daa20e3847dc1be61956ce600d07">
+              <span>Analyzed revision</span>
+              <code>58f63701…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/nulzo--icelake" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>nulzo--icelake</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>21,610
+lines of Python in 108 files under src/icelake; the memory core is
+ingest/ (pipeline 1,093 lines, reconcile 312, executor 327), retrieval/,
+permissions.py, governance.py and the SQLite adapter (store_facts.py
+955, connection.py 430)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>111
+commits from 24 August to 6 November 2026, 96 by nulzo and 15 by
+github-actions[bot]; version 0.7.11</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>714
+test functions in 65 files under tests/ (16,118 lines), plus 15 golden
+scenarios in evals/golden replayed through the pipeline with a scripted
+LLM</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>icelake is a Python library that gives a Discord bot persistent
+memory. It reads every message, has an LLM extract short facts about the
+members keyed on their Discord IDs, and returns a labelled block for the
+reply prompt. The notable part is disclosure. A fact reaches a reply
+only if every channel it was learned in is readable by everyone who can
+read the reply, checked live against Discord on each call and failing
+closed. The weak part is time and correction: <code>valid_from</code> is
+always the write time, a forgotten value is re-learned from the next
+message that states it, and a correction in one channel leaves the same
+fact live in another.</p>
+<p>The rest is careful work for a repository whose first commit is dated
+24 August 2026. Profile digests are bound to SHA-256 fingerprints of
+their source facts and rejected at read time when any source changes. A
+purge bumps a per-member erasure generation that fences out any fact an
+in-flight worker stamped earlier. Reconciliation refuses to commit a
+batch whose collisions the model did not resolve. There is no paper; the
+README's model table has no committed run output.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a fact: one sentence about one member, or about the
+server, with the Discord messages it came from attached as citations.
+Facts are written by an extraction model reading batches of chat, or by
+a person through <code>facts.remember</code>, <code>facts.update</code>
+and the <code>/memory remember</code> command. The system treats an
+active fact as true. There is no candidate state: the
+<code>confidence</code> float is a threshold at extraction (0.55 by
+default) and is not read on recall.</p>
+<p>A fact has three lifecycle states, derived from two columns
+(<code>src/icelake/models/facts.py:162-164</code>). It is active,
+superseded (<code>superseded_by_id</code> set, with a successor), or
+invalidated (<code>valid_until</code> set, with none). It moves
+when:</p>
+<ul>
+<li>reconciliation decides a new candidate updates or contradicts it
+(<code>src/icelake/ingest/pipeline.py:888-930</code>);</li>
+<li>a person corrects or forgets it
+(<code>src/icelake/api/facts_api.py:352-478</code>);</li>
+<li>a cited Discord message is edited or deleted
+(<code>src/icelake/api/sources.py:44-82</code>);</li>
+<li>the hourly sweep finds it expired, below the opt-in retention floor,
+or over the per-member cap
+(<code>src/icelake/lifecycle/maintenance.py:99-122</code>).</li>
+</ul>
+<p>A fact dies outright only through purge, which deletes the member's
+facts and their history
+(<code>src/icelake/adapters/sqlite/store_facts.py:661-737</code>). The
+model docstring calls validity <em>"bitemporal-lite"</em>, with
+<code>valid_from</code>/<code>valid_until</code> as world time
+(<code>src/icelake/models/facts.py:120-122</code>). Every producer sets
+<code>valid_from</code> to the write time, so both clocks are record
+time (section 5).</p>
+<p>Who may say what about whom is decided by identity, not text. The
+extraction model sees roster tokens, not names. A fact about bob that
+alice stated is stored on bob with alice as speaker and rendered
+<code>[reported by alice]</code>
+(<code>src/icelake/ingest/executor.py:87-105</code>,
+<code>src/icelake/retrieval/injection.py:125-131</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — icelake partitions every fact by the channels it was learned in; recall serves a fact only into a reply whose whole audience can read those channels, while the write and correction side has no value-level memory of what was retired</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: icelake partitions every fact by the channels it was learned in; recall serves a fact only into a reply whose whole audience can read those channels, while the write and correction side has no value-level memory of what was retired
+flowchart TD
+  msg[&quot;Discord message&lt;br/&gt;observe()&quot;]
+  msg --&gt; q[&quot;Queue per member,&lt;br/&gt;batched per channel&quot;]
+  q --&gt; ext[&quot;LLM extraction&lt;br/&gt;over roster tokens&quot;]
+  ext --&gt; gates[&quot;Deterministic gates&lt;br/&gt;noise, ids, questions&quot;]
+  gates --&gt; rec{&quot;Reconcile against&lt;br/&gt;same member, same&lt;br/&gt;channel, active only&quot;}
+  rec --&gt;|&quot;no judgment&quot;| retry[&quot;Batch retried&lt;br/&gt;nothing committed&quot;]
+  rec --&gt;|&quot;add / update /&lt;br/&gt;invalidate / noop&quot;| fact[&quot;dm_facts row&lt;br/&gt;citations, generations&quot;]
+  fact --&gt; hist[&quot;dm_history&lt;br/&gt;created, superseded,&lt;br/&gt;invalidated&quot;]
+  fact ~~~ sweep
+  sweep[&quot;Hourly sweep:&lt;br/&gt;expire, forget, cap&quot;]
+  sweep --&gt;|&quot;valid_until, no&lt;br/&gt;history row&quot;| fact
+  purge[&quot;Purge: delete facts&lt;br/&gt;and history,&lt;br/&gt;bump generation&quot;]
+  purge --&gt;|&quot;fences stamped&lt;br/&gt;in-flight writes&quot;| fact
+  fact --&gt; read[&quot;recall channels&lt;br/&gt;guild predicate&quot;]
+  read --&gt; elig[&quot;Active, valid now,&lt;br/&gt;consent, generation&quot;]
+  elig --&gt; aud{&quot;Every source channel&lt;br/&gt;readable by everyone&lt;br/&gt;in the reply channel?&quot;}
+  aud --&gt;|&quot;no or unknown&quot;| drop[&quot;Dropped&lt;br/&gt;fails closed&quot;]
+  aud --&gt;|&quot;yes&quot;| block[&quot;Prompt block&lt;br/&gt;no digests, no hops&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>icelake is a library, <code>pip install icelake</code>, Python 3.12
+or newer. The one class a host uses is <code>DiscordMemory</code>
+(<code>src/icelake/api/client.py:244-376</code>). It composes a store, a
+queue, a vector index, an embedder, chat models, a meter, the ingest
+pipeline, a maintenance service and the API namespaces. Ports in
+<code>src/icelake/ports/</code> define the store, queue, vector and LLM
+interfaces; three adapter sets implement them (SQLite, MongoDB,
+in-memory). The discord.py glue is one optional module
+(<code>src/icelake/integrations/discord_py.py</code>).</p>
+<p>Persistence on SQLite is one database file. It holds the fact table,
+an FTS5 index, a vector table scanned by brute force in batches of up to
+512, the message queue with leases, and the tables for links, relations,
+entities, aliases, summaries, history, consent and cursors
+(<code>src/icelake/adapters/sqlite/connection.py:18-199</code>,
+<code>src/icelake/adapters/sqlite/vectors.py:97-121</code>). One
+connection serialises writes behind a task lock with
+<code>synchronous=FULL</code>
+(<code>src/icelake/adapters/sqlite/connection.py:235-253</code>).
+MongoDB needs a replica set for transactions, which CI starts in
+Docker.</p>
+<p>Background work runs in-process: two worker tasks poll the queue,
+process leased batches, retry vector projections and run the hourly
+sweep per guild.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the bot process and a chat-model endpoint.
+The default embedder is a 256-dimension hashing embedder, so the vector
+arm needs no model (<code>src/icelake/config.py:213-216</code>). Storing
+a fact by hand needs no key; extraction needs one. The SQLite file is
+inspectable with any client, and
+<code>python -m icelake.visualizer</code> exports a guild's relation
+graph as an HTML explorer
+(<code>src/icelake/visualizer/__main__.py:1-8</code>). Backups use
+SQLite's online backup with an integrity check
+(<code>src/icelake/adapters/sqlite/connection.py:300-319</code>).</p>
+<p>The channel authorizer is the operational cost. Each pass through the
+gate fetches the guild, the reply channel and two members over REST, and
+may page up to 10,000 members to prove who can read a private channel
+(<code>src/icelake/integrations/discord_permissions.py:25-90</code>). A
+<code>prompt_context</code> call can pass through the gate five times:
+twice per recall, two recalls, and once for names. Each pass has a
+3-second timeout.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>DiscordMemory.observe</code> gates
+and queues the message (<code>src/icelake/api/client.py:461-556</code>).
+Workers claim batches per guild and member key, and
+<code>_process_claimed</code> splits each batch by channel
+(<code>src/icelake/ingest/pipeline.py:428-438</code>).</li>
+<li><strong>Extraction.</strong> <code>_process_channel</code> checks
+consent, the noise gate and the budget, builds a roster, and builds the
+existing-memory context from the same channel only
+(<code>src/icelake/ingest/pipeline.py:456-520</code>,
+<code>src/icelake/ingest/context_builder.py:70-76</code>).
+<code>FactExtractor</code> calls the model and runs the gates in
+<code>src/icelake/ingest/gates.py</code>.</li>
+<li><strong>Reconciliation.</strong> <code>Reconciler.build_plan</code>
+reinforces an exact active duplicate from the same channel, otherwise
+gathers vector neighbours with the same subject and source channel above
+0.85, or above 0.35 for the same category or a state-change verb
+(<code>src/icelake/ingest/reconcile.py:107-245</code>).
+<code>resolve_collisions</code> sends all collisions in one call with
+neighbour ids remapped to small integers, and drops decisions naming
+unknown targets (<code>:247-312</code>).</li>
+<li><strong>Commit.</strong> <code>_commit_candidates</code> refuses the
+batch when any collision lacks a decision, rechecks erasure generations
+and source revisions, and fails if a planned target's version moved
+(<code>src/icelake/ingest/pipeline.py:772-821</code>).
+<code>FactCommitter</code> writes the fact, a projection job, graph
+links and a history row in one transaction
+(<code>src/icelake/ingest/executor.py:70-284</code>).</li>
+<li><strong>Retrieval.</strong> <code>RecallService.recall</code> runs
+the channels concurrently with a per-channel timeout, fuses by
+reciprocal rank, filters, reranks and materialises
+(<code>src/icelake/retrieval/service.py:76-204</code>).</li>
+<li><strong>Context assembly.</strong> <code>prompt_context</code>
+resolves subjects, runs a subject recall and a server recall, and builds
+sections with <code>InjectionBuilder</code> under a token budget
+(<code>src/icelake/api/client.py:673-855</code>,
+<code>src/icelake/retrieval/injection.py:50-146</code>).</li>
+<li><strong>Correction and forgetting.</strong>
+<code>FactsApi.update</code>, <code>forget</code> and
+<code>invalidate_source</code>
+(<code>src/icelake/api/facts_api.py:352-478</code>,
+<code>src/icelake/api/sources.py:44-82</code>);
+<code>MaintenanceService._sweep</code>
+(<code>src/icelake/lifecycle/maintenance.py:99-122</code>);
+<code>purge_user_data</code>
+(<code>src/icelake/adapters/sqlite/store_facts.py:661-737</code>).</li>
+<li><strong>Tests.</strong> <code>tests/unit/test_audience.py</code>,
+<code>tests/unit/test_privacy_purge.py</code>,
+<code>tests/unit/test_reconcile.py</code>,
+<code>tests/integration/test_adversarial.py</code>,
+<code>tests/integration/test_store_conformance.py</code>, and the golden
+runner (<code>evals/golden_runner.py</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>dm_facts    seq, id, guild_id, subject_id (null = server), text, text_normalized,
+            category, confidence, tier, scope, attribution{type, speaker_id, actor_id},
+            occurrences, strength, last_reinforced_at,
+            created_at, updated_at, observed_at, valid_from, valid_until,
+            supersedes_id, superseded_by_id, citations[], related_user_ids[],
+            entity_slugs[], tags[], expires_at, version, governance{user: generation}
+dm_history  seq, guild_id, fact_id, at, kind, detail, fact_version
+dm_governance guild_id, user_id, opted_out, generation
+dm_summaries guild_id, subject_key, text, provenance{schema_version, sources[{fact_id, sha256}]}</code></pre>
+<p>(<code>src/icelake/adapters/sqlite/connection.py:50-176</code>.)</p>
+<p><strong>Scope</strong> is the guild on every row, the member as
+<code>subject_id</code>, and the source channel through the citations.
+The channel is not a column: it is derived from every cited message, and
+a fact with no citations, or one citing another guild, has no channel
+and is never disclosed under an audience
+(<code>src/icelake/permissions.py:64-70</code>).</p>
+<p><strong>Temporal fields</strong> exist and are all record time.
+<code>commit_add</code> and <code>_remember</code> set
+<code>valid_from=now</code>
+(<code>src/icelake/ingest/executor.py:111</code>,
+<code>src/icelake/api/facts_api.py:294</code>), and every retirement
+sets <code>valid_until</code> to the time of the event.
+<code>as_of</code> recall filters on those two columns
+(<code>src/icelake/adapters/sqlite/store_facts.py:424-429</code>), so it
+answers what the store believed then, not what was true then. The one
+world-time signal is the tier's TTL: <em>"tomorrow"</em> or <em>"this
+week"</em> in a fact's text sets <code>expires_at</code> a few days out
+(<code>src/icelake/lifecycle/tiers.py:25-37</code>,
+<code>:72</code>).</p>
+<p><strong>Tiers.</strong> Manual facts are <code>CORE</code> and never
+expire. Durable categories default to <code>LONG_TERM</code>, which has
+no expiry by default. Everything else is <code>MID_TERM</code>, expiring
+after 365 days (<code>src/icelake/config.py:301-303</code>).</p>
+<p><strong>History.</strong> <code>FactHistoryKind</code> declares six
+kinds: created, reinforced, superseded, invalidated, reinstated,
+relabelled (<code>src/icelake/models/facts.py:77-85</code>). Only
+created, superseded and invalidated are ever written (Recorded
+searches).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Six channels feed reciprocal-rank fusion (<code>k</code>, pool size
+configurable): vector, FTS5 keyword, subject links, a strength baseline,
+a graph hop, and entity name matching. A hybrid rerank weights semantic,
+lexical, entity and a strength term. That term is Ebbinghaus retention
+over a 90-day stability times log strength
+(<code>src/icelake/retrieval/service.py:273-289</code>). An optional
+cross-encoder reranks the top of the pool and degrades to hybrid order
+on failure (<code>:229-271</code>).</p>
+<p><code>prompt_context</code> turns mentions and the reply target into
+pair queries. Facts linked to both people of each pair are intersected,
+so shared interests surface in one call (<code>:395-431</code>). Graph
+hops are removed whenever an audience is present, because <em>"Relation
+aggregates are not audience-partitioned"</em> (<code>:98-101</code>).
+Under the default configuration, every reply-path recall has an
+audience, so the graph-hop channel runs only for explicit audience-free
+reads.</p>
+<p>Filtering happens twice, on the fused pool and again at
+materialisation: guild, server-only scope, validity at now or
+<code>as_of</code>, bot guard, opt-out and the audience gate
+(<code>:145-157</code>, <code>:206-227</code>, <code>:475-479</code>).
+The store's own reads drop any fact whose participant's erasure
+generation has advanced past the one stamped on it
+(<code>src/icelake/governance.py:58-63</code>,
+<code>src/icelake/adapters/sqlite/store_facts.py:159</code>,
+<code>:181</code>). Digests are skipped under an audience, because a
+digest mixes channels
+(<code>src/icelake/api/client.py:771-816</code>).</p>
+<p>The vector arm is a full scan of the guild's vectors per query. The
+scope predicate sits before the cap, as its comment says, so a quiet
+member is not starved on a busy server
+(<code>src/icelake/adapters/sqlite/vectors.py:97-121</code>). Cost grows
+with the guild.</p>
+<p>Injection is bounded by a token budget of 2,400 by default, at four
+characters a token. Facts render as plain prose with no citation tags;
+citations are bound as data and woven into the reply afterwards by
+<code>cite</code>.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><code>observe</code> returns at once. A batch closes at 10 messages
+or 300 seconds (<code>src/icelake/config.py:260-264</code>), so a fact
+is retrievable up to about five minutes after the message, plus
+extraction time. <code>extract_now</code> and <code>flush</code> skip
+the wait.</p>
+<p>Extraction is one LLM call per channel batch, with up to 12
+candidates; a reconcile call follows only when a candidate collides.
+Exact duplicates reinforce without a model. Model output is constrained:
+subjects and speakers must be roster tokens, a third-party speaker must
+be an author of the cited messages
+(<code>src/icelake/ingest/pipeline.py:547-551</code>), and gates refuse
+Discord IDs, URLs, questions, refusals and model meta-text.</p>
+<p><strong>Reconciliation never invents a judgment.</strong> When any
+collision comes back without a decision, the batch raises and stays in
+dead letters for retry
+(<code>src/icelake/ingest/pipeline.py:772-775</code>). A
+<code>noop</code> or terminal decision naming an id the model was not
+shown is dropped (<code>src/icelake/ingest/reconcile.py:299-309</code>).
+The neighbour set is the same member and the same source channel
+(<code>src/icelake/ingest/reconcile.py:225-232</code>). The model is
+shown neighbour text only, as <code>- [n] text</code>, with no speaker
+or attribution (<code>:266-273</code>). Nothing between the decision and
+<code>commit_invalidate</code> compares who said the candidate with who
+said the target (<code>src/icelake/ingest/pipeline.py:922-930</code>),
+so a member's report about bob can retire bob's own statement in that
+channel.</p>
+<p>Two writes are not reconciled at all. A manual <code>remember</code>
+reinforces only an exact duplicate with the same source channels, and
+otherwise inserts a new <code>CORE</code> fact
+(<code>src/icelake/api/facts_api.py:242-325</code>). A correction in one
+channel does not see the other channel's copy. If bob says he lives in
+Omaha in <code>#general</code> and Seattle in <code>#random</code>, both
+stay active.</p>
+<p><strong>Forgetting has no memory of the value.</strong>
+<code>find_duplicate</code> and the neighbour search read active rows
+only (<code>src/icelake/adapters/sqlite/store_facts.py:190-195</code>),
+so a value a person forgot is a direct add the next time someone states
+it.</p>
+<p>The maintenance sweep runs at most hourly per guild, in one
+transaction under the commit fence. It is a scan of the guild's active
+facts, bounded by the caps of 300 per member and 500 for the server.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>There is no agent loop and no tool registry. The host bot calls
+<code>prompt_context</code> (or <code>prompt_from_message</code>) before
+generating, pastes the block into its system prompt, and optionally
+calls <code>cite</code> on the reply. The model has no verb over memory
+unless the host builds one; <code>examples/name_lookup_tool.py</code>
+shows a tool schema for "what do you know about X", and
+<code>examples/omni_style_bot.py</code> routes to <code>/memory</code>
+commands.</p>
+<p>The discord.py cog gives members three commands
+(<code>src/icelake/integrations/discord_py.py:178-257</code>).
+<code>/memory me</code> lists what is stored about the caller.
+<code>/memory remember</code> writes a <code>CORE</code> fact.
+<code>/memory forget</code> previews a purge and executes it only when
+the same user presses the confirm button within 60 seconds.</p>
+<p>A <code>/memory remember</code> fact has no source message, so under
+the default <code>access.require_audience=True</code> it never passes
+the audience gate and never reaches a reply. The cog shows it back only
+to its author in <code>/memory me</code>
+(<code>src/icelake/integrations/discord_py.py:198-207</code>). The
+changelog for 0.7.9 records manual self-name preferences kept
+<em>"without fabricating Discord citations"</em>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Disclosure is the strongest part.</strong>
+<code>Audience</code> is the reply destination, constructed from
+transport metadata (<code>src/icelake/permissions.py:40-48</code>). The
+gate allows a fact only when every cited channel is allowed, and turns
+an authorizer error or timeout into <code>UNAVAILABLE</code> rather than
+an empty result (<code>:92-130</code>). The Discord authorizer requires
+the requester and the bot to read the reply channel. For a source
+channel other than the reply channel, it requires that every member who
+can see the reply channel can read the source's history
+(<code>src/icelake/integrations/discord_permissions.py:25-75</code>). A
+private-channel fact therefore cannot surface in a public reply, even to
+a requester who can read both. Revocation is rechecked at
+materialisation, and a test asserts private text never reaches the
+reranker (<code>tests/unit/test_audience.py:62-92</code>).</p>
+<p>The boundary has edges. <code>facts.search</code>,
+<code>facts.list_for_subject</code> and <code>get_all</code> apply
+consent and the guild but not the audience
+(<code>src/icelake/api/facts_api.py:327-343</code>,
+<code>:501-548</code>). <code>visible_facts</code> documents that
+<em>"raw administration APIs are not suitable for public replies"</em>
+(<code>src/icelake/api/client.py:933-936</code>).
+<code>examples/name_lookup_tool.py</code> answers its lookup tool from
+those raw reads with <code>require_audience</code> off
+(<code>:102</code>, <code>:113-118</code>, <code>:184</code>). The full
+bot example uses <code>recall</code> with an audience instead
+(<code>examples/omni_style_bot.py:294-345</code>).</p>
+<p><strong>Erasure fences writers already in flight.</strong> Each fact
+stamps the erasure generation of every participant at write time. Purge
+bumps the member's generation before deleting, and every store read
+drops a fact stamped with an older one
+(<code>src/icelake/governance.py:1-9</code>, <code>:58-63</code>). The
+commit path rechecks generations after reconciliation and drops the
+batch's mutations if any moved
+(<code>src/icelake/ingest/pipeline.py:784-791</code>). Purge reaches
+facts where the member is subject, speaker, actor, related user or cited
+author, with their vectors, edges and aliases
+(<code>src/icelake/adapters/sqlite/store_facts.py:661-737</code>).</p>
+<p><strong>Digests cannot outlive their sources.</strong>
+<code>summary_source</code> hashes the fields that decide a fact's
+meaning and visibility. <code>summary_is_valid</code> rejects a digest
+if any source is missing, retired, expired, changed or has an opted-out
+participant, and <code>get_summary</code> calls it on every read
+(<code>src/icelake/consolidation/validity.py:20-96</code>,
+<code>src/icelake/adapters/sqlite/store_facts.py:555-578</code>).</p>
+<p><strong>The history is partial.</strong> <code>dm_history</code>
+records extracted creation, supersession and invalidation by extraction,
+correction, forget and source edit. A manual <code>remember</code>
+writes no <code>created</code> row (<code>_remember</code>,
+<code>src/icelake/api/facts_api.py:221-325</code>). No reinforcement
+writes a row. Expiry, opt-in forgetting and cap pruning set
+<code>valid_until</code> with no row
+(<code>src/icelake/adapters/sqlite/store_facts.py:819-883</code>). So
+"why is this fact gone" has no answer for the commonest retirement.
+<code>forget</code>'s docstring says <em>"reversible via history"</em>
+(<code>src/icelake/api/facts_api.py:463</code>), and no reinstate path
+exists. The 0.7.9 changelog says history <em>"distinguishes identity
+label repairs from factual reinforcement"</em>; neither kind has a
+producer at this commit. Purge deletes the purged facts' history,
+deliberately and under test
+(<code>tests/unit/test_privacy_purge.py:42-47</code>).</p>
+<p><strong>Concurrency</strong> is handled by a guild commit fence
+cursor written in each transaction, leases with heartbeats, version
+checks on planned targets, and idempotency receipts for manual commands
+(<code>src/icelake/api/facts_api.py:142-208</code>).</p>
+<p>No <code>SECURITY.md</code> is in the tree.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite holds 714 test functions in 65 files. CI runs lint, mypy
+and the tests on Python 3.12 and 3.13 against a disposable MongoDB
+replica set. I ran none of it.</p>
+<p>What it pins well: the audience gate with known, foreign, mixed and
+missing source channels
+(<code>tests/unit/test_audience.py:26-37</code>); the guild boundary
+with the authorizer off (<code>:172-184</code>); purge across facts,
+history and summaries (<code>tests/unit/test_privacy_purge.py</code>);
+reconciliation dropping unknown targets
+(<code>tests/unit/test_reconcile.py:193-245</code>); and store
+conformance across the three adapters. The negative retrieval case at
+<code>test_audience.py:26-37</code> asserts an exact list against a
+populated set, so an over-eager filter fails it.</p>
+<p>The shared fixture turns the audience requirement off for every
+client built through it (<code>tests/conftest.py:148</code>). Most
+recall tests therefore exercise the audience-free path, which the
+default configuration refuses. Some negatives can pass on an empty
+result. The opt-out check asserts <code>all(...)</code> over a recall
+that may return nothing
+(<code>tests/integration/test_adversarial.py:263</code>). The forget
+check in <code>test_update_and_forget_flow</code> lists active facts
+only and then asserts the forgotten one is absent or active
+(<code>tests/integration/test_api_groups.py:68-69</code>), which no
+outcome fails.</p>
+<p>The golden scenarios in <code>evals/golden/</code> script the LLM's
+output, so they test gates, attribution and the pipeline, not a model.
+Their <code>forbidden_facts</code> assert what must not be stored, a
+write-side negative.</p>
+<p>The README ranks twelve extraction models by a run of
+<code>examples/e2e_simulation.py</code> on 29 and 30 August 2026. No run
+output is committed; the table is the only record. No paper exists.</p>
+<p>Missing tests I would want: a re-extraction after
+<code>forget</code>; a correction in one channel with the same fact in
+another; a third-party candidate against a self-stated fact; a history
+row after a maintenance retirement.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Derive disclosure from evidence, not from the fact.</strong>
+Let every source a fact cites constrain where it may be shown, and
+require that the whole destination audience can read all of them.</li>
+<li><strong>Fail closed and say so.</strong> Distinguish "access
+unavailable" from "nothing stored" in the result, so a permission outage
+never reads as an empty memory.</li>
+<li><strong>Fingerprint a digest's sources and revalidate on
+read.</strong> A summary then cannot outlive a correction, a deletion or
+an opt-out.</li>
+<li><strong>Stamp erasure generations on writes.</strong> A purge that
+bumps a counter fences every row a worker already had in flight, with no
+cross-document transaction.</li>
+<li><strong>Refuse to commit an unresolved conflict.</strong> Retry the
+batch rather than defaulting to add.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A validity column every writer fills with now.</strong>
+Either take the world time from the source or name the column for what
+it is.</li>
+<li><strong>Forgetting that only reads active rows.</strong> A retired
+value with no value-keyed record comes back with the next message that
+says it.</li>
+<li><strong>History written by some retirement paths and not
+others.</strong> The silent path is usually the automatic one, which is
+the one nobody can explain later.</li>
+<li><strong>Reconciling without attribution.</strong> If the model
+cannot see who said the existing fact, it cannot weigh a report against
+a self-statement.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a single Discord bot in a community with private channels,
+where the failure that hurts is the bot repeating something from a
+channel the listener cannot see. It costs Discord REST calls on every
+turn and a model call per channel batch, and it runs in one process on
+SQLite. It is the wrong base for memory that has to be corrected
+reliably, audited end to end, or reasoned about in world time. Adopters
+outside Discord would replace the authorizer and keep the gate.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the per-channel partition of reconciliation meant to keep
+contradictory facts alive across channels, or is cross-channel
+correction planned?</li>
+<li>Will maintenance retirements and manual writes get history rows, and
+will the three unproduced kinds get writers or be removed?</li>
+<li>How does the authorizer's REST cost behave on a large guild with
+private channels, where it pages members on each gate pass?</li>
+<li>What did the README's model runs score with the audience gate on?
+Did the e2e harness run with <code>require_audience</code> off, as the
+test fixture does?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage/schema:</strong>
+<code>src/icelake/models/facts.py</code>,
+<code>src/icelake/adapters/sqlite/connection.py</code>,
+<code>src/icelake/adapters/sqlite/store_facts.py</code>,
+<code>src/icelake/adapters/sqlite/vectors.py</code>.</li>
+<li><strong>Write path:</strong> <code>src/icelake/api/client.py</code>
+(<code>observe</code>), <code>src/icelake/ingest/pipeline.py</code>,
+<code>src/icelake/ingest/reconcile.py</code>,
+<code>src/icelake/ingest/executor.py</code>,
+<code>src/icelake/ingest/gates.py</code>,
+<code>src/icelake/ingest/context_builder.py</code>,
+<code>src/icelake/prompts/extraction.py</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>src/icelake/retrieval/service.py</code>,
+<code>src/icelake/retrieval/injection.py</code>,
+<code>src/icelake/permissions.py</code>,
+<code>src/icelake/integrations/discord_permissions.py</code>.</li>
+<li><strong>Correction, erasure, lifecycle:</strong>
+<code>src/icelake/api/facts_api.py</code>,
+<code>src/icelake/api/sources.py</code>,
+<code>src/icelake/governance.py</code>,
+<code>src/icelake/lifecycle/</code>,
+<code>src/icelake/consolidation/</code>.</li>
+<li><strong>Integration:</strong>
+<code>src/icelake/integrations/discord_py.py</code>,
+<code>examples/omni_style_bot.py</code>,
+<code>examples/name_lookup_tool.py</code>.</li>
+<li><strong>Tests/evals:</strong>
+<code>tests/unit/test_audience.py</code>,
+<code>tests/unit/test_privacy_purge.py</code>,
+<code>tests/integration/test_adversarial.py</code>,
+<code>tests/integration/test_api_groups.py</code>,
+<code>tests/conftest.py</code>,
+<code>evals/golden_runner.py</code>.</li>
+<li><strong>Not read:</strong> the MongoDB adapter beyond its history
+and purge lines, the in-memory store, identity resolution and aliases,
+graph writes and traversal, citation verification and weaving, the
+visualizer, and most of the tests.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each pattern was first
+run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'FactHistoryKind\.[A-Z]+' -- src</code> —
+producers of <code>CREATED</code>, <code>SUPERSEDED</code> and
+<code>INVALIDATED</code> only; control: the same pattern over
+<code>tests</code> matches <code>FactHistoryKind.CREATED</code>.</li>
+<li><code>git grep -n -i -E 'relabel|reinstat'</code> — the two enum
+members in <code>src/icelake/models/facts.py:84-85</code> and nothing
+else.</li>
+<li><code>git grep -n -i -E 'def (reinstate|restore|undo|unforget|revive)' -- src</code>
+— only the two backup <code>restore</code> functions.</li>
+<li><code>git grep -n -E 'valid_from|valid_until' -- src</code>,
+excluding the adapters — every assignment of <code>valid_from</code> is
+<code>now</code> (<code>executor.py:111</code>,
+<code>facts_api.py:294</code>, <code>graph/writes.py:229</code>).</li>
+<li><code>git grep -n -i -E 'tombstone|rejected|blocklist|denylist|suppress' -- src</code>
+— HTTP and queue rejections only; no value-keyed record.</li>
+<li><code>git grep -n 'append_history' -- src</code> — three adapters,
+the port, and callers in <code>facts_api.py</code>,
+<code>sources.py</code> and <code>executor.py</code>; none in
+<code>store_facts.py</code>'s sweep, prune or forgetting methods.</li>
+<li><code>git grep -n -i -E 'approv|review|quarantin' -- src</code> — no
+approval or review state.</li>
+<li><code>git grep -n -i -E 'attribution|speaker' -- src/icelake/ingest/reconcile.py</code>
+— used to build the candidate's name aspects only.</li>
+<li><code>git ls-files | grep -i -E 'result|\.json$|\.jsonl$|\.csv$|runs/'</code>
+— no match; control <code>git ls-files | grep -c -i 'bench'</code>
+returns 1.</li>
+<li><code>git grep -c -E '^[[:space:]]*(async )?def test_' -- tests</code>
+— 714 in total.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org|CITATION' -- README.md CHANGELOG.md</code>
+— citation-feature lines only; no paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/nulzo/icelake/commit/58f63701a187daa20e3847dc1be61956ce600d07"><code class="commit-id" title="58f63701a187daa20e3847dc1be61956ce600d07">58f63701…</code></a>
+— first report, at the 0.7.11 fix commit <em>recover memory retrieval
+from transient network failures</em>, dated 6 November 2026. Three
+marks: <code>scope_enforced</code>, <code>audit_log</code> with its gaps
+(<a href="#9-reliability-safety-and-trust">section 9</a>), and
+<code>negative_eval</code>. Screened before reading: no auto-run
+surface, one build-time execution point
+(<code>tests/conftest.py</code>), <code>uv.lock</code> present, no
+unpinned surface. Read with <code>git grep</code> and <code>sed</code>;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

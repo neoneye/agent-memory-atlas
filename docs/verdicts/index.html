@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1050 reports.</strong></p>
+<p><strong>This page covers all 1051 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43665,6 +43665,54 @@ merely related.</li>
 <li>Do not copy when: A correction must hold against the next extraction
 or be explained afterwards, since every correction verb is the agent's
 and the automatic rules record no reason.</li>
+</ul>
+<h3 id="icelake"><a
+href="../systems/icelake/"><code>icelake</code></a></h3>
+<ul>
+<li>Best idea: <strong>derive disclosure from the evidence, against the
+whole audience.</strong> <code>AudienceGate.check</code> keeps a fact
+only when every channel it cites is allowed, and the Discord authorizer
+allows a source channel only when every member who can see the reply
+channel can read its history, turning errors and timeouts into
+<code>UNAVAILABLE</code> rather than an empty store
+(<code>src/icelake/permissions.py:92-130</code>,
+<code>src/icelake/integrations/discord_permissions.py:25-75</code>).</li>
+<li>Second idea: profile digests carry SHA-256 fingerprints of their
+source facts and <code>get_summary</code> rejects one whose source
+changed, retired, expired or gained an opted-out participant; a purge
+bumps an erasure generation that fences every fact an in-flight worker
+stamped earlier
+(<code>src/icelake/consolidation/validity.py:20-96</code>,
+<code>src/icelake/governance.py:58-63</code>).</li>
+<li>Biggest risk: <strong>forgetting has no memory of the
+value.</strong> <code>find_duplicate</code> and the reconcile neighbours
+read active rows only, so a value a person forgot is a direct add the
+next time someone states it, and a correction in one channel leaves the
+same fact live in another
+(<code>src/icelake/adapters/sqlite/store_facts.py:190-195</code>,
+<code>src/icelake/ingest/reconcile.py:225-232</code>).</li>
+<li>Second risk: <code>dm_history</code> skips manual writes, every
+reinforcement and all three maintenance retirements, and three of its
+six declared kinds have no producer although the changelog and
+<code>forget</code>'s docstring rely on them; <code>valid_from</code> is
+the write time on every path, so <code>as_of</code> recall answers what
+the store believed.</li>
+<li>Most reusable component: <code>AudienceGate</code> and
+<code>source_channels</code> in <code>src/icelake/permissions.py</code>,
+with <code>summary_source</code> and <code>summary_is_valid</code> in
+<code>src/icelake/consolidation/validity.py</code>.</li>
+<li>Maturity impression: MIT; 21,610 lines of Python in 108 files, 111
+commits from 24 August to 6 November 2026, version 0.7.11; 714 test
+functions in 65 files, CI on two Python versions against a MongoDB
+replica set, though the shared fixture turns the audience requirement
+off. No paper; the README's model table has no committed run output.
+Three marks.</li>
+<li>Study when: a bot serves several channels or rooms with different
+readers, and the failure that hurts is repeating something to someone
+who could not have seen it.</li>
+<li>Do not copy when: memory must be correctable so that a retracted
+value stays retracted, or auditable across automatic retirements, or
+queried in world time.</li>
 </ul>
         </article>
       </div>

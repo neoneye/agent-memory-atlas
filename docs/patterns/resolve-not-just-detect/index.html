@@ -1169,6 +1169,21 @@ over <code>/mcp</code> and asserts the winner is <code>accepted</code>
 (<code>evals/e2e/test/wave32-connectors-governance-e2e.test.ts:2929-2973</code>).
 Resolution is accountable, and the agent that contested can also settle
 it.</p>
+<p><a href="../../systems/icelake/">icelake</a> treats a missing
+judgment as a reason to retry, not to add. A candidate whose neighbour
+scores high enough goes to one batched reconcile call, and decisions
+naming an id the model was not shown are dropped
+(<code>src/icelake/ingest/reconcile.py:247-312</code>). If any collision
+then has no decision, the batch raises and stays in dead letters
+(<code>src/icelake/ingest/pipeline.py:772-775</code>). The neighbour set
+is the same member in the same source channel, and the model sees
+neighbour text without its speaker
+(<code>src/icelake/ingest/reconcile.py:225-232</code>,
+<code>:266-273</code>). So a contradiction across channels is never
+detected and both values stay live, and a third party's report can
+retire a member's own statement. <strong>Scope the collision set as
+narrowly as disclosure, and contradictions across the boundary go
+unseen.</strong></p>
 <p><a href="../../systems/causal-memory/">causal-memory</a> resolves a
 contradiction at write time with no model, in one direction. Before
 inserting an edge, the writer finds valid edges with exactly the same
