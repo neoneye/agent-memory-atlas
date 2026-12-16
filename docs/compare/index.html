@@ -22525,55 +22525,62 @@ row; no audit of mutations</td>
 </tr>
 <tr>
 <td><a href="../systems/lint-ai/"><code>lint-ai</code></a></td>
-<td>A SourceDocument: for hook capture, a short Request/Result/Affected
-paths record per Stop, PreCompact or SessionEnd; for the memory API, one
-message per row; for the workspace, one file. Claims are regex-extracted
-from its sentences at refresh</td>
-<td>Per-project directories under .lint-ai: memory for captured
-sessions, workspace-memory for indexed project files. Each holds
-pretty-printed records.json, a binary core, a segment manifest and
-Tantivy segments</td>
+<td>A SourceDocument: for Claude Code and Codex capture, one turn
+document holding every transcript message since the last capture with
+bounded tool blocks, plus a session-context document linking it; for the
+memory API, one message per row; for the workspace, one file. Claims are
+regex-extracted from its sentences at refresh</td>
+<td>Per-project directories under .membrick owned by one resident
+process: memory for captured sessions and API rows, workspace-memory for
+indexed project files. Each holds records.json, a binary core, a segment
+manifest, Tantivy segments, a staged write journal and, for the API,
+mutations.jsonl and receipts.jsonl</td>
 <td>Tantivy BM25 over a query augmented with focus terms and entities,
 per-session segment routing, temporal scoring, optional conversational
-rerank and spaCy relation facts. Superseded documents are removed from
-the candidate set before ranking unless the query reads as
-historical</td>
-<td>Automatic: lifecycle hooks capture the last user request and
-assistant result, redacted and capped at 1,500 bytes per field.
-Explicit: MCP add_memory, HTTP /add, Python Memory.add. Key phrases are
-extracted in the background</td>
-<td>HTTP and Python update, delete, supersede and expire act on rows
-owned by a user id. The agent's MCP surface has add and get only, and
-hook-captured records carry no user id, so nothing deletes them.
-Supersession is also inferred at refresh from claim chains, correction
-words and timestamps</td>
+rerank and spaCy relation facts. Superseded, expired and API-superseded
+documents are removed from the candidate set before ranking unless the
+query reads as historical</td>
+<td>Automatic: lifecycle hooks submit the transcript slice since the
+last capture to a durable resident queue with a cursor. Explicit: MCP
+add_memory, HTTP /add, Python and Node bindings. enrich_doc lets the
+agent add key phrases, headings, links, a session conclusion and an
+explicit supersession to an existing document</td>
+<td>HTTP, Python and MCP delete_memory act on rows owned by a user id;
+HTTP and Python also update, supersede and expire. Hook-captured turns
+carry no user id, so delete cannot reach them; enrich_doc can retire one
+by explicit supersession inside its semantic scope. Supersession is also
+inferred at refresh from claim chains, correction words and
+timestamps</td>
 <td>Physical per project for agent memory, with provider as an optional
-filter. memory_user_id is a keyed filter on the memory API, skipped on
-search when empty</td>
-<td>Capture and recall hooks for Claude Code, Codex, Gemini CLI, AGY and
-OpenClaw, event recording only for Muse Code, a Hermes plugin over the
-HTTP API; per-provider MCP servers with search, list_memories,
-add_memory, get_memory, a bulletin board and recording controls; a
-loopback HTTP server; Python bindings</td>
-<td>A key-phrase worker per process, backfilled synchronously at query
-time for short-lived hook processes; incremental rebuild of claims,
-relations and a temporal fact table on every refresh</td>
+filter; Claude Code and Codex turns share a project semantic scope for
+claim chaining. memory_user_id is a keyed filter on the memory API,
+skipped on search when empty</td>
+<td>Capture and recall hooks for Claude Code, Codex, Gemini CLI,
+Antigravity and OpenClaw, capture-only hooks for Muse Code, a Hermes
+plugin over the HTTP API, a RooAGI AgentFlow runtime; per-provider MCP
+servers with search, memory tools, review and feedback tools, enrich_doc
+and extension tools; a loopback-by-default HTTP server; Python and Node
+bindings</td>
+<td>A resident per project publishes staged writes every 250 ms or 512
+documents and checkpoints every 30 s; a durable transcript-capture
+worker; a key-phrase worker; incremental rebuild of claims, relations
+and the temporal fact table on every refresh</td>
 <td>A derived SemanticStatus of current, superseded, conflicted or
-historical per document, recomputed from content at refresh. Only
-superseded is filtered; conflicted is annotated on MCP search results
-and absent from hook-injected context</td>
-<td>One prepared-query executor reached by CLI, IndexStore, hook and MCP
-entries, so the supersession filter cannot be skipped by an entry point;
-history queries invert the filter; captured revision and ancestry status
-are printed beside each injected memory; an incremental relation store
-differential-tested against a full rebuild; a test that fails the build
-on a store bypass</td>
-<td>Inferred supersession suppresses only single-claim documents, so
-captured session memories are at most marked conflicted and the hook
-drops that mark; a capture that outlives the 2-second hook budget is
-abandoned; nothing can correct or delete a hook-captured record; expiry
-is filtered after ranking; the temporal fact table is rebuilt every
-refresh and read by nothing</td>
+historical per document, recomputed from content at refresh. Superseded
+is filtered before ranking; conflicted is shown on MCP search results
+and excluded from hook-injected context</td>
+<td>One prepared-query executor reached by every entry point, so the
+supersession filter cannot be skipped; history queries invert the
+filter; automatic injection excludes conflicted hits and labels the rest
+with their status; a durable capture queue independent of hook
+lifetimes; a two-direction over-suppression harness; a test that fails
+the build on a store bypass</td>
+<td>Inferred supersession retires only single-claim documents, so an
+older captured turn with one changed claim becomes conflicted and drops
+out of automatic recall whole; the over-suppression harness counts
+conflicted as safe while the hook removes it; staged adds and enrich_doc
+supersession skip mutations.jsonl; the temporal fact table has no
+shipped reader; the LoCoMo headline has no committed result file</td>
 </tr>
 <tr>
 <td><a
@@ -50649,7 +50656,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>362 of 1075:</em> <a
+<p><em>363 of 1075:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -50817,6 +50824,7 @@ href="../systems/knowl/"><code>knowl</code></a>, <a
 href="../systems/knowledge-worker/"><code>knowledge-worker</code></a>,
 <a href="../systems/leteo/"><code>leteo</code></a>, <a
 href="../systems/lethe/"><code>lethe</code></a>, <a
+href="../systems/lint-ai/"><code>lint-ai</code></a>, <a
 href="../systems/llm-memory-morditux/"><code>llm-memory-morditux</code></a>,
 <a href="../systems/llm-wiki-cli/"><code>llm-wiki-cli</code></a>, <a
 href="../systems/lobu/"><code>lobu</code></a>, <a

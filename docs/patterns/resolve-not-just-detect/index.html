@@ -476,16 +476,18 @@ an actor or a reason, and a re-extracted old value is compared only with
 visible rows, so it returns as a new candidate. <a
 href="../../systems/breadcrumbs/">breadcrumbs</a>'s forbidden-item check
 is the test that would catch the first of these.</p>
-<p><a href="../../systems/lint-ai/">Lint-AI</a> detects conflicts
-automatically and gives them nowhere to go. At every refresh a regex
-claim chain marks a document <code>Conflicted</code> when a newer claim
-on the same subject disagrees without a correction cue or a same-source
-date, and whenever an inferred replacement hits a document holding more
-than that one claim. The status is recomputed from content, so no actor
-can resolve it; it clears only when a later document or an explicit
-<code>supersedes_id</code> changes the chain. MCP search returns it per
-hit, while the hook that injects memories automatically drops it, so the
-flagged record reaches the model unmarked.</p>
+<p><a href="../../systems/lint-ai/">Membrick</a> detects conflicts
+automatically and resolves them only by exclusion. At every refresh a
+regex claim chain marks a document <code>Conflicted</code> when a later
+claim on the same subject disagrees without a correction cue or a
+same-source date, and whenever an inferred replacement hits a document
+holding more than that one claim. The status is recomputed from content,
+so no actor can resolve it; it clears only when a later document or an
+explicit <code>supersedes_id</code>, which the agent can attach through
+<code>enrich_doc</code>, changes the chain. MCP search returns it per
+hit, and the hook that injects memories automatically drops every
+conflicted hit, so a captured turn's unchanged claims leave automatic
+recall with the disputed one.</p>
 <p><a href="../../systems/ctx-open/">CTX Cognitive Version Control</a>
 shows detection with the disposition decided before anyone looks. Its
 branch merge compares every entity present on both sides, records a

@@ -3316,15 +3316,16 @@ still scores, and the verdict tool is the agent's own.
 
 **[Kimetsu](../systems/kimetsu/) is the family's event-sourced member: one Rust binary, one SQLite file per project, and a log that the tables are rebuilt from.** Lessons arrive through MCP tools, a SessionEnd distiller and pack import, and a model-free broker — FTS5, optional BGE-small cosine, two-hop graph expansion, abstention floors — injects them on every prompt. A correction keeps each revision and resets the evidence tied to the old text, and a citation credits only the revision the model was shown. What is weak is who holds the gates: accept, reject, invalidate and conflict-resolve are agent tools, open by default, and the producer's own confidence decides whether a lesson waits for review. Conflict decisions do not replicate through sync.
 
-**[Lint-AI](../systems/lint-ai/) decides what is still true at query time, and
-decides it well only for one-claim documents.** A Rust layer whose hooks capture
-each coding-agent turn into a project-local Tantivy store, it extracts claims by
-regex at every refresh, chains them by subject, and removes a superseded
-document from the candidate set before ranking on every entry point, returning
-it labelled when a query asks about history. The policy hides a document only
-when that document is the superseded claim and nothing else, so a captured
-*Request/Result* record is at most marked conflicted — and the hook that injects
-it drops the mark. The agent cannot delete or supersede what it captured.
+**[Membrick](../systems/lint-ai/), formerly Lint-AI, decides what is current at
+query time, and retires a captured turn whole or not at all.** A Rust layer
+whose hooks capture each coding-agent turn into a project-local Tantivy store
+owned by one resident process, it extracts claims by regex at every refresh,
+chains them by subject, and removes a superseded document from the candidate
+set before ranking on every entry point, returning it labelled when a query
+asks about history. A captured turn holds many claims, so an inferred
+replacement marks it conflicted, and the hooks drop every conflicted hit from
+automatic context. Delete cannot reach a capture; `enrich_doc` can retire one
+explicitly, and leaves no audit entry.
 
 **[nano-brain](../systems/nano-brain/) builds careful hybrid search over a document store that cannot demote anything it holds.** A self-hosted Go MCP server over PostgreSQL and pgvector, it keeps agent-written notes, LLM summaries of harvested OpenCode, Claude Code and Pi sessions, and indexed code in one `documents` table keyed by workspace. BM25 and vector legs run in parallel, fuse by RRF and take a 30% recency weight. `supersedes` is a pointer no search reads, a deleted session summary is regenerated on the next 120-second harvest, and `memory_ticket` reads sessions from every workspace. The hybrid search's OR fallback drops the time window and tags the caller asked for, while `memory_search`'s copy of the same fallback is guarded against exactly that.
 

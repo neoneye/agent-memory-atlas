@@ -17,7 +17,7 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 522 |
+| Repositories with an auto-run surface (`RUNS`) | 523 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 475 |
 | Repositories with build-time execution (`EXEC`) | 762 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
@@ -273,6 +273,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`light-mem`](../../content/systems/light-mem.md) | `.claude-plugin/`, `.claude/settings.json`, `.github/copilot-instructions.md` |
 | [`lindahaviv-second-brain`](../../content/systems/lindahaviv-second-brain.md) | `.claude/settings.json` |
 | [`linggen-memory`](../../content/systems/linggen-memory.md) | `.claude-plugin/`, `plugins/linggen/.claude-plugin/plugin.json`, `plugins/linggen/.mcp.json`, `plugins/linggen/hooks/`, `plugins/linggen/hooks/hooks.json` |
+| [`lint-ai`](../../content/systems/lint-ai.md) | `server.json` |
 | [`llm-wiki-memory`](../../content/systems/llm-wiki-memory.md) | `.cursor/rules/` |
 | [`llm-wiki-v2`](../../content/systems/llm-wiki-v2.md) | `server.json` |
 | [`llmslim`](../../content/systems/llmslim.md) | `.claude-plugin/`, `plugins/llmslim/.claude-plugin/plugin.json`, `plugins/llmslim/.mcp.json`, `server.json` |

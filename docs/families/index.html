@@ -10910,17 +10910,18 @@ who holds the gates: accept, reject, invalidate and conflict-resolve are
 agent tools, open by default, and the producer's own confidence decides
 whether a lesson waits for review. Conflict decisions do not replicate
 through sync.</p>
-<p><strong><a href="../systems/lint-ai/">Lint-AI</a> decides what is
-still true at query time, and decides it well only for one-claim
-documents.</strong> A Rust layer whose hooks capture each coding-agent
-turn into a project-local Tantivy store, it extracts claims by regex at
-every refresh, chains them by subject, and removes a superseded document
-from the candidate set before ranking on every entry point, returning it
-labelled when a query asks about history. The policy hides a document
-only when that document is the superseded claim and nothing else, so a
-captured <em>Request/Result</em> record is at most marked conflicted —
-and the hook that injects it drops the mark. The agent cannot delete or
-supersede what it captured.</p>
+<p><strong><a href="../systems/lint-ai/">Membrick</a>, formerly Lint-AI,
+decides what is current at query time, and retires a captured turn whole
+or not at all.</strong> A Rust layer whose hooks capture each
+coding-agent turn into a project-local Tantivy store owned by one
+resident process, it extracts claims by regex at every refresh, chains
+them by subject, and removes a superseded document from the candidate
+set before ranking on every entry point, returning it labelled when a
+query asks about history. A captured turn holds many claims, so an
+inferred replacement marks it conflicted, and the hooks drop every
+conflicted hit from automatic context. Delete cannot reach a capture;
+<code>enrich_doc</code> can retire one explicitly, and leaves no audit
+entry.</p>
 <p><strong><a href="../systems/nano-brain/">nano-brain</a> builds
 careful hybrid search over a document store that cannot demote anything
 it holds.</strong> A self-hosted Go MCP server over PostgreSQL and

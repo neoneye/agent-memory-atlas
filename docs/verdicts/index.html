@@ -28655,44 +28655,45 @@ href="../systems/lint-ai/"><code>lint-ai</code></a></h3>
 one executor every entry point reaches, and invert it for
 history.</strong> <code>semantic_allowed_doc_ids</code> intersects the
 current-state set with the caller's filters before the index is queried,
-so a replaced document never takes a top-k slot; a query containing
-<em>"history"</em>, <em>"previously"</em> or <em>"timeline"</em> keeps
-it and relabels it <code>Historical</code>. CLI,
-<code>IndexStore</code>, hooks and MCP all reach the same
+so a replaced document never takes a top-k slot; a query that reads as
+historical keeps it and relabels it <code>Historical</code>. CLI, hooks,
+MCP and the HTTP API all reach
 <code>execute_prepared_on_snapshot_parts</code>, and
 <code>no_store_bypass.rs</code> fails the build if new code goes around
 the service.</li>
-<li>Biggest risk: <strong>the headline mechanism does not reach what the
-hooks capture.</strong> Inferred supersession marks a document
-<code>Superseded</code> only when its non-heading text is exactly the
-replaced claim; a captured turn is a multi-line <em>Request/Result</em>
-record, so it becomes <code>Conflicted</code> and stays retrievable. The
-MCP payload carries that status; the hook's injected block, which is the
-automatic path, does not.</li>
+<li>Biggest risk: <strong>the headline mechanism retires a captured turn
+whole or not at all.</strong> Inferred supersession marks a document
+<code>Superseded</code> only when its text is exactly the replaced
+claim; a captured turn holds many claims, so it becomes
+<code>Conflicted</code>, and the hooks drop every conflicted hit from
+automatic context, unchanged claims included. The over-suppression
+harness counts <code>Conflicted</code> as a safe outcome.</li>
 <li>Most reusable component: <code>src/query_plan.rs</code> —
 <code>PreparedQuery::semantic_allowed_doc_ids</code> and
-<code>annotate_semantic_results</code>, under 60 lines that turn a
-per-document status into a pre-ranking filter plus a history override,
-independent of how the status is derived.</li>
-<li>Second risk: <strong>captured memory has no correction path and can
-be lost at capture.</strong> Hook records carry no
-<code>memory_user_id</code>, and every API mutation requires one, so
-nothing deletes or supersedes them; the agent's MCP surface has add and
-get only. A capture still waiting on the 10-second store lock when the
-2-second hook budget expires is abandoned as the process exits.</li>
-<li>Maturity impression: Apache-2.0, 53,420 lines of Rust outside test
-modules, 276 commits on main by 7 contributors between 5 April and 30
-September 2026, 641 Rust test functions run in CI. Two marks:
-<code>scope_enforced</code> on the memory API's user filter and
-<code>negative_eval</code> on three committed cases that assert a
-superseded document stays out after a positive control. Two memory-API
-tests cannot fail as named.</li>
+<code>annotate_semantic_results</code>, which turn a per-document status
+into a pre-ranking filter plus a history override, independent of how
+the status is derived.</li>
+<li>Second risk: <strong>the journals miss the agent's own writes and
+retirements.</strong> <code>mutations.jsonl</code> records hook captures
+and API mutations, but the resident's staged adds (MCP
+<code>add_memory</code>, HTTP <code>/add</code>) write fail-open
+receipts instead, and an <code>enrich_doc</code> supersession, the one
+agent verb that retires a captured turn, is recorded in neither.</li>
+<li>Maturity impression: Apache-2.0, about 100,000 lines of Rust outside
+test modules, 670 commits on main by 7 contributors between 5 April and
+11 December 2026, 1,354 Rust test functions run in CI. Three marks:
+<code>scope_enforced</code> on the memory API's user filter,
+<code>audit_log</code> on a content-free mutation journal, and
+<code>negative_eval</code> on suppression cases with positive controls
+and a two-direction harness. <code>bitemporal</code> is withheld: the
+temporal fact table keeps a separate record time, but only public Rust
+methods and tests read it.</li>
 <li>Study when: you want current-state retrieval over curated decision
-files without a model call, or a worked example of revision-and-ancestry
-provenance printed beside each injected memory.</li>
-<li>Do not copy when: your memories are multi-sentence session records,
-the agent must be able to retract what it stored, or the model needs to
-see which injected memories conflict.</li>
+files without a model call, or a hook capture queue that outlives the
+hook process.</li>
+<li>Do not copy when: your memories are multi-sentence session records
+you want corrected claim by claim, or every retirement must leave an
+audit entry.</li>
 </ul>
 <h3 id="autobot-ai"><a
 href="../systems/autobot-ai/"><code>autobot-ai</code></a></h3>

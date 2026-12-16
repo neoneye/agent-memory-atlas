@@ -288,15 +288,16 @@ reason, and a re-extracted old value is compared only with visible rows, so it
 returns as a new candidate. [breadcrumbs](../../systems/breadcrumbs/)'s
 forbidden-item check is the test that would catch the first of these.
 
-[Lint-AI](../../systems/lint-ai/) detects conflicts automatically and gives
-them nowhere to go. At every refresh a regex claim chain marks a document
-`Conflicted` when a newer claim on the same subject disagrees without a
+[Membrick](../../systems/lint-ai/) detects conflicts automatically and resolves
+them only by exclusion. At every refresh a regex claim chain marks a document
+`Conflicted` when a later claim on the same subject disagrees without a
 correction cue or a same-source date, and whenever an inferred replacement hits
 a document holding more than that one claim. The status is recomputed from
 content, so no actor can resolve it; it clears only when a later document or an
-explicit `supersedes_id` changes the chain. MCP search returns it per hit, while
-the hook that injects memories automatically drops it, so the flagged record
-reaches the model unmarked.
+explicit `supersedes_id`, which the agent can attach through `enrich_doc`,
+changes the chain. MCP search returns it per hit, and the hook that injects
+memories automatically drops every conflicted hit, so a captured turn's
+unchanged claims leave automatic recall with the disputed one.
 
 [CTX Cognitive Version Control](../../systems/ctx-open/) shows detection with the disposition decided before anyone looks. Its branch merge compares every entity present on both sides, records a `DivergentChange` for each difference, and then keeps the incoming copy of every shared id and saves the merged working context before returning the list, whose summary calls the conflicts *"requiring review"*. There is no keep-current, keep-both or refuse outcome, and goals are merged without a conflict check at all. The comparison is C# record equality over list-valued fields, so after a round-trip to disk it should also flag entities that did not change — a queue that is both pre-drained and over-filled.
 
