@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1039 reports.**
+**This page covers all 1040 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9713,3 +9713,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 109,120 lines of Python in 172 modules, the memory core about 1,150 of them; 55 commits from 9 August to 10 December 2026, 52 by one author under two names; 96 unittest modules with 1,513 test functions run in CI. The README's measured comparison names a tool that is not in the tree.
 - Study when: you want reviewed, member-private preferences and lessons for a coding agent that reach the session only after adoption, with imports from Claude or Codex memory files.
 - Do not copy when: the agent that writes memory must not be able to approve it, revocation must reach every copy, or recall has to search a large store.
+
+### [`openclaw-memoria`](../systems/openclaw-memoria/)
+- Best idea: **one hard filter for every path a hidden fact could take.** `searchFacts` and the vector re-filter apply lifecycle, supersession, sensitivity and `scope_id IN` in SQL, graph neighbours go through `passesRecallHardFilters`, and `recall-leak.test.ts` hides a witnessed neighbour six ways and asserts the result is exactly the seed (`packages/core/src/storage/content.ts:451-470`, `packages/core/src/engine/memoria.ts:6505-6517`, `packages/core/test/recall-leak.test.ts:57-70`).
+- Second idea: imports that cannot publish. Transcript, ChatGPT and user-message passes insert `dormant` with a pending review item in one transaction, a separate FTS index holds only recallable rows so a queue of tens of thousands costs recall nothing, and approve and reject sit behind the admin token (`packages/core/src/migration/import-transcripts.ts:1584-1598`, `packages/core/src/storage/content-schema.ts:400-463`, `packages/daemon/src/server.ts:345-357`).
+- Biggest risk: **correction does not survive deletion.** Review rejection and `forget` hard-delete the row and keep nothing value-keyed, so the next capture can extract the same claim, active under the default mode; forgetting a replacement resets `superseded` on what it corrected (`memoria.ts:4015-4079`, `:4566-4582`).
+- Second risk: trust labels overstate agent writes. An agent's `store_fact` defaults to `source = 'manual'` and is returned as `declared`; the human `faux` verdict filters ideas and promotion but not recall; audit rows for correct, merge, pin and expiry name the user whichever token called them (`packages/core/src/engine/origin.ts:52-54`, `memoria.ts:3224-3225`).
+- Most reusable component: `passesRecallHardFilters` with `packages/core/test/recall-leak.test.ts`, and the `facts_recall_fts` migration with its guard triggers.
+- Maturity impression: Apache-2.0; 68,011 lines of TypeScript in 226 files outside the tests and a predecessor under `legacy/`; 565 commits from 25 March to 12 December 2026, 540 by one author; 189 vitest files run in CI on two operating systems and three Node versions after a strict build. No paper and no published benchmark result.
+- Study when: several assistants on one Mac should share a profile and keep private notes apart, with bulk imports held for a person.
+- Do not copy when: a rejected or forgotten claim must stay out, agent writes must be reviewed by default, or the audit must name the caller.

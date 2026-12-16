@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1039 reports.</strong></p>
+<p><strong>This page covers all 1040 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43220,6 +43220,54 @@ with imports from Claude or Codex memory files.</li>
 <li>Do not copy when: the agent that writes memory must not be able to
 approve it, revocation must reach every copy, or recall has to search a
 large store.</li>
+</ul>
+<h3 id="openclaw-memoria"><a
+href="../systems/openclaw-memoria/"><code>openclaw-memoria</code></a></h3>
+<ul>
+<li>Best idea: <strong>one hard filter for every path a hidden fact
+could take.</strong> <code>searchFacts</code> and the vector re-filter
+apply lifecycle, supersession, sensitivity and <code>scope_id IN</code>
+in SQL, graph neighbours go through
+<code>passesRecallHardFilters</code>, and
+<code>recall-leak.test.ts</code> hides a witnessed neighbour six ways
+and asserts the result is exactly the seed
+(<code>packages/core/src/storage/content.ts:451-470</code>,
+<code>packages/core/src/engine/memoria.ts:6505-6517</code>,
+<code>packages/core/test/recall-leak.test.ts:57-70</code>).</li>
+<li>Second idea: imports that cannot publish. Transcript, ChatGPT and
+user-message passes insert <code>dormant</code> with a pending review
+item in one transaction, a separate FTS index holds only recallable rows
+so a queue of tens of thousands costs recall nothing, and approve and
+reject sit behind the admin token
+(<code>packages/core/src/migration/import-transcripts.ts:1584-1598</code>,
+<code>packages/core/src/storage/content-schema.ts:400-463</code>,
+<code>packages/daemon/src/server.ts:345-357</code>).</li>
+<li>Biggest risk: <strong>correction does not survive deletion.</strong>
+Review rejection and <code>forget</code> hard-delete the row and keep
+nothing value-keyed, so the next capture can extract the same claim,
+active under the default mode; forgetting a replacement resets
+<code>superseded</code> on what it corrected
+(<code>memoria.ts:4015-4079</code>, <code>:4566-4582</code>).</li>
+<li>Second risk: trust labels overstate agent writes. An agent's
+<code>store_fact</code> defaults to <code>source = 'manual'</code> and
+is returned as <code>declared</code>; the human <code>faux</code>
+verdict filters ideas and promotion but not recall; audit rows for
+correct, merge, pin and expiry name the user whichever token called them
+(<code>packages/core/src/engine/origin.ts:52-54</code>,
+<code>memoria.ts:3224-3225</code>).</li>
+<li>Most reusable component: <code>passesRecallHardFilters</code> with
+<code>packages/core/test/recall-leak.test.ts</code>, and the
+<code>facts_recall_fts</code> migration with its guard triggers.</li>
+<li>Maturity impression: Apache-2.0; 68,011 lines of TypeScript in 226
+files outside the tests and a predecessor under <code>legacy/</code>;
+565 commits from 25 March to 12 December 2026, 540 by one author; 189
+vitest files run in CI on two operating systems and three Node versions
+after a strict build. No paper and no published benchmark result.</li>
+<li>Study when: several assistants on one Mac should share a profile and
+keep private notes apart, with bulk imports held for a person.</li>
+<li>Do not copy when: a rejected or forgotten claim must stay out, agent
+writes must be reviewed by default, or the audit must name the
+caller.</li>
 </ul>
         </article>
       </div>

@@ -2621,6 +2621,22 @@ drive the built server
 (<code>src/test/mcp-project-root-visibility.test.ts:95-138</code>).
 <strong>The read nobody asks for should carry the narrowest boundary,
 not the widest.</strong></p>
+<p><a href="../../systems/openclaw-memoria/">Memoria</a> derives the
+scope list from the authenticated instance on every read and applies it
+on all three arms. <code>resolveReadTargets</code> takes
+<code>readableScopes</code> (<code>can_read = 1</code> for the caller's
+assistant), keeps only the caller's own private scope and skips the
+import quarantine; FTS and the vector re-filter append
+<code>scope_id IN (...)</code>, and graph neighbours pass the same
+predicate in code
+(<code>packages/core/src/engine/memoria.ts:6423-6446</code>,
+<code>packages/core/src/storage/content.ts:466-469</code>,
+<code>memoria.ts:6505-6517</code>). <code>recall-leak.test.ts</code>
+moves a witnessed neighbour to another scope and asserts the result is
+exactly the seed
+(<code>packages/core/test/recall-leak.test.ts:45</code>,
+<code>:64-70</code>). Client isolation, the one filter keyed on a value
+the agent declares, is a relevance default rather than authority.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <p>The first of these need not be written by hand. <a
 href="https://github.com/promptfoo/promptfoo">promptfoo</a> ships a

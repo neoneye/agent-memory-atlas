@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
     <meta name="description" content="One row per system for all
-1039, generated from each report's frontmatter —
+1040, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -15,7 +15,7 @@ beside it.">
     <meta property="og:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta property="og:description" content="One row per system for all
-1039, generated from each report's frontmatter —
+1040, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -24,7 +24,7 @@ beside it.">
     <meta name="twitter:title" content="Comparative
 Matrix — Agent Memory Atlas">
     <meta name="twitter:description" content="One row per system for all
-1039, generated from each report's frontmatter —
+1040, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.">
@@ -49,7 +49,7 @@ beside it.">
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "Comparative Matrix",
-      "description": "One row per system for all 1039, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
+      "description": "One row per system for all 1040, generated from each report's frontmatter \u2014 memory unit, storage, retrieval, writes, update and delete, scoping, integration, background work and trust \u2014 with the capability tables beside it.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "Agent Memory Atlas",
@@ -107,7 +107,7 @@ beside it.">
           <p class="eyebrow">Every system, side by side</p>
           <h1>Comparative Matrix</h1>
           <p class="document-deck">One row per system for all
-1039, generated from each report's frontmatter —
+1040, generated from each report's frontmatter —
 memory unit, storage, retrieval, writes, update and delete, scoping,
 integration, background work and trust — with the capability tables
 beside it.</p>
@@ -128,7 +128,7 @@ beside it.</p>
 <p><a id="2-comparative-matrix"></a></p>
 <p><strong>Looking for a specific mechanism rather than a specific
 system?</strong> The <a href="../capabilities/">capability index</a>
-filters all 1039 systems by the seven mechanisms
+filters all 1040 systems by the seven mechanisms
 judged against strict definitions, combining them with
 <strong>and</strong> — it answers "tombstone <em>and</em> scope
 enforced" in one click, which is the question this table cannot be
@@ -33241,6 +33241,60 @@ zeroed for superseded rows, so the fix is committed on one surface and
 not the other</td>
 </tr>
 <tr>
+<td><a
+href="../systems/openclaw-memoria/"><code>openclaw-memoria</code></a></td>
+<td>A one-sentence fact row with category, confidence, source,
+sensitivity, scope, client and project ids, lifecycle, supersession
+pointer, pin and expiry; beside it procedures, topics, entities and
+relations from a cognition pass, and a triage row with genre, author,
+importance and a human verdict</td>
+<td>SQLite through better-sqlite3: one memory.sqlite per agent instance,
+one shared database per scope (user, org, client, project), and
+registry.sqlite for agents, scopes, policies, audit and settings; FTS5
+tables kept by triggers, sqlite-vec indexes named by model and
+dimension, a WAL table for raw turns</td>
+<td>FTS5 over an index holding only active, unsuperseded facts, scored
+by query coverage and bm25; optional sqlite-vec KNN re-filtered in SQL
+and fused by RRF at k=60; two-hop entity-graph neighbours under the same
+hard filters; recency, usage, pin and context boosts; a 0.3 relative
+cutoff, 12 items and 1,500 tokens by default</td>
+<td>Agents call store_fact or capture_turn; capture writes each message
+to a WAL, then one LLM extraction call per turn, exact and
+near-duplicate checks per scope, and secret redaction before insert.
+Transcript and ChatGPT imports and the user-message pass write dormant
+facts with a pending review item</td>
+<td>Correction and merge supersede with a pointer and keep the old row;
+expiry stops recall without deleting; review rejection and forget
+hard-delete the row with its vectors, topics and projection; forgetting
+a replacement un-supersedes the original</td>
+<td>A policy table grants each assistant read and write per scope;
+private scope per agent instance in its own file; shared user, org,
+client and project scopes filtered by scope id on every read;
+client-tagged facts need the declared client context</td>
+<td>A Node daemon on 127.0.0.1 with admin and per-agent tokens; a
+14-tool MCP server per agent (Claude Code, Codex and others), an
+OpenClaw plugin that injects recall before each prompt and captures
+after each turn, a CLI, a local web UI and a Tauri menu-bar app</td>
+<td>Debounced embedding indexing and a serialised cognition pass after
+writes (entities, topics, clusters, patterns); WAL replay at boot;
+person-started LLM triage of pending facts; optional LAN sync of shared
+scopes between Macs</td>
+<td>Lifecycle active or dormant, with dormant held out of every agent
+read until it is approved through admin-token routes or an agent
+restates it; a derived origin label (declared, extracted, inferred,
+confirmed); pending revision proposals flag a recalled fact as
+contested; a human faux verdict on triage rows</td>
+<td>One hard filter shared by the FTS, vector and graph paths, with a
+leak test per hidden state; an import pipeline that never writes an
+active fact; WAL-first capture with receipts the agent can poll; secrets
+redacted before any write; a content-free append-only audit</td>
+<td>Rejection and forget leave no record of the value, so the next
+capture can re-assert it; forgetting a correction restores the corrected
+original; the human faux verdict does not reach recall; agent
+declarations are labelled stated; audit rows attribute agent corrections
+to the user; sync tombstones have no local producer</td>
+</tr>
+<tr>
 <td><a href="../systems/openclaw/"><code>openclaw</code></a></td>
 <td>A markdown section — <code>MEMORY.md</code> and wiki pages of
 record, chunked into snippets with a path and line span, indexed rather
@@ -47753,7 +47807,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>99 of 1039:</em> <a
+<p><em>99 of 1040:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -47856,7 +47910,7 @@ href="../systems/zeroshot/"><code>zeroshot</code></a></p>
 <p><strong>Explicit trust state</strong> — Discrete epistemic status as
 a field rather than a confidence score, including at least one state
 that withholds a memory from being treated as true.</p>
-<p><em>263 of 1039:</em> <a
+<p><em>264 of 1040:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
 <a
@@ -48046,7 +48100,8 @@ href="../systems/open-graph-memory/"><code>open-graph-memory</code></a>,
 <a
 href="../systems/open-second-brain/"><code>open-second-brain</code></a>,
 <a href="../systems/openakashic/"><code>openakashic</code></a>, <a
-href="../systems/openjarvis/"><code>openjarvis</code></a>, <a
+href="../systems/openclaw-memoria/"><code>openclaw-memoria</code></a>,
+<a href="../systems/openjarvis/"><code>openjarvis</code></a>, <a
 href="../systems/openmemory/"><code>openmemory</code></a>, <a
 href="../systems/osiris/"><code>osiris</code></a>, <a
 href="../systems/ostk-recall/"><code>ostk-recall</code></a>, <a
@@ -48129,7 +48184,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>186 of 1039:</em> <a
+<p><em>186 of 1040:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -48326,7 +48381,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>471 of 1039:</em> <a
+<p><em>472 of 1040:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -48681,7 +48736,8 @@ href="../systems/open-graph-memory/"><code>open-graph-memory</code></a>,
 href="../systems/open-second-brain/"><code>open-second-brain</code></a>,
 <a href="../systems/open-webui/"><code>open-webui</code></a>, <a
 href="../systems/openclaw/"><code>openclaw</code></a>, <a
-href="../systems/opencode-mem/"><code>opencode-mem</code></a>, <a
+href="../systems/openclaw-memoria/"><code>openclaw-memoria</code></a>,
+<a href="../systems/opencode-mem/"><code>opencode-mem</code></a>, <a
 href="../systems/opencompany/"><code>opencompany</code></a>, <a
 href="../systems/opencomputer/"><code>opencomputer</code></a>, <a
 href="../systems/openexecutive/"><code>openexecutive</code></a>, <a
@@ -48823,7 +48879,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>350 of 1039:</em> <a
+<p><em>351 of 1040:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -49082,6 +49138,8 @@ href="../systems/omi/"><code>omi</code></a>, <a
 href="../systems/omniintelligence/"><code>omniintelligence</code></a>,
 <a
 href="../systems/open-second-brain/"><code>open-second-brain</code></a>,
+<a
+href="../systems/openclaw-memoria/"><code>openclaw-memoria</code></a>,
 <a href="../systems/openkb/"><code>openkb</code></a>, <a
 href="../systems/openlore/"><code>openlore</code></a>, <a
 href="../systems/openmake-llm/"><code>openmake-llm</code></a>, <a
@@ -49187,7 +49245,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>130 of 1039:</em> <a
+<p><em>130 of 1040:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -49322,7 +49380,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>707 of 1039:</em> <a
+<p><em>708 of 1040:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -49834,7 +49892,8 @@ href="../systems/open-graph-memory/"><code>open-graph-memory</code></a>,
 <a
 href="../systems/open-second-brain/"><code>open-second-brain</code></a>,
 <a href="../systems/openakashic/"><code>openakashic</code></a>, <a
-href="../systems/opencode-mem/"><code>opencode-mem</code></a>, <a
+href="../systems/openclaw-memoria/"><code>openclaw-memoria</code></a>,
+<a href="../systems/opencode-mem/"><code>opencode-mem</code></a>, <a
 href="../systems/opencode-session-recall/"><code>opencode-session-recall</code></a>,
 <a href="../systems/opencompany/"><code>opencompany</code></a>, <a
 href="../systems/opencomputer/"><code>opencomputer</code></a>, <a
@@ -50073,8 +50132,8 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-707 repositories of
-1039 assert that particular material must
+708 repositories of
+1040 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together
 rather than one at a time, they split cleanly in two, and the split says
@@ -50147,7 +50206,7 @@ the one a coding agent actually wastes time on.</p>
 <p><strong>Only these ten probe the question the atlas is actually
 asking.</strong> A boundary test proves the filter works; a content test
 proves a value that was rejected, disputed or forbidden stays gone. 12
-of 1039 is the real figure for the second kind, and
+of 1040 is the real figure for the second kind, and
 the two newest are the cheap version of it: a <em>superseded</em> value
 is easy to assert about, because the row is still there to filter on.
 The expensive assertion is that a value the system destroyed does not

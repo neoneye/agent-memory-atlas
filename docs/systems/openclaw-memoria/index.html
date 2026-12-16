@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local multi-agent memory daemon
+for macOS: per-agent and shared SQLite scopes, hybrid recall under one
+hard filter, and imported memories held for review.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Memoria — Agent Memory Atlas">
+    <meta property="og:description" content="A local multi-agent memory
+daemon for macOS: per-agent and shared SQLite scopes, hybrid recall
+under one hard filter, and imported memories held for review.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Memoria — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local multi-agent memory
+daemon for macOS: per-agent and shared SQLite scopes, hybrid recall
+under one hard filter, and imported memories held for review.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Memoria — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Memoria",
+      "description": "A local multi-agent memory daemon for macOS: per-agent and shared SQLite scopes, hybrid recall under one hard filter, and imported memories held for review.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">One local daemon, one database per agent,
+and a review queue an agent can still close</p>
+          <h1>Memoria</h1>
+          <p class="document-deck">A local multi-agent memory daemon for
+macOS: per-agent and shared SQLite scopes, hybrid recall under one hard
+filter, and imported memories held for review.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Primo-Studio/openclaw-memoria">
+              <span>Source</span>
+              <strong>Primo-Studio/openclaw-memoria</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Primo-Studio/openclaw-memoria/commit/99baf09f4112d84a3deb2c1514dcb3963dd4238f" title="99baf09f4112d84a3deb2c1514dcb3963dd4238f">
+              <span>Analyzed revision</span>
+              <code>99baf09f…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Primo-Studio--openclaw-memoria" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Primo-Studio--openclaw-memoria</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE (Primo Studio), agreeing with every package.json; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>68,011
+lines of TypeScript in 226 files under packages/*/src, excluding UI
+translations; the engine is packages/core (39,019 lines), whose
+src/engine/memoria.ts alone is 6,748; a frozen predecessor plugin sits
+under legacy/</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>565
+commits from 25 March to 12 December 2026 on memoria-v1, 540 of them by
+Hello-Primo under two spellings; package version 0.1.0, OpenClaw adapter
+4.0.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>189
+vitest files (38,340 lines, about 1,880 cases) under packages/*/test,
+run in CI on Ubuntu and macOS across Node 20, 22 and 24 after a strict
+build and before a daemon boot test</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Memoria is a local memory service for several assistants on one Mac.
+One Node daemon owns a SQLite database per agent instance and one per
+shared scope. Claude Code, Codex and others reach it through an MCP
+server, and OpenClaw through a hook plugin. The notable part is the read
+path. One set of hard filters, covering scope, lifecycle, sensitivity,
+expiry and client, is applied to full-text hits, vector hits and graph
+neighbours alike. A committed test hides a neighbour six ways and
+asserts the exact result. The weak part is correction. Rejecting or
+forgetting a memory deletes the row and keeps nothing of its value, and
+forgetting a correction brings back the fact it corrected.</p>
+<p>The README describes this as V3, a rebuild of an earlier OpenClaw
+plugin kept under <code>legacy/</code> since 10 June 2026. Code comments
+and the design documents under <code>docs/v3/</code> are in French. The
+installer and the launchd integration are macOS only.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <strong>fact</strong>: one self-contained sentence with
+a category, a confidence, a source and a scope. A model extracts it from
+conversation, an agent declares it, or an import brings it in from
+transcripts. Procedures, topics, entities, relations and clusters are
+derived from facts by a background cognition pass. They are not separate
+beliefs.</p>
+<p><strong>How a fact becomes one.</strong> The global capture mode
+decides (<code>packages/core/src/engine/memoria.ts:1388-1398</code>).
+Under <code>auto-private</code>, the default (<code>:5086-5090</code>),
+an agent's declaration and a captured turn's extraction are inserted
+<code>active</code> and recallable at once. Under
+<code>review-first</code> they are inserted <code>dormant</code> with a
+<code>pending</code> item in <code>memory_import_items</code>
+(<code>:3911-3921</code>). Under <code>incognito</code> nothing is
+written. Transcript and ChatGPT imports, and the pass over the user's
+own messages, always write <code>dormant</code> whatever the mode
+(<code>packages/core/src/migration/import-transcripts.ts:70-71</code>,
+<code>:1584-1598</code>; <code>memoria.ts:6000-6006</code>).</p>
+<p><strong>What <code>dormant</code> means.</strong> The column is
+CHECK-constrained to <code>active</code>, <code>dormant</code> or
+<code>archived</code>
+(<code>packages/core/src/storage/content-schema.ts:53</code>), and
+<code>dormant</code> is documented as awaiting review
+(<code>packages/core/src/storage/content.ts:79</code>). Every agent read
+requires <code>active</code>. A person moves a dormant fact to
+<code>active</code> through the Review or Triage screen, or rejects it,
+which hard-deletes it (<code>memoria.ts:4015-4079</code>).
+<code>archived</code> is written only when a synced tombstone arrives
+(<code>content.ts:419-429</code>).</p>
+<p><strong>How a fact stops being one.</strong> Four ways, and one way
+back.</p>
+<ul>
+<li><em>Supersession.</em> <code>correctFact</code> inserts the new text
+and sets <code>superseded = 1</code> and <code>superseded_by</code> on
+the old row, keeping it (<code>memoria.ts:3205-3216</code>).
+<code>mergeFacts</code> does the same for duplicates. Accepting a
+revision proposal does it for a contradiction.</li>
+<li><em>Expiry.</em> A past <code>expires_at</code> zeroes the recall
+score (<code>packages/core/src/engine/scoring.ts:57-59</code>).</li>
+<li><em>Rejection and forget.</em> Both hard-delete the row, its
+vectors, topics and map position (<code>content.ts:514-536</code>).</li>
+<li><em>Not by age.</em> No local path moves an active fact to
+<code>dormant</code> or <code>archived</code> (Recorded searches), and
+recency has a floor of 0.15 (<code>scoring.ts:24</code>,
+<code>:61</code>). Feedback moves <code>relevance_weight</code> between
+0.3 and 1.6, which ranks.</li>
+<li><em>The way back.</em> Forgetting a replacement resets
+<code>superseded</code> on every row that pointed to it
+(<code>memoria.ts:4566-4580</code>). A corrected fact returns.</li>
+</ul>
+<p><strong>Labels that rank or warn, and do not filter.</strong>
+<code>origin</code> is derived on read from <code>source</code>,
+<code>fact_type</code> and usage: <code>declared</code>,
+<code>extracted</code>, <code>inferred</code> or <code>confirmed</code>
+(<code>packages/core/src/engine/origin.ts:36-56</code>). A pending
+revision proposal marks a recalled fact <code>contested</code> with its
+replacement id (<code>memoria.ts:6457</code>). A human <code>faux</code>
+verdict on a fact's triage row
+(<code>packages/core/src/triage/schema.ts:57</code>) removes it from
+<code>memoria_ideas</code>, from promotion and from team sharing, and
+leaves it in <code>memoria_recall</code>.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — How a Memoria fact enters recall, waits for a person, and leaves it; a forgotten correction restores what it corrected</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: How a Memoria fact enters recall, waits for a person, and leaves it; a forgotten correction restores what it corrected
+flowchart TD
+  subgraph IN[&quot;Writers&quot;]
+    direction TB
+    agent[&quot;Agent: store_fact,&lt;br/&gt;capture_turn&quot;]
+    imp[&quot;Transcript, ChatGPT&lt;br/&gt;and user-message passes&quot;]
+    agent ~~~ imp
+  end
+  agent --&gt; mode{&quot;Capture mode&quot;}
+  mode --&gt;|&quot;auto-private&lt;br/&gt;(default)&quot;| active
+  mode --&gt;|&quot;review-first&quot;| dormant
+  mode --&gt;|&quot;incognito&quot;| none[&quot;Nothing written&quot;]
+  imp --&gt; dormant[&quot;dormant fact&lt;br/&gt;+ pending review item&quot;]
+  dormant --&gt; gate{&quot;Admin token only:&lt;br/&gt;Review or Triage screen&quot;}
+  gate --&gt;|&quot;approve or promote&quot;| active[&quot;active fact&quot;]
+  gate --&gt;|&quot;reject&quot;| gone[&quot;Hard delete&lt;br/&gt;no value kept&quot;]
+  active --&gt; recall[&quot;Recall: FTS + vector&lt;br/&gt;+ graph, one hard filter&quot;]
+  dormant -.-&gt;|&quot;never read&quot;| recall
+  active --&gt; fix[&quot;Correct or merge:&lt;br/&gt;superseded pointer&quot;]
+  fix --&gt; forget[&quot;Forget the&lt;br/&gt;replacement&quot;]
+  forget --&gt;|&quot;resets superseded&quot;| active
+  gone -.-&gt;|&quot;next capture can&lt;br/&gt;extract it again&quot;| mode</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Seven packages in one npm workspace. <code>@memoria/core</code> is
+the engine. It opens the databases and runs capture, recall, cognition,
+triage, import, secrets and sync. <code>@memoria/daemon</code> is the
+one process that holds the databases. It serves HTTP on
+<code>127.0.0.1</code> with a singleton lock, and its writes are
+serialised because better-sqlite3 is synchronous on one thread
+(<code>packages/daemon/src/server.ts:1-12</code>).
+<code>@memoria/mcp</code> is a stdio MCP server per agent that relays to
+the daemon. <code>@memoria/cli</code>, <code>@memoria/web</code> (React
+and shadcn/ui, served by the daemon under <code>/ui/</code>), the
+OpenClaw adapter and a Tauri menu-bar app under
+<code>apps/desktop</code> are clients.</p>
+<p><strong>Storage.</strong> <code>registry.sqlite</code> holds
+governance only: users, assistants and instances, organisations,
+projects, scopes, the per-assistant scope policy, pairings, audit,
+settings and sync peers
+(<code>packages/core/src/storage/registry-schema.ts:8-155</code>). Each
+agent instance has <code>assistants/&lt;id&gt;/memory.sqlite</code>, and
+each shared scope has <code>shared/&lt;scope&gt;.sqlite</code>
+(<code>content-schema.ts:1-17</code>). Facts carry FTS5 tables
+maintained by triggers. A second FTS5 table,
+<code>facts_recall_fts</code>, indexes only active, unsuperseded rows
+(<code>content-schema.ts:400-463</code>). Vectors live in an
+<code>embeddings</code> table keyed by model and dimensions, and in
+sqlite-vec indexes named per model.</p>
+<p><strong>Auth.</strong> Three levels (<code>server.ts:345-357</code>).
+<code>/v1/health</code> and pairing completion are open.
+<code>/v1/admin/*</code> needs the admin token, regenerated at each
+daemon start and written to <code>daemon.json</code> with mode 600
+(<code>packages/daemon/src/state.ts:35-43</code>).
+<code>/v1/memory/*</code> needs an instance token issued at pairing and
+stored hashed. The daemon refuses non-loopback <code>Host</code> and
+foreign <code>Origin</code> headers.</p>
+<p><strong>Sync.</strong> Shared scopes can sync between Macs, hub and
+spoke, over the LAN with per-peer tokens, nonces and last-writer-wins by
+origin machine and revision
+(<code>packages/core/src/sync/engine.ts</code>, <code>merge.ts</code>).
+Only active, normal-sensitivity facts without a client travel
+(<code>sync/engine.ts:528-534</code>, <code>:1086-1096</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>A Mac with Node 20 or newer. The README's installer is one
+<code>curl … | sh</code> that installs packages, registers a launchd
+agent and opens the UI. <code>better-sqlite3</code> and
+<code>sqlite-vec</code> ship prebuilt. Storing a declared fact needs no
+key. Extracting facts from conversation needs an LLM: OpenAI, Anthropic,
+OpenRouter, Ollama or LM Studio. Without one, captured turns stay in the
+WAL and nothing is extracted. Everything is local SQLite, readable with
+<code>sqlite3</code>, and <code>memoria export</code> writes Markdown.
+Per the README, two test files need the logged-in user's Keychain and a
+quiet machine.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Declare.</strong> MCP <code>memoria_store_fact</code> →
+<code>POST /v1/memory/store_fact</code>
+(<code>server.ts:1516-1533</code>) → <code>Memoria.declareFact</code>
+(<code>memoria.ts:1388-1398</code>) → <code>storeFactInternal</code>
+(<code>:1415-1557</code>). That function resolves the target scope. It
+refuses another agent's private scope, checks <code>can_write</code> or
+the team-space guards, and redacts secrets into the vault before
+anything is stored (<code>:1440-1468</code>). It deduplicates by
+normalised hash within the scope, inserts, quarantines in the same
+transaction when asked, audits <code>store_fact</code>, and schedules
+embeddings and cognition (<code>:1530-1556</code>).</p>
+<p><strong>Capture.</strong> <code>memoria_capture_turn</code> or the
+OpenClaw <code>agent_end</code> hook → <code>captureTurn</code>
+(<code>memoria.ts:1998-2033</code>) → <code>CapturePipeline</code>
+(<code>packages/core/src/engine/capture.ts</code>). Each message is
+redacted and appended to <code>wal_buffer</code> before any model call.
+One extraction call per turn returns JSON facts
+(<code>capture.ts:106-112</code>), and each goes through
+<code>storeCaptured</code> with near-duplicate matching on
+(<code>memoria.ts:3896-3903</code>). The agent gets <code>wal_ids</code>
+and can poll <code>memoria_capture_status</code>.</p>
+<p><strong>Import.</strong> <code>importTranscripts</code>,
+<code>importChatGpt</code> and the user-message pass
+(<code>packages/core/src/triage/user-messages.ts</code>) extract windows
+of past conversations. They record each window's text hash in
+<code>transcript_window_state</code>, so a window is extracted once, and
+write dormant facts with provenance in <code>memory_sources</code> and
+<code>memory_import_items</code>
+(<code>import-transcripts.ts:1584-1598</code>).</p>
+<p><strong>Recall.</strong> <code>POST /v1/memory/recall</code> →
+<code>recallSemantic</code> (<code>memoria.ts:1664-1693</code>) →
+<code>performRecall</code> (<code>:1715-1991</code>).
+<code>resolveReadTargets</code> (<code>:6423-6446</code>) yields each
+readable database with its scope ids. <code>searchFacts</code>
+(<code>content.ts:451-497</code>) or <code>hybridSearchFacts</code>
+(<code>packages/core/src/vector/hybrid.ts:30-106</code>) runs per
+database. Client isolation and scoring follow, then graph expansion,
+cross-database deduplication, cutoff, token budget, usage counters,
+contested labels and enrichment.</p>
+<p><strong>Review.</strong> <code>GET /v1/admin/review</code>,
+<code>POST /v1/admin/review/approve</code> and <code>/reject</code>
+(<code>server.ts:419-428</code>, <code>:856-865</code>) →
+<code>listReview</code> and <code>reviewDecision</code>
+(<code>memoria.ts:3956-4079</code>). The Triage screen promotes through
+<code>POST /v1/admin/triage/promote</code> → <code>promoteTriaged</code>
+(<code>:5699-5885</code>).</p>
+<p><strong>Correct, merge, pin, expire, forget.</strong> Agent routes
+<code>/v1/memory/correct</code>, <code>/merge</code>, <code>/pin</code>
+and <code>/expiry</code> (<code>server.ts:1552-1602</code>), with admin
+twins. <code>forget</code> is admin and CLI only
+(<code>server.ts:1171-1179</code>,
+<code>memoria.ts:4485-4596</code>).</p>
+<p><strong>Background.</strong> <code>scheduleEmbeddings</code> (250 ms
+debounce) and <code>scheduleCognition</code> (1.5 s, serialised) run
+after writes (<code>memoria.ts:1559-1605</code>). The WAL is replayed at
+boot. Cognition catch-up, triage, styles and user-message passes run on
+admin routes.</p>
+<p><strong>Tests.</strong> <code>packages/*/test</code>, 189 files. See
+section 10.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>facts</code> (<code>content-schema.ts:35-63</code>) carries
+<code>scope_id NOT NULL</code>, <code>assistant_instance_id</code>,
+<code>user_id</code>, <code>org_id</code>, <code>client_org_id</code>,
+<code>project_id</code>, <code>sensitivity</code> (<code>normal</code>,
+<code>sensitive</code>, <code>critical</code>), <code>visibility</code>,
+<code>lifecycle_state</code>, <code>superseded</code> and
+<code>superseded_by</code>, usage counters,
+<code>relevance_weight</code>, <code>created_at</code>,
+<code>updated_at</code> and <code>last_accessed_at</code>. Later
+migrations add <code>origin_machine_id</code>, <code>origin_rev</code>,
+<code>content_hash</code> and <code>deleted_at</code> for sync
+(<code>:218-221</code>), <code>pinned</code> and <code>expires_at</code>
+(<code>:281-282</code>), and <code>norm_hash</code> for indexed exact
+deduplication (<code>:331-342</code>).</p>
+<p><strong>Scopes.</strong> <code>memory_scopes.type</code> is one of
+<code>private</code>, <code>user</code>, <code>org</code>,
+<code>client</code>, <code>project</code>, <code>shared_topic</code> or
+<code>legacy_to_review</code>. <code>assistant_scope_policy</code>
+grants <code>can_read</code>, <code>can_write</code>,
+<code>can_share</code> and a secret-access level per assistant and scope
+(<code>registry-schema.ts:90-110</code>). Private scopes are per
+instance and live in the instance's own file.
+<code>legacy_to_review</code> quarantines an adopted legacy database and
+is never read by recall (<code>memoria.ts:6437-6439</code>).</p>
+<p><strong>Provenance.</strong> <code>memory_sources</code> holds an
+import's type, path and hash. <code>memory_import_items</code> links a
+source to a fact with a status of <code>pending</code>,
+<code>accepted</code>, <code>rejected</code> or <code>duplicate</code>,
+plus <code>reviewed_by</code> and <code>reviewed_at</code>
+(<code>content-schema.ts:186-207</code>). <code>fact_triage</code> adds
+genre, author, the author's evidence, conversation date, cluster,
+<code>sensible</code>, <code>secret_found</code>, <code>verdict</code>,
+model and prompt version (<code>triage/schema.ts:30-65</code>).</p>
+<p><strong>Temporal fields.</strong> <code>created_at</code>,
+<code>updated_at</code>, <code>last_accessed_at</code>,
+<code>expires_at</code> and the triage row's
+<code>conversation_at</code>. None is a validity interval.
+<code>expires_at</code> is a stop-recall date that a person or an agent
+sets.</p>
+<p><strong>Secrets.</strong> Values detected at write go to the macOS
+Keychain or an AES-256-GCM vault, and the fact keeps a
+<code>[secret:&lt;name&gt;]</code> reference
+(<code>packages/core/src/secrets/</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Lexical.</strong> <code>toFtsQuery</code> builds an OR query.
+<code>searchFacts</code> matches it against
+<code>facts_recall_fts</code> once that index is backfilled, else
+<code>facts_fts</code>. It applies <code>superseded = 0</code>,
+lifecycle, sensitivity and <code>scope_id IN (...)</code> in the same
+SQL (<code>content.ts:451-470</code>). Relevance is query-token coverage
+times <code>0.3 + 0.7 × bm25</code>, normalised per database so scores
+compare across databases (<code>:480-496</code>).</p>
+<p><strong>Vector.</strong> With an embedding provider, the query is
+embedded and sqlite-vec returns twice the limit from the index named for
+that model. The ids are re-filtered with the same SQL conditions
+(<code>hybrid.ts:45-63</code>). RRF at k=60 fuses the two lists, and
+lexical coverage modulates the result, so a vector-only hit keeps 40%
+(<code>:66-105</code>). A query the sensitive gate flags is not sent to
+the embedder. A failed embedding falls back to FTS and returns a
+<code>degraded</code> notice (<code>memoria.ts:1664-1709</code>).</p>
+<p><strong>Graph.</strong> Up to eight seeds per database expand two
+hops through entities to eight neighbours. <code>READABLE_SQL</code> in
+the expansion and <code>passesRecallHardFilters</code> afterwards apply
+the same conditions
+(<code>packages/core/src/cognition/graph.ts:149</code>,
+<code>memoria.ts:6505-6517</code>).</p>
+<p><strong>Scoring.</strong>
+<code>relevance^1.8 × recency (90-day half-life, floor 0.15) × confidence × capped usage × lifecycle × hot-tier × context boost (capped ×2) × feedback weight × procedure boost × pin boost</code>
+(<code>scoring.ts:47-104</code>). A relative cutoff of 0.3 of the top
+score keeps at least three items. The token budget then applies: 1,500
+tokens and 12 items by default, 600 tokens in the OpenClaw adapter.
+<code>dropped</code> reports what fell to cutoff, budget or limit.</p>
+<p><strong>Formatting.</strong> Flat JSON with <code>origin</code>,
+<code>matched_by</code>, topic, entities, status and revision, or
+<code>blocks</code> text grouped by topic with the newest as
+<code>now</code>. <code>memoria_brief</code> is a 30-item
+<code>blocks</code> recall.</p>
+<p><strong>Failure modes.</strong> A fact marked <code>faux</code> at
+triage still ranks in recall. A memory an agent declared is labelled
+<code>declared</code>, which the tool description renders as stated
+explicitly. Client isolation trusts the client the agent declares with
+<code>memoria_set_context</code>.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><strong>Creation.</strong> Declarations are hot path: the HTTP call
+returns after the insert. Captures write the WAL first, make one
+extraction call per turn inside the same request, and return
+<code>wal_ids</code>. A timed-out call can be checked rather than
+repeated. With no LLM reachable, entries stay pending and
+<code>doctor</code> counts them.</p>
+<p><strong>Deduplication.</strong> Exact by <code>norm_hash</code>
+within a scope, dormant rows included
+(<code>packages/core/src/engine/selective.ts:72-80</code>).
+Near-duplicate by Jaccard over FTS candidates, for capture only, since a
+correction is close to its original by construction
+(<code>:98-116</code>). An exact duplicate in another client or project
+context is a new fact. An expired exact duplicate is revived.</p>
+<p><strong>Update and delete.</strong> Correction and merge supersede
+within one database. Pin and expiry are column updates.
+<code>forget</code> hard-deletes and refuses a bulk delete without
+<code>confirm_bulk</code> (<code>memoria.ts:4485-4492</code>). The sync
+design keeps <code>forget</code> local: <em>"<code>forget</code>
+hard-delete reste une action locale explicite"</em>
+(<code>docs/v3/SYNC-INTER-MACHINES.md:436</code>).</p>
+<p><strong>Conflict.</strong> <code>RevisionEngine.propose</code> finds
+an older fact contradicted or duplicated by a newer one in the same
+scope and inserts a <code>proposed</code> row. It never supersedes on
+its own (<code>packages/core/src/cognition/revision.ts:1-33</code>).
+<code>decideRevision</code> applies or dismisses it on an admin
+route.</p>
+<p><strong>Agent-generated facts.</strong> Treated as declarations.
+Facts the cognition layer derives carry a <code>cluster:</code>,
+<code>pattern:</code>, <code>observation:</code> or
+<code>dialectic:</code> source and are labelled <code>inferred</code>
+(<code>origin.ts:36-56</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>A capture blocks its HTTP request on one LLM call. The OpenClaw
+adapter sends it fire-and-forget after <code>agent_end</code>. A new
+fact is recallable by text at once and by vector after the 250 ms
+embedding debounce and the embedding call. The cognition pass runs 1.5 s
+later and calls the extraction model per fact when one is set. No
+scheduled pass rewrites the whole store. A person starts the triage
+pass, which sends pending facts to a model. A schema comment records a
+review queue of 72,538 pending facts against 1,288 recallable on one
+installation (<code>content-schema.ts:404-410</code>). Recall returns at
+most 1,500 tokens by default. OpenClaw's
+<code>before_prompt_build</code> hook prepends up to 600 tokens to each
+prompt, ahead of the user turn and different on every turn.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><strong>MCP.</strong> <code>packages/mcp/src/serve.ts:817-1062</code>
+registers fourteen tools: <code>memoria_recall</code>,
+<code>memoria_brief</code>, <code>memoria_store_fact</code>,
+<code>memoria_capture_turn</code>, <code>memoria_correct</code>,
+<code>memoria_pin</code>, <code>memoria_set_expiry</code>,
+<code>memoria_capture_status</code>, <code>memoria_feedback</code>,
+<code>memoria_set_context</code>, <code>memoria_get_context</code>,
+<code>memoria_ideas</code>, <code>memoria_identify_interlocutor</code>
+and <code>memoria_identify_or_create_interlocutor</code>. The README
+says twelve. The descriptions tell the agent to recall before answering,
+store as soon as it learns something, report useful and noisy ids, and
+treat inferred and contested items as doubtful. No tool forgets,
+approves, rejects, shares or changes the capture mode.</p>
+<p><strong>Hooks.</strong> The OpenClaw plugin calls recall in
+<code>before_prompt_build</code> and returns
+<code>prependContext</code>. It captures only the latest turn on
+<code>agent_end</code>, which OpenClaw blocks for non-bundled plugins
+unless the installer sets <code>allowConversationAccess</code>
+(<code>packages/adapter-openclaw/src/index.ts:1-28</code>,
+<code>:718-765</code>).</p>
+<p><strong>Pairing.</strong> <code>memoria pair &lt;agent&gt;</code> or
+the UI issues a one-time code. The agent exchanges it at
+<code>/v1/pairing/complete</code> for an instance token, which the MCP
+server stores per instance.</p>
+<p><strong>Interlocutors.</strong> An agent on a messaging channel can
+identify the person it talks to by phone, e-mail or handle, and create a
+person on first contact. Recall then carries facts about that
+person.</p>
+<p>Adapting it to another agent needs only the MCP server and a pairing
+code. Automatic injection exists only for OpenClaw. Other hosts recall
+when the model calls the tool.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The read filter is one filter.</strong> The conditions that
+keep a fact out of recall are written once per path and tested together.
+<code>passesRecallHardFilters</code> exists <em>"pour qu'un chemin
+d'accès de plus ne devienne pas une fuite"</em>
+(<code>memoria.ts:6498-6504</code>). The recall route hard-codes
+<code>includeDormant: false</code>, because the flag once arrived from
+the HTTP body and let any client read pending facts
+(<code>:1742-1745</code>). Sync accepts only active facts from a peer,
+since review is local (<code>sync/engine.ts:1094-1095</code>).</p>
+<p><strong>Scope authority comes from the registry, not the
+caller.</strong> The scope list is derived from the authenticated
+instance's assistant and the policy table, and a private scope must
+carry the caller's instance id to be read or written
+(<code>memoria.ts:1444-1448</code>, <code>:6430-6436</code>). Client
+isolation is the exception. It depends on the client an agent declares,
+and an agent that declares none sees no client facts. That is a
+relevance default, not an authority check.</p>
+<p><strong>Provenance labels overstate agent writes.</strong>
+<code>factOrigin</code> returns <code>declared</code> for
+<code>source = 'manual'</code> (<code>origin.ts:52-54</code>).
+<code>storeFactInternal</code> defaults the source to
+<code>manual</code>, and the MCP tool passes none. So an agent's own
+sentence is returned as stated, the highest label, which the recall
+description defines as <em>"stated explicitly"</em>.
+<code>confirmed</code> is reached through the agent's own
+<code>memoria_feedback</code> with <code>useful</code>.</p>
+<p><strong>Audit.</strong> <code>audit_log</code> is append-only by
+construction: one INSERT, excluded from the scope-move rewrite
+(<code>packages/core/src/storage/registry.ts:230</code>), and no UPDATE
+or DELETE anywhere (Recorded searches). It holds a hashed target and
+counters, never content. Two limits follow. A row cannot say what
+changed. And <code>setPinned</code>, <code>setExpiry</code>,
+<code>correctFact</code> and <code>mergeFacts</code> write
+<code>actor_type: 'user', actor_id: 'local'</code> whichever token
+called them (<code>memoria.ts:3224-3225</code>, <code>:3269-3271</code>,
+<code>:3312-3314</code>, <code>:3346-3347</code>). All four are also on
+the agent's route list.</p>
+<p><strong>Review.</strong> The queue's resolver sits behind the admin
+token, and the agent's token cannot reach <code>/v1/admin/*</code>
+(<code>server.ts:345-357</code>). The Review screen calls
+<code>/v1/admin/review/approve</code> and <code>/reject</code>
+(<code>packages/web/src/api.ts:954-958</code>). Three limits apply.
+Under <code>auto-private</code>, the default, agent writes skip the
+queue, which then holds imports and the user-message pass. In that mode
+<code>storeFactInternal</code> activates a dormant exact duplicate and
+closes its item as accepted by <code>local</code>
+(<code>memoria.ts:1480-1482</code>, <code>:1607-1622</code>), which the
+docstring calls <em>"déclarer = confirmer"</em>
+(<code>:1402-1408</code>). And the admin token is a file readable by the
+OS user the agents run as.</p>
+<p><strong><code>human_review</code> is withheld on the second of those
+limits.</strong> The admin routes are a real door that the agent's token
+cannot open, but in the default mode an agent that writes a pending
+fact's exact text activates it and closes its review item as accepted by
+<code>local</code>. The queue can be resolved by the agent, which is the
+question the mark asks.</p>
+<p><strong>Deletion.</strong> Hard deletion removes FTS rows by trigger,
+embeddings, topics, both projection tables and every named sqlite-vec
+index (<code>content.ts:514-536</code>). It leaves the
+<code>memory_import_items</code> row, so a rejected item keeps its
+status and a dangling fact id. No local path sets
+<code>deleted_at</code>. The two writers of that column apply data
+received from a peer (<code>content.ts:381</code>, <code>:425</code>),
+so the tombstone half of sync is a receiver with no sender. Facts
+forgotten on one Mac stay on the others, as the sync document
+states.</p>
+<p><strong>Injection.</strong> Secrets are redacted before the WAL and
+before every insert. A sensitive gate keeps flagged text away from a
+cloud embedder. Several tool descriptions label recalled text as stored
+data. Nothing checks extracted facts against their source, so an
+instruction in a captured turn becomes an <code>extracted</code> fact
+under <code>auto-private</code>.</p>
+<p><strong>Withheld marks that came close.</strong></p>
+<ul>
+<li><code>tombstone</code> — withheld. Rejection and forget delete the
+row. The surviving <code>memory_import_items</code> row is keyed on a
+fact id that no longer exists, and no writer reads it.
+<code>transcript_window_state</code> stops the same window text being
+extracted twice. A new conversation stating the rejected value creates a
+new fact, active under the default mode. Forgetting a correction goes
+further and restores the corrected original
+(<code>memoria.ts:4566-4580</code>).</li>
+<li><code>bitemporal</code> — withheld. <code>expires_at</code> ends
+recall on a date a person or an agent chooses, and
+<code>fact_triage.conversation_at</code> records when something was
+said. Neither pairs with a validity start, and supersession has no time
+of its own beyond <code>updated_at</code>.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>There are 189 vitest files under <code>packages/*/test</code>, with
+about 1,880 <code>it</code> and <code>test</code> call sites. CI runs a
+strict <code>tsc</code> build, the suite and a daemon boot test on
+Ubuntu and macOS across Node 20, 22 and 24
+(<code>.github/workflows/ci.yml</code>). I did not run them. The
+README's <em>"1091 tests / 121 files"</em> is dated 28 August 2026.</p>
+<p><strong>Negative retrieval.</strong>
+<code>packages/core/test/recall-leak.test.ts</code> is the strongest
+file. A witness case shows a neighbour fact arriving through the graph
+(<code>:57-62</code>). The parametrised case hides that neighbour as
+dormant, critical, superseded, expired, out of scope or under another
+client. It asserts the result is exactly <code>[seedId]</code> and that
+the neighbour's text appears nowhere in the JSON (<code>:40-47</code>,
+<code>:64-70</code>). A second block asserts that no item, link or
+<code>via_entity</code> passes through a hidden bridge fact.
+<code>benchmark.test.ts</code> counts cross-client leaks over five
+queries and asserts zero (<code>:103-127</code>). That loop has no
+positive control of its own and would pass on empty results; sibling
+cases in the file show the same seed is recallable.</p>
+<p><strong>Review.</strong> <code>review.test.ts</code> captures into
+<code>review-first</code>, asserts the fact is dormant and absent from
+recall, approves it and asserts it appears (<code>:69-90</code>), and
+asserts rejection hard-deletes (<code>:103</code>).</p>
+<p><strong>Other coverage.</strong> Sync isolation
+(<code>sync-isolation.test.ts</code>, 865 lines), team space, review
+counts, transcript import gates, redaction patterns, secrets,
+contradiction clusters, triage passes, a recall-quality benchmark and
+HTTP contract tests.</p>
+<p><strong>Missing.</strong> No case asserts that a rejected value stays
+out after re-extraction. No case covers recall of a fact whose triage
+verdict is <code>faux</code>. No case checks the audit actor on an
+agent's correction. There is no paper and no published benchmark result.
+The benchmark file is a fixture over 47 synthetic facts.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>One predicate function for every path a hidden row could
+take.</strong> Apply it in SQL where possible and once more in code for
+rows read by id. Test it per hidden state with an exact-list assertion
+and a witness case.</li>
+<li><strong>An FTS table that indexes only recallable rows.</strong>
+Triggers keyed on lifecycle and supersession keep a large review queue
+from costing every query, and a guard on the docsize table stops a
+<code>delete</code> on an unindexed row from corrupting the counts.</li>
+<li><strong>Quarantine in the same transaction as the insert,</strong>
+so a crash cannot publish an unreviewed fact.</li>
+<li><strong>WAL before model, with receipts.</strong> Append raw turns
+before extraction, return their ids, and give the agent a status call
+instead of a retry.</li>
+<li><strong>Name the vector index by model and dimensions</strong> and
+refuse a KNN without a model, so two embedding spaces never mix.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A rejection that deletes the only record of the
+value.</strong> Keep a hash of the rejected text per scope and consult
+it in deduplication.</li>
+<li><strong>Un-superseding on delete.</strong> Forgetting a correction
+should not resurrect what the person corrected. Decide which heir a
+chain falls back to.</li>
+<li><strong>A provenance label defaulted from a column the caller does
+not set.</strong> Derive <code>declared</code> from the route, not from
+an absent <code>source</code>.</li>
+<li><strong>A human verdict stored on a side table the main read does
+not join.</strong></li>
+<li><strong>Audit actors written as literals.</strong> Pass the
+authenticated principal through.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person, or a small team on Macs, who runs several
+assistants and wants one local store with per-agent privacy and a shared
+profile. It assumes macOS, a model for extraction, and a person who
+visits the Review and Triage screens; imports can queue tens of
+thousands of facts. It is not a library to embed: the engine is one
+6,748-line class behind a daemon. Teams that need corrections to survive
+re-extraction, or deletion to reach every synced copy, would have to add
+both.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will rejection keep a value-keyed record that capture and import
+consult?</li>
+<li>Should forgetting a replacement restore the original, or leave the
+chain closed?</li>
+<li>Is the <code>faux</code> verdict meant to reach
+<code>memoria_recall</code> and <code>memoria_brief</code>?</li>
+<li>Will agent writes carry a source other than <code>manual</code>, so
+that <code>declared</code> means what the tool description says?</li>
+<li>Is a local tombstone producer planned for shared scopes, given the
+receiver exists?</li>
+<li>How large do review queues grow on installations other than the one
+the schema comments measure?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>packages/core/src/storage/content-schema.ts</code>,
+<code>registry-schema.ts</code>, <code>content.ts</code>
+(<code>searchFacts</code>, <code>hardDeleteFacts</code>,
+<code>applyTombstone</code>, <code>upsertSyncedFact</code>),
+<code>registry.ts</code> (<code>readableScopes</code>,
+<code>audit</code>),
+<code>packages/core/src/triage/schema.ts</code>.</li>
+<li><strong>Write path:</strong>
+<code>packages/core/src/engine/memoria.ts</code>
+(<code>declareFact</code>, <code>storeFactInternal</code>,
+<code>activateFact</code>, <code>quarantineForReview</code>,
+<code>correctFact</code>, <code>mergeFacts</code>, <code>forget</code>),
+<code>engine/capture.ts</code>, <code>engine/wal.ts</code>,
+<code>engine/selective.ts</code>,
+<code>migration/import-transcripts.ts</code>,
+<code>secrets/redaction.ts</code>.</li>
+<li><strong>Retrieval:</strong> <code>memoria.ts</code>
+(<code>performRecall</code>, <code>resolveReadTargets</code>,
+<code>passesRecallHardFilters</code>, <code>pendingRevisionsFor</code>),
+<code>vector/hybrid.ts</code>, <code>vector/vec-table.ts</code>,
+<code>engine/scoring.ts</code>, <code>engine/origin.ts</code>,
+<code>engine/recall-format.ts</code>,
+<code>cognition/graph.ts</code>.</li>
+<li><strong>Review and triage:</strong> <code>memoria.ts</code>
+(<code>listReview</code>, <code>reviewDecision</code>,
+<code>promoteTriaged</code>, <code>triageAgentRows</code>),
+<code>triage/service.ts</code>, <code>triage/store.ts</code>,
+<code>packages/web/src/screens/Review.tsx</code>,
+<code>Triage.tsx</code>.</li>
+<li><strong>Background:</strong> <code>cognition/index.ts</code>,
+<code>cognition/revision.ts</code>, <code>sync/engine.ts</code>,
+<code>sync/merge.ts</code>.</li>
+<li><strong>API and MCP:</strong>
+<code>packages/daemon/src/server.ts</code>, <code>state.ts</code>,
+<code>packages/mcp/src/serve.ts</code>,
+<code>packages/adapter-openclaw/src/index.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>packages/core/test/recall-leak.test.ts</code>,
+<code>benchmark.test.ts</code>, <code>review.test.ts</code>,
+<code>cross-agent.test.ts</code>,
+<code>sync-isolation.test.ts</code>.</li>
+</ul>
+<p>Read only to headers: <code>legacy/</code>, the cognition layers
+other than graph and revision, the triage prompts and passes, the LLM
+providers, the Tauri app, and the web screens other than Review.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each pattern was first
+run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E "UPDATE[[:space:]]+audit_log|DELETE[[:space:]]+FROM[[:space:]]+audit_log" -- packages apps legacy</code>
+— no match; control
+<code>git grep -n -E "INSERT[[:space:]]+INTO[[:space:]]+audit_log" -- packages</code>
+— <code>registry.ts:814</code>, the one writer.</li>
+<li><code>git grep -n "'rejected'" -- packages apps</code>, outside
+tests and UI strings — the CHECK at <code>content-schema.ts:203</code>,
+the <code>reviewDecision</code> signature and the reject route; nothing
+reads a rejected item.</li>
+<li><code>git grep -n "fact_triage" -- packages/core/src/storage packages/core/src/vector</code>
+— no match; control
+<code>git grep -c "lifecycle_state" -- packages/core/src/storage/content.ts packages/core/src/vector/hybrid.ts</code>
+— 13 and 1.</li>
+<li><code>git grep -n -E "SET lifecycle_state = 'dormant'|lifecycle_state='archived'" -- packages/core/src packages/daemon/src</code>
+— <code>memoria.ts:3912</code> (quarantine),
+<code>import-transcripts.ts:1590</code> (import) and
+<code>content.ts:425</code> (<code>applyTombstone</code>); no decay
+writer.</li>
+<li><code>git grep -n -E "SET deleted_at|deleted_at=@deleted_at" -- packages</code>
+— <code>content.ts:381</code> (<code>upsertSyncedFact</code>) and
+<code>:425</code> (<code>applyTombstone</code>), plus two tests; the
+callers of both are in <code>sync/</code>.</li>
+<li><code>git grep -n -i -E "valid_from|valid_to|valid_at|invalid_at" -- packages apps</code>
+— no match; control
+<code>git grep -c "expires_at" -- packages/core/src/storage/content-schema.ts</code>
+— 2.</li>
+<li><code>grep -c "server.registerTool(" packages/mcp/src/serve.ts</code>
+— 14.</li>
+<li><code>grep -rn -i -E "arxiv|bibtex|doi.org|CITATION" README.md docs packages/*/README.md</code>
+— no match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/Primo-Studio/openclaw-memoria/commit/99baf09f4112d84a3deb2c1514dcb3963dd4238f"><code class="commit-id" title="99baf09f4112d84a3deb2c1514dcb3963dd4238f">99baf09f…</code></a>
+— first report, at 99baf09 (a transcript-import fix on
+<code>memoria-v1</code>, dated 12 December 2026). Four marks:
+<code>trust_state</code>, <code>scope_enforced</code>,
+<code>audit_log</code> and <code>negative_eval</code>,
+<code>human_review</code> withheld, with their limits in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: no auto-run surface, one build-time execution in
+<code>apps/desktop/src-tauri/build.rs</code>, eight manifests with
+unpinned ranges beside three lockfiles, nothing inside the cooldown.
+Read with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 99 systems of
-1039 carry the mark, and <a
+1040 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -293,7 +293,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>99 systems of
-1039 in the atlas carry the mark.</strong> The
+1040 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -2821,6 +2821,19 @@ duplicate and recall keeps it hidden
 reads, so the same text stored again is recalled again
 (<code>src/agent_mem_bridge/repository.py:564-623</code>). No committed
 test covers either case.</p>
+<p><a href="../../systems/openclaw-memoria/">Memoria</a> deletes on
+rejection and undoes the correction on forget. A Review-screen rejection
+runs <code>hardDeleteFacts</code> and leaves a <code>rejected</code>
+import item keyed on the deleted fact's id, which no writer reads, so
+the next conversation that states the value creates a new fact, active
+under the default capture mode
+(<code>packages/core/src/engine/memoria.ts:4015-4079</code>).
+<code>forget</code> goes further: after deleting a replacement it resets
+<code>superseded</code> on every row that pointed to it, so forgetting a
+correction restores what was corrected
+(<code>memoria.ts:4566-4582</code>). Exact-text deduplication does see
+dormant rows, and in auto mode an agent re-declaring a pending fact's
+text activates it instead (<code>:1478-1482</code>).</p>
 <p><a href="../../systems/continuity-plane/">Continuity Plane</a> keeps
 a revocation against one file's exact bytes. Native-note ingest keys a
 record on consent and file and skips the write when the content hash
