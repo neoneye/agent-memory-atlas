@@ -26761,37 +26761,35 @@ edge, not two.</li>
 contradiction.</strong> A singleton write whose vector is above 0.92
 cosine to an older memory of the same type, with different content,
 soft-deletes the older one under the default <code>loose</code> title
-gate. With no <code>agent_id</code> — the stdio bridge does not inject
-one, and the Observer passes none — the scan spans every agent's
-rows.</li>
+gate. A write naming only <code>user_id</code> — how the Observer writes
+— scans every agent of that user; one naming neither user nor agent
+supersedes nothing.</li>
 <li>Most reusable component: <code>Dialect.scope_predicates</code> in
 <code>bin/memory/backends/dialect.py</code> — one function renders the
-user, scope, type and agent predicates for every candidate-fetch path on
-SQLite and PostgreSQL, with a docstring recording the drift between
-hand-copied predicates that it replaced.</li>
-<li>Second risk: <strong>the point-in-time read cannot see what
-supersession closed.</strong> <code>memory_search_scored_impl</code>
-starts its WHERE with <code>mi.is_deleted = 0</code> and adds the
-<code>as_of</code> interval beside it, while supersession sets
-<code>is_deleted = 1</code>; the FTS short-circuit ignores
-<code>as_of</code>, <code>requesting_agent</code>, <code>variant</code>
-and <code>conversation_id</code> outright. No test passes
-<code>as_of</code> to a search.</li>
-<li>Maturity impression: Apache-2.0, 136,257 lines of Python outside
-tests and 1,684 commits on main from 4 contributors between 7 April and
-22 September 2026, with 3,807 pytest functions. Four marks —
+user, scope, type, agent, conversation, variant and <code>as_of</code>
+predicates from a row filter that the short-circuit, the fallback and
+both backends' main paths all receive, with a docstring recording the
+drift between hand-copied predicates that it replaced.</li>
+<li>Second risk: <strong>a model pass and a model-supplied identity
+retire memories.</strong> The Reflector maps model-emitted supersedes
+pairs to observation rows by exact or prefix text and closes the older;
+on the stdio bridge <code>agent_id</code> and
+<code>requesting_agent</code> are whatever the model sends, and the tool
+description says the id is injected.</li>
+<li>Maturity impression: Apache-2.0, 180,499 lines of Python outside
+tests and 2,532 commits on main from 4 contributors between 7 April and
+6 November 2026, with 6,176 pytest functions. Four marks —
 <code>bitemporal</code>, <code>scope_enforced</code>,
 <code>audit_log</code>, <code>negative_eval</code> — each with a stated
-limit; the negative case exercises the main search path and not the
-short-circuit that lacks the predicate. The LongMemEval figures are in a
+limit; agent isolation is asserted on the semantic path and, once per
+backend, on the keyword short-circuit. The LongMemEval figures are in a
 committed report whose harness and results are not.</li>
 <li>Study when: you want supersession that closes a validity interval
-atomically, a single scope-predicate builder across backends, or a large
-worked example of logging each failure with its cause and repair
-command.</li>
-<li>Do not copy when: distinct true facts can phrase alike, identity
-must be enforced rather than supplied by the model, or a point-in-time
-query must return corrected values.</li>
+atomically, a point-in-time read that returns the closed row, a single
+scope-predicate builder across backends, or a large worked example of
+logging each failure with its cause and repair command.</li>
+<li>Do not copy when: distinct true facts can phrase alike, or identity
+must be enforced rather than supplied by the model.</li>
 </ul>
 <h3 id="ruvector"><a
 href="../systems/ruvector/"><code>ruvector</code></a></h3>

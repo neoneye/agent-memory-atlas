@@ -10615,13 +10615,13 @@ local-first SQLite MCP server shared by Claude Code, Cursor, Gemini CLI
 and others, it closes an older same-type memory's <code>valid_to</code>,
 soft-deletes it and records the event whenever a new write lands within
 0.92 cosine with different text, behind a compare-and-set that keeps
-racing writers to one supersession. Scope predicates come from one
-builder shared by every candidate path. The weaknesses sit at the edges:
-similar true facts supersede each other, across agents when
-<code>agent_id</code> is empty; <code>as_of</code> keeps
-<code>is_deleted = 0</code> and so never returns a superseded row; and
-the FTS short-circuit drops agent isolation, <code>as_of</code> and the
-benchmark-variant gate.</p>
+racing writers to one supersession. One row filter reaches every
+candidate path, and <code>as_of</code> returns the rows supersession
+closed. The weaknesses sit at the edges: similar true facts supersede
+each other, across a user's agents when the write names no
+<code>agent_id</code>; a Reflector model pass retires observations by
+its own judgment; and identity on the stdio bridge is what the model
+sends.</p>
 <p><strong><a href="../systems/ruvector/">RuVector</a> guards the
 embedding space of its hook store carefully and lets tool-call telemetry
 push its memories out.</strong> An MIT Rust vector-engine monorepo whose

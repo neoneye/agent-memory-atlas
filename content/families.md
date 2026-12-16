@@ -3248,11 +3248,11 @@ decides it by proximity.** A local-first SQLite MCP server shared by Claude Code
 Cursor, Gemini CLI and others, it closes an older same-type memory's `valid_to`,
 soft-deletes it and records the event whenever a new write lands within 0.92
 cosine with different text, behind a compare-and-set that keeps racing writers
-to one supersession. Scope predicates come from one builder shared by every
-candidate path. The weaknesses sit at the edges: similar true facts supersede
-each other, across agents when `agent_id` is empty; `as_of` keeps
-`is_deleted = 0` and so never returns a superseded row; and the FTS
-short-circuit drops agent isolation, `as_of` and the benchmark-variant gate.
+to one supersession. One row filter reaches every candidate path, and `as_of`
+returns the rows supersession closed. The weaknesses sit at the edges: similar
+true facts supersede each other, across a user's agents when the write names no
+`agent_id`; a Reflector model pass retires observations by its own judgment;
+and identity on the stdio bridge is what the model sends.
 
 **[RuVector](../systems/ruvector/) guards the embedding space of its hook store carefully and lets tool-call telemetry push its memories out.** An MIT Rust vector-engine monorepo whose npm CLI keeps a per-project `.ruvector/intelligence.json`, written by `hooks remember`, an MCP tool, and Claude Code hooks that record every file read, search, edit and shell command. Every vector write is checked against a stamped embedder, model and dimension, and a corrupt file is quarantined rather than saved back empty. There is no per-memory forget, one FIFO drops the oldest 1,000 entries of any type past 5,000, and the CLI and MCP writers use different field names. The Shared Brain server beside it accepts an unauthenticated inject as a system contributor. No marks.
 

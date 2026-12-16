@@ -18,7 +18,7 @@ Neither counts as screened.
 | Result | Count |
 | --- | ---: |
 | Repositories with an auto-run surface (`RUNS`) | 523 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 475 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 474 |
 | Repositories with build-time execution (`EXEC`) | 762 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
@@ -286,7 +286,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`loreweave`](../../content/systems/loreweave.md) | `server.json` |
 | [`lossless-context-mcp`](../../content/systems/lossless-context-mcp.md) | `hooks/`, `server.json` |
 | [`lrc`](../../content/systems/lrc.md) | `.githooks/`, `.gitmodules` |
-| [`m3-memory`](../../content/systems/m3-memory.md) | `.claude-plugin/`, `.claude/settings.json`, `.gitattributes`, `.githooks/`, `hooks/`, `hooks/hooks.json`, `server.json` |
+| [`m3-memory`](../../content/systems/m3-memory.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `.claude/settings.json`, `.gitattributes`, `.githooks/`, `hooks/`, `hooks/claude.json`, `server.json` |
 | [`macayu17-engram`](../../content/systems/macayu17-engram.md) | `plugins/claude-auto/.claude-plugin/plugin.json`, `plugins/claude-auto/hooks/`, `plugins/claude-auto/hooks/hooks.json`, `plugins/claude/.claude-plugin/plugin.json`, `plugins/claude/.mcp.json` |
 | [`magicore`](../../content/systems/magicore.md) | `.gitattributes` |
 | [`mainline`](../../content/systems/mainline.md) | `.cursor/rules/`, `.github/copilot-instructions.md` |

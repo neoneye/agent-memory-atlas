@@ -24080,37 +24080,42 @@ Cypher behind read permission</td>
 50,000 characters, metadata JSON, agent_id, user_id, scope, importance,
 confidence, valid_from and valid_to, is_deleted</td>
 <td>SQLite by default (agent_memory.db with FTS5 and BLOB embeddings),
-PostgreSQL as an alternative primary; separate SQLite files for chat
-logs and indexed files</td>
-<td>Hybrid BM25 plus exhaustive cosine over BGE-M3 vectors, MMR,
-optional reranker; an FTS exact-substring short-circuit; opt-in graph
-and session expansion on the routed search</td>
-<td>Explicit MCP or CLI memory_write; content-safety regex gate;
-embedding inline when a fast embedder is up, else deferred; automatic
-contradiction check that can supersede older rows</td>
+PostgreSQL as an alternative primary with an optional pgvector copy;
+separate SQLite files for chat logs and indexed files</td>
+<td>Hybrid BM25 plus cosine over BGE-M3 vectors (an in-memory int8 index
+or a full scan), MMR, optional reranker; an FTS exact-substring
+short-circuit under the same row filter; opt-in graph and session
+expansion on the routed search</td>
+<td>Explicit MCP or CLI memory_write; content-safety regex and SQL-parse
+gate; embedding inline when a fast embedder is up, else deferred with
+the contradiction check owed to the backfill; automatic supersession of
+similar rows when the write names a user or agent</td>
 <td>memory_update in place with history; memory_supersede closes
-valid_to and soft-deletes the old row; soft or hard delete; gdpr_forget
-erases a subject; no tombstone</td>
+valid_to and soft-deletes the old row, or retires it into an existing
+one; every delete is soft except gdpr_forget, a planned two-step
+erasure; no tombstone</td>
 <td>user_id, scope (agent, user, session, org) and agent_id columns with
-SQL predicates, all caller-supplied and empty by default;
-requesting_agent isolation opt-in</td>
-<td>stdio MCP server with lazy tool loading, a Claude Code plugin whose
-hooks capture chat turns on Stop and PreCompact, a JSON CLI, an HTTP
-bridge with bearer auth, LangChain, CrewAI and PydanticAI adapters</td>
-<td>A cognitive loop running classification, embedding backfill, entity
-extraction, observer and reflector model passes, and hourly maintenance:
-decay, reinforcement, retention and expiry purges</td>
+SQL predicates on every candidate path, all caller-supplied and empty by
+default; requesting_agent isolation opt-in</td>
+<td>stdio MCP server registering six startup tools with m3_call as the
+route to the rest, a Claude Code plugin whose hooks capture chat turns
+and inject a session-recall menu, a JSON CLI, an HTTP bridge with bearer
+auth, LangChain, CrewAI and PydanticAI adapters</td>
+<td>A cognitive loop running classification, embedding backfill with
+owed contradiction checks, entity extraction, Observer and Reflector
+model passes, session summaries, and hourly maintenance: decay,
+reinforcement, retention and expiry soft-deletes</td>
 <td>Float confidence from provenance and a corroboration ledger, ranking
 only and off by default; no status withholds a memory</td>
 <td>Supersession closes validity with a compare-and-set so racing
-writers cannot double-close; one scope predicate builder shared by every
-candidate path; content_hash per row; failures in the embed path logged
-with cause and repair command</td>
+writers cannot double-close; one row filter shared by every candidate
+path and pinned by a structure test; point-in-time reads that see
+corrected values; failures logged with cause and repair command</td>
 <td>A write with cosine above 0.92 and different content soft-deletes an
-older same-type memory, across agents when agent_id is empty; as_of
-cannot see superseded rows; the FTS short-circuit drops
-requesting_agent, as_of, variant and conversation_id; model-supplied
-identity on stdio</td>
+older same-type memory of the same user across agents; the Reflector
+model retires observations it judges superseded; model-supplied identity
+on stdio; the domain loader the tool descriptions name is unreachable by
+default</td>
 </tr>
 <tr>
 <td><a
