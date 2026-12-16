@@ -15162,47 +15162,51 @@ pass against a search that returned nothing</td>
 </tr>
 <tr>
 <td><a href="../systems/flowly/"><code>flowly</code></a></td>
-<td>A governance item (kind, text, status, confidence, privacy level,
-normalized key, source session) wrapping a free-form MEMORY.md note, a
-knowledge-graph triple, an Obsidian note or inline text</td>
-<td>Three SQLite files in the profile data directory (governance store,
-temporal knowledge graph, FTS and embedding index) plus workspace
-MEMORY.md and dated daily notes</td>
-<td>MEMORY.md and a 20-entity graph summary injected into every system
-prompt; memory_recall returns active items by confidence; memory_search
-runs BM25 plus brute-force cosine over memory markdown; knowledge_graph
-query with as_of</td>
-<td>Agent tools memory_append and knowledge_graph, mirrored into
-governance by a post_tool_call hook; a background dreamer extracting
-from session transcripts; ChatGPT and Gemini dump import; Obsidian
-ingest; self-review subagent; pre-compaction flush</td>
-<td>Status transitions only, never a delete: supersede on a same
-subject-predicate fact, LLM-proposed merge, supersede and stale ops,
-user reject, correct and undo. Superseding a fact closes its KG triple;
-rejecting one does not</td>
-<td>Physical: one data directory per profile. No scope key on an item
-and no predicate on a read; privacy_level secret is always excluded from
-recall and the generated block, sensitive only on request</td>
+<td>A governance item (kind, text, status, tier, durability, privacy
+level, the owner's quote and message id, expiry) rendered into
+MEMORY.md, or wrapping a knowledge-graph triple or an Obsidian note</td>
+<td>Three SQLite files in the profile data directory (governance store
+with audit and gate log, temporal knowledge graph, FTS and embedding
+index) plus workspace MEMORY.md and dated daily notes</td>
+<td>MEMORY.md's generated block of active items and a filtered 20-entity
+graph summary injected every turn, all of it by default; memory_recall
+by confidence or a lexical query; memory_search BM25 plus cosine over
+memory markdown with governed matches first; knowledge_graph query with
+as_of</td>
+<td>One admission gate for every writer but Obsidian ingest: the agent's
+memory_append and knowledge_graph add need a quote found in the owner's
+messages; a background dreamer over owner messages; ChatGPT and Gemini
+import; voice-call notes; Obsidian ingest straight to review</td>
+<td>Status transitions only: memory_forget or a user reject marks
+rejected and closes the triple; replace and same-key facts supersede;
+graph invalidate and expiry mark stale; LLM-proposed merge, supersede
+and stale ops skip the owner's own memories; undo reopens</td>
+<td>Physical: one data directory per profile. A scope column (owner or
+agent) is written and never read by a query; secret items are excluded
+from recall and the generated block, sensitive ones from recall unless
+requested</td>
 <td>In-process tools in the Flowly agent loop across the TUI and
 messaging channels; flowly memory CLI; TUI review panel; desktop feature
-RPC; MCP server mode exposes the agent, not the governance verbs</td>
-<td>Dreamer on idle (30 minutes), daily (03:30) and every 10 user turns;
-LLM consolidation every 50 turns or 30 minutes when dirty; self-review
-subagent; MEMORY.md regenerated once at turn end</td>
+RPC; an MCP tool runtime grants memory_search, memory_get, memory_append
+and memory_forget to an engine running the agent's turn</td>
+<td>Dreamer on idle (30 minutes), daily (03:30), every 10 user turns and
+before sleep; LLM consolidation every 50 turns or 30 minutes when dirty;
+expiry retires ended items; one-time cleanup queues pre-gate memories
+for review; MEMORY.md regenerated once at turn end</td>
 <td>Six-state status machine with an enforced transition table;
-calibrated confidence for dreamer candidates, fixed 0.85 and 0.90 for
-live writes; injection scan fails closed to review; feedback nudges
-confidence and demotes below 0.55</td>
-<td>The LLM only proposes consolidation ops and a validator applies
-them; enforced transition table with an audit row per move; imported and
-vault memories cannot self-activate; secret items never reach the
-prompt; dreamer watermark held on extraction failure; undo that reopens
-a closed triple</td>
-<td>Live writes land in MEMORY.md and the graph before governance, so
-review and reject do not withhold them; reject never closes the KG
-triple; subagent writes carry an empty session id and bypass the
-automation gate; a rejected value is re-extracted as a fresh candidate;
-correct and confidence changes are unaudited</td>
+admission by the owner's quote, numbers the owner gave, and the writer's
+stated/inferred reading; owner rejections matched by text similarity
+block re-entry; injection scan fails closed to review</td>
+<td>Admission rests on a quote found in the owner's own messages; the
+prompt states only active items and withholds retired notes and triples;
+owner rejections block re-extraction on the chat, graph, dreamer and
+import paths; the LLM only proposes consolidation ops and a validator
+applies them; enforced transition table with an audit row per move</td>
+<td>Active versus review is decided by the writing model's own stated or
+asked label; asked is checked before the import rule; memory_forget
+accepts any quote of the owner's; write_file to MEMORY.md bypasses the
+gate; calibration floors and commit_mode have no reader; text and
+confidence edits are unaudited</td>
 </tr>
 <tr>
 <td><a
@@ -49566,7 +49570,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>101 of 1075:</em> <a
+<p><em>102 of 1075:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -49587,6 +49591,7 @@ href="../systems/dense-mem/"><code>dense-mem</code></a>, <a
 href="../systems/engrama-scops/"><code>engrama-scops</code></a>, <a
 href="../systems/fernme/"><code>fernme</code></a>, <a
 href="../systems/fireweed-mcp/"><code>fireweed-mcp</code></a>, <a
+href="../systems/flowly/"><code>flowly</code></a>, <a
 href="../systems/friday/"><code>friday</code></a>, <a
 href="../systems/gctrl-platform/"><code>gctrl-platform</code></a>, <a
 href="../systems/goodmemory/"><code>goodmemory</code></a>, <a
@@ -51062,7 +51067,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>135 of 1075:</em> <a
+<p><em>134 of 1075:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -51092,7 +51097,6 @@ href="../systems/evox-genesis/"><code>evox-genesis</code></a>, <a
 href="../systems/externalbrain/"><code>externalbrain</code></a>, <a
 href="../systems/fava-trails/"><code>fava-trails</code></a>, <a
 href="../systems/feltstate/"><code>feltstate</code></a>, <a
-href="../systems/flowly/"><code>flowly</code></a>, <a
 href="../systems/gbrain/"><code>gbrain</code></a>, <a
 href="../systems/goodmemory/"><code>goodmemory</code></a>, <a
 href="../systems/graphicle/"><code>graphicle</code></a>, <a

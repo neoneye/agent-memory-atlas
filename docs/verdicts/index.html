@@ -28841,48 +28841,51 @@ production use without a commercial agreement.</li>
 <h3 id="flowly"><a
 href="../systems/flowly/"><code>flowly</code></a></h3>
 <ul>
-<li>Best idea: <strong>the model proposes cleanup and a validator
-applies it.</strong> Consolidation hands the LLM the active set and
-accepts only <code>merge</code>, <code>supersede</code> and
-<code>stale</code> ops naming ids; <code>apply_operations</code> skips
-any target or survivor that is not active, audits every move, and
-deletes nothing. Beside it, an import runs with an auto floor of 1.01,
-so no pasted ChatGPT or Gemini memory can activate without a
-person.</li>
-<li>Biggest risk: <strong>the live path governs a copy.</strong>
-<code>memory_append</code> appends its line to <code>MEMORY.md</code>,
-and <code>knowledge_graph add</code> writes its triple, before the
-post-tool hook creates the governance item. The prompt injects the whole
-file and the graph summary, so an automation write parked in
-<code>needs_review</code> is in context next turn, and
-<code>reject</code> leaves both the line and the open triple in
-place.</li>
-<li>Most reusable component: <code>flowly/memory/governance.py</code> —
-the status enum, a transition table that raises on unlisted moves, and
-<code>add_item</code>/<code>transition</code> writing an audit row
-inside the same lock and commit as the change.</li>
-<li>Second risk: <strong>the automation gate reads a field the subagent
-path never sets.</strong> Self-review runs through a subagent registry
-that is never bound to a session, so the hook sees an empty session id,
-<code>is_automation_session("")</code> is false, and background writes
-activate as if a user asked. The dreamer also reconciles against active,
-queued and candidate items only, so a rejected value returns as a fresh
-candidate.</li>
-<li>Maturity impression: Apache-2.0, 208,247 lines of Python and 570
-commits on main from one contributor between 25 June and 17 September
-2026, with the memory subsystem about 6,000 lines. Five marks —
-<code>trust_state</code>, <code>bitemporal</code>,
-<code>audit_log</code>, <code>human_review</code>,
-<code>negative_eval</code> — each resting on the governance store and
-the paths whose text lives only there. 5,058 pytest functions; the
-gating and hook tests bypass the production session derivation.</li>
-<li>Study when: you want a governance wrapper over existing stores —
-status machine, audit, calibrated confidence, review queue and
-LLM-proposed consolidation — and a design document that says which parts
-are wired.</li>
-<li>Do not copy when: the stores the prompt reads are written before the
-wrapper decides. Put the gate in front of <code>MEMORY.md</code> and the
-graph, or rejection and review will only annotate.</li>
+<li>Best idea: <strong>admission rests on the owner's own
+words.</strong> Every chat, graph, dreamer, import and voice write
+passes <code>gate.admit</code>, which needs a quote found in an
+owner-role message, refuses a number the owner never gave or a tool
+name, and drops anything within 0.72 trigram similarity of a value the
+owner rejected until the owner says it again later. Beside it, the LLM
+only proposes consolidation ops, and <code>apply_operations</code> never
+retires the owner's own memory except into another of theirs.</li>
+<li>Biggest risk: <strong>the writer chooses its queue.</strong> Active
+or <code>needs_review</code> turns on the writing model's own
+<code>stated</code> label, and <code>asked</code>, also the model's,
+makes a write active even when it is about the agent. The
+<code>asked</code> branch returns before the rule that sends every
+import to review. The gate verifies that the owner said the words, not
+what they meant.</li>
+<li>Most reusable component: <code>flowly/memory/gate.py</code> —
+<code>admit</code> is a pure function over the proposal, the owner's
+messages, the owner's rejections and the tool names, each refusal a
+named reason; beside it, <code>governance.py</code>'s transition table
+writes an audit row in the same commit as every move.</li>
+<li>Second risk: <strong>forgetting needs any line of the
+owner's.</strong> <code>memory_forget</code> checks only that its quote
+appears in the owner's messages, then records the owner's rejection,
+which also blocks re-entry. <code>write_file</code> to
+<code>MEMORY.md</code> reaches the injected manual region outside the
+gate, and <code>auto_floor</code>, <code>review_floor</code>,
+<code>calibrate</code> and <code>commit_mode</code> are parsed and never
+read.</li>
+<li>Maturity impression: Apache-2.0, 277,799 lines of Python and 1,296
+commits on main from one contributor between 25 June and 15 December
+2026, with <code>flowly/memory</code> 8,059 lines. Five marks —
+<code>tombstone</code>, <code>trust_state</code>,
+<code>bitemporal</code>, <code>audit_log</code>,
+<code>negative_eval</code>; <code>human_review</code> is withheld
+because the writing model's own <code>stated</code> or
+<code>asked</code> label decides whether a write is queued. 8,971 pytest
+functions, including a property test of 4,000 shuffled proposals against
+the gate; one hook fixture re-implements the production hook without its
+governor.</li>
+<li>Study when: you want admission keyed to the user's own quoted words,
+a rejection that holds against re-extraction, and a governance wrapper
+whose prompt states only active items.</li>
+<li>Do not copy when: review has to be a person's decision on every
+machine inference. The writing model's label decides what reaches the
+queue here, so move that decision off the writer first.</li>
 </ul>
 <h3 id="global-agent-memory"><a
 href="../systems/global-agent-memory/"><code>global-agent-memory</code></a></h3>
