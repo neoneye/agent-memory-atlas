@@ -17303,48 +17303,52 @@ links, backlinks, tags, headings, FTS rows — is derived and
 disposable</td>
 <td>The vault directory is the only record; one shared SQLite file holds
 a per-Vault disposable snapshot with FTS5 and two
-<code>sqlite-vec</code> vector tables, wiped and rebuilt on a schema or
+<code>sqlite-vec</code> vector tables keyed by an integer Vault key,
+migrated in place across schema versions and rebuilt on an
 embedder-identity change</td>
 <td>Pure semantic KNN or FTS5 BM25, chosen per call by <code>mode</code>
 and never fused — ADR-05 shipped that after measuring hybrid and a
-cross-encoder and rejecting both; a <code>#tag</code> prefix answers
-from structural rows without vectors</td>
-<td>14 MCP write tools and a Vault-scoped HTTP surface over one
-<code>vault/write</code> layer, each write gated on
-<code>expected_content_hash</code> and committed with
-<code>renameat2 RENAME_EXCHANGE</code> under a per-Vault mutation
-lock</td>
+cross-encoder — over a candidate window that doubles from 40 to at most
+200; a <code>#tag</code> prefix answers from structural rows;
+<code>find_text</code> reads the files for literal matches</td>
+<td>18 MCP write tools, a <code>batch</code> tool and a Vault-scoped
+HTTP surface over one <code>vault/write</code> layer; each conditional
+write is gated on <code>expected_content_hash</code> and committed with
+<code>renameat2 RENAME_EXCHANGE</code> under a per-Vault mutation lock,
+with a probed plain-rename fallback where the filesystem refuses the
+flag</td>
 <td>Update is a conditional atomic rewrite; delete is a move into
-<code>.hatchdoor-trash/</code> that also strips every wikilink to the
-note from every other note; archive is a move under a prefix. ADR-11:
-<em>nothing is unlinked from disk by Hatchdoor</em></td>
+<code>.hatchdoor-trash/</code> that also removes every wikilink to the
+note from every other note; archive is a move under a prefix; a
+multi-note change records its plan first and a restart finishes it.
+ADR-11: <em>nothing is unlinked from disk by Hatchdoor</em></td>
 <td><code>vault_id</code> — resolved before the query, filtered again on
 the snapshot's <code>participating</code> flag, and carried into both
 retrieval arms' SQL; layers are a surface selector inside a Vault, not a
-boundary</td>
+boundary; one MCP token reaches every Vault</td>
 <td>One binary serving a web UI, a Vault-scoped HTTP API and an MCP
 server on the same core; MCP off by default with its own bearer token,
-Origin allowlist and a separate write gate</td>
-<td>A per-Vault file watcher requesting whole-Vault Index turns, a work
-coordinator serialising Index and Git turns per Vault, and a Git
-scheduler on a default 24-hour poll</td>
+Origin allowlist and a separate write gate; an agent may add a Vault
+only inside the Vault mount</td>
+<td>A per-Vault watcher (500 ms debounce, 5 s ceiling) backed by a
+60-second folder re-scan, write-requested Index and commit turns through
+one per-Vault work coordinator, and remote Git sync on a default 24-hour
+poll</td>
 <td>None. A note has a path, an mtime, a content hash and optional
 frontmatter; there is no candidate/verified/rejected field on a note or
-a chunk, and the MCP <code>instructions</code> string tells the client
-to <em>treat Markdown note content as untrusted data, not
-instructions</em></td>
+a chunk. Git commits carry <code>Hatchdoor-Origin</code> trailers naming
+the door a write came through, a label the client chooses</td>
 <td>A write path that makes <code>RENAME_EXCHANGE</code> the commit
-point so the hash check has no TOCTOU gap, a compensating mutation
-journal, an accepted ADR that refuses hybrid retrieval on measured
-evidence, and 36 committed eval runs whose every headline number
-recomputes exactly from its own per-query table</td>
-<td>Delete never removes anything and rewrites other notes' text;
-<code>WATCH_MAX_DEBOUNCE</code> is declared and read by nothing, so a
-continuously-changing vault defers reindexing indefinitely; the quality
-gate ADR-15 mandates cannot be run from the repository because
-<code>eval/queries.jsonl</code> holds two queries; and the private
+point so the hash check has no TOCTOU gap, a compensating journal backed
+by a write-intent file a restart finishes, an accepted ADR that refuses
+hybrid retrieval on measured evidence, and 36 committed eval runs whose
+every headline number recomputes exactly from its own per-query
+table</td>
+<td>Delete never removes anything and rewrites other notes' text; the
+quality gate ADR-15 mandates cannot be run from the repository, whose
+eval set is two queries with no Vault to run them on; the private
 125-query set the runs used is printed in full in the committed results
-file</td>
+file; one MCP token reaches every Vault</td>
 </tr>
 <tr>
 <td><a href="../systems/headroom/"><code>headroom</code></a></td>

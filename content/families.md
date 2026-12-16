@@ -2976,12 +2976,10 @@ ones. What it costs is the other half of that trade, and ADR-11 states it
 plainly — *"nothing is unlinked from disk by Hatchdoor"* — so a delete moves the
 note into `.hatchdoor-trash/`, which nothing empties, no API restores, and a
 user `!` negation can put back in the index, while stripping every wikilink to
-it from every other note along with the alias a human wrote. Two of its stated
-guarantees have no mechanism behind them: `WATCH_MAX_DEBOUNCE` is declared with a
-comment naming the exact hazard and is read by nothing in the tree, so a vault
-under continuous change defers reindexing indefinitely; and ADR-15 requires an
-eval run against `eval/` before any retrieval change merges, where
-`eval/queries.jsonl` holds two queries.
+it from every other note along with the alias a human wrote. Its quality gate
+binds only its maintainer: ADR-15 requires an eval run against `eval/` before any
+retrieval change merges, where `eval/queries.jsonl` holds two queries and the
+checkout supplies no Vault to run them on.
 See [Hatchdoor](../systems/hatchdoor/).
 
 **[OmniMem](../systems/omnimem/) is where this family's *dead ends* become a mechanism rather than a note.** A self-hosted MCP server for Claude Code, Cursor, Copilot and seven other agents, shipped as one Rust binary over SQLite, it lets an episodic memory carry effort, outcome and a graveyard of abandoned approaches. Every recall opens with a word-boundary keyword scan of that graveyard, kept to the caller's project by default, before anything is embedded, and a Claude Code pre-tool-use hook denies a mutating tool call that names a dead end, handing back what worked instead. Topic suppression is a set written only by `suppress_topic` and consulted by the recall pipeline, which drops any candidate mentioning a member — the read-path form of the rejected-value tombstone — while the briefing and the graveyard do not apply it. Beside the visibility lifecycle sits a `trust` column: an extracted fact starts `candidate` and only a person confirms it, in the settings window or the CLI; `rejected` is excluded from recall in SQL; a model-confirmed contradiction disputes both sides, and an agent's verdict on one, like its skill write, becomes a question the MCP client puts to the person. Five marks. The mutation log it keeps is pruned after ninety days by default, which is why `audit_log` is not among them.
