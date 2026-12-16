@@ -5371,41 +5371,48 @@ readable; erasure means deleting the whole workspace</td>
 statement carries a subject that may be an entity, the source memory
 itself or a pending resolution audit, a predicate, an object, a
 confidence, an evidence reference, the extractor that produced it, four
-timestamps, a supersession chain and a tombstone reason</td>
-<td>An embedded key-value store for metadata with rkyv-archived rows, a
-write-ahead log with sequence numbers and fsync, an arena for content,
-and an HNSW index for vectors</td>
+timestamps, a supersession chain and a typed tombstone reason</td>
+<td>An embedded redb key-value store for metadata with rkyv-archived
+rows, a write-ahead log with sequence numbers and fsync, an arena for
+content and vectors, HNSW indexes and a tantivy lexical index</td>
 <td>Semantic, lexical and entity-graph arms fused by reciprocal rank,
-then a six-step filter chain in a binding order, then rerank; EXPLAIN
-reports per-step survivor counts</td>
+then a six-step filter chain in a binding order, then limit; EXPLAIN
+reports per-step survivor counts and, in full-detail trace, the ids each
+step dropped</td>
 <td>A binary wire protocol with CBOR payloads and one opcode per
 cognitive operation, planned into an execution plan with a cost estimate
-and an idempotency check before the write-ahead log append</td>
+and an idempotency check before the write-ahead log append; extraction
+runs in a background derivation lane</td>
 <td>Correction supersedes and stamps the record-invalidation timestamp;
-forget has a soft mode that tombstones and a hard mode that zeroes the
-vector and the text; the reclamation worker takes only rows whose
-tombstone reason says the caller asked for removal</td>
-<td>A namespace resolved from the credential and a space passed per
-request, both folded into the storage id and both forming the leading
-bytes of every secondary index key</td>
-<td>No client ships — any language speaks the documented binary wire
-protocol; a server binary, an admin port, a plugin surface and a
-148-file normative specification</td>
-<td>Consolidation, decay, reclamation and resolution workers, plus
-checkpointing and recovery from the write-ahead log</td>
+forget has a soft mode that tombstones and journals an undo log
+reversible within the grace window, and a hard mode that zeroes vector
+and text; a predicate can declare a retention TTL; reclamation takes
+only Retract and RetentionExpired rows</td>
+<td>A namespace and space resolved from the API key, both folded into
+the space id and both forming the leading bytes of every secondary index
+key; a namespace-wide recall relaxes only the space check, and an ACT_AS
+key acts for namespaces on its allowlist</td>
+<td>No client in this repository — the README points to a separate
+brain-sdk repository; a Linux server binary, an admin HTTP listener for
+keys, audit export and rebuilds, a plugin surface and a 148-file
+specification</td>
+<td>Extraction, entity resolution with an ambiguity re-check queue,
+consolidation, decay, supersession sweep, statement and slot
+reclamation, forget cascade, audit sweep after 90 days, and recovery
+from the write-ahead log</td>
 <td>A confidence float that ranks and a record-time invalidation that
 filters, kept as separate fields and separate filter steps; a statement
 is believed exactly when its record-invalidation timestamp is unset</td>
 <td>A scope that lives in the key rather than in a predicate; a
 four-timestamp model whose header works a late-arriving correction
-through both axes; and a filter chain whose step order is declared
-binding and whose as-of versus tombstone interaction is decided
-explicitly rather than emerging</td>
-<td>The anonymous space is the type's default, so a forgotten space
-lands in a shared bucket instead of raising; memory, entity and relation
-rows carry no record-axis timestamps so an as-of query passes them
-through unfiltered; and this is a v0.1.0 pre-release whose specification
-is ahead of the tree in places</td>
+through both axes; and a filter chain whose as-of step overrides the
+current-state tombstone and supersession steps, with a test that asserts
+both directions</td>
+<td>Only statements carry the record axis, so an as-of query passes
+memories and entities through and drops a relation superseded since; the
+extraction audit row records that a tier ran, not what it wrote, and is
+deleted after 90 days; and forgetting is keyed on the row, so the same
+text encoded again is a new memory</td>
 </tr>
 <tr>
 <td><a href="../systems/brain-mcp/"><code>brain-mcp</code></a></td>
