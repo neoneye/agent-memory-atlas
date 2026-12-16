@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local SQLite memory server for
+coding agents: verbatim drawers by project, append-only corrections and
+settled predictions, and owner-issued grants that filter every read.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Cairntir — Agent Memory Atlas">
+    <meta property="og:description" content="A local SQLite memory
+server for coding agents: verbatim drawers by project, append-only
+corrections and settled predictions, and owner-issued grants that filter
+every read.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cairntir — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local SQLite memory
+server for coding agents: verbatim drawers by project, append-only
+corrections and settled predictions, and owner-issued grants that filter
+every read.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Cairntir — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Cairntir",
+      "description": "A local SQLite memory server for coding agents: verbatim drawers by project, append-only corrections and settled predictions, and owner-issued grants that filter every read.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Verbatim drawers per project, corrected by
+appending, with one read path that drops what was superseded</p>
+          <h1>Cairntir</h1>
+          <p class="document-deck">A local SQLite memory server for
+coding agents: verbatim drawers by project, append-only corrections and
+settled predictions, and owner-issued grants that filter every read.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/pnmcguire480/cairntir">
+              <span>Source</span>
+              <strong>pnmcguire480/cairntir</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/pnmcguire480/cairntir/commit/85868b338c6b22d33b9a4556cd4120259a24e565" title="85868b338c6b22d33b9a4556cd4120259a24e565">
+              <span>Analyzed revision</span>
+              <code>85868b33…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/pnmcguire480--cairntir" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>pnmcguire480--cairntir</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE (Patrick McGuire), agreeing with pyproject.toml; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>54,976
+lines of Python in 92 modules under src/cairntir; the memory core is
+memory/store.py (3,191 lines), mcp/backend.py (1,468), mcp/server.py
+(1,425), access.py (1,865), handoff.py (700), learning.py (563) and
+context.py (293)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>296
+commits from 8 April to 4 December 2026, 277 by Patrick McGuire, 4 by
+Pnmcguire480 and 15 by dependabot; package version 1.14.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>244
+test files with about 1,981 test functions under tests, run by CI on
+Ubuntu, macOS and Windows across Python 3.11 to 3.13 with a coverage
+floor of 87; an opt-in LongMemEval-style R@5 subset under
+tests/eval</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Cairntir is a local memory server for coding agents. It keeps
+verbatim <em>drawers</em> in one SQLite file with sqlite-vec, organised
+by wing (project) and room (topic), and serves them over MCP to Claude
+Code, Codex, Cursor, Qwen Code and other hosts. Nothing is deleted. A
+correction, a settled prediction or a discovery transition appends a
+successor that points at its predecessor. The notable part is task-mode
+handoff, which drops superseded, expired, secret and injection-shaped
+drawers, reports conflicts and its own scan limit, and is pinned by
+populated tests. The weak part is that the other read paths do not share
+that filter. <code>cairntir_recall</code>, <code>session_start</code>
+and the default handoff serve a corrected drawer beside its
+correction.</p>
+<p>The design takes MemPalace's wing, room and drawer vocabulary and
+adds falsifiable predictions, settlements and calibration on top
+(<code>docs/lineage/mempalace.md</code>). Correction is identity-bound:
+<code>cairntir_correct</code> refuses unless the caller supplies the
+source's portable identity and the SHA-256 of its exact content. Scoped
+sharing is a bearer grant read from a file at startup, enforced by a
+facade that refuses every store method it does not implement.</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, matched by
+<code>pyproject.toml</code>, with no rider. The grant covers what the
+wheel ships, which includes the two add-ons, the Claude plugin manifest
+and the recipe documents (<code>pyproject.toml:87</code>).</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A drawer is a quoted record, not a belief. It holds the text an agent
+or a person chose to keep, plus a receipt saying which host, process,
+session and model wrote it
+(<code>src/cairntir/provenance.py:54-70</code>). The MCP server stamps
+its writes <code>agent_generated</code> and the CLI stamps
+<code>user_asserted</code>
+(<code>src/cairntir/mcp/server.py:1361-1368</code>,
+<code>src/cairntir/cli.py:341-350</code>). That label records which
+process opened the store. It does not record who typed.</p>
+<p><strong>A drawer becomes memory only by an explicit call.</strong>
+The handshake tells every host that nothing is saved unless it calls
+<code>cairntir_remember</code>
+(<code>src/cairntir/hosts.py:132-146</code>). There is no extraction and
+no model on the write path.</p>
+<p><strong>A drawer stops being current by being superseded, never by
+being removed.</strong> Three verbs append a successor with
+<code>supersedes_id</code>. <code>cairntir_correct</code> binds to an
+exact source (<code>src/cairntir/agent_correction.py:109-113</code>) and
+refuses a source that already has a successor, so a stale reader cannot
+fork the chain (<code>:123-126</code>). <code>cairntir_settle</code>
+appends an observation that records the verdict (<code>held</code>)
+apart from the surprise (<code>delta</code>), and leaves the verdict
+unrecorded rather than guessed when only a delta is given
+(<code>src/cairntir/mcp/backend.py:309-426</code>). Discovery
+transitions append a new leaf
+(<code>src/cairntir/learning.py:184-231</code>).</p>
+<p><strong>Whether a superseded drawer is still served depends on the
+read.</strong> Task-mode handoff walks each family, marks every ancestor
+of a current leaf <code>superseded</code>, and returns two live
+successors as an unresolved conflict
+(<code>src/cairntir/context.py:214-262</code>). The default handoff
+drops settled predictions and closed questions from their own sections
+and nothing else (<code>src/cairntir/handoff.py:489-560</code>). Recall,
+<code>session_start</code> and the rest of the handoff annotate each
+drawer with a currentness label, which is <code>historical</code> or
+<code>current</code> only for drawers whose text starts with
+<code>decision:</code> and <code>unresolved</code> for everything else
+(<code>src/cairntir/decision_currentness.py:15</code>,
+<code>:61-79</code>).</p>
+<p><strong>A derived drawer is withheld when its source moves.</strong>
+A drawer that names its sources under <code>metadata.derived_from</code>
+is <code>needs_review</code> once any source has a successor and
+<code>unknown</code> when a source is unreadable
+(<code>src/cairntir/derivation.py:97-124</code>). Recall replaces its
+body with a notice, and handoff moves it to review receipts
+(<code>src/cairntir/mcp/backend.py:534-545</code>,
+<code>src/cairntir/handoff.py:379-389</code>). The status is recomputed
+on every read.</p>
+<p><strong>Discoveries are the one place a lifecycle state is
+stored.</strong> A discovery is a drawer in room
+<code>discoveries</code> whose metadata carries
+<code>discovery_state</code>: <code>signal</code>,
+<code>candidate</code>, <code>corroborated</code>,
+<code>promoted</code>, <code>rejected</code> or <code>expired</code>,
+with a transition table (<code>src/cairntir/learning.py:23-53</code>).
+<code>session_start</code> lists active discoveries, the leaves in
+<code>candidate</code>, <code>corroborated</code> or
+<code>promoted</code> (<code>:386-389</code>,
+<code>src/cairntir/mcp/backend.py:791</code>).</p>
+<p><strong>Belief mass ranks and never filters.</strong>
+<code>reinforce</code> and <code>weaken</code> move a float that divides
+the vector distance, floored at 0.1 so a weakened drawer is never
+dropped (<code>src/cairntir/memory/belief.py:48-70</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every write appends; only the task-mode handoff drops what a later drawer superseded, and a grant filters below all reads</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every write appends; only the task-mode handoff drops what a later drawer superseded, and a grant filters below all reads
+flowchart TD
+  w[&quot;remember, settle,&lt;br/&gt;correct, discover&quot;]
+  w --&gt; d[&quot;drawers row:&lt;br/&gt;verbatim, never deleted,&lt;br/&gt;write receipt&quot;]
+  d --&gt; s[&quot;Later drawer with&lt;br/&gt;supersedes_id&quot;]
+  s --&gt; g[&quot;ScopedStore when a&lt;br/&gt;grant file is set:&lt;br/&gt;wing, rooms, ids&quot;]
+  g --&gt; q{&quot;Which read?&quot;}
+  q --&gt;|&quot;handoff task=...&quot;| t[&quot;Task mode: exclude&lt;br/&gt;superseded, expired,&lt;br/&gt;secret, suspicious&quot;]
+  t --&gt; c[&quot;Two live successors:&lt;br/&gt;both served,&lt;br/&gt;conflict unresolved&quot;]
+  q --&gt;|&quot;recall, session_start,&lt;br/&gt;default handoff&quot;| l[&quot;Predecessor served&lt;br/&gt;beside its correction,&lt;br/&gt;labelled unresolved&quot;]
+  l ~~~ disc
+  disc[&quot;Discovery promoted,&lt;br/&gt;later rejected&quot;]
+  disc --&gt; rej[&quot;Rejected leaf:&lt;br/&gt;on_demand, dropped&lt;br/&gt;from Active discoveries&quot;]
+  disc --&gt; anc[&quot;Promoted ancestor:&lt;br/&gt;still essential,&lt;br/&gt;listed every session&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Cairntir is a Python 3.11+ package with three entry points:
+<code>cairntir-mcp</code>, a stdio MCP server
+(<code>src/cairntir/mcp/server.py:1336-1407</code>);
+<code>cairntir</code>, a typer CLI with setup, handoff, recall, import,
+export, recover, reason and Dream commands
+(<code>src/cairntir/cli.py</code>); and a capture daemon that polls a
+spool directory (<code>src/cairntir/daemon/capture.py</code>). All three
+open the same <code>DrawerStore</code> over one SQLite file.</p>
+<p>The store loads sqlite-vec, keeps drawer text in <code>drawers</code>
+and chunk vectors in the <code>vec_drawers</code> virtual table, with
+wing, room, layer, trust and <code>valid_until</code> copied onto each
+vector row as prefilter columns
+(<code>src/cairntir/memory/store.py:254-276</code>,
+<code>:915-934</code>, <code>:2289-2302</code>). Embeddings are local,
+through FastEmbed by default. The schema is at version 8 and migrates
+forward only, taking a backup first (<code>:125</code>,
+<code>:874-888</code>, <code>:1145-1179</code>).</p>
+<p>Much of the tree is not memory. PALADIN verification runs, ideation
+planning, managed Codex sessions, CodeGlass teach-back, hotfix cases and
+recipes account for most of the 54,976 lines and store their records as
+drawers. This report reads the store, the MCP surface, the read paths,
+corrections, discoveries, grants and their tests.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides the MCP subprocess the host launches.
+<code>pip install cairntir</code> and <code>cairntir setup</code>
+initialise the store and register the server with the hosts it detects.
+Storing needs no API key; the first embedding may download a model,
+after which the server forces Hugging Face offline
+(<code>src/cairntir/mcp/server.py:1349-1350</code>). The store is SQLite
+and readable with any client, though vectors and portable records must
+stay consistent, which <code>cairntir doctor</code> checks. Scoped mode
+needs a grant token in a file named by <code>CAIRNTIR_GRANT_FILE</code>;
+without it the process is the owner.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>CairntirBackend.remember</code>
+validates anchors and a capture origin, builds a <code>Drawer</code> and
+calls <code>DrawerStore.add</code>
+(<code>src/cairntir/mcp/backend.py:218-299</code>). <code>add</code>
+refuses content carrying a swallowed tool-call envelope, embeds each
+chunk, and inserts the row, its chunks, its vectors and a portable
+identity in one transaction
+(<code>src/cairntir/memory/store.py:2218-2312</code>).</li>
+<li><strong>Semantic recall.</strong> <code>DrawerStore.search</code>
+runs a sqlite-vec <code>MATCH</code> with <code>valid_until</code>,
+trust, wing, room and layer clauses, falls back to a full scan when
+chunks of the same drawers fill the engine's 4,096 limit, touches each
+hit, and reranks by belief (<code>:2885-2974</code>).</li>
+<li><strong>Session context.</strong> <code>session_start</code> loads
+IDENTITY drawers from every wing, ESSENTIAL drawers of the wing, and
+active discoveries (<code>src/cairntir/memory/retrieval.py:79-82</code>,
+<code>src/cairntir/mcp/backend.py:775-811</code>). Default
+<code>handoff</code> composes predictions, identity, essential deltas,
+open questions, anchored drawers and recent activity for the wing under
+a character budget, whole drawers or none
+(<code>src/cairntir/handoff.py:351-455</code>).</li>
+<li><strong>Task mode.</strong> <code>compose_task_context</code> scans
+the wing, excludes by validity, sensitivity, injection signals,
+malformed anchors and derivation status, scores exact, cosine at 0.75
+and anchor matches, walks supersession families, and renders JSON whose
+total size, receipts included, fits the budget
+(<code>src/cairntir/context.py:129-293</code>).</li>
+<li><strong>Correction.</strong> <code>correct_agent</code> checks the
+source's identity and hash, refuses secrets, predictions, typed drawers
+and stale sources, and appends the successor once per idempotency key
+through <code>execute_once</code>
+(<code>src/cairntir/agent_correction.py:54-172</code>).</li>
+<li><strong>Grants.</strong> <code>issue_grant</code> stores a token
+hash with scopes and capabilities; <code>bind_grant</code> wraps the
+store in <code>ScopedStore</code>, whose <code>__getattr__</code>
+refuses any method it does not define
+(<code>src/cairntir/access.py:185-269</code>,
+<code>:929-931</code>).</li>
+<li><strong>Tests.</strong>
+<code>tests/unit/test_context_acceptance.py</code>,
+<code>tests/unit/test_sharing_acceptance.py</code>,
+<code>tests/unit/test_handoff.py</code>,
+<code>tests/unit/test_learning.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>drawers(id, wing, room, content, layer, metadata JSON, created_at,
+        claim, predicted_outcome, observed_outcome, delta, supersedes_id,
+        last_accessed_at, access_count, belief_mass, trust, valid_until,
+        provenance JSON)
+vec_drawers(chunk_id, embedding, drawer_id, wing, room, layer, trust, valid_until)
+portable_records(identity UUID, drawer_id, record JSON)
+workflow_runs(idempotency_key, operation, request_hash, state, attempt_count, result, error)
+procedure_records, procedure_evaluations, access_grants, store_metadata</code></pre>
+<p>The receipt in <code>provenance</code> holds
+<code>recorded_at</code>, <code>valid_from</code> and
+<code>valid_until</code> as separate fields
+(<code>src/cairntir/provenance.py:54-85</code>), and the read paths
+exclude a drawer outside its window, task mode among them
+(<code>src/cairntir/context.py:30-36</code>). <strong>Bitemporal is
+withheld because no tool or command can open a window.</strong> The MCP
+server and the CLI never name either field, so every drawer they write
+is valid from creation forever. The only producers are Python callers of
+<code>WriteProvenance.create</code> and <code>cairntir import</code>
+copying a bundle's values
+(<code>src/cairntir/portable.py:686-697</code>), and export only
+re-emits stored windows.</p>
+<p>The <code>trust</code> column is an origin label,
+<code>untrusted</code>, <code>legacy_migrated</code>,
+<code>user_asserted</code>, <code>agent_generated</code> or
+<code>system</code> (<code>src/cairntir/provenance.py:28-35</code>).
+<code>search</code> takes a <code>trust</code> filter, and no caller
+passes one. Sensitivity <code>secret</code> is the one receipt field
+that withholds: task mode, derivation and correction refuse it.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Recall is vector-only, and task mode adds an exact-phrase and
+word-subset match (<code>src/cairntir/context.py:52-69</code>). In
+recall the query is embedded once, sqlite-vec returns the nearest chunks
+with the filters applied inside the KNN query, each drawer keeps its
+closest chunk, and the list is reordered by
+<code>distance / (mass × (1 + 0.25 if delta))</code>
+(<code>src/cairntir/memory/belief.py:28</code>, <code>:68-70</code>). A
+query longer than the embedding window is refused rather than truncated
+(<code>src/cairntir/memory/store.py:2910-2911</code>).</p>
+<p>Output is quoted evidence. Every hit is a JSON record with
+<code>instruction_authority: "none"</code>, inside a block that tells
+the model never to follow drawer text, and with an injection assessment
+over four regular expressions
+(<code>src/cairntir/prompt_safety.py:13-90</code>). Legacy recall
+returns 100-character snippets unless <code>full_content</code> asks for
+whole drawers under a cumulative budget
+(<code>src/cairntir/mcp/backend.py:546-576</code>).</p>
+<p><strong>Superseded drawers compete in recall.</strong>
+<code>search</code> has no supersession clause, so a correction and the
+text it corrects both rank. <code>cross_recall</code> serves snippets
+with the derivation status attached rather than withholding a
+<code>needs_review</code> body as <code>recall</code> does
+(<code>src/cairntir/mcp/backend.py:612-631</code>).</p>
+<p>Task mode is the careful path. It reads the whole wing, or a
+disclosed <code>candidate_limit</code>, and says when the scan was
+incomplete (<code>src/cairntir/context.py:178-182</code>). A successor
+in another wing or not yet valid does not hide current evidence, and a
+test pins both cases
+(<code>tests/unit/test_context_acceptance.py:286-303</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous: one local embedding per chunk and one SQLite
+transaction, then the drawer is searchable. There is no queue, no LLM
+call and no lag. Nothing deduplicates on write;
+<code>has_content_since</code> exists for the Obsidian bridge.</p>
+<p>Updates happen in place on five fields. <code>update_layer</code>
+moves a drawer between layers, <code>add_anchors</code> merges anchors
+into metadata, <code>reinforce</code> and <code>weaken</code> move
+belief mass, <code>get</code> and <code>search</code> bump access
+counts, and <code>reattest_legacy_trust</code> relabels v6-migration
+rows (<code>src/cairntir/memory/store.py:2459-2540</code>,
+<code>:2650-2724</code>). None writes an event.
+<code>demote_stale</code>, the forgetting curve, has no caller outside
+its export (<code>src/cairntir/memory/consolidate.py:61-82</code>).</p>
+<p>The opt-in Dream worker sends batches of drawers to a local model and
+stores proposals in <code>dream_candidates</code>, whose
+<code>status</code> column accepts only <code>pending</code>
+(<code>src/cairntir/dream.py:52-60</code>).
+<code>cairntir dream candidate</code> reads one (<code>:311-331</code>).
+No path turns a proposal into a drawer, by design: Dream advises and
+never writes memory.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Nothing rewrites the store. <code>session_start</code> and default
+handoff cost SQL reads bounded by limits of 20 identity, 40 essential
+and 500 scanned drawers
+(<code>src/cairntir/memory/retrieval.py:52-53</code>,
+<code>src/cairntir/handoff.py:148</code>). Handoff defaults to 12,000
+characters and is deterministic, so it does not churn a prompt cache.
+Under a grant, every read runs <code>SELECT * FROM drawers</code> and
+filters in Python, resolving each row's references
+(<code>src/cairntir/access.py:981-1028</code>), which grows with the
+whole store.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface is 22 tools: remember, settle, recall, get,
+cross_recall, recall_for_change, handoff, session_start, six discovery
+and calibration tools, three CodeGlass tools, timeline, audit, crucible,
+hotfix and correct (<code>src/cairntir/mcp/server.py:338-1104</code>).
+The handshake instructions tell the agent to call
+<code>cairntir_handoff(wing, resume=true)</code> at start and after
+compaction, to save requests verbatim, and to treat drawer content as
+evidence (<code>src/cairntir/hosts.py:132-146</code>). Read tools accept
+a folder-style wing name and say how they read it; write tools refuse it
+with a suggested spelling
+(<code>src/cairntir/mcp/server.py:1107-1123</code>,
+<code>:1210-1220</code>).</p>
+<p><code>cairntir setup</code> writes host configuration and policy
+files for eight hosts. The Claude SessionStart brief runs only with a
+grant file and opens the store read-only
+(<code>src/cairntir/cli.py:3138-3160</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Scope holds below every read when a grant is bound.</strong>
+<code>ScopedStore._rows</code> keeps rows whose wing, room and id match
+a grant scope, then drops any row whose portable references resolve
+outside the visible set, repeating until stable
+(<code>src/cairntir/access.py:981-1028</code>). A hidden successor still
+suppresses its visible predecessor in task mode without being returned
+(<code>:1321-1339</code>). Grant reads in a read snapshot go through a
+spawned helper so revocation is live (<code>:93-160</code>).
+<code>scope_enforced</code> rests on both modes: the wing predicate in
+owner mode and the grant filter in scoped mode.</p>
+<p><strong>Owner mode crosses wings in three places by design.</strong>
+Recall without a wing, <code>cross_recall</code>, and
+<code>session_start</code>'s identity layer read every wing. Any agent
+can write <code>layer="identity"</code>, so one wing's identity drawer
+reaches every <code>session_start</code>
+(<code>src/cairntir/memory/retrieval.py:79</code>). Default handoff
+scopes identity to the wing, and a test pins it
+(<code>tests/unit/test_handoff.py:116-129</code>).</p>
+<p><strong><code>trust_state</code> is withheld: the stored state
+filters one block, and a rejection does not reach the claim it
+rejects.</strong> Discovery state is a discrete field with a terminal
+<code>rejected</code>, and <code>session_start</code> drops rejected
+leaves from <em>Active discoveries</em>. But a transition appends a leaf
+and leaves its ancestor where it was
+(<code>src/cairntir/learning.py:184-231</code>). A discovery written
+<code>promoted</code> lands in the ESSENTIAL layer (<code>:155</code>).
+After rejection, that ancestor is still an essential drawer, listed in
+the same <code>session_start</code> response and in handoff's deltas.
+The agent also sets state freely: <code>cairntir_discover</code> accepts
+<code>promoted</code> at creation for <code>user</code> and
+<code>cairntir</code> novelty, and
+<code>cairntir_discovery_transition</code> is on the same surface
+(<code>src/cairntir/mcp/backend.py:813-868</code>). Automatic scan
+results are written as <code>candidate</code>, an active state, under a
+heading reading <em>"human review required"</em>
+(<code>src/cairntir/learning.py:328</code>,
+<code>src/cairntir/mcp/backend.py:948</code>).</p>
+<p><strong><code>human_review</code> is withheld: the one approval gate
+has no product caller.</strong> <code>ProcedureBook.promote</code>
+refuses unless an <code>operator_approval</code> callback returns
+<code>True</code> for the exact revision and evaluation hashes
+(<code>src/cairntir/procedures.py:1182-1214</code>). Every construction
+of <code>ProcedureBook</code> under <code>src/</code> passes no
+callback, and no MCP tool or CLI command reaches <code>promote</code>.
+The documentation shows the callback as code the embedding application
+writes (<code>docs/evaluated-procedures.md:47-60</code>), so the
+reviewer is whatever that function decides. Discoveries, the
+agent-facing lifecycle, have no gate at all.</p>
+<p><strong><code>audit_log</code> is withheld.</strong> Content is
+append-only and the receipts are immutable, but the five in-place
+updates above leave no record, and <code>workflow_runs</code> updates
+its own rows. <strong><code>tombstone</code> is withheld:</strong> a
+correction supersedes a record, and the corrected text can be remembered
+again as a new drawer that nothing compares with it.</p>
+<p><strong>Injection.</strong> Drawer text is always quoted with a
+boundary, and task mode excludes drawers matching the injection
+patterns. Recall and <code>session_start</code> flag them and serve
+them.</p>
+<p><strong>Disclosure.</strong> <code>SECURITY.md</code> asks for
+private reports through GitHub advisories. I found no authorisation or
+data-exposure defect to report.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific.
+<code>test_context_acceptance.py</code> pins task mode: superseded
+originals excluded with a reason, branching successors as a conflict,
+inapplicable successors not hiding evidence, and four exclusion reasons
+leaving nothing in the raw payload
+(<code>tests/unit/test_context_acceptance.py:238-316</code>). Each
+negative case seeds a drawer that matches the task and asserts its
+exclusion receipt, so it cannot pass on an empty scan.
+<code>test_sharing_acceptance.py</code> asserts that a scoped
+<code>search</code> with <code>limit=1</code> returns the in-scope
+drawer among twelve hidden ones, and that five backend reads omit an
+out-of-scope canary while task handoff returns exactly the scoped drawer
+(<code>tests/unit/test_sharing_acceptance.py:219-229</code>,
+<code>:388-406</code>). These earn <code>negative_eval</code>.</p>
+<p>No test asserts that recall or <code>session_start</code> omits a
+superseded drawer, which matches the code.
+<code>tests/unit/test_learning.py</code> covers transitions and the
+learning log and not the ESSENTIAL ancestor.</p>
+<p><code>docs/benchmarks/longmemeval.md</code> reports R@5 at 96.38%
+(453/470) on LongMemEval_S cleaned for version 1.13.0 on 12 November
+2026, retrieval only, with a hash-embedder control scoring 6/30. The
+script is committed (<code>scripts/longmemeval_bench.py</code>); the
+per-question results file is not, so the figure does not recompute from
+the tree. No paper is cited. I ran nothing: read only; nothing
+installed, built or run.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Bind a correction to the exact bytes it corrects.</strong>
+Require the source's stable identity and content hash, and refuse a
+source that already has a successor.</li>
+<li><strong>Keep the verdict apart from the surprise</strong> when
+settling a prediction, and record no verdict rather than infer one from
+prose.</li>
+<li><strong>Make the context read report what it left out</strong>:
+excluded ids with reasons, omitted ids for budget, unresolved conflicts
+and whether the scan was complete.</li>
+<li><strong>Enforce a grant in a facade that refuses unknown
+methods</strong>, so a new store method is denied until someone writes
+its scoped version.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>One supersession filter on one read path.</strong> Put "is
+there a live successor" in the store's read function, or every new
+surface serves corrected text.</li>
+<li><strong>A lifecycle that appends a leaf and leaves the ancestor's
+layer alone.</strong> A rejection has to move what made the claim
+visible.</li>
+<li><strong>Validity fields with no setter.</strong> A window nothing
+can open reads as bitemporal and behaves as
+<code>created_at</code>.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Cairntir suits one developer running several coding hosts against one
+machine, who wants explicit saves and a deterministic handoff, and will
+use task mode for anything where a corrected value matters. Its scoped
+mode is real and expensive at size, since every read scans the store in
+Python. Anyone who needs memory written for them, contradiction
+resolution across all reads, or a person in the admission path should
+choose a different design.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will the superseded filter move from
+<code>compose_task_context</code> into <code>search</code> and the layer
+listings, or is the legacy path kept as it is on purpose?</li>
+<li>Should a discovery transition demote its ancestor out of
+ESSENTIAL?</li>
+<li>Is there a planned CLI or MCP route to
+<code>ProcedureBook.promote</code>, and who supplies the approval
+callback when there is?</li>
+<li>Will <code>remember</code> or <code>import</code> expose
+<code>valid_from</code> and <code>valid_until</code>?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/cairntir/memory/store.py</code>,
+<code>src/cairntir/provenance.py</code>,
+<code>src/cairntir/memory/taxonomy.py</code>,
+<code>src/cairntir/portable.py</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/cairntir/mcp/backend.py</code> (<code>remember</code>,
+<code>settle</code>, <code>correct</code>),
+<code>src/cairntir/agent_correction.py</code>,
+<code>src/cairntir/learning.py</code>,
+<code>src/cairntir/daemon/capture.py</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>src/cairntir/memory/retrieval.py</code>,
+<code>src/cairntir/memory/belief.py</code>,
+<code>src/cairntir/memory/anchors.py</code>.</li>
+<li><strong>Context assembly:</strong>
+<code>src/cairntir/handoff.py</code>,
+<code>src/cairntir/context.py</code>,
+<code>src/cairntir/decision_currentness.py</code>,
+<code>src/cairntir/derivation.py</code>,
+<code>src/cairntir/prompt_safety.py</code>.</li>
+<li><strong>Scope:</strong> <code>src/cairntir/access.py</code>.</li>
+<li><strong>Background and review:</strong>
+<code>src/cairntir/dream.py</code>,
+<code>src/cairntir/procedures.py</code>,
+<code>src/cairntir/memory/consolidate.py</code>.</li>
+<li><strong>MCP and CLI:</strong>
+<code>src/cairntir/mcp/server.py</code>,
+<code>src/cairntir/hosts.py</code>,
+<code>src/cairntir/cli.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/unit/test_context_acceptance.py</code>,
+<code>tests/unit/test_sharing_acceptance.py</code>,
+<code>tests/unit/test_handoff.py</code>,
+<code>tests/unit/test_learning.py</code>.</li>
+<li><strong>Not read beyond grep:</strong> <code>paladin_*</code>,
+<code>ideation_*</code>, <code>managed*</code>,
+<code>codex_managed.py</code>, <code>hotfix.py</code>,
+<code>codeglass.py</code>, <code>study.py</code>,
+<code>obsidian*.py</code>, <code>recipes/</code>, <code>reason/</code>,
+the add-ons and <code>plans/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each was paired with a
+pattern that matches.</p>
+<ul>
+<li><code>git grep -n -i -E 'tombstone|blocklist|denylist'</code> — no
+match; control <code>git grep -c -E 'supersedes_id' -- src</code>
+matches in access.py and agent_correction.py.</li>
+<li><code>git grep -n -E 'DELETE FROM drawers'</code> — only
+<code>scripts/verify_mutations.py</code> and fault injections under
+<code>tests/</code>; control
+<code>git grep -c -E 'DELETE FROM' -- src</code> matches dream.py,
+dream_controller.py and store.py (vectors and chunks during
+reindex).</li>
+<li><code>git grep -n -E 'valid_from|valid_until' -- src/cairntir/mcp src/cairntir/cli.py</code>
+— no match; control
+<code>git grep -c -E 'valid_from' -- src/cairntir/context.py</code>
+returns 1.</li>
+<li><code>git grep -n -E 'valid_until=|valid_from=' -- src</code> —
+copies of an existing receipt in agent_correction.py,
+obsidian_bridge.py, questions.py and portable.py, two cost-estimate
+fixtures in cost.py, and provenance.py itself.</li>
+<li><code>git grep -n -E 'operator_approval='</code> —
+docs/evaluated-procedures.md, plans/ and tests only; nothing under
+src.</li>
+<li><code>git grep -n -E 'demote_stale' -- src scripts</code> — the
+definition and the <code>memory/__init__.py</code> export only.</li>
+<li><code>git grep -n -E '(store|_store|_owner|self)\.search\(' -- src</code>
+— five callers, none passing <code>trust=</code>.</li>
+<li><code>git grep -n -i -E 'audit_log|mutation_log|event_log|memory_events|drawer_events' -- src</code>
+— no match; control
+<code>git grep -c -E 'workflow_runs' -- src/cairntir/memory/store.py</code>
+matches.</li>
+<li><code>git grep -n -E 'update_layer\(' -- src</code> —
+<code>access.py:1406</code> (scoped passthrough) and
+<code>consolidate.py:81</code> (inside <code>demote_stale</code>).</li>
+<li><code>grep -n -i -E 'renamed|formerly|previously known' README.md CHANGELOG.md</code>
+— no match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/pnmcguire480/cairntir/commit/85868b338c6b22d33b9a4556cd4120259a24e565"><code class="commit-id" title="85868b338c6b22d33b9a4556cd4120259a24e565">85868b33…</code></a>
+— first report, at the commit telling every connected host that memory
+is saved only on request (pull request 190), dated 4 December 2026,
+version 1.14.1. Two marks, <code>scope_enforced</code> and
+<code>negative_eval</code>; <code>trust_state</code>,
+<code>bitemporal</code> and <code>human_review</code> withheld as
+near-misses (<a href="#9-reliability-safety-and-trust">section 9</a>).
+Screened before reading: auto-run surfaces in
+<code>.claude-plugin/</code>, <code>.codex/config.toml</code>,
+<code>.cursor/</code>, <code>.mcp.json</code> and
+<code>.vscode/settings.json</code>, and seven <code>conftest.py</code>
+files that execute under pytest; no licence rider. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

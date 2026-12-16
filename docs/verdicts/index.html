@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1041 reports.</strong></p>
+<p><strong>This page covers all 1042 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43299,6 +43299,53 @@ sample sizes of 23 and 45.</li>
 verify, or a concurrency-safe hash-chain append.</li>
 <li>Do not copy when: Deletion must provably remove a memory from
 recall, or quarantined memories need a reviewed way back.</li>
+</ul>
+<h3 id="cairntir"><a
+href="../systems/cairntir/"><code>cairntir</code></a></h3>
+<ul>
+<li>Best idea: <strong>a context read that accounts for itself.</strong>
+Task-mode handoff excludes superseded, expired, future-valid, secret,
+injection-shaped and derivation-stale drawers, reports two live
+successors as an unresolved conflict, lists every exclusion and budget
+omission by id, and fits the whole serialized result under the caller's
+ceiling (<code>src/cairntir/context.py:129-293</code>).</li>
+<li>Second idea: corrections bound to exact bytes:
+<code>cairntir_correct</code> requires the source's portable identity
+and SHA-256, refuses a source that already has a successor, and appends
+once per idempotency key; <code>cairntir_settle</code> records the
+verdict apart from the surprise and leaves an ambiguous verdict
+unrecorded (<code>src/cairntir/agent_correction.py:109-126</code>,
+<code>src/cairntir/mcp/backend.py:309-426</code>).</li>
+<li>Biggest risk: <strong>the supersession filter lives in one
+mode.</strong> <code>DrawerStore.search</code>,
+<code>session_start</code>'s layer listing and the default handoff have
+no successor check, so a corrected drawer ranks and loads beside its
+correction, labelled <code>unresolved</code> unless its text starts with
+<code>decision:</code>
+(<code>src/cairntir/memory/store.py:2885-2974</code>,
+<code>src/cairntir/decision_currentness.py:15</code>).</li>
+<li>Second risk: a discovery rejection appends a leaf and leaves a
+<code>promoted</code> ancestor in the ESSENTIAL layer that every
+<code>session_start</code> lists; the agent sets discovery state freely,
+and procedure promotion waits on an approval callback no CLI or MCP path
+supplies (<code>src/cairntir/learning.py:155</code>,
+<code>:184-231</code>,
+<code>src/cairntir/procedures.py:1182-1214</code>).</li>
+<li>Most reusable component: <code>src/cairntir/context.py</code>
+(<code>compose_task_context</code>) with
+<code>src/cairntir/agent_correction.py</code>.</li>
+<li>Maturity impression: MIT; 54,976 lines of Python in 92 modules, most
+of them workflows beyond memory; 296 commits from 8 April to 4 December
+2026 by one maintainer plus dependabot; 244 test files run in CI on
+three operating systems and three Python versions with a coverage floor.
+A LongMemEval_S retrieval figure is documented with its script; the
+per-question results are not committed. No paper.</li>
+<li>Study when: one developer runs several coding hosts on one machine,
+wants saves only on request, and needs a deterministic, budgeted handoff
+that can say what it excluded and why.</li>
+<li>Do not copy when: corrections must disappear from every read, a
+lifecycle state must withdraw a claim everywhere, or a person must sit
+in the admission path.</li>
 </ul>
         </article>
       </div>

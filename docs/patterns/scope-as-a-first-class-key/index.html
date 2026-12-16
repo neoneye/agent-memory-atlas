@@ -2621,6 +2621,20 @@ drive the built server
 (<code>src/test/mcp-project-root-visibility.test.ts:95-138</code>).
 <strong>The read nobody asks for should carry the narrowest boundary,
 not the widest.</strong></p>
+<p><a href="../../systems/cairntir/">Cairntir</a> enforces a grant in a
+facade that refuses what it does not implement. With
+<code>CAIRNTIR_GRANT_FILE</code> set, the MCP server and CLI wrap the
+store in <code>ScopedStore</code>, whose <code>__getattr__</code> denies
+any method without a scoped version, and whose reads keep rows matching
+a grant's wing, rooms and ids and drop any row whose references resolve
+outside that set (<code>src/cairntir/access.py:929-931</code>,
+<code>:981-1028</code>). A hidden successor still suppresses its visible
+predecessor without being returned (<code>:1321-1339</code>). A test
+seeds canaries in another room and wing and asserts five backend reads
+omit them (<code>tests/unit/test_sharing_acceptance.py:388-406</code>).
+The cost is a full-table read filtered in Python on every call.
+<strong>Make the scoped view the only object the transport
+holds.</strong></p>
 <p><a href="../../systems/openclaw-memoria/">Memoria</a> derives the
 scope list from the authenticated instance on every read and applies it
 on all three arms. <code>resolveReadTargets</code> takes

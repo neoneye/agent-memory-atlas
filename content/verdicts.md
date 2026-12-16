@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1041 reports.**
+**This page covers all 1042 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9733,3 +9733,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 58,493 lines of Rust in 22 crates plus 16,794 in bench/; 340 commits from 7 February to 10 November 2026, version 0.5.30; 738 Rust and 150 Python test functions, with negative recall cases that carry positive controls; benchmarks committed with sample sizes of 23 and 45.
 - Study when: You need a tamper-evident write log an outside party can verify, or a concurrency-safe hash-chain append.
 - Do not copy when: Deletion must provably remove a memory from recall, or quarantined memories need a reviewed way back.
+
+### [`cairntir`](../systems/cairntir/)
+- Best idea: **a context read that accounts for itself.** Task-mode handoff excludes superseded, expired, future-valid, secret, injection-shaped and derivation-stale drawers, reports two live successors as an unresolved conflict, lists every exclusion and budget omission by id, and fits the whole serialized result under the caller's ceiling (`src/cairntir/context.py:129-293`).
+- Second idea: corrections bound to exact bytes: `cairntir_correct` requires the source's portable identity and SHA-256, refuses a source that already has a successor, and appends once per idempotency key; `cairntir_settle` records the verdict apart from the surprise and leaves an ambiguous verdict unrecorded (`src/cairntir/agent_correction.py:109-126`, `src/cairntir/mcp/backend.py:309-426`).
+- Biggest risk: **the supersession filter lives in one mode.** `DrawerStore.search`, `session_start`'s layer listing and the default handoff have no successor check, so a corrected drawer ranks and loads beside its correction, labelled `unresolved` unless its text starts with `decision:` (`src/cairntir/memory/store.py:2885-2974`, `src/cairntir/decision_currentness.py:15`).
+- Second risk: a discovery rejection appends a leaf and leaves a `promoted` ancestor in the ESSENTIAL layer that every `session_start` lists; the agent sets discovery state freely, and procedure promotion waits on an approval callback no CLI or MCP path supplies (`src/cairntir/learning.py:155`, `:184-231`, `src/cairntir/procedures.py:1182-1214`).
+- Most reusable component: `src/cairntir/context.py` (`compose_task_context`) with `src/cairntir/agent_correction.py`.
+- Maturity impression: MIT; 54,976 lines of Python in 92 modules, most of them workflows beyond memory; 296 commits from 8 April to 4 December 2026 by one maintainer plus dependabot; 244 test files run in CI on three operating systems and three Python versions with a coverage floor. A LongMemEval_S retrieval figure is documented with its script; the per-question results are not committed. No paper.
+- Study when: one developer runs several coding hosts on one machine, wants saves only on request, and needs a deterministic, budgeted handoff that can say what it excluded and why.
+- Do not copy when: corrections must disappear from every read, a lifecycle state must withdraw a claim everywhere, or a person must sit in the admission path.

@@ -674,6 +674,20 @@ that also holds the record <code>PUT</code>, and the MCP tools write
 records without touching the table. A promotion is recorded as an audit
 event only when the caller passes a recorder; the default discards
 it.</p>
+<p><a href="../../systems/cairntir/">Cairntir</a> has two promotion
+ladders with opposite gates. Evaluated procedures move to
+<code>promoted</code> only when an <code>operator_approval</code>
+callback returns exactly <code>True</code> for the revision and
+evaluation hashes shown, re-checked inside the write transaction
+(<code>src/cairntir/procedures.py:1182-1214</code>); every
+<code>ProcedureBook</code> built under <code>src/</code> passes no
+callback, and no CLI command or MCP tool reaches <code>promote</code>.
+Discoveries, the ladder the agent sees, take any state at creation
+through <code>cairntir_discover</code>, and a promoted one is written to
+the ESSENTIAL layer that every session loads
+(<code>src/cairntir/learning.py:155</code>). A later rejection appends a
+leaf and leaves that ancestor in place. <strong>A demotion that appends
+has to move what the promotion moved.</strong></p>
 <p><a href="../../systems/continuity-plane/">Continuity Plane</a> sends
 an imported record back down the tiers when its source changes. A
 consented Claude or Codex note is re-read at every controller start and
