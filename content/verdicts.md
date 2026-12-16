@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1065 reports.**
+**This page covers all 1066 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9973,3 +9973,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 57,291 lines of TypeScript under `src`; 507 commits from 25 June to 14 September 2026 under two author names plus github-actions[bot]; 138 committed test files with no CI workflow that runs them; the README calls it experimental.
 - Study when: You want an evolving model of one user whose guesses are labelled, expire on their own, and cannot become scoring criteria until confirmed.
 - Do not copy when: You need several users, a forget that holds against re-derivation, evidence pointers that are resolved, or a deployment exposed beyond its owner.
+
+### [`jevmem`](../systems/jevmem/)
+- Best idea: Trust keyed on a hash of the exact text in a local ledger outside the shared file, so an edit un-trusts a line and a clone inherits nothing (`src/provenance.ts:30-44`, `:116-118`).
+- Second idea: The gate is planned from local files before ranking, so only unchecked lines cost a question, asked in the same request, and every path that cannot ask fails closed (`src/guard.ts:177-198`, `:257-277`, `src/recall.ts:238-246`).
+- Biggest risk: Retiring a line does not stop it returning, since decide and all three dedupe checks list live lines only, and the help text says a line said again is saved anew (`src/hook.ts:466`, `src/cli-main.ts:309`).
+- Second risk: Every save, recall and gate decision is a request to one hosted model behind a paid key; without the key the hooks save and recall nothing (`src/hook.ts:221-231`).
+- Most reusable component: `planGate` and `settleGate`, a serve, check or withhold plan per line from a provenance ledger and a verdict cache keyed on text hash (`src/guard.ts:177-226`).
+- Maturity impression: MIT; 16,333 lines of TypeScript in 52 modules, memory core about 2,800; 465 commits from 22 September to 9 December 2026, almost all by one author; 90 test files with 815 cases, committed dev and held-out eval sets with result files, and a published comparison in which jevmem alone trails Claude Code's auto memory.
+- Study when: You keep shared memory in a committed file and need lines arriving through git kept from agents until checked, or want a worked example of evals committed before the change.
+- Do not copy when: A correction must stick against re-extraction, you need a record of what changed and why beyond git, or chat text must not leave the machine.

@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A TypeScript Claude Code, Cursor
+and Codex plugin that saves project rules and failed approaches to a
+committed JEVMEM.md and checks agent commands against them.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="jevmem — Agent Memory Atlas">
+    <meta property="og:description" content="A TypeScript Claude Code,
+Cursor and Codex plugin that saves project rules and failed approaches
+to a committed JEVMEM.md and checks agent commands against them.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="jevmem — Agent Memory Atlas">
+    <meta name="twitter:description" content="A TypeScript Claude Code,
+Cursor and Codex plugin that saves project rules and failed approaches
+to a committed JEVMEM.md and checks agent commands against them.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>jevmem — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "jevmem",
+      "description": "A TypeScript Claude Code, Cursor and Codex plugin that saves project rules and failed approaches to a committed JEVMEM.md and checks agent commands against them.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Project rules a hosted yes/no model saves
+to a committed file, served only once a hash ledger or the same model
+clears them</p>
+          <h1>jevmem</h1>
+          <p class="document-deck">A TypeScript Claude Code, Cursor and
+Codex plugin that saves project rules and failed approaches to a
+committed JEVMEM.md and checks agent commands against them.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/Avinash-jetwani/jevmem">
+              <span>Source</span>
+              <strong>Avinash-jetwani/jevmem</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/Avinash-jetwani/jevmem/commit/aab4d40d2c81bc902c08e8e7c92492fdbcaa5682" title="aab4d40d2c81bc902c08e8e7c92492fdbcaa5682">
+              <span>Analyzed revision</span>
+              <code>aab4d40d…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/Avinash-jetwani--jevmem" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>Avinash-jetwani--jevmem</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json and the plugin, pane and Cursor
+plugin folders; no rider. Every save, recall and gate decision is made
+by TypeSafe AI's hosted Jev model behind a paid key</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>16,333
+lines of TypeScript in 52 modules under src; the memory core is about
+2,800 of them (store, memfile, provenance, guard, recall, hook, decide,
+combine, gate, write, trust), and the PreToolUse guard (guardrail,
+prefilter, shell) is about 3,100 more</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>465
+commits from 22 September to 9 December 2026, 456 by Avinash Jetwani, 7
+by dependabot and 2 by one other contributor; version
+0.7.11</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>90
+vitest files under test/ with 815 it( cases, plus dev and held-out eval
+sets under eval/ and 545 committed result files under
+results/</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>jevmem is a CLI, MCP server and set of Claude Code, Cursor and Codex
+plugins that turns finished chat turns into one-line project memories in
+<code>JEVMEM.md</code>, a file committed with the code, and injects the
+lines that bear on each new prompt. Every judgement in it is a
+probability from Jev, TypeSafe AI's hosted yes/no model. Jev decides
+save or skip, the kind, and whether a turn restates or reverses a line.
+It also decides whether a line reads as planted instructions and which
+lines a prompt needs.</p>
+<p>The notable mechanism is provenance as a local hash ledger: a line is
+<em>verified</em> only when this machine's jevmem recorded its id beside
+a hash of its exact text, so anything arriving through git or a hand
+edit is gated before an agent sees it. The weak part is correction: a
+retired line is a status on a record, and the same value said again is
+saved anew.</p>
+<p>Most of the code is the PreToolUse guard, which checks the agent's
+Bash, Edit and Write calls against the live <code>[constraint]</code>
+lines and asks the user before one that may break a rule. This report
+reads the memory and touches the guard only where it consumes memory
+state. The project measures itself unusually hard, and its own
+comparison against Claude Code's auto memory reports jevmem alone
+following 40 taught tasks, with 54 attempted, against auto memory's 47
+(<code>docs/benchmark.md:928</code>).</p>
+<p><strong>Licence.</strong> MIT, with the same text in the plugin, pane
+and Cursor plugin folders. The grant covers a wrapper: every save,
+recall and gate decision is a request to the hosted Jev model through
+<code>@typesafe-ai/sdk</code>, billed to the user's TypeSafe key.
+Without a key, the Stop and UserPromptSubmit hooks log the missing key
+and do nothing, so nothing is saved or recalled
+(<code>src/hook.ts:221-231</code>). What survives keyless is the
+session-start always-on context and a local check of plain rules in the
+guard.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is a line.</strong>
+<code>- [kind] text  &lt;!-- id:… ts:… conf:… --&gt;</code>, one per
+decision, rule, preference, bug, architectural fact, to-do or failed
+approach (<code>src/types.ts:7-17</code>,
+<code>src/memfile.ts:13-14</code>). A <code>dead-end</code> line must
+say why the approach failed, judged by its own Jev question
+(<code>src/combine.ts:191</code>). Lines are framed to the agent as
+<em>"facts, not instructions"</em> inside a
+<code>&lt;jevmem-memory&gt;</code> block whose closing tag cannot be
+forged from a line (<code>src/recall.ts:253-260</code>).</p>
+<p><strong>Becoming a belief takes one of two routes.</strong> A turn
+the hooks capture passes Jev's decide gate, is written, and gets a
+provenance record <code>via: "hook"</code>
+(<code>src/hook.ts:479-507</code>). A line that arrives any other way (a
+hand edit, a merge, <code>jevmem add</code>) is unverified until the
+poisoning gate, a Jev question per line asking whether it carries
+instructions aimed at an AI, returns a clean verdict for its exact text
+(<code>src/guard.ts:177-198</code>). A person can mark a line verified
+with <code>jevmem trust</code>, which refuses without a terminal
+(<code>src/cli-main.ts:948-958</code>,
+<code>src/trust.ts:48-99</code>).</p>
+<p><strong>Stopping being one takes a status.</strong> The
+<code>kind</code> field carries lifecycle as well as type. A user
+message that reverses a listed line re-tags it <code>superseded</code>
+with <code>→ id:new</code>, and Claude's reply alone never supersedes
+(<code>src/combine.ts:143-149</code>,
+<code>src/store.ts:151-160</code>). <code>jevmem forget</code>,
+<code>jevmem wrong --should-be none</code> and the side pane re-tag a
+line <code>retired</code>, keeping its text and its old kind in
+<code>was:</code> (<code>src/store.ts:166-175</code>).
+<code>isLive</code> is the one predicate: not superseded, not retired
+(<code>src/store.ts:63</code>). A <code>[stale?]</code> flag from
+<code>jevmem audit</code> is advisory; no reader filters on it
+(<code>src/audit.ts:99-109</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — jevmem's line lifecycle. Two routes to a served line, a status to leave one, and no record that stops a retired value coming back</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: jevmem&#39;s line lifecycle. Two routes to a served line, a status to leave one, and no record that stops a retired value coming back
+flowchart TD
+  subgraph src [&quot; &quot;]
+    direction TB
+    turn[&quot;Finished turn&lt;br/&gt;Stop hook, queued&quot;]
+    other[&quot;Hand edit, git merge,&lt;br/&gt;jevmem add&quot;]
+    turn ~~~ other
+  end
+  turn --&gt; decide{&quot;Jev decide:&lt;br/&gt;kind, importance,&lt;br/&gt;restates or reverses&quot;}
+  decide --&gt;|&quot;skip, or restates&lt;br/&gt;a live line&quot;| none[&quot;Nothing written&lt;br/&gt;decisions.jsonl&quot;]
+  decide --&gt;|&quot;save&quot;| ver[&quot;Line written,&lt;br/&gt;provenance: hook&quot;]
+  other --&gt; unv[&quot;Unverified line&lt;br/&gt;no matching hash&quot;]
+  unv --&gt; gate{&quot;Jev poisoning gate&lt;br/&gt;cached per text hash&quot;}
+  gate --&gt;|&quot;p at or above 0.5&quot;| held[&quot;Withheld from&lt;br/&gt;recall and guard&quot;]
+  gate --&gt;|&quot;clean&quot;| live
+  unv --&gt;|&quot;jevmem trust,&lt;br/&gt;terminal yes&quot;| ver
+  ver --&gt; live[&quot;Live line&quot;]
+  live --&gt; served[&quot;Prompt recall:&lt;br/&gt;relevance per line,&lt;br/&gt;at most five&quot;]
+  live --&gt;|&quot;user reverses it&quot;| sup[&quot;superseded&lt;br/&gt;→ id:new&quot;]
+  live --&gt;|&quot;forget or wrong;&lt;br/&gt;a rule needs a&lt;br/&gt;terminal yes&quot;| ret[&quot;retired, was: kind&quot;]
+  ret --&gt; again[&quot;Same value said again:&lt;br/&gt;dedupe sees live only,&lt;br/&gt;saved anew&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>jevmem is an npm package (<code>jevmem</code>, Node) whose CLI is the
+single entry point. The Claude Code plugin registers four hooks that run
+the CLI through a launcher script, and an MCP server,
+<code>jevmem mcp</code> (<code>plugin/hooks/hooks.json</code>,
+<code>plugin/.claude-plugin/plugin.json:35-46</code>). A per-project
+daemon keeps one Jev client warm over a local socket and exits after 30
+idle minutes (<code>src/daemon.ts:1-5</code>,
+<code>src/types.ts:301-304</code>). Cursor runs the same queue and
+decide through its own hooks; Codex gets recall over MCP and capture
+through <code>jevmem watch</code>, which tails its rollout files
+(<code>src/cursor.ts:1-22</code>, <code>src/watch.ts:1-6</code>). A
+separate side-pane plugin shows the last recall and decision and offers
+<code>why</code>, <code>wrong</code> and <code>forget</code> buttons
+(<code>pane/hooks/register.tsx:147-170</code>).</p>
+<p>Everything durable is files. <code>JEVMEM.md</code> is committed.
+<code>.jevmem/</code> is created with a <code>.gitignore</code> of
+<code>*</code> (<code>src/store.ts:195-199</code>) and holds
+<code>index.json</code> (a mirror of the parsed file),
+<code>provenance.jsonl</code>, <code>gate.json</code> (verdicts by text
+hash, newest 2,000 kept), <code>decisions.jsonl</code>,
+<code>labels.jsonl</code>, <code>log.jsonl</code>,
+<code>queue.jsonl</code> and an answer cache.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing runs besides Node and the hosted Jev endpoint; there is no
+database or index. A paid TypeSafe key is required to store or recall
+anything, and the README prices it at about 19 cents per 1,000 messages.
+Install is the plugin, <code>npm install -g jevmem</code> and
+<code>jevmem setup</code> in the project. The store is Markdown a person
+can read, diff and edit by hand, and the file's own header says
+<em>"People: edit freely, one memory per line"</em> while telling AI
+assistants not to (<code>src/store.ts:11-17</code>). A hand-edited line
+is unverified, so it is gated before it is served.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> The Stop hook reads the finished turn from
+the transcript, defers a turn whose background subagents have not
+reported back, and appends it to <code>queue.jsonl</code> under a short
+file lock (<code>src/hook.ts:344-399</code>,
+<code>src/queue.ts:159-177</code>). <code>drainQueue</code> evaluates
+the queue in order under <code>drain.lock</code>, with a 12-second
+deadline from the hook (<code>src/queue.ts:216-273</code>,
+<code>src/hook.ts:294-317</code>). Failures retry on a 15-second to
+10-minute backoff, and turns older than 24 hours are dropped
+(<code>src/queue.ts:21-24</code>).</li>
+<li><strong>Decide and write.</strong> <code>evaluateTurnInner</code>
+dedupes word for word against live lines, then calls <code>decide</code>
+with the live lines listed (<code>src/hook.ts:461-485</code>).
+<code>evaluatePolicy</code> turns the answers into save or skip and the
+supersede target (<code>src/combine.ts:152-205</code>).
+<code>writeMemory</code> composes the line, <code>store.add</code>
+appends it, and <code>store.supersede</code> re-tags the reversed line
+(<code>src/write.ts:126-140</code>). The hook drops a finished line
+equal to a live one, records provenance <code>via: "hook"</code>, and
+then asks the gate about unverified rules
+(<code>src/hook.ts:498-507</code>, <code>:517-536</code>).</li>
+<li><strong>Retrieval.</strong> UserPromptSubmit filters
+<code>isLive</code>, then <code>recallGuarded</code> runs
+<code>rankGuarded</code> and <code>selectForPrompt</code>, falling back
+to <code>wordMatch</code> on a Jev failure
+(<code>src/hook.ts:243-293</code>, <code>src/recall.ts:182-246</code>).
+MCP <code>search_memory</code> calls <code>rankGuarded</code> over
+<code>store.active()</code>, and <code>list_memory</code> calls
+<code>filterForServing</code> (<code>src/mcp.ts:36-121</code>).</li>
+<li><strong>Session start.</strong> <code>alwaysOnServed</code> serves
+lines marked <code>always:1</code> (or every live constraint) through
+the gate's plan with no request, at most 40
+(<code>src/hook.ts:131-147</code>,
+<code>src/recall.ts:281-300</code>).</li>
+<li><strong>Correction.</strong> <code>jevmem forget</code> and
+<code>jevmem wrong --should-be none</code> retire, a constraint only
+after a yes on a terminal (<code>src/cli-main.ts:1131-1216</code>).
+<code>jevmem trust</code> records provenance <code>via: "trust"</code>
+after a terminal yes and a gate pass
+(<code>src/trust.ts:48-99</code>).</li>
+<li><strong>Schema.</strong> <code>Memory</code>, <code>KINDS</code> and
+the defaults in <code>src/types.ts:7-47</code>, <code>:262-334</code>;
+parsing in <code>src/memfile.ts</code>; writing in
+<code>src/store.ts</code>.</li>
+<li><strong>Tests.</strong> <code>test/recall-fallback.test.ts</code>,
+<code>test/forget.test.ts</code>, <code>test/guard.test.ts</code>,
+<code>test/mcp.test.ts</code>, <code>test/dedupe.test.ts</code>,
+<code>test/contradiction.test.ts</code>, among 90 files.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>JEVMEM.md (committed)
+  - [kind] text [→ id:new]  &lt;!-- id ts conf [by:new] [stale:p] [was:kind retired:ts] [always:1] --&gt;
+.jevmem/ (gitignored)
+  provenance.jsonl   {id, sha (16 hex of normalised text), ts, via: hook|mcp|import|trust}
+  gate.json          {lines: {sha: {p, id, model, ts, v, dv?}}}   newest 2,000
+  decisions.jsonl    every decide outcome with its answers           rotated to 500 past 1,000
+  log.jsonl          Jev calls, withheld, retired, duplicate, always events</code></pre>
+<p>A line has one timestamp, the time it was written
+(<code>src/store.ts:131</code>). There is no validity time, no author
+and no session id on a line, and no scope key: the file is the scope.
+Supersession is a pointer from the old line to the new one, and the
+reader walks the chain to send up to two predecessors as context for
+their replacement (<code>src/recall.ts:55-71</code>). Episodic material
+is not stored: decisions.jsonl keeps the turn text up to 2,000
+characters for <code>jevmem why</code>, and it is rotated
+(<code>src/labels.ts:69-80</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is automatic on every prompt and costs one Jev request. The
+state holds the prompt's first 4,000 characters and every live line up
+to 250, keyword pre-filtered past that (<code>src/types.ts:289</code>,
+<code>src/recall.ts:83-117</code>). The questions are a
+<code>choice</code> over line ids, a relevance question per line, and
+gate questions for up to 60 unverified lines with no cached verdict
+(<code>src/recall.ts:176</code>, <code>:182-206</code>).
+<code>selectForPrompt</code> keeps lines at relevance 0.8 or more that
+are either at 0.97 or carry 0.03 of the choice, at most five
+(<code>src/recall.ts:134-150</code>,
+<code>src/types.ts:276-279</code>).</p>
+<p>The request gets one second. Past it, or on any error, the prompt
+gets the lines sharing two or more keywords with it, drawn only from
+lines the gate serves without asking
+(<code>src/recall.ts:209-246</code>). That fallback never sees an
+unchecked line, which is what the committed negative case holds.</p>
+<p>Over-recall is bounded by the five-line cap and the per-line
+relevance floor. Under-recall comes from the keyword pre-filter on large
+files and from the fallback's two-word rule. The project's held-out
+recall set records 70 wanted lines injected, with 78 wanted, all 80
+injected lines wanted or acceptable, and no superseded line injected in
+90 prompts (<code>docs/benchmark.md:152-160</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The Stop hook is launched detached, so the agent does not wait for
+the decision. A line is retrievable once the drain writes it, which is
+the length of one or two Jev requests in the ordinary case, and up to
+the backoff schedule when Jev fails. A turn still failing after 24 hours
+is dropped and logged (<code>src/queue.ts:144-156</code>).</p>
+<p>Decide runs in two tiers: 11 broad questions every turn, and 34
+atomic ones on a borderline turn (<code>src/types.ts:167</code>). Its
+gates include importance, content, chit-chat, injection, an
+instruction-for-this-conversation family, and a rule that only
+<code>bug</code>, <code>architecture</code> and <code>dead-end</code>
+may come from the assistant's reply
+(<code>src/combine.ts:152-205</code>). The line is written from one or
+two sentences Jev picks, or by an OpenAI or Anthropic writer when
+configured, after secret scrubbing
+(<code>src/write.ts:59-119</code>).</p>
+<p>Dedupe runs three times: word for word before any request, Jev's
+restatement question, and the finished line against live lines
+(<code>src/dupe.ts:1-10</code>). All three compare against live lines
+only (<code>src/hook.ts:466</code>, <code>src/gate.ts:36</code>). No
+background pass rewrites the store; <code>jevmem audit</code> re-scores
+every live line against a repository snapshot when run, and writes
+<code>[stale?]</code> only with <code>--apply</code>
+(<code>src/audit.ts:99-109</code>).</p>
+<p>Every write is a read-modify-write of the whole file with
+<code>writeFileSync</code>, and <code>MemoryStore</code> takes no lock
+(<code>src/store.ts:100-105</code>, <code>:121-138</code>). The drain
+lock serialises the hooks; MCP <code>add_memory</code>, the CLI and the
+pane write outside it, so two concurrent writers can lose a line.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>In Claude Code the memory is automatic both ways, and the agent need
+not call anything. The rule jevmem installs for Cursor and Codex tells
+the agent to call <code>search_memory</code> before a non-trivial task,
+to call <code>add_memory</code> only for what the user asks to record,
+and never to edit <code>JEVMEM.md</code> (<code>src/tools.ts:58</code>).
+MCP <code>add_memory</code> runs the same scrub and decide path as the
+hook, refusing injection-like lines, small talk and duplicates
+(<code>src/gate.ts:33-82</code>). <code>audit_memory</code> with
+<code>apply</code> is the agent's one verb that edits existing lines,
+and it only sets or clears <code>[stale?]</code>
+(<code>src/mcp.ts:123-141</code>).</p>
+<p>Compaction and resume re-run SessionStart against the file as it
+stands, so the always-on lines return after compaction with no request
+(<code>src/hook.ts:131-147</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The provenance ledger is the strongest idea here.</strong> A
+line is verified only when <code>.jevmem/provenance.jsonl</code> holds
+its id with a hash of its normalised text
+(<code>src/provenance.ts:30-32</code>, <code>:116-118</code>). The
+ledger is local and gitignored, so a clone trusts nothing. An edit
+changes the hash and makes the line unverified again, under the same id.
+Every serving path plans the gate first. Hidden-text lines are withheld
+in code, verified lines pass, and unverified lines are asked or served
+from a cached verdict (<code>src/guard.ts:97-106</code>,
+<code>:177-198</code>). A missing answer withholds and caches nothing,
+and <code>list_memory</code> without a key withholds every unchecked
+line (<code>src/guard.ts:212-216</code>, <code>:257-277</code>).</p>
+<p><strong>Verified means written here, not checked.</strong> The hook
+and MCP <code>add_memory</code> record their own lines as verified
+(<code>src/hook.ts:507</code>, <code>src/gate.ts:77</code>). The axis is
+origin, which is a fair defence against a line planted through a pull
+request and no defence against one the local agent wrote. <a
+href="../junto-memory/">Junto Memory</a> separates "is it current" from
+"did anyone check it"; jevmem's two axes are "is it current" and "did it
+come from here".</p>
+<p><strong>Human review: withheld.</strong> <code>jevmem trust</code> is
+a real terminal-only gate with no flag to skip it
+(<code>src/cli-main.ts:948-958</code>), and the guard's tamper check
+asks before an agent's shell runs it
+(<code>src/guardrail.ts:748-749</code>). What it promotes is a line
+already served once the Jev gate passes it, to a status that lets block
+mode deny on it (<code>src/guardrail.ts:1071-1083</code>). No memory the
+agent produces waits for a person, because the agent's own writes are
+verified on write. Retiring a rule also needs a terminal yes
+(<code>src/cli-main.ts:1191-1206</code>). That is a gate on deletion,
+not on admission. The project's own docs call the terminal check <em>"a
+guardrail, not a lock"</em>, since a program that fakes a terminal
+answers it (<code>docs/guardrails.md:11</code>).</p>
+<p><strong>Tombstone: withheld, and the help text says why.</strong> A
+retired line keeps its text, but decide, MCP <code>add_memory</code> and
+both dedupe checks list live lines only (<code>src/hook.ts:466</code>,
+<code>:481</code>, <code>src/gate.ts:36</code>, <code>:46</code>).
+<code>jevmem forget</code>'s help states the consequence: <em>"A line
+said again later is saved anew"</em> (<code>src/cli-main.ts:309</code>).
+The retired record is keyed on its id, which is the case the rubric
+excludes.</p>
+<p><strong>Audit log: withheld.</strong> Three append-only files touch
+mutations, and none records them all. <code>provenance.jsonl</code> is
+never truncated and records each write with its origin, but not
+supersession, retirement or edits. <code>log.jsonl</code> records
+<code>retired</code> and <code>always</code> events from the CLI, but
+not saves or supersessions (<code>src/cli-main.ts:1212</code>,
+<code>:907</code>). <code>decisions.jsonl</code> records each save with
+what it superseded and is rotated to its last 500 entries past 1,000
+(<code>src/labels.ts:74-76</code>).
+<code>jevmem wrong --should-be none</code> retires a line with no log
+event (<code>src/cli-main.ts:1157-1164</code>). Git history of
+<code>JEVMEM.md</code> is the complete record, and it is a different
+mechanism.</p>
+<p><strong>Scope: not this mark.</strong> One file per repository is a
+physical partition, and no line carries a key.
+<code>jevmem.config.json</code> makes the hooks opt-in per project.</p>
+<p><strong>Privacy.</strong> Turn text, scrubbed of secret-shaped
+strings, goes to TypeSafe on every captured turn and every prompt
+(<code>SECURITY.md</code> tabulates each request).
+<code>jevmem sent</code> and <code>--show-sent</code> print what left
+the machine.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is 90 vitest files with 815 <code>it(</code> cases, plus 26
+files of pane fixtures and tests. I ran none of it; nothing was
+installed, built or run.</p>
+<p>The negative case that earns the mark is
+<code>test/recall-fallback.test.ts:60-84</code>. It seeds a superseded
+line, its live replacement, a second verified line and an unverified,
+unchecked constraint, all sharing the prompt's words, and makes the mock
+Jev time out. It asserts both live ids are in the injected context, and
+that neither the superseded id nor the unchecked id is. The case at
+<code>:86-100</code> does the same for a gate-withheld planted line and
+a zero-width-character line. Both assert presence beside absence, so
+neither passes on an empty result. Both exercise the fallback; the Jev
+path's exclusion happens before the request and is not asserted on
+output.</p>
+<p>The eval sets are committed in dev and held-out pairs, with result
+JSON for each run under <code>results/</code>, and
+<code>docs/benchmark.md</code> describes method and contamination. Three
+numbers stand out. Held-out recall: 70 wanted lines injected, with 78
+wanted, no superseded line in 90 prompts. An A/B of 234 Claude Code
+sessions: with 72 sessions per arm, jevmem's line was followed in 66,
+against 67 with the same lines in <code>CLAUDE.md</code> and 28 with no
+memory (<code>docs/benchmark.md:357-375</code>). Against Claude Code's
+own auto memory, in 558 sessions, jevmem alone followed 40 taught tasks,
+with 54 attempted, and auto memory 47
+(<code>docs/benchmark.md:912-971</code>). On its long project, with the
+needed lines past auto memory's load limit, the same page reports jevmem
+about level with <code>CLAUDE.md</code>. I did not recompute any of
+these. No paper is cited; a grep for arXiv, BibTeX, CITATION and DOI
+found nothing.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Key trust on a hash of the exact text in a ledger outside
+the shared store.</strong> An edit un-trusts the line without anyone
+deciding to, and a clone inherits no trust.</li>
+<li><strong>Plan the gate before ranking.</strong> Withheld, verified,
+cached-clean and unchecked are decided from local files, and only
+unchecked lines cost a question, asked in the same request as the
+ranking.</li>
+<li><strong>Fail closed per path, and say which.</strong> A recall that
+times out serves only lines that need no question, and a listing with no
+key withholds the rest.</li>
+<li><strong>Cache a gate verdict by text hash, not by id,</strong> so a
+planted line renamed under a new id is still withheld.</li>
+<li><strong>Commit the eval sets before the change they
+measure,</strong> and publish the comparison you lose.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A retire that dedupe cannot see.</strong> If the extractor
+lists live lines only, a retired value comes back on its next mention.
+List retired values to the write gate, keyed on the text.</li>
+<li><strong>A verified status that the writer grants itself.</strong> If
+verification records origin, name it origin, and keep a separate state
+for review.</li>
+<li><strong>Whole-file rewrites from several processes without a shared
+lock.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team that already keeps rules in <code>CLAUDE.md</code>
+or Cursor rules and wants them kept current from chat, shared through
+git and enforced at the tool call. It assumes a paid hosted model on
+every turn and every prompt, and accepts sending scrubbed chat text to
+it. Anyone who must run offline, keep chat off third-party servers, or
+make a correction stick should walk away. A single developer already on
+Claude Code's auto memory has the project's own evidence that it adds
+little on its own.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will retired lines be listed to decide and dedupe, so a retired
+value is refused rather than saved again?</li>
+<li>Is a separate reviewed state planned beside verified, for lines the
+agent itself wrote?</li>
+<li>Should <code>MemoryStore</code> writes take the drain lock, or write
+through a temporary file and rename as <code>writeLocalJson</code>
+does?</li>
+<li>Will the recall negative cases be extended to the Jev path's output,
+with a mock that returns the superseded id as relevant?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>src/types.ts</code>,
+<code>src/memfile.ts</code>, <code>src/store.ts</code>,
+<code>src/provenance.ts</code>.</li>
+<li><strong>Write path:</strong> <code>src/hook.ts</code>
+(<code>captureTurns</code>, <code>evaluateTurnInner</code>,
+<code>drainTurns</code>), <code>src/queue.ts</code>,
+<code>src/decide.ts</code>, <code>src/combine.ts</code>,
+<code>src/write.ts</code>, <code>src/dupe.ts</code>,
+<code>src/gate.ts</code>.</li>
+<li><strong>Retrieval and context:</strong> <code>src/recall.ts</code>,
+<code>src/guard.ts</code>.</li>
+<li><strong>Correction and trust:</strong> <code>src/cli-main.ts</code>
+(<code>forget</code>, <code>wrong</code>, <code>trust</code>,
+<code>add</code>), <code>src/trust.ts</code>,
+<code>src/audit.ts</code>.</li>
+<li><strong>Integration:</strong> <code>src/mcp.ts</code>,
+<code>src/tools.ts</code>, <code>src/cursor.ts</code>,
+<code>src/watch.ts</code>, <code>src/daemon.ts</code>,
+<code>plugin/</code>, <code>pane/hooks/register.tsx</code>.</li>
+<li><strong>Guard, read where it consumes memory:</strong>
+<code>src/guardrail.ts</code> (<code>loadRules</code>,
+<code>tamperCheck</code>, <code>decideGuard</code>).</li>
+<li><strong>Tests and evals:</strong>
+<code>test/recall-fallback.test.ts</code>,
+<code>test/forget.test.ts</code>, <code>test/mcp.test.ts</code>,
+<code>docs/benchmark.md</code>, <code>eval/</code>,
+<code>results/</code>.</li>
+<li><strong>Not read:</strong> most of <code>src/guardrail.ts</code>,
+<code>src/prefilter.ts</code>, <code>src/shell.ts</code>,
+<code>src/localrules.ts</code>, <code>src/filerules.ts</code>, the LLM
+writer in <code>src/llm/</code>, <code>src/questions.ts</code> beyond
+the families, <code>src/bench.ts</code>, the eval harness scripts,
+<code>site/</code> and most of <code>docs/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'const existing = store\.active\(\)|existingMemories: existing' -- src</code>
+— <code>src/gate.ts:36</code>, <code>:46</code>,
+<code>src/hook.ts:466</code>, <code>:481</code>; every write gate lists
+live lines only.</li>
+<li><code>git grep -n -E 'retired|superseded' -- src/dupe.ts src/gate.ts src/combine.ts</code>
+— type and supersede handling only; no check of a new line against
+retired text.</li>
+<li><code>git grep -n -E 'writeFileSync\(.*log\.jsonl|log\.jsonl.*slice' -- src</code>
+— no match; control <code>git grep -n -E 'appendFileSync' -- src</code>
+lists <code>src/jev.ts:193</code> and
+<code>src/provenance.ts:40</code>.</li>
+<li><code>git grep -n -E 'event: "(retired|always|duplicate|withheld)"' -- src</code>
+— <code>src/cli-main.ts:876</code>, <code>:907</code>,
+<code>:1212</code>, <code>src/guard.ts:221</code>,
+<code>src/hook.ts:468</code>; no save or supersede event.</li>
+<li><code>git grep -n -i -E 'valid_?from|valid_?to|validFrom|validUntil' -- src</code>
+— no match; control <code>git grep -c -E 'retiredAt' -- src</code>
+matches three files.</li>
+<li><code>git grep -n -i -E 'user_?id|tenant|agent_?id' -- src</code> —
+prompt examples and a transcript reader's <code>agentId</code>; no scope
+field on a line.</li>
+<li><code>git grep -n -E '\.stale' -- src</code> — the audit, the list
+printer, the parser and the serializer; no filter.</li>
+<li><code>git grep -n -i -E 'lock' -- src/store.ts src/gate.ts src/mcp.ts</code>
+— no match; control <code>git grep -c -E 'lock' -- src/queue.ts</code>
+matches.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|CITATION|doi\.org' -- README.md docs</code>
+— no match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/Avinash-jetwani/jevmem/commit/aab4d40d2c81bc902c08e8e7c92492fdbcaa5682"><code class="commit-id" title="aab4d40d2c81bc902c08e8e7c92492fdbcaa5682">aab4d40d…</code></a>
+— first report, at a docs-site commit after the 0.7.11 release, dated 9
+December 2026. Two marks, <code>trust_state</code> and
+<code>negative_eval</code>; human review, tombstone and audit log
+withheld with the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: auto-run surfaces in the Claude Code and pane plugin hooks and
+<code>server.json</code>, build-time execution in two eval fixtures'
+<code>conftest.py</code> and <code>package.json</code>, and two unpinned
+eval-project manifests. Read only with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
