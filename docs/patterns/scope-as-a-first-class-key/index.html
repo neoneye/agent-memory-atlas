@@ -2665,6 +2665,22 @@ exactly the seed
 (<code>packages/core/test/recall-leak.test.ts:45</code>,
 <code>:64-70</code>). Client isolation, the one filter keyed on a value
 the agent declares, is a relevance default rather than authority.</p>
+<p><a href="../../systems/passbaton/">passbaton</a> puts the project
+predicate in the WHERE clause before ORDER BY and LIMIT on every hook
+read, and tests that order. Past-work lookup filters sessions, memories
+and solutions to the project derived from the hook's <code>cwd</code>,
+refuses rows whose project is NULL or empty, and searches nothing when
+the project is unknown
+(<code>src/hooks/user-prompt-submit.ts:282-395</code>). The test seeds
+one ineligible bundle at a time, newer and better ranked than the
+eligible rows so a filter applied after LIMIT would leak, and asserts
+the eligible session, memory and solution present in every negative case
+(<code>tests/past-work-isolation-2.8.e2e.test.ts:46-51</code>,
+<code>:117-169</code>). The other read paths are looser: the keyword
+trigger admits any project-less memory at importance 5 or more, and the
+MCP tools take the project as an optional argument. <strong>Seed the
+leak so that it outranks the answer, or a late filter passes the
+test.</strong></p>
 <p><a href="../../systems/graphiti-local/">Graphiti Local</a> repairs a
 scope bug in the engine beneath it and reports a scope on the backend
 that cannot hold one. graphiti-core joins a multi-group Neo4j full-text

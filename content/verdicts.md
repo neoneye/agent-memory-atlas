@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1057 reports.**
+**This page covers all 1058 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9893,3 +9893,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider; 33,088 non-test lines of TypeScript, TSX, Python and Swift; 271 commits from 25 May to 8 December 2026, 76 of them release commits by github-actions[bot]; 664 TypeScript test cases and 263 Python tests committed, none asserting that a deleted or replaced memory is absent from recall. No paper and no committed benchmark.
 - Study when: one developer wants agent notes to follow them across repositories on an Apple Silicon Mac, and wants periodic duplicate cleanup that a person approves.
 - Do not copy when: material from different clients, projects or users must not meet in one prompt, a corrected fact must stay corrected across every ingest path, or the system must say why it believes something.
+
+### [`passbaton`](../systems/passbaton/)
+- Best idea: Declared repository files quoted first at every session start, re-read each time with line range and sha1, an unreadable one shown as `NOT READ`, and the database's own State relabelled as subordinate beneath them.
+- Second idea: Directives stored with the context they were lifted from and re-extracted under the current rules at every injection, so a tightened rule cleans old rows without a migration; regex "decisions" quarantined in place with their original type and importance kept in `metadata.quarantine`.
+- Biggest risk: The quarantine gates the extractor and not the agent: `memory_store` inserts any type and importance untagged, and with a project and importance 3 or more it is injected at the next SessionStart.
+- Second risk: No correction verb: no tool edits or deletes a memory, `unverified` is removed only by raw SQL, and the only `memory_delete` sits in 7,191 lines of an older tool layer that no shipped entry point imports.
+- Most reusable component: `searchPastWork` and its test in `tests/past-work-isolation-2.8.e2e.test.ts`: eligibility and project in the WHERE before LIMIT, NULL project refused, unknown project searching nothing, and one ineligible bundle per case, newer and better ranked, beside a positive control.
+- Maturity impression: MIT; 19,708 lines of TypeScript, about a third unreached; 191 commits by one author from 26 January to 7 November 2026, version 2.10.0; 685 vitest it and test calls in 63 files, CI on three operating systems with a pack-and-install check and a Linux mutation job.
+- Study when: You run more than one coding CLI against one checkout and want the next session to start from the repository's hand-off files and the last working turn, with no model and no service.
+- Do not copy when: Memory must be correctable or forgettable by a person, agent writes need the same scrutiny as extracted ones, or users must be separated.

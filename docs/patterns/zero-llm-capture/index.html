@@ -695,6 +695,25 @@ availability guarantee holds trivially, since nothing is written without
 an agent; the cost is that recall quality is whatever the last agent
 chose to distil, and <code>save_summary</code> overwrites it with no
 prior version.</p>
+<p><a href="../../systems/passbaton/">passbaton</a> keeps the model off
+capture and then measured what its rules captured. The Stop hook reads
+the transcript by rule and stores feat/fix commits as learnings and
+decision-regex hits from the last ten assistant messages; on the
+author's workspace all 146 regex "decisions" were fragments and none was
+ever read, so hits are now stored at importance 2 tagged
+<code>unverified</code>, and SessionStart quarantines older ones in
+place with their original type and importance kept in
+<code>metadata.quarantine</code>
+(<code>src/hooks/session-end.ts:1632-1642</code>,
+<code>src/hooks/session-start.ts:78-97</code>). Directives get a
+stronger version: each row keeps the prompt text it came from, and every
+injection re-runs the current extractor on that text, so a rule
+tightened later applies to every stored row
+(<code>src/utils/directive.ts:198-209</code>). Two gaps show where a
+rule-only pipeline leaks: the same regex hits merge untagged into
+<code>project_context.architecture_decisions</code>, and no product path
+removes <code>unverified</code>. <strong>A rule extractor needs the same
+quarantine as a model one, on every store it writes.</strong></p>
 <p><a href="../../systems/superbrain/">SuperBrain</a> keeps the model
 off capture and decides when to spend it by rule. A
 <code>PostToolUse</code> and <code>UserPromptSubmit</code> hook appends

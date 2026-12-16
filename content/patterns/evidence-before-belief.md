@@ -388,6 +388,8 @@ contributor from finishing the job.
 
 [Mnemos (klarlabs)](../../systems/klarlabs-mnemos/) runs evidence the other way: from a bad source down to the beliefs it held up. Every claim keeps `claim_evidence` links to the episodes it was extracted from, and a restatement adds at most one link per capture session so repetition is not corroboration (`internal/pipeline/known_claims.go:14-39`). `retract_episode` writes one journal row, deprecates each claim left with no live evidence, rescores the rest, and returns the dependent episodes and the decisions that cited a withdrawn belief for review (`internal/domain/retraction.go:73-120`). Where [CheeseDB](../../systems/cheesedb/) has the model declare its sources and erases the text, Mnemos builds the links itself and `unretract_episode` restores what the retraction took.
 
+[passbaton](../../systems/passbaton/) makes the evidence outrank the memory in the prompt itself. A project declares hand-off files, a plan block or a stop file, and SessionStart re-reads them every time and quotes them first with a line range and a sha1 of the excerpt, shows a source it could not read as `NOT READ`, and relabels the database's own State *"may be stale — the resume card above wins"* (`src/utils/resume-card.ts:1-19`, `src/hooks/session-start.ts:292-297`). `passbaton-card` snapshots the card with whole-file and range hashes and says in its metadata that it proves only what the card held, not that anyone read it. The ordering is presentation, not a field: the summaries and memories beneath carry no link to the excerpt that would confirm or contradict them.
+
 ## Implementation checklist
 
 - Store the event before starting asynchronous extraction.

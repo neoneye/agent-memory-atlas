@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A hook-driven session handover for
+Claude Code, Codex and Gemini CLI: one local SQLite per workspace, repo
+files quoted first, no model on capture.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="passbaton — Agent Memory Atlas">
+    <meta property="og:description" content="A hook-driven session
+handover for Claude Code, Codex and Gemini CLI: one local SQLite per
+workspace, repo files quoted first, no model on capture.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="passbaton — Agent Memory Atlas">
+    <meta name="twitter:description" content="A hook-driven session
+handover for Claude Code, Codex and Gemini CLI: one local SQLite per
+workspace, repo files quoted first, no model on capture.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>passbaton — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "passbaton",
+      "description": "A hook-driven session handover for Claude Code, Codex and Gemini CLI: one local SQLite per workspace, repo files quoted first, no model on capture.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Lifecycle hooks that hand a coding agent's
+state across sessions and compactions, quoting the repository's own
+hand-off files before the database</p>
+          <h1>passbaton</h1>
+          <p class="document-deck">A hook-driven session handover for
+Claude Code, Codex and Gemini CLI: one local SQLite per workspace, repo
+files quoted first, no model on capture.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/leesgit/passbaton">
+              <span>Source</span>
+              <strong>leesgit/passbaton</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/leesgit/passbaton/commit/fc317ea930a33ce1c869f77f06d0c2b050ad59a3" title="fc317ea930a33ce1c869f77f06d0c2b050ad59a3">
+              <span>Analyzed revision</span>
+              <code>fc317ea9…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/leesgit--passbaton" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>leesgit--passbaton</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>19,708
+lines of TypeScript under src; 7,191 of them (src/tools, src/tools-v2,
+src/db/database.ts and four utils) are imported by no shipped entry
+point. The live memory is src/index.ts (2,616 lines) and five hooks
+(4,638)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>191
+commits by one author from 26 January to 7 November 2026; version
+2.10.0; renamed from claude-session-continuity-mcp at
+2.0.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>685
+vitest it and test calls in 63 files; the e2e files spawn the built
+hooks and throw in CI when dist/ is missing; a Linux CI job mutates one
+routing boundary and expects red</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>passbaton is a set of lifecycle hooks and an MCP server that carry a
+coding agent's working state across sessions and compactions for Claude
+Code, Codex CLI and Gemini CLI. All three write one SQLite file per
+workspace. Nothing on the capture path calls a model. The notable part
+is what it distrusts: its own summaries rank below the repository's
+hand-off files, which it quotes verbatim with a line range and a hash.
+Its own regex-extracted "decisions" are held out of injection after the
+author measured them. The weak part is that the discipline covers the
+hooks and stops at the MCP surface. An agent's <code>memory_store</code>
+lands directly in what the next session is told. No tool corrects or
+deletes a memory. A third of <code>src</code> is an older tool layer
+that nothing loads.</p>
+<p><strong>Licence.</strong> MIT, in <code>LICENSE</code> and
+<code>package.json</code> alike, with no rider. The tree honours the
+grant: sources, tests, CI and the benchmark scorecard are committed.
+Most code comments are in Korean, and they carry the design record:
+dated measurements on the author's own workspaces and the defect each
+branch answers.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Nothing here is a belief about the world. A memory is a record of
+what an agent session did, a rule lifted from what a person typed, or a
+note an agent chose to store. Most kinds carry no status at all.</p>
+<p><strong>A session row</strong> is written by the Stop hook every
+turn. Its <code>last_work</code> is picked by a ladder from commit
+messages, the assistant's explicit status line, or a fallback. The
+branch that produced it is stored beside it as
+<code>summary_source</code> and <code>summary_basis</code>
+(<code>src/db/migrate.ts:41-50</code>). The per-project State row,
+<code>active_context.current_state</code>, is overwritten only when this
+turn wrote or committed files
+(<code>src/hooks/session-end.ts:1480-1505</code>).</p>
+<p><strong>A memory row</strong> is typed and scored by importance. The
+hooks write two kinds. <code>feat</code>/<code>fix</code> commits become
+<code>learning</code> at importance 6. Sentences matching a decision
+regex over the last ten assistant messages become
+<code>observation</code> at importance 2, tagged <code>unverified</code>
+(<code>src/hooks/session-end.ts:372-377</code>, <code>:489-502</code>,
+<code>:1632-1650</code>). The comment at <code>:1632-1636</code> records
+why: on one workspace all 146 such "decisions" were fragments and none
+was ever read. The agent writes any type and importance it likes through
+<code>memory_store</code>.</p>
+<p><strong>A directive</strong> is lifted from a short human prompt
+containing <code>never</code>, <code>always</code>, <code>must</code>,
+their Korean equivalents, <code>rule:</code>, <code>important:</code> or
+an explicit <code>#remember</code>. A prompt that opens with a harness
+envelope is skipped (<code>src/utils/directive.ts:32-51</code>,
+<code>:94-103</code>). The stored row keeps the context it came from.
+Each injection re-runs the current extractor on that context, so a rule
+tightened later applies to old rows without rewriting them
+(<code>:198-209</code>).</p>
+<p><strong>A declared repository file</strong> is not stored at all. The
+project lists <code>HANDOFF.md</code>, a plan block or a stop file in
+<code>.claude/passbaton.config.json</code>, and SessionStart re-reads
+them every time. It quotes them first and relabels the database State
+<em>"may be stale — the resume card above wins"</em>
+(<code>src/utils/resume-card.ts:1-19</code>,
+<code>src/hooks/session-start.ts:292-297</code>).</p>
+<p>The only status that withholds a memory is the
+<code>unverified</code> tag. It is a write-time genre: the regex writer
+sets it, the injection reads exclude it, and no product path removes it.
+The README's promotion procedure is hand-editing the row, and the one
+place the tree performs it is a test running raw SQL
+(<code>tests/continuity-2.6.e2e.test.ts:684-690</code>). A memory stops
+being acted on when it is deleted by age (legacy noise tags only), falls
+below the injection filter, or never.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — The hooks capture by rule and hold regex decisions out of injection, while the agent's memory_store and the untagged architecture_decisions copy bypass that gate; declared repo files are quoted ahead of everything</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: The hooks capture by rule and hold regex decisions out of injection, while the agent&#39;s memory_store and the untagged architecture_decisions copy bypass that gate; declared repo files are quoted ahead of everything
+flowchart TD
+  turn[&quot;Stop hook: transcript&lt;br/&gt;read by rule, no model&quot;]
+  turn --&gt; sess[&quot;sessions row; State&lt;br/&gt;only if this turn&lt;br/&gt;wrote files&quot;]
+  turn --&gt; rx[&quot;Decision regex over&lt;br/&gt;last 10 assistant texts&quot;]
+  rx --&gt; unv[&quot;memories: observation,&lt;br/&gt;importance 2,&lt;br/&gt;tag unverified&quot;]
+  rx --&gt; arch[&quot;project_context.&lt;br/&gt;architecture_decisions,&lt;br/&gt;no tag&quot;]
+  unv --&gt; held[&quot;Held out of injection;&lt;br/&gt;only raw SQL&lt;br/&gt;promotes it&quot;]
+  held ~~~ hum
+  hum[&quot;Short human line with&lt;br/&gt;never, always, must&quot;]
+  hum --&gt; dir[&quot;user_directives:&lt;br/&gt;90-day TTL, cap 20&quot;]
+  dir ~~~ agent
+  agent[&quot;MCP memory_store:&lt;br/&gt;agent picks type,&lt;br/&gt;importance, project&quot;]
+  agent --&gt; mem[&quot;memories row,&lt;br/&gt;no tag&quot;]
+  mem ~~~ card
+  card[&quot;Resume card: declared&lt;br/&gt;repo files re-read,&lt;br/&gt;line range and sha1&quot;]
+  card --&gt; start[&quot;SessionStart output:&lt;br/&gt;card first, DB State&lt;br/&gt;labelled may be stale&quot;]
+  sess --&gt; start
+  mem --&gt;|&quot;project = cwd&#39;s,&lt;br/&gt;importance 3+&quot;| start
+  dir --&gt;|&quot;re-extracted from&lt;br/&gt;saved context&quot;| start
+  arch --&gt; mcp[&quot;MCP session_start,&lt;br/&gt;compact false:&lt;br/&gt;returned as decisions&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package ships nine <code>passbaton</code> binaries, plus seven v1
+aliases, from one TypeScript build (<code>package.json</code>
+<code>bin</code>). <code>dist/index.js</code> is the MCP stdio server
+and also the <code>install</code>, <code>status</code> and
+<code>config</code> CLI. Five hook binaries handle SessionStart,
+UserPromptSubmit, PostToolUse, PreCompact and Stop.
+<code>passbaton-card</code> and <code>passbaton-search</code> are
+side-effect-free CLIs that never open the database. The installer
+registers the hooks in <code>~/.claude/settings.json</code>,
+<code>~/.codex/hooks.json</code> and
+<code>~/.gemini/settings.json</code> where those directories exist, and
+marks each host with an argument rather than trusting the transcript
+path (<code>README.md:394-425</code>).</p>
+<p><strong>One database per workspace root.</strong>
+<code>resolveWorkspaceRoot</code> takes <code>WORKSPACE_ROOT</code>,
+else the nearest monorepo with <code>apps/</code>, else an existing
+<code>.claude/sessions.db</code>, else the git root, stopping at both
+the <code>HOME</code> directory and the account's real profile
+(<code>src/utils/workspace.ts:167-190</code>, <code>:44-54</code>). The
+server, the hooks and the config CLI share it since 2.9. The comment at
+<code>src/index.ts:99-102</code> records the defect before that: server
+and hooks opened different databases for one session.</p>
+<p><strong>Schema is defined in four places and migrated in
+one.</strong> The MCP server creates its tables
+(<code>src/index.ts:144-301</code>), the hooks create a subset, and
+<code>migrateSchema</code> adds late columns by reading
+<code>PRAGMA table_info</code> instead of catching ALTER errors
+(<code>src/db/migrate.ts:1-19</code>, <code>:181-217</code>). The header
+explains the arrangement: a column added to one schema string had no
+effect on the others.</p>
+<p><strong>An unreached layer.</strong> <code>src/tools/</code> (v4),
+<code>src/tools-v2/</code>, <code>src/db/database.ts</code> and the
+utils only they import, 7,191 lines, are compiled and shipped in
+<code>dist/</code> and imported by no binary. That layer holds a
+<code>memory_delete</code> handler, a feedback tool and a daily
+<code>VACUUM INTO</code> backup into <code>~/.claude/backups</code>. The
+26 tools an agent sees are the ones in <code>src/index.ts</code>
+(<code>:513-881</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run but Node 22 or newer and the host CLI. Storage is
+a local file and needs no key. The MCP server downloads
+<code>Xenova/multilingual-e5-small</code> into
+<code>~/.cache/transformers</code> on first use for semantic search; the
+hooks never load it. Install is <code>npm i -g passbaton</code>, whose
+postinstall registers the hooks. The store is SQLite and repairable with
+any client, which is also the documented way to correct a memory.
+<code>PASSBATON_READONLY=1</code> exposes only the read tools and opens
+the file with SQLite's <code>readonly</code> flag, so a missed write
+path fails instead of writing (<code>src/index.ts:121-141</code>,
+<code>:2507-2513</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture (Stop).</strong>
+<code>src/hooks/session-end.ts</code> <code>main</code> takes a per-key
+stop lock (<code>:680</code>, <code>src/utils/stop-lock.ts:92</code>).
+It parses the transcript per host (Codex and Gemini lines normalised,
+<code>:395-399</code>) and picks the summary (<code>pickSummary</code>,
+<code>:722</code>, <code>:1225</code>). It inserts the session row with
+an atomic <code>INSERT ... WHERE NOT EXISTS</code> inside one
+transaction (<code>:1338-1402</code>). It then writes State only on
+evidence of work (<code>:1480-1505</code>), solutions behind a noise
+gate (<code>:1517-1593</code>), decisions and commits as memories
+(<code>:1620-1650</code>), and merges decisions into
+<code>project_context</code> (<code>:1597-1617</code>).</li>
+<li><strong>Capture (prompt).</strong>
+<code>src/hooks/user-prompt-submit.ts</code>
+<code>extractAndSaveDirectives</code> upserts directives, prunes those
+older than 90 days and keeps 20 per project (<code>:444-500</code>).
+<code>markTurnStart</code> records the turn boundary the Stop hook uses
+to tell this turn's file writes from earlier ones
+(<code>:39-92</code>).</li>
+<li><strong>Capture (tools).</strong>
+<code>src/hooks/post-tool-use.ts</code> records Edit/Write paths in
+<code>hot_paths</code> and <code>session_files</code>, halving counts
+older than seven days (<code>:220-240</code>,
+<code>:285-299</code>).</li>
+<li><strong>Compaction.</strong> <code>src/hooks/pre-compact.ts</code>
+stores the last human request per session with the last transcript uuid
+it saw (<code>:154-190</code>). SessionStart with
+<code>source=compact</code> shows it only if no conversation follows
+that uuid (<code>src/utils/compact-id.ts:86</code>), so a row from an
+earlier compaction is never presented as current.</li>
+<li><strong>Injection (start).</strong>
+<code>src/hooks/session-start.ts</code> <code>loadContext</code>
+(<code>:194</code>) builds the resume card, the State line
+(<code>selectState</code>, <code>:136</code>), three recent sessions
+with loop runs filtered before <code>LIMIT</code>
+(<code>:451-462</code>), revalidated directives (<code>:512-522</code>),
+tasks, five Key Memories (<code>:580-630</code>), a red-build warning
+and hot files, all under a 2,000-token estimate
+(<code>:109</code>).</li>
+<li><strong>Injection (prompt).</strong> The same hook file answers
+"last time …" prompts with <code>searchPastWork</code>
+(<code>:302-395</code>). Other prompts with two or more rare keywords go
+to <code>searchTriggeredMemories</code>, FTS5 with a bm25 cut at -2
+(<code>:225-265</code>).</li>
+<li><strong>MCP.</strong> <code>handleTool</code> in
+<code>src/index.ts:885</code>: <code>memory_store</code>
+(<code>:1708</code>), <code>memory_search</code> (<code>:1759</code>),
+<code>memory_get</code> (<code>:1912</code>),
+<code>memory_related</code> (<code>:1950</code>),
+<code>graph_connect</code> and <code>graph_explore</code>
+(<code>:2124</code>, <code>:2151</code>), <code>session_start</code> and
+<code>session_end</code> (<code>:889</code>, <code>:1017</code>). Three
+MCP prompts assemble context for hosts that use them
+(<code>:2325</code>, <code>:2437</code>, <code>:2470</code>).</li>
+<li><strong>Tests.</strong> <code>tests/*.test.ts</code>, run by vitest
+with <code>pool: 'forks'</code> because the native addon crashed worker
+threads at exit (<code>vitest.config.ts:8-15</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>memories</code> holds <code>content</code>,
+<code>memory_type</code>, <code>tags</code> (a JSON array as text),
+<code>project</code> (nullable), <code>importance</code> 1-10,
+<code>created_at</code>, <code>accessed_at</code>,
+<code>access_count</code> and <code>metadata</code>
+(<code>src/index.ts:210-221</code>). FTS5 mirrors content and tags by
+trigger (<code>:228-247</code>). <code>memory_relations</code> holds
+typed directed edges, <code>contradicts</code> among them, with no
+foreign key (<code>:251-259</code>). <code>embeddings_v4</code> is keyed
+on <code>(entity_type, entity_id)</code> for memories, sessions and
+solutions, also without a foreign key (<code>:266-275</code>).</p>
+<p><code>sessions</code> is one row per Stop, not per session, carrying
+the host's <code>session_id</code> and <code>prompt_id</code>, the human
+<code>user_intent</code>, file evidence split by how it was observed,
+<code>run_origin</code>, <code>routed_from</code> and the summary
+provenance columns (<code>src/db/migrate.ts:27-55</code>).
+<code>active_context</code> is one row per project and every writer
+updates only the columns it has
+(<code>src/utils/active-context.ts:30</code>).
+<code>compact_handover</code>, <code>session_turns</code>,
+<code>session_roots</code> and <code>session_route</code> are
+per-session working tables pruned after two to fourteen days.</p>
+<p>Scope is <code>project</code>, a string derived from the hook's
+<code>cwd</code> or passed to an MCP tool. Provenance is strongest on
+session rows and absent on memories: <code>metadata</code> is written
+only by the quarantine. Time is <code>created_at</code> alone; there is
+no validity interval. The <code>contradicts</code> edge is never read as
+a filter.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>SessionStart is filter, then score.</strong> Key Memories
+select the current project's rows, plus project-less rows of type
+<code>reference</code> or <code>preference</code>, at importance 3 or
+more, excluding <code>unverified</code> and unquarantined auto-extracted
+decisions, then take 30 by importance
+(<code>src/hooks/session-start.ts:580-597</code>). Each is scored
+<code>importance × exp(-rate × age days) × log2(access_count + 2)</code>,
+with a per-type rate from 0.0001 for references to 0.01 for errors, and
+the top five are shown at 80 characters (<code>:599-630</code>).</p>
+<p><strong>The prompt paths differ from each other.</strong> Past-work
+reuses SessionStart's eligibility minus the project-less allowance,
+filters in the WHERE clause before LIMIT, and returns nothing when the
+project is unknown
+(<code>src/hooks/user-prompt-submit.ts:282-300</code>,
+<code>:302-395</code>). The keyword trigger admits
+<code>project = ? OR project IS NULL</code> at importance 5 or more and
+filters only the <code>auto-tracked</code> tag (<code>:244-257</code>).
+An auto-extracted fragment is importance 2, so the threshold keeps it
+out. A project-less <code>learning</code> that SessionStart would
+withhold can still reach the prompt.</p>
+<p><strong>The MCP search is wider and agent-steered.</strong>
+<code>memory_search</code> runs FTS5 with bm25 and falls back to LIKE
+(<code>src/index.ts:1797-1876</code>). It reads no tag except the
+requested ones, so <code>unverified</code> rows are returned; the
+comment at <code>src/hooks/session-start.ts:78-79</code> makes that
+deliberate. With <code>semantic: true</code> it scores only the 100
+highest-importance rows by cosine and drops anything at 0.3 or below
+(<code>src/index.ts:1774-1795</code>). A low-importance memory outside
+that window is unreachable by meaning however close it is. Only
+<code>memory_store</code> and <code>solution_record</code> compute an
+embedding (<code>src/index.ts:1741</code>, <code>:1465</code>). The
+hooks' commit learnings and solutions have none, so the vector arm never
+returns them.</p>
+<p>The <code>pattern</code> type that <code>memory_store</code>
+advertises is in no injection filter's type list
+(<code>src/hooks/session-start.ts:586</code>,
+<code>src/hooks/user-prompt-submit.ts:294</code>). It is reachable
+through <code>memory_search</code> and the keyword trigger only. The
+project-less types that SessionStart admits, <code>reference</code> and
+<code>preference</code>, are not in <code>memory_store</code>'s schema
+enum (<code>src/index.ts:771</code>), although the handler stores
+whatever string arrives.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every hook write is synchronous and local, with no model and no
+network. The Stop hook's cost is one streamed transcript read and a
+handful of statements in one transaction. A new memory is retrievable by
+the next SessionStart or prompt. Embeddings are computed by the MCP
+server only: asynchronously after <code>memory_store</code> with two
+retries (<code>src/index.ts:365-383</code>), and lazily for sessions at
+search time (<code>:1150-1166</code>). The Stop hook's placeholder for
+pre-computing them is an empty block
+(<code>src/hooks/session-end.ts:1654-1665</code>).</p>
+<p>Deduplication is exact text per project for memories and solutions,
+and a ten-second window or the host's turn id for sessions
+(<code>:1366-1402</code>). No pass rewrites the whole store.
+SessionStart's cleanup touches legacy noise tags whose writer was
+removed in 1.10 (<code>src/hooks/post-tool-use.ts:311</code>), and the
+quarantine converts each legacy row once, keeping its original type and
+importance in <code>metadata.quarantine</code>
+(<code>src/hooks/session-start.ts:68-106</code>).</p>
+<p>The asymmetry is in who gets gated. The hook's regex output is
+demoted and withheld. The agent's own <code>memory_store</code> inserts
+the row as given, untagged, at the importance it chose
+(<code>src/index.ts:1725-1736</code>). With a project and importance 3
+or more, it is in the next session's Key Memories. The regex fragments
+also merge untagged, up to 20, into
+<code>project_context.architecture_decisions</code>
+(<code>src/hooks/session-end.ts:1597-1617</code>).
+<code>session_start</code> returns that list as
+<code>architectureDecisions</code> when the agent passes
+<code>compact: false</code> (<code>src/index.ts:990-995</code>).</p>
+<p>Directive capture is broad by construction. A line pattern stores the
+whole line of any human prompt under 300 characters containing
+<code>never</code>, <code>always</code> or <code>must</code> as a
+high-priority directive (<code>src/utils/directive.ts:94-103</code>,
+<code>:142-186</code>). The sentence rules reject questions, fragments
+and markup, not statements of fact. "The build must have failed" passes
+them. The injection side re-runs the same rules, so it agrees rather
+than corrects.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Context arrives without a call. SessionStart prints the resume card,
+State, recent sessions, directives, tasks, Key Memories, warnings and
+hot files. On Codex and Gemini everything goes out as a single JSON
+object, because a second object makes the host drop both
+(<code>src/hooks/user-prompt-submit.ts:607-609</code>). UserPromptSubmit
+adds a past-context or triggered-context block when the prompt calls for
+one. PreCompact stores the handover and
+SessionStart(<code>compact</code>) re-presents the last human request as
+<em>"a request, not a result"</em>.</p>
+<p>The agent has 26 MCP tools: session, project, task, solution, verify,
+memory and graph groups (<code>src/index.ts:513-881</code>). It can
+store, search, link and read memories, and write a session summary that
+overwrites State without the Stop hook's evidence check
+(<code>src/index.ts:1017-1075</code>). It cannot delete or edit a
+memory, and neither can a person except through SQLite. The read-only
+mode is the supported way to give a second agent the same ledger: the
+tool list is filtered, <code>readOnlyHint</code> is set, and SQLite
+itself refuses writes.</p>
+<p>Routing lets a session opened at a monorepo root select a sub-project
+with a declared slash command at the start of the prompt. The selection
+is per-session, and its card is re-sent only when it changes
+(<code>README.md:236-300</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Repository files outrank the database.</strong> This is the
+design's central trust decision, and it is enforced in output order and
+wording rather than in a field. A source that cannot be read is shown as
+<code>NOT READ</code>. The real path must stay inside the project, only
+text extensions are read, and names that usually hold secrets are
+refused even when declared (<code>src/utils/resume-card.ts:13-19</code>,
+<code>:210-212</code>). <code>passbaton-card</code> writes an immutable
+snapshot whose metadata says
+<code>claims: card-file-created-only</code>: proof of what the card
+held, not that anyone read it (<code>README.md:187-215</code>).</p>
+<p><strong>Scope.</strong> Hook reads apply <code>project = ?</code>
+before ranking, with populated tests (section 10). The boundary has
+three openings. Project-less memories of two types reach every project's
+SessionStart. Any project-less memory at importance 5 or more can reach
+the keyword trigger. The MCP tools take a project argument the agent
+supplies or omits. Project names come from directory or
+<code>package.json</code> names, so two sub-packages sharing a
+<code>name</code> share a project.</p>
+<p><strong>Trust state — withheld.</strong> <code>unverified</code>
+excludes a row from all three hook read paths, but it is fixed at write
+time. No reachable code removes it, and the MCP search returns it
+unlabelled. It has the shape of <a
+href="../mentedb/"><code>mentedb</code></a>'s ghost-memory tag: set by
+one writer and read as a filter, with no transition, it is a genre. The
+quarantine's preserved <code>from_type</code> and
+<code>from_importance</code> are a promotion design with no
+promoter.</p>
+<p><strong>Tombstone — withheld.</strong> Nothing records a rejected
+value. A deleted directive or memory is re-captured the next time the
+same words appear. The decision index the README recommends keeps an
+<em>Excluded</em> table in the user's repository, and passbaton reads
+only the block the project names; it does not enforce the exclusion
+(<code>README.md:332-359</code>).</p>
+<p><strong>Audit log — withheld.</strong> The injection ledger records
+every fragment a hook emitted, its source ids, bytes, offset and hash,
+measured on the body actually printed
+(<code>src/utils/inject-ledger.ts:1-25</code>). That is the retrieval
+half of the <a
+href="../../patterns/append-only-memory-audit/">append-only memory
+audit</a>, it is off by default, and the log rotates at 5 MB with one
+generation kept (<code>src/utils/hook-trace.ts:46</code>,
+<code>:61</code>). No record of memory mutations exists.</p>
+<p><strong>Human review — withheld.</strong> Directives come only from
+human-typed prompts, and harness envelopes are refused, which is a
+source check, not a review. Nothing waits for a person.</p>
+<p><strong>Deletion.</strong> The only memory deletes are the two
+legacy-tag sweeps in SessionStart. Nothing removes a memory a person
+wants gone, and the backup and restore code is in the unreached
+layer.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I ran nothing. The suite is 685 vitest <code>it</code> and
+<code>test</code> calls in 63 files. The e2e files spawn the built hook
+binaries against temporary workspaces, and they skip locally without
+<code>dist/</code> but throw under <code>CI</code>
+(<code>tests/past-work-isolation-2.8.e2e.test.ts:21-22</code>). CI
+builds before testing on three operating systems and two Node versions,
+then packs the tarball and installs it into a temporary prefix
+(<code>.github/workflows/ci.yml:29-60</code>).</p>
+<p><strong>The negative cases are built to fail.</strong>
+<code>tests/past-work-isolation-2.8.e2e.test.ts</code> seeds one
+ineligible bundle at a time, newer and ranked higher than the eligible
+rows, so a filter applied after LIMIT would leak. Each case asserts the
+ineligible text absent and the eligible session, memory and solution
+present (<code>:46-51</code>, <code>:117-143</code>). The header states
+the reason for the positive control: an implementation that outputs
+nothing must go red (<code>:8</code>).
+<code>continuity-2.6.e2e.test.ts:332-374</code> checks SessionStart the
+same way, with a NULL-tags human decision as the counter-case to a
+<code>NOT LIKE</code> on NULL.</p>
+<p><strong>Mutation in CI.</strong>
+<code>scripts/mutation-boundary.mjs</code> swaps the routing containment
+check for the earlier lower-cased <code>startsWith</code>, expects the
+boundary test red, restores it and expects green, on Linux only.</p>
+<p><strong>Benchmark.</strong> <code>tests/continuity-bench/</code>
+holds a scorecard comparing 1.13.2 with 1.15.0 on seven synthetic
+transcripts, re-verified by SELECT against two bench databases. It
+measures capture quality (summary pollution, solution noise), not
+recall. No paper is cited in the tree.</p>
+<p>Missing: a test that an agent-written memory is subject to any gate,
+a test of the MCP <code>memory_search</code> scope, and any test of the
+semantic path's 100-row window.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Quote the hand-off file, do not summarise it.</strong>
+Re-read declared files at every start, show line range and hash, print
+<code>NOT READ</code> for a failure, and label your own summary as
+subordinate.</li>
+<li><strong>Put the eligibility predicate in the WHERE, before
+LIMIT,</strong> and test it with ineligible rows that are newer and
+better ranked, plus a positive control.</li>
+<li><strong>Re-check stored rows under current rules at read
+time.</strong> Keep the source context with each extracted directive and
+re-run the extractor on it, so a tightened rule cleans old rows without
+a migration.</li>
+<li><strong>Quarantine in place, keeping what you changed.</strong>
+Append tags and save the original type and importance, so a person can
+reverse it exactly.</li>
+<li><strong>Enforce read-only at the storage layer.</strong> Open SQLite
+<code>readonly</code> for the second agent, not only a filtered tool
+list.</li>
+<li><strong>Write State only on evidence of work this turn.</strong> A
+question-only turn should not overwrite what the last working turn
+recorded.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Gating the extractor and not the agent.</strong> If rule
+output is quarantined, the agent's own write tool needs the same status
+or the same filter.</li>
+<li><strong>Writing one extraction to two stores and tagging
+one.</strong> The copy without the tag is the one that leaks.</li>
+<li><strong>A promotion path that is raw SQL.</strong> Ship the verb,
+off the agent's surface, or the status is permanent in practice.</li>
+<li><strong>A semantic search over the top N by importance.</strong> Cap
+after scoring, or the vector arm cannot find what the importance ranking
+buried.</li>
+<li><strong>Keeping a superseded tool layer in the build.</strong> It
+holds the only delete, and a reader of the source cannot tell which
+<code>memory_store</code> is live.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer, or a small team on one machine, running two
+or three coding CLIs against the same repositories who wants the next
+session to start where the last one stopped. It suits best when the real
+hand-off already lives in repository files. Its value is continuity of
+work state, not accumulated knowledge. Anyone who needs to correct or
+forget a fact, separate users, or trust what an agent stored should look
+elsewhere or add those layers first. The workspace-root database and the
+read-only second agent make it a reasonable base for a multi-agent loop
+on one checkout.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does <code>new Float32Array(buffer.buffer)</code> without
+<code>byteOffset</code> in <code>memory_search</code>,
+<code>solution_find</code> and <code>memory_related</code>
+(<code>src/index.ts:1498</code>, <code>:1790</code>, <code>:2005</code>,
+<code>:2018</code>) decode correctly? <code>search_sessions</code>
+passes the offset (<code>:1156</code>). If better-sqlite3 ever returns a
+pooled Buffer, the length check in <code>cosineSimilarity</code> returns
+0 and semantic search silently finds nothing.</li>
+<li>Is <code>src/tools*/</code> kept for a planned
+<code>MCP_V2_ONLY</code> mode? <code>package.json</code> has a
+<code>start:v2</code> script setting that variable, and no source file
+reads it.</li>
+<li>Should <code>memory_store</code> tag agent writes, or should
+SessionStart require a tag the agent cannot set?</li>
+<li>Is the README's <code>~/.claude/sessions.db</code>
+(<code>README.md:1038</code>) meant to describe the workspace-root path
+the code uses?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>src/index.ts</code>
+(tables, <code>:144-301</code>), <code>src/db/migrate.ts</code>,
+<code>src/db/bootstrap.ts</code>, <code>src/utils/workspace.ts</code>,
+<code>src/utils/active-context.ts</code>.</li>
+<li><strong>Write path:</strong> <code>src/hooks/session-end.ts</code>,
+<code>src/hooks/user-prompt-submit.ts</code>
+(<code>extractAndSaveDirectives</code>, <code>markTurnStart</code>),
+<code>src/hooks/post-tool-use.ts</code>,
+<code>src/hooks/pre-compact.ts</code>,
+<code>src/utils/directive.ts</code>,
+<code>src/utils/summary-pick.ts</code>,
+<code>src/utils/stop-lock.ts</code>.</li>
+<li><strong>Retrieval and injection:</strong>
+<code>src/hooks/session-start.ts</code>,
+<code>src/hooks/user-prompt-submit.ts</code>
+(<code>searchPastWork</code>, <code>searchTriggeredMemories</code>),
+<code>src/utils/resume-card.ts</code>,
+<code>src/utils/compact-id.ts</code>,
+<code>src/utils/routing.ts</code>.</li>
+<li><strong>MCP and CLI:</strong> <code>src/index.ts</code>
+(<code>handleTool</code>, prompts, read-only mode),
+<code>src/cli-card.ts</code>, <code>src/cli-search.ts</code>,
+<code>src/hooks/install.ts</code>.</li>
+<li><strong>Diagnostics:</strong>
+<code>src/utils/inject-ledger.ts</code>,
+<code>src/utils/hook-trace.ts</code>,
+<code>src/utils/resume-event.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/past-work-isolation-2.8.e2e.test.ts</code>,
+<code>tests/continuity-2.6.e2e.test.ts</code>,
+<code>scripts/mutation-boundary.mjs</code>,
+<code>tests/continuity-bench/</code>.</li>
+<li><strong>Not read beyond imports and grep:</strong>
+<code>src/tools/</code>, <code>src/tools-v2/</code>,
+<code>src/db/database.ts</code>, <code>src/utils/auto-context.ts</code>;
+the routing, worktree and workspace-writes utilities;
+<code>src/hooks/install.ts</code> past its registration table;
+<code>docs/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the checkout root at the pin. Each pattern was first run
+against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E "from ['\"]\.\.?/(tools|tools-v2)/"</code> — no
+match; control
+<code>git grep -c -E "from ['\"]\./(context|memory)\.js" -- src/tools-v2/index.ts</code>
+— 2.</li>
+<li><code>git grep -n -E "db/database\.js" -- src ':!src/tools' ':!src/tools-v2' ':!src/utils/auto-context.ts'</code>
+— no match; the importers of <code>database.ts</code> are the unreached
+layer only.</li>
+<li><code>git grep -n -E "name: 'memory_(delete|update|forget)'|case 'memory_(delete|update|forget)'" -- src/index.ts</code>
+— no match; control
+<code>git grep -n -E "case 'memory_(store|get)'" -- src/index.ts</code>
+— <code>:1708</code>, <code>:1912</code>.</li>
+<li><code>git grep -n 'unverified' -- src ':!src/tools' ':!src/tools-v2'</code>
+— 13 hits: two writers (<code>session-end.ts:1640</code>,
+<code>session-start.ts:89-90</code>), <code>NOT LIKE</code> filters and
+comments; none removes the tag. The only removal is
+<code>tests/continuity-2.6.e2e.test.ts:686</code>.</li>
+<li><code>git grep -n -E "json_remove|DELETE FROM memories" -- src/hooks src/index.ts src/utils</code>
+— <code>session-start.ts:72</code> and <code>:101</code> only, both by
+legacy tag and age.</li>
+<li><code>git grep -n -E "storeEmbeddingWithRetry\(" -- src/index.ts</code>
+— the definition and two callers, <code>memory_store</code>
+(<code>:1741</code>) and <code>solution_record</code>
+(<code>:1465</code>); no hook computes an embedding.</li>
+<li><code>git grep -n -E "valid_from|valid_to|valid_at|invalid_at" -- src</code>
+— no match; control
+<code>git grep -c "created_at" -- src/index.ts</code> — 25.</li>
+<li><code>git grep -n -E "tombstone|rejected_values|blocklist|suppress" -- src ':!src/tools' ':!src/tools-v2'</code>
+— one hit, a coverage string about duplicate suppression
+(<code>session-end.ts:1186</code>).</li>
+<li><code>git grep -n "MCP_V2_ONLY"</code> —
+<code>package.json:29</code> only.</li>
+<li><code>git grep -n -i -E "arxiv|bibtex|@article|@misc|CITATION|doi\.org"</code>
+— no match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/leesgit/passbaton/commit/fc317ea930a33ce1c869f77f06d0c2b050ad59a3"><code class="commit-id" title="fc317ea930a33ce1c869f77f06d0c2b050ad59a3">fc317ea9…</code></a>
+— first report, at fc317ea (the 2.10.0 version commit, dated 7 November
+2026). Two marks, <code>scope_enforced</code> and
+<code>negative_eval</code>; <code>trust_state</code>,
+<code>tombstone</code>, <code>audit_log</code> and
+<code>human_review</code> withheld with the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: no auto-run surface, two build-time execution points and one
+unpinned surface, all in <code>package.json</code>, nothing inside the
+cooldown. Read only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
