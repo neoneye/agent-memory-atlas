@@ -20220,50 +20220,58 @@ field is decorative</td>
 href="../systems/kagura-memory-cloud/"><code>kagura-memory-cloud</code></a></td>
 <td>A memory row with three layers (summary, context_summary, content
 plus details JSON), a free type string, importance and confidence
-floats, tags, source_type, delivery_mode (on_recall, always, on_trigger)
-and a working or persistent lifecycle</td>
-<td>Postgres holds the rows and a neural_memory_edges table; one Qdrant
-collection holds a dense vector and a Sudachi-tokenized BM25 sparse
-vector per memory, isolated by payload; an embedded LanceDB backend is a
-preview alternative</td>
-<td>recall fuses normalized dense and BM25 scores 60/40, hydrates from
-Postgres, drops superseded memories, optionally reranks; load_pinned is
-an unranked SQL scan of always memories; explore walks the Hebbian
-graph</td>
+floats, tags, source_type, delivery_mode (on_recall, always,
+on_trigger), a working or persistent lifecycle, a version number, and an
+optional event time and event days</td>
+<td>Postgres holds the rows, a memory_revisions log of prior values, and
+a neural_memory_edges table; Qdrant holds one collection per embedding
+model with a dense vector and a Sudachi-tokenized BM25 sparse vector per
+memory, isolated by payload; an embedded LanceDB backend is a preview
+alternative</td>
+<td>recall fuses normalized dense and BM25 scores 60/40 by default (RRF
+optional), hydrates from Postgres, drops superseded memories, folds
+judge-verified older versions under the later one, optionally reranks,
+and filters on record time and event time; load_pinned is an unranked
+SQL scan of always memories; explore walks the edge graph</td>
 <td>Explicit: the agent calls remember or update_memory over MCP, or
-REST. The row commits with embedding_status pending before the call
-returns; embedding and the Qdrant upsert run in a background task with a
-30-second retry sweep</td>
-<td>update_memory overwrites in place; supersedes edges shadow an older
-memory out of default recall; forget soft-deletes and removes the Qdrant
-point, and a daily sweep hard-deletes soft-deleted rows after 30 days.
-No tombstone keyed on content</td>
+REST. The row and its revision commit with embedding_status pending
+before the call returns; embedding and the Qdrant upsert run in a
+background task with a 30-second retry sweep</td>
+<td>update_memory overwrites in place and logs the prior values;
+supersedes edges shadow an older memory out of default recall; forget
+soft-deletes, removes the Qdrant point and can be restored, and a daily
+sweep hard-deletes soft-deleted rows after 30 days. Maintenance deletes
+duplicate merges, expired stored turns and, opt-in, over-capacity Free
+workspaces. No tombstone keyed on content</td>
 <td>workspace_id, context_id and user_id on every row and point, all
 three required on the search path; shared contexts drop the user
-predicate; agent-bound keys add subtractive per-context and per-type
-bindings</td>
-<td>Streamable-HTTP MCP server with 64 tools, a REST API, a Next.js
-dashboard, and a Claude Code plugin whose hooks fetch tool guardrails
-stored as memories</td>
+predicate; a supersedes edge needs both memories to be the caller's own;
+agent-bound keys add subtractive per-context and per-type bindings</td>
+<td>Streamable-HTTP MCP server with 73 tools, a REST API, a Next.js
+dashboard, and Claude Code and Codex plugins whose hooks fetch tool
+guardrails stored as memories</td>
 <td>Embedding sweep every 30 seconds, hourly edge decay, a daily
-hard-delete sweep, and either the opt-in LLM Sleep Maintenance (dedup
-merge, re-evaluation, consolidation, all undoable) or, when
-SLEEP_ENABLED is unset, a legacy daily task that hard-deletes unaccessed
-working memories after 30 days</td>
+hard-delete sweep of soft-deleted rows, an orphan-vector sweep, and
+either the opt-in LLM Sleep Maintenance (dedup merge, re-evaluation,
+consolidation, optional supersede apply, all undoable) or, when
+SLEEP_ENABLED is unset, a legacy daily task that only promotes working
+memories by rule</td>
 <td>A context-level trust_tier stamped external only by connector
 provisioning, excluded by an opt-in recall filter and always by the
-bootstrap lanes; supersede suggestions surfaced, never auto-applied;
-contradicts edges annotate and hide nothing</td>
+bootstrap lanes; supersede suggestions optionally labelled by an LLM
+judge, accepted only by the owner of both memories; contradicts edges
+annotate and hide nothing</td>
 <td>Isolation keys required on every search call and asserted by tests;
-one chokepoint per predicate (pinned, guardrail) shared by readers and
-every automated deleter; supersede suggestions with an accept verb and a
-similarity-keyed dismissal; append-only audit enforced in SQL; an eval
-program with placebo and CI gates</td>
-<td>Default self-host runs the legacy task that hard-deletes working
-memories untouched for 30 days with no tombstone or audit, over only the
-100 newest per user; the pinned lane ignores supersedes edges; any
-non-viewer member can shadow another member's memory; audit covers
-agent-bound keys only</td>
+one chokepoint per predicate (pinned, guardrail, resource-owned) shared
+by readers and every automated pass; supersede suggestions with a judge
+verdict, an accept verb and a similarity-keyed dismissal; a per-memory
+revision log with session rollback; append-only audit enforced in
+SQL</td>
+<td>The pinned lane ignores supersedes edges; the audit table records
+people only when a setting is raised and operation history only on
+entitled plans; the judge is off by default, so suggestions rest on
+cosine 0.85; the scope-boundary tests with positive controls skip in
+CI</td>
 </tr>
 <tr>
 <td><a href="../systems/kairn/"><code>kairn</code></a></td>
@@ -49948,7 +49956,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>189 of 1075:</em> <a
+<p><em>190 of 1075:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -50018,7 +50026,8 @@ href="../systems/infinity-context/"><code>infinity-context</code></a>,
 href="../systems/inspeximus/"><code>inspeximus</code></a>, <a
 href="../systems/ironrag/"><code>ironrag</code></a>, <a
 href="../systems/janus-graph/"><code>janus-graph</code></a>, <a
-href="../systems/kannaka-memory/"><code>kannaka-memory</code></a>, <a
+href="../systems/kagura-memory-cloud/"><code>kagura-memory-cloud</code></a>,
+<a href="../systems/kannaka-memory/"><code>kannaka-memory</code></a>, <a
 href="../systems/kasimlohar-engram/"><code>kasimlohar-engram</code></a>,
 <a href="../systems/keepfold/"><code>keepfold</code></a>, <a
 href="../systems/kibisis/"><code>kibisis</code></a>, <a

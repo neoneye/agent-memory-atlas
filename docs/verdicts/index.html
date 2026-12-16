@@ -27657,43 +27657,44 @@ stored in a server-only column and surfaced on recall;
 The rejection records the similarity it was made at, and the pair is
 re-proposed only if a recomputed score moves by 0.02, so a nightly
 reindex cannot resurrect it and a real edit can.</li>
-<li>Biggest risk: <strong>the path that runs when a flag is unset is the
-harshest one.</strong> Without <code>SLEEP_ENABLED=true</code>, which
-<code>.env.example</code> does not set, <code>consolidation_task</code>
-hard-deletes any working memory 30 days old with
-<code>access_count == 0</code>, from Qdrant and Postgres, with no soft
-delete and no audit row. It reads each user's working memories through a
-list call with the default limit of 100, newest first, so for a busy
-user the oldest rows are never considered at all.</li>
+<li>Biggest risk: <strong>supersession does not reach the lane loaded
+every turn.</strong> <code>list_pinned</code> has no edge join, so a
+superseded pinned memory is injected by <code>load_pinned</code> and the
+bootstrap call every turn, while the guardrail index lane beside it
+joins <code>supersedes</code> edges as recall does. No test covers the
+pinned case.</li>
 <li>Most reusable component: <code>backend/src/models/memory.py</code>
 <code>pinned_predicate()</code> and <code>not_pinned_predicate()</code>
 with their <code>tool_triggered</code> twins — each lane defined once in
 SQL, selected with by its reader and excluded with by every automated
 deleter, so "maintenance never removes a pin" is one line rather than
 one per phase.</li>
-<li>Second risk: <strong>supersession does not reach the lane loaded
-every turn, and it crosses authors.</strong> <code>list_pinned</code>
-has no edge join, so a superseded pinned memory is still injected by
-<code>load_pinned</code> and the bootstrap call. The shadowing join is
-deliberately not user-scoped, and <code>create_edge</code> checks only
-that the caller is not a viewer, so any member of a shared context can
-hide another member's memory from default recall.</li>
-<li>Maturity impression: Apache-2.0 (the plugin manifest says MIT),
-148,593 lines of Python in <code>backend/src</code> and 999 commits on
-main from 4 contributors between 28 March and 28 September 2026, with
-8,725 Python test functions. Three marks: <code>scope_enforced</code>;
-<code>audit_log</code> on a trigger-enforced append-only table that
-records only agent-bound credentials; <code>negative_eval</code> on a
+<li>Second risk: <strong>the safeguards are switches, and the defaults
+leave them off.</strong> The supersede judge, person rows in the
+append-only audit table and Sleep's supersede apply are all opt-in, and
+operation history records only on entitled plans. Out of the box a
+suggestion rests on cosine 0.85, and a user-key write is recorded only
+in <code>memory_revisions</code>, which no trigger protects.</li>
+<li>Maturity impression: Apache-2.0 (the plugin manifests say MIT),
+311,663 lines of Python in <code>backend/src</code> and 1,742 commits on
+main from 6 contributors between 28 March and 16 December 2026, with
+22,818 Python test functions. Four marks: <code>bitemporal</code> on a
+caller-stated event time and event days filtered beside record time;
+<code>scope_enforced</code>; <code>audit_log</code> on a
+trigger-enforced append-only table that records agent-bound credentials,
+and people when a setting is raised; <code>negative_eval</code> on a
 CI-run integration case excluding external-tier memories beside a
 trusted one. The scope-boundary tests skip in CI.</li>
 <li>Study when: you are building team memory over MCP and want to see
 isolation keys made mandatory at the filter builder, non-destructive
-supersession with a suggestion lifecycle, and an eval program with
-placebo arms and CI contracts.</li>
+supersession with a judged suggestion lifecycle, a per-edit revision log
+with session rollback, and an eval program with placebo arms and CI
+contracts.</li>
 <li>Do not copy when: you need a memory to be verified before an agent
-acts on it, or an audit trail for every writer. Trust is a fixed class
-on the context, no memory waits for a person, and user-key writes leave
-no audit row.</li>
+acts on it, or an audit trail for every writer by default. Trust is a
+fixed class on the context, no memory waits for a person, and user-key
+writes reach the append-only table only when an operator raises a
+setting.</li>
 </ul>
 <h3 id="prismer-cloud"><a
 href="../systems/prismer-cloud/"><code>prismer-cloud</code></a></h3>

@@ -443,14 +443,19 @@ to apply it.</p>
 gives a detected supersession a disposition and keeps the queue from
 refilling. At embedding time the nearest same-context memory at cosine
 0.85 or more is stored in a server-only <code>supersede_candidate</code>
-column and surfaced on every recall until the agent accepts it with a
-<code>supersedes</code> edge or rejects it with
+column and surfaced on recall until the agent accepts it with a
+<code>supersedes</code> edge, which requires owning both memories, or
+rejects it with
 <code>update_memory(dismiss_supersede_candidate=true)</code>. The
 rejection records the similarity it was made at, and the detector
 re-proposes the pair only when a recomputed score moves by 0.02, so a
 mechanical reindex stays suppressed while a content edit earns a new
-judgement. The actor on both sides is the agent, and the disposition set
-is binary: nothing records a reason.</p>
+judgement. The rejection records no reason. With
+<code>SUPERSEDE_VERIFY_MODE=llm</code>, off by default, an LLM judge
+labels each pair <code>supersedes</code>, <code>parallel</code> or
+<code>unclear</code> with a confidence and a reason; a
+<code>parallel</code> pair is not surfaced, and a verified one folds the
+earlier version out of recall without writing an edge.</p>
 <p><a href="../../systems/octop-memory/">Octop Memory</a> is the
 counterexample for having a disposition in three places. Its rule-only
 promotion worker parks a candidate whose negation polarity flips against
