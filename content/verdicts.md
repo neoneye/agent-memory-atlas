@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1074 reports.**
+**This page covers all 1075 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10063,3 +10063,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 2,082 lines of Python under src/wake plus a 633-line Hermes plugin and a vendored copy that intentionally differs; 23 commits from 18 November to 5 December 2026; 128 unittest methods on synthetic fixtures, with git sync tested against real temporary repositories; no CI configuration committed.
 - Study when: you want a model to summarise agent activity into a record a later agent can check, or a git-synced Markdown vault whose sync can never commit a conflict marker.
 - Do not copy when: the store must forget on request, tell several people apart, or inject memory without the agent choosing to read it.
+
+### [`hicortex`](../systems/hicortex/)
+- Best idea: **one space predicate at candidate build, carried into consolidation.** `isVisiblePrivacy` admits the shared pool plus the requester's spaces on the vector, FTS, graph pull-in and supersession-walk channels before any top-k slot is spent, as SQL in `getLessons`, and before strengthening on a fetch; reflection, linking, reconsolidation and dedup never pair rows from two spaces (`packages/hicortex/src/spaces.ts:545-551`, `packages/hicortex/src/retrieval.ts:1177-1237`, `packages/hicortex/src/consolidate.ts:885-895`).
+- Second idea: in-place correction with an auditable undo: a gated nightly verdict rewrites the old fact, records old and new content, triggers, evidence and minimum confidence in `memory_history`, absorbs the transition-only trigger, and `hicortex history --rollback` reverses the newest row and records its own (`packages/hicortex/src/reconsolidation.ts:2035-2110`, `:2139-2233`).
+- Biggest risk: **corrections mostly rank.** `retracted` and `superseded` are a 0.5 multiplier, the belief walk follows `superseded_by` only, and `getLessons` reads no status, so a retracted memory stays in the pushed index and an absorbed or retracted learning is served at session start (`packages/hicortex/src/retrieval.ts:432-452`, `:883`, `packages/hicortex/src/storage.ts:960-998`).
+- Second risk: the agent holds `hicortex_delete`, `hicortex_update` and an unreviewed `corrects` mark over any shared memory; delete leaves no re-ingest marker and no history row, and the space a request reads is chosen by the `agent` name it sends (`packages/hicortex/src/mcp-server.ts:458-661`, `:272-295`, `packages/hicortex/src/storage.ts:348-358`).
+- Most reusable component: `packages/hicortex/src/spaces.ts` (`isVisiblePrivacy`, `resolveVisibleSet`, `hiddenMemoryRefusal`) with the candidate-build filters in `retrieval.ts`.
+- Maturity impression: Hicortex License 1.0, source-available for internal use, no product or service use and no redistribution; 64,689 lines of TypeScript in 120 files; 50 release commits mirrored from a private repository between 6 April and 11 December 2026, nearly all by one author; one committed test file, for the Hermes client, and the project's own suite and eval harness withheld. No paper.
+- Study when: several coding agents on one or more machines should share decisions and corrections without anyone curating, and private pools must stay out of each other's recall and consolidation.
+- Do not copy when: a corrected or deleted memory must stay out of every read, the reader's identity must be authenticated rather than named, or you intend to build a product on it.

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1074 reports.</strong></p>
+<p><strong>This page covers all 1075 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44584,6 +44584,60 @@ sync can never commit a conflict marker.</li>
 <li>Do not copy when: the store must forget on request, tell several
 people apart, or inject memory without the agent choosing to read
 it.</li>
+</ul>
+<h3 id="hicortex"><a
+href="../systems/hicortex/"><code>hicortex</code></a></h3>
+<ul>
+<li>Best idea: <strong>one space predicate at candidate build, carried
+into consolidation.</strong> <code>isVisiblePrivacy</code> admits the
+shared pool plus the requester's spaces on the vector, FTS, graph
+pull-in and supersession-walk channels before any top-k slot is spent,
+as SQL in <code>getLessons</code>, and before strengthening on a fetch;
+reflection, linking, reconsolidation and dedup never pair rows from two
+spaces (<code>packages/hicortex/src/spaces.ts:545-551</code>,
+<code>packages/hicortex/src/retrieval.ts:1177-1237</code>,
+<code>packages/hicortex/src/consolidate.ts:885-895</code>).</li>
+<li>Second idea: in-place correction with an auditable undo: a gated
+nightly verdict rewrites the old fact, records old and new content,
+triggers, evidence and minimum confidence in
+<code>memory_history</code>, absorbs the transition-only trigger, and
+<code>hicortex history --rollback</code> reverses the newest row and
+records its own
+(<code>packages/hicortex/src/reconsolidation.ts:2035-2110</code>,
+<code>:2139-2233</code>).</li>
+<li>Biggest risk: <strong>corrections mostly rank.</strong>
+<code>retracted</code> and <code>superseded</code> are a 0.5 multiplier,
+the belief walk follows <code>superseded_by</code> only, and
+<code>getLessons</code> reads no status, so a retracted memory stays in
+the pushed index and an absorbed or retracted learning is served at
+session start (<code>packages/hicortex/src/retrieval.ts:432-452</code>,
+<code>:883</code>,
+<code>packages/hicortex/src/storage.ts:960-998</code>).</li>
+<li>Second risk: the agent holds <code>hicortex_delete</code>,
+<code>hicortex_update</code> and an unreviewed <code>corrects</code>
+mark over any shared memory; delete leaves no re-ingest marker and no
+history row, and the space a request reads is chosen by the
+<code>agent</code> name it sends
+(<code>packages/hicortex/src/mcp-server.ts:458-661</code>,
+<code>:272-295</code>,
+<code>packages/hicortex/src/storage.ts:348-358</code>).</li>
+<li>Most reusable component:
+<code>packages/hicortex/src/spaces.ts</code>
+(<code>isVisiblePrivacy</code>, <code>resolveVisibleSet</code>,
+<code>hiddenMemoryRefusal</code>) with the candidate-build filters in
+<code>retrieval.ts</code>.</li>
+<li>Maturity impression: Hicortex License 1.0, source-available for
+internal use, no product or service use and no redistribution; 64,689
+lines of TypeScript in 120 files; 50 release commits mirrored from a
+private repository between 6 April and 11 December 2026, nearly all by
+one author; one committed test file, for the Hermes client, and the
+project's own suite and eval harness withheld. No paper.</li>
+<li>Study when: several coding agents on one or more machines should
+share decisions and corrections without anyone curating, and private
+pools must stay out of each other's recall and consolidation.</li>
+<li>Do not copy when: a corrected or deleted memory must stay out of
+every read, the reader's identity must be authenticated rather than
+named, or you intend to build a product on it.</li>
 </ul>
         </article>
       </div>

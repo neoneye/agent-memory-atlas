@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Node daemon that distils
+every coding agent's sessions nightly into one SQLite memory, gated by
+private spaces and self-corrected by a model.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Hicortex — Agent Memory Atlas">
+    <meta property="og:description" content="A local Node daemon that
+distils every coding agent's sessions nightly into one SQLite memory,
+gated by private spaces and self-corrected by a model.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hicortex — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Node daemon that
+distils every coding agent's sessions nightly into one SQLite memory,
+gated by private spaces and self-corrected by a model.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Hicortex — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Hicortex",
+      "description": "A local Node daemon that distils every coding agent's sessions nightly into one SQLite memory, gated by private spaces and self-corrected by a model.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A shared memory daemon for a fleet of
+coding agents that rewrites its own corrections overnight</p>
+          <h1>Hicortex</h1>
+          <p class="document-deck">A local Node daemon that distils
+every coding agent's sessions nightly into one SQLite memory, gated by
+private spaces and self-corrected by a model.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/gamaze-labs/hicortex">
+              <span>Source</span>
+              <strong>gamaze-labs/hicortex</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/gamaze-labs/hicortex/commit/7e48e2ad62b2a49a1ad34a0b66237ef382f83799" title="7e48e2ad62b2a49a1ad34a0b66237ef382f83799">
+              <span>Analyzed revision</span>
+              <code>7e48e2ad…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                  </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Hicortex
+License 1.0 in LICENSE (Aironic Ventures Ltd, Finland), with
+EDITION-TERMS.md v1.3; source-available, for your own and your company's
+internal use only; no rider against analysis</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>64,689
+lines of TypeScript in 120 files under packages/hicortex/src; the memory
+core is db.ts (1,120), storage.ts (1,070), retrieval.ts (1,481),
+reconsolidation.ts (2,315), consolidate.ts (2,470), dedup.ts (1,212),
+spaces.ts (586) and mcp-server.ts (4,007); 5,851 more lines in the
+Hermes, Pi and OpenCode clients and the one test file</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>50
+commits from 6 April to 11 December 2026, 46 by Mattias H, two by
+Hicortex Dev and two by mha33; release commits mirrored from a private
+repository; package version 0.30.1</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>One
+file in the tree, hermes-plugin/test_provider.py (1,553 lines), which
+drives the Hermes client against fakes; the README says the project's
+suite is not public, and package.json's eval scripts point at a src/eval
+the tree does not hold</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Hicortex is a local Node daemon that gives every coding agent on a
+machine, or a fleet of machines, one SQLite memory. Clients read Claude
+Code, Hermes, OpenClaw, Pi and OpenCode transcripts nightly and post
+them. A configured LLM distils them into typed one-line entries. A
+per-prompt hook pushes the top five matching titles into context with no
+model call. The notable part is the nightly reconsolidation: a judge
+reads each new memory against its neighbours and rewrites a corrected
+fact in place, with a dated footer, a history row and a rollback. The
+weak part is that the epistemic states it writes mostly rank rather than
+filter. A retracted memory keeps appearing at half score, and the
+session-start learnings block reads no status at all.</p>
+<p>The space model is the strongest code in the tree. A space id is
+stamped on every row at intake, and one predicate admits the shared pool
+plus the requester's spaces on the vector, full-text, graph and
+supersession-walk channels. Every consolidation stage keeps spaces
+apart. What it rests on is an agent name the caller sends: the working
+directory's basename on the Claude Code hook. No test of any memory path
+is public.</p>
+<p><strong>Licence.</strong> <em>"You may not use the software as a part
+of a product or service that you provide to others"</em>, paid or not,
+and you may not pass on or publish any copy, modified or not
+(<code>LICENSE:17-19</code>). A reader can study and run this code for
+themselves and their company and build nothing others use on it. The
+limits of each edition are not in the tree: they are <em>"the ones shown
+in the pricing section of our website"</em> and <em>"apply whether or
+not your copy of the software enforces them"</em>
+(<code>EDITION-TERMS.md:7-9</code>). The grant invites test
+contributions while code contributions are <em>"not accepted"</em>, and
+the test suite is withheld (<code>CONTRIBUTING.md:9</code>,
+<code>:47</code>). Releases before 0.30.0 keep their earlier licence.
+Because the licence bars publishing any copy, the atlas holds no archive
+copy of this repository; the pinned commit is checkable only
+upstream.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a distilled sentence about a session, tagged
+<code>[K]</code> knowledge, <code>[E]</code> experience or
+<code>[D]</code> decisions, beginning with its subject so the title line
+and the embedding carry the topic
+(<code>packages/hicortex/src/prompts.ts:219-300</code>). A nightly
+reflection stage writes a fourth type, learnings. Raw transcripts are
+not stored. A memory is treated as ground truth until something marks
+it.</p>
+<p>The status column holds five values
+(<code>packages/hicortex/src/reconsolidation.ts:153</code>,
+<code>packages/hicortex/src/db.ts:548-582</code>):</p>
+<pre class="text"><code>NULL (active) --corrects, high confidence, fact-shaped--&gt; corrected  (rewritten in place,
+                                                                     footer, history row)
+NULL --corrects, low confidence or not a fact---------&gt; retracted   (score x 0.5)
+NULL --supersedes---------------------------------------&gt; superseded (score x 0.5,
+                                                                     walked to newest)
+NULL --merged as duplicate, or a correction absorbed----&gt; absorbed   (no vector, no FTS)
+any  --hicortex_delete, decay below 0.01, cap eviction--&gt; row deleted
+conflicts: a link on both sides, no status change</code></pre>
+<p>Three actors move a memory. The nightly judge does, with its rewrite
+gated at confidence 0.80 and only for knowledge rows
+(<code>packages/hicortex/src/reconsolidation.ts:1517-1534</code>). The
+agent does, through <code>hicortex_ingest</code> with
+<code>corrects</code> or <code>supersedes</code>, which marks the target
+at once and with no model (<code>:592-607</code>), and through
+<code>hicortex_update</code> and <code>hicortex_delete</code>. A person
+does through the <code>hicortex history --rollback</code> CLI and the
+console. Nothing waits for any of them.</p>
+<p>A corrected memory carries its past in its own text: <em>"previously
+believed … until {date}"</em> is appended to the rewrite
+(<code>:505-508</code>). That footer is indexed and embedded with the
+new value, and it is the only place a validity end is recorded.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Hicortex's nightly judge rewrites a corrected fact in place and leaves a weaker correction as a ranking penalty; only supersession is walked at read time</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Hicortex&#39;s nightly judge rewrites a corrected fact in place and leaves a weaker correction as a ranking penalty; only supersession is walked at read time
+flowchart TD
+  cap[&quot;Client reads transcripts&lt;br/&gt;posts a segment nightly&quot;]
+  cap --&gt; red[&quot;/distill: redact,&lt;br/&gt;stamp space, queue&quot;]
+  red --&gt; dist[&quot;Nightly drain:&lt;br/&gt;LLM distils entries&quot;]
+  dist --&gt; judge{&quot;Reconsolidation verdict&lt;br/&gt;per new memory&quot;}
+  judge --&gt;|&quot;corrects, conf 0.80+,&lt;br/&gt;knowledge row&quot;| rw[&quot;Rewrite old row in place&lt;br/&gt;+ previously-believed footer&lt;br/&gt;+ memory_history row&quot;]
+  judge --&gt;|&quot;corrects, weaker&lt;br/&gt;or not a fact&quot;| ret[&quot;Old row: retracted&lt;br/&gt;corrected_by link&quot;]
+  judge --&gt;|&quot;supersedes&quot;| sup[&quot;Old row: superseded&lt;br/&gt;superseded_by link&quot;]
+  judge --&gt;|&quot;merge&quot;| abs[&quot;Loser absorbed:&lt;br/&gt;vector and FTS dropped&lt;br/&gt;dedup_log row&quot;]
+  judge --&gt;|&quot;conflicts&quot;| conf[&quot;Link only,&lt;br/&gt;both stay live&quot;]
+  rw ~~~ read
+  read[&quot;Prompt hook: space gate&lt;br/&gt;then vector + BM25 + links&quot;]
+  read --&gt; score[&quot;Score; superseded and&lt;br/&gt;retracted x 0.5&quot;]
+  score --&gt; walk{&quot;Belief walk&lt;br/&gt;superseded_by only&quot;}
+  walk --&gt;|&quot;superseded&quot;| term[&quot;Replaced in its slot&lt;br/&gt;by chain&#39;s newest&quot;]
+  walk --&gt;|&quot;retracted&quot;| stays[&quot;Stays in top five&lt;br/&gt;at half score&quot;]
+  term ~~~ les
+  les[&quot;SessionStart learnings:&lt;br/&gt;type, date, space;&lt;br/&gt;no status read&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One npm package, <code>@gamaze/hicortex</code>, holds the daemon, the
+CLI and the client hooks. The daemon is an Express server on port 8787
+(<code>packages/hicortex/src/server-defaults.ts:9</code>) serving MCP
+over SSE, a REST API, a console at <code>/dashboard</code> and a graph
+view at <code>/viz</code>. All routes sit behind one bearer-token
+middleware, with a localhost bypass that self-hosted <code>init</code>
+turns on by writing a marker file
+(<code>packages/hicortex/src/mcp-server.ts:2403</code>,
+<code>packages/hicortex/src/localhost-bypass.ts:1-21</code>).</p>
+<p>Storage is one SQLite file with WAL, an FTS5 table kept by triggers
+and a <code>vec0</code> table of 384-dimension vectors from
+<code>bge-small-en-v1.5</code> run on CPU through ONNX
+(<code>packages/hicortex/src/db.ts:97-178</code>,
+<code>packages/hicortex/src/embedder.ts:13-14</code>). Thirty migrations
+add sidecar tables: <code>memory_links</code>, <code>memory_tags</code>,
+<code>memory_history</code>, <code>dedup_log</code>,
+<code>distill_queue</code>, recall telemetry and verdicts, capture
+pauses and observed agents
+(<code>packages/hicortex/src/db.ts:243-1018</code>).</p>
+<p>Multi-machine installs point thin clients at one server. A client
+keeps no database and no model and runs a capture-only nightly. The
+server holds the distillation queue and runs consolidation.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>npx @gamaze/hicortex init</code> detects harnesses, picks one
+LLM (Ollama, the Claude CLI or an OpenAI-compatible key), installs a
+launchd or systemd unit and registers hooks and MCP tools. Storing a
+memory through the capture path needs the LLM, local or remote; recall
+needs only the embedder. Fully offline works with Ollama. The store is a
+SQLite file readable with any client, and the console lists, merges and
+rolls back. A keyless install is limited to the shared space; more
+spaces need a licence key checked locally against a lease
+(<code>packages/hicortex/src/editions.ts:1-30</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>capture.ts</code> and five
+transcript readers send segments keyed
+<code>{session}#{start-end}</code> to <code>POST /distill</code>. The
+handler redacts secrets, with e-mail and phone patterns added outside
+the shared space, and skips a segment whose rows already exist in
+<code>memories</code> or <code>dedup_log</code>
+(<code>packages/hicortex/src/distill-handler.ts:373-427</code>,
+<code>packages/hicortex/src/dedup.ts:1176-1212</code>). It queues the
+rest.</li>
+<li><strong>Distillation.</strong> The nightly drain runs
+<code>prompts.distillation</code> over each queued segment and parses
+tagged bullets into rows through <code>insertMemory</code>, which stamps
+<code>created_at</code> from the session date and
+<code>ingested_at</code> from the clock
+(<code>packages/hicortex/src/storage.ts:101-163</code>).</li>
+<li><strong>Space stamp.</strong> <code>deriveIntakeSpace</code> picks
+the first space whose path patterns match the workspace, then the first
+whose members include the source agent, then a validated marker key,
+else <code>standard</code>
+(<code>packages/hicortex/src/classification.ts:347-367</code>).</li>
+<li><strong>Consolidation.</strong> <code>consolidate.ts</code> runs
+promotion and cap eviction, then importance, reflection, domains, links,
+reconsolidation and decay prune, skipping archived spaces throughout
+(<code>packages/hicortex/src/consolidate.ts:2160-2440</code>).</li>
+<li><strong>Reconsolidation.</strong> <code>stageReconsolidation</code>
+(<code>packages/hicortex/src/reconsolidation.ts:959</code>) pairs each
+new memory with same-space neighbours at cosine 0.75 to 0.92, plus FTS
+hits a "scout" call finds for correction-shaped memories, and asks one
+verdict per pair. A merge at 0.92 or above is deterministic and runs
+last. <code>applyRewriteGroup</code> writes the history row, content,
+status, vector and links in one transaction (<code>:2035-2110</code>).
+<code>rollbackHistoryRow</code> reverses the newest row and records its
+own (<code>:2139-2233</code>).</li>
+<li><strong>Retrieval.</strong> <code>retrieve</code>
+(<code>packages/hicortex/src/retrieval.ts:1056-1381</code>) and
+<code>searchRecent</code> (<code>:1384-1481</code>);
+<code>handleRecallIndex</code> builds the pushed block
+(<code>packages/hicortex/src/recall-index.ts:513-783</code>).</li>
+<li><strong>Learnings.</strong> <code>GET /learnings</code> returns
+<code>getLessons</code> over 30 days plus a project index, rendered by
+the SessionStart hook
+(<code>packages/hicortex/src/mcp-server.ts:2478-2518</code>,
+<code>packages/hicortex/src/learnings-identity.ts:240-262</code>).</li>
+<li><strong>Tools.</strong> Eleven MCP tools at
+<code>packages/hicortex/src/mcp-server.ts:385-832</code>, with
+<code>hicortex_learnings</code> and its alias
+<code>hicortex_lessons</code>.</li>
+<li><strong>Tests.</strong> <code>hermes-plugin/test_provider.py</code>
+only.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>memories(id, content, base_strength, last_accessed, access_count, shown_count,
+         corroboration_count, created_at, ingested_at, updated_at,
+         source_agent, source_agent_id, source_session, source_machine,
+         project, domain, privacy (space id), workspace_path,
+         memory_type, status, importance_scored_at, promotion_last_count)
+memory_links(source_id, target_id, relationship, strength, created_at)
+memory_history(memory_id, old_content, new_content, prev_status, new_status,
+               triggers_json, evidence_id, confidence, cause, created_at)
+dedup_log(loser_id, canonical_id, source_session, content_head, merged_at)</code></pre>
+<p>The <code>privacy</code> column is the space id, despite its name:
+<code>standard</code> is the shared pool, <code>confidential</code> is
+reserved, and any other value is a configured space
+(<code>packages/hicortex/src/spaces.ts:473-479</code>). An id no
+configured space claims is invisible to everyone. An unattributed
+delivery is stamped <code>standard</code>, so a folder that matches no
+rule lands in the pool every agent reads.</p>
+<p>Time is <code>created_at</code>, the session's date, beside
+<code>ingested_at</code>. Neither is a validity interval. Supersession
+is a link plus a status; correction overwrites <code>content</code>, and
+the old text survives in <code>memory_history</code> and the footer.
+<code>memory_history</code> records content rewrites only, by its own
+schema comment (<code>packages/hicortex/src/db.ts:552-562</code>).
+Marks, agent edits and deletions write no row there.</p>
+<p>Strength is a 365-day half-life on <code>last_accessed</code>
+(<code>packages/hicortex/src/calibration.ts:37</code>). Being shown in
+the pushed index bumps <code>shown_count</code> and not the use clock; a
+fetch through <code>hicortex_get</code> is use
+(<code>packages/hicortex/src/storage.ts:329-346</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>retrieve</code> embeds the query, takes three times the limit
+from sqlite-vec and from fielded BM25, and filters both through the
+space predicate before fusion
+(<code>packages/hicortex/src/retrieval.ts:1155-1185</code>). It fuses by
+weighted reciprocal rank, pulls in neighbours up to two link hops away
+under the same predicate (<code>:1218-1240</code>), and scores strength,
+recency, link degree, channel agreement and project affinity. Two of the
+top slots go to never-accessed candidates. A superseded or retracted row
+is multiplied by 0.5 (<code>:883</code>).</p>
+<p>The belief walk then replaces a superseded top-k entry in its slot
+with the newest memory on its <code>superseded_by</code> chain, or drops
+it if that memory is already shown (<code>:502-582</code>). The walk
+follows <code>superseded_by</code> only. A retracted row has a
+<code>corrected_by</code> link and is not walked, so it stays in the
+results at half its score.</p>
+<p>The pushed index runs this once or twice per prompt, applies a cosine
+floor of 0.62 to vector-only hits, and raises the bar to 0.72 for a
+memory from another project
+(<code>packages/hicortex/src/recall-index.ts:259-289</code>,
+<code>packages/hicortex/src/calibration.ts:95</code>,
+<code>:116</code>). It shows five titles of up to 100 characters under a
+header telling the agent that newer supersedes older and to cite
+<code>FETCHED</code> or <code>SNIPPET</code>
+(<code>packages/hicortex/src/recall-index.ts:767-781</code>).
+Per-session suppression keeps a title from being re-shown for some
+turns.</p>
+<p>The learnings block reads <code>getLessons</code>, which filters on
+type, date, project and space and not on status
+(<code>packages/hicortex/src/storage.ts:960-998</code>). A learning that
+a merge absorbed, or a mark retracted, is served there at full
+weight.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Capture is deferred. A session reaches recall the morning after, once
+the client's nightly capture and the server's drain have both run.
+Nothing blocks the agent: the per-prompt hook has a one-second timeout
+and prints nothing on failure
+(<code>packages/hicortex/src/recall-hook-cli.ts:1-17</code>).
+<code>hicortex_ingest</code> writes immediately with no model and is
+told to be used only for explicit requests.</p>
+<p>The nightly pass works on the day's new and unscored rows, not the
+whole store, under a default budget of 5,000 LLM calls and a deadline
+that defers stages to the next night. Cap eviction and promotion run
+every night without a model.</p>
+<p>Deletion is hard. <code>deleteMemory</code> removes the row, links,
+tags and vector (<code>packages/hicortex/src/storage.ts:348-358</code>).
+It is called by <code>hicortex_delete</code>, <code>POST /delete</code>,
+the decay prune for rows older than 90 days whose strength is below
+0.01, and the cap eviction above 10,000 live rows
+(<code>packages/hicortex/src/consolidate.ts:1621-1656</code>,
+<code>:1872-1970</code>). It writes no marker. The capture precheck
+counts rows in <code>memories</code> and <code>dedup_log</code> for the
+segment, so a deleted memory that was its segment's only row is
+re-distilled on a <code>--recapture-window</code> run. Deletion also
+leaves the row's <code>memory_history</code> text in place; only space
+deletion and the test-memory purge clear those sidecars
+(<code>packages/hicortex/src/spaces-store.ts:210-264</code>).</p>
+<p>The rewrite is the conflict handler. A <code>conflicts</code> verdict
+links the pair and changes nothing else, and both merge paths refuse a
+linked pair
+(<code>packages/hicortex/src/reconsolidation.ts:1500-1514</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>On Claude Code, <code>init</code> installs a UserPromptSubmit hook
+that posts each prompt to <code>/recall-index</code> and a SessionStart
+hook that resets the session's shown-set and prints identity and
+learnings. Hermes, OpenClaw, Pi and OpenCode get plugins doing the same.
+Claude Desktop and other instruction-capable clients get the MCP
+initialize instructions only.</p>
+<p>The agent holds eleven tools: search, get, recent, ingest, update,
+delete, learnings and its alias, identity, index and graph. It can
+rewrite or delete any shared memory and retract one by ingesting a
+<code>corrects</code> mark. The standing identity is hand-edited
+Markdown, readable by the agent and written through the console.
+Learnings are fenced as <em>recalled reference data</em>, never standing
+instructions
+(<code>packages/hicortex/src/learnings-identity.ts:176-182</code>).</p>
+<p>Adapting it to another harness means writing a transcript reader and
+a hook that posts the prompt with an agent name; the five shipped
+readers are the templates.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The space gate is one predicate, applied before
+ranking.</strong> <code>isVisiblePrivacy</code> admits the shared pool
+and the requester's space ids
+(<code>packages/hicortex/src/spaces.ts:545-551</code>).
+<code>retrieve</code> and <code>searchRecent</code> apply it to every
+candidate before any top-k slot is spent, including graph pull-ins and
+supersession-walk terminals
+(<code>packages/hicortex/src/retrieval.ts:1177</code>,
+<code>:1185</code>, <code>:1237</code>, <code>:1348</code>,
+<code>:1416</code>, <code>:1462</code>). <code>getLessons</code> puts it
+in SQL with parameterized ids
+(<code>packages/hicortex/src/storage.ts:975-998</code>), and
+<code>handleMemoryGet</code> refuses before strengthening
+(<code>packages/hicortex/src/recall-index.ts:837-844</code>). A hidden
+id answers with the same text as a missing one on update and delete.
+This earns <code>scope_enforced</code>.</p>
+<p><strong>The boundary reaches consolidation.</strong> Reflection
+splits its cohort by space and runs each on that space's model
+(<code>packages/hicortex/src/consolidate.ts:885-895</code>). Link
+discovery, reconsolidation neighbours and dedup clusters are same-space
+only (<code>packages/hicortex/src/reconsolidation.ts:815-821</code>).
+That closes the gap the rubric names for this mark, a summary that
+crosses a boundary the retriever enforces.</p>
+<p><strong>The key is self-asserted.</strong> A request's spaces come
+from its <code>agent</code> parameter, and the code says so: <em>"The
+<code>agent</code> self-asserts identity"</em>
+(<code>packages/hicortex/src/mcp-server.ts:272-295</code>). The Claude
+Code hook sends the basename of the working directory, so two folders
+with one name are one member
+(<code>packages/hicortex/src/learnings-identity.ts:169-174</code>). One
+bearer token covers the whole installation. The MCP tools carry no agent
+and read the shared pool only
+(<code>packages/hicortex/src/mcp-server.ts:784-787</code>).</p>
+<p><strong><code>trust_state</code> is withheld: the epistemic states
+rank and the state that filters is a merge.</strong>
+<code>retracted</code> and <code>superseded</code> are discrete and
+model-written, and both reach retrieval only as a 0.5 multiplier
+(<code>packages/hicortex/src/retrieval.ts:432-452</code>,
+<code>:883</code>). The walk rescues superseded rows and not retracted
+ones. <code>absorbed</code> does withhold a memory, by deleting its
+vector and FTS rows
+(<code>packages/hicortex/src/storage.ts:386-391</code>). It marks a row
+whose content lives on in another, a merge loser or a correction folded
+into its target, not one the system disbelieves. Nothing holds a memory
+back from the agent because it might be false.</p>
+<p><strong>Correction is auditable for one writer.</strong> The nightly
+rewrite records old and new content, prior status, triggers, evidence id
+and minimum confidence, and rollback is newest-first and itself recorded
+(<code>packages/hicortex/src/reconsolidation.ts:2073-2108</code>,
+<code>:2139-2233</code>). The same content change made by
+<code>hicortex_update</code> records nothing.</p>
+<p><strong>Model-written state goes straight to recall.</strong> A
+distilled entry is active on insert. The distillation prompt asks for
+user-confirmed decisions only and re-tags proposals as experience, which
+is a request to the model. Redaction runs before the queue, so the inbox
+holds no unredacted text
+(<code>packages/hicortex/src/distill-handler.ts:373-387</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>One test file is committed:
+<code>hermes-plugin/test_provider.py</code>, which stubs the Hermes base
+class and drives the plugin against fake clients. It checks tool names,
+prompt-block framing, agent-id forwarding, redirect refusal and token
+redaction. Its one check of the space gate,
+<code>test_rostered_profile_sees_confidential_rows_nonrostered_does_not</code>,
+builds the outsider's fake client with <code>results=[]</code> and
+asserts the result is empty
+(<code>hermes-plugin/test_provider.py:1145-1163</code>). It passes
+whatever the server does, so it is not a <code>negative_eval</code>. I
+ran none of it.</p>
+<p>The README and CONTRIBUTING say the project's suite is not part of
+the public repository (<code>README.md:80</code>,
+<code>CONTRIBUTING.md:47</code>). <code>package.json</code> defines six
+eval scripts over <code>dist/eval</code>, excludes
+<code>dist/eval</code> from the package, and no <code>src/eval</code> is
+in the tree. Code comments cite a planted-pairs harness, a decay
+baseline and an injectable eval clock. Their results cannot be checked
+here. No paper is cited, and no benchmark result is committed.</p>
+<p>Before trusting this, I would want: a populated test that a retracted
+memory is absent from the pushed index; a recapture test after
+<code>hicortex_delete</code>; and a real-server test that one agent's
+space stays out of another's search, graph and learnings.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>One visibility predicate, applied at candidate
+build.</strong> Filter before fusion and before the top-k cut, and apply
+it to every channel that can add a candidate, graph edges and
+supersession walks included.</li>
+<li><strong>Keep consolidation inside the boundary.</strong> Cohort
+reflection, linking and merging by the same key that gates reads, with
+one model per pool.</li>
+<li><strong>Answer a hidden id as a missing one,</strong> with the
+caller's own error text, before any side effect.</li>
+<li><strong>Separate exposure from use.</strong> Count a pushed title as
+shown and only a fetch as use, so the decay clock is not reset by the
+ranker's own choices.</li>
+<li><strong>Make rollback newest-first and record the rollback,</strong>
+so an undo can itself be undone.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A demotion multiplier as the response to a
+correction.</strong> If the system has decided a memory is wrong, take
+it out of recall; walk every correction edge, not one relationship
+type.</li>
+<li><strong>A second read path that skips the status predicate.</strong>
+Session-start blocks are the read every turn depends on.</li>
+<li><strong>Hard delete without a re-ingest marker</strong> in a system
+that re-distils its inputs.</li>
+<li><strong>Writing the rejected value into the replacement's
+text.</strong> It is indexed, embedded and recalled with the new
+value.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer, or a small team under one owner, running
+several coding agents and wanting them to share decisions without
+curating anything. It assumes a nightly LLM budget and an operator who
+reads the console. The spaces model is real isolation against a
+cooperating client and none against a client that names another agent.
+The licence rules out building anything for others on it. Teams that
+need correction to be reviewable by a person, or a deleted memory to
+stay deleted, should look elsewhere.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does the private suite assert that a retracted memory is absent from
+the pushed index, or only that it ranks lower?</li>
+<li>Is <code>getLessons</code> left without a status predicate on
+purpose, given that learnings can be merge losers?</li>
+<li>What do the planted-pairs and decay evals measure, and on what
+corpus?</li>
+<li>Does a <code>--recapture-window</code> run after a space deletion
+re-stamp the recaptured segments into the shared pool when the folder no
+longer matches?</li>
+<li>Is per-agent authentication planned, as the visibility comment's
+<em>"per-agent tokens are the known future fix"</em> suggests?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>packages/hicortex/src/db.ts</code>, <code>storage.ts</code>,
+<code>spaces-store.ts</code>, <code>types.ts</code>.</li>
+<li><strong>Write path:</strong> <code>capture.ts</code>, the transcript
+readers, <code>distill-handler.ts</code>, <code>distill-queue.ts</code>,
+<code>distiller.ts</code>, <code>prompts.ts</code>,
+<code>classification.ts</code>, <code>redact.ts</code>.</li>
+<li><strong>Consolidation:</strong> <code>consolidate.ts</code>,
+<code>reconsolidation.ts</code>, <code>dedup.ts</code>,
+<code>nightly.ts</code>, <code>calibration.ts</code>.</li>
+<li><strong>Retrieval and injection:</strong> <code>retrieval.ts</code>,
+<code>recall-index.ts</code>, <code>recall-hook-cli.ts</code>,
+<code>learnings-identity.ts</code>, <code>spaces.ts</code>.</li>
+<li><strong>API and MCP:</strong> <code>mcp-server.ts</code>,
+<code>viz.ts</code> (auth middleware),
+<code>localhost-bypass.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>hermes-plugin/test_provider.py</code>.</li>
+<li><strong>Not read beyond headers:</strong> the console
+(<code>dashboard.ts</code>, <code>assets/</code>), the installer and
+doctor (<code>init.ts</code>, <code>install-questions.ts</code>,
+<code>doctor.ts</code>), licensing and leases
+(<code>license-*.ts</code>, <code>lease-*.ts</code>,
+<code>editions.ts</code>, <code>enforcement.ts</code>), backups,
+telemetry, the quality scoreboard and the five transcript readers.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git ls-files | grep -E '(^|/)(tests?|__tests__|eval)/|\.test\.|\.spec\.|(^|/)test_'</code>
+— one hit, <code>hermes-plugin/test_provider.py</code>.</li>
+<li><code>git ls-files packages/hicortex/src/eval | wc -l</code> — 0;
+control <code>grep -c 'dist/eval' packages/hicortex/package.json</code>
+— 7.</li>
+<li><code>git grep -n -E 'INSERT INTO memory_history'</code> — two hits,
+<code>reconsolidation.ts:2075</code> and <code>:2190</code>; the only
+writers.</li>
+<li><code>sed -n 960,998p packages/hicortex/src/storage.ts | grep -c status</code>
+— 0 for <code>getLessons</code>; control <code>sed -n 900,913p</code>
+(<code>getRecentMemories</code>) — 1.</li>
+<li><code>git grep -n -E 'status' -- packages/hicortex/src/retrieval.ts</code>
+— <code>:445</code> (the demotion set) and three <code>absorbed</code>
+checks at <code>:1232</code>, <code>:1341</code>, <code>:1454</code>; no
+read excludes <code>retracted</code> or <code>superseded</code>.</li>
+<li><code>sed -n 348,358p packages/hicortex/src/storage.ts | grep -c -E 'INSERT|history|log'</code>
+— 0 in <code>deleteMemory</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_until|invalid_at' -- packages/hicortex/src/db.ts packages/hicortex/src/storage.ts packages/hicortex/src/types.ts</code>
+— 0; control
+<code>git grep -c ingested_at -- packages/hicortex/src/db.ts</code> — 8.
+The only tree-wide hits are the licence lease's
+<code>valid_until</code>.</li>
+<li><code>git grep -n -E "'pending'|'candidate'|'approved'|\"pending\"|\"approved\"" -- packages/hicortex/src</code>
+— licence-key states in <code>license-status.ts</code> only; no memory
+state waits on a person.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected_value|denylist|blocklist' -- packages</code>
+— one comment in <code>prompts.ts:9</code> about an infra-name
+denylist.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|doi\.org|CITATION'</code> —
+CHANGELOG uses of "citation" for memory citing; no paper.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/gamaze-labs/hicortex/commit/7e48e2ad62b2a49a1ad34a0b66237ef382f83799"><code class="commit-id" title="7e48e2ad62b2a49a1ad34a0b66237ef382f83799">7e48e2ad…</code></a>
+— first report, at <code>7e48e2a</code> (a README picture commit on the
+0.30.1 release that introduced the Hicortex License 1.0, dated 11
+December 2026). One mark, <code>scope_enforced</code>;
+<code>trust_state</code>, <code>audit_log</code>, <code>tombstone</code>
+and <code>negative_eval</code> withheld with the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a> and <a
+href="#10-tests-evals-and-benchmarks">section 10</a>. Screened before
+reading: no auto-run surface, one build-time execution point and one
+unpinned surface in <code>packages/hicortex/package.json</code>, and it
+and the lockfile inside the cooldown. Read with <code>git grep</code>
+and <code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

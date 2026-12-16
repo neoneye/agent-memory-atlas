@@ -1169,6 +1169,26 @@ over <code>/mcp</code> and asserts the winner is <code>accepted</code>
 (<code>evals/e2e/test/wave32-connectors-governance-e2e.test.ts:2929-2973</code>).
 Resolution is accountable, and the agent that contested can also settle
 it.</p>
+<p><a href="../../systems/hicortex/">Hicortex</a> resolves a correction
+by rewriting the old fact and lets a weaker one stand as a ranking
+penalty. A nightly verdict per candidate pair is <code>merge</code>,
+<code>corrects</code>, <code>supersedes</code>, <code>conflicts</code>
+or <code>none</code>; a <code>corrects</code> at confidence 0.80 or
+above on a knowledge row rewrites the target in place with a
+<em>previously believed … until</em> footer, a
+<code>memory_history</code> row and the trigger absorbed, and rollback
+undoes the newest row and records itself
+(<code>packages/hicortex/src/reconsolidation.ts:2035-2110</code>,
+<code>:2139-2233</code>). Below the gate, or on a decision or
+experience, the old row is only marked <code>retracted</code>
+(<code>:1517-1534</code>), which multiplies its score by 0.5; the
+read-time walk follows <code>superseded_by</code> and not
+<code>corrected_by</code>, so the retracted row stays in the pushed
+index beside its correction
+(<code>packages/hicortex/src/retrieval.ts:432-452</code>,
+<code>:883</code>, <code>:502-582</code>). <code>conflicts</code> writes
+a link and nothing else. <strong>A disposition that only lowers a score
+has decided nothing the ranker cannot overrule.</strong></p>
 <p><a href="../../systems/truva-g3/">TruvaG3</a> types the finding and
 disposes of it in the same model call. Each candidate fact is shown its
 five nearest neighbours for the same user, and one batched call per turn
