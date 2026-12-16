@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted personal agent
+storing each conversation as time-slice Markdown in a GitHub repository,
+and evolving a user portrait whose guesses expire in code.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Previously — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted personal
+agent storing each conversation as time-slice Markdown in a GitHub
+repository, and evolving a user portrait whose guesses expire in code.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Previously — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted personal
+agent storing each conversation as time-slice Markdown in a GitHub
+repository, and evolving a user portrait whose guesses expire in code.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Previously — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Previously",
+      "description": "A self-hosted personal agent storing each conversation as time-slice Markdown in a GitHub repository, and evolving a user portrait whose guesses expire in code.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A personal agent whose memory is a timeline
+of conversation slices and a portrait whose guesses expire in code</p>
+          <h1>Previously</h1>
+          <p class="document-deck">A self-hosted personal agent storing
+each conversation as time-slice Markdown in a GitHub repository, and
+evolving a user portrait whose guesses expire in code.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/previously-lab/agent">
+              <span>Source</span>
+              <strong>previously-lab/agent</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/previously-lab/agent/commit/4edc4f60f4586faf96851f16365d02ae054db507" title="4edc4f60f4586faf96851f16365d02ae054db507">
+              <span>Analyzed revision</span>
+              <code>4edc4f60…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/previously-lab--agent" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>previously-lab--agent</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, matching the README badge; package.json is private and names
+no licence; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>57,291
+lines of TypeScript under src; the memory is src/lib/episodic (9,116
+lines, tests excluded), src/lib/evolution (1,523) and the housekeeping
+step in src/app/api/chat/steps.ts (2,186)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>507
+commits from 25 June to 14 September 2026 under two author names plus
+github-actions[bot]; the pin is a Vercel build fix</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>138
+Vitest and Playwright files and 29,978 lines under tests and
+<strong>tests</strong>, with 1,937 lines opening an it or test case; no
+CI workflow runs them</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Previously is a self-hosted personal agent, a Next.js app on Vercel
+or a local kernel, that replaces chat threads with a timeline. Each
+conversation burst is a <em>time slice</em>, a Markdown file in the
+user's own GitHub repository, and an evolution sub-agent keeps two
+compressions of them: a user card and a portrait of who the user is. The
+notable part is the portrait's hypothesis pool. A guess carries a slice
+pointer the code stamps, expires in code after four newer slices, and is
+kept out of the scoring rubric. The weak part is evidence: every pointer
+and quote is checked for shape, never against the slice it names, and
+nothing that is removed leaves a record.</p>
+<p>The design rests on one rule written into the agent's charter:
+compressed documents are a map, and past specifics enter an answer only
+from slice text (<code>identity/agent/CHARTER.md:28</code>). Retrieval
+is agentic. A recall sub-agent reads slices and answers in natural
+language with references, and the main agent is told to verify rather
+than browse.</p>
+<p>The deployment checks no caller identity. The code says so on
+purpose, as a single-user private deployment
+(<code>src/lib/security/origin-guard.ts:1-22</code>). Its optional
+access key binds only callers that send no same-origin headers, and
+section 9 states what that reaches. No paper accompanies the repository.
+The README links a blog post and a separate dataset repository, and no
+benchmark result is committed.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A slice is the record and the only source of fact. It opens with the
+first message, and closes after 30 minutes from its start, 30 minutes of
+silence, or 50 turns (<code>src/lib/config/defaults.ts:10-14</code>,
+<code>src/lib/episodic/slicer.ts:31-45</code>). Its turns are appended
+every turn, and no path in <code>src</code> deletes one. A slice cannot
+turn out false; it can only be summarised badly.</p>
+<p>Two documents compress the slices, and both can be wrong.</p>
+<p><strong>The card</strong>
+(<code>memory/episodic/current-previously.md</code>) is what the user
+did, is doing and plans. It holds an identity head, a profile paragraph
+with up to eight anchor facts, up to five Now hooks with a
+<code>since</code> date, and up to five Horizon commitments with a
+<code>by</code> date
+(<code>src/lib/episodic/previously-format.ts:569-662</code>). It holds
+no state per entry. An entry is present or it has been removed.</p>
+<p><strong>The direction</strong>
+(<code>memory/evolution/direction.md</code>) is who the user is. Its
+<code># Portrait</code> has six fixed dimensions of confirmed traits,
+each line ending in <code>— refs:</code> slice ids. Its
+<code># Hypotheses</code> pool holds at most ten guesses, each a line
+<code>- [proposed YYYY-MM-DD-HHMM] {guess} — falsify if: {condition}</code>
+(<code>src/lib/evolution/direction-agent.ts:1-56</code>). This is the
+state machine:</p>
+<ul>
+<li><strong>Proposed.</strong> <code>add_hypothesis</code> takes a text
+and a falsification condition and no pointer; the code writes
+<code>[proposed {current slice}]</code>
+(<code>src/lib/evolution/direction-agent.ts:178-182</code>,
+<code>:395-432</code>).</li>
+<li><strong>Confirmed.</strong> <code>promote_hypothesis</code> deletes
+the pool line and writes a Portrait entry with at least one ref in the
+same op (<code>:301-360</code>). The "two distinct slices" rule is
+checked across the whole document, not per promotion
+(<code>:646-658</code>).</li>
+<li><strong>Refuted.</strong> <code>remove_hypothesis</code> deletes the
+line (<code>:433-448</code>).</li>
+<li><strong>Retired.</strong> <code>retireExpiredHypotheses</code> drops
+any pool line with four or more newer slice ids in the catalog, on every
+accepted proposal and on a no-change run (<code>:113-145</code>,
+<code>src/app/api/evolution/run-card-evolution.ts:213-240</code>).</li>
+</ul>
+<p>The state does work on one read and labels on another. The turn
+analyzer scores each turn against the Portrait section only, and a test
+asserts the pool stays out
+(<code>src/app/api/chat/steps.ts:826-841</code>,
+<code>tests/app/api/chat/steps.test.ts:1557-1573</code>). The main
+prompt carries both, the pool under <em>"UNVERIFIED GUESSES about the
+user"</em> with an instruction never to assert one
+(<code>src/lib/evolution/direction-agent.ts:675-700</code>).</p>
+<p>Refuted and retired guesses are deleted lines. Retirement is reported
+to the console and the turn's stream and written nowhere
+(<code>src/app/api/evolution/run-card-evolution.ts:222-230</code>,
+<code>:259-264</code>). A guess can therefore be proposed again with a
+fresh clock, which the module calls <em>"a legal re-proposal, not a
+loophole"</em> (<code>direction-agent.ts:105-112</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Previously's portrait: a guess enters the pool with a pointer the code stamps, leaves by promotion, refutation or a code TTL, and only the Portrait reaches the scoring rubric</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Previously&#39;s portrait: a guess enters the pool with a pointer the code stamps, leaves by promotion, refutation or a code TTL, and only the Portrait reaches the scoring rubric
+flowchart TD
+  turn[&quot;User turn,&lt;br/&gt;before the reply&quot;]
+  turn --&gt; slice[&quot;Slice core.md&lt;br/&gt;appended, never deleted&quot;]
+  slice --&gt; analyzer[&quot;Turn analyzer:&lt;br/&gt;fitness deltas&quot;]
+  analyzer --&gt; fitness[&quot;fitness.json&lt;br/&gt;blank evidence = 0&quot;]
+  fitness --&gt; gate{&quot;Bucket net at -5,&lt;br/&gt;boundary, or&lt;br/&gt;explicit request&quot;}
+  gate --&gt;|&quot;none&quot;| idle[&quot;No evolution&quot;]
+  gate --&gt;|&quot;fired&quot;| agent[&quot;Evolution sub-agent&lt;br/&gt;reads slices&quot;]
+  agent --&gt; ops[&quot;Direction ops,&lt;br/&gt;validated one by one&quot;]
+  ops --&gt; pool[&quot;Hypotheses pool&lt;br/&gt;proposed id&lt;br/&gt;stamped by code&quot;]
+  ops --&gt; portrait[&quot;Portrait section&lt;br/&gt;refs checked&lt;br/&gt;for shape only&quot;]
+  pool --&gt;|&quot;promote&quot;| portrait
+  pool --&gt;|&quot;remove, or&lt;br/&gt;4 newer slices&quot;| gone[&quot;Line deleted,&lt;br/&gt;no record&quot;]
+  portrait --&gt;|&quot;rubric:&lt;br/&gt;Portrait only&quot;| analyzer
+  portrait --&gt; prompt[&quot;Main system prompt&quot;]
+  pool --&gt;|&quot;under UNVERIFIED&lt;br/&gt;GUESSES heading&quot;| prompt
+  agent --&gt; card[&quot;User card&lt;br/&gt;Past, Now, Horizon&quot;]
+  card --&gt; prompt</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The app is Next.js 16.3 with the Vercel AI SDK 7 and Vercel Workflow
+(<code>package.json</code>). Each chat turn is a durable workflow run
+whose steps are <code>housekeeping</code> and <code>finalizeTurn</code>,
+and every tool call is its own retried step
+(<code>src/app/api/agent/tools.ts:1-13</code>,
+<code>src/app/api/chat/steps.ts:499</code>, <code>:2099</code>). All
+memory sub-agents, recall, analyzer, evolution, consolidation and
+backfill, run on the turn's main model through one runner
+(<code>src/lib/agents/sub-agent-runner.ts</code>).</p>
+<p>Storage is files under <code>memory/</code>.
+<code>STORAGE=github</code> writes through the Git Data API, one commit
+per batch (<code>src/lib/tools/batch-write.ts:1-11</code>).
+<code>STORAGE=local</code> writes the filesystem and records a commit
+with isomorphic-git when the memory root is a repository, swallowing any
+failure (<code>src/lib/episodic/local-git.ts:1-18</code>).
+<code>STORAGE=demo</code> is read-only. There is no database, embedding
+or vector index.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The cloud path needs a Vercel project, a GitHub token with write
+access to a private repository, and a model key (<code>README.md</code>,
+<code>.env.example</code>). Client mode runs the same kernel locally
+against the filesystem and can drive a local Claude, Codex or Kimi CLI
+as the model; that package lives in a separate repository not read here.
+The store is Markdown with YAML frontmatter and JSON indexes, readable
+and repairable by hand, with git history beside it. Concurrency is an
+in-process per-slice mutex; across serverless instances only the slice's
+<code>core.md</code> is merged on a ref conflict, at most twice
+(<code>src/lib/episodic/slice-mutex.ts:1-15</code>,
+<code>src/app/api/chat/steps.ts:2044-2088</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>housekeeping</code> decides
+continue, close or create, appends the user turn deduplicated by
+<code>turnId</code>, and writes the slice snapshot, monthly index and
+global timeline in one batch commit
+(<code>src/app/api/chat/steps.ts:608-642</code>,
+<code>:1098-1119</code>, <code>:1885-1898</code>).
+<code>finalizeTurn</code> appends the agent turn and writes the
+reasoning trace to <code>agent.md</code> (<code>:2099</code>,
+<code>:2151-2156</code>).</li>
+<li><strong>Analysis.</strong> <code>analyzeTurn</code> returns message
+tags, a semantic hint, an intent, close marking, an explicit
+<code>memory_update</code>, and fitness deltas, with a 30 s budget
+(<code>src/lib/episodic/flash/turn-analyzer.ts:1-29</code>,
+<code>:497</code>). Its <code>memory_worthy</code> flag gates tag
+weaving only; the turn is appended either way
+(<code>src/app/api/chat/steps.ts:1073-1092</code>).</li>
+<li><strong>Fitness.</strong> <code>appendFitnessEvents</code> stores a
+delta with blank evidence as 0
+(<code>src/lib/evolution/store.ts:266-277</code>).
+<code>computeEvolutionTriggers</code> fires a bucket at a net of -5
+(<code>src/lib/evolution/triggers.ts:52</code>, <code>:76-88</code>). A
+successful fitness-triggered run clears every event and signal
+(<code>store.ts:300-307</code>, <code>steps.ts:1375</code>).</li>
+<li><strong>Evolution.</strong> <code>runCardEvolution</code> runs the
+evolution sub-agent, 50 steps and 240 s
+(<code>src/lib/episodic/flash/previously-agent.ts:865-868</code>). It
+gates the direction proposal, applies the TTL, and writes the direction,
+the card (live and per-slice snapshot, only when substance moved) and
+any playbook for a triggered bucket
+(<code>src/app/api/evolution/run-card-evolution.ts:213-329</code>).</li>
+<li><strong>Retrieval.</strong> <code>recall</code> is a tool on the
+main agent that runs <code>runRecallSearch</code> with eight tools, up
+to eight full slice reads and 240 s
+(<code>src/app/api/agent/tools.ts:338-372</code>,
+<code>src/lib/episodic/flash/recall.ts:571</code>, <code>:766</code>,
+<code>:850-932</code>).</li>
+<li><strong>Context assembly.</strong> <code>assembleSystemPrompt</code>
+stacks the charter, the direction block, the card with relative-date
+annotations, overdue Horizon items, a slice-head snapshot, a timeline
+brief and a strand menu
+(<code>src/app/api/chat/turn-workflow.ts:676-712</code>,
+<code>:815-880</code>).</li>
+<li><strong>Correction.</strong> Card tools <code>removeNow</code>,
+<code>removePastAnchor</code>, <code>resolveHorizon</code> and the
+direction ops are the only edit paths
+(<code>src/lib/episodic/flash/previously-agent.ts:565-776</code>). An
+explicit request on a turn with no other gate runs the card only, with
+the direction as orientation
+(<code>src/app/api/chat/steps.ts:1803-1857</code>).</li>
+<li><strong>Tests.</strong> Vitest unit and route tests under
+<code>tests/</code> and <code>src/lib/episodic/__tests__/</code>, and a
+Playwright layout spec; section 10.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>A slice is
+<code>memory/episodic/slices/YYYY/MM/DD/HHMM/timeline/core.md</code>,
+with <code>agent.md</code> beside it and a card snapshot
+<code>previously.md</code> one level up
+(<code>src/lib/episodic/manager.ts:206-244</code>).
+<code>SliceFrontmatter</code> carries <code>slice_id</code>,
+<code>status</code> (<code>active</code> or <code>closed</code>),
+<code>start</code>, <code>end</code>, <code>timezone</code>,
+<code>summary</code>, <code>open_loops</code>, <code>decisions</code>,
+<code>tags</code>, <code>emotional_tone</code>, <code>closed_by</code>
+and <code>continues_from</code>
+(<code>src/lib/episodic/types.ts:1-2</code>, <code>:49-88</code>).
+<code>status</code> is lifecycle, not belief.</p>
+<p><code>strands.json</code> maps a tag to the slice paths carrying it
+(<code>types.ts:145-156</code>). <code>strands/{name}.md</code> holds a
+description written only by the consolidator, after at least five new
+slices and a seven-day cooldown, and the file name is refused if it
+contains a path separator
+(<code>src/lib/episodic/flash/strand-consolidator.ts:204-209</code>,
+<code>src/lib/episodic/strand-files.ts:58-70</code>).</p>
+<p>Time fields: slices carry start and end; Now items carry
+<code>since</code>, the date recorded; Horizon items carry
+<code>by</code>, a due date
+(<code>src/lib/episodic/previously-format.ts:623-636</code>). No field
+says when a fact became true apart from when it was written. Scope is
+the deployment: one memory root, no user, agent or project key.</p>
+<p>The v3 belief format still parsed on read had
+<code>confidence</code>, <code>superseded_by</code> and
+<code>refuted_by</code> per belief
+(<code>previously-format.ts:79-96</code>). The v5 card writer emits none
+of them.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is a model reading files. The main agent is told to ask
+<code>recall</code> for topic questions and to use
+<code>readTimelineWindow</code> and <code>readSlice</code> itself for
+time-anchored ones (<code>src/app/api/agent/tools.ts:338-357</code>).
+Recall's strategy is strands, then <code>searchTimeline</code>, then
+time windows, then summaries, then full reads
+(<code>src/lib/episodic/flash/recall.ts:829-831</code>).</p>
+<p><code>searchCatalog</code> is the one lexical arm: case-insensitive
+substring counts over catalog fields, weighted tags 5, focus 4, summary
+3, loops and decisions 2, strands 1, ties broken newest first
+(<code>src/lib/search/slice-search.ts:24-31</code>,
+<code>:184-194</code>). There is no embedding; cross-language matching
+rests on the analyzer reusing existing tags and on strand
+descriptions.</p>
+<p>Recall's output is checked in two ways after the model returns:
+references to the ongoing slice are dropped, and references to ids not
+in the catalog are dropped (<code>recall.ts:728-752</code>,
+<code>:1102-1111</code>). The quote in a reference is not compared with
+the slice text; it reaches the UI as written
+(<code>src/components/chat/tool-renderers/recall.tsx:111</code>). The
+charter asks the main agent to verify before answering, which is a
+request to the model.</p>
+<p>The system prompt is frozen per slice. Every input is anchored to the
+slice start so the assembled string is byte-identical turn over turn,
+and a direction landed mid-slice is the stated exception
+(<code>src/app/api/chat/turn-workflow.ts:679-690</code>,
+<code>:820-828</code>). The direction is capped at 12,000 characters and
+the card at 8,192
+(<code>src/lib/evolution/direction-agent.ts:100</code>,
+<code>src/lib/episodic/previously-format.ts:621</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and blocking. Housekeeping runs before the reply:
+the analyzer call on every turn, and on a fired gate the evolution
+sub-agent, inline so <em>"the reply reads the freshly-evolved card"</em>
+(<code>src/app/api/chat/steps.ts:1184</code>). A turn whose fitness
+crosses -5 therefore waits for an agent run of up to 240 s. A slice turn
+is retrievable after the housekeeping commit; the card and direction
+change on the same turn.</p>
+<p>No pass rewrites the store. Consolidation and dry-slice backfill run
+at a slice close and are capped per pass; evolution reads what it
+chooses through its <code>readSlice</code>,
+<code>readAgentTimeline</code> and <code>readPreviously</code> tools
+(<code>src/lib/episodic/flash/previously-agent.ts:777-823</code>).</p>
+<p>Card writes go through per-entry tools that reject an over-cap write
+with instructions, and a loop brake force-applies a truncated write on
+the third identical rejection
+(<code>src/lib/episodic/card-session.ts:1-31</code>). Two comments
+describe mechanisms the code does not have.
+<code>CARD_NOW_EXPIRY_DAYS</code> is documented as a mechanical drop,
+while the agent is only shown the overdue items and decides
+(<code>src/lib/episodic/previously-format.ts:605-606</code>,
+<code>src/lib/episodic/flash/previously-agent.ts:375-378</code>).
+Housekeeping says accepted mutations are archived
+(<code>src/app/api/chat/steps.ts:1152-1153</code>), while
+<code>runCardEvolution</code> states there is no archive and writes
+none.</p>
+<p>The main agent holds no write tool: <code>chatTools</code> are reads,
+time, recall, web search, fetch, image view and thinkDeep
+(<code>src/app/api/agent/tools.ts:319-518</code>). Agent-generated text
+still reaches memory, because agent turns are slice text and the
+evolution agent reads slices as evidence.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Memory is injected and tool-mediated at once. The direction, card,
+overdue commitments and recent timeline ride the system prompt;
+specifics come back through <code>recall</code> or
+<code>readSlice</code>. A checkpoint close carries the previous slice's
+last ten turns as a frozen prefix
+(<code>src/app/api/chat/steps.ts:485</code>, <code>:1928-1948</code>).
+In client mode with a bridge brain, the whole housekeeping phase is one
+CLI call returning a JSON report that the kernel validates and applies
+through the same card and direction code
+(<code>src/lib/bridge-phases.ts:1-34</code>).</p>
+<p>Adapting it means adopting the app. The memory code is not a package,
+and it assumes the workflow runtime, the GitHub or local backends and
+the turn shape.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Evidence is checked for shape.</strong> A Portrait ref must
+look like a slice id
+(<code>src/lib/evolution/direction-agent.ts:262-277</code>), and the
+steady-state bar is two distinct ids anywhere in the document
+(<code>:646-658</code>). Neither is looked up in the catalog. A fitness
+delta needs non-blank evidence, not evidence found in the slice. A
+recall quote is not compared with its slice. <a href="../pcs/">PCS</a>
+refuses a draft citing a turn the host did not supply; here an invented
+id of the right format passes.</p>
+<p><strong>Nothing removed leaves a record.</strong> A refuted guess, a
+retired guess, a removed card line and a spent fitness generation are
+all deletions. Slices are never deleted, so a corrected fact stays in
+the evidence the evolution agent reads, and the next run can write it
+back. Git history holds each prior state but records no reason.</p>
+<p><strong>Writes from outside.</strong> No route or server action
+checks a caller identity, by design
+(<code>src/lib/security/origin-guard.ts:1-22</code>).
+<code>guardRequest</code> protects five POST routes and admits any
+request whose <code>Origin</code> matches <code>Host</code> or whose
+<code>Sec-Fetch-Site</code> is <code>same-origin</code>, before it looks
+at <code>ACCESS_SECRET</code> (<code>:29-62</code>); the committed test
+passes a bare <code>Sec-Fetch-Site</code> header with the secret set
+(<code>tests/lib/security/origin-guard.test.ts:37-41</code>). A script
+sets either header. <code>.env.example</code> describes the key as
+binding non-browser callers of <code>/api/episodic/flush</code>
+(<code>.env.example:67-71</code>). That route appends caller-supplied
+<code>user</code> or <code>agent</code> turns to any slice id, and
+nothing in <code>src</code> calls it
+(<code>src/app/api/episodic/flush/route.ts:28-46</code>,
+<code>:157-179</code>). Turns written there become evidence for the
+portrait. Reads are open to anyone who loads the deployment.</p>
+<p><strong>What holds.</strong> The hypothesis clock is code's: the op
+schema has no pointer field, and retirement runs even when the agent
+proposes nothing. The fitness trigger is arithmetic over stored deltas,
+not a model's judgement. The flush route validates the slice id before
+building a path, and strand file names refuse separators. Demo mode
+skips every evolution write.</p>
+<p><strong>Marks withheld.</strong> <code>tombstone</code>: no record of
+a rejected value exists; refuted guesses are deleted and can be
+re-proposed with a new clock. <code>audit_log</code>:
+<code>fitness.json</code> is cleared each generation,
+<code>agent.md</code> takes reasoning traces and signal lines rather
+than mutations (<code>src/lib/episodic/rework-signal.ts:151-170</code>),
+and the per-slice card snapshot is a state copy; git commits are the
+only mutation trail. <code>human_review</code>: the user sees the
+evolution diff in the turn's stream after it is written, and an explicit
+request is an instruction the evolution agent interprets.
+<code>scope_enforced</code>: one root per deployment and no key.
+<code>bitemporal</code>: <code>by</code> is a due date and
+<code>since</code> is record time.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is broad and unit-shaped: 138 files, mostly Vitest with the
+runner and storage mocked. No workflow in <code>.github/workflows</code>
+runs it; the two workflows bump a version and release the kernel. I ran
+nothing, so this section rests on reading.</p>
+<p>Memory-specific coverage includes the direction validator, op
+applier, TTL and prompt block
+(<code>tests/lib/evolution/direction-agent.test.ts</code>), the fitness
+store and triggers, the card session and format, and the recall
+pipeline. Three cases carry the marks. The rubric test asserts the pool
+stays out of the analyzer's input
+(<code>tests/app/api/chat/steps.test.ts:1557-1573</code>). The TTL test
+asserts a guess at four newer slices is gone while guesses at three and
+zero remain
+(<code>tests/lib/evolution/direction-agent.test.ts:352-362</code>). The
+recall test asserts the output keeps a past reference and drops the
+ongoing slice's
+(<code>tests/lib/episodic/recall-agent.test.ts:273-297</code>).</p>
+<p>Missing: a test that a fabricated ref fails the evidence bar, which
+it does not; a test that a refuted guess cannot return; a test on the
+answer text of recall rather than its references; any retrieval-quality
+evaluation. The README's playground runs against a dataset in another
+repository, and no result from it is committed here.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Give a guess a clock the model cannot set.</strong> Stamp
+the proposal pointer from the current session in code, leave no argument
+for it in the tool schema, and expire it in code on every write,
+including a no-change one.</li>
+<li><strong>Keep guesses out of the scorer, not only out of the
+assertion.</strong> A rubric that reads confirmed traits alone stops an
+unverified guess from shaping what counts as failure.</li>
+<li><strong>Zero an evidence-less score at the store.</strong> A delta
+without evidence is stored as 0, whoever the caller is.</li>
+<li><strong>Freeze the system prompt per session window.</strong> Anchor
+every relative date and annotation to the window's start, and let memory
+change the prefix only at the boundary.</li>
+<li><strong>Edit compressed memory through per-entry tools with
+rejections that teach.</strong> Over-cap writes come back with
+arithmetic, and repeated identical rejections escalate instead of
+looping.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An evidence pointer validated by regex.</strong> Resolve it
+against the catalog, and check a quote against the text it claims.</li>
+<li><strong>Deleting what was refuted.</strong> Keep the refuted guess
+keyed on its text, or the next run proposes it again on the same
+slices.</li>
+<li><strong>A comment describing a mechanism the code removed.</strong>
+Two here, one claiming an archive and one a mechanical expiry, mislead
+the next reader of the write path.</li>
+<li><strong>An access key that a header can bypass.</strong> Bind
+non-browser callers to the key whatever their <code>Origin</code> or
+<code>Sec-Fetch-Site</code> claims, and unmount routes nothing
+calls.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person who will run a private deployment, accepts a
+model call on every turn and an occasional multi-minute pause before a
+reply, and wants memory they can read in a repository. The portrait loop
+is the part with no close equivalent and the part to study. Anyone
+needing several users, deletion that holds, or retrieval that scales
+past an agent reading files should not adopt it; the code assumes one
+owner and a URL nobody else knows.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>/api/episodic/flush</code> meant to stay mounted with no
+caller, and should <code>ACCESS_SECRET</code> bind requests that carry
+same-origin headers?</li>
+<li>Would the evidence bar resolve refs against
+<code>timeline/index.json</code>, as recall already does for its
+references?</li>
+<li>Should a refuted hypothesis be recorded so it cannot return with a
+new clock?</li>
+<li>On a cross-instance ref conflict in the housekeeping commit, which
+writes win for <code>fitness.json</code>, the card and the direction?
+Only <code>finalizeTurn</code> merges.</li>
+<li>Does the README's <em>"Trivial turns stay out of memory"</em> mean
+tags only, as the code does?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/lib/episodic/types.ts</code>, <code>manager.ts</code>,
+<code>io-helpers.ts</code>, <code>local-git.ts</code>,
+<code>previously-format.ts</code>, <code>strand-files.ts</code>,
+<code>timeline/store.ts</code>, <code>src/lib/evolution/store.ts</code>,
+<code>paths.ts</code>, <code>src/lib/tools/batch-write.ts</code>.</li>
+<li><strong>Write path:</strong> <code>src/app/api/chat/steps.ts</code>
+(<code>housekeeping</code>, <code>finalizeTurn</code>),
+<code>src/lib/episodic/flash/turn-analyzer.ts</code>,
+<code>previously-agent.ts</code>, <code>card-session.ts</code>,
+<code>src/app/api/evolution/run-card-evolution.ts</code>,
+<code>src/lib/evolution/direction-agent.ts</code>,
+<code>triggers.ts</code>,
+<code>src/lib/episodic/rework-signal.ts</code>,
+<code>strand-consolidator.ts</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>src/lib/episodic/flash/recall.ts</code>,
+<code>src/lib/search/slice-search.ts</code>,
+<code>src/app/api/agent/tools.ts</code>,
+<code>src/app/api/chat/turn-workflow.ts</code>,
+<code>identity/agent/CHARTER.md</code>.</li>
+<li><strong>Routes and guard:</strong>
+<code>src/lib/security/origin-guard.ts</code>,
+<code>src/app/api/episodic/flush/route.ts</code>,
+<code>src/app/api/chat/route.ts</code>.</li>
+<li><strong>Tests:</strong> <code>tests/lib/evolution/</code>,
+<code>tests/lib/episodic/</code>,
+<code>tests/app/api/chat/steps.test.ts</code>,
+<code>tests/lib/security/origin-guard.test.ts</code>.</li>
+<li><strong>Not read:</strong> the UI under <code>src/components</code>
+(the 3D timeline included), <code>src/lib/models</code>, most of
+<code>src/lib/bridge-phases.ts</code> and
+<code>src/app/api/agent/tool-executors.ts</code>, web search, vision,
+and <code>scripts/</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pin. Each pattern was first run against
+a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'deleteFile|unlink|rmSync|deleteSlice|removeSlice' -- src</code>
+— no match; control <code>git grep -c -E 'writeFileLocal' -- src</code>
+matches three files.</li>
+<li><code>git grep -n -E '\.quote' -- src</code> — one hit, the renderer
+at <code>src/components/chat/tool-renderers/recall.tsx:111</code>; no
+comparison with slice text.</li>
+<li><code>git grep -n -E 'readTimelineIndex|validIds|loadValidSliceIds' -- src/lib/evolution</code>
+— no match; control
+<code>git grep -c -E 'readTimelineIndex' -- src/app/api/evolution</code>
+matches.</li>
+<li><code>git grep -n -E 'episodic/flush' -- src ':!src/app/api/episodic/flush'</code>
+— no match; control
+<code>git grep -c -E 'api/episodic/signal' -- src ':!src/app/api/episodic/signal'</code>
+matches <code>src/components/chat/chat-page.tsx</code>.</li>
+<li><code>git grep -n -i -E 'getServerSession|next-auth|cookies\(\)' -- src</code>
+— no match; <code>git grep -n 'guardRequest(' -- src</code> lists five
+routes and the definition.</li>
+<li><code>git grep -n -E 'headers\(\)' -- src</code> — no match; control
+<code>git grep -l '"use server"' -- src</code> lists five modules and
+one module note, none reading a request header.</li>
+<li><code>git grep -n -i -E 'mutation[s]?[-_]?archive|archive\.(json|jsonl|md)' -- src</code>
+— two doc comments (<code>run-card-evolution.ts:135</code>,
+<code>previously-agent.ts:117</code>); no writer.</li>
+<li><code>git grep -n -E 'retired' -- src/app/api/evolution src/app/api/chat/steps.ts</code>
+— counts and <code>console.log</code> lines only; no file write of a
+retired line.</li>
+<li><code>git grep -n -i -E 'embedding|cosine' -- src</code> — a
+3D-scene comment and a model-catalog filter; no embedding store.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|locomo|longmemeval' -- .</code>
+— no match.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/previously-lab/agent/commit/4edc4f60f4586faf96851f16365d02ae054db507"><code class="commit-id" title="4edc4f60f4586faf96851f16365d02ae054db507">4edc4f60…</code></a>
+— first report, at <code>4edc4f6</code> (a Vercel build fix, dated 14
+September 2026). Two marks, <code>trust_state</code> and
+<code>negative_eval</code>, with the limits in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: no auto-run surface, no build-time execution, nothing inside
+the cooldown, and <code>package.json</code> flagged as an unpinned
+surface beside <code>pnpm-lock.yaml</code>. Read with
+<code>git grep</code> and <code>sed</code>; nothing installed, built or
+run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

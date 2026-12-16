@@ -562,6 +562,19 @@ recomputable from
 <code>bench/results/2026-11-30/ablation64k/runs.jsonl</code>. The cost
 is that a summary publish rewrites everything after the summaries, so
 publication is batched to request boundaries.</p>
+<p><strong><a href="../../systems/previously-lab-agent/">Previously</a>
+freezes the system prompt for one conversation slice and lets memory
+change it only at the boundary.</strong> Every input, including the
+card's relative-date annotations, the timeline brief and the strand
+menu, is anchored to the slice start, so the assembled string is
+byte-identical for a slice's life of at most 30 minutes
+(<code>src/app/api/chat/turn-workflow.ts:679-712</code>,
+<code>:820-828</code>). Card evolution runs at the boundary, and its
+one-sentence summary is frozen into the new slice's frontmatter so the
+slice-head block replays it unchanged
+(<code>src/app/api/chat/steps.ts:1184-1187</code>). The code names its
+two exceptions: a direction landed mid-slice, and an explicit memory
+request, each of which changes the prefix from the next turn.</p>
 <h2 id="the-same-constraint-one-layer-down">The same constraint, one
 layer down</h2>
 <p>Everything above is about where a <em>memory system</em> puts its

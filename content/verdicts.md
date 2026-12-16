@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1064 reports.**
+**This page covers all 1065 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9963,3 +9963,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: GPL-3.0-or-later; 240,259 lines of Rust in eight crates; 957 commits from 26 July to 9 December 2026 under one author name; 5,088 test attributes committed and a two-round benchmark committed as per-run CSVs whose scoring harness is gitignored.
 - Study when: you want memory that can stop a coding agent's wrong write rather than remind it, and need a model for when a stored rule is allowed to block.
 - Do not copy when: users must be able to make a rejected fact stay gone, or you need a small system; the core is wrapped in a weekly evaluation, judge transport and guards that make it an install, not a library.
+
+### [`previously-lab-agent`](../systems/previously-lab-agent/)
+- Best idea: A hypothesis pool whose clock belongs to code: `add_hypothesis` has no pointer field and stamps `[proposed {sliceId}]` from the current slice, and `retireExpiredHypotheses` drops a guess after four newer slices even on a no-change run (`src/lib/evolution/direction-agent.ts:113-145`, `:395-432`, `src/app/api/evolution/run-card-evolution.ts:213-240`).
+- Second idea: A fitness ledger that zeroes any delta without evidence at the store and fires evolution on arithmetic, not judgement, with the scorer reading confirmed Portrait lines only (`src/lib/evolution/store.ts:266-277`, `src/lib/evolution/triggers.ts:76-88`, `src/app/api/chat/steps.ts:826-841`).
+- Biggest risk: Evidence is checked for shape: Portrait refs and the two-pointer bar are regex matches never looked up, and recall quotes reach the UI uncompared with their slices (`src/lib/evolution/direction-agent.ts:262-277`, `:646-658`, `src/lib/episodic/flash/recall.ts:742-752`).
+- Second risk: No caller identity is checked, and `guardRequest` admits a request with `Sec-Fetch-Site: same-origin` before reading `ACCESS_SECRET`, while an uncalled route appends caller-supplied turns to any slice (`src/lib/security/origin-guard.ts:29-62`, `src/app/api/episodic/flush/route.ts:28-46`).
+- Most reusable component: `applyDirectionOps` with `validateDirectionProposal`: per-op structural validation, code-stamped pointers, a bounded pool and a whole-document evidence gate over a human-readable Markdown file (`src/lib/evolution/direction-agent.ts:286-455`, `:556-663`).
+- Maturity impression: MIT; 57,291 lines of TypeScript under `src`; 507 commits from 25 June to 14 September 2026 under two author names plus github-actions[bot]; 138 committed test files with no CI workflow that runs them; the README calls it experimental.
+- Study when: You want an evolving model of one user whose guesses are labelled, expire on their own, and cannot become scoring criteria until confirmed.
+- Do not copy when: You need several users, a forget that holds against re-derivation, evidence pointers that are resolved, or a deployment exposed beyond its owner.

@@ -284,6 +284,8 @@ falls under the KV-cache scope boundary in the
 
 **[Stratavell](../../systems/stratavell/) measures its own layout against the one it rejected.** Summaries sit in the first user message after the system prompt and are only ever extended, the task-state snapshot and pinned instructions change only when the summary frontier does, and task-state changes and retrieved evidence ride in the last user message after the final breakpoint (`engine/assemble.go:476-493`). The project keeps the other order as an ablation: on its generated 64k sessions it costs $11.25 against $5.50 per session, at a 50.3% cache hit rate against 77.8%, recomputable from `bench/results/2026-11-30/ablation64k/runs.jsonl`. The cost is that a summary publish rewrites everything after the summaries, so publication is batched to request boundaries.
 
+**[Previously](../../systems/previously-lab-agent/) freezes the system prompt for one conversation slice and lets memory change it only at the boundary.** Every input, including the card's relative-date annotations, the timeline brief and the strand menu, is anchored to the slice start, so the assembled string is byte-identical for a slice's life of at most 30 minutes (`src/app/api/chat/turn-workflow.ts:679-712`, `:820-828`). Card evolution runs at the boundary, and its one-sentence summary is frozen into the new slice's frontmatter so the slice-head block replays it unchanged (`src/app/api/chat/steps.ts:1184-1187`). The code names its two exceptions: a direction landed mid-slice, and an explicit memory request, each of which changes the prefix from the next turn.
+
 ## The same constraint, one layer down
 
 Everything above is about where a *memory system* puts its recall block. The same
