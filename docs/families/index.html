@@ -16101,26 +16101,28 @@ the version of <a
 href="../patterns/append-only-memory-audit/">append-only memory
 audit</a> worth having. And its feedback rule is one this atlas finds
 stated in code nowhere else: a violation counts as negative evidence
-only when the agent was <strong>warned and then observed to
-correct</strong>, because <em>"the warning might have been a false
+only when the agent was <strong>advised and then observed to
+correct</strong>, because <em>"the advisory might have been a false
 positive"</em> — the distinction between <em>the memory fired</em> and
 <em>the memory was right</em> that most feedback loops collapse.</p>
-<p>Then four of those mechanisms do not reach the code that would use
+<p>Then five of those mechanisms do not reach the code that would use
 them. The cold-start promotion query deliberately admits
 <code>unmeasured</code> rows and the reducer it calls refuses every one
 of them, so a threshold loosened to unblock 5,384 candidates cannot have
 unblocked anything; the only test of that path replaces the refusing
 reducer with a mock returning success. <code>verified</code> sits at the
-top of the evidence ladder and nothing writes it. The manual kill switch
-— an append-only disable event carrying a required reason and actor,
-treated as a hard override that bypasses the cooldown — is read through
-a materialized view whose only <code>REFRESH</code> statements in the
-tree are inside integration tests. And the Goodhart and reward-hacking
-guardrails are a tested pure-function node that nothing calls, which the
-project's own node inventory records by marking seven nodes
-<em>"(unregistered)"</em>. That last artifact is why these are citations
-rather than accusations, and a published list of what is not wired is a
-practice worth more than most of what it discloses.</p>
+top of the evidence ladder and nothing writes it. The demotion sweep
+that applies the band subscribes to no topic, and nothing in the tree
+schedules it. The manual kill switch — an append-only disable event
+carrying a required reason and actor, treated as a hard override that
+bypasses the cooldown — is read through a materialized view whose only
+<code>REFRESH</code> statements in the tree are inside integration
+tests. And the Goodhart and reward-hacking guardrails are a tested
+pure-function node that nothing calls, and the project's own node
+inventory lists their companion alerter among its unregistered node
+directories. That last artifact is why these are citations rather than
+accusations, and a published list of what is not wired is a practice
+worth more than most of what it discloses.</p>
 <p>Its other half, <a href="../systems/omniclaude/">OmniClaude</a>, is
 in the atlas for a different reason and belongs with the plugins above:
 it holds no memory, and it hashes one session in five into a control

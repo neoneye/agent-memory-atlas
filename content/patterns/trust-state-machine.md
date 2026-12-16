@@ -311,7 +311,9 @@ And the transitions are **asymmetric with a stated band** — promotion at a 60%
 success rate over five injections, demotion at 40% over ten plus a five-failure
 streak and a 24-hour cooldown — with the 20-point gap named in the constant's own
 docstring as the thing that keeps variance from flip-flopping a pattern between
-states, and the operator's override bounded so the band cannot be closed.
+states, and the operator's override bounded so the band cannot be closed. The
+sweep that applies those demotion gates has no trigger at the pinned commit: its
+contract subscribes to no topic and nothing in the repository schedules it.
 
 The failure is instructive for anyone building a ladder. `verified` is a valid
 value, is gated on, and is written by nothing: the sole writer's pure function

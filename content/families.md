@@ -4329,22 +4329,23 @@ close the band. Every transition writes a row carrying a `gate_snapshot` of the
 conditions that justified it, which is the version of [append-only memory
 audit](../patterns/append-only-memory-audit/) worth having. And its feedback rule
 is one this atlas finds stated in code nowhere else: a violation counts as
-negative evidence only when the agent was **warned and then observed to correct**,
-because *"the warning might have been a false positive"* — the distinction between
+negative evidence only when the agent was **advised and then observed to correct**,
+because *"the advisory might have been a false positive"* — the distinction between
 *the memory fired* and *the memory was right* that most feedback loops collapse.
 
-Then four of those mechanisms do not reach the code that would use them. The
+Then five of those mechanisms do not reach the code that would use them. The
 cold-start promotion query deliberately admits `unmeasured` rows and the reducer
 it calls refuses every one of them, so a threshold loosened to unblock 5,384
 candidates cannot have unblocked anything; the only test of that path replaces
 the refusing reducer with a mock returning success. `verified` sits at the top of
-the evidence ladder and nothing writes it. The manual kill switch — an
+the evidence ladder and nothing writes it. The demotion sweep that applies the
+band subscribes to no topic, and nothing in the tree schedules it. The manual kill switch — an
 append-only disable event carrying a required reason and actor, treated as a hard
 override that bypasses the cooldown — is read through a materialized view whose
 only `REFRESH` statements in the tree are inside integration tests. And the
 Goodhart and reward-hacking guardrails are a tested pure-function node that
-nothing calls, which the project's own node inventory records by marking seven
-nodes *"(unregistered)"*. That last artifact is why these are citations rather
+nothing calls, and the project's own node inventory lists their companion
+alerter among its unregistered node directories. That last artifact is why these are citations rather
 than accusations, and a published list of what is not wired is a practice worth
 more than most of what it discloses.
 
