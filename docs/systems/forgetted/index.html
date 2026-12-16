@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python library that suspends an
+agent's memory writes for a window, patching open, mem0 and native
+read-only flags, then sweeps what leaked.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="forgetted — Agent Memory Atlas">
+    <meta property="og:description" content="A Python library that
+suspends an agent's memory writes for a window, patching open, mem0 and
+native read-only flags, then sweeps what leaked.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="forgetted — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python library that
+suspends an agent's memory writes for a window, patching open, mem0 and
+native read-only flags, then sweeps what leaked.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>forgetted — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "forgetted",
+      "description": "A Python library that suspends an agent's memory writes for a window, patching open, mem0 and native read-only flags, then sweeps what leaked.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Forgetting as a window, not a value</p>
+          <h1>forgetted</h1>
+          <p class="document-deck">A Python library that suspends an
+agent's memory writes for a window, patching open, mem0 and native
+read-only flags, then sweeps what leaked.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/roli-lpci/forgetted">
+              <span>Source</span>
+              <strong>roli-lpci/forgetted</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/roli-lpci/forgetted/commit/77a4430de6ba5feebb9fb2c58d1996d4969b34d1" title="77a4430de6ba5feebb9fb2c58d1996d4969b34d1">
+              <span>Analyzed revision</span>
+              <code>77a4430d…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/roli-lpci--forgetted" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>roli-lpci--forgetted</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml and CITATION.cff; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>1,041
+lines of Python in 11 modules under forgetted/; the write guard is
+guard.py (202 lines) and the orchestrator session.py
+(171)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>68
+commits from 22 March to 16 November 2026: 52 by Rolando Bosch under two
+names, 14 by dependabot[bot], one by Claude and one by a Hermes Labs
+automation identity; version 0.3.0, last non-dependency commit 29
+September 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>116
+test functions in four files, not run for this report; the README
+reports 114 pass, 1 skipped and 1 xfail</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>forgetted is a small Python library that opens a "forgetted window"
+over an agent's existing memory. Inside it the agent reads everything
+and its writes are suppressed: file writes to protected workspace paths
+are swallowed, mem0 writes become no-ops, and CrewAI and Hindsight are
+switched to their own read-only modes. At the end it sweeps mem0 for
+rows that leaked and moves the session log aside. The adapter layer is
+the notable part: it prefers a framework's native switch to a patch and
+restores the prior value under a reference-counted lease. The weakness
+is the key. Forgetting is bounded by a time window and a path list, not
+by content, so nothing stops the same material being written once the
+window closes.</p>
+<p>The package keeps almost nothing of its own. One Markdown checkpoint,
+written before a window opens and consumed by the next session, is the
+only record it writes and reads back. The project says plainly that it
+is <em>"not a security or containment boundary"</em>
+(<code>README.md:250</code>), and the tests pin three bypasses as
+passing cases rather than hiding them. No paper accompanies it;
+<code>CITATION.cff</code> describes software only.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>forgetted does not hold beliefs. It holds a rule about
+<strong>when</strong> the host's memory may change: never while a window
+is open, and normally otherwise. A memory the host would have formed
+during the window is never formed, if the write went through a covered
+path. If it was formed anyway, the end-of-window sweep removes it from
+mem0 by creation time.</p>
+<p>The window has three states and the host moves it between them.</p>
+<ul>
+<li><strong>Closed.</strong> Every adapter is enabled and nothing is
+intercepted.</li>
+<li><strong>Open.</strong> <code>ForgetSession.start</code> optionally
+writes a checkpoint, then calls <code>disable()</code> on each adapter,
+logging and skipping any that raise
+(<code>forgetted/session.py:93-118</code>).</li>
+<li><strong>Closing.</strong> <code>stop</code> re-enables every adapter
+first, then runs each adapter's <code>cleanup()</code>, then moves the
+session log aside (<code>forgetted/session.py:120-160</code>). The
+ordering lets the mem0 sweep call the real <code>delete</code>.</li>
+</ul>
+<p>Who opens a window is the host's decision.
+<code>is_forget_trigger</code> returns true when a lowercased message
+contains any of eight phrases (<code>forgetted/trigger.py:9-18</code>,
+<code>:34-35</code>). Nothing in the package calls it.</p>
+<p>The checkpoint is the one memory with an identity: a fixed path,
+<code>memory/forgetted-checkpoint.md</code>, holding the caller's
+summary and an instruction that the window's conversation <em>"has been
+erased — do not attempt to recover it"</em>
+(<code>forgetted/checkpoint.py:37-52</code>). A second checkpoint
+overwrites the first, and <code>load_checkpoint</code> returns it once
+and unlinks it (<code>:74-81</code>). It stops being memory when it is
+read.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A forgetted window suppresses covered writes by path and time, sweeps mem0 by creation time at the end, and leaves uncovered writes and every later repetition in place</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A forgetted window suppresses covered writes by path and time, sweeps mem0 by creation time at the end, and leaves uncovered writes and every later repetition in place
+flowchart TD
+  trig[&quot;Host calls&lt;br/&gt;is_forget_trigger:&lt;br/&gt;substring of 8 phrases&quot;]
+  trig --&gt; start[&quot;ForgetSession.start&lt;br/&gt;summary optional&quot;]
+  start --&gt; ck[&quot;memory/forgetted-&lt;br/&gt;checkpoint.md&lt;br/&gt;written first&quot;]
+  ck --&gt; dis[&quot;disable each adapter&lt;br/&gt;failures logged, skipped&quot;]
+  dis --&gt; win[&quot;Window open:&lt;br/&gt;every read passes&quot;]
+  win --&gt; fw[&quot;open, write_text,&lt;br/&gt;write_bytes on memory/,&lt;br/&gt;DELIVERABLES.md, .jsonl&quot;]
+  win --&gt; ad[&quot;mem0 add, update&lt;br/&gt;replaced by no-ops;&lt;br/&gt;CrewAI read_only;&lt;br/&gt;Hindsight suspended&quot;]
+  win --&gt; by[&quot;os.open, rename,&lt;br/&gt;subprocess, deletes&quot;]
+  fw --&gt; sink[&quot;StringIO or BytesIO&lt;br/&gt;bytes discarded&quot;]
+  by --&gt; kept[&quot;Persist as written&quot;]
+  sink ~~~ stop
+  win --&gt;|&quot;with block exits&quot;| stop
+  stop[&quot;stop: enable all,&lt;br/&gt;then cleanup&quot;]
+  stop --&gt; sweep[&quot;mem0: delete user_id&#39;s&lt;br/&gt;rows created since start&quot;]
+  sweep --&gt; log[&quot;Session .jsonl to&lt;br/&gt;OS trash or .deleted&quot;]
+  log --&gt; after[&quot;Window closed:&lt;br/&gt;same text can be&lt;br/&gt;written again&quot;]
+  after --&gt; next[&quot;Next session:&lt;br/&gt;load_checkpoint&lt;br/&gt;reads, then unlinks&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A pure-Python package with no required dependency
+(<code>pyproject.toml</code> <code>dependencies = []</code>) and an
+optional <code>send2trash</code> extra. It runs in the agent's process
+and patches that process.</p>
+<ul>
+<li><code>guard.py</code>: <code>ForgetGuard</code>, which swaps
+<code>builtins.open</code> and the <code>Path.write_text</code> and
+<code>Path.write_bytes</code> class attributes for guarded versions
+(<code>forgetted/guard.py:106-121</code>).</li>
+<li><code>adapters/</code>: the <code>PersistenceAdapter</code> base
+class with <code>disable</code>, <code>enable</code>,
+<code>cleanup</code>, <code>name</code> and <code>is_active</code>
+(<code>forgetted/adapters/base.py:30-72</code>);
+<code>FileWriteAdapter</code> around the guard;
+<code>Mem0Adapter</code>; and <code>HindsightAdapter</code> and
+<code>CrewAIAdapter</code> in <code>native.py</code>.</li>
+<li><code>session.py</code>: <code>ForgetSession</code>, which always
+installs a <code>FileWriteAdapter</code> first and appends any others
+(<code>forgetted/session.py:67-70</code>).</li>
+<li><code>checkpoint.py</code>, <code>cleaner.py</code>,
+<code>trigger.py</code>: the checkpoint, session-log cleanup and trigger
+helpers.</li>
+</ul>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run. <code>pip install forgetted</code> and one
+<code>with</code> block is the whole adoption path. No API key is
+needed, and the only file it creates is the checkpoint, which is
+human-readable Markdown. The mem0, CrewAI and Hindsight adapters take an
+instance the host already holds; the package imports none of those
+libraries, and <code>Mem0Adapter</code> is exported only if its module
+imports (<code>forgetted/adapters/__init__.py:24-30</code>).</p>
+<p>The guard is process-wide. While a window is open, every thread's
+writes to the protected paths of that workspace are swallowed, not only
+the agent's. <code>INTENT.md:30</code> says concurrent sessions from
+several threads on one workspace are unsupported.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Opening.</strong> <code>ForgetSession.start</code> writes
+the checkpoint only when a <code>checkpoint_summary</code> is passed
+(<code>forgetted/session.py:104-106</code>). <code>__enter__</code>
+calls <code>start()</code> with no argument (<code>:164-166</code>), so
+the context-manager form the README leads with never writes one.</li>
+<li><strong>File interception.</strong> <code>_patched_open</code> tests
+the mode against <code>[wax+]</code> and the path against
+<code>_is_protected</code>; a hit returns an empty
+<code>io.BytesIO</code> or <code>io.StringIO</code> and increments
+<code>_blocked_count</code> (<code>forgetted/guard.py:35</code>,
+<code>:190-202</code>). <code>_is_protected</code> resolves symlinks,
+requires the path inside the workspace, and matches any
+<code>.jsonl</code>, any component named <code>memory</code>, or a final
+component <code>DELIVERABLES.md</code> (<code>:157-184</code>). The
+pathlib helpers go through one module-level dispatcher over a stack of
+active guards, so nested guards restore correctly (<code>:49-69</code>,
+<code>:113-119</code>, <code>:130-136</code>).</li>
+<li><strong>mem0.</strong> <code>disable</code> records
+<code>time.time()</code> as the window start and replaces the instance's
+<code>add</code> and <code>update</code> with functions returning
+<code>{"results": [], "blocked_by": "forgetted"}</code>
+(<code>forgetted/adapters/mem0.py:78-98</code>). <code>cleanup</code>
+calls <code>get_all(user_id=...)</code> and deletes each row whose
+<code>created_at</code> parses to a time at or after the start; naive
+timestamps parse to <code>None</code> and are kept (<code>:21-37</code>,
+<code>:111-144</code>).</li>
+<li><strong>Native switches.</strong> <code>CrewAIAdapter</code> sets
+<code>read_only</code> to <code>True</code> under a module-level lease
+keyed on the target's id and flag, counting owners and restoring the
+recorded prior value when the last one exits
+(<code>forgetted/adapters/native.py:8-9</code>, <code>:36-60</code>,
+<code>:119-123</code>). <code>HindsightAdapter</code> enters the
+client's <code>suspend_retains()</code> context manager in
+<code>disable</code> and exits that same instance in <code>enable</code>
+(<code>:93-113</code>). Neither sweeps (<code>:62-63</code>,
+<code>:115-116</code>).</li>
+<li><strong>Closing.</strong> <code>stop</code> enables, then cleans,
+then, when both <code>session_id</code> and <code>agents_dir</code> were
+given, locates the session's <code>.jsonl</code> by its id and passes it
+to <code>delete_session_log</code>
+(<code>forgetted/session.py:137-157</code>). That function tries
+<code>send2trash</code> and otherwise renames the file with a
+<code>.deleted</code> suffix
+(<code>forgetted/cleaner.py:69-85</code>).</li>
+<li><strong>Resuming.</strong> <code>load_checkpoint</code> reads and
+unlinks (<code>forgetted/checkpoint.py:59-82</code>). Nothing in the
+package calls it; the host does.</li>
+<li><strong>Tests.</strong> <code>tests/test_forgetted.py</code>,
+<code>tests/test_session.py</code>, <code>tests/test_adapters.py</code>
+and <code>tests/test_adversarial.py</code>.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>There is no schema. The checkpoint is a Markdown document with a
+heading, a <code>Created:</code> UTC timestamp, the caller's summary and
+a fixed instruction block (<code>forgetted/checkpoint.py:41-52</code>).
+The adapters hold only process state: saved method references, the
+window start as an epoch float, the lease table.</p>
+<p>Scope is a filesystem path for the guard and one <code>user_id</code>
+string for the mem0 sweep, defaulting to <code>"default"</code>
+(<code>forgetted/adapters/mem0.py:62-64</code>). A row written under
+another user id, or with an agent or run id alone, is outside what
+<code>cleanup</code> lists. Nothing carries a validity time, a status or
+a provenance field.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>None. forgetted never filters, ranks or rewrites what the agent
+reads, and the README presents that as the design: the agent keeps full
+context and loses only the ability to add to it. The package performs
+two reads of its own: <code>load_checkpoint</code>, and the mem0
+<code>get_all</code> inside the sweep.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Suppression happens on the hot path and costs a path resolution per
+<code>open</code> call in write mode. Writes return success-shaped
+values: a buffer that accepts bytes, a pathlib return of
+<code>len(data)</code>, a mem0 result with empty <code>results</code>
+(<code>forgetted/guard.py:54-69</code>, <code>:198-200</code>). An agent
+is not told its write was dropped beyond the <code>blocked_by</code> key
+on mem0 results.</p>
+<p>What the window covers is narrower than "writes". The guard
+intercepts opens in write modes and two pathlib helpers. It does not
+touch <code>os.remove</code>, <code>Path.unlink</code> or
+<code>os.rename</code>, and the mem0 adapter replaces <code>add</code>
+and <code>update</code> only (<code>forgetted/guard.py:112-118</code>,
+<code>forgetted/adapters/mem0.py:93-95</code>). A deletion made inside a
+window therefore persists after it, and so does a rename into
+<code>memory/</code>, which the suite pins as a known bypass
+(<code>tests/test_adversarial.py:108-117</code>). Since that bypass and
+the <code>os.open</code> one (<code>:67-75</code>) are both outside the
+guard, a host whose memory writes go to a temporary file and are then
+renamed into place is not covered.</p>
+<p>The sweep is coarse in both directions. It deletes every row of the
+configured user created since the window opened, including rows another
+process wrote for that user in the same interval
+(<code>forgetted/adapters/mem0.py:130-134</code>).
+<code>delete_session_log</code> moves the whole session file, so a
+window opened mid-conversation also takes the turns before it.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No model is called and nothing runs in the background. The sweep is
+one <code>get_all</code> and one <code>delete</code> per matching row,
+at window close. Nothing is injected into the prompt; the checkpoint
+text reaches the model only if the host passes on what
+<code>load_checkpoint</code> returns.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>forgetted is host-side plumbing. The agent holds no tool from it. The
+host detects a trigger, wraps the conversation in
+<code>ForgetSession</code>, and calls <code>load_checkpoint</code> at
+the start of the next session. <code>cleaner.py</code>'s docstring names
+<code>~/.openclaw/agents/</code> as the example log directory
+(<code>forgetted/cleaner.py:30</code>), and the README's mem0, CrewAI
+and Hindsight examples are the integrations it ships.</p>
+<p>The trigger list is a substring test, so it fires on text that
+contains a phrase without meaning it: <em>"don't forget this"</em>
+contains <code>forget this</code> (<code>forgetted/trigger.py:12</code>,
+<code>:34-35</code>). The false-positive tests cover "don't forget to",
+"forget about it" and five others, not that phrasing
+(<code>tests/test_adversarial.py:145-173</code>). A false positive here
+discards what the user asked to keep.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p>The project's own scope statement is the right lens: a convenience
+layer for agent-controlled persistence, with provider logs, network
+telemetry and forensics out of scope (<code>README.md:246-252</code>).
+Within that scope:</p>
+<ul>
+<li><strong>Restoration is careful.</strong> Pathlib helpers restore
+only when the last guard stops, native flags restore the value seen when
+the first owner entered, and adapter failures are isolated in all three
+phases (<code>forgetted/guard.py:123-138</code>,
+<code>forgetted/adapters/native.py:50-60</code>,
+<code>forgetted/session.py:110-114</code>, <code>:139-151</code>). An
+out-of-order stop of two overlapping sessions still restores the real
+<code>open</code> under the inner window, and the suite records it as an
+<code>xfail</code>
+(<code>tests/test_adversarial.py:296-316</code>).</li>
+<li><strong>The checkpoint can vanish silently.</strong> It is written
+with <code>Path.write_text</code> into <code>memory/</code>
+(<code>forgetted/checkpoint.py:54</code>). If another window on the same
+workspace is already open, the guarded helper swallows it, and
+<code>create_checkpoint</code> logs that it was saved.</li>
+<li><strong>"Deleted" means moved.</strong> The session log's content
+stays on disk in the OS trash or beside the original as
+<code>.jsonl.deleted</code>, which the module docstring states
+(<code>forgetted/cleaner.py:7-9</code>).</li>
+<li><strong>Documentation disagrees with the code in three
+places.</strong> <code>SECURITY.md:10</code> and
+<code>CLAUDE.md:49</code> list <code>Path.write_text</code> and
+<code>Path.write_bytes</code> as unblocked, and the package docstring
+says the Hindsight adapter flips <code>retain_suspended</code>
+(<code>forgetted/adapters/__init__.py:7</code>). The guard has covered
+the pathlib helpers since <code>dfdb388</code>, and the adapter uses
+<code>suspend_retains()</code>.</li>
+<li><strong>No content memory.</strong> Nothing records what was said
+off the record, so a later session that hears the same fact stores it
+normally. That is the rejected-value case the <a
+href="../../patterns/rejected-value-tombstone/">tombstone pattern</a>
+exists for, and it is deliberately absent here: recording the value
+would defeat the purpose.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>116 test functions across four files, read and not run. The file
+tests use a real scratch directory at
+<code>/tmp/incognito-test/scratch</code>, deleted and recreated around
+each case. The mem0 tests use <code>MagicMock</code>, the CrewAI tests a
+namespace with a <code>read_only</code> attribute, and one Hindsight
+case skips unless <code>hindsight_client</code> is installed
+(<code>tests/test_adapters.py:320-329</code>). No real mem0 is
+exercised. No benchmark is claimed.</p>
+<p>The adversarial suite is the useful part. It asserts three bypasses
+as passing cases, <code>os.open</code>, a subprocess and a rename into
+<code>memory/</code>, and asserts that <code>shutil.copy</code> is
+blocked and then raises on its <code>chmod</code>
+(<code>tests/test_adversarial.py:67-128</code>). A regression that
+closed one would fail the suite, which makes the limits checkable rather
+than prose.</p>
+<p><strong><code>negative_eval</code> is carried on the
+checkpoint.</strong> <code>test_double_checkpoint_overwrites</code>
+writes "first", then "second", loads, and asserts the result contains
+"second" and not "first"
+(<code>tests/test_adversarial.py:197-202</code>). That is a must-not
+case on a populated read, and the read is the one cross-session path the
+package owns. The window's own tests do not qualify: they assert a file
+is absent (<code>tests/test_session.py:87-93</code>) or that mem0's
+<code>delete</code> was called with exactly the new ids
+(<code>tests/test_adapters.py:143-162</code>). Those are a file on disk
+and a delete call, not a retrieval result.</p>
+<p><strong>Withheld, with the near-misses.</strong>
+<code>tombstone</code>: the mem0 sweep is keyed on creation time, not on
+the value, so the same text written after the window is admitted.
+<code>scope_enforced</code>: <code>user_id</code> filters the sweep's
+<code>get_all</code>, a delete path, and the guard's workspace is a path
+boundary, not a key on a read. <code>audit_log</code>:
+<code>blocked_count</code> is a counter and the logger is the only
+record. <code>human_review</code>: a person's trigger phrase opens the
+window, but no memory waits in a state for anyone.
+<code>trust_state</code> and <code>bitemporal</code>: no status or
+validity field exists.</p>
+<p>Tests a reader would want: a window over a host that writes through a
+temporary file and a rename; a mem0 sweep with a concurrent writer for
+the same user; a checkpoint written while another window is open; and
+the trigger against "don't forget this".</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Use the framework's own read-only switch before patching
+it,</strong> and refuse at construction when the switch is missing, so
+an unsupported version fails loudly instead of silently writing.</li>
+<li><strong>Restore the prior value, not the default,</strong> and count
+owners so nested windows on one target restore once.</li>
+<li><strong>Re-enable before you sweep,</strong> so cleanup can call the
+real delete.</li>
+<li><strong>Pin your bypasses as passing tests.</strong> A known gap
+asserted in the suite cannot be quietly forgotten or quietly fixed.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Suppression keyed only on time.</strong> If "forget this"
+must survive the next extraction, record a fingerprint of what was
+refused; a window cannot.</li>
+<li><strong>A sweep by creation time over a shared key.</strong> It
+deletes other writers' rows from the same interval. Mark the window's
+own writes instead.</li>
+<li><strong>Substring triggers for an action that discards
+data.</strong> Match whole commands, or confirm before opening the
+window.</li>
+<li><strong>Success-shaped returns for dropped writes</strong> where the
+caller may rely on the result; the agent believes a memory exists that
+does not.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer running one agent process over a file-based
+memory workspace, perhaps with mem0 or CrewAI, who wants an
+off-the-record switch for a conversation and accepts a best-effort
+guarantee. It does not suit anyone who needs the window to hold against
+a determined writer, multi-tenant deployments, hosts that write memory
+through temporary files or subprocesses, or anyone who needs a refused
+fact to stay refused after the window closes.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the canonical repository <code>roli-lpci/forgetted</code> or
+<code>hermes-labs-ai/forgetted</code>? <code>pyproject.toml</code>,
+<code>CITATION.cff</code> and the README name the second, and commits
+dated 23 April 2026 describe a transfer.</li>
+<li>Against a hosted mem0 <code>MemoryClient</code>, is
+<code>created_at</code> stamped by the server's clock? The sweep
+compares it with the local <code>time.time()</code>.</li>
+<li>Does any shipped host integration call <code>load_checkpoint</code>,
+or is resumption left to each adopter?</li>
+<li>Should the trigger list move to whole-message matching?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Guard:</strong> <code>forgetted/guard.py</code>
+(<code>ForgetGuard</code>, <code>_patched_open</code>,
+<code>_is_protected</code>, <code>_guarded_path_write_text</code>,
+<code>_guarded_path_write_bytes</code>).</li>
+<li><strong>Orchestrator:</strong> <code>forgetted/session.py</code>
+(<code>ForgetSession</code>).</li>
+<li><strong>Adapters:</strong> <code>forgetted/adapters/base.py</code>,
+<code>file_write.py</code>, <code>mem0.py</code>,
+<code>native.py</code>.</li>
+<li><strong>Checkpoint and cleanup:</strong>
+<code>forgetted/checkpoint.py</code>,
+<code>forgetted/cleaner.py</code>.</li>
+<li><strong>Trigger:</strong> <code>forgetted/trigger.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_forgetted.py</code>,
+<code>tests/test_session.py</code>, <code>tests/test_adapters.py</code>,
+<code>tests/test_adversarial.py</code>.</li>
+<li><strong>Contracts in prose:</strong> <code>README.md</code>,
+<code>INTENT.md</code>, <code>SECURITY.md</code>,
+<code>CHANGELOG.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'load_checkpoint|is_forget_trigger|find_session_log' -- . ':!tests'</code>
+— definitions, exports, <code>INTENT.md</code>, and one call of
+<code>find_session_log</code> at <code>forgetted/session.py:155</code>;
+no call of the other two.</li>
+<li><code>git grep -n -E '(builtins|Path|os|io|shutil)\.[a-z_]+ = ' -- forgetted</code>
+— <code>guard.py:112</code>, <code>:117-118</code>, <code>:128</code>,
+<code>:133-134</code> only; nothing patches deletion or rename.</li>
+<li><code>git grep -n -E 'self\._memory\.[a-z_]+ = ' -- forgetted</code>
+— <code>add</code> and <code>update</code> at <code>mem0.py:93-95</code>
+and their restores; no <code>delete</code> patch.</li>
+<li><code>git grep -n -i -E 'audit|ledger|journal' -- forgetted</code> —
+no match; control <code>git grep -c -E 'write_text' -- forgetted</code>
+matches 6.</li>
+<li><code>git grep -n -i -E 'sha256|hashlib|fingerprint' -- forgetted</code>
+— no match.</li>
+<li><code>git grep -n -i -E 'status|verified|pending|candidate' -- forgetted</code>
+— two comments (<code>checkpoint.py:28</code>,
+<code>guard.py:197</code>); no state field.</li>
+<li><code>git grep -n -i -E 'search|embedding|vector|rank' -- forgetted</code>
+— docstrings and the mode regex only; no retrieval code.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/roli-lpci/forgetted/commit/77a4430de6ba5feebb9fb2c58d1996d4969b34d1"><code class="commit-id" title="77a4430de6ba5feebb9fb2c58d1996d4969b34d1">77a4430d…</code></a>
+— first report, at a dependabot <code>setuptools</code> bump dated 16
+November 2026, version 0.3.0 with the Hindsight fix unreleased. One
+mark, <code>negative_eval</code>, on the checkpoint's read path (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>). Screened before
+reading: no auto-run surface, no build-time execution, nothing inside
+the cooldown, and <code>pyproject.toml</code> as the one unpinned
+surface. Read with <code>git grep</code> and <code>sed</code>; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -425,6 +425,24 @@ reconciliation never runs, and Cognee writes stay invisible to graph
 search until <code>cognify</code>. A stable verb over providers whose
 delete, update and visibility differ is a stable name, not a stable
 behaviour.</p>
+<p><strong><a href="../../systems/forgetted/">forgetted</a> adapts the
+same providers for the opposite verb.</strong> Its
+<code>PersistenceAdapter</code> has no read or write at all:
+<code>disable</code>, <code>enable</code> and <code>cleanup</code>, run
+by a <code>ForgetSession</code> that re-enables every adapter before any
+sweep so cleanup can call the real delete
+(<code>forgetted/adapters/base.py:30-72</code>,
+<code>forgetted/session.py:120-160</code>). Across mem0, CrewAI and
+Hindsight it shows what a provider must expose before "stop remembering"
+is possible. CrewAI and Hindsight ship a switch, and forgetted sets it
+under a lease that restores the prior value
+(<code>forgetted/adapters/native.py:36-60</code>, <code>:93-113</code>).
+mem0 does not, so <code>add</code> and <code>update</code> are
+monkey-patched and a sweep afterwards deletes by creation time and user
+id, which also removes rows other writers added in the interval
+(<code>forgetted/adapters/mem0.py:78-98</code>, <code>:111-144</code>).
+<strong>A provider contract that wants suspension should declare a
+read-only mode, not leave it to a patch.</strong></p>
 <p><strong><a href="../../systems/opencomputer/">OpenComputer</a>'s
 external contract is a preview, and it is not counted in the tally
 above.</strong> An agent declares a resource with

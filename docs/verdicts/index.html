@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1054 reports.</strong></p>
+<p><strong>This page covers all 1055 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43846,6 +43846,47 @@ single writer and crash-recoverable runs.</li>
 <li>Do not copy when: You need forgetting, per-user access control, or a
 contested fact kept out of search results, or you cannot host a model of
 tens of gigabytes or send content to a hosted one.</li>
+</ul>
+<h3 id="forgetted"><a
+href="../systems/forgetted/"><code>forgetted</code></a></h3>
+<ul>
+<li>Best idea: <strong>use the framework's own read-only switch before
+patching it, and restore what was there.</strong>
+<code>CrewAIAdapter</code> sets <code>read_only</code> under a
+module-level lease that counts owners and restores the value seen on
+first entry, and both native adapters refuse construction when the
+switch is missing (<code>forgetted/adapters/native.py:8-9</code>,
+<code>:18-23</code>, <code>:36-60</code>, <code>:76-82</code>).</li>
+<li>Second idea: known bypasses are passing tests, not prose.
+<code>os.open</code>, a subprocess and a rename into
+<code>memory/</code> are each asserted to persist, so a change in
+coverage fails the suite
+(<code>tests/test_adversarial.py:67-117</code>).</li>
+<li>Biggest risk: <strong>forgetting is keyed on time and path, not
+content.</strong> Nothing records what the window held, so the same fact
+written after it closes is stored as normal, and the mem0 sweep deletes
+every row of the user created during the window whoever wrote it
+(<code>forgetted/adapters/mem0.py:111-144</code>).</li>
+<li>Second risk: the guard covers opens in write modes and two pathlib
+helpers in one process; deletions, renames, <code>os.open</code> and
+subprocesses persist from inside a window, and a substring trigger opens
+one on "don't forget this" (<code>forgetted/guard.py:112-118</code>,
+<code>forgetted/trigger.py:12</code>, <code>:34-35</code>).</li>
+<li>Most reusable component: the lease in
+<code>forgetted/adapters/native.py</code> and the enable-then-cleanup
+ordering in <code>ForgetSession.stop</code>
+(<code>forgetted/session.py:120-160</code>).</li>
+<li>Maturity impression: Apache-2.0; 1,041 lines of Python in 11
+modules, 68 commits from 22 March to 16 November 2026, version 0.3.0
+marked alpha; 116 test functions in four files, mem0 and CrewAI
+exercised through mocks, not run for this report. No paper. One mark:
+<code>negative_eval</code>, on the checkpoint's read path.</li>
+<li>Study when: you are adding an off-the-record mode to a host whose
+memory you do not own, and want the adapter shape and the restore
+discipline.</li>
+<li>Do not copy when: a refused fact must stay refused after the window,
+more than one process writes the memory, or the window has to hold
+against writes that do not go through Python's <code>open</code>.</li>
 </ul>
         </article>
       </div>

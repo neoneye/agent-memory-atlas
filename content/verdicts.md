@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1054 reports.**
+**This page covers all 1055 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9863,3 +9863,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 40,641 lines of Python in 71 modules; 237 commits from 13 June to 6 September 2026 by one maintainer; 2,574 test functions in 98 files, including a recorded ranking golden, run in CI on Linux and macOS; version 0.1.0b1 with no tag cut.
 - Study when: You want a model to curate shared memory unattended and need its output bounded by code: closed ops, an allowlisted diff, a single writer and crash-recoverable runs.
 - Do not copy when: You need forgetting, per-user access control, or a contested fact kept out of search results, or you cannot host a model of tens of gigabytes or send content to a hosted one.
+
+### [`forgetted`](../systems/forgetted/)
+- Best idea: **use the framework's own read-only switch before patching it, and restore what was there.** `CrewAIAdapter` sets `read_only` under a module-level lease that counts owners and restores the value seen on first entry, and both native adapters refuse construction when the switch is missing (`forgetted/adapters/native.py:8-9`, `:18-23`, `:36-60`, `:76-82`).
+- Second idea: known bypasses are passing tests, not prose. `os.open`, a subprocess and a rename into `memory/` are each asserted to persist, so a change in coverage fails the suite (`tests/test_adversarial.py:67-117`).
+- Biggest risk: **forgetting is keyed on time and path, not content.** Nothing records what the window held, so the same fact written after it closes is stored as normal, and the mem0 sweep deletes every row of the user created during the window whoever wrote it (`forgetted/adapters/mem0.py:111-144`).
+- Second risk: the guard covers opens in write modes and two pathlib helpers in one process; deletions, renames, `os.open` and subprocesses persist from inside a window, and a substring trigger opens one on "don't forget this" (`forgetted/guard.py:112-118`, `forgetted/trigger.py:12`, `:34-35`).
+- Most reusable component: the lease in `forgetted/adapters/native.py` and the enable-then-cleanup ordering in `ForgetSession.stop` (`forgetted/session.py:120-160`).
+- Maturity impression: Apache-2.0; 1,041 lines of Python in 11 modules, 68 commits from 22 March to 16 November 2026, version 0.3.0 marked alpha; 116 test functions in four files, mem0 and CrewAI exercised through mocks, not run for this report. No paper. One mark: `negative_eval`, on the checkpoint's read path.
+- Study when: you are adding an off-the-record mode to a host whose memory you do not own, and want the adapter shape and the restore discipline.
+- Do not copy when: a refused fact must stay refused after the window, more than one process writes the memory, or the window has to hold against writes that do not go through Python's `open`.
