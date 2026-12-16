@@ -1602,6 +1602,22 @@ a guard refusal is appended with the rejected content
 (<code>packages/memory-core/src/server/routes.ts:123-157</code>), and
 the HMAC secret is stored beside the log, so the chain detects
 corruption rather than an editor with disk access.</p>
+<p><a href="../../systems/ljftwq-dev-agent-memory-engine/">Agent Memory
+Engine (ljftwq-dev)</a> seals the layer that does not change and logs
+none of the ones that do. Its letters table carries
+<code>BEFORE UPDATE</code> and <code>BEFORE DELETE</code> triggers that
+raise, and tests prove it with raw SQL
+(<code>engine/letters.py:60-75</code>,
+<code>tests/test_letters.py:25-46</code>). A letter is content the agent
+writes, not a record of a change. The episodic dedup merge overwrites a
+row's topic, summary and session_id, the decay purge deletes rows, and
+concept upserts rewrite state lines, all with no record
+(<code>engine/remember.py:198-205</code>,
+<code>engine/forget.py:88-91</code>,
+<code>engine/engram.py:131-134</code>). The one event log,
+<code>mood_event</code>, records a persona's mood
+(<code>engine/social.py:196-199</code>). <strong>Immutability belongs on
+the record of mutations first, not only on the narrative.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

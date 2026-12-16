@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1061 reports.</strong></p>
+<p><strong>This page covers all 1062 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44114,6 +44114,34 @@ instructions that steer the agent must stay the person's.</li>
 <li>Do not copy when: you need to know which agent wrote a line, a
 deletion must hold against the next capture, or different clients should
 see different parts of the store.</li>
+</ul>
+<h3 id="ljftwq-dev-agent-memory-engine"><a
+href="../systems/ljftwq-dev-agent-memory-engine/"><code>ljftwq-dev-agent-memory-engine</code></a></h3>
+<ul>
+<li>Best idea: A memory type that sets both the decay constant and purge
+protection, so lessons fade in rank but are never deleted.</li>
+<li>Second idea: An append-only letters table enforced by SQLite BEFORE
+UPDATE and BEFORE DELETE triggers, tested with raw SQL against the
+trigger.</li>
+<li>Biggest risk: Recall reinforces every row it returns by default,
+from the agent's MCP tool and the dashboard alike, so the injector's own
+picks become the memories that survive.</li>
+<li>Second risk: The only correction is a dedup merge that overwrites
+the nearest neighbour's text and session_id; no path retracts one
+memory, and purges never reach concept lines or letters.</li>
+<li>Most reusable component: <code>recall()</code> in engine/recall.py,
+a small hybrid pipeline with a lexical gate bypass, normalised RRF and a
+full-pool cross-encoder rerank, in under 250 lines.</li>
+<li>Maturity impression: MIT; 4,095 lines of Python in 17 modules; 47
+commits by one author from 25 July to 27 October 2026; 115 committed
+pytest functions on a hash embedder, none asserting material stays out
+of a populated result.</li>
+<li>Study when: You want per-kind decay with purge protection, or a
+compact reference for vector plus BM25 fusion over sqlite-vec and
+FTS5.</li>
+<li>Do not copy when: Users must retract specific facts, several
+projects or agents share one store, or you need to know why the agent
+believes something.</li>
 </ul>
         </article>
       </div>

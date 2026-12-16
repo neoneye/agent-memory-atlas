@@ -1146,6 +1146,25 @@ run, and the sandbox scheduler starts a run after each ten idle minutes
 (<code>src/lib/dream.ts:1428-1463</code>). No committed test runs the
 sweep twice on one memory. <strong>Decay from a base value, or move the
 anchor when you write the decayed one.</strong></p>
+<p><strong><a href="../../systems/ljftwq-dev-agent-memory-engine/">Agent
+Memory Engine (ljftwq-dev)</a> types its decay and reinforces everything
+it returns.</strong> Strength is
+<code>exp(-days since last recall / tau)</code>, with tau starting at 7,
+30, 90, 180 or 365 days by kind, and <code>error</code> and
+<code>capability</code> rows are never purged
+(<code>engine/remember.py:101-108</code>,
+<code>engine/forget.py:31</code>, <code>:88-95</code>). Recall drops
+rows under 0.05, about 21 days for an unrecalled episode, while the row
+stays a merge target (<code>engine/recall.py:175-176</code>).
+<code>/recall</code> treats a missing <code>update</code> as true, the
+MCP tool sends it, and the dashboard's query box omits it, so every
+returned row has its clock reset and tau multiplied by 1.5
+(<code>engine/server.py:335</code>,
+<code>engine/mcp_server.py:117</code>,
+<code>engine/recall.py:233-242</code>). Ten returns take an episode from
+7 days to about 404. <strong>Purge protection by type is cheap and
+right; reinforcement on return lets the injector, and a person testing a
+query, choose what survives.</strong></p>
 <p><strong><a href="../../systems/gemdex/">Gemdex</a> reinforces on the
 agent's own report and keys the credit to an id that outlives its
 text.</strong> <code>report_outcome</code> adds one to

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1061 reports.**
+**This page covers all 1062 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9933,3 +9933,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 25,395 lines of TypeScript in 116 files under `src/`; 583 commits from 28 August to 11 December 2026 by one author, 474 with a Co-Authored-By Claude trailer, tagged to v0.10.0; about 1,860 vitest cases in 129 files run in CI on Linux, macOS and Windows, none run here. One mark, `negative_eval`.
 - Study when: a person already keeps their knowledge in plain files and wants an agent to read and extend them without a database, and the instructions that steer the agent must stay the person's.
 - Do not copy when: you need to know which agent wrote a line, a deletion must hold against the next capture, or different clients should see different parts of the store.
+
+### [`ljftwq-dev-agent-memory-engine`](../systems/ljftwq-dev-agent-memory-engine/)
+- Best idea: A memory type that sets both the decay constant and purge protection, so lessons fade in rank but are never deleted.
+- Second idea: An append-only letters table enforced by SQLite BEFORE UPDATE and BEFORE DELETE triggers, tested with raw SQL against the trigger.
+- Biggest risk: Recall reinforces every row it returns by default, from the agent's MCP tool and the dashboard alike, so the injector's own picks become the memories that survive.
+- Second risk: The only correction is a dedup merge that overwrites the nearest neighbour's text and session_id; no path retracts one memory, and purges never reach concept lines or letters.
+- Most reusable component: `recall()` in engine/recall.py, a small hybrid pipeline with a lexical gate bypass, normalised RRF and a full-pool cross-encoder rerank, in under 250 lines.
+- Maturity impression: MIT; 4,095 lines of Python in 17 modules; 47 commits by one author from 25 July to 27 October 2026; 115 committed pytest functions on a hash embedder, none asserting material stays out of a populated result.
+- Study when: You want per-kind decay with purge protection, or a compact reference for vector plus BM25 fusion over sqlite-vec and FTS5.
+- Do not copy when: Users must retract specific facts, several projects or agents share one store, or you need to know why the agent believes something.

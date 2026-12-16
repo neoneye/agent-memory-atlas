@@ -282,6 +282,8 @@ between a retriever that degrades and one that degrades silently.
 
 **[dsh-neo4j-memory](../../systems/dsh-neo4j-memory/) makes the verbatim passage its second arm and tests each arm before fusing.** Both routes are exact cosine scans over Neo4j Events, one on the extracted summary's vector and one on the best 800-character chunk of the stored source, sharing one filter predicate and taking 40 each; they fuse by reciprocal rank at k = 60 with a 0.10 query-term bonus, and MMR at lambda 0.75 counts shared chunk hashes as redundancy (`src/store.ts:392-414`, `src/retrieval.ts:31-68`). The integration case captures each route's rows before fusion and asserts every one is inside the requested session, with the comment that fusion must not hide an out-of-scope candidate (`tests/evidence-integration.test.mjs:69-73`). The scans make every query linear in the store.
 
+**[Agent Memory Engine (ljftwq-dev)](../../systems/ljftwq-dev-agent-memory-engine/) lets the lexical arm walk around the semantic gate.** Fifteen sqlite-vec neighbours are dropped beyond L2 0.9 unless FTS5 also found them, and the BM25 query joins every token with `OR` (`engine/recall.py:164-168`, `engine/db.py:246`). RRF at k 60 is divided by `2/61` into 0..1, and an optional cross-encoder replaces that relevance for the whole gated pool, because reranking a slice under min-max scaling sank borderline rows below unreranked ones (`engine/recall.py:153-191`, `:194-221`). Half the final score is decay strength. A row sharing one ordinary word with the query passes the gate. **A gate on one arm with a bypass from the other filters the vector arm only; say so, or gate the fused list.**
+
 ## Tests to require
 
 - Exact identifiers, paraphrases, dates, negation, and typo cases.
