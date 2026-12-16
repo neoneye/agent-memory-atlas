@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local .NET MCP memory server
+with hybrid search, namespace ACLs and background decay, plus an
+evidence-pinned governed knowledge store recall consults.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="MCP Engram
+Memory — Agent Memory Atlas">
+    <meta property="og:description" content="A local .NET MCP memory
+server with hybrid search, namespace ACLs and background decay, plus an
+evidence-pinned governed knowledge store recall consults.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MCP Engram
+Memory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local .NET MCP memory
+server with hybrid search, namespace ACLs and background decay, plus an
+evidence-pinned governed knowledge store recall consults.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>MCP Engram Memory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "MCP Engram Memory",
+      "description": "A local .NET MCP memory server with hybrid search, namespace ACLs and background decay, plus an evidence-pinned governed knowledge store recall consults.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A .NET MCP memory server with tenant
+partitions, lifecycle physics and a governed knowledge sidecar</p>
+          <h1>MCP Engram Memory</h1>
+          <p class="document-deck">A local .NET MCP memory server with
+hybrid search, namespace ACLs and background decay, plus an
+evidence-pinned governed knowledge store recall consults.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/wyckit/mcp-engram-memory">
+              <span>Source</span>
+              <strong>wyckit/mcp-engram-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/wyckit/mcp-engram-memory/commit/eb8ad0125c7bc9a83aecf5ffedcb3f60285dc5f9" title="eb8ad0125c7bc9a83aecf5ffedcb3f60285dc5f9">
+              <span>Analyzed revision</span>
+              <code>eb8ad012…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/wyckit--mcp-engram-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>wyckit--mcp-engram-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with PackageLicenseExpression in all three csproj
+files; no rider. The bge-micro-v2 embedding model is downloaded at build
+time and bundled, under its own licence</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>55,156
+lines of C# in 192 files under src; the memory path is CognitiveIndex.cs
+(2,695 lines), NamespaceStore.cs (1,391), CompositeTools.cs (1,519) and
+the governance stores under Services/Governance</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>269
+commits from 27 February to 20 November 2026, 213 by Chad Sandor, 50 by
+Wyck, 3 by wyckit, 2 by copilot-swe-agent[bot] and 1 by Claude; version
+2.1.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,921
+xUnit Fact and Theory cases in 198 files; the default CI run excludes
+the MSA, RecallScale, IndependentRecall, T2Benchmark and LiveBenchmark
+categories</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>MCP Engram Memory is a local .NET MCP server and library that keeps
+agent-written text in tenant- and namespace-keyed partitions, searched
+by hybrid BM25 and vectors and aged by background decay. Its boundary
+work is notable: tenant keys are validated against partition-key
+forgery, denials look like empty results, and a governed knowledge store
+pins its evidence by hash and re-verifies it at read time. The weakness
+is underneath. Identity is two environment variables that the default
+deployment leaves unset, <code>remember</code> on an existing id
+replaces it with no history, and the ordinary store's audit names the
+tool called, not the memory changed.</p>
+<p>The project calls itself a "governed, local-first cognitive memory
+kernel". That governance is real in Core and thin in the shipped server.
+Every MCP call passes through <code>ConstitutionMcpFilter</code>, which
+writes an append-only audit record, but the only rule the server
+registers checks a digest the filter computes itself, so no mapped tool
+is ever denied. The Teacher, Verifier and promotion pipeline is
+reachable through one tool, <code>promote_knowledge</code>, in the full
+profile with a non-default <code>AGENT_ID</code> and a tenant. Its
+output is read in one place: recall's conflict annotation.</p>
+<p><strong>Licence.</strong> MIT, in <code>LICENSE</code> and in
+<code>PackageLicenseExpression</code> of all three <code>.csproj</code>
+files, with no rider. The one component under other terms is the
+bge-micro-v2 ONNX model. <code>McpEngramMemory.Core.targets</code>
+downloads it from Hugging Face at revision <code>72908b7</code> during
+the build, checks a SHA-256 and bundles it into the package
+(<code>src/McpEngramMemory.Core/build/McpEngramMemory.Core.targets:12-15</code>).
+The tree carries no copy of the model's licence; the README states it is
+MIT.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>A memory is a string the agent chose to keep.</strong>
+Nothing is extracted. The agent calls <code>remember</code> with an id,
+a namespace and text. The server embeds <code>prefix + text</code>,
+refuses the write if another id in the same namespace scores 0.95 or
+more, and otherwise upserts it as <code>stm</code>
+(<code>src/McpEngramMemory/Tools/CompositeTools.cs:100-196</code>). The
+same id replaces the earlier entry outright. Nothing about the memory
+says whether it is true; the server's own security policy says it
+<em>"stores whatever text the connected agent writes and returns it
+verbatim"</em> (<code>SECURITY.md:66-77</code>).</p>
+<p><strong>Lifecycle is activity, not belief.</strong> <code>stm</code>,
+<code>ltm</code> and <code>archived</code> are positions on an
+activation-energy curve. Decay moves an <code>stm</code> entry whose
+energy fell below its threshold to <code>ltm</code>, and an
+<code>ltm</code> entry below the archive floor to <code>archived</code>
+(<code>src/McpEngramMemory.Core/Services/Lifecycle/LifecycleEngine.cs:303-308</code>).
+Consolidation promotes well-connected <code>stm</code> to
+<code>ltm</code> and archives <code>ltm</code> whose smoothed graph
+activation cooled (<code>:481-487</code>). Default search reads only
+<code>stm</code> and <code>ltm</code>
+(<code>src/McpEngramMemory.Core/Services/Retrieval/VectorSearchEngine.cs:60</code>);
+<code>deep_recall</code> reads archived entries and can resurrect them.
+A memory dies by <code>delete_memory</code>, by being replaced under its
+id, or never.</p>
+<p><strong>Supersession is a word in the text.</strong>
+<code>RecallFreshness.IsSuperseded</code> matches
+<code>[superseded]</code>, <code>obsolete:</code> or <em>"this decision
+is now superseded"</em> at read time
+(<code>src/McpEngramMemory/Tools/RecallFreshness.cs:11-34</code>). A
+matching hit ranks below current ones when the query asks about the
+present. Nothing stores the judgement, and nothing writes the marker
+except the agent.</p>
+<p><strong>Contradiction is detected per recall and resolved only by
+governed knowledge.</strong> Recall parses each selected hit with a
+closed English claim grammar and pairs conflicting claims about one
+subject in one namespace
+(<code>src/McpEngramMemory/Tools/RecallConflictDetection.cs:6-11</code>).
+A pair is marked <code>resolved</code> only when exactly one side
+carries a <code>recallKnowledge</code> metadata pointer to a governed
+version. That version must be <code>Active</code>, at least
+<code>Supported</code>, inside its validity window and free of
+contradicting evidence. Its provenance and audit receipt must re-verify,
+and every cited source must still hash to its recorded value and state
+the disputed claim
+(<code>src/McpEngramMemory/Tools/RecallEvidenceResolution.cs:82-151</code>).
+The resolution is an annotation. Both hits are still returned
+(<code>src/McpEngramMemory/Tools/CompositeTools.cs:1000-1021</code>).</p>
+<p><strong>Governed knowledge is the one epistemic state machine, and it
+barely moves.</strong> <code>promote_knowledge</code> writes a version
+with <code>KnowledgeStatus.Active</code>, or <code>Disputed</code> when
+contradicting sources were named, and
+<code>KnowledgeMaturity.Supported</code>
+(<code>src/McpEngramMemory/Tools/GovernedLearningTools.cs:144-150</code>).
+<code>Superseded</code>, <code>Withdrawn</code> and the other maturities
+are declared and never assigned
+(<code>src/McpEngramMemory.Core/Models/Knowledge/KnowledgeModels.cs:46-61</code>).
+A version, once committed, is immutable. A later promotion of the same
+artifact appends a new version and moves the active pointer.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Memories are agent strings that move by activity; the governed sidecar is consulted only to annotate a conflict, and both conflicting hits are returned regardless</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Memories are agent strings that move by activity; the governed sidecar is consulted only to annotate a conflict, and both conflicting hits are returned regardless
+flowchart TD
+  call[&quot;Agent calls remember&lt;br/&gt;id, ns, text&quot;]
+  call --&gt; filt[&quot;ConstitutionMcpFilter:&lt;br/&gt;audit.journal records&lt;br/&gt;tool, principal, outcome&quot;]
+  filt --&gt; acl{&quot;NamespaceAccess&lt;br/&gt;may write ns?&quot;}
+  acl --&gt;|&quot;no&quot;| deny[&quot;owned by&lt;br/&gt;another agent&quot;]
+  acl --&gt;|&quot;yes&quot;| dup{&quot;Other id in ns at&lt;br/&gt;cosine 0.95 or more?&quot;}
+  dup --&gt;|&quot;yes&quot;| blocked[&quot;duplicate_blocked,&lt;br/&gt;nothing written&quot;]
+  dup --&gt;|&quot;no&quot;| stm[&quot;Upserted as stm;&lt;br/&gt;same id replaced&quot;]
+  stm --&gt; life[&quot;Decay every 15 min,&lt;br/&gt;consolidation every 24 h&quot;]
+  life --&gt; ltm[&quot;ltm&quot;]
+  ltm --&gt; arch[&quot;archived:&lt;br/&gt;out of default search&quot;]
+  arch ~~~ rec
+  rec[&quot;recall: one tenant and&lt;br/&gt;ns partition, CanRead&quot;]
+  rec --&gt; conf{&quot;Two hits state&lt;br/&gt;conflicting claims?&quot;}
+  conf --&gt;|&quot;no&quot;| out[&quot;Hits returned,&lt;br/&gt;access recorded&quot;]
+  conf --&gt;|&quot;yes&quot;| gov{&quot;One cites a governed&lt;br/&gt;version: Active, hashes,&lt;br/&gt;lineage, receipt valid?&quot;}
+  gov --&gt;|&quot;yes&quot;| res[&quot;Conflict marked resolved;&lt;br/&gt;both hits returned&quot;]
+  gov --&gt;|&quot;no&quot;| unres[&quot;Conflict left&lt;br/&gt;unresolved&quot;]
+  unres ~~~ prom
+  prom[&quot;promote_knowledge:&lt;br/&gt;full profile, AGENT_ID&lt;br/&gt;and tenant set&quot;]
+  prom --&gt; ver[&quot;Verifier: cited sources&lt;br/&gt;still hash the same&quot;]
+  ver --&gt; snap[&quot;Governed snapshot:&lt;br/&gt;version, provenance,&lt;br/&gt;audit record appended&quot;]
+  snap -.-&gt;|&quot;read by&quot;| gov</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Three NuGet packages ship from one solution:
+<code>McpEngramMemory.Core</code>, the engine;
+<code>McpEngramMemory</code>, a .NET global tool running a stdio MCP
+server on <code>ModelContextProtocol</code> 2.2.0; and
+<code>McpEngramMemory.Synthesis.Onnx</code>, an optional in-process
+generator for hosts embedding Core. Targets are .NET 8, 9 and 10.</p>
+<p><code>Program.cs</code> wires everything as singletons
+(<code>src/McpEngramMemory/Program.cs:59-224</code>). Storage is
+<code>PersistenceManager</code> (one JSON file per namespace, debounced
+500 ms) unless <code>MEMORY_STORAGE</code> selects SQLite or SQL Server
+(<code>:59-85</code>). <code>CognitiveIndex</code> holds every loaded
+partition in memory with a BM25 index, an HNSW index above a size
+threshold, and Int8-quantized vectors for <code>ltm</code> and
+<code>archived</code>. A <code>KnowledgeGraph</code> and
+<code>ClusterManager</code> keep edges and clusters in global files
+keyed by tenant. Governance lives in a separate directory: four file
+stores, an fsynced <code>audit.journal</code>, and per-artifact governed
+snapshots (<code>:172-199</code>). The Constitution provider is
+in-memory and starts from the root constitution only
+(<code>:184</code>).</p>
+<p>Background work is six hosted services, gated by profile
+(<code>src/McpEngramMemory/BackgroundWorkerRegistration.cs:13-16</code>).
+The <code>minimal</code> profile runs embedding warmup and decay every
+15 minutes. <code>standard</code> and <code>full</code> add accretion
+every 30 minutes, consolidation every 24 hours, auto-link every 6 hours
+and diffusion-basis warmup. None calls a model.
+<code>synthesize_memories</code> calls a local Ollama daemon when asked
+(<code>:136-144</code>).</p>
+<p>Four registered stores have no consumer in the server:
+<code>FileConstitutionVersionStore</code>,
+<code>FileKnowledgeAssetStore</code>,
+<code>FileConstitutionDecisionStore</code> and
+<code>IProvenanceStore</code>
+(<code>src/McpEngramMemory/Program.cs:185-189</code>). The
+authorization-first <code>RetrievalPlanner</code> and
+<code>ContextCompiler</code> are Core APIs that the server never calls.
+The README says these remain for embedding hosts.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing besides the process has to run. The embedding model is
+bundled, so storing needs no key and no network. One-line installers for
+Windows and POSIX clone and build the repository;
+<code>dotnet tool install --global McpEngramMemory</code> or a Docker
+image are the alternatives. The default store is human-readable JSON
+with checksums. SQLite rows hold the same JSON in a column. Upgrading
+from 2.0 needs a manual data migration, because the old package manager
+removed version-local data on replacement. The 2.1 server now resolves a
+user data directory instead
+(<code>src/McpEngramMemory/Program.cs:49-53</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>CompositeTools.Remember</code>
+(<code>src/McpEngramMemory/Tools/CompositeTools.cs:100-196</code>):
+write check (<code>:113</code>), duplicate search at 0.90 with a block
+at 0.95 (<code>:125-135</code>), <code>CognitiveIndex.Upsert</code>
+after <code>TryAcquireWriteAccess</code> claims an empty namespace
+(<code>:138-142</code>), then edges at 0.65 or more unless a bare id is
+shared across namespaces. <code>store_memory</code> skips the duplicate
+check and accepts a vector and any lifecycle state
+(<code>src/McpEngramMemory/Tools/CoreMemoryTools.cs:87-98</code>).</li>
+<li><strong>Retrieval.</strong> <code>CognitiveIndex.Search</code>
+validates the namespace, composes <code>NsKey(tenant, ns)</code> and
+holds the partition read lock for the whole search
+(<code>src/McpEngramMemory.Core/Services/CognitiveIndex.cs:1464-1610</code>).
+Hybrid mode fuses vector and synonym-expanded BM25 by RRF, re-runs with
+pseudo-relevance feedback when the top score is under 0.04, and
+escalates vector-only search to hybrid under 0.50.</li>
+<li><strong>Recall routing.</strong> <code>RecallAsync</code>
+(<code>src/McpEngramMemory/Tools/CompositeTools.cs:203-328</code>): a
+named namespace is checked with <code>CanRead</code>
+(<code>:245</code>). With none, the legacy identity tries expert routing
+(<code>:256-258</code>); when no expert answers, every identity
+broadcasts over <code>GetNamespaces(tenant).Where(CanRead)</code>
+(<code>:298-301</code>).</li>
+<li><strong>Context assembly.</strong> <code>get_context_block</code>
+returns <code>ltm</code> entries accessed at least twice, sorted by id
+for a stable prompt prefix
+(<code>src/McpEngramMemory/Tools/CompositeTools.cs:457-504</code>).
+Injection is the agent's choice; nothing hooks a turn.</li>
+<li><strong>Correction.</strong> <code>delete_memory</code> resolves the
+id within the tenant, checks write access and cascades through
+<code>TopologyCascade</code>
+(<code>src/McpEngramMemory/Tools/CoreMemoryTools.cs:492-561</code>).
+<code>merge_memories</code> archives the duplicate.
+<code>promote_memory</code> and <code>memory_feedback</code> move
+lifecycle state.</li>
+<li><strong>Governed promotion.</strong>
+<code>GovernedLearningTools.PromoteKnowledge</code>
+(<code>src/McpEngramMemory/Tools/GovernedLearningTools.cs:47-119</code>)
+builds a fixed draft, runs <code>CurrentEvidenceVerifier</code>
+(<code>:240-267</code>) and hands the result to
+<code>GovernedLearningCoordinator</code>, which audits a Precondition,
+mints a Commit receipt and calls
+<code>FileGovernedKnowledgeStore.CommitPromotionAsync</code>
+(<code>src/McpEngramMemory.Core/Services/Learning/GovernedLearningCoordinator.cs:58-117</code>).</li>
+<li><strong>Audit.</strong>
+<code>ConstitutionMcpFilter.InvokeAsync</code>
+(<code>src/McpEngramMemory/ConstitutionMcpFilter.cs:131-204</code>) and
+<code>ConstitutionKernel.EvaluateAndAppendAsync</code>
+(<code>src/McpEngramMemory.Core/Services/Constitution/ConstitutionKernel.cs:95-149</code>)
+write to <code>FileConstitutionAuditStore</code>.</li>
+<li><strong>Tests.</strong> <code>tests/McpEngramMemory.Tests/</code>,
+198 files.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>CognitiveEntry  (src/McpEngramMemory.Core/Models/CognitiveEntry.cs)
+  id, vector[384], text, ns, tenantId, category, metadata{string:string}, keywords
+  lifecycleState: stm | ltm | archived     createdAt, lastAccessedAt, accessCount
+  activationEnergy, revision, lifecycleRevision (equality-only witnesses)
+  isSummaryNode, sourceClusterId, sourceClusterStamp, sourceClusterInstance
+
+KnowledgeVersion  (src/McpEngramMemory.Core/Models/Knowledge/KnowledgeModels.cs)
+  ArtifactRef(tenant, ns, Knowledge, id, version), claim
+  maturity: Proposed | Hypothesized | Supported | Verified | Established
+  status:   Active | Disputed | Superseded | Withdrawn
+  BitemporalValidity(createdAt, recordedAt, validFrom, validUntil, verifiedAt, supersededAt)
+  EpistemicProfile (six calibrated components), supporting/contradicting EvidenceReference
+  (artifact, contentHash, observedAt, sourceKey, permissions), constitution hash
+
+ConstitutionAuditRecord  (src/McpEngramMemory.Core/Models/Constitution/AuditModels.cs:6-41)
+  sequence, eventId, operationId, tenantId, principalId, phase, outcome,
+  constitutionVersionHashes, findingCodes, occurredAt</code></pre>
+<p>Scope is <code>(tenantId, ns, id)</code>. The tenant is trimmed,
+capped at 64 characters, and refused if it holds any control character,
+because the partition key joins tenant and namespace around U+001F
+(<code>src/McpEngramMemory.Core/Models/Tenancy.cs:36-76</code>). The
+namespace is capped at 128 characters and validated the same way
+(<code>src/McpEngramMemory.Core/Models/CognitiveEntry.cs:141-150</code>).
+Ownership and grants live as entries in a <code>_system</code> namespace
+(<code>src/McpEngramMemory.Core/Services/Sharing/NamespaceRegistry.cs:431-436</code>).</p>
+<p>Graph edges and cluster memberships are keyed
+<code>(tenant, id)</code> with no namespace. Two entries sharing an id
+in different namespaces of one tenant therefore share one graph node.
+The topology tools refuse to act on such an id and leak one existence
+bit, which <code>SECURITY.md:157-205</code> documents as a residual.</p>
+<p>The entry has one time axis. <code>createdAt</code> is set at
+construction and reset on every replacement. The governed version's
+<code>validFrom</code> is always <code>UtcNow</code> in the shipped path
+(<code>src/McpEngramMemory/Tools/GovernedLearningTools.cs:147</code>,
+<code>:232</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated: the agent calls <code>recall</code>,
+<code>search_memory</code>, <code>cross_search</code> or
+<code>deep_recall</code>. The harness files tell it to search at the
+start of every conversation (<code>examples/CLAUDE.md:24-34</code>).
+Each search runs inside one <code>(tenant, ns)</code> partition.
+Candidate generation scales the vector pool with namespace size, BM25
+adds keyword rescue subject to the same <code>minScore</code>, and RRF
+fuses them. A category boost, optional MMR diversity, a token reranker
+and spectral reranking over a graph-Laplacian basis follow. Graph
+expansion adds neighbours whose namespace the caller can read.</p>
+<p>Recall adds a question-interpretation layer on top:
+<code>RecallQueryEvidence</code>, <code>BroadRecallIntent</code>,
+<code>RecallHistorySelection</code> and the freshness cues decide
+whether the query wants the current value, a history or a compound
+answer. These are regular expressions over English, with dedicated
+fixtures under <code>tests/McpEngramMemory.Tests/Fixtures/</code>.
+Recall records an access on every returned hit
+(<code>src/McpEngramMemory/Tools/CompositeTools.cs:1012</code>), which
+feeds decay, so reading is a write.</p>
+<p>Nothing bounds the injected size beyond <code>k</code> and the
+context block's <code>maxEntries</code>. The context block is the one
+surface built for a provider's prompt cache: sorted by id, with an
+optional header that can be turned off so that a statistics change does
+not invalidate it.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous on the tool call. The upsert lands in memory
+under the partition write lock and is readable by the next search
+immediately; the JSON or SQLite flush follows on a 500 ms debounce
+(<code>src/McpEngramMemory.Core/Services/Storage/PersistenceManager.cs:99</code>).
+A crash inside that window loses the write. The <code>remember</code>
+path embeds once and searches the namespace twice, so its cost is two
+partition searches and one local ONNX inference.</p>
+<p>Deduplication is the 0.95 block and the 0.90 warning, both within one
+namespace and both on vectors. Exact text under a new id passes if the
+contextual prefix or category changes the embedding enough. There is no
+extraction prompt and no model on the write path.</p>
+<p>The background passes rewrite lifecycle state across every loaded
+partition of every tenant: decay every 15 minutes, consolidation daily.
+They touch each entry's energy and state rather than its text. Accretion
+finds DBSCAN clusters every 30 minutes and queues them as pending
+collapses. In standard and full profiles it also writes extractive
+summary entries without archiving members
+(<code>src/McpEngramMemory.Core/Services/Intelligence/AccretionBackgroundService.cs:136-137</code>).
+A collapse that archives members needs <code>collapse_cluster</code>, an
+agent tool
+(<code>src/McpEngramMemory/Tools/AccretionTools.cs:41-62</code>), and is
+reversible from its collapse record.</p>
+<p>Conflict handling at write time is absent: <code>remember</code>
+checks similarity, not contradiction. <code>find_contradictions</code>
+reports <code>contradicts</code> edges and high-similarity pairs on
+demand.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface is 17 tools in <code>minimal</code>, 39 in
+<code>standard</code> and 63 in <code>full</code>. The agent holds every
+verb in its profile, including <code>delete_memory</code>,
+<code>promote_memory</code>, <code>merge_memories</code>,
+<code>collapse_cluster</code>, <code>share_namespace</code> and, in
+full, <code>promote_knowledge</code>. Every tool carries read-only,
+destructive, idempotent and open-world metadata. Harness files for
+Claude Code, Copilot, Gemini and Codex describe a recall-first,
+reflect-at-end routine and suggest running memory calls in cheaper
+sub-agents (<code>examples/CLAUDE.md</code>, <code>GEMINI.md</code>). No
+hook injects context automatically.</p>
+<p>Identity is bound once at startup from <code>MEMORY_TENANT_ID</code>
+and <code>AGENT_ID</code>
+(<code>src/McpEngramMemory/Program.cs:155-171</code>). A tenant without
+an agent id refuses to start. Several agents sharing one server share
+one identity, and the policy states that per-subagent identity is not
+available from MCP hosts (<code>SECURITY.md:79-87</code>). Core
+embedders supply their own <code>IPrincipalContext</code>.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The read boundary is carefully built and cooperatively
+bound.</strong> Every tool class takes <code>NamespaceAccess</code> as a
+dependency, so whether a tool checks is visible in its constructor
+(<code>src/McpEngramMemory/Tools/NamespaceAccess.cs:9-20</code>). Denied
+reads return the same text as an empty namespace, and id lookups that
+hit an unreadable or ambiguous entry return not-found. An identified
+agent cannot inherit an unregistered namespace; a write may claim one
+only if it is empty
+(<code>src/McpEngramMemory.Core/Services/Sharing/NamespaceRegistry.cs:407-415</code>).
+All of it keys off environment variables. The default identity passes
+<code>HasAccess</code> unconditionally (<code>:397-399</code>), and
+<code>SECURITY.md:225-229</code> records that through v1.4.0 the ACL
+protected nothing. That history is the reason
+<code>NamespaceAclEnforcementTests</code> exists.</p>
+<p><strong>The Constitution filter audits; in the shipped server it does
+not authorize.</strong> The filter maps 63 tool names to operation kinds
+and denies an unmapped name
+(<code>src/McpEngramMemory/ConstitutionMcpFilter.cs:144-179</code>). For
+a mapped tool it builds an envelope with no inputs, no target and a
+payload hash it computes itself (<code>:214-234</code>). The only
+registered rule denies an invalid digest or a cross-tenant reference
+(<code>src/McpEngramMemory.Core/Services/Constitution/AuditEnvelopeConstitutionRule.cs:26-39</code>).
+Root constraints allow every operation kind
+(<code>src/McpEngramMemory.Core/Models/Constitution/ConstitutionModels.cs:63</code>),
+and nothing in the server publishes an overlay.
+<code>SECURITY.md:212</code> calls preconditions <em>"the authorization
+boundary"</em>; with this configuration the boundary admits every mapped
+call, and <code>NamespaceAccess</code> does the actual refusing.</p>
+<p><strong>The audit has two tiers and the useful one is
+narrow.</strong> <code>audit.journal</code> is append-only, fsynced for
+every mutating or denied record, densely sequenced under a cross-process
+lock and recovered past a torn tail
+(<code>src/McpEngramMemory.Core/Services/Governance/Persistence/FileConstitutionAuditStore.cs:6-17</code>).
+A record holds the operation id
+<code>mcp:&lt;request&gt;:&lt;tool&gt;</code>, principal, tenant, phase
+and outcome. It holds neither the memory id nor the argument digest, so
+it answers who called <code>delete_memory</code> and when, not what was
+deleted. The governed snapshot does answer what changed: each commit
+appends a version, a provenance assertion and an audit record whose
+operation id names artifact and version
+(<code>src/McpEngramMemory.Core/Services/Governance/Persistence/FileGovernedKnowledgeStore.cs:97-113</code>).
+That earns <code>audit_log</code> for the governed store alone. Decay,
+consolidation, accretion summaries and merges write without either
+record.</p>
+<p><strong>Governed promotion pins evidence and trusts the
+producer.</strong> <code>promote_knowledge</code> refuses the legacy
+identity
+(<code>src/McpEngramMemory/Tools/GovernedLearningTools.cs:57-61</code>).
+It hashes each cited source and commits only if the hashes are unchanged
+at commit (<code>:240-267</code>, <code>:172-182</code>). The verifier
+checks that sources did not change, not that they support the claim. The
+same agent writes the sources and names the claim. The read-side check
+partly repairs this: a resolution needs every cited source to parse to
+the disputed claim
+(<code>src/McpEngramMemory/Tools/RecallEvidenceResolution.cs:143-148</code>).
+Permissions narrow to <code>Read</code> for the promoting principal, so
+a version cannot grant more than its sources
+(<code>src/McpEngramMemory/Tools/GovernedLearningTools.cs:203-207</code>).</p>
+<p><strong>Prompt-injected memory is out of scope by policy.</strong>
+The policy names memory poisoning and leaves content vetting to the host
+(<code>SECURITY.md:62-77</code>). Auto-linking and consolidation spread
+a poisoned entry's activation to its neighbours, as the policy says.</p>
+<p><strong>Marks withheld, and why.</strong></p>
+<ul>
+<li><strong><code>trust_state</code>.</strong>
+<code>KnowledgeStatus</code> is a discrete field and
+<code>Disputed</code> withholds a version from resolving a conflict
+(<code>src/McpEngramMemory/Tools/RecallEvidenceResolution.cs:102</code>).
+Withheld for three reasons. The value is fixed when the version is
+written and no path moves it. <code>Superseded</code> and
+<code>Withdrawn</code> have no producer. And what the state gates is an
+annotation: neither governed versions nor memories are withheld from
+retrieval by it.</li>
+<li><strong><code>human_review</code>.</strong>
+<code>KnowledgePromotionEvaluator</code> returns
+<code>RequireApproval</code> unless a verifier of kind
+<code>HumanApproval</code> passed
+(<code>src/McpEngramMemory.Core/Services/Learning/KnowledgePromotionEvaluator.cs:67-71</code>).
+Nothing in <code>src</code> produces <code>RequireApproval</code> or a
+<code>HumanApproval</code> verifier; the shipped path passes one
+deterministic verifier. The pending-collapse queue is drained by
+<code>collapse_cluster</code> and <code>dismiss_collapse</code>, both on
+the agent's tool surface.</li>
+<li><strong><code>bitemporal</code>.</strong>
+<code>BitemporalValidity</code> separates <code>validFrom</code> from
+<code>recordedAt</code> and recall checks the window
+(<code>:108</code>). The one producer sets <code>validFrom</code> to
+<code>UtcNow</code> and <code>validUntil</code> to null, and
+<code>promote_knowledge</code> takes no validity argument.</li>
+<li><strong><code>tombstone</code>.</strong> <code>delete_memory</code>
+hard-deletes and <code>dismiss_collapse</code> excludes members by id
+from future scans. Nothing keyed on a value refuses a later write.</li>
+</ul>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific. 1,921 <code>[Fact]</code> and
+<code>[Theory]</code> cases sit in 198 files, and many file headers name
+the defect a file closes, such as the ACL that was checked in one tool
+only. Isolation has its own files: tenant search, ACL enforcement
+through the tool classes, bare-id topology, tenant structure isolation
+and partition-key forgery. <code>Search_IsScopedToTenant</code> stores
+one <code>(ns, id)</code> under two tenants and asserts each tenant gets
+exactly its own row
+(<code>tests/McpEngramMemory.Tests/CognitiveIndexTenantTests.cs:79-98</code>).
+That is the <code>negative_eval</code> case. The MCP-level ACL cases
+assert that Bob's reply lacks Alice's secret with no positive row in the
+same reply, so an empty recall would also pass them
+(<code>tests/McpEngramMemory.Tests/NamespaceAclEnforcementTests.cs:112-119</code>,
+<code>:152-160</code>).</p>
+<p>Governance tests cover receipt-bound promotion, stale CAS, forged
+promoted outcomes, dense audit sequences across store instances and
+tamper rejection
+(<code>tests/McpEngramMemory.Tests/GovernedLearningToolsTests.cs:18-57</code>,
+<code>tests/McpEngramMemory.Tests/GovernancePersistenceTests.cs:79-242</code>).
+Recall evaluation fixtures cover noisy, realistic, historical,
+non-answer, compound and conflict queries, with committed baselines
+under <code>benchmarks/baselines/</code> gated by
+<code>scripts/check-benchmark-regression.sh</code>.</p>
+<p>CI runs the suite on push with five categories excluded, and runs MSA
+benchmarks nightly (<code>.github/workflows/</code>). The README's
+recall figures, 0.792 and 0.771, come from the repository's own
+datasets. There is no paper for the system; the MRCR harness cites <a
+href="https://arxiv.org/abs/2409.12640">arXiv:2409.12640</a> for the
+external benchmark it adapts. I ran none of it.</p>
+<p>Missing before trusting it as a correction layer: a test that
+<code>remember</code> on an existing id preserves anything of the old
+value, and a negative case in which a superseded or disputed memory
+stays out of a populated recall.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Validate the scope key where it is composed, not where it is
+stored.</strong> Engram refuses control characters in tenant and
+namespace at construction and at search, because the partition key is a
+concatenation. Any composed key needs that rule beside the
+separator.</li>
+<li><strong>Make "did this tool check?" a constructor question.</strong>
+One shared access object as a required dependency turns a missing check
+into a visible omission.</li>
+<li><strong>Shape a denial as an empty result.</strong> A distinct
+"access denied" is an existence oracle.</li>
+<li><strong>Re-verify governed knowledge at the point of use.</strong>
+Recall recomputes content hashes, lineage, receipt and source text
+before acting on a governed version, instead of trusting a flag written
+earlier.</li>
+<li><strong>Number an audit from the file, under a cross-process
+lock.</strong> Dense sequences make a removed record visible, and
+in-memory counters break when two servers share a directory.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A policy engine whose only rule can never fire.</strong> An
+audit filter is worth having. Calling it the authorization boundary,
+while a separate access object does the refusing, misleads a reader of
+the policy.</li>
+<li><strong>An upsert on a model-chosen id as the default
+write.</strong> A reused id silently replaces a memory with no record of
+the old value.</li>
+<li><strong>An audit record without the target.</strong> A journal that
+says a delete happened but not of what cannot answer the question an
+audit exists for.</li>
+<li><strong>Status vocabularies with half their values unwired.</strong>
+<code>Superseded</code> and <code>Withdrawn</code> in the schema read as
+capability.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a single developer or a small team of cooperating agents
+on one machine that want fast local hybrid recall with no service and no
+key. It also suits a .NET shop that wants to embed a memory engine with
+a real tenant model. Its isolation guards cooperating agents from
+accidents. Mutually distrustful agents need separate processes, as its
+own policy says. Anyone who needs memories to be corrected rather than
+replaced, or a record of what changed in the ordinary store, will be
+building that on top. The governed layer is a well-specified Core API
+with one thin MCP adapter. Adopt it only if you will write the host that
+feeds it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will the server register Constitution rules beyond the root envelope
+check, so that a precondition can deny a mapped tool?</li>
+<li>Is <code>remember</code> on an existing id meant to replace
+silently, or should it warn as the near-duplicate path does?</li>
+<li>Will <code>Superseded</code> and <code>Withdrawn</code> get
+producers, and will a governed status ever withhold a memory from recall
+rather than annotate a conflict?</li>
+<li>Issue #19 tracks namespace-qualified graph endpoints. Does it change
+the edge format on disk?</li>
+<li>How long does consolidation's spectral basis take on a namespace of
+tens of thousands of entries, which the in-memory design implies?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/McpEngramMemory.Core/Models/CognitiveEntry.cs</code>,
+<code>Models/Tenancy.cs</code>, <code>Services/CognitiveIndex.cs</code>,
+<code>Services/NamespaceStore.cs</code>,
+<code>Services/Storage/PersistenceManager.cs</code>,
+<code>Services/Storage/SqliteStorageProvider.cs</code>.</li>
+<li><strong>Write path:</strong>
+<code>src/McpEngramMemory/Tools/CompositeTools.cs</code>
+(<code>Remember</code>, <code>Reflect</code>),
+<code>Tools/CoreMemoryTools.cs</code> (<code>StoreMemory</code>,
+<code>DeleteMemory</code>).</li>
+<li><strong>Retrieval:</strong> <code>CognitiveIndex.Search</code>,
+<code>Services/Retrieval/HybridSearchEngine.cs</code>,
+<code>VectorSearchEngine.cs</code>, <code>BM25Index.cs</code>,
+<code>SpectralRetrievalReranker.cs</code>;
+<code>Tools/CompositeTools.cs</code> (<code>RecallAsync</code>,
+<code>CompleteRecallAsync</code>),
+<code>Tools/RecallFreshness.cs</code>,
+<code>Tools/RecallConflictDetection.cs</code>,
+<code>Tools/RecallEvidenceResolution.cs</code>.</li>
+<li><strong>Scope:</strong> <code>Tools/NamespaceAccess.cs</code>,
+<code>Services/Sharing/NamespaceRegistry.cs</code>,
+<code>SECURITY.md</code>.</li>
+<li><strong>Lifecycle and background:</strong>
+<code>Services/Lifecycle/LifecycleEngine.cs</code>,
+<code>DecayBackgroundService.cs</code>,
+<code>ConsolidationBackgroundService.cs</code>,
+<code>Services/Intelligence/AccretionBackgroundService.cs</code>,
+<code>src/McpEngramMemory/BackgroundWorkerRegistration.cs</code>.</li>
+<li><strong>Governance:</strong>
+<code>src/McpEngramMemory/ConstitutionMcpFilter.cs</code>,
+<code>Services/Constitution/*</code>, <code>Services/Learning/*</code>,
+<code>Services/Governance/Persistence/FileGovernedKnowledgeStore.cs</code>,
+<code>FileConstitutionAuditStore.cs</code>,
+<code>Tools/GovernedLearningTools.cs</code>,
+<code>Models/Knowledge/KnowledgeModels.cs</code>,
+<code>Models/Learning/KnowledgeProposal.cs</code>.</li>
+<li><strong>Tests:</strong> <code>CognitiveIndexTenantTests.cs</code>,
+<code>NamespaceAclEnforcementTests.cs</code>,
+<code>GovernedLearningToolsTests.cs</code>,
+<code>FileGovernedKnowledgeStoreTests.cs</code>,
+<code>GovernancePersistenceTests.cs</code>.</li>
+<li><strong>Not read:</strong> the benchmark runners under
+<code>Services/Evaluation</code>, <code>ExpertDispatcher</code> and the
+debate tools, <code>ClusterManager</code> and
+<code>AccretionScanner</code> internals, the diffusion kernel and
+eigensolver, <code>KnowledgeGraph</code> beyond its keying, the SQL
+Server provider, the tenant-prefix migration tool,
+<code>Services/Assets</code> and <code>Services/Planning</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'tombstone' -- src</code> — three comments
+in <code>Services/Retrieval/HnswIndex.cs</code> about deleted graph
+nodes; no value-keyed record. Control:
+<code>git grep -c -i 'archived' -- src</code> matches.</li>
+<li><code>git grep -n -E 'KnowledgeStatus\.(Active|Disputed|Superseded|Withdrawn)' -- src</code>
+— <code>GovernedLearningTools.cs:146</code> assigns Active or Disputed;
+<code>RecallEvidenceResolution.cs:102</code> reads Active; no assignment
+of Superseded or Withdrawn.</li>
+<li><code>git grep -n 'HumanApproval' -- src</code> — the enum value and
+its reader in <code>Models/Learning/VerificationModels.cs:10</code>,
+<code>:77</code>; no producer.</li>
+<li><code>git grep -n -E ': IConstitutionRule|: ILearningVerifier' -- src</code>
+— <code>AuditEnvelopeConstitutionRule</code> and the private
+<code>CurrentEvidenceVerifier</code>; the only implementations.</li>
+<li><code>git grep -n 'PublishOverlay' -- src</code> — the interface and
+its implementation in <code>ConstitutionKernel.cs:9</code>,
+<code>:31</code>; no caller.</li>
+<li><code>git grep -n -E 'new BitemporalValidity|KnowledgeValidityInterval\(' -- src</code>
+— <code>GovernedLearningTools.cs:147</code> and <code>:232</code>, both
+from <code>UtcNow</code>, plus the record declaration.</li>
+<li><code>git grep -l -E 'ConstitutionKernel|IConstitutionAuditStore' -- src</code>
+— models, the kernel, the two audit stores,
+<code>GovernedLearningCoordinator</code>, the MCP filter,
+<code>Program.cs</code> and <code>GovernedLearningTools</code>; nothing
+under <code>Services/Lifecycle</code>,
+<code>Services/Intelligence</code> or <code>Services/Graph</code>.</li>
+<li><code>git grep -n -E 'IProvenanceStore|FileConstitutionDecisionStore|FileKnowledgeAssetStore|FileConstitutionVersionStore' -- src/McpEngramMemory/Tools src/McpEngramMemory/ConstitutionMcpFilter.cs src/McpEngramMemory/ToolProfileRegistration.cs</code>
+— no match; control: the same pattern over
+<code>src/McpEngramMemory/Program.cs</code> matches
+<code>:185-189</code>.</li>
+<li><code>git grep -n -E 'RetrievalPlanner|ContextCompiler' -- src/McpEngramMemory</code>
+— no match; control: over <code>src</code> it matches
+<code>Services/Planning/</code>.</li>
+<li><code>git grep -l -i -E '"hooks"|SessionStart|UserPromptSubmit' -- .</code>
+— no match; no hook configuration ships for any client. Control:
+<code>git grep -l -i 'recall' -- examples</code> matches.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/wyckit/mcp-engram-memory/commit/eb8ad0125c7bc9a83aecf5ffedcb3f60285dc5f9"><code class="commit-id" title="eb8ad0125c7bc9a83aecf5ffedcb3f60285dc5f9">eb8ad012…</code></a>
+— first report, at <code>eb8ad01</code> (a storage fix migrating legacy
+namespace filenames and recovering verified snapshots on torn writes,
+dated 20 November 2026), version 2.1.0. Three marks:
+<code>scope_enforced</code>, <code>audit_log</code> on the governed
+store only, and <code>negative_eval</code>; <code>trust_state</code>,
+<code>human_review</code>, <code>bitemporal</code> and
+<code>tombstone</code> withheld for the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: no auto-run surface, no build-time execution, one unpinned
+surface (<code>tools/graph-gif/package.json</code>), and
+<code>GEMINI.md</code> treated as data. Read with <code>git grep</code>
+and <code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

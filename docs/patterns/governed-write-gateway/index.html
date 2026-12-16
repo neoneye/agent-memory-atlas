@@ -973,6 +973,19 @@ calls itself <em>"not a shell security boundary"</em>, and has tests
 recording its gaps (<code>pkg/cli/cmd_hook.go:111-112</code>,
 <code>pkg/cli/cmd_hook_test.go:66-67</code>). When two doors share one
 credential, cap the credential, not the door.</p>
+<p><a href="../../systems/mcp-engram-memory/">MCP Engram Memory</a>
+wraps every MCP call in a gateway that audits and, in the shipped
+server, cannot refuse. <code>ConstitutionMcpFilter</code> denies an
+unmapped tool name, then builds each envelope with no inputs, no target
+and a payload digest it computes itself
+(<code>src/McpEngramMemory/ConstitutionMcpFilter.cs:144-179</code>,
+<code>:214-234</code>). The one registered rule checks that digest and
+cross-tenant references
+(<code>src/McpEngramMemory.Core/Services/Constitution/AuditEnvelopeConstitutionRule.cs:26-39</code>),
+and the root constraints allow every operation kind. The refusals happen
+in <code>NamespaceAccess</code>, outside the gateway. A gateway is only
+as strong as the facts its envelope carries; one that sees no target
+cannot decide anything about one.</p>
 <p><a href="../../systems/cortex-app/">Cortex (MOCA)</a> builds one door
 for every mutation and lets the caller say who it is.
 <code>WriteGateway</code> owns the schema, and every evidence and belief

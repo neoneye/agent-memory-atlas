@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1036 reports.</strong></p>
+<p><strong>This page covers all 1037 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43099,6 +43099,51 @@ supersession step that will not fire on events.</li>
 <li>Do not copy when: Raw text is retrievable beside the graph and a
 correction must reach it, or several processes write one KB, since the
 entity lock is per process.</li>
+</ul>
+<h3 id="mcp-engram-memory"><a
+href="../systems/mcp-engram-memory/"><code>mcp-engram-memory</code></a></h3>
+<ul>
+<li>Best idea: <strong>governed knowledge re-verified at the point of
+use.</strong> Before recall treats a governed version as resolving a
+conflict, it recomputes the version hash, the provenance hash, the audit
+receipt and every cited source's current content hash, and requires each
+source to state the disputed claim
+(<code>src/McpEngramMemory/Tools/RecallEvidenceResolution.cs:82-151</code>).</li>
+<li>Second idea: a scope key validated where it is composed: tenant and
+namespace are refused if they hold any control character, because the
+partition key joins them around U+001F, and the search path re-validates
+a namespace it never stores
+(<code>src/McpEngramMemory.Core/Models/Tenancy.cs:36-76</code>,
+<code>src/McpEngramMemory.Core/Services/CognitiveIndex.cs:1471-1482</code>).</li>
+<li>Biggest risk: <strong>isolation is cooperative and off by
+default.</strong> Tenant and agent are process environment, and the
+default identity passes every <code>HasAccess</code> check, so most
+deployments are scoped only by the namespace the model names
+(<code>src/McpEngramMemory.Core/Services/Sharing/NamespaceRegistry.cs:397-399</code>,
+<code>src/McpEngramMemory/Program.cs:155-171</code>).</li>
+<li>Second risk: correction leaves no trace in the ordinary store:
+<code>remember</code> on an existing id replaces the entry,
+<code>audit.journal</code> names the tool and principal but not the
+entry, and decay, consolidation and accretion write unrecorded; the
+Constitution filter that writes the journal denies no mapped tool
+(<code>src/McpEngramMemory/ConstitutionMcpFilter.cs:214-234</code>,
+<code>src/McpEngramMemory.Core/Services/Constitution/AuditEnvelopeConstitutionRule.cs:26-39</code>).</li>
+<li>Most reusable component:
+<code>src/McpEngramMemory/Tools/NamespaceAccess.cs</code> with
+<code>Tenancy.ValidatePartitionComponent</code> and
+<code>FileConstitutionAuditStore</code>'s dense cross-process
+sequencing.</li>
+<li>Maturity impression: MIT; 55,156 lines of C# in 192 files under
+<code>src</code>; 269 commits from 27 February to 20 November 2026, 213
+by one author; 1,921 xUnit cases in 198 files run in CI on push with
+five benchmark categories excluded, plus a nightly benchmark job against
+committed baselines. No paper.</li>
+<li>Study when: a .NET host needs an embeddable memory engine with a
+real tenant model, or a single developer wants fast local hybrid recall
+over MCP with no service and no key.</li>
+<li>Do not copy when: agents sharing a server do not trust each other, a
+corrected memory must keep its earlier value, or the audit must say
+which memory changed.</li>
 </ul>
         </article>
       </div>

@@ -1513,6 +1513,19 @@ second save within that second overwrites the first one's snapshot
 (<code>marrow_server/src/tools/utils/filesystem_utils.py:59-74</code>).
 <strong>An append-only check has to test that the new content ends with
 the old, not that the old begins it.</strong></p>
+<p><a href="../../systems/mcp-engram-memory/">MCP Engram Memory</a>
+keeps two audits, and only the narrow one says what changed. Every MCP
+call writes to <code>audit.journal</code>, numbered from the file under
+a cross-process lock and fsynced for every mutating or denied record
+(<code>src/McpEngramMemory.Core/Services/Governance/Persistence/FileConstitutionAuditStore.cs:6-17</code>).
+A record names the tool and principal, not the entry, so it answers who
+called <code>delete_memory</code> and not what was deleted
+(<code>src/McpEngramMemory.Core/Models/Constitution/AuditModels.cs:6-41</code>).
+The governed knowledge snapshot appends a version, a provenance
+assertion and an audit record whose operation id names artifact and
+version (<code>FileGovernedKnowledgeStore.cs:97-113</code>).
+<strong>Dense sequencing proves nothing was removed; only the target in
+the record proves what was changed.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

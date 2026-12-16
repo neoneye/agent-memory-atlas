@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1036 reports.**
+**This page covers all 1037 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9683,3 +9683,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0 core and Apache-2.0 clients under a CLA permitting commercial relicensing; 32,139 lines of backend Python; 94 commits from 17 June to 30 November 2026, 88 by one author; 582 backend test functions run in CI against a real Neo4j that fails when absent; the headline benchmark is 16 private questions with run files uncommitted.
 - Study when: You need a multi-tenant graph memory with KB roles, per-node clearance and governed sharing between KBs, or an LLM supersession step that will not fire on events.
 - Do not copy when: Raw text is retrievable beside the graph and a correction must reach it, or several processes write one KB, since the entity lock is per process.
+
+### [`mcp-engram-memory`](../systems/mcp-engram-memory/)
+- Best idea: **governed knowledge re-verified at the point of use.** Before recall treats a governed version as resolving a conflict, it recomputes the version hash, the provenance hash, the audit receipt and every cited source's current content hash, and requires each source to state the disputed claim (`src/McpEngramMemory/Tools/RecallEvidenceResolution.cs:82-151`).
+- Second idea: a scope key validated where it is composed: tenant and namespace are refused if they hold any control character, because the partition key joins them around U+001F, and the search path re-validates a namespace it never stores (`src/McpEngramMemory.Core/Models/Tenancy.cs:36-76`, `src/McpEngramMemory.Core/Services/CognitiveIndex.cs:1471-1482`).
+- Biggest risk: **isolation is cooperative and off by default.** Tenant and agent are process environment, and the default identity passes every `HasAccess` check, so most deployments are scoped only by the namespace the model names (`src/McpEngramMemory.Core/Services/Sharing/NamespaceRegistry.cs:397-399`, `src/McpEngramMemory/Program.cs:155-171`).
+- Second risk: correction leaves no trace in the ordinary store: `remember` on an existing id replaces the entry, `audit.journal` names the tool and principal but not the entry, and decay, consolidation and accretion write unrecorded; the Constitution filter that writes the journal denies no mapped tool (`src/McpEngramMemory/ConstitutionMcpFilter.cs:214-234`, `src/McpEngramMemory.Core/Services/Constitution/AuditEnvelopeConstitutionRule.cs:26-39`).
+- Most reusable component: `src/McpEngramMemory/Tools/NamespaceAccess.cs` with `Tenancy.ValidatePartitionComponent` and `FileConstitutionAuditStore`'s dense cross-process sequencing.
+- Maturity impression: MIT; 55,156 lines of C# in 192 files under `src`; 269 commits from 27 February to 20 November 2026, 213 by one author; 1,921 xUnit cases in 198 files run in CI on push with five benchmark categories excluded, plus a nightly benchmark job against committed baselines. No paper.
+- Study when: a .NET host needs an embeddable memory engine with a real tenant model, or a single developer wants fast local hybrid recall over MCP with no service and no key.
+- Do not copy when: agents sharing a server do not trust each other, a corrected memory must keep its earlier value, or the audit must say which memory changed.
