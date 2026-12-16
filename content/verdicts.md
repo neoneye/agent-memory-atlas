@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1040 reports.**
+**This page covers all 1041 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9723,3 +9723,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 68,011 lines of TypeScript in 226 files outside the tests and a predecessor under `legacy/`; 565 commits from 25 March to 12 December 2026, 540 by one author; 189 vitest files run in CI on two operating systems and three Node versions after a strict build. No paper and no published benchmark result.
 - Study when: several assistants on one Mac should share a profile and keep private notes apart, with bulk imports held for a person.
 - Do not copy when: a rejected or forgotten claim must stay out, agent writes must be reviewed by default, or the audit must name the caller.
+
+### [`sattyamjjain-mnemo`](../systems/sattyamjjain-mnemo/)
+- Best idea: The chain head is a pointer row written inside the append lock, because insertion order and timestamp order differ under concurrency; the fix came with the measured fork and a regression test.
+- Second idea: A standard-library Python verifier for the exported chain, with its own statement of what a pass does not prove, so an auditor need not run the vendor's code.
+- Biggest risk: `forget` with archive, consolidate or decay appends `MemoryDelete` and leaves the memory recallable, so the audit log overstates deletion.
+- Second risk: The in-process `verify_integrity` checks rows in `created_at` order across threads with deleted rows dropped, which by the code's own comment breaks on a mid-chain delete, and a redaction fails its content-hash recomputation.
+- Most reusable component: `append_memory_chained` and `append_event_chained` with the `chain_heads` table, in `crates/mnemo-core/src/storage/duckdb.rs` and `storage/migrations.rs`.
+- Maturity impression: Apache-2.0; 58,493 lines of Rust in 22 crates plus 16,794 in bench/; 340 commits from 7 February to 10 November 2026, version 0.5.30; 738 Rust and 150 Python test functions, with negative recall cases that carry positive controls; benchmarks committed with sample sizes of 23 and 45.
+- Study when: You need a tamper-evident write log an outside party can verify, or a concurrency-safe hash-chain append.
+- Do not copy when: Deletion must provably remove a memory from recall, or quarantined memories need a reviewed way back.

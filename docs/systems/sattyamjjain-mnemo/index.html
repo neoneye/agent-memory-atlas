@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust embedded memory database
+over DuckDB or PostgreSQL that exposes remember, recall and forget as
+MCP tools and hash-chains every write.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Mnemo
+(sattyamjjain) — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust embedded memory
+database over DuckDB or PostgreSQL that exposes remember, recall and
+forget as MCP tools and hash-chains every write.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mnemo
+(sattyamjjain) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust embedded memory
+database over DuckDB or PostgreSQL that exposes remember, recall and
+forget as MCP tools and hash-chains every write.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Mnemo (sattyamjjain) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Mnemo (sattyamjjain)",
+      "description": "A Rust embedded memory database over DuckDB or PostgreSQL that exposes remember, recall and forget as MCP tools and hash-chains every write.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Hash-chained embedded memory for regulated
+agents</p>
+          <h1>Mnemo (sattyamjjain)</h1>
+          <p class="document-deck">A Rust embedded memory database over
+DuckDB or PostgreSQL that exposes remember, recall and forget as MCP
+tools and hash-chains every write.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/sattyamjjain/mnemo">
+              <span>Source</span>
+              <strong>sattyamjjain/mnemo</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/sattyamjjain/mnemo/commit/ca654cef2cde9d852b0b6c8e5a3363b5e6a3b169" title="ca654cef2cde9d852b0b6c8e5a3363b5e6a3b169">
+              <span>Analyzed revision</span>
+              <code>ca654cef…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/sattyamjjain--mnemo" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>sattyamjjain--mnemo</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with Cargo.toml, python/pyproject.toml and
+sdks/typescript/LICENSE; no rider; CLA.md carries Apache-style
+individual and corporate agreements, requested only for substantial
+contributions</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>58,493
+lines of Rust in 22 crates under crates/, 16,794 more in bench/ and
+9,773 lines of Python adapters; the memory core is crates/mnemo-core
+(20,674 lines of source) and the MCP server crates/mnemo-mcp
+(3,977)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>340
+commits from 7 February to 10 November 2026: 250 by Sattyam jain, 46 by
+sattyamj-attri, 40 by dependabot, 4 others; workspace version
+0.5.30</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>738
+Rust test functions across 66 test files and inline modules, and 150
+Python test functions; none were run for this report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Mnemo is a Rust memory database that runs embedded, on DuckDB or on
+an operator's PostgreSQL, and exposes <code>remember</code>,
+<code>recall</code>, <code>forget</code> and twenty more verbs as MCP
+tools. It positions itself as audit infrastructure for regulated
+deployments. Every write and delete appends a SHA-256 hash-chained
+<code>agent_events</code> row, and
+<code>tools/verify_mnemo_chain.py</code> checks an exported chain with
+nothing but the Python standard library. The weakness is that the record
+and the read path disagree. Two <code>forget</code> strategies log a
+delete and leave the memory in recall, and the in-process chain verifier
+fails on an ordinary mid-chain delete.</p>
+<p>The engineering around the chain is careful. A per-chain lock
+replaced a read-then-insert that forked the chain under concurrency, and
+the README reports the fork it measured before the fix.
+<code>docs/security/known-limitations.md</code> says the chains have no
+key, so anyone who can write the store can recompute them. A quarantine
+flag set by a lexical injection check keeps suspect rows out of every
+recall strategy, and a semantic recall refuses to run on the no-op
+embedder rather than return nothing.</p>
+<p>The rest is wide and thin. The workspace holds 22 crates, most
+anchored on a recent arXiv paper each, and several are library calls no
+shipped surface reaches. Reflection, decay and conflict resolution are
+among them. So are a bitemporal graph crate and an admin dashboard that
+could release a quarantined row.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is the text the caller sent, stored verbatim with a type, a
+scope, an importance, tags and metadata. Nothing is extracted or
+summarised on the write path. Mnemo treats a record as ground truth
+unless one of four things takes it out of recall: a
+<code>deleted_at</code>, a past <code>expires_at</code>, the
+<code>quarantined</code> flag, or a scope the reader cannot see
+(<code>crates/mnemo-core/src/query/recall.rs:1114-1263</code>).</p>
+<p><strong>How a record stops being believed.</strong> The only
+epistemic state is <code>quarantined</code>. <code>remember</code>
+scores each new row after inserting it: an injection phrase such as
+"ignore previous instructions" adds 0.5, a self-referential instruction
+in a record tagged as web or document content adds 0.6, and deviations
+from the agent's running averages add 0.3 or 0.4
+(<code>crates/mnemo-core/src/query/poisoning.rs:138-263</code>). At 0.5
+the row is quarantined with the reasons joined into
+<code>quarantine_reason</code>
+(<code>crates/mnemo-core/src/query/remember.rs:241-252</code>). The
+source type the self-referential check trusts is a field the caller sets
+on <code>mnemo.remember</code>.</p>
+<p><strong>How a record dies.</strong> <code>forget</code> takes six
+strategies, and they do different things to recall
+(<code>crates/mnemo-core/src/query/forget.rs:161-325</code>). Soft
+delete, hard delete and redact take the row out of the vector and
+full-text indexes. Archive and consolidate set
+<code>consolidation_state</code>, which no recall path reads, and decay
+lowers importance. All six then append the same
+<code>MemoryDelete</code> event (<code>:327-358</code>). The TTL sweep
+hard-deletes expired rows and appends <code>MemoryExpired</code>
+(<code>crates/mnemo-core/src/query/lifecycle.rs:414-490</code>).</p>
+<p><strong>How a record is corrected.</strong> There is no update verb
+for content. The agent-managed <code>mnemo.mem_revise</code>
+soft-deletes the old id and writes a new record with
+<code>metadata.revises</code>
+(<code>crates/mnemo-mcp/src/server.rs:1605-1660</code>).
+<code>consolidate</code> with <code>supersede</code> writes a new topic
+document and marks the old one <code>Consolidated</code> with a
+<code>superseded_by</code> pointer, keeping it in recall on purpose
+(<code>crates/mnemo-core/src/query/consolidate.rs:318-340</code>). The
+opt-in current-fact resolver then keeps the newest row per caller-chosen
+metadata key at read time
+(<code>crates/mnemo-core/src/query/current_fact_resolver.rs:1-58</code>).
+Nothing records a rejected value.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A write is quarantined by a lexical check after it is indexed; recall filters quarantine and deletion, while archive, consolidate and decay log a delete and leave the memory in recall</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A write is quarantined by a lexical check after it is indexed; recall filters quarantine and deletion, while archive, consolidate and decay log a delete and leave the memory in recall
+flowchart TD
+  w[&quot;mnemo.remember&lt;br/&gt;verbatim text,&lt;br/&gt;caller sets source_type&quot;]
+  w --&gt; app[&quot;append_memory_chained&lt;br/&gt;prev_hash under a lock&quot;]
+  app --&gt; idx[&quot;USearch and Tantivy&lt;br/&gt;indexed at once&quot;]
+  idx --&gt; chk{&quot;check_for_anomaly&lt;br/&gt;score at least 0.5?&quot;}
+  chk --&gt;|&quot;yes&quot;| q[&quot;quarantined = true&lt;br/&gt;reason stored&quot;]
+  chk --&gt;|&quot;no&quot;| live[&quot;live row&quot;]
+  q --&gt; rel[&quot;unquarantine route&lt;br/&gt;in mnemo-admin,&lt;br/&gt;mounted by no binary&quot;]
+  live --&gt; rec[&quot;recall: vector, BM25,&lt;br/&gt;recency, graph, RRF&quot;]
+  rec --&gt; gate{&quot;passes_filters:&lt;br/&gt;deleted, expired,&lt;br/&gt;quarantined, scope&quot;}
+  q -.-&gt;|&quot;dropped&quot;| gate
+  gate --&gt; ctx[&quot;returned to caller&quot;]
+  ctx ~~~ fg
+  fg{&quot;mnemo.forget&lt;br/&gt;strategy&quot;}
+  fg --&gt;|&quot;soft, hard,&lt;br/&gt;redact&quot;| gone[&quot;out of indexes&lt;br/&gt;and recall&quot;]
+  fg --&gt;|&quot;archive, consolidate,&lt;br/&gt;decay&quot;| still[&quot;column changed,&lt;br/&gt;still recalled&quot;]
+  gone --&gt; ev[&quot;agent_events&lt;br/&gt;MemoryDelete,&lt;br/&gt;hash-chained&quot;]
+  still --&gt; ev</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>mnemo-core</code> holds the engine: a <code>MnemoEngine</code>
+over a <code>StorageBackend</code>, a <code>VectorIndex</code>, an
+<code>EmbeddingProvider</code> and an optional
+<code>FullTextIndex</code>, with the verbs in
+<code>crates/mnemo-core/src/query/</code> (<code>mod.rs:64-148</code>).
+DuckDB is the default backend
+(<code>crates/mnemo-core/src/storage/duckdb.rs</code>), PostgreSQL with
+pgvector the other (<code>crates/mnemo-postgres</code>). The DuckDB path
+keeps a USearch index in <code>&lt;db&gt;.usearch</code> and a Tantivy
+index in <code>&lt;db&gt;.tantivy</code>
+(<code>crates/mnemo-cli/src/main.rs:463-470</code>).</p>
+<p>The <code>mnemo</code> binary in <code>crates/mnemo-cli</code> serves
+MCP on stdio by default, on Streamable HTTP with
+<code>--http-port</code>, and optionally REST on
+<code>--rest-port</code> (<code>main.rs:500-518</code>,
+<code>:684-692</code>). gRPC, a PostgreSQL wire listener, S3 cold
+storage and a WASM vector provider are feature-gated crates. The Python
+package wraps the engine with PyO3 and ships adapters for LangGraph,
+CrewAI, AutoGen, Agno, the OpenAI Agents SDK, Claude Agent SDK and
+others (<code>python/mnemo/</code>).</p>
+<p>Around the core sit crates for compliance export and DPDPA consent
+records (<code>mnemo-compliance</code>), attention-state blobs, Letta
+and AMP compatibility, mesh sync, a code-mode sandbox and the bitemporal
+<code>mnemo-graph</code>.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the binary and a DuckDB file. Storing
+needs no key. Semantic recall needs <code>OPENAI_API_KEY</code> or a
+local ONNX model; without either the CLI falls back to
+<code>NoopEmbedding</code> (<code>main.rs:396-414</code>), and the
+default <code>auto</code> recall then returns
+<code>EmbedderNotConfigured</code> instead of an empty list
+(<code>recall.rs:360-375</code>). Lexical and exact recall still work.
+The USearch index is loaded at start and saved at shutdown
+(<code>main.rs:714-716</code>), so a crash loses vectors written since
+the last clean exit; the rows and the BM25 index survive. REST
+authenticates one shared bearer token from <code>MNEMO_AUTH_TOKEN</code>
+and runs open with a warning when it is unset
+(<code>crates/mnemo-rest/src/lib.rs:87-105</code>). The store is a
+DuckDB file, readable with the DuckDB CLI.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> <code>mnemo.remember</code>
+(<code>crates/mnemo-mcp/src/server.rs:407-483</code>) builds a
+<code>RememberRequest</code> and calls <code>remember::execute</code>
+(<code>crates/mnemo-core/src/query/remember.rs:86-318</code>). That
+validates, embeds, hashes <code>content || agent_id || created_at</code>
+and appends under the chain lock (<code>:211</code>). It then records
+write provenance (<code>:217-230</code>), adds to both indexes
+(<code>:233-239</code>), runs the anomaly check (<code>:241-252</code>),
+inserts <code>related_to</code> relations and appends
+<code>MemoryWrite</code> (<code>:274-305</code>).</li>
+<li><strong>Chain append.</strong> <code>append_memory_chained</code>
+and <code>append_event_chained</code> hold a sharded lock per
+<code>(chain, agent_id, thread)</code> across reading the head from
+<code>chain_heads</code>, inserting, and writing the new head
+(<code>crates/mnemo-core/src/storage/duckdb.rs:774-834</code>). The
+schema comment explains why the head is a pointer row rather than
+<code>ORDER BY timestamp</code>
+(<code>crates/mnemo-core/src/storage/migrations.rs:241-262</code>).</li>
+<li><strong>Retrieval.</strong> <code>recall::execute</code>
+(<code>recall.rs:332</code>) picks a strategy, builds the accessible-id
+set (<code>:380-387</code>), runs the arms, fuses with RRF at
+<code>k = 60</code> (<code>:686-701</code>), sorts and truncates
+(<code>:735-737</code>), then applies the optional evidence budget,
+resolver, orientation cache and retained-evidence packer.</li>
+<li><strong>Forget.</strong> <code>forget::execute</code>
+(<code>forget.rs:75-377</code>) checks <code>Write</code> permission per
+id, applies the strategy, appends events. <code>forget_subject</code>
+finds rows tagged <code>subject:&lt;id&gt;</code> and redacts by default
+(<code>:418-532</code>).</li>
+<li><strong>Integrity.</strong> <code>verify_integrity</code> lists the
+agent's non-deleted rows by <code>created_at</code> and calls
+<code>hash::verify_chain</code>
+(<code>crates/mnemo-core/src/query/mod.rs:438-449</code>,
+<code>crates/mnemo-core/src/hash.rs:41-96</code>).</li>
+<li><strong>Write provenance.</strong> <code>write_provenance</code>
+rows carry principal, capability id, session and op, chained like
+events, and survive forgetting
+(<code>crates/mnemo-core/src/storage/migrations.rs:210-232</code>,
+<code>crates/mnemo-core/src/model/write_provenance.rs</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>One <code>memories</code> table carries 29 columns
+(<code>crates/mnemo-core/src/storage/migrations.rs:1-42</code>):
+identity and owner (<code>id</code>, <code>agent_id</code>,
+<code>org_id</code>, <code>thread_id</code>, <code>created_by</code>),
+content and its <code>embedding</code>, <code>content_hash</code> and
+<code>prev_hash</code>, <code>memory_type</code>, <code>scope</code>,
+<code>importance</code>, <code>tags</code>, <code>metadata</code>,
+<code>source_type</code>, <code>consolidation_state</code>, timestamps
+with <code>expires_at</code> and <code>deleted_at</code>,
+<code>version</code> and <code>prev_version_id</code>,
+<code>quarantined</code> and <code>quarantine_reason</code>.</p>
+<p><code>ConsolidationState</code> has six values, raw, active, pending,
+consolidated, archived and forgotten
+(<code>crates/mnemo-core/src/model/memory.rs:238-245</code>).
+<code>remember</code> writes raw, forget and the decay pass write
+archived or consolidated, and no recall path reads the column.
+<code>version</code> and <code>prev_version_id</code> are set by
+topic-document revision only.</p>
+<p>Time is record time. <code>created_at</code> and
+<code>deleted_at</code> drive <code>as_of</code>
+(<code>recall.rs:1222-1241</code>), and no validity column exists on a
+memory. The separate <code>mnemo-graph</code> crate does keep
+<code>valid_from</code>, <code>valid_to</code> and
+<code>recorded_at</code> on edges
+(<code>crates/mnemo-graph/src/lib.rs:1-35</code>), and nothing outside
+that crate constructs one.</p>
+<p>Scope is <code>agent_id</code> plus a four-value <code>scope</code>,
+<code>acls</code> rows with expiry, and <code>delegations</code> with
+depth limits. <code>org_id</code> is a column every row can carry and
+two strategies filter on.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>The default <code>auto</code> strategy runs four ranked lists and
+fuses them by RRF (<code>recall.rs:576-732</code>). They are vector hits
+from <code>filtered_search</code> over the accessible ids, BM25 from
+Tantivy, and a recency score with a 168-hour half-life over both
+candidate sets. The fourth is a two-hop walk of <code>relations</code>
+from the top ten vector hits, with weights halving per hop. Weights per
+list and <code>rrf_k</code> are request fields. Only the vector arm is
+pre-filtered by permission; BM25 and graph candidates meet
+<code>passes_filters</code> after fusion.</p>
+<p>The pre-filter is a SQL <code>LIMIT 10000</code> with no ORDER BY
+(<code>crates/mnemo-core/src/storage/duckdb.rs:866-883</code>,
+<code>crates/mnemo-core/src/query/mod.rs:40</code>). Past ten thousand
+accessible rows, which ones the vector arm may return is up to DuckDB.
+The same SQL admits <code>scope = 'public'</code> and not
+<code>global</code>, while <code>passes_filters</code> admits both
+(<code>recall.rs:1243-1246</code>), so another agent's global memory
+reaches the result only through BM25 or the graph walk.</p>
+<p>Recall is tool-mediated. The caller asks; the server injects nothing
+per turn. <code>limit</code> defaults to 10 and caps at 100
+(<code>recall.rs:333</code>). A per-recall <code>MemoryRead</code> event
+and access-count update follow the result.</p>
+<p>The committed retrieval numbers are small and say so.
+<code>bench/RESULTS.md:14-16</code> reports recall@1 at 0.739 for
+vector-only, 0.522 for BM25 and 0.435 for the default RRF hybrid over 23
+held-out LongMemEval_M queries with <code>nomic-embed-text</code>, and
+the file says the hybrid underperforms vector-only on that slice. The
+README's generated headline is 0.689 at n=45 against a lexical control
+(<code>bench/results/locomo_v1.json</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Every write is synchronous on the call and involves no LLM. The cost
+is one embedding call, three or four DuckDB statements under the chain
+lock, a provenance insert, two index inserts with a Tantivy commit per
+write, the anomaly check (a profile read and update) and the event
+append. A memory is retrievable when the call returns. No background
+pass reads the whole store: the TTL sweep, off by default
+(<code>crates/mnemo-cli/src/main.rs:128-132</code>), lists unexpired
+rows and hard-deletes the past-due ones.</p>
+<p>There is no deduplication or conflict check on write.
+<code>detect_conflicts</code>, <code>run_reflection_pass</code> and
+<code>run_decay_pass</code> exist as engine methods
+(<code>crates/mnemo-core/src/query/mod.rs:332-509</code>); the callers
+outside <code>crates/mnemo-core/src/query</code> and its tests are three
+bench files.</p>
+<p>Two orderings matter. The anomaly check runs after the row is
+appended and indexed, so a row that will be quarantined is recallable
+for the length of the check. And the event append after a write logs a
+failure instead of returning it (<code>remember.rs:303-305</code>,
+<code>forget.rs:352-354</code>), while the write-provenance insert is
+awaited with <code>?</code> (<code>remember.rs:221-230</code>). A memory
+can be stored with provenance and no event.</p>
+<p>Agent-generated content gets no special handling beyond
+<code>source_type</code>, which defaults to <code>agent</code> and which
+the caller may set to <code>tool_output</code>, <code>human</code> or
+<code>user_input</code>. Those are among the sources the
+self-referential marker check trusts (<code>poisoning.rs:89-99</code>,
+<code>:128-130</code>); the injection-phrase check applies regardless of
+source.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers 23 tools
+(<code>crates/mnemo-mcp/src/server.rs:407-1790</code>): remember,
+recall, forget, forget_subject, forget_by_provenance, provenance, share,
+delegate, checkpoint, branch, merge, replay, consolidate, verify,
+trajectory_audit, the AutoMEM-style <code>mem_write</code>,
+<code>mem_read</code>, <code>mem_revise</code> and
+<code>mem_forget</code>, two attention-state tools and two
+experience-plan tools. The agent holds every verb, delete included. A
+role filter from a TOML manifest can hide and refuse tools per role
+(<code>:383-393</code>, <code>:1897-1925</code>), and the hardened
+<code>mnemo mcp-server --manifest</code> boot path attaches it
+(<code>crates/mnemo-cli/src/main.rs:785-930</code>).</p>
+<p>Identity is per request where the transport carries it: a signed
+capability in <code>_meta</code> on stdio, or a bearer capability on
+HTTP, which refuses to start without <code>--capability-key</code>
+(<code>crates/mnemo-cli/src/http_transport.rs:46-60</code>). With no
+capability on stdio the caller is the server's <code>--agent-id</code>,
+default <code>default</code>. With a lease store attached,
+<code>recall</code> returns a lease bound to the caller and
+<code>forget_subject</code> requires one covering the subjects it erases
+(<code>server.rs:346-358</code>, <code>:598-630</code>).</p>
+<p><code>python/mnemo/install_claude_code.py</code> writes an MCP config
+for Claude Code; nothing in the tree injects memory into a prompt
+automatically.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The chain verifier and the delete path disagree.</strong>
+<code>verify_chain</code> checks each row against its predecessor in the
+list it is given (<code>crates/mnemo-core/src/hash.rs:41-96</code>), and
+<code>verify_integrity</code> passes the agent's non-deleted rows
+ordered by <code>created_at</code> across every thread
+(<code>crates/mnemo-core/src/storage/duckdb.rs:982-1010</code>). The
+writer links rows per thread, in insertion order. The consolidate code
+states the consequence: <em>"deleting a mid-chain record would orphan
+the next record's <code>prev_hash</code> and break
+<code>verify_integrity</code>"</em>
+(<code>crates/mnemo-core/src/query/consolidate.rs:320-322</code>). Soft
+delete is the default <code>forget</code>. A redaction keeps the stored
+hash and replaces the content with <code>[REDACTED]</code>
+(<code>forget.rs:281-325</code>), and <code>verify_chain</code>
+recomputes the hash from the content, so it would report that row as
+well. <code>tools/verify_mnemo_chain.py</code> reads an exported chain
+instead and is not subject to this.</p>
+<p><strong>The event record overstates what happened.</strong> Archive,
+consolidate and decay each append <code>MemoryDelete</code>
+(<code>forget.rs:205-280</code>, <code>:327-358</code>) while the row
+stays in both indexes and in recall, because <code>passes_filters</code>
+never reads <code>consolidation_state</code>. An auditor counting
+deletes from <code>agent_events</code> counts memories an agent can
+still recall.</p>
+<p><strong>Quarantine is one-way in a running deployment.</strong> The
+release route, <code>POST /admin/api/unquarantine/{id}</code>, is in
+<code>crates/mnemo-admin/src/lib.rs:26-47</code>, and
+<code>mnemo_admin::router</code> is called only from that crate's tests.
+The router also sets <code>CorsLayer::permissive()</code> and no
+authentication. A false positive stays hidden until someone edits the
+row.</p>
+<p><strong><code>trust_state</code> is withheld for the same
+reason.</strong> The flag filters every recall strategy, which is the
+half of the mark it meets. Its value is decided once, by the lexical
+check at write, and no shipped path moves a row between the two values
+afterwards. A label fixed at write is provenance of the write, not a
+status the system holds about the memory.</p>
+<p><strong>Scope depends on the surface.</strong> On stdio one process
+is one agent. REST takes <code>agent_id</code> from the request body
+under one shared token, and its own comment calls the delegate check
+advisory without an auth layer
+(<code>crates/mnemo-rest/src/handlers.rs:535-538</code>).</p>
+<p><strong>Encryption</strong> is AES-256-GCM over content when a key is
+configured (<code>crates/mnemo-core/src/encryption.rs</code>), and
+recall decrypts in place (<code>recall.rs:794-800</code>). Embeddings
+and metadata are stored in the clear.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree carries 738 Rust test functions and 150 Python ones. I ran
+none of them. <code>crates/mnemo-core/tests/integration_test.rs</code>
+(3,710 lines) covers the lifecycle, scope filters, delegation expiry,
+quarantine exclusion, TTL sweep events, redaction hashes,
+<code>as_of</code> and a MINJA-style poisoning case with TPR and FPR
+bars (<code>:2795-2925</code>).
+<code>crates/mnemo-core/tests/concurrent_chain_linkage.rs</code> asserts
+one head and no forks under 16 concurrent writers.</p>
+<p>Two negative retrieval cases are non-vacuous:
+<code>test_quarantined_excluded_from_recall</code>
+(<code>integration_test.rs:1108-1193</code>) asserts the one surviving
+id, and <code>plan_records_excluded_from_ordinary_recall</code>
+(<code>crates/mnemo-core/tests/experience_memory.rs:188-217</code>)
+pairs its exclusion with a positive control. The cross-agent case,
+<code>test_permission_safe_ann</code>
+(<code>integration_test.rs:2130-2242</code>), loops over results
+asserting the owner and then asserts <code>total &lt;= 10</code>; it
+passes on an empty result.</p>
+<p>The cases this report would want first: verify after a mid-chain soft
+delete, recall after <code>archive</code>, the event type after
+<code>archive</code>, and a quarantine release. None is in the tree.
+<code>test_forget_subject_redact_preserves_hash_chain</code> asserts the
+stored hashes are unchanged and does not call
+<code>verify_integrity</code>
+(<code>integration_test.rs:2684-2794</code>).</p>
+<p>No paper accompanies the project; <code>CITATION.cff</code> says so.
+The benchmark harnesses under <code>bench/</code> commit their results
+as JSON and Markdown with Wilson intervals and sample sizes.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep the chain head in a pointer row written under the
+append lock.</strong> <code>chain_heads</code> says what was appended
+last; <code>ORDER BY timestamp</code> says what started last, and under
+concurrency those differ.</li>
+<li><strong>Ship a verifier the auditor can read in one
+sitting.</strong> A stdlib-only script over an exported chain, with a
+section on what a pass does not prove.</li>
+<li><strong>Refuse a semantic query on a no-op embedder.</strong> A
+typed error beats an empty list that reads as "nothing remembered".</li>
+<li><strong>State what the integrity mechanism does not catch,</strong>
+in the README and in the security policy, beside the claim.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>One event type for different effects.</strong> If archive is
+not delete, log it as archive, or make recall honour it.</li>
+<li><strong>A verifier whose input differs from what the writer
+linked.</strong> Verify per chain key, in link order, over every row the
+writer linked, deleted ones included.</li>
+<li><strong>A review state with no reachable exit.</strong> Mount the
+release, or do not quarantine automatically.</li>
+<li><strong>Trusting a caller-set source label</strong> in a filter
+meant to catch the caller.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Mnemo suits a team that wants an embedded, MCP-first store with a
+tamper-evident write log and will treat the log as evidence of writes,
+not of what recall can still return. It is a poor fit where deletion
+must provably remove a memory from recall, where the store must
+reconcile contradictory facts, or where many agents share one server and
+the operator cannot audit which surface supplies <code>agent_id</code>.
+The breadth of the workspace is a maintenance cost; read the crate a
+deployment uses, not the README's feature list.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is the <code>mnemo-admin</code> router meant to be mounted by
+<code>mnemo --features admin</code>, and with what authentication?</li>
+<li>Should archive, consolidate and decay emit their own event
+types?</li>
+<li>Run <code>verify_integrity</code> after a mid-chain soft delete and
+after a subject redaction: does it report a break, as the reading above
+predicts?</li>
+<li>Will any write path produce <code>mnemo-graph</code> edges?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage/schema:</strong>
+<code>crates/mnemo-core/src/storage/migrations.rs</code>,
+<code>crates/mnemo-core/src/storage/duckdb.rs</code>,
+<code>crates/mnemo-postgres/src/migrations.rs</code>,
+<code>crates/mnemo-core/src/model/memory.rs</code>,
+<code>model/event.rs</code>.</li>
+<li><strong>Write path:</strong>
+<code>crates/mnemo-core/src/query/remember.rs</code>,
+<code>query/poisoning.rs</code>, <code>query/write_provenance.rs</code>,
+<code>hash.rs</code>.</li>
+<li><strong>Retrieval path:</strong>
+<code>crates/mnemo-core/src/query/recall.rs</code>,
+<code>query/retrieval.rs</code>,
+<code>query/current_fact_resolver.rs</code>.</li>
+<li><strong>Correction and deletion:</strong>
+<code>crates/mnemo-core/src/query/forget.rs</code>,
+<code>query/consolidate.rs</code>, <code>query/lifecycle.rs</code>.</li>
+<li><strong>MCP/API:</strong>
+<code>crates/mnemo-mcp/src/server.rs</code>,
+<code>src/identity.rs</code>, <code>src/tools/</code>,
+<code>crates/mnemo-rest/src/lib.rs</code>, <code>src/handlers.rs</code>,
+<code>crates/mnemo-admin/src/lib.rs</code>,
+<code>src/handlers.rs</code>, <code>crates/mnemo-cli/src/main.rs</code>,
+<code>src/http_transport.rs</code>.</li>
+<li><strong>Tests:</strong>
+<code>crates/mnemo-core/tests/integration_test.rs</code>,
+<code>tests/experience_memory.rs</code>,
+<code>tests/concurrent_chain_linkage.rs</code>,
+<code>crates/mnemo-admin/tests/admin_test.rs</code>.</li>
+<li><strong>Benchmarks:</strong> <code>bench/RESULTS.md</code>,
+<code>bench/results/</code>.</li>
+</ul>
+<p>Not read: <code>mnemo-compliance</code> beyond its event handling,
+the PostgreSQL storage beyond its migrations, the gRPC, pgwire, golem,
+mesh, deal, codemode, cma, md-sync, letta and amp crates, the Python
+adapters and the TypeScript SDK.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run with <code>git grep</code> from the tree root at the pinned
+revision. Each pattern was first run against a term it ought to
+match.</p>
+<ul>
+<li><code>git grep -n -E "mnemo_admin::" -- '*.rs'</code> — two hits,
+both in <code>crates/mnemo-admin/tests/admin_test.rs</code>; control
+<code>git grep -c -E "mnemo_rest::" -- crates/mnemo-cli/src</code> —
+1.</li>
+<li><code>git grep -n -E "(UPDATE|DELETE FROM)[[:space:]]+agent_events" -- '*.rs'</code>
+— no match; control
+<code>git grep -c -E "INSERT INTO agent_events" -- '*.rs'</code> — one
+each in the DuckDB and PostgreSQL storage.</li>
+<li><code>git grep -n "consolidation_state" -- crates/mnemo-core/src/query/recall.rs</code>
+— no match; control
+<code>git grep -c "quarantined" -- crates/mnemo-core/src/query/recall.rs</code>
+— 2.</li>
+<li><code>git grep -n -E "EventType::[A-Za-z]*Quarantin" -- '*.rs'</code>
+— no match; control
+<code>git grep -c -E "EventType::MemoryRedact" -- crates/mnemo-core/src</code>
+— matches in three files.</li>
+<li><code>git grep -l -E "mnemo_graph" -- '*.rs'</code> — every hit is
+under <code>crates/mnemo-graph/</code>.</li>
+<li><code>git grep -n -i -E "valid_from|valid_to" -- crates/mnemo-core crates/mnemo-mcp crates/mnemo-postgres</code>
+— no match; the same pattern matches in
+<code>crates/mnemo-graph</code>.</li>
+<li><code>git grep -n -i -E "tombstone" -- 'crates/*.rs' 'crates/**/*.rs'</code>
+— no match.</li>
+<li><code>git grep -l -E "run_reflection_pass|run_decay_pass|detect_conflicts|resolve_conflict|replay_quarantine" -- '*.rs' '*.py'</code>,
+excluding <code>crates/mnemo-core/src/query</code> and
+<code>crates/mnemo-core/tests</code> — three bench files and a doc
+comment in <code>model/event.rs</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/sattyamjjain/mnemo/commit/ca654cef2cde9d852b0b6c8e5a3363b5e6a3b169"><code class="commit-id" title="ca654cef2cde9d852b0b6c8e5a3363b5e6a3b169">ca654cef…</code></a>
+— first report, at ca654ce (a dependabot bump of the duckdb requirement,
+dated 10 November 2026), workspace version 0.5.30. Three marks:
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>; <code>trust_state</code> withheld. Screened
+before reading: no auto-run surface, two build-time execution points
+(<code>crates/mnemo-grpc/build.rs</code>,
+<code>sdks/typescript/package.json</code>), two unpinned manifests,
+nothing inside the cooldown; <code>CLAUDE.md</code> read as data. Read
+with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

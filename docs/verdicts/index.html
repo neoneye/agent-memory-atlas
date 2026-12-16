@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1040 reports.</strong></p>
+<p><strong>This page covers all 1041 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43268,6 +43268,37 @@ keep private notes apart, with bulk imports held for a person.</li>
 <li>Do not copy when: a rejected or forgotten claim must stay out, agent
 writes must be reviewed by default, or the audit must name the
 caller.</li>
+</ul>
+<h3 id="sattyamjjain-mnemo"><a
+href="../systems/sattyamjjain-mnemo/"><code>sattyamjjain-mnemo</code></a></h3>
+<ul>
+<li>Best idea: The chain head is a pointer row written inside the append
+lock, because insertion order and timestamp order differ under
+concurrency; the fix came with the measured fork and a regression
+test.</li>
+<li>Second idea: A standard-library Python verifier for the exported
+chain, with its own statement of what a pass does not prove, so an
+auditor need not run the vendor's code.</li>
+<li>Biggest risk: <code>forget</code> with archive, consolidate or decay
+appends <code>MemoryDelete</code> and leaves the memory recallable, so
+the audit log overstates deletion.</li>
+<li>Second risk: The in-process <code>verify_integrity</code> checks
+rows in <code>created_at</code> order across threads with deleted rows
+dropped, which by the code's own comment breaks on a mid-chain delete,
+and a redaction fails its content-hash recomputation.</li>
+<li>Most reusable component: <code>append_memory_chained</code> and
+<code>append_event_chained</code> with the <code>chain_heads</code>
+table, in <code>crates/mnemo-core/src/storage/duckdb.rs</code> and
+<code>storage/migrations.rs</code>.</li>
+<li>Maturity impression: Apache-2.0; 58,493 lines of Rust in 22 crates
+plus 16,794 in bench/; 340 commits from 7 February to 10 November 2026,
+version 0.5.30; 738 Rust and 150 Python test functions, with negative
+recall cases that carry positive controls; benchmarks committed with
+sample sizes of 23 and 45.</li>
+<li>Study when: You need a tamper-evident write log an outside party can
+verify, or a concurrency-safe hash-chain append.</li>
+<li>Do not copy when: Deletion must provably remove a memory from
+recall, or quarantined memories need a reviewed way back.</li>
 </ul>
         </article>
       </div>

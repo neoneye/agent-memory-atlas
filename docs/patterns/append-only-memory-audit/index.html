@@ -1513,6 +1513,23 @@ second save within that second overwrites the first one's snapshot
 (<code>marrow_server/src/tools/utils/filesystem_utils.py:59-74</code>).
 <strong>An append-only check has to test that the new content ends with
 the old, not that the old begins it.</strong></p>
+<p><a href="../../systems/sattyamjjain-mnemo/">Mnemo (sattyamjjain)</a>
+chains every mutation and names three of them wrongly. Each
+<code>agent_events</code> append holds a lock per
+<code>(chain, agent_id, thread)</code> across reading the head from a
+<code>chain_heads</code> pointer row and inserting, because timestamp
+order is not insertion order under concurrency
+(<code>crates/mnemo-core/src/storage/duckdb.rs:774-834</code>,
+<code>crates/mnemo-core/src/storage/migrations.rs:241-262</code>).
+PostgreSQL refuses UPDATE and DELETE on the table by trigger
+(<code>crates/mnemo-postgres/src/migrations.rs:294-320</code>). But
+<code>forget</code> appends the same <code>MemoryDelete</code> for
+archive, consolidate and decay, which leave the row recallable
+(<code>crates/mnemo-core/src/query/forget.rs:205-280</code>,
+<code>:327-358</code>). The in-process verifier walks non-deleted rows
+by <code>created_at</code>, which the consolidate code says a mid-chain
+delete breaks
+(<code>crates/mnemo-core/src/query/consolidate.rs:320-322</code>).</p>
 <p><a href="../../systems/mcp-engram-memory/">MCP Engram Memory</a>
 keeps two audits, and only the narrow one says what changed. Every MCP
 call writes to <code>audit.journal</code>, numbered from the file under
