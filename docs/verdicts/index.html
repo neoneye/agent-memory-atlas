@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1059 reports.</strong></p>
+<p><strong>This page covers all 1060 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44035,6 +44035,41 @@ rather than in the writer.</li>
 <li>Do not copy when: You need the automatic memory itself to be
 correctable or scoped per project or per chat; the notes layer's shape
 is the one to take, not the memories layer's.</li>
+</ul>
+<h3 id="memory-mini"><a
+href="../systems/memory-mini/"><code>memory-mini</code></a></h3>
+<ul>
+<li>Best idea: the namespace is part of the uniqueness constraint,
+<code>UNIQUE(namespace, key)</code>, and a <code>namespace = ?</code>
+predicate on every read arm, tested with identical text on both sides of
+the boundary (<code>src/memory_mini/store.py:50-66</code>,
+<code>tests/test_memory_mini.py:157-160</code>).</li>
+<li>Second idea: soft-delete and hard purge are separate operations, the
+purge keyed on a retention window over the soft-delete time
+(<code>src/memory_mini/store.py:303-326</code>).</li>
+<li>Biggest risk: visibility is decided per read method, so FTS and
+vector search return past-expiry rows that <code>get</code> and
+<code>list</code> hide, and the docs say expired entries are hidden from
+normal reads (<code>src/memory_mini/store.py:288-301</code>,
+<code>:356-371</code>, <code>docs/LIFECYCLE.md:23</code>).</li>
+<li>Second risk: <code>cleanup</code> deletes from <code>entries</code>
+only, leaving purged content in <code>entries_fts</code>, and an upsert
+resets status to <code>active</code>, reviving soft-deleted and expired
+keys (<code>src/memory_mini/store.py:318-326</code>, <code>:134</code>,
+<code>tests/test_memory_mini.py:90-94</code>).</li>
+<li>Most reusable component: the <code>entries</code> schema and the
+<code>ON CONFLICT(namespace, key)</code> upsert in
+<code>src/memory_mini/store.py</code>.</li>
+<li>Maturity impression: MIT; 671 lines of Python in eight modules,
+version 0.1.0, 8 commits by one author from 1 May to 4 October 2026,
+with source and tests unchanged since 1 May; 68 test functions in one
+file under a 95% CI coverage gate that excludes the vector path, not run
+for this report. No paper and no benchmark.</li>
+<li>Study when: you want the smallest readable SQLite schema for
+addressed, namespaced agent notes with a soft-delete and retention
+lifecycle.</li>
+<li>Do not copy when: deletion or expiry has to hold for privacy, or an
+omitted scope must not mean every scope.</li>
 </ul>
         </article>
       </div>

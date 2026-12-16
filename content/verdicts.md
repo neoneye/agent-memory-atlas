@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1059 reports.**
+**This page covers all 1060 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9913,3 +9913,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 188,090 lines of TypeScript under src, 23,910 of them in src/memory and 5,097 in src/notes; 1,221 commits from 10 June to 14 December 2026 under one author name; 440 vitest files committed, with real-database tests for the notes layer; design plans the code cites are gitignored.
 - Study when: You are adding a person-reviewed knowledge layer beside an automatic memory and want the draft state enforced at the read sites rather than in the writer.
 - Do not copy when: You need the automatic memory itself to be correctable or scoped per project or per chat; the notes layer's shape is the one to take, not the memories layer's.
+
+### [`memory-mini`](../systems/memory-mini/)
+- Best idea: the namespace is part of the uniqueness constraint, `UNIQUE(namespace, key)`, and a `namespace = ?` predicate on every read arm, tested with identical text on both sides of the boundary (`src/memory_mini/store.py:50-66`, `tests/test_memory_mini.py:157-160`).
+- Second idea: soft-delete and hard purge are separate operations, the purge keyed on a retention window over the soft-delete time (`src/memory_mini/store.py:303-326`).
+- Biggest risk: visibility is decided per read method, so FTS and vector search return past-expiry rows that `get` and `list` hide, and the docs say expired entries are hidden from normal reads (`src/memory_mini/store.py:288-301`, `:356-371`, `docs/LIFECYCLE.md:23`).
+- Second risk: `cleanup` deletes from `entries` only, leaving purged content in `entries_fts`, and an upsert resets status to `active`, reviving soft-deleted and expired keys (`src/memory_mini/store.py:318-326`, `:134`, `tests/test_memory_mini.py:90-94`).
+- Most reusable component: the `entries` schema and the `ON CONFLICT(namespace, key)` upsert in `src/memory_mini/store.py`.
+- Maturity impression: MIT; 671 lines of Python in eight modules, version 0.1.0, 8 commits by one author from 1 May to 4 October 2026, with source and tests unchanged since 1 May; 68 test functions in one file under a 95% CI coverage gate that excludes the vector path, not run for this report. No paper and no benchmark.
+- Study when: you want the smallest readable SQLite schema for addressed, namespaced agent notes with a soft-delete and retention lifecycle.
+- Do not copy when: deletion or expiry has to hold for privacy, or an omitted scope must not mean every scope.
