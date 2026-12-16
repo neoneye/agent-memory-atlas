@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Claude Code memory on a
+hash-chained SQLite log whose notes arrive at the file or command they
+name and can refuse a write.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="THOR — Agent Memory Atlas">
+    <meta property="og:description" content="A Claude Code memory on a
+hash-chained SQLite log whose notes arrive at the file or command they
+name and can refuse a write.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="THOR — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Claude Code memory on a
+hash-chained SQLite log whose notes arrive at the file or command they
+name and can refuse a write.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>THOR — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "THOR",
+      "description": "A Claude Code memory on a hash-chained SQLite log whose notes arrive at the file or command they name and can refuse a write.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Claude Code memory whose notes can refuse
+a tool call while their own check holds</p>
+          <h1>THOR</h1>
+          <p class="document-deck">A Claude Code memory on a
+hash-chained SQLite log whose notes arrive at the file or command they
+name and can refuse a write.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/nworks3d/THOR-memory-bible-for-AI">
+              <span>Source</span>
+              <strong>nworks3d/THOR-memory-bible-for-AI</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/nworks3d/THOR-memory-bible-for-AI/commit/e177fe49ba0b1a8d2c8525ae2b8afbeb03a9ccab" title="e177fe49ba0b1a8d2c8525ae2b8afbeb03a9ccab">
+              <span>Analyzed revision</span>
+              <code>e177fe49…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/nworks3d--THOR-memory-bible-for-AI" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>nworks3d--THOR-memory-bible-for-AI</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>GPL-3.0
+text in LICENSE and GPL-3.0-or-later in all eight crate manifests; no
+rider. The benchmark harness under thor2/eval/ is
+gitignored</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>240,259
+lines of Rust in 1,015 files across eight crates; serve 130,136, model
+39,394, ops 38,266, mcp 18,367, core 9,434, codeindex 2,407, library
+1,723, intent 532</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>957
+commits from 26 July to 9 December 2026, all under one author name;
+workspace version 2.7.0, newest tag in the clone v2.6.13</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>5,088
+test attributes in 509 test files, plus a two-round benchmark committed
+as per-run CSVs; none run for this report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>THOR is a local memory for Claude Code: a Rust workspace of hooks and
+an MCP server over one SQLite event log, with every commit under one
+author name. Its notes are typed, bound to a file, command or moment,
+and pushed into the session when the agent touches that thing. The
+notable part is the refusal. A rule carrying a check that holds on disk
+right now blocks the matching <code>Edit</code>, <code>Write</code> or
+shell call, and a check that cannot run blocks nothing. The weak part is
+correction: a retraction is keyed on the item's id, so the same text
+comes back through a fresh <code>remember</code>.</p>
+<p>The rest is engineering against silent failure, stated as a contract
+with a test per requirement (<code>thor2/CONTRACT.md</code>). Writes are
+refused rather than stored when they cannot be served. Every delivery,
+mark and refusal is an event. Read paths fail silent and write paths
+fail loud. The store is never edited in place; the log is hash-chained
+and checked by a <code>verify</code> binary.</p>
+<p>The machinery around it is large. <code>serve</code> alone is 130,136
+lines: a weekly evaluation the agent files, a reply guard, a capture
+guard with an optional judge model, a shell lexer for Bash and
+PowerShell, and a code index. This report reads the memory core and
+names what it did not read in section 12.</p>
+<p><strong>Licence.</strong> GPL-3.0-or-later in all eight crate
+manifests, with the GPL-3.0 text in <code>LICENSE</code>, and no rider.
+What the tree withholds is the benchmark harness. The README's results
+are scored by a script and a test rig kept under
+<code>thor2/eval/</code>, which <code>.gitignore</code> excludes because
+it holds <em>"real memory text and real project names"</em>
+(<code>.gitignore:32-39</code>). The per-run CSVs in
+<code>docs/benchmark/</code> can be recomputed, and their scoring cannot
+be rerun.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is an <strong>item</strong>, one sentence plus typed fields,
+serialised as canonical JSON in an event body
+(<code>thor2/model/src/item.rs:249-312</code>). Five kinds each do one
+job. <code>Rule</code> and <code>Orientation</code> fire at a gate;
+<code>Report</code> and <code>Chunk</code> are archive, searchable and
+never pushed; <code>Lookup</code> answers only its own key. One function
+decides which kinds fire (<code>Kind::can_fire</code>,
+<code>item.rs:36-52</code>), and a test greps the workspace for a second
+decision.</p>
+<p>An item is believed the moment it is written. There is no candidate
+state and no status field. What varies is <strong>what the item may
+do</strong>, and three things decide it.</p>
+<ul>
+<li><strong>Its check, at the moment of the call.</strong> A
+<code>Rule</code> or <code>Orientation</code> may carry a
+<code>Check</code>: a path that must exist, a literal that must be
+present or absent, a forbidden literal, or a trigger that requires an
+answer (<code>item.rs:137-222</code>). The guard blocks only when the
+check's anchored path resolves right now
+(<code>thor2/serve/src/absent_guard.rs:18-37</code>). Prose alone never
+blocks.</li>
+<li><strong>Its trial verdict.</strong> On every write a trial runs
+synthetic calls through the hook's own pipeline and records
+<code>RuleProven</code>, <code>RuleWired</code> or <code>Note</code> in
+the event body (<code>thor2/model/src/store/trial.rs:31-42</code>,
+<code>thor2/serve/src/teeth/at_write.rs:7-11</code>). A
+<code>Note</code> informs and does not refuse. It is still served as
+true.</li>
+<li><strong>Reader verdicts.</strong> The agent's <code>mark</code> tool
+records <code>useful</code> or <code>noise</code>. Two noise marks at
+one place since the last useful mark take a plain note off the injection
+surfaces there; a rule whose check can refuse is never retired this way
+(<code>thor2/serve/src/decay.rs:3-22</code>, <code>:48</code>).</li>
+</ul>
+<p>An item stops being live when its head is a retraction, or when it
+has more than one current head (<code>DIVERGED</code>) until
+<code>resolve</code> picks one
+(<code>thor2/model/src/store/duplicates.rs:104-112</code>). A retraction
+is a decision about an id. <em>"Bringing the fact back later is a fresh
+remember, never a revise of the tombstone"</em>
+(<code>thor2/mcp/src/tools_standing.rs:78</code>).</p>
+<p>The <code>falsifier</code> field is the system's answer to staleness.
+It names what would prove the item wrong, is required for the two firing
+kinds, and is never evaluated by anything mechanical; it travels with
+the item so the reader judges it (<code>item.rs:263-283</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — An item is appended through a gate and a trial; at a tool call it refuses only while its check holds; a retraction is keyed on the id, so the same text can be stored again</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: An item is appended through a gate and a trial; at a tool call it refuses only while its check holds; a retraction is keyed on the id, so the same text can be stored again
+flowchart TD
+  w[&quot;Agent: remember or revise&lt;br/&gt;over MCP, actor mcp&quot;]
+  w --&gt; g{&quot;Write gate:&lt;br/&gt;shape, near-duplicate&lt;br/&gt;of a LIVE item, room&quot;}
+  g --&gt;|&quot;refused&quot;| r0[&quot;Nothing written,&lt;br/&gt;refusal says why&quot;]
+  g --&gt; t[&quot;Trial: rule track&lt;br/&gt;or note track&quot;]
+  t --&gt; e[&quot;event row appended,&lt;br/&gt;sha256 over prev hash&quot;]
+  e --&gt; h[&quot;One live head per id&lt;br/&gt;head_state projection&quot;]
+  h --&gt; s[&quot;Session start:&lt;br/&gt;pinned items, this&lt;br/&gt;project or global&quot;]
+  h --&gt; m[&quot;Tool call: items bound&lt;br/&gt;to its file or command,&lt;br/&gt;this project or global&quot;]
+  m --&gt; c{&quot;Rule&#39;s check&lt;br/&gt;holds on disk now?&quot;}
+  c --&gt;|&quot;yes&quot;| x[&quot;Call refused,&lt;br/&gt;gate_refused logged&quot;]
+  c --&gt;|&quot;no check, stale,&lt;br/&gt;cannot run&quot;| n[&quot;Shown, never blocks&quot;]
+  n ~~~ p
+  p[&quot;pin: owner&#39;s typed&lt;br/&gt;message, witnessed&lt;br/&gt;by the prompt hook&quot;]
+  p --&gt; s
+  p ~~~ rt
+  rt[&quot;retract: tombstone&lt;br/&gt;head on the id&quot;]
+  rt --&gt; h
+  rt ~~~ back
+  back[&quot;Same text again:&lt;br/&gt;remember accepts it,&lt;br/&gt;no value is kept&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Eight crates in a strict dependency order
+(<code>thor2/ARCHITECTURE.md:13-22</code>). <code>core</code> holds the
+event log, hash chain, backup and copy mode. <code>model</code> holds
+items, the write gate, check runner and shell lexer. <code>serve</code>
+runs at every hook. <code>mcp</code> is the tool server,
+<code>ops</code> the installer, doctor and sync. <code>codeindex</code>
+indexes the project's source from git, and <code>library</code> is a
+second lane for everyday knowledge in its own SQLite file, depending on
+nothing in the code lane
+(<code>thor2/library/src/lib.rs:1-9</code>).</p>
+<p>The memory is one SQLite file. Its <code>event</code> table is the
+only truth. <code>head_state</code>, <code>entity_meta</code> and
+<code>item_binding</code> are projections written in the same
+transaction as each append, and readers fall back to a full fold when a
+projection is behind
+(<code>thor2/core/src/event_store/schema.rs:5-10</code>,
+<code>:43-52</code>). Sidecar JSON files beside it hold witnesses, decay
+folds and per-session state, written through one locked helper
+(<code>ARCHITECTURE.md:41</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run but Claude Code: the hooks start the
+<code>serve</code> binary per event and the MCP server speaks stdio. No
+key, account or network is needed to store anything. The install is a
+script that downloads a release and checks its checksum
+(<code>install.sh</code>, <code>install.ps1</code>), and the README
+tells the user to hand the repository to Claude Code and say "install
+THOR". The vector leg needs the <code>semantic</code> build, which
+bundles fastembed and ONNX; release builds for two of three targets
+enable it (<code>.github/workflows/release.yml:79-91</code>). Without
+it, search falls back to substring matching.</p>
+<p>The store is not repairable by hand in the usual sense. It is an
+append-only log whose <code>verify</code> binary rebuilds projections
+from it and reports, never rewriting a failing step silently
+(<code>thor2/core/src/bin/verify.rs:1-20</code>). The write guard
+refuses agent tool calls that would write the database or the record
+files
+(<code>thor2/serve/src/write_guard/tests/forms_and_replay.rs:26</code>,
+<code>:93</code>).</p>
+<p><code>mcp --http</code> is an optional transport with no
+authentication of its own, which <code>SECURITY.md</code> states and
+says to put behind an authenticating proxy.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Capture.</strong> The agent calls <code>remember</code>
+(<code>thor2/mcp/src/tools_declare.rs:6</code>). It refuses a secret, a
+forged teeth tag, an open-point tag and a dispute with no reason,
+settles pin rules (<code>:35</code>), runs the trial, and reaches
+<code>model::store::declare</code>. The gate refuses a near-duplicate of
+a live item at Jaccard 0.8
+(<code>thor2/model/src/store/declare.rs:174</code>,
+<code>duplicates.rs:42</code>) and a binding that can never reach a slot
+(<code>thor2/CONTRACT.md</code> R1), then calls
+<code>append_created_unless_live</code>
+(<code>declare.rs:228</code>).</li>
+<li><strong>Append.</strong> <code>insert_event</code> takes the next
+seq and the last hash, frames the fact-content quad and hashes it
+(<code>thor2/core/src/event_store/rows.rs:162-200</code>,
+<code>canonical.rs:13-19</code>, <code>:58-71</code>).
+<code>append_mutate_checked</code> turns a stale parent into a typed
+<code>MutateConflict</code> and refuses a revise that cites a retraction
+head (<code>append.rs:120-135</code>, <code>:181-200</code>).</li>
+<li><strong>Retrieval at the moment.</strong> The PreToolUse hook
+(<code>thor2/serve/src/bin/serve/hook_pre_tool.rs:4</code>) takes
+candidates from the binding projection, and <code>rank::select</code>
+filters by kind, project and binding, then sorts by route, severity and
+closeness (<code>thor2/serve/src/rank.rs:364-400</code>). Four items are
+shown at most (<code>item.rs:384</code>).</li>
+<li><strong>Session start.</strong> <code>session_start::select</code>
+keeps <code>Always</code> items of the session's project or global, with
+no ranking and no cap
+(<code>thor2/serve/src/session_start.rs:22-39</code>); the block is
+bounded in bytes (<code>item.rs:398-424</code>).</li>
+<li><strong>Search.</strong> <code>lookup</code>
+(<code>thor2/mcp/src/tools_read.rs:24</code>) runs
+<code>literal_leg</code>, a phrase-then-all-words substring match over
+live items with expired Reports held back and counted
+(<code>thor2/serve/src/lookup/literal.rs:166-196</code>,
+<code>lookup/search.rs:31-43</code>), then <code>finish</code> narrows
+by an optional scope and kind
+(<code>lookup/filters.rs:60-74</code>).</li>
+<li><strong>Correction.</strong> <code>revise</code>
+(<code>tools_declare.rs:110</code>), <code>retract</code>
+(<code>tools_standing.rs:79</code>,
+<code>thor2/model/src/store/retract.rs:340-352</code>),
+<code>resolve</code> for a diverged id, and <code>archive</code>, which
+turns a firing item into a <code>Report</code> while keeping its words
+(<code>retract.rs:1-40</code>).</li>
+<li><strong>Enforcement.</strong> <code>absent_guard</code>, the
+location guard and the command guard read the same live pools and
+refuse; a refusal is a <code>GateRefused</code> event
+(<code>thor2/core/src/event_store/event.rs:87-93</code>).</li>
+<li><strong>Tests.</strong> One file per behaviour beside each module;
+see section 10.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>event(seq PK, event_uuid UNIQUE, session_id, lineage_id, actor, kind,
+      entity_id, parent_rev, body, body_ch, prev_hash, this_hash)
+kind: fact_created | fact_revised | fact_superseded | fact_retracted
+      | fact_reasserted | fact_echoed | fact_resolved | fact_reprojected
+      | item_served | item_marked_useful | item_marked_noise
+      | gate_refused | gate_stood_aside
+head_state(entity_id, rev_hash, head_seq)     -- &gt;1 row = DIVERGED
+entity_meta(entity_id, project)               -- NULL = global
+item_binding(entity_id, kind, value, target_kind)
+event_fts USING fts5(body_ch, content=&#39;&#39;)</code></pre>
+<p>(<code>thor2/core/src/event_store/schema.rs:13-94</code>,
+<code>event.rs:53-102</code>.) The body of a fact event is the item's
+canonical JSON, with trial and attestation records spliced in as
+trailing keys. The hash covers kind, entity id, parent and the
+canonicalised body; seq is bound by the chain, and actor, session and
+lineage are outside it by a stated stance
+(<code>canonical.rs:43-54</code>).</p>
+<p>That stance says provenance is <em>"never decision input"</em>. The
+code reads <code>actor</code> to decide two things: an open point counts
+as THOR's own only when its head's actor is <code>eval-machine</code>
+(<code>thor2/model/src/store/open_points.rs:241</code>), and a dispute's
+reason is taken only from events whose actor is not reserved
+(<code>thor2/model/src/store/disputes.rs:59</code>). A rewritten actor
+passes <code>verify</code>.</p>
+<p>Scope is one key, <code>project</code>, normalised in one place and
+null for global. There is no validity time; <code>expires</code> exists
+only on a <code>Report</code> and holds it back from search after the
+date. A retraction body is
+<code>{"retracted": id, "reason": ...}</code>; the text stays in the
+earlier events, in every backup and in every replica.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is mostly pushed. Session start injects every pinned item
+that applies. At a tool call, the hook reads the call's paths and shell
+segments, matches bindings by target kind, and lets a script's contents
+route a rule to the call that runs it, ranking such an inferred hit
+after every direct one (<code>rank.rs:395-397</code>). A
+<code>Requires</code> trigger absent from the call removes the item, and
+read-only calls skip some bindings. The cap is four, with ties broken by
+id; the contract records that this makes visibility deterministic and
+permanent for the same four (<code>CONTRACT.md</code> R2).</p>
+<p><code>lookup</code> is the pulled path and is cross-project on
+purpose: its description reads <em>"every project, archive kinds
+(Report, Chunk) included - never scoped to only the current
+project"</em> (<code>tools_read.rs:23</code>). The lexical arm is a
+substring match over live items, not the FTS5 index.
+<code>event_fts</code> is maintained and integrity-checked on every
+append, and no read path queries it with <code>MATCH</code>; the ranking
+module notes it was rejected as a lexical source
+(<code>lookup/ranking.rs:25-30</code>). With the <code>semantic</code>
+build, a fastembed vector sidecar keyed by item id adds at most ten
+meaning-only hits above cosine 0.50, fused by BM25 over the literal pool
+(<code>ranking.rs:3-16</code>,
+<code>thor2/serve/src/vectors.rs:1-17</code>).</p>
+<p>Reply size is capped near 20,000 characters, long Reports are cut
+with a pointer to <code>get</code>, and expired and evaluation Reports
+are left out with a count. The failure the design accepts is
+under-recall at the moment: an item bound to the wrong file never fires,
+which the benchmark README shows on its own data (the
+<em>"uitgloeien"</em> item).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous MCP calls and readable at the next hook. No
+model writes an item: the agent writes the sentence, and a Stop-hook
+<strong>capture guard</strong> holds the turn once when a judge, any
+external command configured beside the store, reads the owner's prompt
+as a durable decision and no <code>fact_created</code> or
+<code>fact_revised</code> has landed since. The rulebook beside it warns
+and never blocks (<code>thor2/serve/src/capture.rs:1-40</code>).</p>
+<p>The gate does the work an extractor would not. It refuses an item
+that cannot be honoured: an anchor that matches nothing, a binding whose
+pool is full of heavier items, a check whose literals the text does not
+name, a dropped field on revise, an unexplained weakening
+(<code>CONTRACT.md</code> R1,
+<code>thor2/model/src/gate/weakening.rs</code>). Near-duplicates of live
+items are refused at Jaccard 0.8. Weakening a checked rule needs a
+<code>because</code>, kept in history.</p>
+<p>Disputes turn a biting rule into a note. A dispute needs a
+<code>because</code> of at least 20 characters, because, per the
+module's own count, seven of eleven disputes one pass saved were wrong
+(<code>disputes.rs:3-19</code>). The agent that a rule refused can file
+one.</p>
+<p>Nothing rewrites the store in a background pass. The weekly
+evaluation is a session the agent runs, with a machine pass at its start
+that retests rules and writes open points; its cost scales with the
+rules evaluated, not the log. Every hook appends telemetry, so the log
+grows with use; an index on <code>(kind, seq)</code> exists because
+about 98 percent of rows are firings (<code>schema.rs:29-34</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The installer writes four Claude Code hooks and registers the MCP
+server (<code>ARCHITECTURE.md:435-440</code>). The tool surface is
+<code>remember</code>, <code>revise</code>, <code>pin</code>,
+<code>unpin</code>, <code>retract</code>, <code>resolve</code>,
+<code>mark</code>, <code>get</code>, <code>lookup</code>,
+<code>history</code> and <code>status</code>, plus code-index and
+library tools (<code>thor2/mcp/src/tools_*.rs</code>). Every writing
+tool first refuses a call carrying a real secret.</p>
+<p>The agent holds every verb that changes memory. Two writes it cannot
+complete alone: loosening a rule tagged <code>owner-approval</code>, and
+a new pin. <code>settle_pin_exceptions</code> refuses unless
+<code>because</code> quotes one whole message the owner typed in his
+last two, about that note, and the PreToolUse hook has left a witness
+record for that quote in the same session within ten minutes
+(<code>thor2/mcp/src/pins.rs:59-70</code>,
+<code>thor2/serve/src/unpin_gate.rs:643-660</code>). The quote is read
+from THOR's own record of attended prompts, written by the
+UserPromptSubmit hook, not from the transcript an assistant can append
+to (<code>thor2/serve/src/bin/serve/hook_session.rs:234-238</code>).</p>
+<p>The surface is Claude Code specific. Hook payload shapes, transcript
+reading, <code>CLAUDE_CONFIG_DIR</code> and the session kinds are all
+Claude Code's (<code>thor2/model/src/claude_dirs.rs</code>). The MCP
+server alone, published as an OCI image, gives another client the tools
+without the injection or the guard.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The refusal is honest about what it knows.</strong> A rule
+blocks only through a runnable check whose anchor resolves now, any
+error allows, and decay never reaches the guard's pools, so an agent
+cannot mark a rule into silence before the write it blocks
+(<code>absent_guard.rs:38-61</code>). The cost is under-enforcement by
+design: most notes cannot refuse, and the README says so.</p>
+<p><strong>A retraction does not stop re-assertion.</strong> The
+tombstone is a head on an id. The near-duplicate check compares against
+live items only (<code>duplicates.rs:104-112</code>), so the retracted
+text is accepted under a new id, and a <code>remember</code> on the
+retracted id itself makes it live again. Two committed tests assert both
+outcomes as intended
+(<code>thor2/mcp/tests/a_dispute_needs_a_reason.rs:182-222</code>,
+<code>:224-240</code>). Nothing keyed on the value records that it was
+rejected.</p>
+<p><strong>The pin gate guards the binding, not the text.</strong> A new
+pin needs the owner's witnessed words. Once a pin stands,
+<code>settle_pin_exceptions</code> returns at its first branch for a
+revise (<code>pins.rs:51-53</code>), and the revise path asks the owner
+only when an <code>owner-approval</code> rule is loosened, and applies
+the unpin gate only when the pin is removed
+(<code>tools_declare.rs:168-196</code>). The retract tool's description
+tells the agent to rewrite a pinned note's text with
+<code>revise</code>. The witness file is also guarded by a name match
+that the module calls <em>"Not airtight"</em>
+(<code>unpin_gate.rs:662-669</code>), and it lists every take-down for
+the owner instead.</p>
+<p><strong>The log is tamper-evident for content, not for
+authorship.</strong> Section 5 has the detail. <code>verify</code>
+checks the chain, a differential re-fold and both projections.</p>
+<p><strong>Privacy.</strong> Nothing deletes an event, and backups
+export the log to a git repository
+(<code>thor2/core/src/backup/export.rs</code>). A personal fact written
+by mistake can be retracted and stays in the log, in backups and on
+replicas. Secrets are refused on the way in and redacted from telemetry.
+A record of recent commands and replies is kept beside the memory unless
+switched off.</p>
+<p><strong>Marks withheld.</strong> <code>tombstone</code>: the
+rejection is keyed on the id, as above. <code>human_review</code>: the
+writes the agent cannot finish alone, a new pin and a loosened
+<code>owner-approval</code> rule, are refusals until the owner's
+witnessed words arrive, not a state a memory waits in. The pin's
+approval covers the binding, and the same agent may then rewrite the
+text. <code>trust_state</code>: the trial's <code>RuleProven</code>,
+<code>RuleWired</code> and <code>Note</code> say whether an item may
+refuse, and a <code>Note</code> is still served as true, so no recorded
+state withholds an item from being believed. The live check result is
+computed per call and stored nowhere.</p>
+<p><strong>Stale comment.</strong> <code>trial.rs:23-24</code> says
+<em>"Nothing writes a record yet: every caller of the write functions
+passes None"</em>. <code>TrialRecord::seal</code> is called from
+<code>thor2/serve/src/teeth/work_steps.rs:117</code>, and the write
+tools store the record.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The tree carries 5,088 <code>#[test]</code> and
+<code>#[tokio::test]</code> attributes in 509 test files. Integration
+tests drive the compiled binaries through real hook payloads in
+temporary homes. Structural tests grep the workspace: one
+<code>can_fire</code> decision, one decay threshold, a map in
+<code>ARCHITECTURE.md</code> that must match the files
+(<code>thor2/ops/tests/structure_gate.rs</code>). I ran none of
+them.</p>
+<p>Two negative cases on the injection path hold a populated pool and
+assert an exact result.
+<code>an_unresolvable_project_gets_the_global_tier_only</code> offers a
+global and a project-owned rule and asserts the ids are exactly
+<code>["g"]</code>
+(<code>thor2/serve/src/rank/tests/projects.rs:29-35</code>), and
+<code>with_no_current_project_only_global_always_items_are_served</code>
+does the same at session start
+(<code>thor2/serve/src/session_start/tests.rs:47-54</code>). Several
+single-item cases beside them
+(<code>another_projects_rule_never_reaches_this_projects_moment</code>)
+would pass on an empty pool, and their positive twins in the same file
+are what make them meaningful.</p>
+<p><code>docs/benchmark/README.md</code> reports two rounds on one
+project with Sonnet, 10 runs per arm. I recomputed from the committed
+CSVs with <code>awk</code>: <code>c01</code>, the unreinforced nylon
+kept off the page, succeeds in nine of ten runs with THOR and one of ten
+without; <code>c01c</code> succeeds in seven of its eight runs; the
+recall rerun's judge-correct mean is 17.80 against 11.60. Each matches
+the README. The README states its own limits: one author's project, no
+significance test, an answer key changed after a pilot, and a rerun
+chosen after the first result. The rig and scoring script are not in the
+tree (section 1).</p>
+<p>No paper is cited; a search for <code>arxiv</code>,
+<code>bibtex</code>, <code>@article</code> and <code>doi.org</code>
+returns only changelog prose about citations in answers.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Let a memory refuse only while it can prove itself.</strong>
+Attach a machine check to a rule, run it at the moment of the action,
+and treat a check that cannot run as no rule. Prose informs and never
+blocks.</li>
+<li><strong>Refuse a declaration you cannot honour.</strong> An anchor
+that matches nothing or a slot it can never win is a write error, not a
+stored row.</li>
+<li><strong>Make delivery an event.</strong> If served, marked and
+refused are rows in the same log, "declared but never delivered" is a
+query.</li>
+<li><strong>Turn a stale parent into a typed conflict carrying the
+current heads</strong>, instead of a silent branch.</li>
+<li><strong>Keep retirement out of enforcement.</strong> Noise marks may
+hide a note from the prompt; they must never disarm the rule that
+refuses the agent marking it.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A tombstone on the id.</strong> If "forget that" matters,
+key the rejection on the normalised value and check new writes against
+it, not only against live items.</li>
+<li><strong>Approving a binding and leaving the text open.</strong> An
+approval should cover the content it admits, or a later revise should
+reopen it.</li>
+<li><strong>Provenance outside the hash that decisions read.</strong>
+Either hash it or stop deciding on it.</li>
+<li><strong>Publishing a benchmark whose scorer is not
+committed.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer on Claude Code who has lost work to a rule
+the agent skipped, and who will write rules with checks bound to real
+files. It asks a lot: a mental model of five kinds, bindings, checks,
+disputes and a weekly evaluation, and a workspace whose size makes it
+something to install rather than fork. It is not a recall system for
+facts about a person, not multi-user, and not a place to put anything
+that must later be erased.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Should a retraction record the normalised text so a later
+<code>remember</code> of it is refused or at least named?</li>
+<li>Is it intended that a pinned note's text can be rewritten without
+the owner, given that the pin gate's own refusal says the start block is
+his?</li>
+<li>Should <code>actor</code> join the canonical hash, now that open
+points and disputes read it?</li>
+<li>Will the benchmark harness be published with the memory text
+removed?</li>
+<li>Not read for this report: <code>ops</code> (install, uninstall,
+doctor, backup push and the replica transport), <code>codeindex</code>,
+<code>library</code> beyond its module docs, the reply guard
+(<code>respond</code>), the judge transport, the weekly evaluation and
+filing validator, <code>route_probe</code>, <code>sweep</code> and the
+teeth trial's internals beyond their module docs. Claims about those
+rest on documentation.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>thor2/core/src/event_store/</code> (<code>schema.rs</code>,
+<code>event.rs</code>, <code>rows.rs</code>, <code>canonical.rs</code>,
+<code>append.rs</code>, <code>ingest.rs</code>),
+<code>thor2/core/src/auditor.rs</code>,
+<code>thor2/core/src/bin/verify.rs</code>,
+<code>thor2/serve/src/vectors.rs</code>.</li>
+<li><strong>Item model and gate:</strong>
+<code>thor2/model/src/item.rs</code>,
+<code>thor2/model/src/gate/</code>, <code>thor2/model/src/store/</code>
+(<code>declare.rs</code>, <code>duplicates.rs</code>,
+<code>revise.rs</code>, <code>retract.rs</code>,
+<code>disputes.rs</code>, <code>trial.rs</code>,
+<code>open_points.rs</code>, <code>validation.rs</code>).</li>
+<li><strong>Injection and ranking:</strong>
+<code>thor2/serve/src/rank.rs</code>, <code>session_start.rs</code>,
+<code>project.rs</code>, <code>decay.rs</code>,
+<code>thor2/serve/src/bin/serve/hook_*.rs</code>.</li>
+<li><strong>Enforcement:</strong>
+<code>thor2/serve/src/absent_guard.rs</code>,
+<code>unpin_gate.rs</code>, <code>capture.rs</code>,
+<code>teeth/at_write.rs</code>, <code>teeth/work_steps.rs</code>.</li>
+<li><strong>MCP:</strong> <code>thor2/mcp/src/tools_declare.rs</code>,
+<code>tools_standing.rs</code>, <code>tools_read.rs</code>,
+<code>tools_mark.rs</code>, <code>pins.rs</code>,
+<code>stamp.rs</code>.</li>
+<li><strong>Tests and benchmark:</strong>
+<code>thor2/serve/src/rank/tests/projects.rs</code>,
+<code>thor2/serve/src/session_start/tests.rs</code>,
+<code>thor2/core/src/event_store/tests/log_and_chain.rs</code>,
+<code>thor2/mcp/tests/a_dispute_needs_a_reason.rs</code>,
+<code>docs/benchmark/</code>.</li>
+<li><strong>Design documents:</strong> <code>thor2/CONTRACT.md</code>,
+<code>thor2/ARCHITECTURE.md</code>, <code>SECURITY.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the clone root at the pinned revision. Each pattern was
+first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'valid_from|valid_until|valid_at|bitemporal|bi-temporal'</code>
+— no match; control
+<code>git grep -c -i -E 'expires' -- thor2/model/src/item.rs</code> —
+4.</li>
+<li><code>grep -n -E 'pub (status|state|trust|verified|confidence)' thor2/model/src/item.rs</code>
+— no match; control
+<code>grep -c 'pub falsifier' thor2/model/src/item.rs</code> — 1.</li>
+<li><code>git grep -n -i -E 'DELETE FROM event([^_]|$)|UPDATE event ' -- '*.rs'</code>
+— five hits, all in test code (<code>ops/src/health/tests/</code>,
+<code>ops/tests/doctor_eval.rs</code>, the <code>#[cfg(test)]</code>
+module of <code>serve/src/status.rs</code>) and two quoted commands in
+<code>write_guard/tests/forms_and_replay.rs</code>; no production
+path.</li>
+<li><code>git grep -n -E 'MATCH[[:space:]]' -- '*.rs'</code> — 4: a
+comment in <code>core/src/event_store/fts.rs:59</code>, one test in
+<code>fts_integrity.rs:144</code>, the word MISMATCH in
+<code>cmd_status.rs:59</code>, and a comment in
+<code>lookup/ranking.rs:18</code>; no read path queries
+<code>event_fts</code>.</li>
+<li><code>git grep -n 'TrialRecord::seal\|::seal(' -- '*.rs'</code> —
+<code>serve/src/teeth/work_steps.rs:117</code> and the comment in
+<code>model/src/store/trial.rs:17</code>.</li>
+<li><code>grep -n -i 'pin' thor2/mcp/src/tools_declare.rs</code> — 13
+lines; the revise path consults the owner only through
+<code>owner_rule_go</code> and the unpin <code>judge</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org|CITATION'</code>
+— changelog and judge-transport prose only; no paper.</li>
+<li><code>git grep -il -E 'nworks3d|THOR-memory|memory-bible|thor-mcp'</code>
+in the atlas — no match;
+<code>git grep -n -i -E 'renamed|formerly|previously known' -- README.md CHANGELOG.md</code>
+in the clone — two unrelated uses.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/nworks3d/THOR-memory-bible-for-AI/commit/e177fe49ba0b1a8d2c8525ae2b8afbeb03a9ccab"><code class="commit-id" title="e177fe49ba0b1a8d2c8525ae2b8afbeb03a9ccab">e177fe49…</code></a>
+— first report, at e177fe4 (an unreleased commit after the 2.7.0
+changelog section, <em>"A filed evaluation report quiets the weekly ask
+until it has been checked"</em>, dated 9 December 2026). Three marks:
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>; <code>tombstone</code> and
+<code>human_review</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: one auto-run surface (<code>server.json</code>), two build
+scripts that execute at build time, <code>Cargo.toml</code> and
+<code>Cargo.lock</code> inside the cooldown, no unpinned surface. Read
+with <code>git grep</code> and <code>sed</code>; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

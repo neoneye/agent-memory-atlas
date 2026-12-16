@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1062 of 1063 screened at the report's current pin.**
+**Progress: 1063 of 1064 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 514 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 472 |
-| Repositories with build-time execution (`EXEC`) | 753 |
+| Repositories with an auto-run surface (`RUNS`) | 515 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 473 |
+| Repositories with build-time execution (`EXEC`) | 754 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -494,6 +494,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`termem`](../../content/systems/termem.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `server.json` |
 | [`textfold`](../../content/systems/textfold.md) | `.claude-plugin/`, `plugins/textfold/.claude-plugin/plugin.json`, `plugins/textfold/hooks/`, `plugins/textfold/hooks/hooks.json` |
 | [`the-librarian`](../../content/systems/the-librarian.md) | `.claude-plugin/`, `integrations/claude/.claude-plugin/plugin.json`, `integrations/claude/.mcp.json`, `integrations/claude/hooks/`, `integrations/claude/hooks/hooks.json` |
+| [`thor-memory-bible-for-ai`](../../content/systems/thor-memory-bible-for-ai.md) | `server.json` |
 | [`timps`](../../content/systems/timps.md) | `.devcontainer/devcontainer.json` |
 | [`titen`](../../content/systems/titen.md) | `.claude-plugin/`, `plugins/claude/titen-memory/.claude-plugin/plugin.json`, `plugins/claude/titen-memory/.mcp.json`, `server.json` |
 | [`token-optimizer`](../../content/systems/token-optimizer.md) | `.claude-plugin/`, `hooks/`, `hooks/hooks.json` |

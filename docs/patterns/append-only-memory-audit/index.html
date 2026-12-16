@@ -1602,6 +1602,20 @@ a guard refusal is appended with the rejected content
 (<code>packages/memory-core/src/server/routes.ts:123-157</code>), and
 the HMAC secret is stored beside the log, so the chain detects
 corruption rather than an editor with disk access.</p>
+<p><a href="../../systems/thor-memory-bible-for-ai/">THOR</a> makes the
+log the only truth and leaves authorship outside the hash. Every create,
+revise, retraction, resolve, delivery, mark and refusal is an
+<code>event</code> row whose <code>this_hash</code> is sha256 over the
+previous hash and a length-framed quad of kind, entity, parent and
+canonical body; the projections are written in the same transaction and
+rebuilt by <code>verify</code>
+(<code>thor2/core/src/event_store/schema.rs:13-26</code>,
+<code>thor2/core/src/event_store/canonical.rs:13-19</code>,
+<code>:58-71</code>). The canonical form excludes actor, session and
+lineage as <em>"never decision input"</em>
+(<code>canonical.rs:43-54</code>), while <code>open_points.rs:241</code>
+and <code>disputes.rs:59</code> decide on <code>actor</code>, so a
+rewritten actor passes the chain check.</p>
 <p><a href="../../systems/ljftwq-dev-agent-memory-engine/">Agent Memory
 Engine (ljftwq-dev)</a> seals the layer that does not change and logs
 none of the ones that do. Its letters table carries

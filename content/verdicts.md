@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1063 reports.**
+**This page covers all 1064 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9953,3 +9953,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, 2,146 lines of TypeScript, 40 commits from 25 August to 3 December 2026 by one main author and two contributors, 186 committed vitest cases run in CI on Node 20 and 22; the tool cases use a fake engine, the degraded-scan cases real files.
 - Study when: you are adding model-facing search over an existing transcript store and want the scope check to survive the index failing.
 - Do not copy when: you need memory that can be corrected or forgotten; this returns verbatim events and has no write path.
+
+### [`thor-memory-bible-for-ai`](../systems/thor-memory-bible-for-ai/)
+- Best idea: a rule may refuse an action only while its machine check resolves on disk at that moment; prose and unrunnable checks inform and never block.
+- Second idea: refuse a write that cannot be honoured (an anchor matching nothing, a binding that can never win a slot) and record every delivery, mark and refusal as an event in the same hash-chained log.
+- Biggest risk: a retraction is keyed on the id, so a fresh remember of the same text, under a new or the same id, is accepted, and committed tests assert both.
+- Second risk: the owner's witnessed approval covers adding a pin, while the agent may then rewrite the pinned note's text with a plain revise; actor sits outside the hash yet decides which open points count as THOR's own.
+- Most reusable component: `rank::select` with `project::applies_to` and the check-currency rule in `absent_guard` (thor2/serve/src/rank.rs, thor2/serve/src/absent_guard.rs).
+- Maturity impression: GPL-3.0-or-later; 240,259 lines of Rust in eight crates; 957 commits from 26 July to 9 December 2026 under one author name; 5,088 test attributes committed and a two-round benchmark committed as per-run CSVs whose scoring harness is gitignored.
+- Study when: you want memory that can stop a coding agent's wrong write rather than remind it, and need a model for when a stored rule is allowed to block.
+- Do not copy when: users must be able to make a rejected fact stay gone, or you need a small system; the core is wrapped in a weekly evaluation, judge transport and guards that make it an install, not a library.

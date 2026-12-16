@@ -1229,6 +1229,8 @@ a change event keyed on its id, and the same sentence can be written again.
 
 [Citadel](../../systems/citadel/) makes the correction a property of the corrector. A `supersedes` edge hides the older atom on every recall path, plaintext and sealed, but only while the superseding atom is live: the exclusion joins on its `expires_at`, and forgetting it deletes every edge it touches (`crates/citadel-mem/src/engine.rs:11061-11071`, `:12721-12725`). `mem_forget` on the correction, an expiry on it, or `mem_unlink` therefore returns the corrected value to recall, and a forgotten text remembered again is a new atom with nothing against it. A committed test pins the expiry half as intended (`crates/citadel-mem/src/engine_tests.rs:6930-6968`). Forgetting there destroys the key, so the erase is thorough and refuses nothing afterwards.
 
+[THOR](../../systems/thor-memory-bible-for-ai/) calls its retraction a tombstone and keys it on the id. `retract` appends a `fact_retracted` head whose body is `{"retracted": id, "reason": ...}`, and a revise citing it is refused (`thor2/model/src/store/retract.rs:340-352`, `thor2/core/src/event_store/append.rs:181-200`). The near-duplicate check reads live items only (`thor2/model/src/store/duplicates.rs:104-112`), and two committed tests assert that the same text comes back under a new id and that a remember on the retracted id makes it live again (`thor2/mcp/tests/a_dispute_needs_a_reason.rs:182-240`).
+
 ## Tests to require
 
 - **Run the laundering sequence**: reject a value, supersede the claim with a
