@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted TypeScript memory
+engine that stores signed evidence and quote-cited beliefs in one SQLite
+file, with standing, value-keyed tombstones and a hash-chained audit.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Cortex
+(MOCA) — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted TypeScript
+memory engine that stores signed evidence and quote-cited beliefs in one
+SQLite file, with standing, value-keyed tombstones and a hash-chained
+audit.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Cortex
+(MOCA) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted TypeScript
+memory engine that stores signed evidence and quote-cited beliefs in one
+SQLite file, with standing, value-keyed tombstones and a hash-chained
+audit.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Cortex (MOCA) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Cortex (MOCA)",
+      "description": "A self-hosted TypeScript memory engine that stores signed evidence and quote-cited beliefs in one SQLite file, with standing, value-keyed tombstones and a hash-chained audit.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A signed evidence-and-belief graph in one
+SQLite file, with value-keyed tombstones and a standing ladder</p>
+          <h1>Cortex (MOCA)</h1>
+          <p class="document-deck">A self-hosted TypeScript memory
+engine that stores signed evidence and quote-cited beliefs in one SQLite
+file, with standing, value-keyed tombstones and a hash-chained
+audit.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/mocaOS/cortex-app">
+              <span>Source</span>
+              <strong>mocaOS/cortex-app</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/mocaOS/cortex-app/commit/991c29996316bd6c5bc6357205ffbf31b369c5d3" title="991c29996316bd6c5bc6357205ffbf31b369c5d3">
+              <span>Analyzed revision</span>
+              <code>991c2999…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/mocaOS--cortex-app" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>mocaOS--cortex-app</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, byte-identical in native/cortexd/LICENSE and agreeing with
+every package.json; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>241,465
+lines of non-test TypeScript, 25,787 of Python and 17,746 of Rust; the
+memory core is packages/core/src (77,469 lines), of which engine.ts is
+23,881 and gateway.ts 1,792</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>932
+commits from 13 January to 14 December 2026 by two authors; v1 frozen at
+ced8620 on 26 October 2026, and v2.0.0 written in 386 commits by one
+author from 8 to 14 December 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>253
+test files and 189,495 lines of TypeScript tests, about 4,600 test( and
+it( calls by a grep; a 41-check conformance suite in evals/conformance
+where every negative case carries a positive control</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>6</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip is-present" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Cortex is a self-hosted memory engine for agent fleets, written in
+TypeScript on Bun or Node with one SQLite file as the store. It keeps
+immutable, signed <strong>evidence</strong> and <strong>beliefs</strong>
+that must quote that evidence byte for byte. A gateway gives each belief
+a standing from the scope's policy. <code>forget</code> cascades through
+derivations and leaves a value-keyed tombstone that every writer
+consults. The weakness is authority. The agent-facing servers sign as a
+human principal by default, and the daemon's MCP surface carries a
+conflict-resolution verb that promotes a belief to <code>accepted</code>
+under the curator key.</p>
+<p>The design is specified in documents <code>00</code> to
+<code>21</code> under <code>docs/v2/</code>, and the identifiers they
+name grep to implementations. Their test plan refers to this atlas's
+findings and stages
+(<code>docs/v2/08-ROADMAP-AND-BENCHMARKS.md:97</code>,
+<code>:104</code>, <code>:110</code>), and its thirteen-step deletion
+test follows the sequence on the <a href="../../benchmarks/">benchmarks
+page</a>. The v1 system, a five-container Neo4j stack per the README, is
+frozen at <code>ced8620</code>. This report reads v2.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p><strong>Evidence is what something said; a belief is what the scope
+holds.</strong> Evidence is never edited. Correcting it means recording
+new evidence and retracting the old
+(<code>docs/v2/02-RECORD-AND-DERIVATION-MODEL.md</code>, invariant E7).
+A belief cites one to 64 parents through <code>derived_from</code>, and
+each quote it carries must be an exact substring of the cited evidence
+(<code>packages/core/src/engine.ts:6021-6022</code>,
+<code>verifyQuotes</code>).</p>
+<p><strong>Standing is computed, then moved by named acts.</strong> On
+write the gateway counts distinct owners and distinct evidence roots
+across the claim group. A private scope accepts at once. A team scope
+accepts when either threshold is met. An org scope never goes past
+<code>corroborated</code> on its own
+(<code>packages/core/src/engine.ts:5818-5834</code>). A different live
+value under the same <code>claim_key</code> makes the group
+<code>contested</code>. From there:</p>
+<ul>
+<li><code>approveBelief</code> moves a belief to <code>accepted</code>,
+signed by a <code>human</code> or <code>curator</code> principal that is
+not the author and bound to the payload hash
+(<code>packages/core/src/engine.ts:6740-6775</code>).</li>
+<li><code>supersede</code> needs a later <code>valid_at</code>, marks
+the old row <code>superseded</code>, and closes its
+<code>invalid_at</code> and <code>expired_at</code>
+(<code>:6331-6337</code>).</li>
+<li><code>forget</code> marks the target <code>retracted</code>,
+retracts every descendant left with no live parent, withdraws any
+summary or community with one invalid parent, and tombstones the value
+(<code>:7096-7300</code>).</li>
+</ul>
+<p>Retracted and superseded beliefs leave live recall. Proposed,
+corroborated and contested beliefs stay in it, labelled with their
+standing, unless the caller sets <code>minStanding</code>
+(<code>:3840-3855</code>, <code>:13203</code>, <code>:12517</code>).</p>
+<p><strong>A tombstone is a ban on a value, not on a row.</strong> It is
+keyed on the SHA-256 of the folded text, so the same words cannot return
+through a new upload, a re-extraction, a rebuild or a sync bundle. The
+TTL prune uses <code>forget</code> for expired beliefs, so an expired
+belief's value is banned too
+(<code>packages/core/src/ttl-prune.ts:18-24</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A belief's standing is derived at write and moved by named acts; forget bans the value for every writer, and the conflict verb on the agent's MCP surface reaches accepted with the curator key</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A belief&#39;s standing is derived at write and moved by named acts; forget bans the value for every writer, and the conflict verb on the agent&#39;s MCP surface reaches accepted with the curator key
+flowchart TD
+  agent[&quot;Agent over MCP&lt;br/&gt;daemon signer:&lt;br/&gt;kind human by default&quot;]
+  agent --&gt; rec[&quot;cortex_record&lt;br/&gt;caller may set&lt;br/&gt;integrity, assertedBy&quot;]
+  rec --&gt; ts1{&quot;Value tombstoned&lt;br/&gt;in this scope?&quot;}
+  ts1 --&gt;|yes| refuse[&quot;tombstone_blocked&quot;]
+  ts1 --&gt;|no| ev[&quot;Evidence row&lt;br/&gt;signed, encrypted&quot;]
+  ev --&gt; asrt[&quot;cortex_assert&lt;br/&gt;quotes checked&lt;br/&gt;byte for byte&quot;]
+  asrt --&gt; ts2{&quot;Content or&lt;br/&gt;claim+value&lt;br/&gt;tombstoned?&quot;}
+  ts2 --&gt;|yes| refuse
+  ts2 --&gt;|no| st{&quot;Scope kind&lt;br/&gt;and support&quot;}
+  st --&gt;|&quot;private, or team&lt;br/&gt;threshold met&quot;| acc[&quot;accepted&quot;]
+  st --&gt;|&quot;org, or below&lt;br/&gt;threshold&quot;| prop[&quot;proposed /&lt;br/&gt;corroborated&quot;]
+  st --&gt;|&quot;another live value&lt;br/&gt;same claim_key&quot;| cont[&quot;contested&quot;]
+  prop --&gt;|&quot;POST /v1/approve&lt;br/&gt;curator token&quot;| acc
+  cont --&gt;|&quot;cortex_conflicts resolve&lt;br/&gt;write role, curator key&quot;| acc
+  acc --&gt; live[&quot;Live recall&lt;br/&gt;standing shown,&lt;br/&gt;minStanding optional&quot;]
+  prop --&gt; live
+  cont --&gt; live
+  acc --&gt;|&quot;cortex_forget&quot;| ret[&quot;retracted&lt;br/&gt;cascade, tombstone&quot;]
+  acc --&gt;|&quot;supersede,&lt;br/&gt;later valid_at&quot;| sup[&quot;superseded&lt;br/&gt;invalid_at closed&quot;]
+  ret --&gt; hist[&quot;Out of live recall;&lt;br/&gt;text kept in row&quot;]
+  sup --&gt; hist</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>A Bun workspace of twelve packages under <code>packages/</code>, five
+harness adapters, three apps and five demos. The memory is
+<code>packages/core</code>: <code>CortexEngine</code>
+(<code>engine.ts</code>), the <code>WriteGateway</code> that owns the
+schema and every mutation (<code>gateway.ts:1-5</code>), the enrichment
+store and the retrieval modules. The SQLite wrapper loads
+<code>bun:sqlite</code> or <code>node:sqlite</code> and opens WAL with a
+five-second busy timeout
+(<code>packages/core/src/sqlite.ts:156-183</code>,
+<code>:245-260</code>).</p>
+<p>Around it: <code>packages/cli</code> is the <code>cortex</code>
+command and the daemon (<code>server.ts</code>, 12,657 lines) with REST,
+an MCP endpoint and a curator UI. <code>packages/mcp</code> is a
+separate stdio and HTTP MCP server. <code>packages/worker</code> runs
+LLM enrichment and work orders. <code>packages/sync</code> and
+<code>packages/hub</code> exchange signed bundles between replicas.
+<code>native/cortexd</code> is a Rust engine with its own gateway, and
+<code>packages/storage-postgres</code> a Postgres adapter that no other
+package imports. Neither was read beyond a grep.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>cortex init</code> writes an Ed25519 identity and
+<code>~/.cortex/cortex.db</code>, and <code>cortex serve</code> binds
+<code>127.0.0.1:8787</code>, refusing a LAN address unless auth is
+enforced or <code>--insecure-bind</code> is given
+(<code>packages/cli/src/commands.ts:3544-3560</code>). Tier A needs no
+key and no network: a deterministic embedder and a CPU reranker. Tiers B
+to D add a reranker endpoint, neural embeddings, and an LLM for
+extraction. The store is SQLite. Evidence payloads are ciphertext by
+default, so it is not repairable by hand without the engine.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>recordFromPayload</code>
+(<code>packages/cli/src/server.ts:937-1024</code>) builds an
+<code>EvidenceInput</code> and calls <code>engine.recordEvidence</code>
+(<code>packages/core/src/engine.ts:4893</code>). That checks the
+tombstone (<code>:4905-4912</code>), sets integrity from the caller's
+argument or the signer's kind (<code>:4931-4932</code>), optionally
+screens for injection, encrypts, embeds, and inside one transaction
+inserts the row, auto entity links, the key row and an
+<code>evidence.record</code> audit entry (<code>:5012-5040</code>).</p>
+<p><strong>Assertion.</strong> <code>assertBelief</code>
+(<code>:5964-5973</code>) calls <code>prepareBeliefAssertion</code>
+(<code>:5983-6230</code>): the model-authority guard, scope model and
+endpoint allowlists, parent resolution, quote verification, both
+tombstone checks, the claim group, supersede or contest targets,
+optional implicit-conflict detection by a decision model, then standing.
+<code>commitValidatedBelief</code> writes the row, derivations, FTS,
+vector, entity links and audit, and marks superseded or contested
+siblings (<code>:6331-6352</code>).</p>
+<p><strong>Retrieval.</strong> <code>recall</code>
+(<code>:11672-11695</code>) resolves the scope list and calls
+<code>recallSingleScope</code> or <code>recallAcrossScopes</code>.
+Visibility maps are built from <code>WHERE scope_id = ?</code>
+(<code>:3738-3752</code>, <code>:3773-3786</code>) and filtered by
+status, standing, <code>minStanding</code> and the as-of clocks
+(<code>:13160-13205</code>).</p>
+<p><strong>Correction.</strong> <code>forget</code>
+(<code>:7096-7300</code>), <code>supersedeEvidence</code>
+(<code>:7531</code>), <code>approveBelief</code> (<code>:6740</code>),
+<code>resolveScopeConflict</code>
+(<code>packages/core/src/conflicts-timeline.ts:476-571</code>), and
+<code>pruneExpiredRecords</code> in <code>ttl-prune.ts</code>, which
+mutates only through <code>forget</code> and
+<code>supersedeEvidence</code>.</p>
+<p><strong>Background.</strong> The daemon ticks connector and git sync
+every minute and enriches changed sources
+(<code>packages/cli/src/server.ts:12551-12620</code>). The enricher
+writes beliefs through <code>engine.assertBeliefBatch</code>
+(<code>packages/worker/src/enricher.ts:4594</code>), which runs the same
+preparation per item
+(<code>packages/core/src/engine.ts:6612</code>).</p>
+<p><strong>Agent surfaces.</strong> The daemon's MCP tool list
+(<code>packages/cli/src/server.ts:6732</code>) and dispatcher
+(<code>:7261</code>), with roles in
+<code>packages/cli/src/auth.ts:214-242</code>. The stdio server's eight
+tools are in <code>packages/mcp/src/tools.ts:604-1720</code>.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The schema is one DDL string in
+<code>packages/core/src/gateway.ts:166-621</code>.</p>
+<ul>
+<li><strong><code>evidence</code></strong> (<code>:187-211</code>):
+<code>content_hash</code>, <code>content</code> (null when encrypted),
+<code>source_uri</code>, <code>source_class</code>,
+<code>recorded_by</code>, <code>asserted_by</code>,
+<code>retrieved_at</code>, <code>valid_at</code>,
+<code>recorded_at</code>, <code>expired_at</code>, <code>status</code>,
+<code>integrity</code>, <code>crypto_shred</code>, <code>key_id</code>,
+<code>signature</code>, <code>seq</code>, unique per scope and seq.</li>
+<li><strong><code>beliefs</code></strong> (<code>:248-278</code>):
+<code>claim_key</code>, <code>content</code>,
+<code>normalized_claim</code>, <code>integrity</code>,
+<code>standing</code>, author and owner principal, builder model and
+endpoint, the four time columns (<code>:263-266</code>),
+<code>superseded_by</code>, <code>payload_hash</code>,
+<code>signature</code>, and <code>signed_invalid_at</code> so a
+supersede does not break the signature check.</li>
+<li><strong><code>derivations</code></strong>: child, parent,
+<code>edge_strength</code> strict or weak, and
+<code>attached_after_sign</code> for support added after signing.</li>
+<li><strong><code>tombstones</code></strong> (<code>:414-425</code>):
+<code>value_hash</code>, <code>target_id</code>, <code>reason</code>,
+<code>signed_by</code>, <code>signature</code>,
+<code>UNIQUE(scope_id, value_hash)</code>.</li>
+<li><strong><code>audit_log</code></strong> (<code>:428-440</code>):
+<code>prev_hash</code>, <code>entry_hash UNIQUE</code>,
+<code>signature</code>, <code>signed_by</code>, twenty entry types
+(<code>packages/core/src/types.ts:367-387</code>).</li>
+<li><strong><code>principals</code></strong> (<code>:176-185</code>)
+holds <code>private_key_pem</code> beside the public key, and
+<strong><code>encryption_keys</code></strong> holds each evidence row's
+AES key.</li>
+</ul>
+<p>Scopes are <code>private</code>, <code>team</code> or
+<code>org</code>, each with a policy of
+<code>minDistinctPrincipals</code>,
+<code>minDistinctEvidenceRoots</code>, <code>requireHumanApproval</code>
+and <code>autoAcceptCorroborated</code>. A principal is
+<code>human</code>, <code>agent</code>, <code>curator</code> or
+<code>service</code>, with an optional owner so five agents under one
+person count once.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Recall fuses FTS5 BM25 over <code>evidence_fts</code> and
+<code>belief_fts</code>, binary and int8 vector search over the
+<code>vectors</code> table through an in-memory index, and personalised
+PageRank over the entity graph, then optionally reranks. The recall path
+in <code>engine.ts</code> runs from about line 11,600 to 21,600 and was
+read for visibility, standing and scope only. Untrusted evidence is
+excluded from graph bridging and claim verification (<code>:9354</code>,
+<code>:12433</code>) and down-weighted elsewhere. Contested beliefs lose
+0.05 in one scoring branch (<code>:16892</code>) and their opposing
+siblings are pulled into the result set together
+(<code>:18771-18820</code>).</p>
+<p>The response is <code>ok</code> or <code>nothing_known</code> with a
+machine-readable abstention reason
+(<code>packages/core/src/types.ts:799-811</code>). The stdio server
+fences recall as data in a <code>cortex_data_only</code> tag
+(<code>packages/mcp/src/wire.ts:31-34</code>), with <code>k</code> 10
+and <code>max_tokens</code> 4,000 by default
+(<code>packages/mcp/src/handlers.ts:684-685</code>). Multi-scope recall
+clips an omitted or <code>*</code> scope to the caller's allowlist.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are synchronous on the caller's request. Evidence is embedded
+before the transaction (<code>packages/core/src/engine.ts:5009</code>),
+so at Tier A a write costs a local hash embedding and one SQLite
+transaction, and is retrievable on commit. Tier D enrichment runs after
+the write in the background, so LLM-extracted beliefs lag their evidence
+by one enrichment pass.</p>
+<p>Deduplication is by identity. An <code>add</code> by the same author
+with the same normalised value, or a near-duplicate paraphrase by a
+zero-LLM test, joins the existing row instead of minting a second
+(<code>:6043-6076</code>). A different author mints its own row, because
+support counts owners.</p>
+<p>The daemon's one timer drives sync and enrichment of changed sources
+(<code>packages/cli/src/server.ts:12618</code>); no pass rewrites the
+whole store on a schedule. <code>rebuildFromEvidence</code> re-derives
+FTS, vectors and the auto-graph for a scope and retracts anything a
+tombstone now covers (<code>:7689</code>, <code>:7727</code>,
+<code>:7773-7779</code>). Its one caller outside tests is the embedded
+SDK (<code>packages/sdk/src/local.ts:712</code>); no CLI command or
+daemon route reaches it.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Tier A writes block on no model. Tier D extraction is LLM-priced per
+changed chunk. Per-turn injection is bounded by <code>k</code> and
+<code>max_tokens</code>. The committed tier results,
+<code>evals/tier-ladder/results/tier-comparison.md</code>, report Tier A
+query p50 at 42.9 ms and Tier D at 1,231.7 ms; I did not re-run
+them.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The daemon's MCP endpoint lists 23 tools
+(<code>packages/cli/src/server.ts:6732-7258</code>). It includes
+<code>cortex_record</code>, <code>cortex_assert</code>,
+<code>cortex_forget</code>, <code>cortex_archive</code>,
+<code>cortex_prune</code> and <code>cortex_conflicts</code>, whose
+<code>resolve</code> action needs the same <code>write</code> role as
+<code>cortex_assert</code> (<code>packages/cli/src/auth.ts:224</code>,
+<code>:237</code>). The stdio server <code>cortex-mcp</code>, which
+<code>cortex install</code> wires as the local fallback
+(<code>packages/cli/src/installer.ts:48</code>), carries eight. The Pi
+and OpenCode adapters embed the engine, sign as an <code>agent</code>
+principal (<code>packages/adapters/pi/src/extension.ts:1250</code>), and
+hook session start, turn end and compaction (<code>:334-350</code>). The
+shipped skill documents <code>cortex_conflicts resolve</code> for the
+agent (<code>apps/skills-portal/public/cortex/SKILL.md:611</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The approval the agent can reach.</strong>
+<code>cortex_conflicts</code> with <code>action: "resolve"</code> calls
+<code>resolveConflictFromPayload</code>, which signs with the curator
+keypair the daemon always loads
+(<code>packages/cli/src/server.ts:10796</code>,
+<code>packages/cli/src/commands.ts:3567-3577</code>).
+<code>accept_winner</code> retracts the other sides and runs
+<code>approveBelief</code> on the winner with that key
+(<code>packages/core/src/conflicts-timeline.ts:531-551</code>). A
+committed test calls it over <code>/mcp</code> and asserts the winner's
+standing is <code>accepted</code>
+(<code>evals/e2e/test/wave32-connectors-governance-e2e.test.ts:2929-2973</code>).
+An agent that writes a second value under a claim key can promote
+it.</p>
+<p><strong><code>POST /v1/approve</code> without a token.</strong> The
+route is dispatched before API key authentication
+(<code>packages/cli/src/server.ts:11182-11193</code>). With
+<code>CORTEX_CURATOR_TOKEN</code> set it compares a separate secret.
+Without it, it accepts any request whose body names the curator id,
+<code>human:curator</code> by default (<code>:5698-5719</code>,
+<code>packages/cli/src/commands.ts:3567</code>).</p>
+<p><strong>The agent is a human by default.</strong>
+<code>loadOrCreateIdentity</code> defaults <code>kind</code> to
+<code>human</code> (<code>packages/cli/src/identity.ts:184</code>), the
+daemon signs every MCP and REST call with that identity
+(<code>packages/cli/src/commands.ts:3574</code>), and the stdio server
+signs with the first principal by id or a new <code>human</code> one
+(<code>packages/mcp/src/cli.ts:95-107</code>). The check that refuses an
+agent's claim of human authority keys on the signer's kind
+(<code>packages/core/src/engine.ts:4246-4248</code>,
+<code>:5994-5999</code>), so it is not reached on either server unless
+the operator sets <code>CORTEX_PRINCIPAL_KIND</code>. Evidence then
+defaults to <code>verified_internal</code> rather than
+<code>agent_derived</code> (<code>:4931-4932</code>).</p>
+<p><strong>Integrity and asserter are arguments.</strong>
+<code>recordFromPayload</code> passes a caller's <code>integrity</code>,
+including <code>trusted_human</code>, and a caller's
+<code>assertedBy</code> straight to the engine
+(<code>packages/cli/src/server.ts:970-979</code>, <code>:993</code>).
+<code>trusted_human</code> skips the injection screen
+(<code>engine.ts:4935-4939</code>). The source-class ceilings in
+<code>docs/v2/02-RECORD-AND-DERIVATION-MODEL.md</code> §2.3 are not
+applied in <code>recordEvidence</code>.</p>
+<p><strong>Keys beside the data.</strong> Each principal's private key,
+the curator's included once <code>cortex serve</code> registers it, is
+stored in <code>principals</code>
+(<code>packages/core/src/gateway.ts:176-185</code>,
+<code>:845-861</code>). Signatures prove the rows were not edited
+outside the engine. They do not prove which person acted. Crypto-shred
+deletes the key row from the same file (<code>:1262-1268</code>), and
+nothing in <code>packages/core/src</code> or
+<code>packages/cli/src</code> sets <code>secure_delete</code> or runs
+<code>VACUUM</code>.</p>
+<p><strong>A policy flag the ladder does not read.</strong>
+<code>requireHumanApproval</code> is stored per scope and forced true
+for <code>org</code>
+(<code>packages/core/src/engine.ts:4015-4016</code>), and the
+pending-approval listings filter on it
+(<code>packages/mcp/src/handlers.ts:2205</code>).
+<code>computeGroupStanding</code> branches on <code>scope.kind</code>
+instead (<code>engine.ts:5825-5831</code>), so a <code>team</code> scope
+created with the flag set still reaches <code>accepted</code> once a
+threshold is met. The specification's
+<code>autoAcceptCorroborated</code> has no implementation.</p>
+<p><strong>What forget leaves.</strong> Forgetting evidence nulls its
+payload and key, but a retracted belief keeps its <code>content</code>
+and its quotes in <code>metadata_json</code>
+(<code>packages/core/src/engine.ts:7170-7187</code>). The deletion suite
+says so: step 9 counts <em>"retracted audit bodies retained for
+tombstone reconciliation"</em> in sync bundles
+(<code>evals/conformance/src/deletion-13.ts:266-270</code>,
+<code>:286</code>).</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific. <code>evals/conformance</code> runs
+13 deletion steps, 20 acceptance tests and 8 poisoning tests; each
+negative is paired with a control, and the runner fails unless every
+control passes
+(<code>evals/conformance/test/conformance.test.ts:9-19</code>). The
+deletion steps are non-vacuous: step 4 requires the target absent and
+its twin present in the same scope
+(<code>evals/conformance/src/deletion-13.ts:159-171</code>).</p>
+<p>What the suite does not cover is the authority gap in section 9. The
+poisoning case <code>poison.off_agent_approval_enforced</code> calls
+<code>engine.approveBelief</code> with an agent keypair and expects
+refusal (<code>evals/conformance/src/poisoning.ts:283-320</code>); it
+never goes through the daemon, where the signer is human and conflict
+resolution holds the curator key. The leak scan in the deletion suite
+reads live rows only, because <code>listBeliefs</code> excludes
+retracted rows by default
+(<code>evals/conformance/src/_harness.ts:257-268</code>). Step 9's
+control is an <code>or</code> of recall and a Markdown export
+(<code>deletion-13.ts:287-288</code>).</p>
+<p>The README's tier table and BEIR, LongMemEval and MuSiQue figures
+come from committed runner output under
+<code>evals/tier-ladder/results/</code> and
+<code>evals/benchmarks</code>. I read the README's claims and the result
+file's existence, not the runs.
+<code>docs/v2/01-VISION-AND-COMPETITION.md:84-93</code> cites arXiv
+papers as design inputs; no paper about Cortex itself is in the
+tree.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Ban the value, not the row,</strong> and check the ban in
+every writer: upload, assertion, LLM batch, rebuild and replica import.
+Fold case, accents, homoglyphs and punctuation before hashing.</li>
+<li><strong>Require quotes to be exact substrings of cited
+evidence</strong> at the write door. It is cheap and it stops
+paraphrased provenance.</li>
+<li><strong>Withdraw a derived belief only when it loses its last live
+support,</strong> and withdraw any summary with one invalid parent.
+Queue a rebuild instead of editing.</li>
+<li><strong>Count owners, not agents, and evidence roots, not
+chunks,</strong> before raising standing.</li>
+<li><strong>Pair every absence test with a twin that must
+survive.</strong></li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An approval verb on the agent's tool surface under another
+name.</strong> Conflict resolution that promotes the winner is an
+approval.</li>
+<li><strong>Deriving authority from the key the server holds.</strong>
+If the agent's calls are signed by the server's identity, the server's
+kind is the agent's kind. Default it to <code>agent</code>, or bind kind
+to the credential.</li>
+<li><strong>Trust levels as request fields.</strong> Compute integrity
+from the source and the recorder; accept only a request to lower
+it.</li>
+<li><strong>Private keys in the store they sign.</strong> Then the
+signature records only that the engine wrote the row.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This is a governed knowledge graph for a team or an institution that
+has an operator able to run a daemon, mint scoped keys, set a curator
+token and choose principal kinds. With that configuration done, the
+standing ladder, tombstones and cascade are among the most complete in
+reach of one SQLite file. With defaults, one developer gets a private
+scope where everything is accepted at write and the governance machinery
+is idle. Anyone who needs the human approval to bind an autonomous agent
+should remove <code>cortex_conflicts</code> from the agent's surface
+before relying on it.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>cortex_conflicts resolve</code> meant to be on the agent
+surface, or is it an operator tool that inherited the <code>write</code>
+rung?</li>
+<li>Should <code>cortex serve</code> refuse to start without
+<code>CORTEX_CURATOR_TOKEN</code> when any team or org scope requires
+human approval?</li>
+<li>Is the <code>human</code> default for the daemon identity deliberate
+for single-user installs, and would <code>agent</code> break the
+private-scope flow?</li>
+<li>Does <code>native/cortexd</code> carry the same authority rules, and
+is it on any shipped path?</li>
+<li>Will retracted belief bodies be redacted once a deletion certificate
+is issued, or are they needed for signature verification
+indefinitely?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>packages/core/src/gateway.ts</code>,
+<code>packages/core/src/sqlite.ts</code>,
+<code>packages/core/src/types.ts</code>,
+<code>packages/core/src/crypto.ts</code>.</li>
+<li><strong>Write path:</strong>
+<code>packages/core/src/engine.ts</code> (<code>recordEvidence</code>,
+<code>assertBelief</code>, <code>prepareBeliefAssertion</code>,
+<code>computeGroupStanding</code>),
+<code>packages/cli/src/server.ts</code> (<code>recordFromPayload</code>,
+<code>assertFromPayload</code>).</li>
+<li><strong>Correction:</strong> <code>engine.ts</code>
+(<code>forget</code>, <code>approveBelief</code>,
+<code>rebuildFromEvidence</code>),
+<code>packages/core/src/conflicts-timeline.ts</code>,
+<code>packages/core/src/ttl-prune.ts</code>.</li>
+<li><strong>Retrieval:</strong> <code>engine.ts</code>
+(<code>recall</code>, visibility maps, <code>standingAllowed</code>,
+<code>temporalBeliefOk</code>),
+<code>packages/mcp/src/wire.ts</code>.</li>
+<li><strong>Authority:</strong> <code>packages/cli/src/auth.ts</code>,
+<code>packages/cli/src/identity.ts</code>,
+<code>packages/cli/src/commands.ts</code> (<code>openCliContext</code>,
+serve, <code>commandApprove</code>),
+<code>packages/mcp/src/cli.ts</code>.</li>
+<li><strong>Agent surfaces:</strong>
+<code>packages/mcp/src/tools.ts</code>,
+<code>packages/mcp/src/handlers.ts</code>,
+<code>packages/adapters/pi/src/extension.ts</code>,
+<code>apps/skills-portal/public/cortex/SKILL.md</code>.</li>
+<li><strong>Tests:</strong> <code>evals/conformance/src/*</code>,
+<code>evals/conformance/test/conformance.test.ts</code>,
+<code>packages/core/test/core.test.ts</code>,
+<code>evals/e2e/test/wave32-connectors-governance-e2e.test.ts</code>.</li>
+<li><strong>Not read:</strong> <code>native/cortexd</code>,
+<code>packages/hub</code>, <code>packages/sync</code>,
+<code>packages/storage-postgres</code>, connectors, feeders and parsers,
+the apps and demos, the Python SDK and Hermes adapter, and most of the
+recall pipeline in <code>engine.ts</code> beyond visibility, scope and
+standing.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run at the tree root of the pinned checkout. Each pattern was first
+run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E '(UPDATE|DELETE FROM) +audit_log' -- .</code>
+— test files only, plus <code>native/cortexd/src/gateway.rs:2696</code>
+inside <code>mod tests</code> (opened at <code>:2553-2554</code>);
+control <code>git grep -n -i -E 'INTO +audit_log' -- .</code> matches
+<code>packages/core/src/gateway.ts:952</code>.</li>
+<li><code>git grep -n -E 'standing === "(proposed|corroborated)"|standing = .(proposed|corroborated).' -- packages/core/src</code>
+— no match; control
+<code>git grep -c -E 'standing === "retracted"' -- packages/core/src/engine.ts</code>
+— 5.</li>
+<li><code>git grep -n -E 'approveBelief\(' -- packages/mcp/src packages/cli/src/server.ts</code>
+— one hit, <code>server.ts:5754</code>, the <code>/v1/approve</code>
+handler; the conflict path reaches it through
+<code>conflicts-timeline.ts:549</code>.</li>
+<li><code>git grep -n 'CORTEX_PRINCIPAL_KIND' -- .</code> —
+<code>commands.ts:495</code>, <code>:556</code>, two tests and
+<code>apps/docs/pages/reference/configuration.mdx:24</code>, which gives
+the default as <code>human</code>; no skill or installer sets it.</li>
+<li><code>git grep -n -E 'autoAcceptCorroborated' -- . ':!*.md' ':!*.mdx'</code>
+— no match; control
+<code>git grep -c -E 'requireHumanApproval' -- packages/core/src/engine.ts</code>
+— 10.</li>
+<li><code>git grep -n -i -E 'secure_delete|VACUUM' -- packages/core/src packages/cli/src</code>
+— only the write-keyword list in
+<code>packages/core/src/sqlite.ts:84</code>, <code>:106</code>.</li>
+<li><code>git grep -n -E 'cortex-storage-postgres' -- . ':!packages/storage-postgres'</code>
+— documentation pages only, no <code>package.json</code> or import;
+control
+<code>git grep -l 'cortex-core' -- 'packages/*/package.json'</code>
+matches.</li>
+<li><code>git grep -n -E 'rebuildFromEvidence' -- packages ':!*.test.ts' ':!*.md'</code>
+— the definition at <code>engine.ts:7689</code>, doc comments, and
+<code>packages/sdk/src/local.ts:712</code>; control
+<code>git grep -n -E 'forgetBySourcePrefix' -- packages/cli/src</code>
+matches.</li>
+<li><code>git grep -n -E 'tombstoneForValue|findTombstone|tombstoneForTarget' -- packages ':!*.test.ts'</code>
+— 32 hits: the definitions in <code>gateway.ts</code>, consumers in
+<code>engine.ts</code>, <code>importers.ts</code>,
+<code>importers-ecosystem.ts</code>, <code>knowledge-pages.ts</code> and
+<code>skill-compiler.ts</code>, and a leak check in
+<code>storage-postgres/src/adapter.ts</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/mocaOS/cortex-app/commit/991c29996316bd6c5bc6357205ffbf31b369c5d3"><code class="commit-id" title="991c29996316bd6c5bc6357205ffbf31b369c5d3">991c2999…</code></a>
+— first report, at <code>991c299</code> (a README rewrite three days
+after the 2.0.0 release commit, dated 14 December 2026). Six marks;
+<code>human_review</code> withheld because
+<code>cortex_conflicts resolve</code> promotes a belief with the curator
+key from the agent's MCP surface (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading from a blobless clone: no auto-run surface or build-time
+execution reported, and fourteen <code>package.json</code> files and
+<code>bun.lock</code> inside the cooldown. Read only; nothing installed,
+built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

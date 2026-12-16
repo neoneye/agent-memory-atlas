@@ -973,6 +973,20 @@ calls itself <em>"not a shell security boundary"</em>, and has tests
 recording its gaps (<code>pkg/cli/cmd_hook.go:111-112</code>,
 <code>pkg/cli/cmd_hook_test.go:66-67</code>). When two doors share one
 credential, cap the credential, not the door.</p>
+<p><a href="../../systems/cortex-app/">Cortex (MOCA)</a> builds one door
+for every mutation and lets the caller say who it is.
+<code>WriteGateway</code> owns the schema, and every evidence and belief
+write checks quotes, tombstones and scope policy before a row lands
+(<code>packages/core/src/gateway.ts:1-5</code>,
+<code>packages/core/src/engine.ts:5983-6230</code>). The check that
+stops an agent claiming human authority keys on the signer's kind
+(<code>engine.ts:5994-5999</code>). The daemon signs every MCP call with
+an identity whose kind defaults to <code>human</code>
+(<code>packages/cli/src/identity.ts:184</code>,
+<code>packages/cli/src/commands.ts:3574</code>), and the record route
+passes a caller's <code>integrity</code> and <code>assertedBy</code>
+through (<code>packages/cli/src/server.ts:970-979</code>). A gateway is
+only as strict as the identity it is handed.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Exercise every adapter against the same invariant suite.</li>

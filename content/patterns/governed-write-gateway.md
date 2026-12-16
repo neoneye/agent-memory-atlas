@@ -372,6 +372,8 @@ runtime's own rules, does not.
 
 [Tapper](../../systems/tapper/) builds its gateway as a cap on the agent's surface and leaves a second surface uncapped by design. MCP calls carry the session's pinned flight, which is checked against the keg before it opens and sent to the hub as a header (`pkg/tapper/tap.go:240-249`, `pkg/keg/keg_remote.go:214-218`). CLI commands set `BypassFlightRestrictions` on every call, and tests pin a read outside the cover and a write above a viewer cap (`pkg/cli/keg_target_flags.go:24-27`, `pkg/cli/cmd_root_flags_test.go:75-96`). The fence is `tapper-guard`, a PreToolUse hook that parses shell strings, calls itself *"not a shell security boundary"*, and has tests recording its gaps (`pkg/cli/cmd_hook.go:111-112`, `pkg/cli/cmd_hook_test.go:66-67`). When two doors share one credential, cap the credential, not the door.
 
+[Cortex (MOCA)](../../systems/cortex-app/) builds one door for every mutation and lets the caller say who it is. `WriteGateway` owns the schema, and every evidence and belief write checks quotes, tombstones and scope policy before a row lands (`packages/core/src/gateway.ts:1-5`, `packages/core/src/engine.ts:5983-6230`). The check that stops an agent claiming human authority keys on the signer's kind (`engine.ts:5994-5999`). The daemon signs every MCP call with an identity whose kind defaults to `human` (`packages/cli/src/identity.ts:184`, `packages/cli/src/commands.ts:3574`), and the record route passes a caller's `integrity` and `assertedBy` through (`packages/cli/src/server.ts:970-979`). A gateway is only as strict as the identity it is handed.
+
 ## Tests to require
 
 - Exercise every adapter against the same invariant suite.

@@ -408,6 +408,8 @@ wired: the row changes status and the losing edge is still served
 
 [Obsidian CLI Memory Bank](../../systems/obsidian-cli-memory-bank-skill/) detects a possible reversal only at question time and leaves the disposition to the agent reading it. `obmem ask` reads the notes that match a question, then lists the `Decisions.md` entries recorded after each run note it read, the next three runs plus later ones on the same subject within seven days, under *"check none replaces the answer above"* (`scripts/obsidian_memory.py:3761-3819`, `:3893`). Nothing is written back: the earlier decision keeps its place in the register and in the distilled notes' capped lists, and the prompt hook, which does not call `ask`, serves it without the check.
 
+[Cortex (MOCA)](../../systems/cortex-app/) resolves a conflict as a signed act and puts the act on the agent's surface. A second live value under a `claim_key` marks the group `contested`, and `resolveScopeConflict` either retracts every side or retracts the losers and approves the winner (`packages/core/src/conflicts-timeline.ts:476-571`). The daemon signs it with the curator keypair and exposes it as `cortex_conflicts` `resolve`, on the same `write` rung as assertion (`packages/cli/src/server.ts:10796`, `packages/cli/src/auth.ts:237`). A committed test resolves over `/mcp` and asserts the winner is `accepted` (`evals/e2e/test/wave32-connectors-governance-e2e.test.ts:2929-2973`). Resolution is accountable, and the agent that contested can also settle it.
+
 ## Tests to require
 
 - Detect a contradiction, resolve it every available way, and assert retrieval

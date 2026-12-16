@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1034 reports.**
+**This page covers all 1035 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9663,3 +9663,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0; 57,329 lines of Python in 220 modules, 229 commits from 23 May to 29 September 2026, version 0.0.12 marked alpha; 101 test files with 768 test functions, mostly parametrised over both stores, not run for this report. No paper and no retrieval benchmark. Five marks: `trust_state` on the candidate table, `bitemporal` on facts, `scope_enforced` and `negative_eval` on the record read path, `audit_log` on the changefeed.
 - Study when: you need temporal facts whose correction keeps both what was true and what was believed, or a typed, model-free store whose behaviour you can test against two backends.
 - Do not copy when: you want extraction, ranking or a review workflow that holds without host code, or the record store's as-of reads must survive correction.
+
+### [`cortex-app`](../systems/cortex-app/)
+- Best idea: A value-keyed tombstone, folded for case, accents, homoglyphs and punctuation, that every writer consults: upload, assertion, the LLM enricher's batch, rebuild and replica import.
+- Second idea: Retraction withdraws only the beliefs left with no live parent, withdraws any summary with one invalid parent, and queues a rebuild instead of editing.
+- Biggest risk: The agent's MCP surface holds `cortex_conflicts resolve`, which promotes a contested belief to `accepted` under the curator key, and a committed test asserts it does.
+- Second risk: The daemon and stdio MCP sign agent calls as a `human` principal by default and accept a caller's evidence `integrity`, so the model-authority check is not reached; retracted belief text and quotes stay in plaintext.
+- Most reusable component: `packages/core/src/crypto.ts` `normalizeValueText` with `WriteGateway.insertTombstone` and `tombstoneForValue`, a value ban that lifts out whole.
+- Maturity impression: Apache-2.0; 241,465 lines of TypeScript outside tests plus Python and Rust; 932 commits from 13 January to 14 December 2026, v2.0.0 written in 386 of them from 8 December; 253 test files and a 41-check conformance suite with positive controls; benchmark figures are committed runner output.
+- Study when: You need "forget this" to hold against re-upload, re-extraction, rebuild and sync, or a deletion test whose negatives cannot pass on an empty store.
+- Do not copy when: The human approval must bind an autonomous agent without an operator removing verbs and setting principal kinds, or deleted belief text must not remain in the store.
