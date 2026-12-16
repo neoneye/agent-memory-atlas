@@ -633,6 +633,22 @@ it (<code>source/pcs/memory_formation.py:944</code>,
 the corrected value, since the protection is keyed on the record.
 <strong>Protecting the corrected record is not the same as protecting
 the correction.</strong></p>
+<p><strong><a href="../../systems/brainstem-mcp/">brainstem-mcp</a>
+shares the person's editor with the agent for notes and withholds it for
+the agent's own rules.</strong> Claude and the owner write the same
+Obsidian files, and a read's content hash passed back as
+<code>expectedHash</code> turns the agent's stale write into
+<code>CONFLICT</code> instead of overwriting the person's edit, though
+the guard is optional (<code>src/storage/write-gate.ts:63-80</code>).
+The instructions sent to every connection live in
+<code>_brainstem/instructions.md</code>, which the owner edits in
+Obsidian and which the path policy refuses to every tool by any spelling
+or link (<code>src/vault/instructions.ts:124-175</code>,
+<code>src/storage/path-policy.ts:11-34</code>). With no instructions
+written, the defaults tell the model to draft them and ask the owner to
+paste the text in. Nothing records which lines of a note the agent
+wrote. <strong>The file that steers every session is the one an agent
+should be able to propose and never write.</strong></p>
 <h2 id="tests-to-write-first">Tests to write first</h2>
 <ul>
 <li>Edit a unit, then run the automatic pass, and assert the edit

@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A single-user MCP server that
+gives Claude read and write access to an Obsidian vault, with
+hash-guarded writes and owner-only standing instructions.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="brainstem-mcp — Agent Memory Atlas">
+    <meta property="og:description" content="A single-user MCP server
+that gives Claude read and write access to an Obsidian vault, with
+hash-guarded writes and owner-only standing instructions.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="brainstem-mcp — Agent Memory Atlas">
+    <meta name="twitter:description" content="A single-user MCP server
+that gives Claude read and write access to an Obsidian vault, with
+hash-guarded writes and owner-only standing instructions.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>brainstem-mcp — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "brainstem-mcp",
+      "description": "A single-user MCP server that gives Claude read and write access to an Obsidian vault, with hash-guarded writes and owner-only standing instructions.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An Obsidian vault served to Claude, with
+the one file that steers every connection kept out of the agent's
+reach</p>
+          <h1>brainstem-mcp</h1>
+          <p class="document-deck">A single-user MCP server that gives
+Claude read and write access to an Obsidian vault, with hash-guarded
+writes and owner-only standing instructions.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/vaneavasco/brainstem-mcp">
+              <span>Source</span>
+              <strong>vaneavasco/brainstem-mcp</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/vaneavasco/brainstem-mcp/commit/8c537333ce9e6d3d04ac7eedc9ba05c9b653e541" title="8c537333ce9e6d3d04ac7eedc9ba05c9b653e541">
+              <span>Analyzed revision</span>
+              <code>8c537333…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/vaneavasco--brainstem-mcp" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>vaneavasco--brainstem-mcp</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with package.json; no rider. The Desktop bundle
+vendors ripgrep 16.0.0 under MIT or Unlicense, hash-pinned in
+scripts/ripgrep-vendor.ts</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>25,395
+lines of TypeScript in 116 files under src/; the memory path is
+src/storage/local-fs.ts (1,442 lines), src/storage/path-policy.ts,
+src/storage/transaction.ts (791), src/vault/frontmatter-index.ts (668),
+src/vault/instructions.ts and the tool modules under
+src/tools</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>583
+commits from 28 August to 11 December 2026, all by one author under two
+addresses, 474 of them carrying a Co-Authored-By Claude trailer; 13
+tags, the pinned commit tagged v0.10.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>About
+1,860 vitest cases in 129 test files by a grep for it( calls, plus a
+scale suite; CI runs them on Linux, macOS and Windows and a Docker smoke
+test; none run for this reading</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>brainstem-mcp is a single-user, self-hosted MCP server that gives
+Claude read and write access to one Obsidian vault. The vault is the
+memory: notes Claude writes are ordinary Markdown the owner opens in
+Obsidian, and nothing is extracted, embedded or ranked. Two things stand
+out. The owner's standing instructions live in
+<code>_brainstem/instructions.md</code>, sent to every connection, and
+no tool can reach that folder by any spelling or link. Writes carry a
+content hash that turns a concurrent edit into <code>CONFLICT</code>.
+The weak side is the record: nothing says who wrote a note or what it
+said before, and the hash guard is optional.</p>
+<p>The design is deliberately narrow, and the README says what it is
+not: no retrieval layer, no schema of its own, no multi-user mode. ADR
+0005 records the 28 August 2026 re-scope from a multi-tenant Google
+Drive product to one owner's vault, and lists an audit table among the
+deferred pieces
+(<code>docs/adr/0005-single-user-state-in-vault-tunnel-modes.md:18</code>).
+No paper is cited in the tree.</p>
+<p><strong>Licence.</strong> MIT in <code>LICENSE</code>, matching
+<code>package.json</code>, with no rider. The Claude Desktop bundle
+carries a third-party executable, ripgrep 16.0.0, whose archive hashes
+are pinned and checked before unpacking; its licence files travel in the
+bundle and <code>SECURITY.md</code> states its provenance.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a file in the vault. Claude creates it with a write tool,
+the owner creates it in Obsidian, and both edit the same bytes. There is
+no candidate state, no verification and no confidence: a note exists or
+it does not, and what it says is what the last writer left.</p>
+<p>A note stops being read in one of three ways. It is overwritten in
+place. It is moved into <code>.trash/</code> by
+<code>vault_delete</code>, after which no tool can list, read or search
+it (<code>src/storage/local-fs.ts:1010-1065</code>,
+<code>src/storage/path-policy.ts:81-84</code>). Or the owner deletes it
+outside the server. Nothing remembers the old value, so a fact Claude
+trashes can be captured again by the next conversation with no trace of
+the first removal.</p>
+<p>One item is a different kind of memory.
+<code>_brainstem/instructions.md</code> holds the owner's conventions
+for the vault. The server strips its frontmatter and HTML comments, caps
+it at 12,000 characters and appends it to its built-in guidance in the
+MCP <code>instructions</code> of every connection, and again in the
+<code>brainstem_guide</code> tool
+(<code>src/vault/instructions.ts:102-104</code>, <code>:166-175</code>,
+<code>src/mcp/factory.ts:120-142</code>, <code>:209-227</code>). The
+agent cannot write it. Until the owner writes something, the defaults
+ask the model to draft conventions and <em>"ask the owner to paste the
+text into <code>_brainstem/instructions.md</code>"</em>
+(<code>src/vault/instructions.ts:32</code>). The agent proposes in
+conversation and the person authors the file. Nothing is stored in
+between.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — brainstem-mcp's two kinds of memory: vault notes the agent and the owner both write, and an instructions file only the owner writes, sent to every connection</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: brainstem-mcp&#39;s two kinds of memory: vault notes the agent and the owner both write, and an instructions file only the owner writes, sent to every connection
+flowchart TD
+  agent[&quot;Claude, any connection&lt;br/&gt;one token, whole vault&quot;]
+  agent --&gt; policy{&quot;Path policy&lt;br/&gt;normalizeVaultPath,&lt;br/&gt;assertInsideRoot&quot;}
+  policy --&gt;|&quot;_brainstem/, dot folders,&lt;br/&gt;links into them&quot;| refused[&quot;INVALID_PATH&lt;br/&gt;nothing read or written&quot;]
+  policy --&gt;|&quot;ordinary path&quot;| hash{&quot;expectedHash&lt;br/&gt;given?&quot;}
+  hash --&gt;|&quot;stale&quot;| conflict[&quot;CONFLICT,&lt;br/&gt;current hash returned&quot;]
+  hash --&gt;|&quot;matches or omitted&quot;| write[&quot;temp file, rename&lt;br/&gt;index updated in place&quot;]
+  write --&gt; notes[&quot;Vault notes&lt;br/&gt;Markdown, canvas, base&quot;]
+  owner[&quot;Owner in Obsidian&lt;br/&gt;or any editor&quot;] --&gt; notes
+  notes --&gt; read[&quot;vault_search, query,&lt;br/&gt;links, recent&quot;]
+  read --&gt; agent
+  notes ~~~ del
+  del[&quot;vault_delete&lt;br/&gt;confirm=true&quot;] --&gt; trash[&quot;.trash/&lt;br/&gt;no tool can reach it&quot;]
+  owner --&gt; instr[&quot;_brainstem/instructions.md&lt;br/&gt;owner only&quot;]
+  instr --&gt; init[&quot;Every connection:&lt;br/&gt;MCP instructions and&lt;br/&gt;brainstem_guide&quot;]
+  init --&gt; agent</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Two entry points share one runtime. <code>src/main.ts</code> runs an
+Express HTTP server in Docker, with its own OAuth 2.1 authorization
+server whose consent page asks for an owner secret, reached through a
+Cloudflare tunnel. <code>src/stdio-main.ts</code> serves one vault over
+stdin and stdout for Claude Code and the Claude Desktop extension, with
+no OAuth. Both build a fresh <code>McpServer</code> per request from a
+shared <code>VaultRuntime</code>
+(<code>src/mcp/factory.ts:119-142</code>).</p>
+<p>The runtime holds a <code>LocalFSAdapter</code> over the vault
+folder, a <code>WriteGate</code> of per-path locks, and a
+<code>FrontmatterIndex</code> of every note's frontmatter, links, tags,
+headings, block ids, size, mtime and hash
+(<code>src/vault/frontmatter-index.ts:23-35</code>). The index is built
+at boot, kept current by a folder watcher, and checked by a reconcile
+pass every 300 seconds (<code>src/storage/limits.ts:74</code>,
+<code>src/vault/runtime.ts:404-430</code>). Full-text search reads the
+disk directly, through ripgrep when one is found at boot and a builtin
+linear-time regex engine otherwise.</p>
+<p>HTTP-mode state lives in <code>_brainstem/</code> inside the vault,
+so the vault's own sync carries OAuth state to another machine
+(<code>docs/adr/0005-single-user-state-in-vault-tunnel-modes.md</code>).
+The stdio server keeps its transaction journal and index cache in a
+machine-local folder and reads only <code>instructions.md</code> from
+the vault (<code>src/stdio-main.ts:245-252</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The stdio path needs Node 24 and a folder; the Desktop extension
+needs nothing else. The remote path needs Docker and a Cloudflare
+tunnel, and the quick-tunnel URL changes on every restart, which forces
+the connector to be re-added. No API key is needed to store anything,
+and the server makes no model call. The store is the vault, so it is
+human-readable and repairable in any editor, and the index and cache can
+be deleted at any time.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Write.</strong> <code>vault_write</code>,
+<code>vault_edit</code>, <code>vault_append</code>,
+<code>vault_frontmatter_update</code> and their batch forms run inside
+<code>locked</code> and call the adapter, which normalises the path,
+checks the optional hash, and writes a temp file then renames it
+(<code>src/tools/write.ts:73-97</code>,
+<code>src/storage/local-fs.ts:758-803</code>, <code>:833-880</code>).
+The tool applies the returned note to the index without a disk read
+(<code>src/tools/register.ts:37-40</code>).</p>
+<p><strong>Transaction.</strong> <code>vault_transaction</code> checks
+every op, copies pre-images into a journal under
+<code>&lt;stateDir&gt;/tx/</code>, applies, and rolls back on failure.
+The journal's state moves through <code>applying</code>,
+<code>applied</code> and <code>rolled-back</code> so a leftover
+directory says whether its batch committed
+(<code>src/storage/transaction.ts:29-31</code>, <code>:112-119</code>).
+There is no replay; boot lists leftovers for the owner to restore by
+hand (<code>:200-233</code>).</p>
+<p><strong>Retrieval.</strong> <code>vault_search</code>
+(<code>src/tools/search.ts:220</code>) and
+<code>LocalFSAdapter.search</code>
+(<code>src/storage/local-fs.ts:1085</code>) drop reserved and hidden
+paths from an explicit path list before either engine sees it
+(<code>:1136</code>), and pass ripgrep <code>--no-config</code> and
+<code>--no-ignore</code>. <code>vault_query</code> and
+<code>vault_recent</code> read only the index
+(<code>src/tools/query.ts:126</code>, <code>:162-185</code>).</p>
+<p><strong>Delete.</strong> <code>vault_delete</code> requires
+<code>confirm: true</code>, locks the path and everything under it,
+renames it into <code>.trash/</code> with a timestamp suffix on a
+collision, and removes it from the index
+(<code>src/tools/manage.ts:300-334</code>,
+<code>src/storage/local-fs.ts:1010-1065</code>). <code>hardDelete</code>
+exists for the transaction rollback only
+(<code>src/storage/local-fs.ts:1071</code>,
+<code>src/storage/transaction.ts:706</code>).</p>
+<p><strong>Context injection.</strong>
+<code>createInstructionsProvider</code> re-reads
+<code>instructions.md</code> when its mtime or size changes, so an
+owner's edit applies to the next connection without a restart
+(<code>src/vault/instructions.ts:124-164</code>). Both entry points seed
+the template once with <code>wx</code>, never overwriting
+(<code>:182-193</code>, <code>src/main.ts:216-226</code>).</p>
+<p><strong>Read-only mode.</strong> <code>withIndexGate</code> registers
+a tool only when its own <code>readOnlyHint</code> annotation is true,
+so a read-only server never lists a writing tool
+(<code>src/tools/register.ts:131-167</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>There is no schema beyond the vault. An index entry is derived:</p>
+<pre class="text"><code>IndexEntry: path, frontmatter, hasFrontmatter, size, modifiedAt, hash,
+            links[], tags[], headings[], blockIds[], wordCount</code></pre>
+<p>Scope is physical: one vault per process, one owner, one OAuth scope
+named <code>vault</code> (<code>src/auth/as/metadata.ts:3</code>,
+<code>src/auth/as/authorize.ts:232-238</code>). Every client the owner
+approves reaches every note, and read-only is a server setting rather
+than a per-token grant. Temporal data is the file's mtime. No field
+records provenance, status or the writer.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated and unranked. <code>vault_search</code>
+returns up to 50 matching lines grouped per file;
+<code>vault_query</code> filters on frontmatter, virtual fields, tags
+and path prefixes with sort and group; <code>vault_links</code> returns
+outgoing links, backlinks, embeds and unlinked mentions
+(<code>src/storage/limits.ts:20</code>). Every list result is cut to
+48,000 characters with <code>truncated</code> and a <code>hint</code>,
+and a whole-note read to 120,000 (<code>src/storage/limits.ts:21</code>,
+<code>:34</code>).</p>
+<p>Nothing is injected except the instructions. The model decides when
+to search, guided by the defaults' <em>"Find, don't scan"</em> line
+(<code>src/vault/instructions.ts:12</code>). The failure modes are a
+keyword search's: synonyms miss, and a stale note is found as readily as
+a current one, because nothing marks a note superseded.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are hot-path and synchronous, with no extraction: the agent's
+text is what lands. A note is searchable at once, because search reads
+the disk, and queryable at once, because the tool updates the index. A
+change the owner makes in Obsidian reaches the index through the
+watcher's events, or at the next 300-second reconcile when events are
+lost.</p>
+<p>Deduplication is the agent's job. The <code>capture</code> prompt
+tells it to search first and append to an existing note, and
+<code>vault_append</code>'s <code>unique</code> option skips a line that
+already links the same target (<code>src/mcp/prompts.ts:29</code>).
+Updates replace bytes; nothing is append-only. No background pass
+rewrites the store.</p>
+<p><strong>Operational cost.</strong> Per turn, the instructions add the
+built-in guidance plus at most 12,000 characters of owner text, once per
+connection. A cold index build on a 37,000-note vault takes about 30
+seconds, by the README's own measurement; the stdio cache brings a warm
+start to a few seconds.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The tool surface is 32 tools and five prompts. The
+<code>tidy_up</code> prompt tells the model to <em>"wait for my
+answer"</em> and apply only confirmed fixes
+(<code>src/mcp/prompts.ts:105-112</code>). That is a request to the
+model, not a gate. <code>vault_delete</code>'s <code>confirm</code> is a
+boolean the caller sets
+(<code>src/storage/local-fs.ts:1010-1016</code>).</p>
+<p>The server never pushes context beyond the instructions. Because the
+claude.ai connector does not show the model MCP
+<code>instructions</code>, the same text is a tool,
+<code>brainstem_guide</code>, which the entry tools' descriptions point
+to (<code>src/mcp/factory.ts:206-227</code>). Adapting it to another
+agent means speaking MCP; the tools assume an Obsidian vault.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The reserved folder is the strongest boundary in the
+tree.</strong> <code>isReservedName</code> folds Unicode forms, letter
+case and trailing dots, <code>assertInsideRoot</code> resolves where a
+path really leads, and a Windows short name is refused
+(<code>src/storage/path-policy.ts:11-20</code>,
+<code>src/storage/local-fs.ts:403-520</code>). Committed tests refuse
+writes and moves through a link into <code>_brainstem</code>, including
+inside a transaction
+(<code>tests/storage/local-fs-reserved-alias.test.ts:485-491</code>,
+<code>tests/storage/transaction.test.ts:77-95</code>). A prompt
+injection read from a note therefore cannot rewrite the instructions
+every later connection receives. <a
+href="../obsidian-mcp-kuminov/">obsidian-mcp (Kuminov)</a> serves the
+vault's <code>CLAUDE.md</code> as its guide and leaves it writable to
+any readwrite credential.</p>
+<p><strong>Concurrency is guarded and the guard is optional.</strong>
+<code>assertExpectedHash</code> returns without checking when no hash is
+passed (<code>src/storage/write-gate.ts:63-80</code>). The instructions
+ask the model to pass it, and the owner's Obsidian edit is protected
+only when it does. <code>SECURITY.md</code> lists the remaining window
+between check and write, and that <code>vault_transaction</code> does
+not re-check at write time (<code>SECURITY.md:139</code>,
+<code>:172</code>).</p>
+<p><strong>No record of change.</strong> No mutation is logged with its
+writer or its prior value. The trash keeps a deleted file's bytes, but a
+replaced note keeps nothing, and a person cannot tell from the vault
+which lines Claude wrote. Two instances on one synced vault are
+unsupported; stdio sessions count their peers and warn
+(<code>README.md:267</code>).</p>
+<p><strong>Privacy and delete.</strong> A trashed note leaves the index
+at once. It stays on disk in <code>.trash/</code>, which Obsidian also
+uses, until a person empties it.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and adversarial in places. It holds about 1,860
+vitest cases in 129 files, a scale suite, and a Docker smoke test, run
+in CI on Linux, macOS and Windows
+(<code>.github/workflows/ci.yml</code>). The acceptance test drives
+every tool through the real MCP client and an OAuth token against a
+temporary vault
+(<code>tests/tools/acceptance-scenario.test.ts:1-40</code>,
+<code>tests/tools/harness.ts:29-60</code>).</p>
+<p><strong><code>negative_eval</code> holds on three populated
+cases.</strong> After <code>vault_delete</code>, a listing must contain
+the folder's three other entries and not the trashed note
+(<code>tests/tools/acceptance-scenario.test.ts:321-336</code>). A search
+handed a reserved journal file and an <code>.obsidian</code> file, both
+holding the query term, beside an ordinary note must return the ordinary
+note alone (<code>tests/storage/local-fs-core.test.ts:479-490</code>).
+After <code>softDelete</code>, a deep listing of a populated vault must
+hold no <code>.trash</code> entry
+(<code>tests/storage/local-fs-nav.test.ts:107-118</code>). No case
+searches for a trashed note's text after the delete, which is the
+assertion I would add.</p>
+<p>There is no retrieval-quality evaluation, which suits a server with
+no ranking. The README's latency table is a measurement on one owner's
+vault and no result file is committed. Nothing was run for this
+reading.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep the agent's standing instructions out of its own write
+path.</strong> One owner-edited file, sent on every connection, behind a
+path policy that resolves links and alternate spellings, removes the
+cheapest persistent injection: a note that tells the agent to rewrite
+its own rules.</li>
+<li><strong>Return a content hash on every read and accept it back on
+every write.</strong> It turns the agent-versus-person race on a shared
+editor into a refusal with the current hash attached.</li>
+<li><strong>Give a rollback journal a state machine.</strong>
+<code>applying</code>, <code>applied</code> and
+<code>rolled-back</code>, written before the directory is removed, makes
+a leftover journal unambiguous.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An optional concurrency guard on a store a person
+edits.</strong> A guard the model may omit protects only the writes of a
+model that remembers it.</li>
+<li><strong>Soft delete with no record of the value.</strong> The trash
+keeps the bytes; nothing stops the same fact being captured again
+tomorrow.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person who already keeps an Obsidian vault and wants
+Claude to read and extend it, with no database and no model cost on the
+server. It assumes the person reviews the vault themselves, because
+nothing marks what Claude wrote. It is the wrong choice for anyone who
+needs per-client limits, a change history, or memory the agent curates
+on its own.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Does claude.ai pass <code>expectedHash</code> back in practice, or
+do most writes go unguarded?</li>
+<li>Is <code>.trash</code> emptied by Obsidian's own settings for a
+vault this server writes, and does the owner know trashed notes
+persist?</li>
+<li>Will the deferred audit table return with multi-user support, or on
+its own?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and path policy:</strong>
+<code>src/storage/local-fs.ts</code>,
+<code>src/storage/path-policy.ts</code>,
+<code>src/storage/write-gate.ts</code>,
+<code>src/storage/transaction.ts</code>,
+<code>src/storage/local-cache.ts</code>,
+<code>src/storage/limits.ts</code>.</li>
+<li><strong>Index and graph:</strong>
+<code>src/vault/frontmatter-index.ts</code>,
+<code>src/vault/runtime.ts</code>, <code>src/vault/graph.ts</code>,
+<code>src/vault/query.ts</code>.</li>
+<li><strong>Instructions and prompts:</strong>
+<code>src/vault/instructions.ts</code>, <code>src/mcp/factory.ts</code>,
+<code>src/mcp/prompts.ts</code>.</li>
+<li><strong>Tools:</strong> <code>src/tools/register.ts</code>,
+<code>src/tools/write.ts</code>, <code>src/tools/manage.ts</code>,
+<code>src/tools/search.ts</code>, <code>src/tools/query.ts</code>,
+<code>src/tools/tx.ts</code>.</li>
+<li><strong>Entry points and auth:</strong> <code>src/main.ts</code>,
+<code>src/stdio-main.ts</code>, <code>src/auth/as/authorize.ts</code>,
+<code>src/auth/as/metadata.ts</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/tools/acceptance-scenario.test.ts</code>,
+<code>tests/storage/local-fs-core.test.ts</code>,
+<code>tests/storage/local-fs-nav.test.ts</code>,
+<code>tests/storage/local-fs-reserved-alias.test.ts</code>,
+<code>tests/storage/transaction.test.ts</code>.</li>
+<li><strong>Design:</strong>
+<code>docs/adr/0005-single-user-state-in-vault-tunnel-modes.md</code>,
+<code>SECURITY.md</code>.</li>
+</ul>
+<p>Not read in depth: the folder watcher's 14 modules, the safe-regex
+engine, canvas and template tools, the CLI, the tunnel supervisor and
+the bundle scripts.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Run from the tree root at the pinned revision. Each was checked
+against a pattern that ought to match.</p>
+<ul>
+<li><code>git grep -n -i -E 'audit|event ?log|appendFile' -- src | grep -v folder-watch</code>
+— no match; control
+<code>git grep -c -i -E 'journal' -- src/storage/transaction.ts</code> —
+49.</li>
+<li><code>git grep -n -i -E 'score|embedding|vector|bm25|rerank' -- src</code>
+— <code>safe-regex.ts</code> literal scoring, an
+<code>authorize.ts</code> comment and an <code>analytics.ts</code>
+comment; no retrieval score.</li>
+<li><code>git grep -n -i -E 'supersed|valid_?from|valid_?to|tombstone|rejected' -- src | grep -v -i 'oauth|auth/'</code>
+— <code>app.ts</code> request logging, <code>factory.ts</code> and
+<code>local-cache.ts</code> cache rejection only; control
+<code>git grep -c -i 'rejected' -- src/auth</code> matches.</li>
+<li><code>git grep -n -i -E 'elicit' -- src</code> — no match; control
+<code>git grep -c -E 'confirm' -- src/tools/manage.ts</code> — 4.</li>
+<li><code>git grep -n -i -E 'restore|untrash|undelete' -- src/tools</code>
+— a <code>vault_move</code> description and the transaction's
+hand-restore message; no tool restores from <code>.trash</code>.</li>
+<li><code>git grep -n -E 'hardDelete\(' -- src</code> — the definition,
+the interface and <code>transaction.ts:706</code>; no tool calls
+it.</li>
+<li><code>git grep -n -E 'createInstructionsProvider|writeInstructionsTemplateIfMissing' -- src</code>
+— <code>main.ts</code> and <code>stdio-main.ts</code>; the only readers
+and seeders of <code>instructions.md</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/vaneavasco/brainstem-mcp/commit/8c537333ce9e6d3d04ac7eedc9ba05c9b653e541"><code class="commit-id" title="8c537333ce9e6d3d04ac7eedc9ba05c9b653e541">8c537333…</code></a>
+— first report, at the v0.10.0 merge of pull request 36, dated 11
+December 2026. One mark, <code>negative_eval</code> (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>). Screened before
+reading: no auto-run surface, no build-time execution,
+<code>package.json</code>, <code>package-lock.json</code> and seven
+embedded licence manifests inside the cooldown, and
+<code>package.json</code> as one unpinned surface;
+<code>AGENTS.md</code> and <code>CLAUDE.md</code> read as data. Read
+only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

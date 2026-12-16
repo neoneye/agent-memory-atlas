@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1060 reports.**
+**This page covers all 1061 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9923,3 +9923,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 671 lines of Python in eight modules, version 0.1.0, 8 commits by one author from 1 May to 4 October 2026, with source and tests unchanged since 1 May; 68 test functions in one file under a 95% CI coverage gate that excludes the vector path, not run for this report. No paper and no benchmark.
 - Study when: you want the smallest readable SQLite schema for addressed, namespaced agent notes with a soft-delete and retention lifecycle.
 - Do not copy when: deletion or expiry has to hold for privacy, or an omitted scope must not mean every scope.
+
+### [`brainstem-mcp`](../systems/brainstem-mcp/)
+- Best idea: **the agent's standing instructions are the one memory it cannot write.** `_brainstem/instructions.md` reaches every connection as MCP `instructions` and through `brainstem_guide`, the owner edits it in Obsidian and changes apply at the next connection, and the path policy refuses the folder to every tool by Unicode form, letter case, Windows short name or a link into it; the defaults tell the model to draft conventions and ask the owner to paste them.
+- Second idea: a content hash on every read, accepted back as `expectedHash` on every write, so the agent and the owner editing the same note in Obsidian produce `CONFLICT` and the current hash instead of a lost edit; a 20-op transaction whose journal records `applying`, `applied` or `rolled-back` before it is removed.
+- Biggest risk: **nothing records who changed a note or what it said.** A replaced note keeps no prior value, a trashed one keeps its bytes in `.trash/` with no record of the removal, and the same fact can be captured again in the next conversation; the ADR lists an audit table as deferred.
+- Second risk: `expectedHash` is optional, so a write that omits it overwrites a concurrent Obsidian edit; every approved client reaches the whole vault through one `vault` scope, and `vault_delete`'s `confirm` is a boolean the caller sets.
+- Most reusable component: `normalizeVaultPath`, `isReservedName` and `isPolicyForbidden` in `src/storage/path-policy.ts:11-91`, with `createInstructionsProvider` in `src/vault/instructions.ts:124-164`.
+- Maturity impression: MIT; 25,395 lines of TypeScript in 116 files under `src/`; 583 commits from 28 August to 11 December 2026 by one author, 474 with a Co-Authored-By Claude trailer, tagged to v0.10.0; about 1,860 vitest cases in 129 files run in CI on Linux, macOS and Windows, none run here. One mark, `negative_eval`.
+- Study when: a person already keeps their knowledge in plain files and wants an agent to read and extend them without a database, and the instructions that steer the agent must stay the person's.
+- Do not copy when: you need to know which agent wrote a line, a deletion must hold against the next capture, or different clients should see different parts of the store.

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1060 reports.</strong></p>
+<p><strong>This page covers all 1061 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44070,6 +44070,50 @@ addressed, namespaced agent notes with a soft-delete and retention
 lifecycle.</li>
 <li>Do not copy when: deletion or expiry has to hold for privacy, or an
 omitted scope must not mean every scope.</li>
+</ul>
+<h3 id="brainstem-mcp"><a
+href="../systems/brainstem-mcp/"><code>brainstem-mcp</code></a></h3>
+<ul>
+<li>Best idea: <strong>the agent's standing instructions are the one
+memory it cannot write.</strong> <code>_brainstem/instructions.md</code>
+reaches every connection as MCP <code>instructions</code> and through
+<code>brainstem_guide</code>, the owner edits it in Obsidian and changes
+apply at the next connection, and the path policy refuses the folder to
+every tool by Unicode form, letter case, Windows short name or a link
+into it; the defaults tell the model to draft conventions and ask the
+owner to paste them.</li>
+<li>Second idea: a content hash on every read, accepted back as
+<code>expectedHash</code> on every write, so the agent and the owner
+editing the same note in Obsidian produce <code>CONFLICT</code> and the
+current hash instead of a lost edit; a 20-op transaction whose journal
+records <code>applying</code>, <code>applied</code> or
+<code>rolled-back</code> before it is removed.</li>
+<li>Biggest risk: <strong>nothing records who changed a note or what it
+said.</strong> A replaced note keeps no prior value, a trashed one keeps
+its bytes in <code>.trash/</code> with no record of the removal, and the
+same fact can be captured again in the next conversation; the ADR lists
+an audit table as deferred.</li>
+<li>Second risk: <code>expectedHash</code> is optional, so a write that
+omits it overwrites a concurrent Obsidian edit; every approved client
+reaches the whole vault through one <code>vault</code> scope, and
+<code>vault_delete</code>'s <code>confirm</code> is a boolean the caller
+sets.</li>
+<li>Most reusable component: <code>normalizeVaultPath</code>,
+<code>isReservedName</code> and <code>isPolicyForbidden</code> in
+<code>src/storage/path-policy.ts:11-91</code>, with
+<code>createInstructionsProvider</code> in
+<code>src/vault/instructions.ts:124-164</code>.</li>
+<li>Maturity impression: MIT; 25,395 lines of TypeScript in 116 files
+under <code>src/</code>; 583 commits from 28 August to 11 December 2026
+by one author, 474 with a Co-Authored-By Claude trailer, tagged to
+v0.10.0; about 1,860 vitest cases in 129 files run in CI on Linux, macOS
+and Windows, none run here. One mark, <code>negative_eval</code>.</li>
+<li>Study when: a person already keeps their knowledge in plain files
+and wants an agent to read and extend them without a database, and the
+instructions that steer the agent must stay the person's.</li>
+<li>Do not copy when: you need to know which agent wrote a line, a
+deletion must hold against the next capture, or different clients should
+see different parts of the store.</li>
 </ul>
         </article>
       </div>
