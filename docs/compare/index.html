@@ -18542,61 +18542,69 @@ invariant the code names but does not assert</td>
 <td><a
 href="../systems/huiran-cerebro/"><code>huiran-cerebro</code></a></td>
 <td>A memory fragment — type, subject, content, entities, tags, status,
-source reference, embedding state, importance and namespace — beside
-content items, knowledge-base chunks and a typed entity graph</td>
+soft-delete timestamp, source reference, embedding state, importance and
+namespace — beside content items, knowledge-base chunks and a typed
+entity graph whose links carry validity windows</td>
 <td>One SQLite file with FTS5 trigram tokenisation for Chinese, an
-embeddings table, and no service dependency</td>
+embeddings table, a mutation table, and no service dependency</td>
 <td>FTS5 trigram plus <code>bge-small-zh-v1.5</code> embeddings fused by
 reciprocal rank, over fragments, rolling summaries and knowledge-base
-chunks</td>
-<td>CLI subcommands, a web console, or MCP tools; session check-ins skip
-a same-day near-duplicate at write time; content items carry a source
-type, a source tag and an authorization reference</td>
-<td>A Jaccard dedup function that marks the later of two near-identical
-fragments <code>merged</code> and keeps its text; its one caller,
-<code>lifecycle --dedupe</code>, passes <code>dry_run=True</code>, so no
-shipped entry point writes the mark. Content items carry a version and a
-parent id</td>
-<td>A <code>namespace</code> column on fragments only, which no write
-path sets, so every fragment is <code>default</code>; the unified
-search's namespaced branch queries tables that lack the column</td>
+chunks, narrowed to one namespace when the caller passes one</td>
+<td>CLI subcommands, a web console, or MCP tools; every insert lands
+<code>active</code>, in <code>default</code> unless a namespace is
+passed; session check-ins skip a same-day near-duplicate; inserts and
+fragment transitions each write a <code>memory_mutations</code> row</td>
+<td>A soft delete sets <code>deleted_at</code> and keeps the text, with
+restore; a CLI dedup previews by default and with <code>--apply</code>
+marks the later of two near-identical fragments <code>merged</code>,
+reversible by <code>--unmerge</code>; a CLI review queue moves a
+fragment to pending and then to active or rejected. Entity links keep
+closed windows. Content items are hard-deleted from the web console</td>
+<td>A <code>namespace</code> column on fragments, entities, content
+items and documents, set by the CLI <code>--namespace</code> flags and
+the MCP write tools, and applied by keyword, content, entity,
+knowledge-base and semantic search when a namespace is passed. Without
+one every read returns every namespace; the MCP <code>recall</code>
+tool, the start-of-day block and rolling summaries take none</td>
 <td>An MCP server with a written guide for Doubao, a Flask web console,
 and Windows batch launchers</td>
 <td>Rolling summaries from event fragments, a daily brief, and lifecycle
-passes run by hand; the dedup pass runs as a preview only</td>
-<td>A fragment status that listing, rolling-summary input and vector
-indexing filter on and keyword search, the start-of-day block and
-already-computed vectors do not; no shipped entry point sets it. A
-retrieval-audit table records what was asked; content items carry an
-authorization reference nothing reads</td>
-<td>The dedup function makes the right decisions and states them. It
-marks rather than deletes — the docstring says 不删原文, do not delete
-the text — and keeps the earlier fragment on the stated ground that the
-first writer is the information source, which is the right call when the
-later copy is a restatement rather than a correction. A
-<code>dry_run</code> flag returns the candidate pairs with their scores
-and changes nothing, so a threshold can be tuned before it is applied.
-Around that, the engineering is proportionate to its scale: one module
-holding the schema and the operations, FTS5 with trigram tokenisation
-because Chinese has no spaces to split on, a read-only conflict scan
-exposed over MCP, a version constant a script syncs the README badge to,
-a <code>doctor</code> command, and a pre-publication scan for private
-terms that can read the whole git history</td>
-<td>The merge is unreachable as shipped. <code>dedupe_fragments</code>
-writes by default, and its one caller, the
-<code>lifecycle --dedupe</code> command, hardcodes
-<code>dry_run=True</code> while telling the user that re-running with
-the same flag will mark the duplicates; the README documents a
-<code>--dry-run</code> flag the parser does not declare. Were the mark
-written, it would withhold little: <code>search_memory</code>, behind
-the MCP <code>recall</code> and <code>search</code> tools and the web
-console's question box, collects FTS and LIKE hits with no status
-predicate, the start-of-day block reads fragments three times without
-one, and a vector computed before a merge stays in the index until a
-reset. There are no tests. The pairwise dedup scan grows with the square
-of the store. <code>namespace</code> exists only on fragments and
-nothing sets it. The README carries a section addressed to LLM readers
-alongside an <code>llms.txt</code></td>
+and dedup passes run by hand; the web console re-indexes vectors in a
+thread after each add</td>
+<td>A fragment status — active, pending_review, rejected, merged — and a
+soft-delete timestamp, set only from the CLI. Keyword search, recall,
+the start-of-day block, listings, summaries and check-ins keep active,
+undeleted rows; the semantic arm of unified search checks the timestamp
+and not the status. A mutation table records inserts and transitions;
+content items carry an authorization reference nothing reads</td>
+<td>The status is a filter, not a label: keyword search, recall's
+semantic fallback, the start-of-day block and every event query read
+<code>status='active' AND deleted_at IS NULL</code>, and a source-text
+guard in the test script fails when a <code>memory_fragments</code>
+query lacks the delete predicate. The dedup keeps its two good decisions
+— mark rather than delete, keep the first writer as the information
+source — behind a preview-then-<code>--apply</code> command with an
+unmerge. Entity links keep closed validity windows and answer an
+<code>as_of</code> query. The test script asserts what a command changed
+rather than what a function returned, pairs each exclusion with a
+control, and opens databases built to the old schema. Around that: FTS5
+trigram tokenisation for Chinese, a read-only conflict scan over MCP, a
+namespace exporter that self-checks for cross-partition rows, and a
+pre-publication scan for private terms</td>
+<td>Every write lands <code>active</code> and only a CLI command moves a
+fragment into review, so the queue holds what a person has chosen to
+suspend and no agent write waits. The semantic arm of unified search,
+behind the MCP <code>search</code> tool and the web question box,
+returns a pending, rejected or merged fragment whose vector predates the
+transition. <code>link()</code> cannot end an open relation: a
+<code>valid_until</code> adds an overlapping row and leaves the open one
+open, and the start-of-day client ledger reads links with no validity
+predicate. Soft delete is keyed on the row, so re-adding deleted or
+rejected text creates a fresh active fragment. Web content deletes and
+zero-width link cleanup are hard deletes the mutation table does not
+see. The dedup's length prefilter bounds a character-set Jaccard by
+string length, so a duplicate with repeated characters can be
+skipped</td>
 </tr>
 <tr>
 <td><a href="../systems/humans/"><code>humans</code></a></td>
@@ -49902,7 +49910,7 @@ href="../systems/xopc/"><code>xopc</code></a>, <a
 href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 <p><strong>Bi-temporal validity</strong> — When a fact was true tracked
 separately from when the system recorded or expired it.</p>
-<p><em>188 of 1075:</em> <a
+<p><em>189 of 1075:</em> <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a
 href="../systems/agent-memory-dotnet/"><code>agent-memory-dotnet</code></a>,
@@ -49965,6 +49973,7 @@ href="../systems/graphiti-local/"><code>graphiti-local</code></a>, <a
 href="../systems/heurchain/"><code>heurchain</code></a>, <a
 href="../systems/hexis/"><code>hexis</code></a>, <a
 href="../systems/hippo-memory/"><code>hippo-memory</code></a>, <a
+href="../systems/huiran-cerebro/"><code>huiran-cerebro</code></a>, <a
 href="../systems/ibex-harness/"><code>ibex-harness</code></a>, <a
 href="../systems/infinity-context/"><code>infinity-context</code></a>,
 <a href="../systems/inite-brain/"><code>inite-brain</code></a>, <a
@@ -50101,7 +50110,7 @@ href="../systems/yantrikdb-engine/"><code>yantrikdb-engine</code></a></p>
 merely available as a tag. This certifies that the key reaches the query
 — not that the boundary is authenticated, nor that a caller cannot widen
 it by passing a different argument.</p>
-<p><em>495 of 1075:</em> <a
+<p><em>496 of 1075:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/acontext/"><code>acontext</code></a>, <a
@@ -50293,6 +50302,7 @@ href="../systems/hivemind/"><code>hivemind</code></a>, <a
 href="../systems/hivemind-activeloop/"><code>hivemind-activeloop</code></a>,
 <a href="../systems/hivemind-lesur/"><code>hivemind-lesur</code></a>, <a
 href="../systems/honcho/"><code>honcho</code></a>, <a
+href="../systems/huiran-cerebro/"><code>huiran-cerebro</code></a>, <a
 href="../systems/hungry-hippa/"><code>hungry-hippa</code></a>, <a
 href="../systems/huqan/"><code>huqan</code></a>, <a
 href="../systems/hyperconsciousness/"><code>hyperconsciousness</code></a>,
@@ -50622,7 +50632,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 event record of memory <em>mutations</em> in the system's own store.
 Logs of retrieval or feedback are the other half of the pattern and do
 not count here, nor does git history.</p>
-<p><em>361 of 1075:</em> <a
+<p><em>362 of 1075:</em> <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
@@ -50760,6 +50770,7 @@ href="../systems/hindsight/"><code>hindsight</code></a>, <a
 href="../systems/hippo-memory/"><code>hippo-memory</code></a>, <a
 href="../systems/hive-mind/"><code>hive-mind</code></a>, <a
 href="../systems/holo-invariant/"><code>holo-invariant</code></a>, <a
+href="../systems/huiran-cerebro/"><code>huiran-cerebro</code></a>, <a
 href="../systems/humans/"><code>humans</code></a>, <a
 href="../systems/huqan/"><code>huqan</code></a>, <a
 href="../systems/hy-memory/"><code>hy-memory</code></a>, <a
@@ -51139,7 +51150,7 @@ href="../systems/yacmemo/"><code>yacmemo</code></a></p>
 <p><strong>Negative retrieval assertion</strong> — Committed evaluation
 cases asserting that particular material must <em>not</em> be
 retrieved.</p>
-<p><em>740 of 1075:</em> <a
+<p><em>741 of 1075:</em> <a
 href="../systems/7layermem/"><code>7layermem</code></a>, <a
 href="../systems/a-memory/"><code>a-memory</code></a>, <a
 href="../systems/aaen-loom/"><code>aaen-loom</code></a>, <a
@@ -51424,6 +51435,7 @@ href="../systems/hivemind-activeloop/"><code>hivemind-activeloop</code></a>,
 href="../systems/holo-invariant/"><code>holo-invariant</code></a>, <a
 href="../systems/holomem/"><code>holomem</code></a>, <a
 href="../systems/honcho/"><code>honcho</code></a>, <a
+href="../systems/huiran-cerebro/"><code>huiran-cerebro</code></a>, <a
 href="../systems/humans/"><code>humans</code></a>, <a
 href="../systems/huqan/"><code>huqan</code></a>, <a
 href="../systems/hy-memory/"><code>hy-memory</code></a>, <a
@@ -51925,7 +51937,7 @@ collapses "how sure am I" into "how findable is this" — see <a
 href="../patterns/decay-and-reinforcement/">decay and
 reinforcement</a>.</p>
 <p><strong>Negative evidence is almost never tested.</strong>
-740 repositories of
+741 repositories of
 1075 assert that particular material must
 <em>not</em> be retrieved — the assertion every scope, deletion and
 correction claim in this document ultimately rests on. Read together

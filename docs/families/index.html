@@ -9622,24 +9622,24 @@ retired fact and another workspace's memory stay out of a populated
 result; <code>human_review</code> is withheld on the <code>force</code>
 flag.</p>
 <p><strong><a href="../systems/huiran-cerebro/">Huiran-cerebro</a>
-decides which duplicate survives, and ships the decision behind a
-command that only previews it.</strong> An MIT Python personal memory
-hub at version 1.5.0 — 4,865 lines over one SQLite file with FTS5
-trigram tokenisation for Chinese, <code>bge-small-zh-v1.5</code>
-embeddings fused by reciprocal rank, an MCP server with a written Doubao
-guide, and a web console. Its deduplication makes two decisions in one
-docstring: fragments whose content Jaccard crosses a threshold have the
-later writer marked <code>status='merged'</code> — 不删原文, the text is
-not deleted — and the first creator is kept "信息源", as the information
-source, which is the right call when the later copy is a restatement
-rather than a correction. A <code>dry_run</code> flag returns the
-candidate pairs with their scores. The one caller,
-<code>lifecycle --dedupe</code>, hardcodes that dry run, so no shipped
-entry point writes the mark; were it written, the keyword search behind
-the MCP tools applies no status predicate. No marks. There are no tests,
-the scan is pairwise over every active fragment, and
-<code>namespace</code> exists on fragments only, with nothing to set
-it.</p>
+withholds what a person has retracted from every row read, and returns
+it from the vectors.</strong> An MIT Python personal memory hub at
+version 1.9.0 — one SQLite file with FTS5 trigram tokenisation for
+Chinese, <code>bge-small-zh-v1.5</code> embeddings fused by reciprocal
+rank, an MCP server with a written Doubao guide, and a web console. A
+fragment moves between <code>active</code>, <code>pending_review</code>,
+<code>rejected</code> and <code>merged</code>, with a separate
+soft-delete timestamp, and keyword search, recall and the start-of-day
+block keep only active, undeleted rows; the semantic arm of unified
+search checks the timestamp and not the status. Its dedup marks the
+later writer <code>merged</code> — 不删原文, the text is not deleted —
+and keeps the first as 信息源, the information source, behind a preview
+and an <code>--apply</code>. Every transition is a CLI subcommand and
+every write lands active, so no agent write waits for review. Four
+marks: <code>bitemporal</code>, <code>scope_enforced</code>,
+<code>audit_log</code>, <code>negative_eval</code>;
+<code>trust_state</code> is withheld because the semantic arm behind the
+MCP <code>search</code> tool ignores the status.</p>
 <p><strong><a href="../systems/light-mem/">light-mem</a> strips its own
 injected context block back out before it stores a turn.</strong> An
 Apache-2.0 TypeScript memory for Claude Code, Grok, Codex and OpenCode
