@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Python library of typed agent
+memory on SQLite: scoped records, a candidate review queue, bitemporal
+facts and an append-only changefeed, with no model calls.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="SophiaGraph — Agent Memory Atlas">
+    <meta property="og:description" content="A Python library of typed
+agent memory on SQLite: scoped records, a candidate review queue,
+bitemporal facts and an append-only changefeed, with no model calls.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SophiaGraph — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Python library of typed
+agent memory on SQLite: scoped records, a candidate review queue,
+bitemporal facts and an append-only changefeed, with no model calls.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>SophiaGraph — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "SophiaGraph",
+      "description": "A Python library of typed agent memory on SQLite: scoped records, a candidate review queue, bitemporal facts and an append-only changefeed, with no model calls.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A typed memory substrate that stages
+candidates, keeps two clocks on facts and one on records</p>
+          <h1>SophiaGraph</h1>
+          <p class="document-deck">A Python library of typed agent
+memory on SQLite: scoped records, a candidate review queue, bitemporal
+facts and an append-only changefeed, with no model calls.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/openminion/sophiagraph">
+              <span>Source</span>
+              <strong>openminion/sophiagraph</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/openminion/sophiagraph/commit/eab1964dc47fa20e2f2e8bc7f406bbe1c8eed3c5" title="eab1964dc47fa20e2f2e8bc7f406bbe1c8eed3c5">
+              <span>Analyzed revision</span>
+              <code>eab1964d…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/openminion--sophiagraph" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>openminion--sophiagraph</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with pyproject.toml; NOTICE reserves the names and
+disclaims any token or affiliation; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>57,329
+lines of Python in 220 modules under src/sophiagraph; the memory core is
+storage/sqlite/<strong>init</strong>.py (2,541 lines), storage/memory.py
+(1,847), storage/sqlite/typed_graph.py (1,019), query/retrieval.py (534)
+and candidate_review.py (346)</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>229
+commits from 23 May to 29 September 2026, 216 by J and 13 by wire;
+version 0.0.12, marked alpha</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>101
+test files with 768 test functions in 24,061 lines, most parametrised
+over the in-memory and SQLite stores; none run for this
+report</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>SophiaGraph is a Python library that stores typed agent memory in
+SQLite or in process. It is the memory package of the OpenMinion runtime
+and runs without it. Nothing in it calls a model: a host or an agent
+hands it typed records, candidates and facts, and it scopes, versions
+and serves them. The notable part is the fact table, which keeps
+validity apart from observation and closes a fact by contradiction
+without touching either. Beside it sits a changefeed that nothing
+rewrites. The weak part is the main record store. There one
+<code>valid_to</code> ends both a record's truth and the store's belief
+in it. The candidate review it builds is skipped by the store's own
+promote and by the MCP and HTTP write routes.</p>
+<p>The design's stance is in <code>README.md:162-174</code>: no
+orchestration, no inference from prose, no embedding calls,
+<em>"explicit typed inputs"</em>. The server enforces that as a closed
+set of eight MCP tools and a list of banned semantic verbs
+(<code>src/sophiagraph/server/tools.py:26-54</code>). What remains is a
+substrate with more declared contracts than live paths. A six-state
+trust lifecycle, a trust score and a source allowlist on retrieval
+filters are all defined and never read by the store. The memory a reader
+adopts is the record table, the candidate table and the fact table, and
+this report reads those.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <code>MemoryRecord</code>: an id, a <code>scope</code>
+such as <code>agent:demo</code>, one of 21 types from <code>pin</code>
+to <code>goal_revision</code>, content as text or JSON, a
+<code>source</code> label, a confidence float, evidence refs and three
+time fields (<code>src/sophiagraph/models/record.py:78-108</code>,
+<code>src/sophiagraph/models/primitives.py:23-57</code>). The store
+treats it as ground truth from the moment it is put. Nothing extracts,
+merges or scores it. A record stops being current when its
+<code>valid_to</code> passes, which <code>supersede_record</code>,
+<code>invalidate_record</code> and <code>tombstone_record</code> all set
+(<code>src/sophiagraph/storage/record_lifecycle.py:70-118</code>,
+<code>src/sophiagraph/storage/sqlite/__init__.py:1423-1456</code>).</p>
+<p><strong>There is a second way in, through a candidate.</strong> A
+<code>MemoryCandidate</code> carries the same content plus a
+<code>status</code> of <code>proposed</code>, <code>approved</code>,
+<code>rejected</code> or <code>promoted</code>, a <code>claim_key</code>
+and a polarity of <code>asserts</code> or <code>negates</code>
+(<code>src/sophiagraph/models/candidate.py:87-110</code>,
+<code>src/sophiagraph/trust/types.py:11</code>). It lives in its own
+table, which no list, search or retrieval path reads.
+<code>apply_candidate_review</code> records an approve or reject with a
+reviewer name, and promotion builds a new record from an approved
+candidate (<code>src/sophiagraph/candidate_review.py:187-287</code>). A
+rejected candidate stays a row; nothing compares a later candidate's
+value or <code>claim_key</code> with it.</p>
+<p><strong>A fact is the third kind, and the only one with two
+clocks.</strong> A <code>Fact</code> is a subject, predicate and object
+with <code>valid_from</code> and <code>valid_to</code> for when it held,
+and <code>observed_at</code> and <code>invalidated_at</code> for when
+the store learned it and stopped believing it
+(<code>src/sophiagraph/models/entity_fact.py:168-200</code>). A
+<code>Contradiction</code> names a target and a contradicting fact and a
+decision: <code>supersedes</code>, <code>invalidates_target</code> or
+<code>both_valid</code>. The first two set the target's
+<code>invalidated_at</code> to the decision time and leave its validity
+as it was
+(<code>src/sophiagraph/storage/sqlite/typed_graph.py:333-393</code>).</p>
+<p>Records do not get that split. Their validity runs from
+<code>event_time</code>, their belief from <code>created_at</code>, and
+both end at the same <code>valid_to</code>
+(<code>src/sophiagraph/query/temporal.py:42-61</code>). Supersession
+sets that end to the new record's <code>created_at</code>, a record time
+standing in for the end of validity
+(<code>src/sophiagraph/storage/record_lifecycle.py:70-83</code>). An
+invalidation dated in the past moves the end of belief back with it.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Records arrive directly or through the candidate table; the review path gates promotion and the store's own promote does not; facts keep two clocks and records one; every write appends to the changefeed</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Records arrive directly or through the candidate table; the review path gates promotion and the store&#39;s own promote does not; facts keep two clocks and records one; every write appends to the changefeed
+flowchart TD
+  caller[&quot;Host code, MCP tool&lt;br/&gt;or HTTP route&quot;]
+  caller --&gt; direct[&quot;put_record&lt;br/&gt;knowledge_put_record&lt;br/&gt;PUT knowledge/records&quot;]
+  caller --&gt; stage[&quot;put_candidate, or&lt;br/&gt;bundle import with&lt;br/&gt;trust_mode candidate&quot;]
+  stage --&gt; proposed[&quot;sophiagraph_candidates&lt;br/&gt;status proposed&lt;br/&gt;read by no search&quot;]
+  proposed --&gt; review{&quot;apply_candidate_review&lt;br/&gt;reviewer: a caller string&lt;br/&gt;or the HTTP principal&quot;}
+  review --&gt;|&quot;reject&quot;| rejected[&quot;status rejected&lt;br/&gt;row kept, value&lt;br/&gt;not blocked later&quot;]
+  review --&gt;|&quot;approve&quot;| plan[&quot;promotion plan:&lt;br/&gt;approved, evidence&lt;br/&gt;refs from candidate&quot;]
+  proposed -.-&gt;|&quot;store.promote_candidate&lt;br/&gt;reads no status&quot;| record
+  plan --&gt; record[&quot;sophiagraph_records&lt;br/&gt;valid_to open&quot;]
+  direct --&gt; record
+  record --&gt; read[&quot;list and search:&lt;br/&gt;scope IN, namespace,&lt;br/&gt;valid_to open or as-of&quot;]
+  record --&gt; close[&quot;supersede, invalidate,&lt;br/&gt;tombstone: one valid_to&lt;br/&gt;ends both clocks&quot;]
+  close ~~~ facts
+  facts[&quot;Fact rows: valid_from,&lt;br/&gt;valid_to beside&lt;br/&gt;observed_at, invalidated_at&quot;]
+  facts --&gt; contra[&quot;record_contradiction&lt;br/&gt;sets invalidated_at,&lt;br/&gt;validity untouched&quot;]
+  contra ~~~ feed
+  feed[&quot;Every put and tombstone&lt;br/&gt;appends a row to&lt;br/&gt;sophiagraph_change_events&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The package is a library with two stores behind one protocol:
+<code>SophiaGraphSqliteStore</code> and
+<code>SophiaGraphMemoryStore</code>, created by
+<code>create_sqlite_store</code> and <code>create_memory_store</code>.
+Every store method writes synchronously. The SQLite schema holds a table
+per object kind, each with indexed columns for scope, type and the eight
+namespace dimensions beside a <code>payload_json</code> copy of the
+whole object
+(<code>src/sophiagraph/storage/sqlite/schema.py:125-776</code>). Two
+FTS5 tables index records and document blocks for the structural search
+path (<code>src/sophiagraph/storage/sqlite/fts.py:11-26</code>).</p>
+<p>Around the stores sit an authorised gateway for delegated child
+agents (<code>src/sophiagraph/access/gateway.py</code>), a hybrid
+retrieval pipeline (<code>src/sophiagraph/query/retrieval.py</code>), a
+context assembler with six modes
+(<code>src/sophiagraph/query/context_assembly.py:641-689</code>), and
+optional Kuzu, Neo4j and Qdrant adapters. A server package exposes the
+store over MCP stdio and HTTP (<code>src/sophiagraph/server/</code>).
+The one hard dependency is <code>graphfakos</code>, the same
+organisation's graph-view package
+(<code>pyproject.toml:25-27</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run besides the Python process and a file. No API key
+is needed to store or read anything, and the library is fully local.
+Install is <code>pip install sophiagraph</code>, with extras for each
+optional backend. The store is an SQLite file whose rows carry their
+whole object as JSON, so it is readable and repairable with
+<code>sqlite3</code>.</p>
+<p>The server's default is a trap for an operator.
+<code>sophiagraph-server serve-stdio</code> defaults to
+<code>--backend memory</code>, so a server started without flags keeps
+nothing past its process
+(<code>src/sophiagraph/server/__main__.py:154-158</code>). HTTP refuses
+a non-loopback bind without authentication. On loopback with the default
+<code>none</code> mode every caller is <code>local-operator</code>
+(<code>src/sophiagraph/server/http.py:566-576</code>,
+<code>src/sophiagraph/server/runtime_hardening.py:58-62</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>Direct write.</strong> <code>put_record</code> stamps an
+optional integrity hash, writes the row with
+<code>INSERT OR REPLACE</code>, refreshes the FTS row and appends a
+change event in one transaction
+(<code>src/sophiagraph/storage/sqlite/__init__.py:231-243</code>,
+<code>:193-229</code>). The MCP <code>knowledge_put_record</code>
+handler builds a <code>MemoryRecord</code> from the JSON it is given,
+<code>source</code> included, and calls it through the gateway
+(<code>src/sophiagraph/server/backend.py:185-203</code>). The HTTP
+<code>PUT /v1/knowledge/records/</code> route does the same
+(<code>src/sophiagraph/server/http.py:280</code>).</li>
+<li><strong>Candidate write.</strong> <code>put_candidate</code> writes
+a candidate with whatever status it carries
+(<code>src/sophiagraph/storage/sqlite/__init__.py:977-1005</code>). Two
+in-tree producers stage <code>proposed</code> candidates: a bundle
+import with <code>trust_mode="candidate"</code> turns every imported
+record into one with <code>source="imported"</code>, and the UI preview
+seeds one
+(<code>src/sophiagraph/storage/portability_helpers.py:80-101</code>,
+<code>src/sophiagraph/ui/preview_support.py:215</code>). A direct-mode
+import, the default, writes the bundle's candidates with their stored
+status (<code>src/sophiagraph/portability/models.py:41</code>,
+<code>src/sophiagraph/storage/portability_helpers.py:118-120</code>).</li>
+<li><strong>Review and promotion.</strong>
+<code>apply_candidate_review</code> sets <code>approved</code> or
+<code>rejected</code> and a
+<code>CandidateReview(reviewer, decided_at, note)</code>, and passes an
+audit event to a recorder that defaults to a no-op
+(<code>src/sophiagraph/candidate_review.py:187-222</code>).
+<code>build_candidate_promotion_plan</code> and
+<code>apply_candidate_promotion_plan</code> refuse a candidate that is
+not approved and evidence refs it does not carry, then call the store's
+<code>promote_candidate</code> (<code>:225-287</code>). That store
+method builds the record and marks the candidate <code>promoted</code>
+without reading its status
+(<code>src/sophiagraph/storage/sqlite/__init__.py:1053-1083</code>).</li>
+<li><strong>Retrieval.</strong> <code>list_records</code> and
+<code>search_records</code> are the read path every surface reaches
+(section 6).</li>
+<li><strong>Correction and deletion.</strong>
+<code>supersede_record</code> and <code>invalidate_record</code> set
+<code>valid_to</code> and a reason
+(<code>src/sophiagraph/storage/record_lifecycle.py:86-118</code>).
+<code>tombstone_record</code> sets <code>is_deleted</code>,
+<code>deleted_at</code> and <code>deleted_reason</code>. It sets
+<code>valid_to</code> to the deletion time when the record has none and
+keeps the content in the row
+(<code>src/sophiagraph/storage/sqlite/__init__.py:1423-1456</code>).
+<code>cascade_tombstones</code> adds hard deletes of relations, links,
+blocks and embeddings (<code>:1458-1527</code>). Facts close through
+<code>record_contradiction</code>.</li>
+<li><strong>Background.</strong> None. Projection to graph backends,
+lifecycle policies, retention and sync are functions a host calls on its
+own schedule.</li>
+<li><strong>Tests.</strong> <code>tests/</code>, 101 files; section
+10.</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Scope is a string and a namespace is eight columns.</strong>
+A scope matches
+<code>^(session|agent|project|global):[A-Za-z0-9._:-]+$</code>
+(<code>src/sophiagraph/models/primitives.py:72</code>). A
+<code>MemoryNamespace</code> has optional <code>tenant_id</code>,
+<code>org_id</code>, <code>user_id</code>, <code>agent_id</code>,
+<code>session_id</code>, <code>conversation_id</code>,
+<code>project_id</code> and <code>graph_id</code>, and a record without
+one derives it from its scope
+(<code>src/sophiagraph/models/namespace.py:99-177</code>). The record
+table carries both as indexed columns
+(<code>src/sophiagraph/storage/sqlite/schema.py:130-152</code>). Facts,
+entities, contradictions, episodes and embeddings carry a namespace and
+no scope.</p>
+<p><strong>Provenance is labels and refs.</strong> <code>source</code>
+is one of <code>user_said</code>, <code>tool_output</code>,
+<code>agent_inferred</code>, <code>validated</code> or
+<code>imported</code>, and its default is <code>agent_inferred</code>
+(<code>src/sophiagraph/models/record.py:90</code>). Any writer may set
+<code>validated</code>. <code>evidence_refs</code> are
+<code>ArtifactRef</code> values with a sha256 and a size. Facts take an
+<code>EntityFactProvenance</code> with a closed <code>source_kind</code>
+and a required <code>actor</code> string
+(<code>src/sophiagraph/models/entity_fact.py:93-111</code>).</p>
+<p><strong>Temporal fields.</strong> Records have
+<code>created_at</code>, <code>updated_at</code>,
+<code>event_time</code>, <code>valid_to</code>, <code>expires_at</code>
+and <code>last_hit_at</code>; facts have the four clock fields of
+section 2. Records carry <code>supersedes_id</code> and
+<code>superseded_by_id</code>, and
+<code>history(scope, type, key)</code> lists every row sharing a key
+(<code>src/sophiagraph/storage/sqlite/__init__.py:1564-1579</code>).</p>
+<p><strong>Declared and not stored.</strong>
+<code>SelfImprovingMemoryLifecycle</code> defines a
+<code>trust_state</code> of <code>candidate</code>,
+<code>provisional</code>, <code>trusted</code>, <code>pinned</code>,
+<code>suppressed</code> or <code>superseded</code>, a transition table,
+an event history and a retrieval packet that omits all but
+<code>trusted</code> and <code>pinned</code>
+(<code>src/sophiagraph/models/self_improvement_types.py:10-17</code>,
+<code>:97-107</code>,
+<code>src/sophiagraph/models/self_improvement.py:56-92</code>,
+<code>:209-236</code>). No store method persists it and no read path
+consults it. <code>TrustScore</code> is a dataclass nothing constructs
+(<code>src/sophiagraph/trust/types.py:25-52</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>The base read is a filtered listing.</strong>
+<code>list_records</code> requires a <code>scopes</code> list. It writes
+<code>scope IN (...)</code>, optional type and tier clauses, the OR of
+namespace column groups and, with no temporal option,
+<code>valid_to IS NULL OR valid_to &gt; now</code>
+(<code>src/sophiagraph/storage/sqlite/__init__.py:286-340</code>). With
+<code>valid_at</code>, <code>as_of</code>, <code>believed_at</code> or
+<code>effective_during</code> it drops the <code>valid_to</code> clause
+and filters in Python by <code>record_matches_bitemporal</code>.</p>
+<p><strong>Search is a substring scan.</strong>
+<code>search_records</code> lists every in-scope row with no limit,
+keeps those whose lowercased title, key, content, tags or entities
+contain the lowercased query, then slices
+(<code>src/sophiagraph/storage/sqlite/__init__.py:342-370</code>,
+<code>src/sophiagraph/storage/record_lifecycle.py:13-35</code>). There
+is no ranking beyond <code>updated_at</code> order. The cost grows with
+the scope, not the hit count. <code>SearchQueryOptions.filters</code>
+takes a <code>RetrievalFilters</code> with <code>min_confidence</code>
+and <code>source_allowlist</code>, and no store reads either field
+(<code>src/sophiagraph/models/record.py:158-177</code>).</p>
+<p><strong>The hybrid pipeline fuses stages by reciprocal rank.</strong>
+<code>assemble_retrieval</code> runs keyword, vector, graph, recency,
+trust and rerank in a fixed order
+(<code>src/sophiagraph/query/retrieval.py:239-346</code>). The keyword
+stage scores the <code>search_records</code> order linearly. The vector
+stage lists stored embeddings for the request's namespaces and hands
+them to a caller-supplied <code>VectorAdapter</code>; the package ships
+none. Graph expansion follows relations one hop and drops a neighbour
+whose scope is not in the request (<code>:394</code>). Each stage is
+ranked separately and scored <code>1/(60 + rank)</code>, with rerank
+scores added on top (<code>:72-105</code>). The trust stage is a
+per-<code>source</code> weight, so provenance ranks and never filters. A
+host-supplied eligibility callback can exclude a record at any stage and
+reports it as an omission.</p>
+<p><strong>Context assembly is bounded by count.</strong>
+<code>assemble_context</code> builds a package in one of six modes, and
+<code>_apply_budget</code> cuts it at <code>max_items</code> (default
+50), with an optional per-record character cap
+(<code>src/sophiagraph/query/context_assembly.py:85-103</code>,
+<code>src/sophiagraph/query/context_types.py:204-205</code>). The
+<code>temporal_fact</code> mode passes <code>valid_at</code> and
+<code>learned_at</code> straight to <code>list_facts</code>
+(<code>:327-339</code>). No mode counts tokens.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit and synchronous. A put is visible to the next
+read with no lag, and nothing blocks on a model because nothing calls
+one. There is no deduplication: <code>put_record</code> replaces by id,
+and <code>upsert_record</code> replaces the newest row for a
+<code>(scope, type, key)</code> triple
+(<code>src/sophiagraph/storage/sqlite/__init__.py:245-276</code>).</p>
+<p><strong>Correction keeps the old row.</strong> Supersession and
+invalidation close the old record and leave its content. Tombstoning
+keeps the content too and marks the row deleted.
+<code>erasure_audit_export</code> lists tombstoned rows, and its
+<code>cascaded</code> flag reads <code>meta["cascade_deleted"]</code>,
+which no code writes, so every entry says <code>False</code>
+(<code>:1529-1562</code>).</p>
+<p><strong>The changefeed records every put.</strong> Each put appends
+the whole object as <code>payload_json</code>, and a tombstone appends a
+<code>delete</code> row with the id, time and reason
+(<code>src/sophiagraph/storage/sqlite/changefeed.py:80-105</code>,
+<code>src/sophiagraph/storage/sqlite/__init__.py:1443-1455</code>).
+Redaction is a put of the redacted record, so the feed keeps the earlier
+content beside it (<code>src/sophiagraph/privacy_ops.py:79-142</code>,
+<code>:412-446</code>). The relation, link, block and embedding deletes
+in <code>cascade_tombstones</code> emit no event.</p>
+<p><strong>A delta with a deletion in it does not import.</strong>
+<code>export_delta</code> ships the feed's events, and
+<code>import_delta</code> reads every <code>record</code> event's
+payload as a whole record. A tombstone's <code>delete</code> event has
+no <code>scope</code>, so <code>record_from_dict</code> raises
+<code>missing required field: scope</code>
+(<code>src/sophiagraph/storage/sqlite/portability.py:312-322</code>,
+<code>src/sophiagraph/portability/row_codec.py:39-42</code>,
+<code>:78-80</code>). The SQLite import runs in one transaction and
+rolls back. Nothing in the package calls <code>import_delta</code>, and
+the committed delta tests carry no deletion.</p>
+<p><strong>No background pass touches the store.</strong> Retention,
+lifecycle policies and projection run when a host calls them.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent-facing surface is small.
+<code>sophiagraph-server serve-stdio</code> registers exactly eight MCP
+tools: capabilities, put, get, list and search records, list relations,
+and export and import a snapshot
+(<code>src/sophiagraph/server/tools.py:26-35</code>).
+<code>register</code> refuses any other name, and a closed set of
+semantic verbs such as <code>summarize</code> and
+<code>extract_claims</code> returns a typed refusal
+(<code>:41-54</code>, <code>:292-301</code>). No tool stages, reviews or
+promotes a candidate. An agent with this surface writes records
+directly, with any <code>source</code> it chooses.</p>
+<p>The HTTP transport adds a workbench route,
+<code>POST /v1/workbench/actions/execute</code>, whose actions include
+<code>approve_candidate</code>, <code>reject_candidate</code> and
+<code>promote_candidate</code>
+(<code>src/sophiagraph/server/http.py:222-228</code>). The reviewer it
+records is the authenticated principal of the request
+(<code>:372</code>,
+<code>src/sophiagraph/workbench_actions.py:240-330</code>). The same
+principal holds the record <code>PUT</code> route.</p>
+<p>Adapting it to another agent is direct, since every path is a typed
+Python call. Nothing is injected automatically and there is no session
+or compaction hook; the host decides what to fetch and when.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The review gate is on one path.</strong> Promotion through
+the plan helpers, the workbench and the gateway requires
+<code>approved</code>
+(<code>src/sophiagraph/candidate_review.py:239-240</code>,
+<code>:262-263</code>,
+<code>src/sophiagraph/workbench_actions.py:285</code>). The store's
+<code>promote_candidate</code> does not. The package's own OpenMinion
+contract test stages a <code>proposed</code> candidate and promotes it
+with that method
+(<code>tests/test_openminion_submission_contract.py:18-54</code>).
+<code>put_candidate</code> accepts a candidate already
+<code>approved</code>. So the status is a gate for hosts that choose the
+review helpers, and a label for the rest.</p>
+<p><strong>Human review — withheld.</strong> The reviewer is a string.
+In the library it is whatever the caller passes, and over HTTP it is the
+request's principal, <code>local-operator</code> on an unauthenticated
+loopback server. The record <code>PUT</code> and the approve action sit
+behind the same credential. Nothing distinguishes a person from the
+producing agent, and an agent can skip the queue by writing the record
+itself.</p>
+<p><strong>Tombstone — withheld.</strong> <code>tombstone_record</code>
+is keyed on a record id, and a <code>rejected</code> candidate is a
+status on a row. The candidate's <code>claim_key</code> and
+<code>negates</code> polarity are carried through import, the UI and a
+block conflict signal
+(<code>src/sophiagraph/query/blocks.py:350-374</code>). Nothing refuses
+a later <code>asserts</code> candidate for a key with a rejected or
+negated predecessor.</p>
+<p><strong>Bitemporal sits on facts only.</strong> The record store's
+as-of reads exist and are tested, but one <code>valid_to</code> ends
+both axes. Take a record written in January, and in June invalidated
+with <code>valid_to</code> set to March. A read at
+<code>believed_at</code> May now excludes it, though in May the store
+held it as true. The correction wrote the end of validity into the end
+of belief.</p>
+<p><strong>Concurrency and loss.</strong> Each SQLite write opens a
+connection and runs under <code>BEGIN IMMEDIATE</code> with a busy
+timeout
+(<code>src/sophiagraph/storage/sqlite/__init__.py:132-155</code>), and
+an opt-in write lease serialises storage operations across processes
+(<code>src/sophiagraph/storage/leases.py</code>). Promotion is two
+transactions: the new record, then the candidate marked
+<code>promoted</code>. A failure between them leaves an
+<code>approved</code> candidate that a retry promotes into a second
+record
+(<code>src/sophiagraph/storage/sqlite/__init__.py:1080-1082</code>). The
+in-memory store, which the stdio server uses by default, loses
+everything on exit.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and deliberately two-sided: most files parametrise
+one fixture over the in-memory and SQLite stores, so each contract is
+asserted on both. I read the files cited here and ran nothing.</p>
+<p>The must-not cases are populated.
+<code>test_cert_namespace_isolation_filters_records</code> writes two
+records under one scope in two namespaces and asserts one present and
+one absent (<code>tests/test_certification_suite.py:106-137</code>).
+<code>test_graph_expansion_keeps_requested_scope</code> links a seeded
+record to one in <code>agent:private</code> and asserts the hits equal
+the seed alone (<code>tests/test_hybrid_retrieval.py:178-210</code>).
+<code>test_bitemporal_valid_at_and_believed_at</code> asserts each
+instant returns the value then current and not the other
+(<code>tests/test_retrieval_deletion_mcp_contracts.py:64-95</code>).</p>
+<p>Gaps a reader would want closed first:</p>
+<ul>
+<li><code>test_provable_deletion_cascades_and_exports_audit</code>
+asserts the cascade counts and <code>is_deleted</code>, and never
+searches after the delete
+(<code>tests/test_retrieval_deletion_mcp_contracts.py:164-200</code>).</li>
+<li>No test promotes a <code>rejected</code> candidate through the
+store, and the contract test promotes a <code>proposed</code> one.</li>
+<li>No delta test includes a tombstone.</li>
+<li>No test asserts <code>cascaded</code> in the erasure export.</li>
+</ul>
+<p>The <code>benchmark</code> command is a conformance scorecard, and
+its docs say it <em>"is not a performance shootout"</em>
+(<code>docs/benchmark-reports.md:5-7</code>). No retrieval quality
+benchmark is committed, and the repository cites no paper.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Give facts two clocks and close the belief clock on
+contradiction.</strong> <code>invalidated_at</code> set to the decision
+time, <code>valid_to</code> left alone, and a read that takes
+<code>valid_at</code> and <code>learned_at</code> separately.</li>
+<li><strong>Make the decision a row.</strong> A contradiction record
+with a closed decision enum and a named actor explains every closed
+fact.</li>
+<li><strong>Require a scope on the query type,</strong> so a read
+without one does not construct.</li>
+<li><strong>Append the whole object on every put,</strong> with a
+cursor, so a peer or an auditor replays the store from the feed.</li>
+<li><strong>Close the agent tool set and refuse the semantic verbs by
+name,</strong> with a typed error rather than a 404.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>One end date for two clocks.</strong> It erases what the
+store believed before a correction.</li>
+<li><strong>A review gate in a helper beside an ungated store
+method.</strong> Put the status check in the method that writes the
+promoted row.</li>
+<li><strong>The reviewer as a string, or as the writer's own
+credential.</strong></li>
+<li><strong>Filter fields a store accepts and ignores.</strong>
+<code>source_allowlist</code> reads as a guarantee to anyone who passes
+it.</li>
+<li><strong>A changefeed whose delete events the importer cannot
+read.</strong></li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits a team that already owns an agent runtime and wants a
+typed, local, model-free store whose behaviour it can test. The fact
+table is the part to adopt for temporal questions. It is not for anyone
+expecting extraction, ranking or a working review workflow out of the
+box. The record store's correction semantics, the unread trust types and
+the default in-memory server all need host code before they mean what
+their names say. Its 0.0.x alpha line and one dominant author put the
+maintenance load on the adopter.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Is <code>SelfImprovingMemoryLifecycle</code> meant to be persisted
+by OpenMinion, or by a store method not yet written?</li>
+<li>Should <code>promote_candidate</code> on the store refuse a
+candidate that is not approved, and does OpenMinion call it directly in
+production?</li>
+<li>Is the shared <code>valid_to</code> on records intended, given that
+facts split it?</li>
+<li>Are <code>RetrievalFilters.min_confidence</code> and
+<code>source_allowlist</code> meant to reach
+<code>search_records</code>?</li>
+<li>Will <code>import_delta</code> learn the <code>delete</code>
+operation?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/sophiagraph/storage/sqlite/schema.py</code>,
+<code>src/sophiagraph/storage/sqlite/__init__.py</code>,
+<code>src/sophiagraph/storage/sqlite/typed_graph.py</code>,
+<code>src/sophiagraph/storage/sqlite/changefeed.py</code>,
+<code>src/sophiagraph/storage/sqlite/portability.py</code>,
+<code>src/sophiagraph/storage/memory.py</code>,
+<code>src/sophiagraph/storage/record_lifecycle.py</code>.</li>
+<li><strong>Models:</strong>
+<code>src/sophiagraph/models/record.py</code>,
+<code>candidate.py</code>, <code>primitives.py</code>,
+<code>entity_fact.py</code>, <code>self_improvement.py</code>,
+<code>self_improvement_types.py</code>,
+<code>src/sophiagraph/trust/types.py</code>.</li>
+<li><strong>Write and review:</strong>
+<code>src/sophiagraph/candidate_review.py</code>,
+<code>src/sophiagraph/workbench_actions.py</code>,
+<code>src/sophiagraph/storage/portability_helpers.py</code>,
+<code>src/sophiagraph/privacy_ops.py</code>.</li>
+<li><strong>Retrieval and context:</strong>
+<code>src/sophiagraph/query/retrieval.py</code>,
+<code>src/sophiagraph/query/temporal.py</code>,
+<code>src/sophiagraph/query/context_assembly.py</code>,
+<code>src/sophiagraph/access/gateway.py</code>,
+<code>src/sophiagraph/access/policy.py</code>.</li>
+<li><strong>Server:</strong>
+<code>src/sophiagraph/server/tools.py</code>, <code>backend.py</code>,
+<code>http.py</code>, <code>runtime_hardening.py</code>,
+<code>__main__.py</code>.</li>
+<li><strong>Tests:</strong>
+<code>tests/test_certification_suite.py</code>,
+<code>tests/test_hybrid_retrieval.py</code>,
+<code>tests/test_retrieval_deletion_mcp_contracts.py</code>,
+<code>tests/test_temporal_convergence.py</code>,
+<code>tests/test_entity_fact_temporal.py</code>,
+<code>tests/test_candidate_review_queue.py</code>,
+<code>tests/test_changefeed.py</code>,
+<code>tests/test_openminion_submission_contract.py</code>.</li>
+<li><strong>Not read:</strong> the UI
+(<code>src/sophiagraph/ui/</code>), the workspace, vault, OKF and
+Obsidian modules, community queries, canvas and publishing, the Kuzu,
+Neo4j and Qdrant adapters, the projection worker, embedding lifecycle
+and the benchmark module.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E '(DELETE FROM|UPDATE) sophiagraph_change_events' -- .</code>
+— no match; control
+<code>git grep -c -E 'DELETE FROM sophiagraph_links' -- src</code> — 2
+in <code>storage/sqlite/__init__.py</code>.</li>
+<li><code>git grep -n 'TrustScore(' -- src</code> — no match; control
+<code>git grep -n 'class TrustScore' -- src</code> —
+<code>trust/types.py:26</code>.</li>
+<li><code>git grep -n -E 'SelfImprovingMemoryLifecycle|MemoryRetrievalPacket' -- src</code>
+— the models package and the top-level re-exports only; no storage or
+query module.</li>
+<li><code>git grep -n 'cascade_deleted' -- .</code> — two reads,
+<code>storage/memory.py:989</code> and
+<code>storage/sqlite/__init__.py:1558</code>; no writer.</li>
+<li><code>git grep -n -E 'source_allowlist|min_confidence' -- src</code>
+— <code>models/record.py:162-175</code> and
+<code>candidate_review.py</code>'s own queue option; no store reads
+<code>RetrievalFilters</code>.</li>
+<li><code>git grep -n 'sophiagraph_candidates' -- src</code> — the
+candidate methods, the count, delta import and the schema; no list,
+search or retrieval query.</li>
+<li><code>git grep -n -E 'put_candidate\(' -- src</code> — the stores'
+own update and promote, <code>portability_helpers.py:81</code>,
+<code>:119</code> and <code>ui/preview_support.py:215</code>.</li>
+<li><code>git grep -n -E 'import_delta\(' -- src</code> excluding
+definitions — no match.</li>
+<li><code>sed -n 1458,1527p src/sophiagraph/storage/sqlite/__init__.py | grep -c _emit</code>
+— 0; the same over <code>:1423-1456</code> — 1.</li>
+<li><code>git grep -n -i -E 'import openai|import anthropic|litellm|chat\.completions' -- src</code>
+— no match; control <code>git grep -c -i 'import sqlite3' -- src</code>
+matches.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org' -- .</code>
+— no match; control <code>git grep -c -i 'readme' -- README.md</code> —
+3.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/openminion/sophiagraph/commit/eab1964dc47fa20e2f2e8bc7f406bbe1c8eed3c5"><code class="commit-id" title="eab1964dc47fa20e2f2e8bc7f406bbe1c8eed3c5">eab1964d…</code></a>
+— first report, at <code>eab1964</code> (the merge of pull request 57
+from <code>dev</code>, the 0.0.12 release line, dated 29 September
+2026). Five marks: <code>trust_state</code> on the candidate table,
+<code>bitemporal</code> on facts, <code>scope_enforced</code> and
+<code>negative_eval</code> on the record read path,
+<code>audit_log</code> on the changefeed; <code>human_review</code> and
+<code>tombstone</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: no auto-run surface, one build-time execution surface in
+<code>Makefile</code>, <code>pyproject.toml</code> an unpinned surface
+without a lockfile. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

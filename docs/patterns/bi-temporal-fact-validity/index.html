@@ -1200,6 +1200,46 @@ The default recall tests no validity at all
 (<code>lib/reminisce/read.ex:223-225</code>). It is <a
 href="../../systems/uteke/">Uteke</a>'s single-instant read in a TypeDB
 schema.</p>
+<p><a href="../../systems/sophiagraph/">SophiaGraph</a> keeps both
+clocks on one table and one on the table its default paths serve, the
+split <a href="../../systems/remembra/">Remembra</a> shows between edges
+and memories. A fact carries <code>valid_from</code> and
+<code>valid_to</code> from the caller beside <code>observed_at</code>
+and <code>invalidated_at</code>; <code>list_facts</code> filters
+<code>valid_at</code> and <code>learned_at</code> as separate
+predicates, and the <code>temporal_fact</code> context mode passes both
+(<code>src/sophiagraph/storage/sqlite/typed_graph.py:274-331</code>,
+<code>src/sophiagraph/query/context_assembly.py:327-339</code>). A
+contradiction decided as <code>supersedes</code> or
+<code>invalidates_target</code> sets the target's
+<code>invalidated_at</code> to the decision time and leaves its validity
+alone (<code>typed_graph.py:333-393</code>). Records, which every MCP
+tool, HTTP route and search reads, run validity from
+<code>event_time</code> and belief from <code>created_at</code> and end
+both at one <code>valid_to</code>
+(<code>src/sophiagraph/query/temporal.py:42-61</code>). Supersession
+sets that end to the replacement's <code>created_at</code>, and an
+invalidation dated in the past removes the record from
+<code>believed_at</code> reads for the months the store held it
+(<code>src/sophiagraph/storage/record_lifecycle.py:70-83</code>).</p>
+<p><a href="../../systems/loomem/">Loomem</a> queries both axes and lets
+one writer fill the validity end from the other.
+<code>memory_search</code> takes <code>time_filter</code> on the record
+date and <code>valid_at</code> on
+<code>valid_from</code>/<code>valid_until</code>, and the tool
+description keeps them apart
+(<code>loomem-server/src/handlers/search/event_date.rs:83-97</code>).
+<code>memory_ingest</code> dates a fact by its extracted event date, and
+the dream pass closes a contradicted fact's <code>valid_until</code> at
+the wall clock when it retires it
+(<code>loomem-server/src/mcp/dispatcher/ingest.rs:356</code>,
+<code>loomem-core/src/dream_security.rs:26-38</code>). The five-minute
+consolidation sets a summary's <code>valid_until</code> to its newest
+source's write time
+(<code>loomem-core/src/consolidation.rs:688-689</code>), so a
+<code>valid_at</code> after that instant drops a summary that may still
+be true. A supersede through <code>memory_store</code> closes no window
+at all.</p>
 <h2 id="a-third-clock">A third clock</h2>
 <p>Two clocks answer <em>what was true</em> and <em>what did we
 believe</em>. The temporal database literature names a third, decision

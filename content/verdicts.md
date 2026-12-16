@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1032 reports.**
+**This page covers all 1034 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9643,3 +9643,23 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 56,303 lines of TypeScript in 258 files outside the tests; 665 commits from 22 March to 7 December 2026, 657 by one author; 262 vitest files run in CI on two operating systems and three Node versions after a build. No paper and no committed benchmark result; a golden top-three ranking set pins stability.
 - Study when: one developer wants one memory across many repositories and machines over MCP, with deletion kept for a person and supersession instead of overwrite.
 - Do not copy when: projects must stay out of each other's prompts without the agent naming one, an edit must keep the earlier text, or the audit must cover every writer.
+
+### [`loomem`](../systems/loomem/)
+- Best idea: **a supersede guard keyed on who wrote each version.** `apply_supersede` and `try_supersede_with_guard` refuse when the newcomer's trust rank is below the old chunk's, record `trust_guard_blocked` in a hash-chained audit, MCP writes are clamped from `a1` to `a2` unless the operator opts in, and a dream merge takes its weakest source's tier (`loomem-core/src/contradiction.rs:342-423`, `loomem-core/src/derived_safety.rs:7-17`).
+- Second idea: a fail-closed scope check as the last filter before top-k, dropping any result whose chunk is missing, unreadable or outside the validated stream list, so a lane that forgets its predicate cannot leak (`loomem-server/src/handlers/search.rs:2399-2411`).
+- Biggest risk: **the tier ranks and never withholds.** An external `b` chunk is retrieved and injected with a 0.80 multiplier; no read filters on `trust_level`, and the feedback tally's `harmful_count` has no reader.
+- Second risk: correction leaves little record and no memory of removal. Supersession, soft delete and dream merges write no audit event, and `find_candidates` skips soft-deleted rows by design, so a deleted value stored again becomes a new live chunk; consolidation also writes a summary's `valid_until` from record time.
+- Most reusable component: `plan_supersede` and `commit_supersede` in `loomem-server/src/mcp/dispatcher.rs:630-720`: validate the head in-stream, persist the successor first, re-read and flip under a lock, detach the successor if the flip fails.
+- Maturity impression: Apache-2.0; 138,796 lines of Rust across four crates; 563 commits from 16 June to 8 December 2026, version 0.6.0; 2,149 Rust test functions plus a Python LongMemEval harness with 671 tests, with CI running only the lib and bin tests. A self-run LongMemEval-S result of 427 correct answers on the 500-question set is published with its configuration, and its traces are not committed.
+- Study when: you want a local MCP memory server with extraction, version chains, event-date filters and a trust-ordered correction rule, and you can supply an LLM key.
+- Do not copy when: a doubted or external memory must be kept out of the prompt, a removed value must stay removed, or every correction must be auditable.
+
+### [`sophiagraph`](../systems/sophiagraph/)
+- Best idea: **close the belief clock, not the validity clock, on contradiction.** `record_contradiction` sets the target fact's `invalidated_at` and `superseded_by_fact_id` and leaves `valid_from` and `valid_to` alone, and `list_facts` filters `valid_at` and `learned_at` separately (`src/sophiagraph/storage/sqlite/typed_graph.py:274-331`, `:333-393`).
+- Second idea: a required `scopes` argument on every record query type, written into SQL as `scope IN` beside an OR of eight namespace columns, with populated must-not cases run on both stores (`src/sophiagraph/storage/sqlite/__init__.py:286-340`, `tests/test_certification_suite.py:106-137`).
+- Biggest risk: **records end both clocks at one `valid_to`**, so an invalidation dated in the past also rewrites what the store believed before it, and supersession writes a record time into the validity field (`src/sophiagraph/query/temporal.py:42-61`, `src/sophiagraph/storage/record_lifecycle.py:70-83`).
+- Second risk: the review gate lives in helpers; the store's `promote_candidate` reads no status, `put_candidate` accepts any, the reviewer is a caller string or the writer's own HTTP principal, and the MCP and HTTP write routes skip the candidate table entirely (`src/sophiagraph/storage/sqlite/__init__.py:977-1005`, `:1053-1083`, `src/sophiagraph/server/backend.py:185-203`).
+- Most reusable component: the fact table and `record_contradiction` in `src/sophiagraph/storage/sqlite/typed_graph.py`, and the closed tool registry in `src/sophiagraph/server/tools.py`.
+- Maturity impression: Apache-2.0; 57,329 lines of Python in 220 modules, 229 commits from 23 May to 29 September 2026, version 0.0.12 marked alpha; 101 test files with 768 test functions, mostly parametrised over both stores, not run for this report. No paper and no retrieval benchmark. Five marks: `trust_state` on the candidate table, `bitemporal` on facts, `scope_enforced` and `negative_eval` on the record read path, `audit_log` on the changefeed.
+- Study when: you need temporal facts whose correction keeps both what was true and what was believed, or a typed, model-free store whose behaviour you can test against two backends.
+- Do not copy when: you want extraction, ranking or a review workflow that holds without host code, or the record store's as-of reads must survive correction.

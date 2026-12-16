@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A Rust MCP memory server on
+RocksDB and Tantivy that extracts typed facts, versions corrections
+under a trust-tier guard, and filters by validity time.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Loomem — Agent Memory Atlas">
+    <meta property="og:description" content="A Rust MCP memory server on
+RocksDB and Tantivy that extracts typed facts, versions corrections
+under a trust-tier guard, and filters by validity time.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Loomem — Agent Memory Atlas">
+    <meta name="twitter:description" content="A Rust MCP memory server
+on RocksDB and Tantivy that extracts typed facts, versions corrections
+under a trust-tier guard, and filters by validity time.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Loomem — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Loomem",
+      "description": "A Rust MCP memory server on RocksDB and Tantivy that extracts typed facts, versions corrections under a trust-tier guard, and filters by validity time.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A single-binary Rust memory server for MCP
+clients that extracts facts, versions them, and lets a lower-trust write
+refuse to replace a higher one</p>
+          <h1>Loomem</h1>
+          <p class="document-deck">A Rust MCP memory server on RocksDB
+and Tantivy that extracts typed facts, versions corrections under a
+trust-tier guard, and filters by validity time.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/vvooki-sys/loomem">
+              <span>Source</span>
+              <strong>vvooki-sys/loomem</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/vvooki-sys/loomem/commit/a24fb5efd70f03d3467accc7e2af6781cc1e09ba" title="a24fb5efd70f03d3467accc7e2af6781cc1e09ba">
+              <span>Analyzed revision</span>
+              <code>a24fb5ef…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-15</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/vvooki-sys--loomem" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>vvooki-sys--loomem</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, copyright 2026 Łukasz Gumowski; no rider. SECURITY.md asks
+for private disclosure to a project address</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>138,796
+lines of Rust in 402 files across four crates, tests included:
+loomem-core 73,155 and loomem-server 60,718; plus a React dashboard and
+a Python LongMemEval harness</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>563
+commits from 16 June to 8 December 2026, most by Łukasz Gumowski under
+two spellings and the vvooki account; version 0.6.0, 28 commits past its
+tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>2,149
+Rust test functions, 671 Python test functions in bench/longmemeval and
+14 dashboard test files; CI runs the Rust lib and bin tests
+only</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>2</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (41%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Loomem is a single-user memory server in Rust: one binary over
+RocksDB and Tantivy that any MCP client reaches over HTTP. It stores
+facts an agent states, extracts typed facts from transcripts with an
+LLM, versions corrections, and merges facts per subject in a background
+"dream" pass. The notable mechanism is a trust-rank guard on
+supersession. A write from a lower tier (<code>b</code> external,
+<code>a2</code> agent or derived) cannot replace one from a higher tier
+(<code>a1</code> user-direct), and the refusal is audited. The weakness
+is that the tier only ranks on read: nothing withholds an
+<code>a2</code> or <code>b</code> memory, and a deleted value stored
+again comes back as new.</p>
+<p>It forks a private engine called Engram, which the repository's
+<code>CLAUDE.md</code> names, and freezes two boundaries: memory only,
+and one user. The code still carries users, roles and shared streams
+from that origin, and the stream is the scope key the read path
+enforces. A LongMemEval-S result, 85.4% with Kimi <code>k3-256k</code>
+as reader and judge, is published with its configuration and caveats (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>).</p>
+<p><strong>Licence.</strong> Apache-2.0 with no rider, and the tree
+matches the grant: the engine, the dashboard and the benchmark harness
+are all here. The 29 October 2026 benchmark run's traces and engine
+binary are not. <code>SECURITY.md</code> asks for private disclosure by
+email and states that an instance exposed without
+<code>LOOMEM_AUTH_TOKEN</code> is unsupported.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a <code>Chunk</code>
+(<code>loomem-core/src/storage.rs:145-250</code>). Level 0 is a raw
+write or a transcript source; level 1 is an extracted fact, a
+consolidation summary or a dream merge. The fields that decide belief
+are <code>is_latest</code> and <code>superseded_by</code>,
+<code>deleted_at</code>, <code>trust_level</code> and the window
+<code>valid_from</code>/<code>valid_until</code> beside the record
+<code>timestamp</code> (<code>:156</code>, <code>:179-203</code>).</p>
+<p><strong>How a thing becomes a memory.</strong>
+<code>memory_store</code> writes one chunk as stated, at trust
+<code>a2</code> unless the instance opts in to the caller's
+<code>source</code>
+(<code>loomem-server/src/mcp/dispatcher.rs:420-427</code>,
+<code>:497</code>). <code>memory_ingest</code> stores the sanitised
+transcript as an <code>Evidence</code> chunk and then asks an LLM for
+typed facts, each a level-1 <code>Claim</code> at <code>a2</code> dated
+by its extracted event date
+(<code>loomem-server/src/mcp/dispatcher/ingest.rs:231-249</code>,
+<code>:341-366</code>). A REST write without a source is <code>a1</code>
+(<code>loomem-core/src/storage.rs:298-312</code>).</p>
+<p><strong>How it stops being one.</strong> Three things retire a
+chunk.</p>
+<ul>
+<li><em>Supersession</em> sets <code>is_latest = false</code> and links
+the chain, unless the newcomer's tier ranks below the old one's
+(<code>loomem-core/src/contradiction.rs:342-349</code>,
+<code>:383-423</code>). Three paths reach it: <code>memory_store</code>
+with <code>supersedes</code>, the REST store's LLM relation judge, and
+the dream pass's contradiction list.</li>
+<li><em>Soft delete</em> sets <code>deleted_at</code> and removes the
+Tantivy document, the embedding and graph references
+(<code>loomem-server/src/handlers/delete.rs:93-136</code>).</li>
+<li><em>Hard purge</em> removes the rows, by REST on demand or by a
+daily worker 30 days after the soft delete
+(<code>loomem-core/src/scheduler.rs:760-800</code>).</li>
+</ul>
+<p>Decay lowers a score and marks a chunk <code>dormant</code> below a
+threshold. A feedback tally (<code>alpha</code>, <code>beta</code>,
+<code>harmful_count</code>) is written by <code>memory_feedback</code>
+and, by the module's own account, not read by retrieval
+(<code>loomem-core/src/feedback/mod.rs:1-5</code>).</p>
+<p>Nothing holds a memory as doubted. Every live chunk is acted on, and
+its tier and provenance role only scale its score
+(<code>loomem-core/src/hybrid_search.rs:668-683</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every writer lands a live chunk; a supersede asks the trust rank first; delete leaves a soft tombstone that a restatement walks past</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every writer lands a live chunk; a supersede asks the trust rank first; delete leaves a soft tombstone that a restatement walks past
+flowchart TD
+  subgraph writers [&quot;Writers&quot;]
+    direction TB
+    ms[&quot;memory_store&lt;br/&gt;one fact, trust a2&quot;]
+    mi[&quot;memory_ingest&lt;br/&gt;source + LLM facts, a2&quot;]
+    rest[&quot;REST /v1/store&lt;br/&gt;no source means a1&quot;]
+    ms ~~~ mi ~~~ rest
+  end
+  writers --&gt; live[&quot;Live chunk&lt;br/&gt;is_latest, no deleted_at&quot;]
+  live --&gt; sup{&quot;Supersede request:&lt;br/&gt;supersedes arg, REST&lt;br/&gt;judge or dream&quot;}
+  sup --&gt; rank{&quot;New trust rank&lt;br/&gt;below the old?&quot;}
+  rank --&gt;|&quot;yes&quot;| both[&quot;Both stay live;&lt;br/&gt;trust_guard_blocked&lt;br/&gt;in audit chain&quot;]
+  rank --&gt;|&quot;no&quot;| old[&quot;Old: is_latest false&lt;br/&gt;hidden from search,&lt;br/&gt;kept in memory_history&quot;]
+  live --&gt; del[&quot;memory_delete:&lt;br/&gt;deleted_at set,&lt;br/&gt;index, vector, graph&lt;br/&gt;entries removed&quot;]
+  del --&gt; purge[&quot;Hard purge:&lt;br/&gt;REST on demand or&lt;br/&gt;daily after 30 days&quot;]
+  del ~~~ again
+  again[&quot;Same value stored&lt;br/&gt;again: dedup and&lt;br/&gt;candidates skip the&lt;br/&gt;deleted row&quot;]
+  again --&gt;|&quot;admitted as new&quot;| live</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Four crates. <code>loomem-core</code> holds the domain and storage,
+<code>loomem-server</code> the axum HTTP and MCP server,
+<code>loomem-cli</code> a stdio bridge and operations, and
+<code>loomem-migrate</code> probes and migrations. A React SPA in
+<code>loomem-dashboard/</code> is embedded into the server at build
+time. A <code>hosted</code> module and a <code>hosted-engine</code>
+feature in <code>loomem-server/src/hosted/</code> serve a hosted
+deployment; this report did not read them.</p>
+<p>Everything lives in one RocksDB instance: chunks under
+<code>chunk:L0:</code> and <code>chunk:L1:</code>, embeddings in a
+column family, entities, relations and graph nodes, feedback events, the
+admin audit chain under <code>audit:</code> and an access log under
+<code>access:</code>
+(<code>loomem-core/src/storage.rs:1562-1677</code>). Tantivy holds the
+BM25 index. A write-ahead intent log in <code>wal/</code> replays
+pending stores and deletes after a crash, and its archives are removed
+once committed or after seven days
+(<code>loomem-core/src/intent_log.rs:16-43</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing else has to run. The default embedder is a local ONNX
+<code>multilingual-e5-small</code>, about 113 MB, fetched by a separate
+script, and the server refuses to start without it. The LLM steps
+(extraction, contradiction judge, consolidation, dream) need an
+OpenAI-compatible key, or <code>LOOMEM_ALLOW_KEYLESS=1</code>, under
+which <code>memory_ingest</code> stores nothing and
+<code>memory_store</code> and search still work. Install is a
+<code>curl | sh</code> of prebuilt binaries or a cargo build that
+compiles RocksDB. Auth is off on loopback by default. The store is
+binary RocksDB, not human-readable; repair goes through
+<code>loomem-migrate</code> and the dashboard.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<ul>
+<li><strong>MCP dispatch.</strong> <code>dispatch_tool</code> resolves
+the stream from the call's argument or the caller's default, gates
+writes, deletes and dreams by role on shared streams, rate-limits, then
+routes (<code>loomem-server/src/mcp/dispatcher.rs:132-223</code>).</li>
+<li><strong>Store.</strong> <code>tool_store_inner</code> builds the
+chunk and routes <code>valid_from</code> through an LLM date probe only
+when <code>LOOMEM_EVENT_DATE_EXTRACTION</code> is set, else the write
+time (<code>:351-411</code>,
+<code>loomem-core/src/event_date.rs:34-50</code>). With
+<code>supersedes</code>, <code>plan_supersede</code> checks the target
+is the live head in this stream and decides the guard; the new chunk is
+persisted; then <code>commit_supersede</code> re-reads the head and
+flips it under a process-wide lock
+(<code>loomem-server/src/mcp/dispatcher.rs:630-720</code>).</li>
+<li><strong>Ingest.</strong> <code>tool_ingest</code> sanitises to a
+fixpoint, stores the source, cuts byte-ranged fragments, calls the
+extractor, and persists each fact
+(<code>loomem-server/src/mcp/dispatcher/ingest.rs:95-113</code>,
+<code>:185-285</code>). It blocks on the LLM call. MCP ingest runs no
+contradiction check at write.</li>
+<li><strong>REST store.</strong> <code>persist_chunk</code> sanitises
+and redacts PII, persists to RocksDB and Tantivy together, publishes
+graph labels, enqueues embedding and entity extraction, appends a line
+to a per-day JSONL, and counts toward the auto-dream trigger
+(<code>loomem-server/src/handlers/ingest.rs:38-230</code>). The handler
+runs <code>find_candidates</code> and an LLM
+<code>classify_relation</code> on up to five neighbours and supersedes
+on <code>updates</code> (<code>:555-620</code>).</li>
+<li><strong>Search.</strong> <code>search_handler</code> resolves
+streams, checks the cache, tries a tier-1 lookup, runs BM25, the
+rare-term lane and vector retrieval, scores and ranks;
+<code>filter_with_trace</code> then drops soft-deleted rows and calls
+<code>filter_candidates</code> before rerank and top-k
+(<code>loomem-server/src/handlers/search.rs:583-788</code>,
+<code>loomem-server/src/handlers/search/evidence.rs:10-33</code>).</li>
+<li><strong>Filters.</strong> <code>event_date::apply</code> runs the
+validity filter when <code>valid_at</code> is set and the superseded
+filter unless <code>include_superseded</code>
+(<code>loomem-server/src/handlers/search/event_date.rs:67-97</code>).
+The final stream guard is fail-closed
+(<code>loomem-server/src/handlers/search.rs:2399-2411</code>).</li>
+<li><strong>Context.</strong> <code>context_pack_handler</code> builds
+profile, search and recent sections under a token budget; the recent
+section admits only live, non-dormant, non-fragment chunks of the
+validated stream
+(<code>loomem-server/src/handlers/context.rs:42-60</code>).</li>
+<li><strong>Dream.</strong> <code>dream_run</code> groups live,
+non-dream chunks by subject, asks the model for a merged fact and a
+contradiction list, persists the merge as a new level-1 chunk at derived
+trust, and retires each listed contradiction through the guard
+(<code>loomem-core/src/dream.rs:116-138</code>, <code>:175-186</code>,
+<code>:652-718</code>;
+<code>loomem-core/src/dream_security.rs:7-48</code>).</li>
+<li><strong>Delete and purge.</strong> <code>delete_memory_fully</code>
+and <code>hard_delete_memory_fully</code>; the purge appends a
+<code>memory_purge</code> audit event
+(<code>loomem-server/src/handlers/purge.rs:260-315</code>).</li>
+</ul>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<pre class="text"><code>Chunk (RocksDB, key chunk:L{level}:{id}, optional encrypted payload)
+  id, content, stream, level 0|1, score, timestamp, updated_at
+  consolidated, dormant, in_progress, persistent, importance, access_count
+  is_latest, superseded_by, supersedes_id, root_memory_id, version
+  valid_from, valid_until, deleted_at
+  trust_level a1|a2|b, provenance_role Claim|Evidence|Cue, source, created_by
+  extraction_meta {fact_type, subject, event_date, confidence, original_content, attributed_to, ...}
+  alpha, beta, harmful_count, n_ratings, last_rated_at
+  fragment {byte range in a source}, extra {unknown fields kept on rewrite}</code></pre>
+<p>The <code>extra</code> map keeps fields a newer binary wrote through
+a read-modify-write by an older one
+(<code>loomem-core/src/storage.rs:239-249</code>). An ingest source and
+its facts carry a <code>_loomem_ingest</code> marker, and deleting the
+source tombstones its same-stream descendant closure in one batch
+(<code>loomem-core/src/storage/ingest_lineage.rs:8-40</code>,
+<code>:235-273</code>). The stream is the only scope key on a chunk;
+<code>ingester_user_id</code> is recorded and not filtered on.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is tool-mediated: <code>memory_search</code> and
+<code>memory_context</code>, with the MCP instructions telling the model
+when to call them. BM25 comes from Tantivy; vectors are a brute-force
+cosine scan over every stored embedding
+(<code>loomem-core/src/vector_search.rs:30-40</code>), so latency grows
+with the store. Fusion weights vector 0.6 and BM25 0.4. The fused score
+is multiplied by decay with a match-strength relief, by trust and
+provenance, and by an attribution factor that is neutral under the
+default config (<code>loomem-core/src/hybrid_search.rs:653-712</code>).
+The cross-encoder reranker and multi-query decomposition are off by
+default.</p>
+<p><code>time_filter</code> cuts on the record date and
+<code>valid_at</code> on the validity window, and the tool description
+says which is which. <code>include_superseded</code> reopens history. A
+<code>top_k</code> and <code>max_context_tokens</code> bound the
+response.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p><code>memory_store</code> blocks only on persistence unless the date
+probe is on. The chunk is BM25-searchable as soon as the persist
+returns; its vector lands when the embedding queue flushes.
+<code>memory_ingest</code> blocks on one extraction call per transcript
+chunk, up to 20 facts each by default.</p>
+<p>Background passes: L0 consolidation every five minutes over chunks at
+least 60 seconds old, hourly decay, a dream pass after 50 new chunks on
+a private stream or daily over all active streams, capped at $0.10 per
+stream per run (<code>config.toml:106-128</code>,
+<code>:463-475</code>). None rewrites the whole store at once; the decay
+worker scans every chunk hourly.</p>
+<p><strong>A deleted value stored again is admitted.</strong>
+<code>dedup_check</code> and <code>find_candidates</code> skip
+soft-deleted rows, and a committed test asserts that a new store
+matching a deleted chunk returns <code>New</code>
+(<code>loomem-core/tests/contradiction_tombstone_filter.rs:141-171</code>).
+The test guards against losing a write to a tombstone, which is its
+stated purpose. It also means nothing remembers that a value was
+removed. <code>dedup_check</code> and <code>detect_contradiction</code>
+themselves have no caller outside that test; the production paths use
+<code>find_candidates</code> and <code>classify_relation</code>.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Per turn, the model decides whether to search.
+<code>memory_context</code> defaults to a 4,000-token budget.
+Extraction, the contradiction judge, consolidation and dream each make
+LLM calls with their own timeouts.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Fifteen tools, defined in
+<code>loomem-server/src/mcp/tools.rs</code>: store, search, context,
+profile, status, stats, reflect, ingest, dream, history, graph,
+namespaces, delete, associate and feedback. The agent holds every verb
+that changes memory, including <code>memory_delete</code> and
+<code>memory_dream</code>. On a private stream nothing gates them; on a
+shared stream delete and dream need Admin
+(<code>loomem-server/src/mcp/dispatcher.rs:132-168</code>). The
+handshake instructions ask the model not to dream on its own and to tell
+the user when it stores or deletes; that is a request, not a gate.</p>
+<p>Claude Code connects over HTTP; the desktop app uses
+<code>loomem-cli mcp-stdio</code>. Remote clients use OAuth dynamic
+client registration (<code>loomem-server/src/oauth.rs</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>The trust guard binds supersession, not belief.</strong> An
+MCP write cannot claim <code>a1</code> by default, so an agent cannot
+replace a fact the user wrote over REST, and a dream merge is capped at
+<code>a2</code> or below by its weakest source
+(<code>loomem-core/src/derived_safety.rs:7-17</code>). A blocked attempt
+appends <code>trust_guard_blocked</code> to the stream's audit chain
+(<code>loomem-core/src/contradiction.rs:351-376</code>). On read the
+tier multiplies the score by 1.00, 0.92 or 0.80; a <code>b</code> chunk
+from a web import is retrieved and injected like any other.</p>
+<p><strong><code>trust_state</code> is withheld for that
+reason.</strong> The tier is a discrete field with three values and it
+gates a write. No read excludes a row on it. A grep of the search
+handlers and the context builder finds <code>trust_level</code> only in
+test fixtures (Recorded searches).</p>
+<p><strong><code>bitemporal</code> is withheld: the window ends in
+record time.</strong> <code>valid_from</code> comes from an event date
+that <code>memory_ingest</code>'s extractor resolves
+(<code>loomem-server/src/mcp/dispatcher/ingest.rs:356</code>), which is
+a valid-time start. Both writers of <code>valid_until</code> stamp the
+system's own clock: the dream pass sets it to <code>now_secs()</code>
+when it retires a contradicted fact
+(<code>loomem-core/src/dream_security.rs:33</code>), and consolidation
+sets it to the newest source's write time
+(<code>loomem-core/src/consolidation.rs:688-689</code>). The end of a
+fact's validity is therefore when the system expired it, and
+<code>valid_at</code> cannot tell the two apart.</p>
+<p><strong>The audit covers two memory events.</strong>
+<code>audit::append</code> is called from the purge handler and the
+trust guard and nowhere else in production code, though the module
+header lists user-administration actions it no longer receives
+(<code>loomem-core/src/audit.rs:1-15</code>). Each event hashes its
+predecessor and <code>verify_chain</code> reports gaps
+(<code>:124-145</code>, <code>:175</code>). Stores are appended to a
+per-day JSONL under <code>data/audit</code>
+(<code>loomem-server/src/handlers/ingest.rs:190-221</code>). Soft
+delete, supersession, dream merges and decay write no event.
+<code>audit_log</code> is withheld: the record that would answer why a
+fact is believed does not hold supersessions.</p>
+<p><strong>The stream boundary is checked on each surface.</strong>
+Search validates requested streams and re-checks every result's stream
+fail-closed; context, delete and the supersede plan each compare
+<code>chunk.stream</code> to the resolved stream. The search cache key
+includes the stream list
+(<code>loomem-server/src/handlers/search/cache_policy.rs:27-61</code>).
+The recent section of <code>memory_context</code> once leaked across
+streams and returned soft-deleted chunks; its regression tests name the
+incident
+(<code>loomem-server/src/handlers/context.rs:257-275</code>).</p>
+<p><strong>Local trust is the boundary.</strong> With no token on
+loopback, any local process reaches REST, where a write without a source
+is <code>a1</code>, and where purge is open. <code>SECURITY.md</code>
+scopes the product to a private instance.</p>
+<p>Field-level encryption, PII redaction on every persisted field
+including <code>original_content</code>, and injection detection at
+ingest are present; this report did not test them.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>The suite is large and specific. <code>forgetting_eval.rs</code>
+drives a JSON fixture through supersede, purge and retention-release
+cases. Its purge cases probe seven surfaces for residue, and it asserts
+zero orphans and no failing case
+(<code>loomem-core/tests/forgetting_eval.rs:381-480</code>,
+<code>:583-662</code>). Its Tantivy probe asserts the purged marker is
+absent from a search without first asserting it was findable, so that
+probe alone would pass on an empty index.</p>
+<p>The negative retrieval cases that carry the mark are populated.
+<code>memory_context_recent_does_not_leak_across_streams</code> seeds
+five chunks in each of two streams, requires a non-empty recent section,
+and fails on any <code>stream_B</code> id
+(<code>loomem-server/src/handlers/context.rs:560-603</code>).
+<code>search_returns_only_latest_by_default</code> requires exactly the
+successor from a superseded pair
+(<code>loomem-server/src/handlers/search.rs:3297-3316</code>). It calls
+the filter on a hand-built result list rather than through the handler.
+The validity filter has its own cases at <code>:3318-3384</code>.</p>
+<p>CI runs <code>cargo test --workspace --lib --bins</code>, which
+leaves the <code>loomem-core/tests/</code> integration files, including
+<code>forgetting_eval.rs</code>, to local runs, per
+<code>CLAUDE.md</code>. I ran none of it.</p>
+<p><strong>LongMemEval.</strong> <code>docs/benchmarks.md</code> reports
+427 correct answers on the 500-question LongMemEval-S cleaned, run on 29
+October 2026, with Kimi <code>k3-256k</code> as reader and judge, local
+embeddings and 60 records per question. The per-type rows in
+<code>docs/benchmarks/longmemeval-2026-10-29-summary.json</code> sum to
+427 and 500. The page states that the set had been used during
+development and that the judge parsing is stricter than upstream. The
+run's traces and engine binary are outside the repository; the harness
+commit it records, <code>e3ae528</code>, is in this history and its
+settings record a dirty tree. The committed
+<code>bench/longmemeval/reports/context-packing-2026-11-29/</code>
+replays the packer on stored contexts and reports labelled-turn
+coverage, not accuracy. No paper is cited.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Rank the writer, and refuse a supersede that goes down the
+ranks.</strong> Clamp agent writes below user-direct by default, cap
+derived records at their weakest source, and audit the refusal.</li>
+<li><strong>Re-check scope at the last filter, fail-closed.</strong> One
+<code>retain</code> before top-k that drops any result whose row is
+missing or out of scope catches the lane that forgot its predicate.</li>
+<li><strong>Flip the old version after the new one is durable,</strong>
+under a lock, and re-read the head before the flip, so a failed write
+never strands a chain with no current version.</li>
+<li><strong>Probe every surface after a purge.</strong> Row, vector,
+entity keys, graph reverse index and the lexical index, each counted
+separately.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A trust tier that only scales a score.</strong> If
+<code>b</code> material should not be acted on, a filter has to say so;
+a 0.80 multiplier does not.</li>
+<li><strong>A dedup that ignores deleted rows with nothing else
+remembering them.</strong> Keep a value-keyed record of what was
+removed, or a deleted fact returns on the next ingest.</li>
+<li><strong>Writing a validity end from record time.</strong>
+Consolidation sets a summary's <code>valid_until</code> to its newest
+source's write time
+(<code>loomem-core/src/consolidation.rs:688-689</code>), so a
+<code>valid_at</code> after that instant drops a summary that may still
+be true.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one person running a local server for several MCP clients
+who wants extraction, versioning and a tuned retrieval stack without a
+database to operate. It assumes an OpenAI-compatible key for most of
+what makes it more than a store, and a store small enough for a
+brute-force vector scan. Anyone who needs a memory withheld for being
+doubted, or a record of every correction, needs a different design.
+Teams are out of scope by the project's own rule.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Will the feedback tally, <code>harmful_count</code> in particular,
+reach retrieval, and as a filter or a multiplier?</li>
+<li>Should supersession through <code>memory_store</code> close
+<code>valid_until</code>, as the dream pass does?</li>
+<li>Is <code>detect_contradiction</code> meant to return to a write
+path, or to be removed?</li>
+<li>Which deployment uses the <code>hosted-engine</code> feature, and
+does it keep the single-user assumption?</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>loomem-core/src/storage.rs</code> (<code>Chunk</code>,
+<code>derive_trust_level</code>, <code>append_audit</code>,
+<code>find_expired_soft_deleted</code>),
+<code>loomem-core/src/storage/lifecycle.rs</code>,
+<code>storage/ingest_lineage.rs</code>,
+<code>storage/provenance_role.rs</code>.</li>
+<li><strong>Write path:</strong>
+<code>loomem-server/src/mcp/dispatcher.rs</code>
+(<code>tool_store_inner</code>, <code>plan_supersede</code>,
+<code>commit_supersede</code>, <code>mcp_write_trust_level</code>),
+<code>mcp/dispatcher/ingest.rs</code>,
+<code>loomem-server/src/handlers/ingest.rs</code>,
+<code>loomem-core/src/memory_extractor.rs</code>.</li>
+<li><strong>Correction:</strong>
+<code>loomem-core/src/contradiction.rs</code>, <code>dream.rs</code>,
+<code>dream_security.rs</code>, <code>derived_safety.rs</code>,
+<code>consolidation.rs</code>,
+<code>loomem-server/src/handlers/delete.rs</code>,
+<code>handlers/purge.rs</code>.</li>
+<li><strong>Retrieval:</strong>
+<code>loomem-server/src/handlers/search.rs</code>,
+<code>handlers/search/{request_scope,event_date,evidence,cache_policy}.rs</code>,
+<code>loomem-core/src/hybrid_search.rs</code>,
+<code>vector_search.rs</code>,
+<code>loomem-server/src/handlers/context.rs</code>.</li>
+<li><strong>Audit and logs:</strong>
+<code>loomem-core/src/audit.rs</code>, <code>intent_log.rs</code>,
+<code>event_log.rs</code>, <code>feedback/</code>.</li>
+<li><strong>Tests and evals:</strong>
+<code>loomem-core/tests/forgetting_eval.rs</code>,
+<code>tests/contradiction_tombstone_filter.rs</code>,
+<code>tests/trust_guard_integration.rs</code>,
+<code>docs/benchmarks.md</code>, <code>bench/longmemeval/</code>.</li>
+<li><strong>Not read:</strong> <code>loomem-server/src/hosted/</code>,
+<code>oauth.rs</code>, the ambient and associator modules, the dashboard
+beyond its file list, and most of the Python harness.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root. Each pattern was first run against a term it ought to match.</p>
+<ul>
+<li><code>git grep -n -E 'detect_contradiction\(|dedup_check\(' -- '*.rs' | grep -v -E '/tests/|_tests|tests\.rs'</code>
+— only the two definitions, <code>contradiction.rs:605</code> and
+<code>:683</code>; control: without the filter,
+<code>loomem-core/tests/contradiction_tombstone_filter.rs:149</code> and
+<code>:186</code> match.</li>
+<li><code>git grep -n -E 'trust_level' -- 'loomem-server/src/handlers/search.rs' 'loomem-server/src/handlers/search/*.rs' 'loomem-server/src/handlers/context.rs' | grep -v -E 'trust_level: (None|Some)'</code>
+— four test-fixture assignments only; control:
+<code>git grep -c 'trust_provenance_multiplier' -- loomem-core/src</code>
+matches 12 in <code>hybrid_search.rs</code>.</li>
+<li><code>git grep -n -E 'AuditEvent::(new|system)\(' -- '*.rs' | grep -v -E '_tests|tests\.rs|/tests/|audit\.rs'</code>
+— <code>contradiction.rs:369</code> and <code>purge.rs:292</code>
+only.</li>
+<li><code>git grep -n -i -E 'approve|approval|pending_review|needs_review' -- '*.rs' '*.jsx' '*.js' | grep -v -E 'node_modules|_tests|tests\.rs'</code>
+— a doc comment, a role-parsing comment and two test strings; no review
+state.</li>
+<li><code>git grep -n -i -E 'blocklist|denylist|deny_list|block_list|rejected_value|negative_fact|never_store' -- '*.rs'</code>
+— no match; control
+<code>git grep -c -i 'tombstone' -- loomem-core/src/contradiction.rs</code>
+matches 8, all about soft-deleted rows.</li>
+<li><code>git grep -n -E 'harmful_count|chunk\.alpha' -- '*.rs' | grep -v -E '_tests|tests\.rs|/tests/|harmful_count: 0|alpha: 1\.0'</code>
+— the feedback writer and the field declaration only.</li>
+<li><code>git grep -n -E 'filter_bitemporal|filter_superseded'</code> —
+definitions, tests, and the live caller
+<code>loomem-server/src/handlers/search/event_date.rs:85</code>,
+<code>:95</code>.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-15</strong> — <a
+href="https://github.com/vvooki-sys/loomem/commit/a24fb5efd70f03d3467accc7e2af6781cc1e09ba"><code class="commit-id" title="a24fb5efd70f03d3467accc7e2af6781cc1e09ba">a24fb5ef…</code></a>
+— first report, at a24fb5e (a commit adding a per-provider timeout floor
+for background LLM calls, dated 8 December 2026, 28 commits past
+v0.6.0). Two marks: <code>scope_enforced</code>,
+<code>negative_eval</code>; <code>trust_state</code>,
+<code>audit_log</code> and <code>bitemporal</code> withheld (<a
+href="#9-reliability-safety-and-trust">section 9</a>). Screened before
+reading: no auto-run surface, no build-time execution, no file inside
+the cooldown, and one unpinned surface, the dashboard's
+<code>package.json</code>. Read with <code>git grep</code> and
+<code>sed</code>; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

@@ -657,6 +657,23 @@ agent already holds, which writes straight into recall
 (<code>src/agent_mem_bridge/learning_candidates.py:209</code>,
 <code>src/agent_mem_bridge/review_queue.py:389-406</code>,
 <code>src/agent_mem_bridge/review_workflow.py:174</code>).</p>
+<p><a href="../../systems/sophiagraph/">SophiaGraph</a> puts the rule in
+the helper and leaves the door beside it open. A candidate waits in a
+table no list, search or retrieval reads, and
+<code>apply_candidate_promotion_plan</code> refuses one that is not
+<code>approved</code> or whose evidence refs it does not carry
+(<code>src/sophiagraph/candidate_review.py:251-287</code>). The store's
+own <code>promote_candidate</code>, which the plan calls, reads no
+status, and the package's OpenMinion contract test stages a
+<code>proposed</code> candidate and promotes it with that method
+(<code>src/sophiagraph/storage/sqlite/__init__.py:1053-1083</code>,
+<code>tests/test_openminion_submission_contract.py:18-54</code>).
+<code>put_candidate</code> accepts a candidate already
+<code>approved</code>, the reviewer is a string or the HTTP principal
+that also holds the record <code>PUT</code>, and the MCP tools write
+records without touching the table. A promotion is recorded as an audit
+event only when the caller passes a recorder; the default discards
+it.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>State the rule, then compute it by hand for ten promoted records and
