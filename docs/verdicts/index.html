@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1058 reports.</strong></p>
+<p><strong>This page covers all 1059 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -43999,6 +43999,42 @@ and the last working turn, with no model and no service.</li>
 <li>Do not copy when: Memory must be correctable or forgettable by a
 person, agent writes need the same scrutiny as extracted ones, or users
 must be separated.</li>
+</ul>
+<h3 id="ohmyagent"><a
+href="../systems/ohmyagent/"><code>ohmyagent</code></a></h3>
+<ul>
+<li>Best idea: Hard-code the review state at each read site
+(<code>status: 'active'</code> inside <code>notes_search</code> and the
+back-reference injector), so a draft is on record and never served, and
+tell the model in the tool description that its drafts are
+invisible.</li>
+<li>Second idea: Rejection erases the draft's body, citations, relations
+and index row and keeps a <code>reject</code> event with a closed-set
+reason code, so the approval rate survives and no refused draft sits one
+restore away from publication.</li>
+<li>Biggest risk: The memory layer the agent reads every turn has no
+gate, no mutation log and no rejection record; a judged contradiction
+keeps both rows live behind a <code>judge_dispute</code> marker nothing
+reads.</li>
+<li>Second risk: Project and session scope on memories rank rather than
+filter on the default recall path, so a project memory reaches other
+projects and a group chat's summary reaches other chats at 0.6 weight;
+the notes rule admits personal notes in group chats.</li>
+<li>Most reusable component: <code>src/notes/scope.ts</code>'s
+<code>readableScopeSql</code>, one predicate shared by list, search,
+counts and both model read paths, with the scope context built from the
+turn rather than from tool arguments.</li>
+<li>Maturity impression: MIT; 188,090 lines of TypeScript under src,
+23,910 of them in src/memory and 5,097 in src/notes; 1,221 commits from
+10 June to 14 December 2026 under one author name; 440 vitest files
+committed, with real-database tests for the notes layer; design plans
+the code cites are gitignored.</li>
+<li>Study when: You are adding a person-reviewed knowledge layer beside
+an automatic memory and want the draft state enforced at the read sites
+rather than in the writer.</li>
+<li>Do not copy when: You need the automatic memory itself to be
+correctable or scoped per project or per chat; the notes layer's shape
+is the one to take, not the memories layer's.</li>
 </ul>
         </article>
       </div>

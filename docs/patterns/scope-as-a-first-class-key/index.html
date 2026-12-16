@@ -2665,6 +2665,22 @@ exactly the seed
 (<code>packages/core/test/recall-leak.test.ts:45</code>,
 <code>:64-70</code>). Client isolation, the one filter keyed on a value
 the agent declares, is a relevance default rather than authority.</p>
+<p><a href="../../systems/ohmyagent/">OhMyAgent</a> filters scope on one
+layer and ranks it on the other. Notes go through
+<code>readableScopeSql</code>, which appends personal OR the turn's
+project, chat or session key to every list and search, with the context
+built from the turn (<code>src/notes/scope.ts:37-58</code>,
+<code>src/tools/builtins/notes/notes-search-tool.ts:109-115</code>); a
+group chat's notes default to that chat
+(<code>src/notes/scope.ts:82-88</code>). Memories filter only by agent
+and visibility. A session summary from another chat is multiplied by
+0.6, and a project memory is not checked against the current project at
+all (<code>src/memory/memory-retriever.ts:1134-1140</code>,
+<code>src/agent/context-transform.ts:1896-1907</code>). The notes rule
+still admits every personal note in a group chat, and a test pins it
+(<code>tests/notes/repository.test.ts:194-200</code>). <strong>A key the
+writer derives carefully is wasted if the reader only weighs
+it.</strong></p>
 <p><a href="../../systems/passbaton/">passbaton</a> puts the project
 predicate in the WHERE clause before ORDER BY and LIMIT on every hook
 read, and tests that order. Past-work lookup filters sessions, memories

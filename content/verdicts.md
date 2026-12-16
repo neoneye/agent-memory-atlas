@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1058 reports.**
+**This page covers all 1059 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -9903,3 +9903,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT; 19,708 lines of TypeScript, about a third unreached; 191 commits by one author from 26 January to 7 November 2026, version 2.10.0; 685 vitest it and test calls in 63 files, CI on three operating systems with a pack-and-install check and a Linux mutation job.
 - Study when: You run more than one coding CLI against one checkout and want the next session to start from the repository's hand-off files and the last working turn, with no model and no service.
 - Do not copy when: Memory must be correctable or forgettable by a person, agent writes need the same scrutiny as extracted ones, or users must be separated.
+
+### [`ohmyagent`](../systems/ohmyagent/)
+- Best idea: Hard-code the review state at each read site (`status: 'active'` inside `notes_search` and the back-reference injector), so a draft is on record and never served, and tell the model in the tool description that its drafts are invisible.
+- Second idea: Rejection erases the draft's body, citations, relations and index row and keeps a `reject` event with a closed-set reason code, so the approval rate survives and no refused draft sits one restore away from publication.
+- Biggest risk: The memory layer the agent reads every turn has no gate, no mutation log and no rejection record; a judged contradiction keeps both rows live behind a `judge_dispute` marker nothing reads.
+- Second risk: Project and session scope on memories rank rather than filter on the default recall path, so a project memory reaches other projects and a group chat's summary reaches other chats at 0.6 weight; the notes rule admits personal notes in group chats.
+- Most reusable component: `src/notes/scope.ts`'s `readableScopeSql`, one predicate shared by list, search, counts and both model read paths, with the scope context built from the turn rather than from tool arguments.
+- Maturity impression: MIT; 188,090 lines of TypeScript under src, 23,910 of them in src/memory and 5,097 in src/notes; 1,221 commits from 10 June to 14 December 2026 under one author name; 440 vitest files committed, with real-database tests for the notes layer; design plans the code cites are gitignored.
+- Study when: You are adding a person-reviewed knowledge layer beside an automatic memory and want the draft state enforced at the read sites rather than in the writer.
+- Do not copy when: You need the automatic memory itself to be correctable or scoped per project or per chat; the notes layer's shape is the one to take, not the memories layer's.

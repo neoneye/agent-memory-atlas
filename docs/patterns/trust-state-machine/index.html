@@ -1263,6 +1263,22 @@ on the CLI (<code>continuity_plane/planning_api.py:13-28</code>,
 <code>:1355-1374</code>). Copies exported to the repository are injected
 with no state read at all
 (<code>continuity_plane/controller_session.py:13-50</code>).</p>
+<p><a href="../../systems/ohmyagent/">OhMyAgent</a> puts the state on a
+new table because the old one had too many readers. Notes are
+<code>draft</code>, <code>active</code> or <code>archived</code>; every
+capture writes <code>draft</code>, and both model read paths pass
+<code>status: 'active'</code> as a constant, <code>notes_search</code>
+and the back-reference injector alike
+(<code>src/tools/builtins/notes/notes-search-tool.ts:135-142</code>,
+<code>src/agent/agent-factory.ts:670-691</code>). The memories table
+beside it was refused the state in writing: <em>"a seventh state would
+have to be honoured by every one of them or it would silently leak into
+prompts"</em> (<code>src/app/webui/memory-routes.ts:696-700</code>). So
+memories stay live at commit, and a judged contradiction sets a
+<code>judge_dispute</code> flag no reader consults
+(<code>src/memory/memory-merge.ts:87-95</code>). <strong>When a state
+cannot reach every reader of a table, give it a table whose readers you
+can count.</strong></p>
 <p><a href="../../systems/agora-kb/">Agora KB</a> honours its
 withholding state in one consumer. <code>MARK_CONTESTED</code> sets
 <code>status: contested</code>, and the gold standing-context pack
