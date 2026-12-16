@@ -599,14 +599,15 @@ remote caller actually has.
 available that it is a class rather than three coincidences.**
 [MythologIQ's Agent Memory](../../systems/agent-memory-doctrine/) ships a
 substrate stub that deliberately reproduces the permissive semantics of the
-system it maps, and its search signature is
-`search(self, query, group_ids: list[str] | None = UNFILTERED)` above a docstring
+system it maps, and its search signature opens
+`search(self, query: str, group_ids: list[str] | None = UNFILTERED, ...)` above a docstring
 naming the hazard rather than fixing it: *"`group_ids` defaults to unfiltered, so
 a caller that forgets the argument reads across every partition."* The reasoning
 is that a safe stub proves nothing — *"the negative paths need something real to
 escape through"* — so the governance layer above it has to supply the partition
 on every read and is tested against a substrate that will happily answer without
-one.
+one. Its qualified SQLite substrate keeps the same default, and the one runtime
+caller passes the tenant.
 
 Two things follow for anyone implementing this pattern. The unfiltered default is
 common enough in real substrates to be worth modelling as an adversary rather

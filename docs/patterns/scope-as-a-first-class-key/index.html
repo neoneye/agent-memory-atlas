@@ -770,15 +770,18 @@ strongest evidence available that it is a class rather than three
 coincidences.</strong> <a
 href="../../systems/agent-memory-doctrine/">MythologIQ's Agent
 Memory</a> ships a substrate stub that deliberately reproduces the
-permissive semantics of the system it maps, and its search signature is
-<code>search(self, query, group_ids: list[str] | None = UNFILTERED)</code>
+permissive semantics of the system it maps, and its search signature
+opens
+<code>search(self, query: str, group_ids: list[str] | None = UNFILTERED, ...)</code>
 above a docstring naming the hazard rather than fixing it:
 <em>"<code>group_ids</code> defaults to unfiltered, so a caller that
 forgets the argument reads across every partition."</em> The reasoning
 is that a safe stub proves nothing — <em>"the negative paths need
 something real to escape through"</em> — so the governance layer above
 it has to supply the partition on every read and is tested against a
-substrate that will happily answer without one.</p>
+substrate that will happily answer without one. Its qualified SQLite
+substrate keeps the same default, and the one runtime caller passes the
+tenant.</p>
 <p>Two things follow for anyone implementing this pattern. The
 unfiltered default is common enough in real substrates to be worth
 modelling as an adversary rather than assuming away, which is what a

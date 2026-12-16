@@ -9548,13 +9548,13 @@ is a failed deletion however much it removed. Beside it,
 basis relation rather than asking the purge whether it finished: run
 against a one-hop purge it returns the projection-of-a-projection as
 undeclared and fails the gate.</li>
-<li>Biggest risk: everything is demonstrated against a dictionary. The
-reference substrate is in-memory, retrieval is token overlap, no run
-output is committed for the conformance suite or the Mem0 comparator,
-and the two ADRs the repository marks Proposed are exactly the ones
-needing runtime evidence that does not exist here. The README says it
-plainly — <em>"passing fixture validation is not the same thing as
-proving a production memory system behaves correctly."</em></li>
+<li>Biggest risk: the deletion machinery the design is built around is
+off the product path. The facade's <code>forget</code> writes a
+record-keyed tombstone declaring one projection id; the four-way
+partition and the independent sweep run from conformance runners and a
+benchmark harness. Retrieval is token overlap over the tenant with an
+opt-in vector route, and on the committed AMB PrecisionMemBench lane it
+returns mean recall 0.95 at mean precision 0.18.</li>
 <li>Most reusable component: the tier-3 projection declaration. Indices,
 caches and embeddings are where deletion residue hides precisely because
 nothing obliges them to say what they were built from; a
@@ -9565,25 +9565,25 @@ Beside it, a test posture worth copying: the substrate stub reproduces
 the mapped system's <em>unsafe</em> defaults on purpose, because
 <em>"the negative paths need something real to escape
 through."</em></li>
-<li>Maturity impression: Apache-2.0, now 766 files — 152 docs, 35 ADRs,
-64 fixtures and a reference implementation grown to ~46,500 lines across
-112 modules, with a Graphiti driver and a fleet of comparators (Mem0,
-Cedar, OPA, LangGraph, MAF) plus an EvolveAI qualification profile. A
-<code>pyproject.toml</code> and an <code>agent-memory</code> CLI now
-ship where there was no manifest at all. The mark-core deletion
-machinery is byte-for-byte unchanged; the quadrupling happened around
-it, and it carries a rejected-value tombstone (ADR-027) whose
-<code>RejectedValueRegistry</code> stores a SHA-256 fingerprint of the
-normalized value rather than the value, and fails closed unless an
-externally-approved correction readmits it.</li>
+<li>Maturity impression: Apache-2.0, version 0.2.0: 98,920 lines of
+Markdown, 43 numbered ADRs with ten marked Proposed, and a reference
+runtime of 64,154 lines in 344 modules over a single-host SQLite store,
+with 2,526 test functions under <code>reference/tests</code> and 793
+committed benchmark files. An <code>AgentMemory</code> facade and an
+<code>agent-memory</code> console script install from
+<code>pyproject.toml</code>. It carries a rejected-value tombstone
+(ADR-027) storing a SHA-256 fingerprint of the normalised value, written
+by every error correction and lifted only by an attested correction, and
+a durable disputed state that admission refuses.</li>
 <li>Study when: you are designing deletion for a system with derived
 state, or you need the vocabulary to argue about what a deletion
 guarantee even means. It is the most developed treatment of residue,
 scope derivation and mutation authority in this atlas.</li>
-<li>Do not copy when: you want a store. It now installs as a CLI, but
-there is still no MCP server, no client library and no production
-evidence beyond fixtures — this is a specification with a demonstration
-attached.</li>
+<li>Do not copy when: you need a service, concurrent writers or precise
+retrieval. There is no MCP server, the qualified profile is one SQLite
+host, and the project's own benchmark dashboard reports low precision —
+take the correction and admission semantics, and wire the residue
+partition into your own delete path.</li>
 </ul>
 <h3 id="ods"><a href="../systems/ods/"><code>ods</code></a></h3>
 <ul>
