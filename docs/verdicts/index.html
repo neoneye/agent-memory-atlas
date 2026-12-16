@@ -28704,24 +28704,26 @@ audit entry.</li>
 <h3 id="autobot-ai"><a
 href="../systems/autobot-ai/"><code>autobot-ai</code></a></h3>
 <ul>
-<li>Best idea: <strong>an owner scope that cannot be omitted, with a
-typed exception for the one caller allowed to omit it.</strong>
-<code>GeneralStorage</code> raises <code>OwnerScopeError</code> on a
-blank <code>user_id</code>, strips whitespace so two spellings cannot
-split a tenant, and parks pre-migration rows under a reserved owner no
-write may use; the verbatim store's single unscoped caller must pass
-<code>UNSCOPED_ALL_USERS</code>, a singleton compared by identity that
-no username can spell.</li>
-<li>Biggest risk: <strong>the block injected into every chat prompt has
-no scope at all.</strong> <code>EssentialStoryGenerator</code> calls
-<code>get_all_facts(limit=200)</code>, which slices the first 200 keys
-of a Redis SCAN before ranking, applies no owner, visibility or
-quarantine filter, caches per model rather than per user, and prepends
-the result to the system prompt on every non-lightweight turn.</li>
-<li>Most reusable component: the research quarantine — one filter
-constant passed at every general read, a promotion that flips it only on
-corroboration, and a test driving a real in-memory collection before and
-after the flip.</li>
+<li>Best idea: <strong>one read filter and one serving predicate for
+every path that reaches a prompt.</strong>
+<code>filter_for_principal</code> takes a principal or a typed system
+sentinel, raises on <code>None</code>, and is the only visibility
+decision the RAG legs, the chat citation step and the Essential Context
+scan make; <code>serving_verdict</code> withholds rejected,
+research-quarantined and removal-pending facts store-side in the vector
+<code>where</code> and again on every hit <code>KB.search</code>
+returns.</li>
+<li>Biggest risk: <strong>the always-loaded block applies the first and
+skips the second.</strong> <code>EssentialStoryGenerator</code> filters
+every scan page by principal and drops quarantined and superseded facts,
+but never reads <code>verification_status</code> or the validity window,
+so a fact an admin rejected without deleting keeps its place in every
+prompt of a reader allowed to see it.</li>
+<li>Most reusable component: withhold-then-ask removal — the knowledge
+sync marks the facts it wants gone <code>superseded_pending</code>,
+opens an approval only an interactive human admin can approve, deletes
+them with one audit row per fact on approval, and serves them again on
+rejection.</li>
 <li>Second risk: <strong>the correction surface and the writers
 disagree.</strong> Forget-everywhere spans six stores and not the
 knowledge-base facts, and its trajectory branch matches
@@ -28729,19 +28731,18 @@ knowledge-base facts, and its trajectory branch matches
 <code>agent_id="chat"</code>; the per-turn fact extraction calls
 <code>extract_facts_from_messages</code>, which exists only on the mock
 in its own test.</li>
-<li>Maturity impression: Apache-2.0, 14,324 commits by eight
-contributors, three of them bots, 26 June 2025 – 30 September 2026;
-1,046,750 lines of Python outside tests, about 16,200 of them in the
-memory stores and routes read here, under 34,983 test functions. Four of
-seven capability marks.</li>
+<li>Maturity impression: Apache-2.0, 32,984 commits by 16 contributors,
+three of them bots, 26 June 2025 – 16 December 2026; 1,199,185 lines of
+Python outside tests, about 21,200 of them in the memory stores, filters
+and routes read here, under 54,255 test functions. Four of seven
+capability marks.</li>
 <li>Study when: you run several memory stores behind one product and
-want to see per-store scoping done carefully — required owner arguments,
-a backstop behind a vector <code>where</code>, a quarantine with a
-promotion gate — and what happens when the always-loaded context
-assembler is written without them.</li>
+want to see one visibility filter and one serving rule shared by every
+grounding read, a quarantine with a promotion gate, and removals held
+for a person — and where the always-loaded assembler takes one rule and
+not the other.</li>
 <li>Do not copy when: you need a user's forget to reach everything the
-model is shown, or a context block that respects the same permissions as
-search.</li>
+model is shown, or a per-turn extractor you can rely on.</li>
 </ul>
 <h3 id="nano-brain"><a
 href="../systems/nano-brain/"><code>nano-brain</code></a></h3>

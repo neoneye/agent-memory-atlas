@@ -4612,50 +4612,59 @@ until the 2026-09-19 pin, which added a root MIT
 <tr>
 <td><a href="../systems/autobot-ai/"><code>autobot-ai</code></a></td>
 <td>Several: a knowledge-base fact (content plus a metadata JSON with
-provenance, owner, visibility and collection), a scored chat trajectory,
-a verbatim turn chunk, a memory-graph entity with observations and
-relations, a working-memory key, and a SQLite memory entry</td>
+provenance, owner, visibility, collection and serving flags), a scored
+chat trajectory, a verbatim turn chunk, a memory-graph entity with an
+owner, observations and relations, a working-memory key, and a SQLite
+memory entry</td>
 <td>Postgres knowledge_facts as system of record with Redis hash and
 ChromaDB projections; ChromaDB collections for trajectories and verbatim
 chunks; RedisJSON entities for the graph; Redis for working memory;
-SQLite for the general manager</td>
+SQLite for the general manager; Postgres audit_logs for the audit
+trail</td>
 <td>An always-loaded Essential Context block of up to 800 tokens ranked
-by quality_score plus bounded usage and recency boosts; hybrid vector
-and BM25 RAG over facts with reranking; top three similar high-reward
-trajectories; graph lookups and traversal on the MCP and admin API</td>
+over the whole readable store by quality_score plus bounded usage and
+recency boosts, cached per model, principal and ACL epoch; hybrid vector
+and BM25 RAG over facts with reranking and a serving predicate; top
+three similar high-reward trajectories; owner-scoped graph lookups on
+MCP</td>
 <td>Background after each chat turn: verbatim chunks via Celery and a
 judged trajectory capture; a per-turn fact-extraction task that calls a
 method no class defines; explicit fact writes from uploads, connectors,
-the research endpoint, agent diaries and an agent tool</td>
+the knowledge sync, the research endpoint, agent diaries and an agent
+tool whose ownership fields are replaced by the signed-in user</td>
 <td>update_fact overwrites content and merges metadata; delete_fact
-removes the row and its projections; a per-user privacy API lists,
-forgets and amends across six stores that do not include the fact store;
-graph entities are invalidated with valid_to rather than deleted</td>
-<td>Per-store: required user_id predicate on the SQLite store and
-verbatim search, user and tenant predicate on trajectories, owner and
-visibility filters on the explicit KB search APIs; none on the Essential
-Context block or the chat RAG path; graph API admin-only and global</td>
+removes the row and its projections; sync removals of stale file-sourced
+facts are proposed, withheld and deleted only on a human admin's
+approval; a per-user privacy API lists, forgets and amends across six
+stores that do not include the fact store; graph entities are
+invalidated with valid_to</td>
+<td>One principal filter on every knowledge read that grounds chat,
+including the Essential Context block; required user_id on the SQLite
+store and verbatim search; user and tenant predicate on trajectories;
+required OwnerScope on graph reads; MCP kb.search limited to non-private
+facts</td>
 <td>Built into the platform's chat workflow; a read-only MCP server with
 kb and memory tools; REST routes for memory privacy, the graph,
-verification and research</td>
+verification, research and approval gates</td>
 <td>Celery tasks per turn for verbatim writes and fact extraction;
 nightly trajectory consolidation at 04:00 UTC and fact pruning at 04:20
-UTC, the latter inert until an epoch is configured</td>
-<td>Research claims are quarantined by a collection value and promoted
-only by a corroboration gate; verification_status carries unverified,
-verified, disputed and rejected, and no read filters on it; a
+UTC, the latter inert until an epoch is configured; an incremental
+knowledge sync that proposes removals</td>
+<td>One serving predicate withholds rejected, research-quarantined and
+removal-pending facts from chat grounding; unverified and pending_review
+are served; research claims are promoted only by a corroboration gate; a
 model-scored reward gates which trajectories are recalled</td>
-<td>A durable Postgres row ahead of rebuildable projections; an owner
-predicate that cannot be omitted on the SQLite store; a user and tenant
-predicate with a backstop on trajectories; fuzzy entity-name writes
-refused; a sentinel type for the one deliberately unscoped caller;
-injection sanitising and credential redaction at the fact write
-chokepoint</td>
-<td>The Essential Context block injects up to 200 arbitrary facts per
-turn with no owner or quarantine filter; chat RAG has no owner
-predicate; the per-turn fact extraction fails on every call;
-forget-everywhere omits the fact store and matches trajectories on
-agent_id, which no writer sets to a user</td>
+<td>A durable Postgres row ahead of rebuildable projections; one
+principal filter shared by RAG and the always-loaded block, failing
+closed with no user; a serving predicate applied store-side and again on
+every hit; removals of indexed knowledge gated on an interactive human;
+a hash-chained audit table; typed sentinels for the deliberately
+unscoped callers</td>
+<td>The Essential Context block skips the serving predicate, so rejected
+facts reach every prompt of a reader allowed to see them; the per-turn
+fact extraction fails on every call; forget-everywhere omits the fact
+store and matches trajectories on agent_id, which no writer sets to a
+user; trajectory recall is unscoped for a session with no user_id</td>
 </tr>
 <tr>
 <td><a href="../systems/autogen/"><code>autogen</code></a></td>
