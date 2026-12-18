@@ -7,20 +7,20 @@ page_kind: system
 source_name: MemPalace/mempalace
 source_url: https://github.com/MemPalace/mempalace
 archive_name: "MemPalace--mempalace"
-revision: 8c4865f70c49b6346c53474a9e5684c5f17d3fa9
-revision_url: https://github.com/MemPalace/mempalace/commit/8c4865f70c49b6346c53474a9e5684c5f17d3fa9
-analyzed_at: 2026-09-26
+revision: f95a9a279fa19d0712d9e369c47e3032ae65a7d9
+revision_url: https://github.com/MemPalace/mempalace/commit/f95a9a279fa19d0712d9e369c47e3032ae65a7d9
+analyzed_at: 2026-12-18
 licence: "MIT"
-size: "75,890 lines of Python in 138 files under mempalace/, beside a 992-line Rust workspace under crates/"
-activity: "2,049 commits reachable from develop by 179 author names, 4 April – 24 September 2026"
-tests: "5,272 test functions in 210 files, 111,366 lines of Python under tests/"
+size: "94,708 lines of Python in 171 files under mempalace/, beside a 1,000-line Rust workspace under crates/"
+activity: "2,795 commits reachable from develop by 222 author names, 4 April – 16 December 2026"
+tests: "7,329 test functions in 341 files, 164,317 lines of Python under tests/"
 capabilities: "bitemporal, scope_enforced, audit_log, negative_eval"
 stack_storage: "sqlite, postgres, chroma, qdrant, milvus"
 capability_evidence:
-  bitemporal: "the knowledge graph — a validity interval beside the extraction instant | mempalace/knowledge_graph.py:168-180,:111-127,:375-403 | a `triples` row carries `valid_from` and `valid_to` for when the fact held and `extracted_at DEFAULT CURRENT_TIMESTAMP` for when the row was written, and `_temporal_filter_sql` runs the as-of query against the validity pair with a deliberately strict upper bound: *\"a fact whose `valid_to` equals the query instant has already ended at that instant, so the interval is treated as half-open.\"* `supersede` closes the predecessor and opens the successor at one identical instant in one transaction, because hand-rolling it with a date-only boundary leaves both facts sharing the whole day — `valid_to` expanding to `T23:59:59Z` while `valid_from` expands to `T00:00:00Z` | tests/test_knowledge_graph.py:364-404 — `TestSupersessionBoundary`"
-  audit_log: "the palace directory — a write-ahead log of memory mutations | mempalace/wal.py:75-113,:116-144 | `_wal_log(operation, params)` appends one JSON intent line before each write, opened with `O_APPEND` at mode `0600`, for nine operations: `add_drawer`, `update_drawer`, `delete_drawer` (one line per id in a bulk call), `delete_by_source`, `kg_add`, `kg_invalidate`, `kg_supersede`, `diary_write`, and `sync_prune` through the callable `sync` is handed. `_wal_result` appends an outcome line after `add_drawer` and `kg_add`. Drawer and diary text is redacted before the line is written; a graph write logs the triple itself. Mining and the CLI repair tools write without it, and a WAL failure is *\"logged and non-fatal, never crashing the tool call,\"* so the record is best-effort where [Veracium](../veracium/) makes it a precondition | tests/test_wal.py"
-  scope_enforced: "the searcher — wing/room/source scope applied as a where clause on the read path | mempalace/searcher/filters.py:6-23, mempalace/searcher/query.py:249, mempalace/searcher/sqlite_bm25.py:376, mempalace/searcher/cli_search.py:148 | `build_where_filter(wing, room, source_file)` turns the caller's scope into a ChromaDB `where` clause — bare for one clause, `$and` for several — and `search()` hands it to the collection query, so out-of-scope drawers are never scored rather than filtered after ranking. `_scoped_source_filter` narrows further to `parent_drawer_id` when the matched chunk carries one, so two unrelated pastes tagged the same `source_file` stop reading as siblings | tests/test_hybrid_search.py:188-221 — the only in-scope source returned from a four-drawer palace, and a strong closet for another source kept out; tests/test_searcher.py:79-101, whose wing and room cases assert `all(...)` over the results and pass on an empty list"
-  negative_eval: "the knowledge graph's as-of read and the searcher's scope filter | tests/test_knowledge_graph.py:102-112,:364-404; tests/test_hybrid_search.py:188-221; tests/test_sqlite_exact_backend.py:388-400 | `TestSupersessionBoundary` asserts that `query_entity` at the handover instant returns exactly the successor and one second earlier exactly the predecessor, so a superseded fact must not be retrieved at or after its boundary; the `seeded_kg` pair asserts an employer returned at one date and excluded at another, the other employer as control. `test_source_file_filter_excludes_other_sources` asks a four-drawer palace for five results under one `source_file` and asserts a non-empty result holding only that source. `test_sqlite_exact_lexical_search_filters_after_full_fts_window` fills the lexical window with twelve identical drawers in another wing and asserts the one in-scope drawer is the only hit | collected by `testpaths = [\"tests\"]` with no deselecting marker and run by the CI workflow on push and pull request; the suite runs a hash-based stub embedder, not the shipped model; not run for this report"
+  bitemporal: "the knowledge graph — a validity interval beside the extraction instant | mempalace/knowledge_graph.py:482-495,:414-440,:851-965 | a `triples` row carries `valid_from` and `valid_to` for when the fact held and `extracted_at DEFAULT CURRENT_TIMESTAMP` for when the row was written, and `_temporal_filter_sql` runs the as-of query against the validity pair with a deliberately strict upper bound: *\"a fact whose `valid_to` equals the query instant has already ended at that instant, so the interval is treated as half-open.\"* `supersede` closes the predecessor and opens the successor at one identical instant in one transaction, because hand-rolling it with a date-only boundary leaves both facts sharing the whole day — `valid_to` expanding to `T23:59:59Z` while `valid_from` expands to `T00:00:00Z` | tests/test_knowledge_graph.py:781-847 — `TestSupersessionBoundary`"
+  audit_log: "the palace directory — a write-ahead log of memory mutations | mempalace/wal.py:74-110,:113-140 | `_wal_log(operation, params)` appends one JSON intent line before each write, opened with `O_APPEND` at mode `0600`, for nine operations: `add_drawer`, `update_drawer`, `delete_drawer` (one line per id in a bulk call), `delete_by_source`, `kg_add`, `kg_invalidate`, `kg_supersede`, `diary_write`, and `sync_prune` through the callable `sync` is handed. `_wal_result` appends an outcome line after `add_drawer`, `update_drawer`, `kg_add` and `kg_invalidate`. Drawer and diary text is redacted before the line is written; a graph write logs the triple itself. Mining and the CLI repair tools write without it, and a WAL failure is *\"logged and non-fatal, never crashing the tool call,\"* so the record is best-effort where [Veracium](../veracium/) makes it a precondition | tests/test_wal.py"
+  scope_enforced: "the searcher — wing/room/source scope applied as a where clause on the read path | mempalace/search_util.py:103-125, mempalace/searcher/query.py:217,:433, mempalace/searcher/sqlite_bm25.py:358, mempalace/searcher/cli_search.py:284, mempalace/searcher/filters.py:6-27 | `build_where_filter(wing, room, source_file)` turns the caller's scope into a ChromaDB `where` clause — bare for one clause, `$and` for several, the wing as `$in` over every spelling its project was filed under — and `search()` hands it to the collection query, so out-of-scope drawers are never scored rather than filtered after ranking. `_scoped_source_filter` narrows further to `parent_drawer_id` when the matched chunk carries one, so two unrelated pastes tagged the same `source_file` stop reading as siblings | tests/test_hybrid_search.py:189-222 — the only in-scope source returned from a four-drawer palace, and a strong closet for another source kept out; tests/test_searcher.py:80-102, whose wing and room cases assert `all(...)` over the results and pass on an empty list"
+  negative_eval: "the knowledge graph's as-of read and the searcher's scope filter | tests/test_knowledge_graph.py:290-300,:781-847; tests/test_hybrid_search.py:189-222; tests/test_sqlite_exact_backend.py:388-400 | `TestSupersessionBoundary` asserts that `query_entity` at the handover instant returns exactly the successor and one second earlier exactly the predecessor, so a superseded fact must not be retrieved at or after its boundary; the `seeded_kg` pair asserts an employer returned at one date and excluded at another, the other employer as control. `test_source_file_filter_excludes_other_sources` asks a four-drawer palace for five results under one `source_file` and asserts a non-empty result holding only that source. `test_sqlite_exact_lexical_search_filters_after_full_fts_window` fills the lexical window with twelve identical drawers in another wing and asserts the one in-scope drawer is the only hit | collected by `testpaths = [\"tests\"]` with no deselecting marker and run by the CI workflow on push and pull request; the suite runs a hash-based stub embedder, not the shipped model; not run for this report"
 stack_retrieval: "lexical, vector"
 stack_source: "reviewed"
 matrix:
@@ -28,7 +28,7 @@ matrix:
   storage: "Local Chroma default; sqlite_exact, Qdrant, pgvector; SQLite KG"
   retrieval: "Direct drawer vector search, BM25 rerank, closet boost, metadata filters, FTS fallback"
   write: "Mine files/convos or MCP add drawer; deterministic IDs; chunk/upsert verbatim text"
-  update_delete: "Delete/update drawers, bulk get and delete of up to 500 ids, delete by source, dedup, repair, plan-then-apply room, wing and predicate rewrites; in the graph, `supersede` closes the predecessor and opens the successor at one shared instant so an as-of query at the boundary returns only the successor"
+  update_delete: "Delete/update drawers, bulk get and delete of up to 500 ids, delete by source with closets, summaries and saved revisions purged after it, a verbatim revision journal written before an update or re-mine overwrites text, repair, plan-then-apply room, wing and predicate rewrites; in the graph, `supersede` closes the predecessor and opens the successor at one shared instant so an as-of query at the boundary returns only the successor"
   scoping: "Palace, wing, room, source file, parent drawer, backend namespace"
   integration: "MCP, CLI, hooks, skills, wake-up stack, and a remote hub one host owns while a fleet of agents connects over MCP"
   background: "Mining, closet/hallway/tunnel computation, repair/sync/backup, and anti-entropy replication of the coordination log between palaces"
@@ -108,7 +108,8 @@ Core files:
 - `mempalace/layers.py`: 4-layer wake-up/recall/search stack.
 - `mempalace/knowledge_graph.py`: temporal SQLite entity-relation graph.
 - `mempalace/fact_checker.py`: conservative contradiction/name-confusion checks.
-- `mempalace/dedup.py`: near-duplicate drawer cleanup.
+- `mempalace/revisions.py`: append-only journal of the verbatim text an update or re-mine replaces.
+- `mempalace/retention.py`: which drawers are preserved memory and which index a project file.
 - `mempalace/repair.py`: index/schema/extraction repair utilities.
 
 Architecture:
@@ -262,9 +263,9 @@ survives a crash inside it. It is called for nine operations: `add_drawer`,
 `kg_invalidate`, `kg_supersede` and `diary_write` from the MCP tools, and
 `sync_prune` from `sync`, which the MCP tool, the CLI and the service each hand
 the logger as a callable. A bulk delete writes one `delete_drawer` line per id,
-marked `bulk`. `_wal_result` appends an outcome-only line after `add_drawer` and
-`kg_add`, on success and on the caught failures; the other seven operations
-leave only the intent.
+marked `bulk`. `_wal_result` appends an outcome-only line after `add_drawer`,
+`update_drawer`, `kg_add` and `kg_invalidate`, on success and on the caught
+failures; the other five operations leave only the intent.
 
 The log sees the agent-facing write surface and the sync prune, not every
 writer. Mining writes drawers without it, and the plan-then-apply tools in
@@ -351,8 +352,38 @@ Update/deletion is mostly storage-level, not epistemic:
 - `tool_delete_drawers()` and `tool_get_drawers()` take 1 to 500 ids per call; each delete runs the single-id path, closet purge and WAL line included.
 - `tool_delete_by_source()` removes mined content from a source file.
 - `tool_update_drawer()` can update content and metadata.
-- `dedup.py` removes near-duplicate drawers by source group.
 - `repair.py` handles index/schema recovery.
+
+**What a delete reaches, and what an overwrite keeps.** Every drawer delete and
+rewrite ends in `drawers_removed` (`mempalace/palace/closets.py:278-328`),
+which purges the closets of the affected sources, the AAAK summaries that
+quote the drawer, and its saved revisions. The revisions are the other half:
+before `update_drawer` overwrites a drawer, and before a re-mine replaces or
+removes conversation and diary text, the prior verbatim document and metadata
+go to `drawer_revisions.jsonl` in the palace directory
+(`mempalace/revisions.py:1-10`, `mempalace/mcp_server/tools_write.py:1687-1704`).
+This journal fails closed where the write-ahead log fails open: an append that
+raises `OSError` aborts the update with *"could not record prior drawer
+text."* Nothing in the package reads it back. `load_drawer_revisions` has no
+caller outside its module, so it is a recovery copy for the operator, not
+history the agent can query.
+
+`retention.py` decides which drawers a re-mine or sync may remove. Rows from
+the conversation miner, the sweeper, the diary and `add_drawer` are
+*preserved*: the palace is their only copy, and `sync` keeps them when their
+source becomes ignored (`mempalace/sync.py:887-890`). Rows from the project and
+format miners index a file that is its own authority and are replaced with it.
+The class is read from metadata each producer already writes, so a row no rule
+recognises is treated as someone else's and kept.
+
+Two copies outlive a drawer delete. The graph has no delete path at all: no
+SQL under `mempalace/` deletes from `triples`, so a fact whose
+`source_drawer_id` names a deleted drawer stays queryable until someone
+invalidates it. Backups are not touched either.
+
+`dedup.py` was deleted on 17 October 2026 in
+[`9f77b877f08fc09dd3fe40f0a007da03e4aebd46`](https://github.com/MemPalace/mempalace/commit/9f77b877f08fc09dd3fe40f0a007da03e4aebd46),
+whose subject gives the reason: it *"deleted any drawer under 20 characters."*
 
 Contradiction handling is not a central write-time memory policy. The knowledge graph has temporal invalidation, and the fact checker can detect some relationship/stale conflicts, but normal drawer memory remains verbatim evidence. This is appropriate for its design: it avoids rewriting memory into false certainty, but it also means the system needs retrieval and context consumers that can reason over conflicting raw evidence.
 
@@ -463,7 +494,7 @@ The repo has broad test coverage:
 - hooks for Claude/Cursor/Antigravity;
 - locks, repair, sync, backups;
 - knowledge graph, fact checker, entity registry;
-- line numbers, authored-at backfill, dedup, collision scan;
+- line numbers, authored-at backfill, collision scan, revision journaling;
 - benchmarks.
 
 Nothing was installed, built or run for this report; everything below is from
@@ -474,31 +505,31 @@ come back, on the graph's as-of read and on drawer search, and all but one case
 carry a positive control, so a filter that returned nothing would fail them. In
 the graph, `TestSupersessionBoundary` writes a fact and its successor sharing one instant and asserts that
 `query_entity` returns exactly the predecessor one second before the boundary and
-exactly the successor at it (`tests/test_knowledge_graph.py:364-404`); the
+exactly the successor at it (`tests/test_knowledge_graph.py:781-847`); the
 superseded fact is the excluded material. A second pair, on the shared
 `seeded_kg` fixture, asserts an employer returned at one date and excluded at
-another, with the other employer as control (`:102-112`).
+another, with the other employer as control (`:290-300`).
 
 In the searcher, `test_source_file_filter_excludes_other_sources` asks a
 four-drawer palace for five results under one `source_file`, so an unfiltered
 query would return all four, and asserts a non-empty result holding only that
 source. Its companion puts a strong closet behind a different source and asserts
 that source stays out, with a subset check that an empty result also passes
-(`tests/test_hybrid_search.py:188-221`). At the backend,
+(`tests/test_hybrid_search.py:189-222`). At the backend,
 `test_sqlite_exact_lexical_search_filters_after_full_fts_window` fills the
 lexical window with twelve identical drawers in another wing and asserts the one
 in-scope drawer is the only hit (`tests/test_sqlite_exact_backend.py:388-400`),
 and `assert_partition_isolation` writes a record to one palace and asserts that a
 query, get or count through another palace does not return it and that the
-writer keeps it, for each local backend (`tests/_backend_conformance.py:19-60`).
+writer keeps it, for each local backend (`tests/_backend_conformance.py:19-63`).
 
 All of them are collected: `testpaths` is `tests`, and the only deselected
 markers are `benchmark`, `slow` and `stress`, which none of them carries. The CI
-workflow runs `pytest tests/ --ignore=tests/benchmarks` on every push and pull
-request to `main` and `develop`. An autouse fixture replaces the embedder with a
-hash-based stub (`tests/conftest.py:112-141`), so these cases test the filters
+workflow runs `pytest tests/ --ignore=tests/benchmarks` on every push to
+`main` and `develop` and on every pull request. An autouse fixture replaces the embedder with a
+hash-based stub (`tests/conftest.py:92-158`), so these cases test the filters
 against real ChromaDB and SQLite, not the shipped model's ranking. The wing and
-room cases in `tests/test_searcher.py:79-89` assert `all(...)` over the results
+room cases in `tests/test_searcher.py:80-91` assert `all(...)` over the results
 and would pass on an empty list.
 
 The benchmark docs make strong claims, but also include caveats about metric comparability and overfitting. The most important internal result for design purposes is not the headline score; it is the empirical argument that verbatim storage plus good retrieval is a strong baseline before adding LLM extraction.
@@ -583,7 +614,7 @@ For your own memory system, MemPalace is the strongest reminder that extraction 
 - How integrated will KG/fact-checking become with MCP write/search flows?
 - How expensive is hybrid candidate union on each backend at scale?
 - How reliably do hooks capture all important agent context across tools?
-- What is the deletion story across drawers, closets, KG, backups, and sync?
+- Should deleting a drawer close the graph facts that cite it, and the copies in backups?
 
 ## Appendix: File Index
 
@@ -598,7 +629,9 @@ For your own memory system, MemPalace is the strongest reminder that extraction 
 - Context stack: `mempalace/layers.py`.
 - Graph: `mempalace/palace_graph.py`, `mempalace/hallways.py`, `mempalace/knowledge_graph.py`.
 - Fact checking: `mempalace/fact_checker.py`.
-- Dedup/repair/sync: `mempalace/dedup.py`, `repair.py`, `sync.py`.
+- Repair/sync: `mempalace/repair.py`, `sync.py`.
+- Deletion and retention: `mempalace/palace/closets.py` (`drawers_removed`), `mempalace/revisions.py`, `mempalace/retention.py`, `mempalace/palace/writes.py`.
+- Scope filter: `mempalace/search_util.py` (`build_where_filter`), `mempalace/searcher/filters.py`.
 - Audit and plan-then-apply repair: `mempalace/palace_audit.py`, `rooms.py`, `wing_split.py`, `tunnels_tool.py`, `kg_normalize.py`, `mempalace/instructions/audit.md`.
 - Fleet layer: `mempalace/hlc.py`, `logstream.py`, `logsync.py`, `replica.py`.
 - Benchmarks: `benchmarks/`.
@@ -613,9 +646,13 @@ grep -rn -E 'assert .*not in ' tests --include='*.py'
 grep -n -A12 '\[tool.pytest' pyproject.toml
 grep -n 'pytest' .github/workflows/ci.yml
 grep -n -E 'isatty|input\(|getuser|getpass|confirm|MEMPALACE_' mempalace/cli/cmd_kg.py mempalace/cli/cmd_rooms.py mempalace/cli/cmd_wings.py mempalace/cli/cmd_tunnels.py
+grep -rn -i 'DELETE FROM triples' mempalace
+grep -rn 'load_drawer_revisions' mempalace
 ```
 
 ## History
+
+**2026-12-18** — [`f95a9a279fa19d0712d9e369c47e3032ae65a7d9`](https://github.com/MemPalace/mempalace/commit/f95a9a279fa19d0712d9e369c47e3032ae65a7d9) — read at the head of `develop`, 746 commits on. All four marks held, and every recorded absence search still returns nothing. New: a verbatim revision journal written before an update or re-mine overwrites text, which fails closed and which nothing reads back; retention classes that keep conversation, diary and manual drawers through a sync; and one purge of closets, summaries and revisions after every delete ([section 7](#7-update-correction-and-deletion)). The graph has no delete path, so a fact cited from a deleted drawer survives it. `dedup.py` was removed upstream. The wing filter matches every spelling a project was filed under, and the write-ahead log records outcomes for four operations, not two. Screened first: nine auto-run surfaces as before, two inside the cooldown. Nothing was installed, built or run.
 
 **2026-11-02** — [`8c4865f70c49b6346c53474a9e5684c5f17d3fa9`](https://github.com/MemPalace/mempalace/commit/8c4865f70c49b6346c53474a9e5684c5f17d3fa9) — re-screened at the same pin with plugins below the checkout root followed. The screen had not counted 4 auto-run surfaces, 9 in all: hooks registered in `.claude-plugin/hooks/hooks.json` on PreCompact, Stop and SessionEnd; MCP servers declared in `.claude-plugin/.mcp.json` and `.claude-plugin/plugin.json`. The hook and MCP files were read at the pin as data; nothing was installed or run, and no mark changes.
 

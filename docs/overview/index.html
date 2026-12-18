@@ -708,8 +708,8 @@ persona.</p>
 more append-oriented; consolidation is mostly dedupe and entity linking
 in the OSS path. <a
 href="../systems/mempalace/"><code>mempalace</code></a> consolidates
-operationally through dedup, closets, halls, tunnels, graph layers, and
-repair paths rather than by rewriting memories into summaries. <a
+operationally through closets, halls, tunnels, graph layers, and repair
+paths rather than by rewriting memories into summaries. <a
 href="../systems/swafra/"><code>swafra</code></a> has no real
 consolidation worker or correction policy: ingestion adds cross-source
 edges, and a <code>superseded_by</code> loop exists, but old same-source
@@ -1603,9 +1603,9 @@ style document handling.</li>
 <li><a href="../systems/engram/"><code>engram</code></a>: deleted
 timestamps/sync mutation semantics.</li>
 <li><a href="../systems/mempalace/"><code>mempalace</code></a>: delete
-drawer, delete by source, dedup, repair, backend delete; deletion must
-account for drawers, closets, KG, backups, sync, and remote
-backends.</li>
+drawer, delete by source, repair, backend delete; one purge removes
+closets, AAAK summaries and saved revisions after each delete, while
+graph facts cited from the drawer and backups keep their copies.</li>
 <li><a href="../systems/swafra/"><code>swafra</code></a>: exact source
 deletion from chunks/sources and source-owned edges; global
 cross-session edges survive and become dangling records.</li>
@@ -2112,7 +2112,7 @@ extraction in
 in <code>engram/internal/store/store.go</code>.</li>
 <li><a href="../systems/mempalace/"><code>mempalace</code></a>: drawer
 metadata in <code>mempalace/mempalace/miner.py</code> and
-<code>mcp_server.py</code>; backend contract in
+<code>mcp_server/tools_write.py</code>; backend contract in
 <code>mempalace/mempalace/backends/base.py</code>; KG schema in
 <code>mempalace/mempalace/knowledge_graph.py</code>.</li>
 <li><a href="../systems/swafra/"><code>swafra</code></a>: implicit
@@ -2288,8 +2288,8 @@ database.</li>
 <code>process_file()</code> and <code>mine()</code> in
 <code>mempalace/mempalace/miner.py</code>;
 <code>tool_add_drawer()</code> in
-<code>mempalace/mempalace/mcp_server.py</code>; collection access in
-<code>mempalace/mempalace/palace.py</code>.</li>
+<code>mempalace/mempalace/mcp_server/tools_write.py</code>; collection
+access in <code>mempalace/mempalace/palace/collection.py</code>.</li>
 <li><a href="../systems/swafra/"><code>swafra</code></a>:
 <code>add_knowledge()</code>, <code>leiden_chunk()</code>, and
 <code>chunk_conversation()</code> in
@@ -2466,9 +2466,10 @@ scoring in <code>mem0/mem0/utils/scoring.py</code>.</li>
 <code>engram/internal/store/store.go</code>; MCP search/context
 handlers.</li>
 <li><a href="../systems/mempalace/"><code>mempalace</code></a>:
-<code>search_memories()</code>, <code>_hybrid_rank()</code>,
-<code>_bm25_only_via_sqlite()</code> in
-<code>mempalace/mempalace/searcher.py</code>.</li>
+<code>search_memories()</code> in
+<code>mempalace/mempalace/searcher/query.py</code>,
+<code>_hybrid_rank()</code> in <code>searcher/ranking.py</code>, the
+SQLite BM25 fallback in <code>searcher/sqlite_bm25.py</code>.</li>
 <li><a href="../systems/swafra/"><code>swafra</code></a>:
 <code>BM25Index</code>, <code>search_knowledge()</code>, and
 <code>graph_walk()</code> in <code>swafra/swafra/engine.py</code>.</li>
@@ -2632,7 +2633,7 @@ context/session summary in <code>engram/internal/mcp/mcp.go</code>.</li>
 <li><a href="../systems/mempalace/"><code>mempalace</code></a>:
 four-layer stack in <code>mempalace/mempalace/layers.py</code>; MCP
 search/status/list tools in
-<code>mempalace/mempalace/mcp_server.py</code>.</li>
+<code>mempalace/mempalace/mcp_server/tools_read.py</code>.</li>
 <li><a href="../systems/swafra/"><code>swafra</code></a>:
 <code>get_context()</code> source-diverse search/walk composition in
 <code>swafra/swafra/engine.py</code>.</li>
@@ -2914,7 +2915,7 @@ endpoints and SDK-facing models.</li>
 <li><a href="../systems/engram/"><code>engram</code></a>:
 <code>engram/internal/mcp/mcp.go</code>.</li>
 <li><a href="../systems/mempalace/"><code>mempalace</code></a>:
-<code>mempalace/mempalace/mcp_server.py</code>, CLI modules, hooks under
+<code>mempalace/mempalace/mcp_server/</code>, CLI modules, hooks under
 <code>mempalace/hooks/</code>, skills/commands.</li>
 <li><a href="../systems/swafra/"><code>swafra</code></a>: Python FastMCP
 in <code>swafra/swafra/server.py</code>; Node MCP in

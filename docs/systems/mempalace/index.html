@@ -107,14 +107,14 @@ the evidence.</p>
               <strong>MemPalace/mempalace</strong>
               <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
             </a>
-            <a class="meta-pill revision-pill" href="https://github.com/MemPalace/mempalace/commit/8c4865f70c49b6346c53474a9e5684c5f17d3fa9" title="8c4865f70c49b6346c53474a9e5684c5f17d3fa9">
+            <a class="meta-pill revision-pill" href="https://github.com/MemPalace/mempalace/commit/f95a9a279fa19d0712d9e369c47e3032ae65a7d9" title="f95a9a279fa19d0712d9e369c47e3032ae65a7d9">
               <span>Analyzed revision</span>
-              <code>8c4865f7…</code>
+              <code>f95a9a27…</code>
               <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
             </a>
                         <div class="meta-pill">
               <span>Analyzed on</span>
-              <strong>2026-09-26</strong>
+              <strong>2026-12-18</strong>
             </div>
                                     <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/MemPalace--mempalace" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
               <span>Archived fork</span>
@@ -124,14 +124,14 @@ the evidence.</p>
                       </div>
                               <div class="document-meta document-facts">
             <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT</strong></div>
-            <div class="meta-pill fact-pill"><span>Size</span><strong>75,890
-lines of Python in 138 files under mempalace/, beside a 992-line Rust
+            <div class="meta-pill fact-pill"><span>Size</span><strong>94,708
+lines of Python in 171 files under mempalace/, beside a 1,000-line Rust
 workspace under crates/</strong></div>
-            <div class="meta-pill fact-pill"><span>Activity</span><strong>2,049
-commits reachable from develop by 179 author names, 4 April – 24
-September 2026</strong></div>
-            <div class="meta-pill fact-pill"><span>Tests</span><strong>5,272
-test functions in 210 files, 111,366 lines of Python under
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>2,795
+commits reachable from develop by 222 author names, 4 April – 16
+December 2026</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>7,329
+test functions in 341 files, 164,317 lines of Python under
 tests/</strong></div>
           </div>
                                         <div class="capability-strip"><p class="cap-legend">Carries <b>4</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
@@ -250,7 +250,10 @@ stack.</li>
 entity-relation graph.</li>
 <li><code>mempalace/fact_checker.py</code>: conservative
 contradiction/name-confusion checks.</li>
-<li><code>mempalace/dedup.py</code>: near-duplicate drawer cleanup.</li>
+<li><code>mempalace/revisions.py</code>: append-only journal of the
+verbatim text an update or re-mine replaces.</li>
+<li><code>mempalace/retention.py</code>: which drawers are preserved
+memory and which index a project file.</li>
 <li><code>mempalace/repair.py</code>: index/schema/extraction repair
 utilities.</li>
 </ul>
@@ -430,8 +433,9 @@ tools, and <code>sync_prune</code> from <code>sync</code>, which the MCP
 tool, the CLI and the service each hand the logger as a callable. A bulk
 delete writes one <code>delete_drawer</code> line per id, marked
 <code>bulk</code>. <code>_wal_result</code> appends an outcome-only line
-after <code>add_drawer</code> and <code>kg_add</code>, on success and on
-the caught failures; the other seven operations leave only the
+after <code>add_drawer</code>, <code>update_drawer</code>,
+<code>kg_add</code> and <code>kg_invalidate</code>, on success and on
+the caught failures; the other five operations leave only the
 intent.</p>
 <p>The log sees the agent-facing write surface and the sync prune, not
 every writer. Mining writes drawers without it, and the plan-then-apply
@@ -530,10 +534,41 @@ runs the single-id path, closet purge and WAL line included.</li>
 source file.</li>
 <li><code>tool_update_drawer()</code> can update content and
 metadata.</li>
-<li><code>dedup.py</code> removes near-duplicate drawers by source
-group.</li>
 <li><code>repair.py</code> handles index/schema recovery.</li>
 </ul>
+<p><strong>What a delete reaches, and what an overwrite keeps.</strong>
+Every drawer delete and rewrite ends in <code>drawers_removed</code>
+(<code>mempalace/palace/closets.py:278-328</code>), which purges the
+closets of the affected sources, the AAAK summaries that quote the
+drawer, and its saved revisions. The revisions are the other half:
+before <code>update_drawer</code> overwrites a drawer, and before a
+re-mine replaces or removes conversation and diary text, the prior
+verbatim document and metadata go to <code>drawer_revisions.jsonl</code>
+in the palace directory (<code>mempalace/revisions.py:1-10</code>,
+<code>mempalace/mcp_server/tools_write.py:1687-1704</code>). This
+journal fails closed where the write-ahead log fails open: an append
+that raises <code>OSError</code> aborts the update with <em>"could not
+record prior drawer text."</em> Nothing in the package reads it back.
+<code>load_drawer_revisions</code> has no caller outside its module, so
+it is a recovery copy for the operator, not history the agent can
+query.</p>
+<p><code>retention.py</code> decides which drawers a re-mine or sync may
+remove. Rows from the conversation miner, the sweeper, the diary and
+<code>add_drawer</code> are <em>preserved</em>: the palace is their only
+copy, and <code>sync</code> keeps them when their source becomes ignored
+(<code>mempalace/sync.py:887-890</code>). Rows from the project and
+format miners index a file that is its own authority and are replaced
+with it. The class is read from metadata each producer already writes,
+so a row no rule recognises is treated as someone else's and kept.</p>
+<p>Two copies outlive a drawer delete. The graph has no delete path at
+all: no SQL under <code>mempalace/</code> deletes from
+<code>triples</code>, so a fact whose <code>source_drawer_id</code>
+names a deleted drawer stays queryable until someone invalidates it.
+Backups are not touched either.</p>
+<p><code>dedup.py</code> was deleted on 17 October 2026 in <a
+href="https://github.com/MemPalace/mempalace/commit/9f77b877f08fc09dd3fe40f0a007da03e4aebd46"><code class="commit-id" title="9f77b877f08fc09dd3fe40f0a007da03e4aebd46">9f77b877…</code></a>,
+whose subject gives the reason: it <em>"deleted any drawer under 20
+characters."</em></p>
 <p>Contradiction handling is not a central write-time memory policy. The
 knowledge graph has temporal invalidation, and the fact checker can
 detect some relationship/stale conflicts, but normal drawer memory
@@ -678,7 +713,8 @@ of memory go to the WAL in section 4.</p>
 <li>hooks for Claude/Cursor/Antigravity;</li>
 <li>locks, repair, sync, backups;</li>
 <li>knowledge graph, fact checker, entity registry;</li>
-<li>line numbers, authored-at backfill, dedup, collision scan;</li>
+<li>line numbers, authored-at backfill, collision scan, revision
+journaling;</li>
 <li>benchmarks.</li>
 </ul>
 <p>Nothing was installed, built or run for this report; everything below
@@ -690,11 +726,11 @@ filter that returned nothing would fail them. In the graph,
 <code>TestSupersessionBoundary</code> writes a fact and its successor
 sharing one instant and asserts that <code>query_entity</code> returns
 exactly the predecessor one second before the boundary and exactly the
-successor at it (<code>tests/test_knowledge_graph.py:364-404</code>);
+successor at it (<code>tests/test_knowledge_graph.py:781-847</code>);
 the superseded fact is the excluded material. A second pair, on the
 shared <code>seeded_kg</code> fixture, asserts an employer returned at
 one date and excluded at another, with the other employer as control
-(<code>:102-112</code>).</p>
+(<code>:290-300</code>).</p>
 <p>In the searcher,
 <code>test_source_file_filter_excludes_other_sources</code> asks a
 four-drawer palace for five results under one <code>source_file</code>,
@@ -702,7 +738,7 @@ so an unfiltered query would return all four, and asserts a non-empty
 result holding only that source. Its companion puts a strong closet
 behind a different source and asserts that source stays out, with a
 subset check that an empty result also passes
-(<code>tests/test_hybrid_search.py:188-221</code>). At the backend,
+(<code>tests/test_hybrid_search.py:189-222</code>). At the backend,
 <code>test_sqlite_exact_lexical_search_filters_after_full_fts_window</code>
 fills the lexical window with twelve identical drawers in another wing
 and asserts the one in-scope drawer is the only hit
@@ -710,19 +746,19 @@ and asserts the one in-scope drawer is the only hit
 <code>assert_partition_isolation</code> writes a record to one palace
 and asserts that a query, get or count through another palace does not
 return it and that the writer keeps it, for each local backend
-(<code>tests/_backend_conformance.py:19-60</code>).</p>
+(<code>tests/_backend_conformance.py:19-63</code>).</p>
 <p>All of them are collected: <code>testpaths</code> is
 <code>tests</code>, and the only deselected markers are
 <code>benchmark</code>, <code>slow</code> and <code>stress</code>, which
 none of them carries. The CI workflow runs
-<code>pytest tests/ --ignore=tests/benchmarks</code> on every push and
-pull request to <code>main</code> and <code>develop</code>. An autouse
-fixture replaces the embedder with a hash-based stub
-(<code>tests/conftest.py:112-141</code>), so these cases test the
-filters against real ChromaDB and SQLite, not the shipped model's
-ranking. The wing and room cases in
-<code>tests/test_searcher.py:79-89</code> assert <code>all(...)</code>
-over the results and would pass on an empty list.</p>
+<code>pytest tests/ --ignore=tests/benchmarks</code> on every push to
+<code>main</code> and <code>develop</code> and on every pull request. An
+autouse fixture replaces the embedder with a hash-based stub
+(<code>tests/conftest.py:92-158</code>), so these cases test the filters
+against real ChromaDB and SQLite, not the shipped model's ranking. The
+wing and room cases in <code>tests/test_searcher.py:80-91</code> assert
+<code>all(...)</code> over the results and would pass on an empty
+list.</p>
 <p>The benchmark docs make strong claims, but also include caveats about
 metric comparability and overfitting. The most important internal result
 for design purposes is not the headline score; it is the empirical
@@ -818,8 +854,8 @@ flows?</li>
 scale?</li>
 <li>How reliably do hooks capture all important agent context across
 tools?</li>
-<li>What is the deletion story across drawers, closets, KG, backups, and
-sync?</li>
+<li>Should deleting a drawer close the graph facts that cite it, and the
+copies in backups?</li>
 </ul>
 <h2 id="appendix-file-index">Appendix: File Index</h2>
 <ul>
@@ -847,8 +883,15 @@ sync?</li>
 <code>mempalace/hallways.py</code>,
 <code>mempalace/knowledge_graph.py</code>.</li>
 <li>Fact checking: <code>mempalace/fact_checker.py</code>.</li>
-<li>Dedup/repair/sync: <code>mempalace/dedup.py</code>,
-<code>repair.py</code>, <code>sync.py</code>.</li>
+<li>Repair/sync: <code>mempalace/repair.py</code>,
+<code>sync.py</code>.</li>
+<li>Deletion and retention: <code>mempalace/palace/closets.py</code>
+(<code>drawers_removed</code>), <code>mempalace/revisions.py</code>,
+<code>mempalace/retention.py</code>,
+<code>mempalace/palace/writes.py</code>.</li>
+<li>Scope filter: <code>mempalace/search_util.py</code>
+(<code>build_where_filter</code>),
+<code>mempalace/searcher/filters.py</code>.</li>
 <li>Audit and plan-then-apply repair:
 <code>mempalace/palace_audit.py</code>, <code>rooms.py</code>,
 <code>wing_split.py</code>, <code>tunnels_tool.py</code>,
@@ -870,8 +913,25 @@ grep -n -E &#39;\bwal\b|_wal_|from \.+wal&#39; mempalace/miner.py mempalace/conv
 grep -rn -E &#39;assert .*not in &#39; tests --include=&#39;*.py&#39;
 grep -n -A12 &#39;\[tool.pytest&#39; pyproject.toml
 grep -n &#39;pytest&#39; .github/workflows/ci.yml
-grep -n -E &#39;isatty|input\(|getuser|getpass|confirm|MEMPALACE_&#39; mempalace/cli/cmd_kg.py mempalace/cli/cmd_rooms.py mempalace/cli/cmd_wings.py mempalace/cli/cmd_tunnels.py</code></pre>
+grep -n -E &#39;isatty|input\(|getuser|getpass|confirm|MEMPALACE_&#39; mempalace/cli/cmd_kg.py mempalace/cli/cmd_rooms.py mempalace/cli/cmd_wings.py mempalace/cli/cmd_tunnels.py
+grep -rn -i &#39;DELETE FROM triples&#39; mempalace
+grep -rn &#39;load_drawer_revisions&#39; mempalace</code></pre>
 <h2 id="history">History</h2>
+<p><strong>2026-12-18</strong> — <a
+href="https://github.com/MemPalace/mempalace/commit/f95a9a279fa19d0712d9e369c47e3032ae65a7d9"><code class="commit-id" title="f95a9a279fa19d0712d9e369c47e3032ae65a7d9">f95a9a27…</code></a>
+— read at the head of <code>develop</code>, 746 commits on. All four
+marks held, and every recorded absence search still returns nothing.
+New: a verbatim revision journal written before an update or re-mine
+overwrites text, which fails closed and which nothing reads back;
+retention classes that keep conversation, diary and manual drawers
+through a sync; and one purge of closets, summaries and revisions after
+every delete (<a href="#7-update-correction-and-deletion">section
+7</a>). The graph has no delete path, so a fact cited from a deleted
+drawer survives it. <code>dedup.py</code> was removed upstream. The wing
+filter matches every spelling a project was filed under, and the
+write-ahead log records outcomes for four operations, not two. Screened
+first: nine auto-run surfaces as before, two inside the cooldown.
+Nothing was installed, built or run.</p>
 <p><strong>2026-11-02</strong> — <a
 href="https://github.com/MemPalace/mempalace/commit/8c4865f70c49b6346c53474a9e5684c5f17d3fa9"><code class="commit-id" title="8c4865f70c49b6346c53474a9e5684c5f17d3fa9">8c4865f7…</code></a>
 — re-screened at the same pin with plugins below the checkout root
