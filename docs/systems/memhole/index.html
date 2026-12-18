@@ -139,8 +139,9 @@ lands as one squashed commit from a private master; version
             <div class="meta-pill fact-pill"><span>Tests</span><strong>65
 test files chained in npm test and 15 more in posttest, run by
 release.yml on each version tag and by ci.yml by hand;
-tests/forget-parts.test.mts and the four hooks/*.test.ts files are in no
-runner</strong></div>
+tests/forget-parts.test.mts is in no runner; the four hooks/*.test.ts
+files import claude-code/testing, Claude Code's mod test API, and no
+script or workflow in the tree invokes them</strong></div>
           </div>
                                         <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
                   </div>
@@ -161,8 +162,8 @@ runner</strong></div>
 <p>memhole indexes the chat transcripts that Claude Code, Codex, pi,
 opencode and Antigravity already write to disk, and serves them to the
 model through an MCP server as verbatim, dated turns. Nothing is
-extracted or summarised, and no model runs at write time. The notable
-part is deletion. <code>memhole rm</code> and the
+extracted or summarised, and no language model runs at write time. The
+notable part is deletion. <code>memhole rm</code> and the
 <code>memory_forget</code> tool rewrite the turn out of the Claude Code
 JSONL, its saved tool output, the typed-prompt history and the live
 context of a running chat. The tomb they leave stops an open chat's file
@@ -173,13 +174,14 @@ is told to switch on unprompted, and once on it shows every private turn
 on the machine.</p>
 <p>It is a large single-author codebase, published as one squashed
 commit per release from a private repository, so the public history
-records versions, not development. The retrieval stack is local ONNX:
-<code>embeddinggemma-300m</code> at q8 into <code>sqlite-vec</code>,
-FTS5 with the porter tokenizer, reciprocal-rank fusion and a
-<code>jina-reranker-v1-tiny</code> cross-encoder. No paper is cited. The
-README's LongMemEval-S headline recomputes exactly from the per-question
-CSV published with the v1.13.0 release, and the benchmark page says the
-questions were used during development.</p>
+records versions, not development. The retrieval stack is local:
+<code>embeddinggemma-300m</code> at q8 through ONNX, vectors stored in
+<code>sqlite-vec</code> tables and searched exactly with
+<code>usearch</code>, FTS5 with the porter tokenizer, reciprocal-rank
+fusion and a <code>jina-reranker-v1-tiny</code> cross-encoder. No paper
+is cited. The README's LongMemEval-S headline recomputes exactly from
+the per-question CSV published with the v1.13.0 release, and the
+benchmark page says the questions were used during development.</p>
 <p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>,
 matching <code>package.json</code> and a <code>NOTICE</code> naming
 nanafy; the 170 vendored files under <code>vendor/pdfjs-cmaps</code>
@@ -235,8 +237,8 @@ flowchart TD
 <code>memhole</code>, built with esbuild into
 <code>dist/memhole.mjs</code>. The pieces:</p>
 <ul>
-<li><strong>CLI</strong> (<code>core/cli.ts</code>):
-<code>ingest</code>, <code>rm</code>, <code>hide</code>,
+<li><strong>CLI</strong> (<code>core/cli.ts</code>): search by default,
+plus <code>index</code>, <code>rm</code>, <code>hide</code>,
 <code>private</code>, <code>sync</code> and <code>config</code>.</li>
 <li><strong>MCP server</strong> (<code>core/memory-mcp.ts</code>,
 fastmcp over stdio): thirteen tools.</li>
@@ -245,8 +247,12 @@ which the Claude Code plugin registers on <code>SessionStart</code>,
 <code>UserPromptSubmit</code>, <code>PostToolUse</code>,
 <code>SessionEnd</code> and <code>Stop</code>
 (<code>hooks/hooks.json</code>).</li>
-<li><strong>Claude Code mod</strong> (<code>hooks/mod.ts</code>): blanks
-deleted text in a running chat's live context.</li>
+<li><strong>Claude Code mod</strong> (<code>hooks/mod.ts</code>): runs
+inside Claude Code 2.1.287 or later. It lets the read tools run without
+a permission prompt, tells compaction to keep hit ids, starts a sweep
+after each turn, resolves <code>@mem:</code> handles, serves the
+<code>/memhole</code> panes, and blanks deleted text in a running chat's
+live context (<code>docs/REFERENCE.md:203-232</code>).</li>
 <li><strong>Search daemon</strong> (<code>core/search-daemon.ts</code>):
 keeps the encoders warm.</li>
 </ul>
@@ -255,13 +261,24 @@ keeps the encoders warm.</li>
 <code>docs</code> table holds turns. <code>chunks</code> holds
 1,800-character passages with 200 characters of overlap
 (<code>core/chunk.ts:2-3</code>). <code>vec</code>, <code>fts</code> and
-two more pairs serve the tool-output and document lanes. The FTS5 tables
-are contentless with <code>contentless_delete = 1</code>, so deleting a
-row leaves no copy of its text in the keyword index
-(<code>core/db.ts:15-16</code>). Embeddings come from ONNX models
-downloaded on first start at pinned Hugging Face revisions. Code for a
-GGUF path through llama-server is present for GPU use
-(<code>core/models.ts:21-36</code>, <code>core/gpu.ts</code>).</p>
+two more pairs serve the tool-output and document lanes.</p>
+<p>The <code>vec0</code> tables store the vectors and do not rank them.
+<code>SqliteBackend.denseKnn</code> calls <code>denseKnnFast</code>,
+which caches each vector chunk blob and runs
+<code>usearch.exactSearch</code> over it, an exact scan with no
+approximate index (<code>core/backend.ts:95-100</code>,
+<code>core/dense-fast.ts:55-87</code>, <code>:133</code>). The reference
+describes the step as nearest neighbours with sqlite-vec
+(<code>docs/REFERENCE.md:117</code>); under <code>core/</code>, a
+sqlite-vec KNN query appears only as the expected result in
+<code>core/dense-fast.test.mts:64</code>.</p>
+<p>The FTS5 tables are contentless with
+<code>contentless_delete = 1</code>, so deleting a row leaves no copy of
+its text in the keyword index (<code>core/db.ts:15-16</code>).
+Embeddings come from ONNX models downloaded on first start at pinned
+Hugging Face revisions. Code for a GGUF path through llama-server is
+present for GPU use (<code>core/models.ts:21-36</code>,
+<code>core/gpu.ts</code>).</p>
 <p>The optional sync server (<code>server/http.ts</code>,
 <code>server/vault.ts</code>) is self-hosted. Each vault is its own
 SQLite file holding a <code>log</code> of <code>put</code>,
@@ -305,14 +322,16 @@ through <code>memhole hooks add</code>.</p>
 <p><strong>Retrieval.</strong> <code>searchWithPool</code> in
 <code>core/search.ts</code> starts the query embedding and BM25
 together. <code>retrievePools</code> takes 360 chunk candidates from
-each lane and applies the privacy gate to their parent messages. It
-collapses copies of one hash to the machine's own row, then keeps the
-best chunk per message (<code>core/search.ts:32-79</code>). Ranks are
-fused by RRF with k 60, the top 32 are hydrated, and the cross-encoder
-reorders them (<code>core/search.ts:109-134</code>).
-<code>depth: "whole"</code> hands the ranked messages to
-<code>core/whole.ts</code>, which returns complete turns with
-neighbouring user messages in time order under the reply budget.</p>
+each lane, with private folders and projects excluded inside both lanes,
+and applies the rest of the privacy gate to the candidates' parent
+messages. It collapses rows that share one hash to the local machine's
+row, then keeps the best chunk per message
+(<code>core/search.ts:32-79</code>). Ranks are fused by RRF with k 60,
+the top 32 are hydrated, and the cross-encoder reorders them
+(<code>core/search.ts:109-134</code>). <code>depth: "whole"</code> hands
+the ranked messages to <code>core/whole.ts</code>, which returns
+complete turns with neighbouring user messages in time order under the
+reply budget.</p>
 <p><strong>Context injection.</strong>
 <code>core/checkpoint-start.mjs</code> writes a timeline of the previous
 session at <code>SessionStart</code>, capped at 1,100, 3,500 or 9,000
@@ -320,7 +339,10 @@ characters by profile (<code>core/checkpoint-start.mjs:15-17</code>).
 After a compaction, <code>compact-hits.mjs</code> lists the search hits
 the summary dropped. It leaves deleted hits out and lists private ones
 by id without their text. <code>checkpoint-gate.mjs</code> on
-<code>Stop</code> checks that a checkpoint search happened.</p>
+<code>Stop</code> blocks a <code>/checkpoint</code> turn that ran fewer
+memory searches than its depth asks for, two, five or eight, and
+releases after two nudges
+(<code>core/checkpoint-gate.mjs:6-7</code>).</p>
 <p><strong>Delete.</strong> <code>planRemoval</code> resolves each id to
 its uuid in the source JSONL. It refuses a <code>memory_private</code>
 marker, because removing it would expose the span it covers. It refuses
@@ -383,11 +405,21 @@ to whole messages. That gives long turns passage-level matching without
 returning fragments. BM25 queries are the query's word tokens joined
 with <code>OR</code> (<code>core/search.ts:26-30</code>). Filters for
 project, agent and date window apply before retrieval, so a windowed
-search does not lose hits to a post-filter. The privacy gate is applied
-to the candidate pool before fusion (<code>core/search.ts:44-45</code>).
-With many private rows, the 360-candidate pool can fill with excluded
-rows and return fewer than asked. Nothing in the tree widens the pool in
-that case.</p>
+search does not lose hits to a post-filter.</p>
+<p>The privacy gate runs in two places. Private folders and projects are
+excluded inside both lanes, before the pull. <code>makeGate</code>
+resolves them to project keys (<code>core/visibility.ts:83-85</code>),
+the keyword lane adds <code>project NOT IN (...)</code> to its SQL
+(<code>core/backend.ts:80-83</code>, <code>:106-113</code>), and the
+dense lane skips their vectors before ranking
+(<code>core/dense-fast.ts:110</code>, <code>:127</code>). They never
+take a place among the 360. Hidden turns, single private turns, private
+sessions, <code>memory_private</code> spans and forgotten sessions are
+removed after the pull and before fusion
+(<code>core/search.ts:44-45</code>). Those rows can displace visible
+candidates, and the pull is a fixed 360 per lane
+(<code>core/search.ts:8-9</code>, <code>:40</code>), so a store with
+many of them can return fewer hits than asked.</p>
 <p>The reranker is optional and the tool description says when to turn
 it off: the tiny English model demotes code. Sorting by
 <code>recent</code> or <code>oldest</code> bypasses the reranker. The
@@ -404,10 +436,16 @@ during search vs 4/4 judging after",
 <code>core/memory-mcp.ts:93</code>).</p>
 <h2 id="7-write-mechanics">7. Write Mechanics</h2>
 <p>Writes are copies of what the agent harness already wrote. There is
-no extraction prompt and no deduplication beyond the hash. The same text
-under two uuids is two rows, collapsed at read time when the hashes
-match. The refusal shield marks a short assistant reply as a soft
-refusal when it matches a cue pattern and its
+no extraction prompt, and nothing deduplicates by content. The hash
+includes the message id, so the same words under two uuids are two rows
+with two hashes (<code>core/readers/claude.ts:31</code>), and a search
+can return both. Ingest skips a hash that is already stored
+(<code>core/ingest.ts:458</code>). The copies <code>retrievePools</code>
+collapses at read time are rows sharing one hash, which a pull from
+another machine adds beside the local one, and it keeps the local
+machine's row (<code>core/search.ts:46-60</code>,
+<code>core/backend.ts:178-184</code>). The refusal shield marks a short
+assistant reply as a soft refusal when it matches a cue pattern and its
 <code>embeddinggemma-300m</code> embedding scores at least 0.31 on a
 four-axis cone (<code>core/refusal.ts:47-57</code>). Classified replies
 and the retry loop around them are kept out of search, zoom and recaps.
@@ -546,12 +584,30 @@ the developer's PC before a merge
 (<code>.github/workflows/ci.yml:12-14</code>,
 <code>.github/workflows/release.yml:13-16</code>). The tests are plain
 scripts with an <code>ok(cond, msg)</code> helper that exits non-zero on
-any failure. They run against temporary homes with a fake encoder. Five
-files are in no runner. <code>tests/forget-parts.test.mts</code> covers
-the topic and minutes forget the tool description leads with. The four
-<code>hooks/*.test.ts</code> files cover the mod that blanks live
-context. I did not run anything: the screen found both lockfiles inside
-the seven-day cooldown, and the read was static.</p>
+any failure. They run against temporary homes with a fake encoder.</p>
+<p>Five test files are outside those scripts.
+<code>tests/forget-parts.test.mts</code> covers the topic and minutes
+forget the tool description leads with, and nothing in the tree runs it.
+The four <code>hooks/*.test.ts</code> files import <code>expect</code>,
+<code>mock</code> and <code>test</code> from
+<code>claude-code/testing</code>, the mod test API Claude Code supplies,
+so they are written for Claude Code's runner and not for
+<code>npm test</code>. No script or workflow in the tree invokes
+them.</p>
+<ul>
+<li><code>hooks/mod.test.ts</code>: 31 tests of
+<code>hooks/mod.ts</code>, covering permission decisions, compaction
+instructions, the refresh after a turn, the footer, <code>@mem:</code>
+handles and the blanking of forgotten text in live context.</li>
+<li><code>hooks/pane.test.ts</code>: the <code>/memhole</code> search
+pane.</li>
+<li><code>hooks/repeats-live.test.ts</code>: the weekly repeats check
+and its offers.</li>
+<li><code>hooks/saved-view.test.ts</code>: the saved skills and rules
+view.</li>
+</ul>
+<p>I did not run anything: the screen found both lockfiles inside the
+seven-day cooldown, and the read was static.</p>
 <p>The memory-specific suites are strong on exclusion.
 <code>tests/visibility.test.mts</code> seeds five turns that all match
 one query and confirms all five come back with no marks. It then asserts
@@ -637,8 +693,10 @@ for.</p>
 user who forgets a topic expects later restatements to stay out.</li>
 <li>Whether private mode opening every private folder is intended, or a
 consequence of <code>privateOn</code> being a single boolean.</li>
-<li>How often a heavily private corpus starves the 360-candidate pool.
-Answering that needs a run.</li>
+<li>How often private sessions, private turns and
+<code>memory_private</code> spans crowd the 360-candidate pool. Private
+folders cannot, since they are excluded before the pull. Answering that
+needs a run.</li>
 <li>What the private master's history contains that the squashed
 releases do not, including the review behind the deletion paths.</li>
 <li>What MemPalace's 96.6% measures, against which memhole's 99.11% is
@@ -659,14 +717,17 @@ set.</li>
 <li><strong>Retrieval:</strong> <code>core/search.ts</code>,
 <code>core/whole.ts</code>, <code>core/timeline.ts</code>,
 <code>core/about.ts</code>, <code>core/tools.ts</code>,
-<code>core/models.ts</code>, <code>core/encoder.ts</code>.</li>
+<code>core/dense-fast.ts</code>, <code>core/models.ts</code>,
+<code>core/encoder.ts</code>.</li>
 <li><strong>Visibility and deletion:</strong>
 <code>core/visibility.ts</code>, <code>core/remove.ts</code>,
 <code>core/forget.ts</code>, <code>core/forget-parts.ts</code>,
 <code>core/forget-sweep.ts</code>, <code>core/forget-cut.ts</code>,
 <code>core/cascade.ts</code>, <code>core/live-drop.mjs</code>.</li>
 <li><strong>Hooks and injection:</strong> <code>hooks/hooks.json</code>,
-<code>hooks/mod.ts</code>, <code>core/checkpoint-start.mjs</code>,
+<code>hooks/mod.ts</code>, <code>hooks/pane.ts</code>,
+<code>hooks/repeats-live.ts</code>, <code>hooks/saved-view.ts</code>,
+<code>core/checkpoint-start.mjs</code>,
 <code>core/compact-hits.mjs</code>,
 <code>core/checkpoint-gate.mjs</code>,
 <code>core/fresh-index.mjs</code>.</li>
@@ -708,12 +769,40 @@ sites, each including a message id, path or chain position.</li>
 <li><code>git grep -n -E 'forget-parts\.test' -- package.json scripts .github</code>
 — no match; control
 <code>git grep -c -E 'visibility\.test' -- package.json</code> — 1.</li>
+<li><code>git grep -n -E 'claude-code/testing|hooks/[a-z-]+\.test' -- package.json scripts .github</code>
+— no match; control
+<code>git grep -c 'claude-code/testing' -- hooks</code> — 1 in each of
+the 4 test files.</li>
+<li><code>git grep -n -E 'embedding MATCH' -- core server integrations ':!core/*.test.mts'</code>
+— no match; control
+<code>git grep -c -E 'embedding MATCH' -- core</code> — 1, in
+<code>core/dense-fast.test.mts</code>.</li>
 <li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org' -- ':!site' ':!vendor' ':!package-lock.json'</code>
 — no match; control
 <code>git grep -c -i 'longmemeval' -- docs/BENCHMARKS.md</code> —
 20.</li>
 </ul>
 <h2 id="history">History</h2>
+<p><strong>2026-12-18</strong> — <a
+href="https://github.com/nanafy/memhole/commit/11623fe1036e921f73e7f9196a2d4e0b4dbb6aea"><code class="commit-id" title="11623fe1036e921f73e7f9196a2d4e0b4dbb6aea">11623fe1…</code></a>
+— same pin, six corrections; the first four were reported by the author
+in <a
+href="https://github.com/neoneye/agent-memory-atlas/issues/46">neoneye/agent-memory-atlas#46</a>
+and each was confirmed in the code. Dense search runs on
+<code>usearch</code> over cached <code>sqlite-vec</code> blobs, where
+the report named <code>sqlite-vec</code> alone (<a
+href="#3-architecture">section 3</a>). Private folders and projects are
+excluded before the 360-candidate pull, so the pool-crowding concern
+applies only to turn, session and span marks (<a
+href="#6-retrieval-mechanics">section 6</a>). The read-time collapse is
+of synced copies, not of repeated text, which the report had claimed
+against its own description of the hash (<a
+href="#7-write-mechanics">section 7</a>). The four
+<code>hooks/*.test.ts</code> files use Claude Code's mod test API, and
+three of them test panes and repeats, not the mod (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>). Also corrected:
+the CLI command is <code>index</code>, not <code>ingest</code>, and the
+mod does more than blank live context. No mark moved.</p>
 <p><strong>2026-12-18</strong> — <a
 href="https://github.com/nanafy/memhole/commit/11623fe1036e921f73e7f9196a2d4e0b4dbb6aea"><code class="commit-id" title="11623fe1036e921f73e7f9196a2d4e0b4dbb6aea">11623fe1…</code></a>
 — first report, at the 1.20.0 release commit on <code>master</code>,

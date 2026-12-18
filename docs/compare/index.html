@@ -26409,16 +26409,18 @@ committed run artifacts</td>
 chunked at 1,800 characters for search and returned whole; also note
 files, PDF text and tool output in separate lanes</td>
 <td>One SQLite file: a docs table of turns, chunks, sqlite-vec vec0
-tables and contentless FTS5 tables per lane, plus sync_tomb, sync_out
-and file_marks; private, hidden and forget lists in config.json</td>
-<td>Hybrid: embeddinggemma-300m dense KNN and porter BM25 over chunks,
-fused by RRF with k 60, collapsed to messages, deduplicated by content
-hash, reranked by jina-reranker-v1-tiny; depth whole returns complete
-messages with nearby user turns under a 20 KiB budget</td>
-<td>No model at write time. Hooks sweep the agents' transcript files at
-session end and at most every ten minutes on a prompt; rows are keyed by
-sha of message id and text and skipped when already stored or
-tombed</td>
+tables that hold the vectors and contentless FTS5 tables per lane, plus
+sync_tomb, sync_out and file_marks; private, hidden and forget lists in
+config.json</td>
+<td>Hybrid: embeddinggemma-300m vectors searched exactly by usearch over
+cached sqlite-vec chunk blobs, and porter BM25 over chunks, fused by RRF
+with k 60, collapsed to messages, synced copies of one turn collapsed to
+the local row, reranked by jina-reranker-v1-tiny; depth whole returns
+complete messages with nearby user turns under a 20 KiB budget</td>
+<td>No language model at write time, only the embedding encoder. Hooks
+sweep the agents' transcript files at session end and at most every ten
+minutes on a prompt; rows are keyed by sha of message id and text and
+skipped when already stored or tombed</td>
 <td>rm rewrites the turn out of the Claude Code JSONL, saved tool
 output, history.jsonl and session dumps, tombs its hash and purges the
 row; forget seals a whole chat or deletes parts; copies in other chats
