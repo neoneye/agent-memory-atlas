@@ -14042,10 +14042,10 @@ it</td>
 <td><a href="../systems/engrava/"><code>engrava</code></a></td>
 <td>A thought: essence, content, type (task, observation, belief,
 reflection, draft, note), priority, lifecycle status, source and source
-type, confidence, confirmation and access counts, metadata JSON,
-optional provenance JSON, expiry, pin, and a valid-time interval; typed
-weighted edges with their own interval; actions with status and
-verification status</td>
+type, confidence, confirmation and access counts, metadata JSON with an
+optional scope string, optional provenance JSON, expiry, pin, and a
+valid-time interval; typed weighted edges with their own interval;
+actions with status and verification status</td>
 <td>One SQLite file in WAL mode: thought, edge, embedding, action and
 journal_entry tables, an external-content FTS5 index kept by triggers,
 and an optional sqlite-vec vec0 table; EngravaManager keeps one file per
@@ -14054,46 +14054,60 @@ service name</td>
 cosine from a NumPy scan or sqlite-vec, cycle or wall-clock recency,
 priority and an off-by-default 1-hop graph signal, then expand top
 REFLECTIONs to their CONSOLIDATED_FROM sources; archived, expired and
-retired-reflection rows are left out on every arm; caller metadata
-filters apply inside each arm; valid time is read only by MindQL</td>
-<td>The caller writes: remember stores a string as an ACTIVE NOTE,
-create_thought takes a full record, bulk_store and upsert_by_hash batch
-or update; optional content-hash dedup bumps a confirmation count;
-auto-embedding runs after the insert when a provider is configured; no
-model call in the core write path</td>
-<td>update_thought and update_edge overwrite in place under a revision
-guard; invalidate closes the valid-time interval; archive and restore
-flip lifecycle status; delete_thought removes the row and cascades to
-edges, embeddings and actions; gc deletes archived rows; no record keyed
-on a deleted value</td>
+retired-reflection rows are left out on every arm, and ended edges feed
+neither the graph signal nor expansion; metadata, type, status, priority
+and visibility filters and an optional valid-time predicate apply inside
+each arm ahead of its limit; a call with no valid-time predicate ranks a
+closed thought like an open one</td>
+<td>The caller writes: remember stores a string as an ACTIVE OBSERVATION
+at P2, create_thought takes a full record, bulk_store and upsert_by_hash
+batch or update, supersede_thought closes one thought and opens its
+successor at one instant; MindQL CREATE, UPDATE, DELETE and INVALIDATE
+dispatch to the same public methods; optional content-hash dedup inside
+one scope bumps a confirmation count; auto-embedding runs after the
+insert when a provider is configured; no model call in the core write
+path</td>
+<td>update_thought and update_edge overwrite in place under a row
+revision and an optional caller-held revision token; invalidate closes
+the valid-time interval; supersede adds a SUPERSEDES edge; archive and
+restore flip lifecycle status; delete_thought removes the row with its
+edges, embeddings and actions and archives the REFLECTIONs it fed; gc
+deletes archived rows; no record keyed on a deleted value</td>
 <td>One SQLite file per service through EngravaManager, which the docs
-name as the tenant boundary; caller-supplied metadata filters and a
-visibility-or-owner filter over metadata JSON apply inside every arm and
+name as the tenant boundary; a scope string in metadata is
+grammar-checked on write and partitions dedup, derived records and
+Dreaming; a read selects a scope only by passing a metadata filter, and
+a search without one ranks across every scope; the visibility filters
 are documented as query refinements, not access control; provenance
 session and actor ids are stored and indexed and gate nothing</td>
-<td>Async Python library with a protocol API, a read-only store wrapper,
-a click CLI (remember, recall, link, query, info, verify, snapshot,
-restore, gc, migrate, export) and MindQL; the MCP server is a separate
-package and repository</td>
+<td>Async Python library with a protocol API, open_store and
+open_read_only context managers, a read-only store wrapper, a click CLI
+(remember, recall, link, query, info, verify, snapshot, restore, gc,
+migrate, export) and MindQL with reads and ten mutations; the MCP server
+is a separate package and repository</td>
 <td>None scheduled by the library; the caller runs consolidate, which
-promotes by score, builds REFLECTIONs from embedding clusters and
-archives orphaned ones, and run_hygiene, which archives cold rows and
-optionally deletes them after cycle and wall-clock windows; TTL cleanup
-every N writes when configured</td>
+works one scope partition at a time, promotes by score, builds
+REFLECTIONs from embedding clusters and archives orphaned ones, and
+run_hygiene, which archives cold rows and optionally deletes them after
+cycle and wall-clock windows; TTL cleanup every N writes when
+configured</td>
 <td>No epistemic status: lifecycle CREATED, ACTIVE, DONE, ARCHIVED gates
 retrieval for archiving only; confidence, confirmation count and source
 type are stored and do not filter; CONTESTED_BY is a caller-created edge
-that ranking treats like any other</td>
+that ranking treats like any other eligible edge; SUPERSEDES records
+lineage and is left out of the graph signal</td>
 <td>Valid time separate from record time, with NULL as an open bound,
-four predicates and invalidate-not-delete; every write, its read-back
-and its journal entry in one savepoint; archived exclusion tested on
-every arm including graph expansion, with a negative control; docs that
+four MindQL predicates and three on recall and listing, compiled into
+every candidate arm ahead of its limit; fixtures that make the excluded
+rows the strongest matches; every write, its read-back and its journal
+entry in one savepoint; a journal hash over every column; docs that
 state what each mechanism does not guarantee</td>
-<td>recall and search_hybrid never read valid_until, so an invalidated
-fact still ranks; no shipped surface in this tree fills valid time; the
-journal is off by default and per handle, so a handle without the flag
-mutates unrecorded; dedup matches an archived row and leaves it
-archived; no scope key, one file per tenant</td>
+<td>the valid-time filter on recall is opt-in with no current-instant
+default, so a call without it ranks an invalidated or superseded thought
+as before, and the CLI recall cannot pass it; the journal is off by
+default and per handle, so a handle without the flag mutates unrecorded;
+dedup matches an archived or closed row and leaves it as it is; scope is
+a metadata convention a reader may omit</td>
 </tr>
 <tr>
 <td><a href="../systems/enquire-mcp/"><code>enquire-mcp</code></a></td>

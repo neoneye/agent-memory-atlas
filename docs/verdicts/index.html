@@ -37670,49 +37670,54 @@ request, or projects that must not see each other share a store.</li>
 <h3 id="engrava"><a
 href="../systems/engrava/"><code>engrava</code></a></h3>
 <ul>
-<li>Best idea: <strong>make NULL an open bound on a valid-time interval,
-and retire a fact by closing it.</strong> <code>valid_from</code> and
+<li>Best idea: <strong>compile one read filter and hand it to every
+stage that can add a row.</strong> <code>search_hybrid</code> builds a
+single SQL fragment from the valid-time predicate and the column and
+metadata filters and passes it to the keyword arm, the vector scan, the
+query-less window, the graph-neighbour query and the
+<code>CONSOLIDATED_FROM</code> expansion, each ahead of its limit; the
+fixtures make the excluded rows the strongest matches and require the
+unfiltered control to return only those.</li>
+<li>Second idea: make NULL an open bound on a valid-time interval, and
+retire a fact by closing it. <code>valid_from</code> and
 <code>valid_until</code> sit beside the store's <code>created_at</code>
 on thoughts and edges, start open, are kept in one canonical UTC form so
-text comparison orders instants, and refuse an inverted interval on
-construction, update, invalidate and read;
-<code>invalidate_thought</code> sets one column and a
-<code>valid_at</code> query for an earlier instant still finds the
-row.</li>
-<li>Second idea: re-apply every read exclusion after graph expansion and
-prove it with a revert. Archived, expired and out-of-filter rows are
-kept out of the FTS arm, the vector arm and the
-<code>CONSOLIDATED_FROM</code> expansion, and a test whose source cannot
-match any arm monkeypatches the expansion gate and requires the
-leak.</li>
-<li>Biggest risk: <strong>invalidation never reaches recall.</strong>
-<code>recall</code> and <code>search_hybrid</code>, the read path an
-agent loop uses, contain no reference to <code>valid_from</code> or
-<code>valid_until</code> and take no temporal argument, so an
-invalidated fact ranks exactly as before and an invalidated edge still
-boosts its neighbours; only MindQL's four predicates read the interval,
-and nothing shipped in the tree, not <code>remember</code>, the CLI, the
-examples or the benchmark runner, sets valid time.</li>
+text comparison orders instants, and refuse an inverted interval;
+<code>invalidate_thought</code> sets one column, and
+<code>supersede_thought</code> closes the old thought and opens its
+successor at one instant in one transaction.</li>
+<li>Biggest risk: <strong>the valid-time filter on recall is opt-in and
+has no default.</strong> A <code>recall</code> or
+<code>search_hybrid</code> call that passes no <code>valid_time</code>
+ranks an invalidated or superseded thought exactly like an open one;
+<code>ValidTime</code> has no current-instant form, the CLI's
+<code>recall</code> has no option for it, and <code>search_fts</code>,
+<code>search_similar</code> and <code>search_reflections_only</code>
+cannot take it. The same search drops an ended edge from the graph
+signal and the expansion without being asked.</li>
 <li>Second risk: the journal is enabled per connection handle, so a
 process or CLI command opened without the flag mutates a journalled file
-unrecorded and the chain still verifies; <code>created_at</code> is
-outside the hash and <code>restore --clear</code> empties the table.
-Content-hash dedup matches an archived row and returns it still
-archived. There is no scope key: tenants are one file each, and the
-metadata filters are caller-chosen refinements.</li>
-<li>Most reusable component: <code>_build_temporal_clause</code> in
-<code>src/engrava/mindql/executor.py:1041-1100</code>, the timestamp and
-interval helpers in <code>src/engrava/domain/models/_temporal.py</code>,
-the savepoint around write, read-back and journal append in
-<code>delete_thought</code> at
-<code>src/engrava/infrastructure/sqlite/engrava_core.py:9657-9759</code>,
-and
-<code>tests/search_contract/test_archived_retrieval_exclusion.py</code>.</li>
-<li>Maturity impression: MIT; 50,071 lines of Python in 84 files, 16,297
-in one core module, with 130,673 lines of tests; 507 commits from 1 June
-to 25 October 2026 by one author and two bots, nine tags to v0.7.2;
-4,508 test functions, run in CI on Python 3.11 to 3.14 with a 90%
-coverage floor and an upgrade suite from the last release, none run
+unrecorded and the chain verifies; a removed tail leaves a verifying
+prefix and <code>restore --clear</code> empties the table. Content-hash
+dedup matches an archived or invalidated row and returns it as it is.
+Scope is a string in metadata that the store applies to dedup and
+Dreaming, and a read applies it only when the caller passes a
+filter.</li>
+<li>Most reusable component:
+<code>_compile_scoped_search_predicate</code> in
+<code>src/engrava/infrastructure/sqlite/core/retrieval.py:377-469</code>
+with <code>ValidTime.compile</code> in
+<code>src/engrava/domain/models/filters.py:778-808</code>, the timestamp
+and interval helpers in
+<code>src/engrava/domain/models/_temporal.py</code>, the savepoint
+around write, read-back and journal append at
+<code>src/engrava/infrastructure/sqlite/engrava_core.py:7342-7351</code>,
+and <code>tests/search_contract/test_valid_time_prerank.py</code>.</li>
+<li>Maturity impression: MIT; 71,082 lines of Python in 118 files,
+17,236 in one core module, with 264,914 lines of tests; 624 commits from
+1 June to 4 December 2026 by one author and two bots, ten tags to
+v0.8.0; 8,845 test functions, run in CI on Python 3.11 to 3.14 with a
+90% coverage floor and an upgrade suite from the last release, none run
 here. The sibling benchmark repository's LongMemEval-S row of 0.828 for
 Engrava 0.7.0 recomputes exactly from its committed judge labels. Three
 marks: <code>bitemporal</code>, <code>audit_log</code>,
