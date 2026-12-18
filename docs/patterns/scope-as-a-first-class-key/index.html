@@ -2835,17 +2835,17 @@ in the skill and the allowlist: <code>--all</code> is one flag the agent
 is told to use when results are thin, every hub token may pass it, and
 reading a session by id consults no scope.</p>
 <p><a href="../../systems/symphony/">Symphony</a> takes the key from the
-loop configuration and leaves the model no argument to name it.
-<code>workspace_memories</code> is unique on
-<code>(workspace_id, key)</code>, and
-<code>list_workspace_memories</code> applies
-<code>workspace_id = ?1</code> in SQL for the system-prompt injection
-and for <code>recall_memory</code> alike, with the id from
-<code>AgentLoopConfig.workspace</code>
+loop configuration and leaves the model no argument to name it. Its two
+note tables are unique on <code>(workspace_id, key)</code> and
+<code>(goal_id, key)</code>, and each list applies its id in SQL for the
+system-prompt injection and for <code>recall_memory</code> alike, with
+both ids from <code>AgentLoopConfig</code>
 (<code>crates/symphony-core/src/store/skills.rs:132-143</code>,
-<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:476-483</code>).
-The memory tools' schemas carry no workspace field
-(<code>crates/symphony-skills/src/registry.rs:661-709</code>). The
+<code>:234-245</code>,
+<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:476-492</code>).
+The memory tools take a <code>scope</code> that picks the table and no
+id of either
+(<code>crates/symphony-skills/src/registry.rs:661-724</code>). The
 boundary is also per device: the mesh replicates workspace records and
 chats but not notes, so a loop that runs on a node other than the
 workspace's owner reads and writes a separate set under the same id

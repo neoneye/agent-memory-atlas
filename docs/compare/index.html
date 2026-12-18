@@ -44123,31 +44123,36 @@ files for the user and can write under the user's name</td>
 </tr>
 <tr>
 <td><a href="../systems/symphony/"><code>symphony</code></a></td>
-<td>A workspace memory note: a short key, free text content and optional
-tags, written by the agent as a convention, architecture note or gotcha
-for later runs in the same registered workspace</td>
-<td>The workspace_memories table in the node's own symphony.db (SQLite,
-WAL), unique on workspace_id and key, cascading on workspace deletion;
-one id and an updated_at per row</td>
-<td>Two paths, both scoped to the workspace: the six notes with the
-newest updated_at are written into the system prompt at the start of
-every agent loop, and recall_memory returns every note whose key,
-content or tags contain the query as a case-insensitive substring</td>
-<td>The agent's save_memory tool upserts on workspace and key, last
-writer wins, synchronously inside the tool call; no extraction, no
+<td>A note: a short key, free text content and optional tags, written by
+the agent either to the current chat as working memory (the default) or
+to the registered workspace as a convention, architecture note or gotcha
+for later chats</td>
+<td>Two tables in the node's own symphony.db (SQLite, WAL):
+workspace_memories, unique on workspace_id and key and cascading on
+workspace deletion, and conversation_memories, unique on goal_id and key
+and cascading on chat deletion; one id and an updated_at per row</td>
+<td>Two paths, both scoped: the six newest workspace notes and the eight
+newest chat notes by updated_at are written into the system prompt at
+the start of every agent loop, the chat notes again into a compacted
+context, and recall_memory returns every note in either or both scopes
+whose key, content or tags contain the query as a case-insensitive
+substring</td>
+<td>The agent's save_memory tool upserts on chat or workspace and key,
+last writer wins, synchronously inside the tool call; no extraction, no
 deduplication beyond the key, no model in the write path</td>
 <td>save_memory overwrites a key in place; the agent's delete_memory
-removes a row by key; the daemon's loopback DELETE route and a Tauri
-command remove one by id; removing the workspace or unpairing its owner
-cascades. No history, no tombstone</td>
-<td>workspace_id from the harness's loop configuration, applied in SQL
-on every read; per device as well, since the mesh replicates chats and
-workspace records but not memories</td>
+removes a row by key; the app's memory manager and /memory commands, the
+daemon's loopback routes and Tauri commands set, delete by id or clear a
+whole scope; deleting the chat, removing the workspace or unpairing its
+owner cascades. No history, no tombstone</td>
+<td>goal_id or workspace_id from the harness's loop configuration,
+applied in SQL on every read; per device as well, since the mesh
+replicates chats and workspace records but neither note table</td>
 <td>Three built-in agent tools, save_memory, recall_memory and
 delete_memory, offered to every role and withheld from Plan mode except
-recall; automatic injection into the system prompt; a list and delete
-pair on the daemon HTTP API and Tauri, which the shipped frontend never
-calls</td>
+recall; automatic injection into the system prompt; list, set, delete
+and clear on the daemon HTTP API and Tauri, called by a memory manager
+and /memory slash commands in the chat composer</td>
 <td>None</td>
 <td>None. A note carries no status, source or author, and any agent run
 in the workspace may overwrite or delete any note</td>
@@ -44158,7 +44163,7 @@ permission check that refuses a call the role was not offered</td>
 with no review and no provenance; the agent deletes as freely as it
 writes; a deleted note survives in tool_invocations.arguments_json,
 which replicates to every paired device; the loopback API carries no
-authentication and answers any origin; one positive test</td>
+authentication and answers any origin; no negative test</td>
 </tr>
 <tr>
 <td><a

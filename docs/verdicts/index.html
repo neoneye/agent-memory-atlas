@@ -44648,26 +44648,28 @@ named, or you intend to build a product on it.</li>
 href="../systems/symphony/"><code>symphony</code></a></h3>
 <ul>
 <li>Best idea: <strong>the scope comes from the runtime, not the tool
-call.</strong> <code>list_workspace_memories</code> applies
-<code>workspace_id = ?1</code> in SQL on the injection and on
-<code>recall_memory</code>, the id is
-<code>AgentLoopConfig.workspace</code> set by the harness, and the three
-memory tools' schemas have no workspace field
+call.</strong> <code>list_workspace_memories</code> and
+<code>list_conversation_memories</code> apply
+<code>workspace_id = ?1</code> and <code>goal_id = ?1</code> in SQL on
+the injection and on <code>recall_memory</code>, both ids come from
+<code>AgentLoopConfig</code>, set by the harness, and the three memory
+tools take a scope that picks the table and no id
 (<code>crates/symphony-core/src/store/skills.rs:132-143</code>,
-<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:476-483</code>,
-<code>crates/symphony-skills/src/registry.rs:661-709</code>).</li>
+<code>:234-245</code>,
+<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:476-492</code>,
+<code>crates/symphony-skills/src/registry.rs:661-724</code>).</li>
 <li>Second idea: recall stays available in read-only Plan mode while the
 two writers are filtered out, and dispatch refuses any tool the role was
 not offered, naming role and mode in the error
-(<code>crates/symphony-skills/src/registry.rs:127-129</code>,
+(<code>crates/symphony-skills/src/registry.rs:128-130</code>,
 <code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs:48-56</code>).</li>
 <li>Biggest risk: <strong>agent-written notes reach every later system
-prompt in the workspace with no source, no size cap and no review, and
-the same agent may delete any of them.</strong> A person has no view:
-the frontend's list and delete functions have no caller
-(<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:476-483</code>,
-<code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs:135-166</code>,
-<code>apps/symphony-app/src/api/skills.ts:155-186</code>).</li>
+prompt in the chat or workspace with no source, no size cap and no
+review, and the same agent may delete any of them, including one the
+person set</strong> in the app's memory manager, since no row records
+who wrote it
+(<code>crates/symphony-orchestrator/src/agent_loop/mod.rs:476-492</code>,
+<code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs:170-235</code>).</li>
 <li>Second risk: a deleted note's text survives in
 <code>tool_invocations.arguments_json</code>, which the goal bundle
 replicates to every paired device, and the daemon's loopback API carries
@@ -44675,17 +44677,17 @@ no authentication and answers
 <code>Access-Control-Allow-Origin: *</code>
 (<code>crates/symphony-core/src/store/skills.rs:28-34</code>,
 <code>crates/symphony-core/src/store/goals.rs:704-722</code>,
-<code>crates/symphony-daemon/src/http_api.rs:514-534</code>).</li>
+<code>crates/symphony-daemon/src/http_api.rs:529-551</code>).</li>
 <li>Most reusable component:
 <code>crates/symphony-core/src/store/skills.rs</code>
 (<code>upsert_workspace_memory</code>,
-<code>list_workspace_memories</code>) with the role-filtered dispatch
-gate in
+<code>list_workspace_memories</code> and their <code>conversation</code>
+counterparts) with the role-filtered dispatch gate in
 <code>crates/symphony-orchestrator/src/agent_loop/tool_dispatch.rs</code>.</li>
 <li>Maturity impression: MIT OR Apache-2.0, standard texts, no rider;
-73,606 lines of Rust in 91 files and 20,724 lines of TypeScript in 42;
-70 commits by one author from 8 to 16 December 2026, version 0.1.0; 178
-Rust test attributes, one of which touches the memory, positively. No
+74,765 lines of Rust in 91 files and 22,228 lines of TypeScript in 44;
+75 commits by one author from 8 to 17 December 2026, version 0.1.0; 183
+Rust test attributes, five of which touch the memory, all positively. No
 paper.</li>
 <li>Study when: you want the smallest agent-writable per-project note
 store inside a harness, with the project boundary supplied by the
