@@ -345,6 +345,8 @@ is the thing a deletion request has to survive.
 
 [crispy-recall](../../systems/crispy-recall/) keeps a language model off both sides, with a local embedder the only model, and strips tool results before anything is stored. A Stop hook inserts the user and assistant text of the finished transcript, with tool calls, tool output, thinking and `isMeta` boilerplate dropped, so the agent's own `recall` output, which arrives as a tool result, is never re-indexed (`src/recall/transcript-utils.ts:34-71`, `src/recall/message-ingest.ts:301-332`). Insert-or-ignore by message id makes re-ingest idempotent, and the index deliberately outlives the transcripts. The cost is on the other end: no path forgets one session (`src/recall/message-store.ts:287-300`).
 
+[memhole](../../systems/memhole/) has no capture path of its own and runs no model at write time; a sweep parses five agents' transcript files into verbatim turns and embeds their chunks on the local CPU. Its README puts the claim into numbers: on LongMemEval-S, one 20 KiB `whole` search returns 888 labelled messages out of 896, and the per-question CSV on the v1.13.0 release recomputes the figure exactly. The questions were used during development, and a model graded the answers. Removing the write-time model moved the hard work to deletion. The stored turn is a copy of a file the harness owns, so `rm` rewrites the harness's JSONL line, saved tool output and prompt history, not only the index (`core/remove.ts:174-212`, `:343-373`).
+
 ## Implementation checklist
 
 - Assign a stable event ID before acknowledging capture.

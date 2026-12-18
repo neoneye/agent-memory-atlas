@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local index of Claude Code,
+Codex, pi, opencode and Antigravity chats, searched hybrid over verbatim
+turns, with deletion that rewrites the source transcripts.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="memhole — Agent Memory Atlas">
+    <meta property="og:description" content="A local index of Claude
+Code, Codex, pi, opencode and Antigravity chats, searched hybrid over
+verbatim turns, with deletion that rewrites the source transcripts.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="memhole — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local index of Claude
+Code, Codex, pi, opencode and Antigravity chats, searched hybrid over
+verbatim turns, with deletion that rewrites the source transcripts.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>memhole — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "memhole",
+      "description": "A local index of Claude Code, Codex, pi, opencode and Antigravity chats, searched hybrid over verbatim turns, with deletion that rewrites the source transcripts.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Verbatim coding-agent chats, searched
+locally, where a delete rewrites the source transcript and a restatement
+comes back</p>
+          <h1>memhole</h1>
+          <p class="document-deck">A local index of Claude Code, Codex,
+pi, opencode and Antigravity chats, searched hybrid over verbatim turns,
+with deletion that rewrites the source transcripts.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/nanafy/memhole">
+              <span>Source</span>
+              <strong>nanafy/memhole</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/nanafy/memhole/commit/11623fe1036e921f73e7f9196a2d4e0b4dbb6aea" title="11623fe1036e921f73e7f9196a2d4e0b4dbb6aea">
+              <span>Analyzed revision</span>
+              <code>11623fe1…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-18</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/nanafy--memhole" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>nanafy--memhole</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>Apache-2.0
+in LICENSE, agreeing with package.json and NOTICE; vendored Adobe CMaps
+carry their own BSD-style file; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>14,463
+lines of TypeScript and JavaScript in 126 files under core, 634 under
+server, 832 under hooks and 737 under integrations; 14,683 lines of
+tests in 85 test files plus fixtures and a sync simulator</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>31
+commits from 3 December to 17 December 2026, all by nanafy; each release
+lands as one squashed commit from a private master; version
+1.20.0</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>65
+test files chained in npm test and 15 more in posttest, run by
+release.yml on each version tag and by ci.yml by hand;
+tests/forget-parts.test.mts and the four hooks/*.test.ts files are in no
+runner</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>memhole indexes the chat transcripts that Claude Code, Codex, pi,
+opencode and Antigravity already write to disk, and serves them to the
+model through an MCP server as verbatim, dated turns. Nothing is
+extracted or summarised, and no model runs at write time. The notable
+part is deletion. <code>memhole rm</code> and the
+<code>memory_forget</code> tool rewrite the turn out of the Claude Code
+JSONL, its saved tool output, the typed-prompt history and the live
+context of a running chat. The tomb they leave stops an open chat's file
+from re-indexing the turn. The weak part is that the tomb hashes the
+message id with its text, so the same words typed in a new chat are
+indexed again. Separately, the privacy tier is a reading mode the model
+is told to switch on unprompted, and once on it shows every private turn
+on the machine.</p>
+<p>It is a large single-author codebase, published as one squashed
+commit per release from a private repository, so the public history
+records versions, not development. The retrieval stack is local ONNX:
+<code>embeddinggemma-300m</code> at q8 into <code>sqlite-vec</code>,
+FTS5 with the porter tokenizer, reciprocal-rank fusion and a
+<code>jina-reranker-v1-tiny</code> cross-encoder. No paper is cited. The
+README's LongMemEval-S headline recomputes exactly from the per-question
+CSV published with the v1.13.0 release, and the benchmark page says the
+questions were used during development.</p>
+<p><strong>Licence.</strong> Apache-2.0 in <code>LICENSE</code>,
+matching <code>package.json</code> and a <code>NOTICE</code> naming
+nanafy; the 170 vendored files under <code>vendor/pdfjs-cmaps</code>
+carry Adobe's own licence file. Nothing in the tree narrows the
+grant.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a turn somebody already said. A reader per agent parses
+that agent's transcript format into rows of role, timestamp, session,
+project and text (<code>core/readers/claude.ts:31</code>,
+<code>core/readers/codex.ts:52-54</code>). A row's <code>hash</code> is
+the identity everything else keys on. For Claude Code it is
+<code>sha("t:" + uuid + text)</code>. For Codex it is a chain over every
+previous turn of the rollout, and for pi, opencode and Antigravity it is
+the message id plus text. Nothing becomes a belief, so nothing carries a
+state. A hit is a quotation with a date, and the tool descriptions push
+the model to read the dated turns in order rather than trust the newest
+one (<code>core/memory-mcp.ts:80-150</code>).</p>
+<p>A turn leaves search in four ways, from strongest to weakest:</p>
+<ul>
+<li><strong><code>rm</code></strong> deletes the text everywhere memhole
+can reach and writes the row's hash to <code>sync_tomb</code>
+(<code>core/remove.ts:317-341</code>).</li>
+<li><strong><code>hide</code></strong> keeps the row and lists its hash
+in <code>config.json</code>, so search never shows it in any mode.</li>
+<li><strong><code>private</code></strong> lists a turn, session, project
+or folder, or a <code>memory_private</code> call marks a span. These
+rows show only in private mode
+(<code>core/visibility.ts:77-101</code>).</li>
+<li><strong><code>forget</code></strong> names a whole session in
+<code>config.json</code>. Search hides it in every mode and ingest
+stores nothing more from it (<code>core/ingest.ts:461-482</code>).</li>
+</ul>
+<p>The <code>kind</code> column is a fifth gate and is not about truth.
+Harness-injected text, task notifications and tool output are archived
+without chunks, which makes them unreachable from conversation search
+(<code>core/db.ts:164-167</code>).</p>
+<p>The diagram follows a deleted turn, because that path is where the
+design is strongest and where its one gap sits.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — A deleted turn cannot come back from its own file, because the tomb holds its hash; the same words in a new message get a new hash and are indexed</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: A deleted turn cannot come back from its own file, because the tomb holds its hash; the same words in a new message get a new hash and are indexed
+flowchart TD
+  ask[&quot;rm id, or memory_forget&lt;br/&gt;parts after a preview&quot;]
+  ask --&gt; plan[&quot;planRemoval: find the&lt;br/&gt;turn&#39;s uuid in its JSONL;&lt;br/&gt;refuse notes, markers,&lt;br/&gt;Codex, pi, opencode&quot;]
+  plan --&gt; tomb[&quot;recordRemoval:&lt;br/&gt;sync_tomb gets hash =&lt;br/&gt;sha of uuid + text&quot;]
+  tomb --&gt; scrub[&quot;scrub the JSONL line,&lt;br/&gt;saved tool output,&lt;br/&gt;history.jsonl, dumps&quot;]
+  scrub --&gt; purge[&quot;purgeDocs: row, chunks,&lt;br/&gt;vectors, FTS entries;&lt;br/&gt;secure_delete on&quot;]
+  purge --&gt; copies[&quot;cascade: other chats&lt;br/&gt;sharing word runs&lt;br/&gt;get the same treatment&quot;]
+  copies --&gt; sweep{&quot;next ingest sweep&quot;}
+  sweep --&gt;|&quot;same file,&lt;br/&gt;same uuid&quot;| blocked[&quot;isNew false:&lt;br/&gt;hash is tombed,&lt;br/&gt;row not stored&quot;]
+  sweep --&gt;|&quot;new message,&lt;br/&gt;same words&quot;| back[&quot;new uuid, new hash:&lt;br/&gt;indexed and&lt;br/&gt;searchable again&quot;]
+  sweep --&gt;|&quot;Codex or pi turn&lt;br/&gt;with sync on&quot;| idx[&quot;index-only delete:&lt;br/&gt;tomb blocks re-index,&lt;br/&gt;source file keeps text&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Everything runs on the user's machine from one npm package,
+<code>memhole</code>, built with esbuild into
+<code>dist/memhole.mjs</code>. The pieces:</p>
+<ul>
+<li><strong>CLI</strong> (<code>core/cli.ts</code>):
+<code>ingest</code>, <code>rm</code>, <code>hide</code>,
+<code>private</code>, <code>sync</code> and <code>config</code>.</li>
+<li><strong>MCP server</strong> (<code>core/memory-mcp.ts</code>,
+fastmcp over stdio): thirteen tools.</li>
+<li><strong>Hook scripts</strong> behind <code>scripts/entry.mjs</code>,
+which the Claude Code plugin registers on <code>SessionStart</code>,
+<code>UserPromptSubmit</code>, <code>PostToolUse</code>,
+<code>SessionEnd</code> and <code>Stop</code>
+(<code>hooks/hooks.json</code>).</li>
+<li><strong>Claude Code mod</strong> (<code>hooks/mod.ts</code>): blanks
+deleted text in a running chat's live context.</li>
+<li><strong>Search daemon</strong> (<code>core/search-daemon.ts</code>):
+keeps the encoders warm.</li>
+</ul>
+<p>Storage is one SQLite database in WAL mode with
+<code>secure_delete = ON</code> (<code>core/db.ts:89-110</code>). The
+<code>docs</code> table holds turns. <code>chunks</code> holds
+1,800-character passages with 200 characters of overlap
+(<code>core/chunk.ts:2-3</code>). <code>vec</code>, <code>fts</code> and
+two more pairs serve the tool-output and document lanes. The FTS5 tables
+are contentless with <code>contentless_delete = 1</code>, so deleting a
+row leaves no copy of its text in the keyword index
+(<code>core/db.ts:15-16</code>). Embeddings come from ONNX models
+downloaded on first start at pinned Hugging Face revisions. Code for a
+GGUF path through llama-server is present for GPU use
+(<code>core/models.ts:21-36</code>, <code>core/gpu.ts</code>).</p>
+<p>The optional sync server (<code>server/http.ts</code>,
+<code>server/vault.ts</code>) is self-hosted. Each vault is its own
+SQLite file holding a <code>log</code> of <code>put</code>,
+<code>del</code> and <code>rule</code> records and a <code>tomb</code>
+table. Every vault route checks that the calling machine's person is a
+member (<code>server/http.ts:117-122</code>). The reference warns that
+the server holds private turns in plaintext and has no end-to-end
+encryption (<code>docs/REFERENCE.md:818</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>It needs Node 22. The first start downloads the ONNX models and then
+indexes every existing chat, which takes minutes. After that it needs
+nothing running but the hooks and the MCP server the agent starts. No
+account or API key is needed to store or search. The weekly repeats pass
+is the one model call, and it uses the user's own Claude Code session.
+The store is a SQLite file. The private, hidden and forget lists are
+plain JSON in <code>config.json</code>, readable and editable by hand.
+If <code>config.json</code> stops parsing, search returns nothing rather
+than guessing which turns are private
+(<code>core/visibility.ts:11</code>).</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Capture.</strong> <code>runIngest</code> in
+<code>core/ingest.ts</code> walks each reader's roots and skips files
+whose size, mtime and reader fingerprint match <code>file_marks</code>.
+<code>readFiles</code> then queues every row whose hash is new. A row is
+skipped when its session is forgotten or inside a forget cut, when its
+key is waiting to be scrubbed, or when <code>isNew</code> fails because
+the hash is already stored, queued or tombed
+(<code>core/ingest.ts:458-482</code>). Note folders are mirrored: when a
+file changes, its rows are purged and re-queued as a set
+(<code>core/ingest.ts:437-449</code>). The sweep ends with
+<code>purgeRemoved</code>, which deletes any row whose hash is tombed,
+including rows pulled from another machine
+(<code>core/ingest.ts:534-536</code>).</p>
+<p><strong>Triggers.</strong> <code>SessionEnd</code> runs an async
+ingest. <code>UserPromptSubmit</code> runs <code>fresh-index</code>,
+which requests a sweep when the transcript has grown and the last sweep
+was more than ten minutes ago (<code>core/fresh-index.mjs:6</code>,
+<code>:23-25</code>). Codex and the other agents get the same commands
+through <code>memhole hooks add</code>.</p>
+<p><strong>Retrieval.</strong> <code>searchWithPool</code> in
+<code>core/search.ts</code> starts the query embedding and BM25
+together. <code>retrievePools</code> takes 360 chunk candidates from
+each lane and applies the privacy gate to their parent messages. It
+collapses copies of one hash to the machine's own row, then keeps the
+best chunk per message (<code>core/search.ts:32-79</code>). Ranks are
+fused by RRF with k 60, the top 32 are hydrated, and the cross-encoder
+reorders them (<code>core/search.ts:109-134</code>).
+<code>depth: "whole"</code> hands the ranked messages to
+<code>core/whole.ts</code>, which returns complete turns with
+neighbouring user messages in time order under the reply budget.</p>
+<p><strong>Context injection.</strong>
+<code>core/checkpoint-start.mjs</code> writes a timeline of the previous
+session at <code>SessionStart</code>, capped at 1,100, 3,500 or 9,000
+characters by profile (<code>core/checkpoint-start.mjs:15-17</code>).
+After a compaction, <code>compact-hits.mjs</code> lists the search hits
+the summary dropped. It leaves deleted hits out and lists private ones
+by id without their text. <code>checkpoint-gate.mjs</code> on
+<code>Stop</code> checks that a checkpoint search happened.</p>
+<p><strong>Delete.</strong> <code>planRemoval</code> resolves each id to
+its uuid in the source JSONL. It refuses a <code>memory_private</code>
+marker, because removing it would expose the span it covers. It refuses
+a note, because notes mirror their file. It refuses Codex, pi and
+opencode turns unless sync is on or <code>--codex-index-only</code> is
+passed (<code>core/remove.ts:108-164</code>). <code>applyRemoval</code>
+records the tombs and pending scrubs first, then rewrites each quiet
+file through a temp file and a stamp-checked rename. Files still in use
+are deferred to the next sweep (<code>core/remove.ts:243-341</code>).
+<code>scrubEvent</code> replaces the message content, tool inputs, tool
+results and attachment copies keyed on that uuid
+(<code>core/remove.ts:174-212</code>). <code>removeTurns</code> also
+drops matching lines from <code>history.jsonl</code>, the per-project
+dumps and the recall log. It records live drops for the mod and runs FTS
+<code>optimize</code> and a WAL truncate
+(<code>core/remove.ts:343-373</code>).</p>
+<p><strong>Forget.</strong> <code>memory_forget</code> with no parts
+writes the session id to <code>forget</code> in <code>config.json</code>
+and seals the window (<code>core/forget.ts:70-90</code>). A later sweep
+deletes the transcript, its folder, its rows, its prompt history and its
+temp files (<code>core/forget-sweep.ts</code>). With <code>about</code>
+or <code>minutes</code> it lists parts, and with <code>parts</code> it
+deletes them through the same removal path
+(<code>core/forget-parts.ts:135-138</code>).
+<code>core/cascade.ts</code> finds copies in other chats by overlapping
+runs of words and removes those rows too
+(<code>core/cascade.ts:48-60</code>).</p>
+<p><strong>Schema.</strong> <code>core/db.ts:152-229</code>, at schema
+version 5, with migrations under <code>core/migrations/</code> that each
+take a <code>.bak</code>.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><code>docs</code> carries <code>source</code>, <code>project</code>,
+<code>session_id</code>, <code>role</code>, <code>ts</code>,
+<code>path</code>, <code>hash</code>, <code>text</code>,
+<code>kind</code>, <code>agent</code> and <code>tool</code>, with
+<code>machine</code> and <code>key</code> added for sync
+(<code>core/db.ts:154-215</code>). <code>project</code> is the agent's
+working-folder key, such as <code>C--code-acme</code>. Aliases join
+renamed folders (<code>core/visibility.ts:83-85</code>). <code>ts</code>
+is the event time from the transcript, or the file mtime for a note.
+There is no second time axis, no version chain and no confidence.</p>
+<p>Privacy lives outside the database. <code>config.json</code> holds
+<code>hidden</code> (row hashes), <code>private.turns</code>,
+<code>private.sessions</code>, <code>private.projects</code>,
+<code>private.folders</code>, <code>forget</code> (session ids with a
+date) and forget cuts (<code>core/visibility.ts:15-20</code>). A
+<code>memory_private</code> call is itself stored as a tool row, and
+<code>spansFrom</code> derives private spans from those rows at read
+time (<code>core/visibility.ts:47-60</code>). A marker therefore lasts
+as long as the transcript does, and <code>rm</code> refuses to delete
+one.</p>
+<p>Sync adds four tables: <code>sync_out</code>, an outbox with a unique
+index per <code>put</code> hash; <code>sync_tomb</code>, keyed on hash;
+<code>sync_scrub</code>, the <code>(key, file)</code> pairs still
+waiting to be rewritten; and <code>sync_backlog</code>
+(<code>core/db.ts:216-228</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Dense and BM25 retrieval run over chunks, and results are collapsed
+to whole messages. That gives long turns passage-level matching without
+returning fragments. BM25 queries are the query's word tokens joined
+with <code>OR</code> (<code>core/search.ts:26-30</code>). Filters for
+project, agent and date window apply before retrieval, so a windowed
+search does not lose hits to a post-filter. The privacy gate is applied
+to the candidate pool before fusion (<code>core/search.ts:44-45</code>).
+With many private rows, the 360-candidate pool can fill with excluded
+rows and return fewer than asked. Nothing in the tree widens the pool in
+that case.</p>
+<p>The reranker is optional and the tool description says when to turn
+it off: the tiny English model demotes code. Sorting by
+<code>recent</code> or <code>oldest</code> bypasses the reranker. The
+default depth is <code>deep</code>, which returns a directive telling
+the model to reformulate and search again. Several tools are built for
+multi-call retrieval. <code>memory_timeline</code> takes several short
+queries and returns a chronological line list. <code>memory_about</code>
+finds every chat mentioning a file, line, ticket or PR.
+<code>memory_zoom</code> opens neighbours, and
+<code>memory_rerank</code> re-scores ids the model kept.</p>
+<p>No query rewriting runs inside memhole. The tool descriptions put
+that work on the model, with measured advice ("measured 0/4 judging
+during search vs 4/4 judging after",
+<code>core/memory-mcp.ts:93</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are copies of what the agent harness already wrote. There is
+no extraction prompt and no deduplication beyond the hash. The same text
+under two uuids is two rows, collapsed at read time when the hashes
+match. The refusal shield marks a short assistant reply as a soft
+refusal when it matches a cue pattern and its
+<code>embeddinggemma-300m</code> embedding scores at least 0.31 on a
+four-axis cone (<code>core/refusal.ts:47-57</code>). Classified replies
+and the retry loop around them are kept out of search, zoom and recaps.
+Secret redaction is a setting, <code>index.redactSecrets</code>, off
+unless set to <code>true</code> (<code>core/config.ts:91</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Writes never block the agent. The hooks run with a 10-second timeout
+and <code>SessionEnd</code> is async. While a chat is open, a turn
+becomes searchable at the next sweep a prompt triggers, which is at most
+every ten minutes, and in any case at session end. Embedding is local
+CPU work, or GPU work when configured. Only changed files are re-read,
+and no pass rewrites the whole store except the explicit
+<code>migrate:reembed</code>. The weekly repeats pass reads the user's
+typed messages and calls the user's own Claude model to draft skill,
+rule or note files. That is the only token cost.</p>
+<p>On the read path, the session-start timeline is bounded by the
+profile caps above and enters as hook output at the start of the
+session. Search replies default to 20 KiB at depth
+<code>whole</code>.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP server registers <code>memory_search</code>,
+<code>memory_timeline</code>, <code>memory_about</code>,
+<code>memory_zoom</code>, <code>memory_rerank</code>,
+<code>memory_repeats</code>, <code>memory_repeats_mark</code>,
+<code>memory_private</code>, <code>memory_forget</code>,
+<code>memory_stats</code>, <code>memory_setup</code>,
+<code>memory_refresh</code> and <code>memory_config</code>. The reads
+carry <code>readOnlyHint</code>. The model never writes a memory,
+because the only content it adds is the conversation itself. Its agency
+is over visibility and deletion.</p>
+<ul>
+<li><strong><code>memory_private</code></strong> marks the chat or a
+span, and the description tells the model to call it <em>"WITHOUT being
+asked"</em> when the talk turns personal
+(<code>core/memory-mcp.ts:318-342</code>).</li>
+<li><strong><code>memory_forget</code></strong> forgets the whole chat
+or chosen parts. The description requires a <code>preview</code> call, a
+stated count and the user's yes before the real call
+(<code>core/memory-mcp.ts:345-397</code>). That sequence is enforced by
+the description and not by code, which is the line the <a
+href="../../methodology/atlas-rubric/#human-review-surface">rubric</a>
+draws for <code>human_review</code>.</li>
+<li><strong><code>memory_repeats_mark</code></strong> stages drafts and
+records <code>saved</code> or <code>dismissed</code> verdicts. The
+verdict is an argument on the agent's own tool.</li>
+</ul>
+<p>Claude Code gets the full surface. Codex gets twelve of the thirteen
+tools, and <code>memory_forget</code> refuses on a Codex thread. pi,
+opencode and Antigravity get hooks and the MCP server, with partial
+deletion support (<code>docs/REFERENCE.md:259</code>). Compaction is
+handled directly. A <code>SessionStart</code> hook with matcher
+<code>compact</code> lists the memory hits the summary removed, so the
+model can re-open them by id.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Deletion is the strongest part of the system.</strong> It
+reaches every copy memhole can enumerate: the transcript line, the saved
+tool output, the <code>history.jsonl</code> prompt, the per-project
+dumps, the recall log and other chats holding the same runs of words. It
+also reaches the running chat's context through the mod. The FTS tables
+are contentless, <code>secure_delete</code> is on and the WAL is
+truncated afterwards, so the text does not linger in free pages. An open
+chat's file is rewritten only once the chat has been quiet for a minute,
+and until then the tomb keeps the sweep from re-indexing the turn
+(<code>tests/no-comeback.test.mts:42-47</code>,
+<code>tests/remove.test.mts:131</code>). Codex, pi and opencode turns
+are the exception the reference states: their files keep the text, and
+the delete is index-only, which sync turns into a tombstone on every
+machine (<code>docs/REFERENCE.md:666-674</code>).</p>
+<p><strong>The tomb is keyed on the record, not the value.</strong>
+Every reader's hash includes a message id or a chain position
+(<code>core/readers/claude.ts:31</code>,
+<code>core/readers/codex.ts:52</code>,
+<code>core/readers/pi.ts:30</code>), so <code>isTombed</code> blocks the
+deleted message and nothing else. If the user says the same thing in a
+new chat, or the model quotes it back from an earlier answer, it is
+indexed under a new hash.</p>
+<p>The cascade does match on content, by runs of words, but only at the
+moment of deletion. The one content-keyed record that persists
+afterwards is the live-drop file of word-run hashes
+(<code>core/live-drop.mjs:21</code>, <code>:43-57</code>). It exists to
+blank the running chat's context and is deleted once applied or once the
+chat is no longer live (<code>core/live-drop.mjs:59-71</code>). The <a
+href="../../patterns/rejected-value-tombstone/">rejected-value
+tombstone</a> pattern asks for the persistent, value-keyed form, so the
+<code>tombstone</code> mark is withheld. For a transcript index the
+record-keyed tomb may be the right choice: re-asserting a value is what
+a new conversation does.</p>
+<p><strong>Private is a display tier, and the model holds the
+switch.</strong> <code>privateMode</code> is true for a session in a
+private folder or after <code>memory_private start</code> or
+<code>chat</code> (<code>core/visibility.ts:32-35</code>,
+<code>core/memory-mcp.ts:337</code>). When it is true,
+<code>makeGate</code> empties the private turn, session and project
+exclusions and the span map (<code>core/visibility.ts:81-87</code>). A
+chat that goes private therefore sees every private turn from every
+other session and every private folder, not only its own. The
+description states this (<code>core/memory-mcp.ts:327</code>) and says
+the purpose is text <em>"they would not want shown on a screen others
+can see"</em>. As a boundary against a viewer that works. As a boundary
+against the model it does not, because the model is the caller told to
+enter the mode unprompted.</p>
+<p><strong>Scope.</strong> Search is global across projects and agents
+by design, since the README's case is finding a fix made in another
+repository or another agent. <code>project</code> and <code>agent</code>
+are optional caller arguments. The stored project key is applied on the
+read path only as the private-project exclusion above, which the reading
+model can lift. <code>scope_enforced</code> is withheld on the same
+reading as <a href="../engram-mcp/">engram-mcp</a>'s optional
+<code>project</code> argument. The sync server's boundary is physical:
+one SQLite file per vault and a membership check on each route, with no
+scope key on a record.</p>
+<p><strong>Audit.</strong> The vault <code>log</code> records who pushed
+each <code>del</code> and when. It is a replication log, not an audit:
+<code>put</code> entries are deleted when the turn is removed, replaced
+or its machine retired (<code>server/vault.ts:110</code>,
+<code>:115</code>, <code>:120</code>, <code>:135</code>). The deletion
+is deliberate, since a log that kept them would keep the deleted text.
+The local store has no mutation log, so <code>audit_log</code> is
+withheld.</p>
+<p><strong>Prompt injection.</strong> Every turn is stored as said,
+including text the model read from a web page and repeated. Nothing
+labels provenance beyond role and agent. The refusal shield removes one
+class of poisoned turn, and the <code>kind</code> filter removes
+harness-injected text. An instruction a user pasted into a chat comes
+back as the user's own words.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p><code>npm test</code> chains 65 test files, and <code>posttest</code>
+runs <code>tests/refresh.test.mts</code>,
+<code>tests/encoder-cache.test.mts</code> and 13 Codex test files.
+<code>release.yml</code> runs both after <code>npm run typecheck</code>
+on every <code>v*</code> tag, and <code>ci.yml</code> runs the same
+suite only when started by hand. Its header says the full suite runs on
+the developer's PC before a merge
+(<code>.github/workflows/ci.yml:12-14</code>,
+<code>.github/workflows/release.yml:13-16</code>). The tests are plain
+scripts with an <code>ok(cond, msg)</code> helper that exits non-zero on
+any failure. They run against temporary homes with a fake encoder. Five
+files are in no runner. <code>tests/forget-parts.test.mts</code> covers
+the topic and minutes forget the tool description leads with. The four
+<code>hooks/*.test.ts</code> files cover the mod that blanks live
+context. I did not run anything: the screen found both lockfiles inside
+the seven-day cooldown, and the read was static.</p>
+<p>The memory-specific suites are strong on exclusion.
+<code>tests/visibility.test.mts</code> seeds five turns that all match
+one query and confirms all five come back with no marks. It then asserts
+set equality on the public result, on private mode, on each lane
+separately and on rerank. That non-vacuous fixture earns
+<code>negative_eval</code>. <code>tests/no-comeback.test.mts</code>
+deletes one of three turns while its chat's file still holds it, then
+checks that a new session's timeline names the kept turn and not the
+deleted one. <code>tests/sync-sim.test.mts</code> and
+<code>tests/sim/world.ts</code> run a seeded multi-machine simulation
+with invariants over tombs, marks and private turns.</p>
+<p>The benchmark claims recompute. The LongMemEval-S table gives 888
+labelled messages returned out of 896, 472 complete questions out of 479
+and 487 correct answers out of 500
+(<code>docs/BENCHMARKS.md:127-168</code>). The per-question CSV attached
+to the v1.13.0 release gives exactly those totals, and every
+per-category count matches. The evidence measure is whether a labelled
+message appears anywhere in one 20 KiB <code>whole</code> reply, not a
+top-k recall. The README sets it beside MemPalace's <em>"headline 96.6%
+recall"</em> without saying what that figure measures. The page says
+<em>"These questions were used during development"</em>, and its answers
+were graded by Sonnet 5.5 with no committed human check. The MemPalace
+comparison CSVs (<code>docs/reader-scores.csv</code>,
+<code>docs/reader-replay.csv</code>,
+<code>docs/four-tool-scores.csv</code>) are in the tree. The retrieval
+harnesses are under <code>bench/</code>, and the run is documented as
+<code>npm run bench:lme:index -- --limit all</code> followed by
+<code>bench/longmemeval-whole.mts</code>.</p>
+<p>Missing tests I would want: a restated value in a new chat after
+<code>rm</code>, to make the record-keyed tomb's behaviour explicit; a
+private-mode search from folder A asserting folder B's private turns
+stay out, if that is ever the intent; and the forget-parts file in a
+runner.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Delete at the source, not only in the index.</strong> An
+index over files the agent harness owns is only as forgettable as those
+files. Rewriting the originating line, with a stamp check and a deferral
+while the file is in use, is what makes "forget that" true.</li>
+<li><strong>Make ingest consult the tomb.</strong> When the source can
+still hold a deleted record,
+<code>isNew = !stored &amp;&amp; !tombed</code> at ingest is the one
+line that stops the next sweep from undoing the delete.</li>
+<li><strong>Contentless FTS5 with <code>contentless_delete</code>, plus
+<code>secure_delete</code>.</strong> A deleted row then leaves no text
+in the keyword index or in free pages.</li>
+<li><strong>Fail closed on an unreadable privacy list.</strong>
+Returning nothing when <code>config.json</code> does not parse is better
+than treating an unread list as empty.</li>
+<li><strong>Store the privacy marker as a conversation row and refuse to
+delete it.</strong> The span survives as long as the transcript does,
+and nothing can remove the marker while keeping what it covers.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A privacy tier the model can enter by itself.</strong> If a
+reading mode widens what the model sees, a tool that switches it on
+should not sit on the model's own surface, least of all with an
+instruction to call it unprompted.</li>
+<li><strong>One pool for all private material.</strong> Entering private
+mode for one project should not open every other project's private
+turns. Key the widening to the scope that caused it.</li>
+<li><strong>Test files outside every runner.</strong> A test for the
+feature the tool description leads with, sitting in no script, reads as
+coverage and is not.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who moves between coding agents on one or a
+few machines and wants to ask what was said, with the original words and
+the date. The bet is that verbatim recall plus a capable reader beats a
+summarised store, and for that user the published numbers support it. It
+is the wrong choice for anyone who needs memory to say what is currently
+true, since nothing here supersedes, verifies or reconciles a fact. It
+is also wrong for a team that needs a boundary between projects, or a
+privacy guarantee that holds against the model. The codebase is large,
+fast-moving and released as squashed drops, so an adopter takes on
+someone else's release train rather than a library they can read history
+for.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the record-keyed tomb is a deliberate choice, and whether a
+user who forgets a topic expects later restatements to stay out.</li>
+<li>Whether private mode opening every private folder is intended, or a
+consequence of <code>privateOn</code> being a single boolean.</li>
+<li>How often a heavily private corpus starves the 360-candidate pool.
+Answering that needs a run.</li>
+<li>What the private master's history contains that the squashed
+releases do not, including the review behind the deletion paths.</li>
+<li>What MemPalace's 96.6% measures, against which memhole's 99.11% is
+set.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong> <code>core/db.ts</code>,
+<code>core/backend.ts</code>, <code>core/lanes.ts</code>,
+<code>core/migrations/</code>.</li>
+<li><strong>Readers and capture:</strong>
+<code>core/readers/claude.ts</code>, <code>codex.ts</code>,
+<code>pi.ts</code>, <code>opencode.ts</code>,
+<code>antigravity.ts</code>, <code>memory-notes.ts</code>,
+<code>shared.ts</code>; <code>core/ingest.ts</code>,
+<code>core/classify.ts</code>, <code>core/refusal.ts</code>,
+<code>core/chunk.ts</code>.</li>
+<li><strong>Retrieval:</strong> <code>core/search.ts</code>,
+<code>core/whole.ts</code>, <code>core/timeline.ts</code>,
+<code>core/about.ts</code>, <code>core/tools.ts</code>,
+<code>core/models.ts</code>, <code>core/encoder.ts</code>.</li>
+<li><strong>Visibility and deletion:</strong>
+<code>core/visibility.ts</code>, <code>core/remove.ts</code>,
+<code>core/forget.ts</code>, <code>core/forget-parts.ts</code>,
+<code>core/forget-sweep.ts</code>, <code>core/forget-cut.ts</code>,
+<code>core/cascade.ts</code>, <code>core/live-drop.mjs</code>.</li>
+<li><strong>Hooks and injection:</strong> <code>hooks/hooks.json</code>,
+<code>hooks/mod.ts</code>, <code>core/checkpoint-start.mjs</code>,
+<code>core/compact-hits.mjs</code>,
+<code>core/checkpoint-gate.mjs</code>,
+<code>core/fresh-index.mjs</code>.</li>
+<li><strong>MCP:</strong> <code>core/memory-mcp.ts</code>.</li>
+<li><strong>Sync:</strong> <code>server/http.ts</code>,
+<code>server/vault.ts</code>, <code>server/accounts.ts</code>,
+<code>integrations/sync/</code>.</li>
+<li><strong>Tests and benchmarks:</strong>
+<code>tests/visibility.test.mts</code>,
+<code>tests/no-comeback.test.mts</code>,
+<code>tests/remove.test.mts</code>,
+<code>tests/sync-sim.test.mts</code>,
+<code>bench/longmemeval-whole.mts</code>,
+<code>docs/BENCHMARKS.md</code>.</li>
+</ul>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -E 'sync_tomb|isTombed|purgeTombed|recordRemoval' -- ':!claude/plugin' ':!codex/plugin'</code>
+— the only read on the ingest path is <code>core/ingest.ts:458</code>;
+writers in <code>core/backend.ts</code>, <code>remove.ts</code>,
+<code>cascade.ts</code>, <code>forget-parts.ts</code>.</li>
+<li><code>git grep -n -E 'hash: (sha|chain)' -- core/readers</code> — 6
+sites, each including a message id, path or chain position.</li>
+<li><code>git grep -n -i -E 'audit|append-only' -- core server integrations</code>
+— no match; control
+<code>git grep -c -E 'DELETE FROM log' -- server/vault.ts</code> —
+4.</li>
+<li><code>git grep -n -E 'bitemporal|valid_from|valid_to|validFrom'</code>
+— no match; control <code>git grep -c -E 'ts +TEXT' -- core/db.ts</code>
+— 1.</li>
+<li><code>git grep -n -E 'candidate|verified|rejected' -- core/db.ts core/backend.ts</code>
+— no match; control
+<code>git grep -c -E "'conversation'" -- core/db.ts</code> — 2.</li>
+<li><code>git grep -n -E 'approve|approval' -- core/memory-mcp.ts</code>
+— no match; control
+<code>git grep -c 'verdict' -- core/memory-mcp.ts</code> — 7.</li>
+<li><code>git grep -n -E 'forget-parts\.test' -- package.json scripts .github</code>
+— no match; control
+<code>git grep -c -E 'visibility\.test' -- package.json</code> — 1.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org' -- ':!site' ':!vendor' ':!package-lock.json'</code>
+— no match; control
+<code>git grep -c -i 'longmemeval' -- docs/BENCHMARKS.md</code> —
+20.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-18</strong> — <a
+href="https://github.com/nanafy/memhole/commit/11623fe1036e921f73e7f9196a2d4e0b4dbb6aea"><code class="commit-id" title="11623fe1036e921f73e7f9196a2d4e0b4dbb6aea">11623fe1…</code></a>
+— first report, at the 1.20.0 release commit on <code>master</code>,
+dated 17 December 2026. One mark, <code>negative_eval</code>, on the
+visibility suite (<a href="#10-tests-evals-and-benchmarks">section
+10</a>). Tombstone, scope and audit are withheld with reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened from a
+full clone: nine auto-run surfaces, all plugin, hook and MCP manifests
+that act only when installed; one build-time <code>prepare</code>;
+<code>package.json</code> and <code>package-lock.json</code> inside the
+cooldown; floating ranges under committed lockfiles. Read only; nothing
+installed, built or run. The LongMemEval-S totals were recomputed from
+the v1.13.0 release CSV.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

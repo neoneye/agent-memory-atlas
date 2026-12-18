@@ -768,6 +768,18 @@ result, is never re-indexed
 message id makes re-ingest idempotent, and the index deliberately
 outlives the transcripts. The cost is on the other end: no path forgets
 one session (<code>src/recall/message-store.ts:287-300</code>).</p>
+<p><a href="../../systems/memhole/">memhole</a> has no capture path of
+its own and runs no model at write time; a sweep parses five agents'
+transcript files into verbatim turns and embeds their chunks on the
+local CPU. Its README puts the claim into numbers: on LongMemEval-S, one
+20 KiB <code>whole</code> search returns 888 labelled messages out of
+896, and the per-question CSV on the v1.13.0 release recomputes the
+figure exactly. The questions were used during development, and a model
+graded the answers. Removing the write-time model moved the hard work to
+deletion. The stored turn is a copy of a file the harness owns, so
+<code>rm</code> rewrites the harness's JSONL line, saved tool output and
+prompt history, not only the index (<code>core/remove.ts:174-212</code>,
+<code>:343-373</code>).</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Assign a stable event ID before acknowledging capture.</li>

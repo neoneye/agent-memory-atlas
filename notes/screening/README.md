@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1075 of 1076 screened at the report's current pin.**
+**Progress: 1076 of 1077 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 523 |
-| Repositories with a dependency surface inside the cooldown (`FRESH`) | 475 |
-| Repositories with build-time execution (`EXEC`) | 762 |
+| Repositories with an auto-run surface (`RUNS`) | 524 |
+| Repositories with a dependency surface inside the cooldown (`FRESH`) | 476 |
+| Repositories with build-time execution (`EXEC`) | 763 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -312,6 +312,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`memex-zettel`](../../content/systems/memex-zettel.md) | `.claude-plugin/`, `.cursorrules`, `hooks/`, `hooks/hooks.json`, `server.json`, `smithery.yaml` |
 | [`memforge`](../../content/systems/memforge.md) | `.claude/settings.local.json` |
 | [`memgraph-ai-toolkit`](../../content/systems/memgraph-ai-toolkit.md) | `.claude-plugin/`, `context-graph/plugins/memgraph-context-graph-claude/.claude-plugin/plugin.json`, `context-graph/plugins/memgraph-context-graph-claude/.mcp.json`, `context-graph/plugins/memgraph-context-graph-claude/hooks/`, `context-graph/plugins/memgraph-context-graph-claude/hooks/hooks.json` |
+| [`memhole`](../../content/systems/memhole.md) | `.claude-plugin/`, `.claude-plugin/plugin.json`, `.githooks/`, `claude/plugin/.claude-plugin/plugin.json`, `claude/plugin/hooks/`, `claude/plugin/hooks/hooks.json`, `hooks/`, `hooks/hooks.json` |
 | [`memini`](../../content/systems/memini.md) | `.claude-plugin/`, `.devcontainer/devcontainer.json`, `plugin/.claude-plugin/plugin.json`, `plugin/.mcp.json`, `plugin/hooks/`, `plugin/hooks/hooks.claude.json` |
 | [`memo-local`](../../content/systems/memo-local.md) | `-` |
 | [`memoir`](../../content/systems/memoir.md) | `.claude-plugin/`, `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/hooks/`, `plugins/claude-code/hooks/hooks.json` |

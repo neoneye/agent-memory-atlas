@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1076 reports.**
+**This page covers all 1077 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10084,3 +10084,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT OR Apache-2.0, standard texts, no rider; 73,606 lines of Rust in 91 files and 20,724 lines of TypeScript in 42; 70 commits by one author from 8 to 16 December 2026, version 0.1.0; 178 Rust test attributes, one of which touches the memory, positively. No paper.
 - Study when: you want the smallest agent-writable per-project note store inside a harness, with the project boundary supplied by the runtime.
 - Do not copy when: a note must say where it came from, survive the writing agent's own judgement, be removed everywhere when deleted, or follow a project across devices.
+
+### [`memhole`](../systems/memhole/)
+- Best idea: **a delete reaches the agent harness's own files, and ingest refuses the tombed hash so an open chat cannot re-index it.** `scrubEvent` blanks the turn in the Claude Code JSONL, its saved tool output and `history.jsonl`, the FTS5 tables are contentless with `secure_delete` on, and `isNew` checks `sync_tomb` on every sweep (`core/remove.ts:174-212`, `:343-373`, `core/db.ts:15-16`, `core/ingest.ts:458`).
+- Second idea: an unreadable `config.json` makes search return nothing rather than treat the private list as empty, and a `memory_private` marker is stored as a conversation row that `rm` refuses to delete (`core/visibility.ts:11`, `core/remove.ts:123`).
+- Biggest risk: **private is one pool and the model holds the switch.** `memory_private` is described as a tool to call *"WITHOUT being asked"*, and in private mode `makeGate` drops every private turn, session and folder exclusion, so a chat in one private folder sees all of them (`core/memory-mcp.ts:321`, `core/visibility.ts:81-87`).
+- Second risk: the tomb is `sha` of message id plus text, so the same words in a new chat index as a new row; the one content-keyed record, the live-drop run hashes, is deleted once the running chat's context is blanked (`core/readers/claude.ts:31`, `core/live-drop.mjs:59-71`).
+- Most reusable component: `core/remove.ts` (`planRemoval`, `scrubEvent`, `applyRemoval`), a stamp-checked, deferred rewrite of JSONL transcripts that records intent before it touches a file.
+- Maturity impression: Apache-2.0, no rider; 14,463 lines of TypeScript and JavaScript under `core` and 14,683 lines of tests in 85 files; 31 commits by one author from 3 to 17 December 2026, each a squashed release from a private master, version 1.20.0. 80 test files run on release tags; the forget-parts and hook tests run nowhere. The LongMemEval-S headline recomputes from its release CSV. No paper.
+- Study when: you index transcripts another program writes and need "forget that" to remove the text from the source as well as the index.
+- Do not copy when: projects need a boundary between them, privacy must hold against the model, or memory must say what is currently true rather than what was said.

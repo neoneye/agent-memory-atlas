@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1076 reports.</strong></p>
+<p><strong>This page covers all 1077 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44691,6 +44691,53 @@ runtime.</li>
 <li>Do not copy when: a note must say where it came from, survive the
 writing agent's own judgement, be removed everywhere when deleted, or
 follow a project across devices.</li>
+</ul>
+<h3 id="memhole"><a
+href="../systems/memhole/"><code>memhole</code></a></h3>
+<ul>
+<li>Best idea: <strong>a delete reaches the agent harness's own files,
+and ingest refuses the tombed hash so an open chat cannot re-index
+it.</strong> <code>scrubEvent</code> blanks the turn in the Claude Code
+JSONL, its saved tool output and <code>history.jsonl</code>, the FTS5
+tables are contentless with <code>secure_delete</code> on, and
+<code>isNew</code> checks <code>sync_tomb</code> on every sweep
+(<code>core/remove.ts:174-212</code>, <code>:343-373</code>,
+<code>core/db.ts:15-16</code>, <code>core/ingest.ts:458</code>).</li>
+<li>Second idea: an unreadable <code>config.json</code> makes search
+return nothing rather than treat the private list as empty, and a
+<code>memory_private</code> marker is stored as a conversation row that
+<code>rm</code> refuses to delete (<code>core/visibility.ts:11</code>,
+<code>core/remove.ts:123</code>).</li>
+<li>Biggest risk: <strong>private is one pool and the model holds the
+switch.</strong> <code>memory_private</code> is described as a tool to
+call <em>"WITHOUT being asked"</em>, and in private mode
+<code>makeGate</code> drops every private turn, session and folder
+exclusion, so a chat in one private folder sees all of them
+(<code>core/memory-mcp.ts:321</code>,
+<code>core/visibility.ts:81-87</code>).</li>
+<li>Second risk: the tomb is <code>sha</code> of message id plus text,
+so the same words in a new chat index as a new row; the one
+content-keyed record, the live-drop run hashes, is deleted once the
+running chat's context is blanked
+(<code>core/readers/claude.ts:31</code>,
+<code>core/live-drop.mjs:59-71</code>).</li>
+<li>Most reusable component: <code>core/remove.ts</code>
+(<code>planRemoval</code>, <code>scrubEvent</code>,
+<code>applyRemoval</code>), a stamp-checked, deferred rewrite of JSONL
+transcripts that records intent before it touches a file.</li>
+<li>Maturity impression: Apache-2.0, no rider; 14,463 lines of
+TypeScript and JavaScript under <code>core</code> and 14,683 lines of
+tests in 85 files; 31 commits by one author from 3 to 17 December 2026,
+each a squashed release from a private master, version 1.20.0. 80 test
+files run on release tags; the forget-parts and hook tests run nowhere.
+The LongMemEval-S headline recomputes from its release CSV. No
+paper.</li>
+<li>Study when: you index transcripts another program writes and need
+"forget that" to remove the text from the source as well as the
+index.</li>
+<li>Do not copy when: projects need a boundary between them, privacy
+must hold against the model, or memory must say what is currently true
+rather than what was said.</li>
 </ul>
         </article>
       </div>

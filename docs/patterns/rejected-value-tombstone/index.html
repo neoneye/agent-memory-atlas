@@ -127,7 +127,7 @@ belief.</p>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
 recurs across the corpus. 102 systems of
-1076 carry the mark, and <a
+1077 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
 The idea's history runs from invention to independent arrival: Verel
@@ -293,7 +293,7 @@ not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
 <p><strong>102 systems of
-1076 in the atlas carry the mark.</strong> The
+1077 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
 as a correctness mechanism and protects rejected states from ordinary
@@ -1260,6 +1260,20 @@ proposal path only: <code>kg-ingest --apply</code> and the extraction a
 drain runs never consult it, as <a
 href="../../systems/milyonus-agent/">Milyonus Agent</a>'s comparison
 does on every pipeline path.</p>
+<p><strong><a href="../../systems/memhole/">memhole</a> consults its
+tomb on every ingest, and the key includes the message id.</strong>
+<code>rm</code> writes the row's hash to <code>sync_tomb</code>, and the
+sweep's <code>isNew</code> refuses a tombed hash, so a Claude Code chat
+still open on disk cannot re-index a turn deleted from it
+(<code>core/ingest.ts:458</code>,
+<code>tests/no-comeback.test.mts:42-47</code>). The hash is
+<code>sha("t:" + uuid + text)</code> for Claude Code and a chain over
+every earlier turn for Codex, so the same words in a new message are a
+new row (<code>core/readers/claude.ts:31</code>,
+<code>core/readers/codex.ts:52</code>). The deletion cascade does match
+by value, on shared runs of words, but only once, at the moment of
+deletion (<code>core/cascade.ts:48-60</code>). The tomb holds no text,
+only the hash.</p>
 <h3 id="sorted-by-what-actually-stops-the-value">Sorted by what actually
 stops the value</h3>
 <p>The mark covers four different mechanisms. The table sorts the
