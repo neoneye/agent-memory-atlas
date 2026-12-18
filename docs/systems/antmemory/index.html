@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Rust daemon giving several
+coding agents one SQLite work room per workspace, with append-only
+notes, goal cards and search words learned from use.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="ANTmemory — Agent Memory Atlas">
+    <meta property="og:description" content="A local Rust daemon giving
+several coding agents one SQLite work room per workspace, with
+append-only notes, goal cards and search words learned from use.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ANTmemory — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Rust daemon giving
+several coding agents one SQLite work room per workspace, with
+append-only notes, goal cards and search words learned from use.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>ANTmemory — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "ANTmemory",
+      "description": "A local Rust daemon giving several coding agents one SQLite work room per workspace, with append-only notes, goal cards and search words learned from use.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">One SQLite work room shared by several
+coding agents, where search words are learned from use and a user's goal
+needs a quote found in the client transcript</p>
+          <h1>ANTmemory</h1>
+          <p class="document-deck">A local Rust daemon giving several
+coding agents one SQLite work room per workspace, with append-only
+notes, goal cards and search words learned from use.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/s9t2ksws87-jpg/ANTmemory">
+              <span>Source</span>
+              <strong>s9t2ksws87-jpg/ANTmemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/s9t2ksws87-jpg/ANTmemory/commit/dbc9a7cd646f1e83458eaa1017201a3d27e2b531" title="dbc9a7cd646f1e83458eaa1017201a3d27e2b531">
+              <span>Analyzed revision</span>
+              <code>dbc9a7cd…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-18</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/s9t2ksws87-jpg--ANTmemory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>s9t2ksws87-jpg--ANTmemory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with Cargo.toml and server/package.json;
+THIRD_PARTY_NOTICES.md states MIT-derived storage and search code and
+Apache-2.0 embedding models; no rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>16,998
+lines of Rust in 50 source files across six crates, 3,328 lines of
+integration tests in 17 files and 845 lines under scripts; legacy/v2
+holds 68 files of the older Node version, not read</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>11
+commits from 24 August to 15 December 2026, all by s9t2ksws87-jpg; each
+release lands as one large commit; version 6.0.0, tagged v6.0.0 at
+505016a, with two documentation commits after the tag</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>210
+#[test] attributes, 106 in 17 integration files and 104 in source
+modules, one of them ignored; test.yml runs cargo test, clippy and two
+Python MCP smoke scripts on Windows and Linux for pushes to main and
+pull requests</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>ANTmemory is a local memory server that several coding agents share
+in one workspace. Each MCP client starts a small stdio shim, the shims
+talk to one daemon, and the daemon is the only writer of one SQLite file
+per workspace. Agents write notes, post goal cards and search with
+trigram BM25 plus local ONNX embeddings. No language model runs at write
+time.</p>
+<p>Three mechanisms stand out. Record text is never updated: a
+correction inserts a new row and marks the old one
+<code>superseded</code>, a retraction flips a status, and each such
+change adds a row to an <code>events</code> table
+(<code>crates/am-store/src/lib.rs:440-484</code>,
+<code>:262-273</code>). Search words are learned from use in two
+separately capped classes, <code>recall</code> for a result that was
+opened and <code>useful</code> for one that was cited, followed to its
+files or tied to finished work
+(<code>crates/am-store/src/lib.rs:939-950</code>,
+<code>crates/am-tools/src/useful.rs:13-29</code>). A card of kind
+<code>overall</code> is accepted only when a quote the agent supplies is
+found inside a user message in the client's own transcript files;
+otherwise the request is stored as an open proposal
+(<code>crates/am-tools/src/tools/cards.rs:86-125</code>).</p>
+<p>That gate checks existence and not meaning. The quote needs eight
+characters, the card's title is never compared with it, any transcript
+of the workspace from the last 45 days and any of three clients will do,
+and the agent that made the proposal is the one that submits it again
+(<code>crates/am-tools/src/utter.rs:17-19</code>,
+<code>:383-460</code>). The module header says an agent with a shell is
+outside what it defends against
+(<code>crates/am-tools/src/utter.rs:3-4</code>).
+<code>human_review</code> is withheld for those reasons (<a
+href="#9-reliability-safety-and-trust">section 9</a>).</p>
+<p>Three marks: <code>trust_state</code>, <code>audit_log</code> and
+<code>negative_eval</code>. Withheld: <code>tombstone</code>,
+<code>bitemporal</code>, <code>scope_enforced</code> and
+<code>human_review</code>.</p>
+<p>The repository cites no paper; the only evidence document is the
+author's own usage report from one room (<a
+href="#10-tests-evals-and-benchmarks">section 10</a>).</p>
+<p><strong>Licence.</strong> MIT, in <code>LICENSE</code> at the root,
+<em>"Copyright (c) 2026 ANTmemory contributors"</em>, agreeing with
+<code>license = "MIT"</code> in <code>Cargo.toml:8</code> and with
+<code>server/package.json:7</code>. No rider and no clause about
+analysis or training. <code>THIRD_PARTY_NOTICES.md</code> says the
+storage, migration, search and embedding code retains derivations from
+<code>vbfs/agent-memory-store</code> 0.0.9, MIT, and reproduces that
+licence. Model weights are not in the tree:
+<code>assets.lock.json</code> pins URLs and SHA-256 values for ONNX
+Runtime 1.31.0 (MIT), an INT8 export of
+<code>cl-nagoya/ruri-v3-70m</code> hosted at
+<code>mochiya98/ruri-v3-70m-onnx</code>, and
+<code>Xenova/all-MiniLM-L6-v2</code>; the notices file gives both models
+as Apache-2.0. <code>third_party/</code> holds 132 licence and notice
+files. <code>legacy/v2/LICENSE</code> is MIT as well.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Think of a shared notebook with a pinboard at the door. A
+<strong>record</strong> is one note an agent wrote: a topic, the text,
+tags, and <strong>anchors</strong>, which are file paths, commits or
+URLs the note is about. The text of a record is fixed at insert. What
+can change is a separate state row: <code>status</code>
+(<code>active</code>, <code>superseded</code>, <code>retracted</code>,
+<code>expired</code>) and <code>visibility</code> (<code>hot</code>,
+<code>warm</code>, <code>cold</code>, <code>archive</code>)
+(<code>crates/am-store/src/schema.rs:17-44</code>).</p>
+<p>Records are linked by <strong>relations</strong>:
+<code>supersedes</code> for a correction, <code>derived_from</code> for
+a note that continues another, and <code>resolves</code> for an
+observation that settles a record tagged as an unknown
+(<code>crates/am-store/src/lib.rs:423-434</code>,
+<code>:440-472</code>).</p>
+<p>The pinboard holds <strong>goal cards</strong>. A <code>work</code>
+card is the agent's own bookkeeping. An <code>overall</code> card stands
+for something the user asked for and needs a matched quote. A request
+that fails the match waits in <code>goal_proposals</code>
+(<code>crates/am-store/src/schema.rs:179-212</code>).</p>
+<p>Every search, read and use is itself stored. A read that came from a
+search result teaches the search's words to the record as
+<strong>learned words</strong>, and those words add a small bonus when a
+later search uses them
+(<code>crates/am-tools/src/tools/reading.rs:55-72</code>,
+<code>crates/am-tools/src/search.rs:413-425</code>).</p>
+<p>The diagram follows the three paths that matter: a change to a
+record, a search that learns, and an overall goal.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every change passes through Store::apply into fixed rows plus an event; a read from a search teaches that search's words; an overall goal needs a transcript match</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every change passes through Store::apply into fixed rows plus an event; a read from a search teaches that search&#39;s words; an overall goal needs a transcript match
+flowchart TD
+  client[&quot;Agent client:&lt;br/&gt;Claude Code, Codex,&lt;br/&gt;Antigravity&quot;]
+  client --&gt; shim[&quot;antmemory serve:&lt;br/&gt;stdio MCP shim,&lt;br/&gt;one per connection&quot;]
+  shim --&gt; daemon[&quot;daemon: one writer&lt;br/&gt;per workspace v4.db&quot;]
+  daemon --&gt; tool{&quot;which tool&quot;}
+  tool --&gt;|&quot;write, correct,&lt;br/&gt;retract&quot;| apply[&quot;Store::apply:&lt;br/&gt;one IMMEDIATE&lt;br/&gt;transaction&quot;]
+  apply --&gt; mem[&quot;memories row:&lt;br/&gt;INSERT only&quot;]
+  apply --&gt; state[&quot;memory_state:&lt;br/&gt;status, visibility&quot;]
+  apply --&gt; ev[&quot;events row: actor,&lt;br/&gt;reason, old, new&quot;]
+  tool --&gt;|&quot;search_context&quot;| rank[&quot;trigram BM25 fused&lt;br/&gt;with ONNX vectors&quot;]
+  state --&gt;|&quot;active and&lt;br/&gt;hot or warm only&quot;| rank
+  rank --&gt; bonus[&quot;learned words add&lt;br/&gt;capped useful and&lt;br/&gt;recall bonuses&quot;]
+  bonus --&gt; out[&quot;results, each with&lt;br/&gt;a read reference&lt;br/&gt;naming the search&quot;]
+  out --&gt;|&quot;read_context&quot;| recalled[&quot;recalled use: 0.3&lt;br/&gt;once per conversation&lt;br/&gt;for the search&#39;s words&quot;]
+  recalled --&gt; bonus
+  tool --&gt;|&quot;post_goal&lt;br/&gt;kind overall&quot;| gate{&quot;quote inside a&lt;br/&gt;user message in a&lt;br/&gt;client transcript?&quot;}
+  gate --&gt;|&quot;found&quot;| goal[&quot;goals row with&lt;br/&gt;utterance basis&quot;]
+  gate --&gt;|&quot;not found&quot;| prop[&quot;goal_proposals row:&lt;br/&gt;open until the agent&lt;br/&gt;re-submits or settles&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>The workspace has six crates. <code>am-domain</code> holds the
+command and anchor types. <code>am-store</code> owns the schema, the
+single write function and the read queries. <code>am-anchor</code>
+parses anchors and resolves them against the working tree and Git.
+<code>am-embed</code> runs the ONNX models. <code>am-tools</code> holds
+the twelve MCP tools, ranking, the learned-word arithmetic, the
+transcript matcher and workspace resolution. <code>am-cli</code> is the
+<code>antmemory</code> binary: shim, daemon, hook entry, viewer,
+maintenance and migration.</p>
+<p><strong>Processes.</strong> <code>antmemory serve</code> is started
+by an MCP client. It resolves the workspace, reads the client name and
+conversation id from its own environment, and sends them in a hello
+message to the daemon over local IPC, starting the daemon if none is
+listening (<code>crates/am-cli/src/serve.rs:69-99</code>,
+<code>:112-130</code>). The daemon opens
+<code>stores/&lt;slug&gt;/v4.db</code>, creates a <code>Session</code>
+from the hello and serves that connection's tool calls
+(<code>crates/am-cli/src/daemon.rs:62-139</code>, <code>:429-435</code>,
+<code>:476</code>).</p>
+<p><strong>Store.</strong> <code>Store::apply</code> is the one write
+path. It opens a <code>BEGIN IMMEDIATE</code> transaction, refuses when
+a freeze marker file exists, and dispatches on a <code>Command</code>
+enum (<code>crates/am-store/src/lib.rs:187-236</code>). Each mutating
+branch calls <code>event</code>, which inserts into <code>events</code>
+(<code>crates/am-store/src/lib.rs:262-273</code>).</p>
+<p><strong>Workspace resolution.</strong> In order:
+<code>ANT_MEMORY_WORKSPACE</code>, a <code>.antmemory-workspace</code>
+file in the working folder or above it up to the first project marker, a
+project marker such as <code>.git</code> or <code>Cargo.toml</code> at
+or above the working folder, environment hints, an Antigravity window
+lookup, and last the slug <code>_shared</code>
+(<code>crates/am-tools/src/workspace.rs:106-132</code>,
+<code>:334-346</code>, <code>:469-497</code>). A registry file maps slug
+to folder, and the daemon refuses a connection whose folder differs from
+the one registered for its slug
+(<code>crates/am-cli/src/daemon.rs:83-109</code>).</p>
+<p><strong>Embeddings.</strong> A worker thread in the daemon embeds
+rows that lack a vector for the active model and publishes them through
+<code>Store::apply</code>, which discards a vector whose content hash
+does not match the row
+(<code>crates/am-cli/src/daemon.rs:222-294</code>,
+<code>crates/am-store/src/lib.rs:877-898</code>).</p>
+<p><strong><code>legacy/</code>.</strong> <code>legacy/v2</code> is the
+Node implementation of the older public 2.x line, kept for migration;
+<code>SECURITY.md</code> calls it historical migration evidence and not
+the active server. It was not read.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>The README describes a Windows x64 ZIP as the packaged form.
+<code>assets.lock.json</code> pins the model and ONNX Runtime downloads
+by URL and SHA-256, and <code>scripts/setup_clients.py</code> registers
+the MCP server, writes a work-room section into each client's global
+instructions and adds hooks. Nothing was installed for this report, so
+none of that was exercised.</p>
+<p><code>antmemory viewer</code> serves a browser page on
+<code>127.0.0.1</code>. It answers only <code>GET</code>, requires a
+local <code>Host</code> and <code>Origin</code>, and opens the database
+with <code>query_only</code> set
+(<code>crates/am-cli/src/viewer.rs:17-18</code>, <code>:40-48</code>,
+<code>:167-168</code>). A person can look at records there and cannot
+change one.</p>
+<p>Every six hours the daemon runs <code>PRAGMA quick_check</code>,
+takes a daily <code>VACUUM INTO</code> backup, keeps the newest 14 and
+checkpoints the WAL (<code>crates/am-cli/src/daemon.rs:25</code>,
+<code>:160-210</code>, <code>crates/am-cli/src/maintain.rs:13</code>,
+<code>:32-86</code>). A failed integrity check skips the backup so a
+damaged file does not push out a good one.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Write.</strong> <code>write_context</code> requires only
+<code>content</code>; the first non-empty line becomes the topic
+(<code>crates/am-tools/src/tools/writing.rs:117-147</code>).
+<code>prepare</code> collects anchors from the <code>anchors</code>
+argument, from <code>source_ref</code>, from files the client's hook saw
+edited in this conversation, and from file references found in the text,
+then fingerprints each file
+(<code>crates/am-tools/src/tools/writing.rs:30-66</code>).
+<code>insert_memory</code> inserts the <code>memories</code> row with
+<code>author</code> set from the session's client name, writes a
+<code>created</code> event and an <code>active</code>, <code>warm</code>
+state row (<code>crates/am-store/src/lib.rs:318-347</code>).</p>
+<p><strong>Correct.</strong> <code>correct_context</code> requires a
+reason, copies unspecified fields from the old row and issues
+<code>Command::Supersede</code>
+(<code>crates/am-tools/src/tools/writing.rs:209-259</code>). The store
+refuses when the old row is not <code>active</code> or has a successor,
+inserts the new row, adds a <code>supersedes</code> relation and a
+<code>superseded</code> event, and copies the old row's learned evidence
+to the successor at half weight
+(<code>crates/am-store/src/lib.rs:440-472</code>).</p>
+<p><strong>Retract and restore.</strong> <code>retract</code> requires a
+reason, writes a <code>retracted</code> event and sets the status;
+<code>restore</code> refuses a row that has a successor
+(<code>crates/am-store/src/lib.rs:474-498</code>).</p>
+<p><strong>Search.</strong> <code>search_context</code> builds a
+<code>Filter</code> from caller arguments, ranks, renders, then records
+the search with the terms the ranker used
+(<code>crates/am-tools/src/tools/searching.rs:52-59</code>,
+<code>:306-320</code>).</p>
+<p><strong>Read.</strong> <code>read_context</code> links the read to a
+search, records it, and unless the caller passed
+<code>verdict="not_relevant"</code> records a <code>recalled</code> use
+of weight 0.3 for that search's words
+(<code>crates/am-tools/src/tools/reading.rs:55-67</code>). A verdict
+adds a <code>cited</code> or <code>rejected</code> use
+(<code>crates/am-tools/src/tools/reading.rs:68-72</code>).</p>
+<p><strong>Overall goal.</strong> <code>post_goal</code> with
+<code>kind="overall"</code> calls <code>verify_quote</code>; a match
+becomes <code>Basis::Utterance</code>, a miss becomes
+<code>Command::ProposeGoal</code>
+(<code>crates/am-tools/src/tools/cards.rs:86-125</code>). The store
+rejects an overall card whose command carries no utterance
+(<code>crates/am-store/src/lib.rs:612-619</code>).</p>
+<p><strong>Hooks.</strong> A client hook's <code>PostToolUse</code>
+event marks an edited file as touched for the next write, and marks a
+file opened after reading a record that anchors it as a
+<code>followed</code> use of weight 0.4
+(<code>crates/am-tools/src/hooks.rs:176-219</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>All tables are in <code>crates/am-store/src/schema.rs</code>; the
+schema version is 4 (<code>:7</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Holds</th>
+<th>Mutable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>memories</code> (<code>:17-30</code>)</td>
+<td>id, kind, topic, content, tags, author, source reference, content
+hash, authoring connection and conversation,
+<code>created_at</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>memory_state</code> (<code>:34-44</code>)</td>
+<td>status, visibility, importance, <code>expires_at</code>,
+<code>updated_at</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>events</code> (<code>:56-68</code>)</td>
+<td>autoincrement <code>seq</code>, kind, subject, connection,
+conversation, actor, model, provider, build, JSON payload,
+<code>created_at</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>relations</code> (<code>:72-80</code>)</td>
+<td>source, destination, kind, actor, reason</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>anchors</code>, <code>anchor_observations</code>
+(<code>:238-259</code>)</td>
+<td>parsed anchor with capture fingerprint; each later check with its
+result</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>searches</code>, <code>search_results</code>,
+<code>reads</code>, <code>uses</code>, <code>learned_evidence</code>
+(<code>:114-174</code>)</td>
+<td>the usage ledger</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>learned_scope</code>, <code>learned_tags</code>
+(<code>:277-296</code>)</td>
+<td>aggregates derived from the ledger</td>
+<td>rebuilt</td>
+</tr>
+<tr>
+<td><code>goals</code>, <code>goal_proposals</code>,
+<code>goal_links</code> (<code>:179-221</code>)</td>
+<td>cards, unverified requests, card-to-record links</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>utterances</code> (<code>:224-235</code>)</td>
+<td>client, session, file, line number, line hash, quoted span,
+<code>said_at</code>, <code>verified_at</code>,
+<code>verified_by</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>memories_fts</code> (<code>:267-270</code>)</td>
+<td>FTS5 trigram index over topic, tags, content and author</td>
+<td>index</td>
+</tr>
+</tbody>
+</table></div>
+<p>"Mutable: no" is a statement about the statements in the crates,
+recorded under <a href="#recorded-searches">Recorded searches</a>: none
+updates or deletes <code>memories</code>, <code>events</code>,
+<code>relations</code>, <code>uses</code>,
+<code>learned_evidence</code>, <code>utterances</code> or
+<code>anchor_observations</code>.</p>
+<p>There is one time column per record, <code>created_at</code>. No
+table has a workspace, project or user column. The
+<code>scope_key</code> on <code>uses</code> and the learned tables is
+the counting unit for learning, a conversation id or
+<code>conn:&lt;connection id&gt;</code>, and no read filters on it
+(<code>crates/am-tools/src/ctx.rs:271-273</code>).</p>
+<p>A record's kind comes from its tags: <code>tk:unknown</code>,
+<code>tk:hypothesis</code>, <code>tk:observation</code>, otherwise a
+note (<code>crates/am-domain/src/lib.rs:35-47</code>). A hypothesis must
+name an unknown as its parent
+(<code>crates/am-store/src/lib.rs:414-421</code>).</p>
+<p>An utterance row stores the quoted span and a handle to the
+transcript line, with a SHA-256 of the raw line, and not the whole
+message (<code>crates/am-tools/src/utter.rs:236-249</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><strong>Candidates.</strong> Query terms come from an identifier
+pattern plus ICU word segmentation, with a stop list, capped at 40
+(<code>crates/am-tools/src/terms.rs:44-89</code>). Terms of three or
+more characters go to the FTS5 trigram index and two-character terms to
+a substring match with an idf bonus
+(<code>crates/am-tools/src/terms.rs:92-96</code>,
+<code>crates/am-tools/src/search.rs:254-280</code>). A query made only
+of code identifiers, file names or commit hashes keeps the candidates
+that contain one of them at a word boundary and skips the vector arm
+(<code>crates/am-tools/src/search.rs:256-258</code>, <code>:284</code>,
+<code>:480-501</code>). When an embedder is loaded, the query vector is
+compared by dot product with every stored vector of the active model
+that passes the filter
+(<code>crates/am-tools/src/search.rs:295-308</code>,
+<code>crates/am-store/src/query.rs:262-273</code>).</p>
+<p><strong>Fusion.</strong> In hybrid mode a lexical hit scores
+<code>max(lex / best_lex, 0.8 * support) + 0.1 * support</code>, where
+<code>support</code> is its cosine over the best cosine. A hit found
+only by vector needs cosine 0.45 and is scaled by 0.9. Scores are then
+normalised to a best of 1.0 and cut at <code>min_score</code>, 0.1 by
+default (<code>crates/am-tools/src/search.rs:314-334</code>,
+<code>:355-371</code>,
+<code>crates/am-tools/src/tools/searching.rs:28-29</code>).</p>
+<p><strong>File anchors.</strong> When the query contains something
+shaped like a path or file name, records anchored to that file are added
+with a bonus of 0.35 for a full path match and 0.1 for a name match,
+newest anchor first, after the same filter
+(<code>crates/am-tools/src/search.rs:119-159</code>,
+<code>:391-409</code>,
+<code>crates/am-store/src/query.rs:540-551</code>).</p>
+<p><strong>Learned words.</strong> The ranking key is
+<code>score + bonus(useful) + recall_bonus(recall)</code>
+(<code>crates/am-tools/src/search.rs:425</code>). Each bonus is a
+coefficient of 0.1 times the largest strength among the matching words,
+not their sum, and the useful bonus is capped at 0.3
+(<code>crates/am-tools/src/useful.rs:69-75</code>). Up to two records
+that match only by a learned word are admitted
+(<code>crates/am-tools/src/search.rs:426-440</code>,
+<code>crates/am-tools/src/useful.rs:31</code>).</p>
+<p><strong>Continuation queries.</strong> A query containing one of
+twenty-one marks such as <code>続き</code>, <code>latest</code> or
+<code>left off</code> is ranked by creation time. With no topic left
+after removing the marks, the newest records are returned and the
+result's term list is empty; with a topic, the topic's best-covering
+layer is sorted newest first
+(<code>crates/am-tools/src/search.rs:163-166</code>,
+<code>:197-209</code>, <code>:211-234</code>).</p>
+<p><strong>Filter.</strong> <code>Filter::sql</code> adds
+<code>status='active'</code> with an unexpired check unless
+<code>include_history</code> is set, and
+<code>visibility IN ('hot','warm')</code> unless
+<code>include_hidden</code> is set
+(<code>crates/am-store/src/query.rs:196-202</code>). It is applied to
+both lexical arms, the vector read, the newest-first read and the
+eligibility check used for file hits, learned-only candidates and the
+past-reads block (<code>crates/am-tools/src/search.rs:391-394</code>,
+<code>:429</code>,
+<code>crates/am-tools/src/tools/searching.rs:200-203</code>).</p>
+<p>Two reads do not filter and say so in their output.
+<code>list_context</code> returns every row with its status as a label,
+and <code>read_context</code> by id returns any row, with a line telling
+the reader a superseded text is history
+(<code>crates/am-store/src/query.rs:87-105</code>,
+<code>crates/am-tools/src/tools/reading.rs:103-105</code>,
+<code>crates/am-tools/src/tools/mod.rs:364-393</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Writes are explicit tool calls by an agent. There is no extraction
+from conversations and no deduplication step: two notes with the same
+text are two rows. What the daemon adds is provenance. It stores the Git
+head, branch and dirty state at write time as a
+<code>recorded_env</code> event, and for each file anchor a blob hash,
+the head commit and a fingerprint of the located span
+(<code>crates/am-tools/src/tools/writing.rs:54-59</code>,
+<code>crates/am-anchor/src/capture.rs:107-127</code>).</p>
+<p><strong>Learning from use.</strong> Each use row carries a kind, a
+weight, the words of the search it traces to and a scope
+(<code>crates/am-tools/src/useful.rs:117-133</code>). The store
+aggregates per record, word, class and scope
+(<code>crates/am-store/src/lib.rs:953-991</code>):</p>
+<ul>
+<li>a positive use keeps the maximum weight seen in that scope, so
+repeating a read or a citation in one conversation adds nothing;</li>
+<li><code>goal_done</code> adds 0.2 each time;</li>
+<li>a negative use is added in the <code>useful</code> class and kept as
+the minimum in the <code>recall</code> class;</li>
+<li>a <code>rejected</code> use is applied to both classes
+(<code>crates/am-store/src/lib.rs:943-950</code>).</li>
+</ul>
+<p>Scopes are summed into one <code>raw</code> value per record, word
+and class. At read time the value is capped, 3.0 for <code>useful</code>
+and 1.0 for <code>recall</code>, and multiplied by
+<code>0.5^(days / 90)</code>, where <code>days</code> counts from the
+most recent positive use of that word on that record
+(<code>crates/am-tools/src/useful.rs:21-25</code>, <code>:54-67</code>).
+The header comment calls the weights provisional
+(<code>crates/am-tools/src/useful.rs:3-4</code>).</p>
+<p>A rejection is counted in the conversation of the search it names
+(<code>crates/am-tools/src/useful.rs:117-133</code>), and a word stops
+matching when its summed <code>raw</code> is zero or below
+(<code>crates/am-store/src/query.rs:857-867</code>). By that arithmetic
+one <code>not_relevant</code> verdict removes a <code>recall</code> word
+that up to two other conversations taught, and leaves it in place when
+three or more did. The committed test covers one teaching conversation,
+and no test covers the second case.</p>
+<p>Each kind of use has one producer.</p>
+<ul>
+<li><code>recalled</code>: a read linked to a search.</li>
+<li><code>cited</code>: <code>verdict="useful"</code>, or an id in the
+<code>used</code> argument of a write. It counts only if the record was
+read in the same conversation within 24 hours, and at most five count
+per write.</li>
+<li><code>anchored_outcome</code>: a write whose file anchors overlap a
+record read in the conversation.</li>
+<li><code>followed</code>: the hook, described in section 4.</li>
+<li><code>goal_done</code>: a card that closes as done.</li>
+<li><code>rejected</code>: a verdict, or the <code>not_relevant</code>
+argument.</li>
+<li><code>reformulated</code>: a search that rephrases one made within
+two minutes of an unused read.</li>
+</ul>
+<p>The producers are at
+<code>crates/am-tools/src/useful.rs:141-176</code>,
+<code>:199-224</code>,
+<code>crates/am-tools/src/tools/cards.rs:329-349</code> and
+<code>crates/am-tools/src/tools/searching.rs:321-334</code>.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>No model is called on write or on read except the local embedding
+encoder. The vector arm reads every stored vector of the active model
+and scores it in the daemon process, so a search is linear in the number
+of records (<code>crates/am-store/src/query.rs:262-273</code>). Anchor
+checks spawn <code>git</code> with a budget of 1.5 seconds for a search
+and 5 seconds for a read, and report "not checked" past it
+(<code>crates/am-tools/src/tools/mod.rs:178-179</code>). A quote check
+reads up to 60 transcript files per client, outside the workspace lock
+(<code>crates/am-tools/src/utter.rs:18</code>, <code>:447</code>,
+<code>crates/am-tools/src/mcp.rs:49-51</code>). The ledger grows with
+use: every search, read and use is a row. The author's field report
+states 59 MB for a room of 1,833 records; that figure is the author's
+and was not measured here.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The MCP surface is twelve tools: <code>show_board</code>,
+<code>search_context</code>, <code>read_context</code>,
+<code>list_context</code>, <code>write_context</code>,
+<code>correct_context</code>, <code>retract_context</code>,
+<code>set_visibility</code>, <code>post_goal</code>,
+<code>close_goal</code>, <code>show_goals</code> and
+<code>shared_state</code>
+(<code>crates/am-tools/src/tools/catalog.rs:33-119</code>). Nine names
+from the 4.x line are not listed and are dispatched when called
+(<code>crates/am-tools/src/tools/catalog.rs:15-25</code>).</p>
+<p><strong>Entry.</strong> The MCP <code>instructions</code> string
+carries a short usage note and, except for the client named
+<code>codex</code> or when <code>ANT_MEMORY_ENTRY_BOARD=off</code>, the
+rendered board: overall goals, posted work cards, pinned notices, newest
+notes and recent visitors
+(<code>crates/am-tools/src/mcp.rs:31-47</code>). Pinned notices are
+<code>hot</code>, <code>active</code> rows written in the last seven
+days (<code>crates/am-store/src/query.rs:877</code>,
+<code>:884-894</code>).</p>
+<p><strong>Instructions to the model.</strong>
+<code>scripts/global_instructions.en.md</code> is prose the setup script
+writes into each client's global instruction file. It asks the agent to
+call <code>show_board</code> and <code>search_context</code> on
+entering, to write a note before its final reply, and to post an overall
+goal with the user's words. These are requests to a model and nothing in
+the daemon enforces them.</p>
+<p><strong>Conversation identity.</strong> The shim passes a
+conversation id only when the client exports one,
+<code>CLAUDE_CODE_SESSION_ID</code> for Claude Code or
+<code>CODEX_THREAD_ID</code> for Codex
+(<code>crates/am-cli/src/serve.rs:101-109</code>). A session with a
+conversation whose hook has reported is level C2, otherwise C1, and with
+none C0 (<code>crates/am-tools/src/ctx.rs:287-295</code>). The level
+decides how reads are linked to searches and whether repeated footers
+are folded; it is not an access level.</p>
+<p><strong>Read references.</strong> Each search result prints
+<code>id@search_id</code>. Passing it back to <code>read_context</code>
+links the read to that search after a check that the search returned
+that record (<code>crates/am-tools/src/useful.rs:92-103</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><code>SECURITY.md</code> describes a trusted single-user local tool
+with no accounts, authentication or tenant isolation, and asks for
+security reports through GitHub's private reporting. The marks below are
+read against that stated model.</p>
+<p><strong><code>audit_log</code>: awarded.</strong> <code>events</code>
+is a named table in the store. Record changes write
+<code>created</code>, <code>superseded</code>, <code>retracted</code>,
+<code>restored</code>, <code>importance_changed</code>,
+<code>visibility_changed</code> and <code>expired</code>; cards and
+proposals write <code>goal_posted</code>, <code>goal_edited</code>,
+<code>goal_closed</code>, <code>goal_proposed</code> and
+<code>goal_proposal_resolved</code>; shared values write
+<code>state_set</code>. Each row has an actor, connection, conversation
+and a payload with reason, old and new value
+(<code>crates/am-store/src/lib.rs:262-278</code>,
+<code>:530-547</code>). No statement in the crates updates or deletes
+the table. <code>read_context(history=true)</code> prints a record's
+events and relations
+(<code>crates/am-tools/src/tools/reading.rs:288-316</code>). The actor
+is the client name the shim reports, so the log says which client label
+made a change and does not authenticate it
+(<code>crates/am-tools/src/ctx.rs:275-284</code>).</p>
+<p><strong><code>trust_state</code>: awarded.</strong>
+<code>status</code> is a stored four-value field, and three of its
+values keep a row out of default search, the board and the later-records
+hint (<code>crates/am-store/src/query.rs:196-202</code>,
+<code>:487-488</code>, <code>:884-894</code>). <code>retracted</code> is
+the epistemic one: it is set by <code>retract_context</code> with a
+required reason and means the note was wrong. The limit is that
+<code>tk:hypothesis</code> and <code>tk:unknown</code> are tags rendered
+as labels and filter nothing
+(<code>crates/am-tools/src/tools/mod.rs:375-381</code>), and any
+connected agent can retract, restore or hide any record.</p>
+<p><strong><code>negative_eval</code>: awarded.</strong> See <a
+href="#10-tests-evals-and-benchmarks">section 10</a>.</p>
+<p><strong><code>scope_enforced</code>: withheld.</strong> The boundary
+between workspaces is a separate database file. No row carries a scope
+key, and the two caller filters, <code>agent</code> and
+<code>tags</code>, are optional arguments
+(<code>crates/am-tools/src/tools/searching.rs:54-59</code>). Inside one
+file every agent reads everything, which is the design. An unresolved
+connection lands in <code>_shared</code>, and a
+<code>.antmemory-workspace</code> file redirects a folder to another
+room; both are announced once in the first reply
+(<code>crates/am-tools/src/workspace.rs:43-51</code>).</p>
+<p><strong><code>bitemporal</code>: withheld.</strong> A record has
+<code>created_at</code> and its state has <code>updated_at</code> and
+<code>expires_at</code>. Supersession keeps the old text and orders
+versions, and nothing records when a statement was true.
+<code>utterances</code> has <code>said_at</code> beside
+<code>verified_at</code>, which dates a piece of evidence and not a
+memory.</p>
+<p><strong><code>tombstone</code>: withheld.</strong> Retraction,
+supersession and the <code>rejected</code> use are keyed on a record id,
+or on a record and a search word. Nothing is keyed on a value, and an
+agent can write the retracted text again as a new record.</p>
+<p><strong><code>human_review</code>: withheld.</strong> This is the
+near-miss worth reading. The state exists: an overall-goal request
+without a match is a <code>goal_proposals</code> row with
+<code>resolved_seq</code> null, and the store refuses an overall card
+without an utterance (<code>crates/am-store/src/lib.rs:612-619</code>,
+<code>:761-773</code>). The tool takes only a <code>quote</code> string;
+the files to read are derived from the session's client, cwd and
+workspace root, and the daemon reads them
+(<code>crates/am-tools/src/tools/cards.rs:18-21</code>,
+<code>crates/am-tools/src/mcp.rs:52-87</code>). The handler is the only
+producer of <code>Basis::Utterance</code> for a new card
+(<code>crates/am-tools/src/tools/cards.rs:90</code>). What the code
+concedes:</p>
+<ul>
+<li><strong>What is compared.</strong> The NFKC-normalised quote must be
+a substring of one user message. Eight characters is the minimum
+(<code>crates/am-tools/src/utter.rs:17</code>, <code>:236</code>,
+<code>:384-387</code>). The card's title and note are not compared with
+the quote or the message.</li>
+<li><strong>Which messages count.</strong> Up to 60 files per client
+modified in the last 45 days, from Claude Code, Codex and Antigravity in
+turn, restricted to this workspace's folder and not to the calling
+conversation (<code>crates/am-tools/src/utter.rs:18-19</code>,
+<code>:401-447</code>).</li>
+<li><strong>Who clears the proposal.</strong> The same agent calls
+<code>post_goal</code> again with a quote that matches, or settles the
+proposal with <code>close_goal(id="pN")</code>, whose default reason is
+<em>"settled by an agent (no reason given)"</em>
+(<code>crates/am-tools/src/tools/cards.rs:262-267</code>). No
+person-operated verb exists; the viewer is read-only.</li>
+<li><strong>What the reply says.</strong> On a match the tool answers
+that it checked <em>"only that the words exist and where"</em> and that
+whether the card fits the user's request <em>"is for the caller to
+check"</em>
+(<code>crates/am-tools/src/tools/cards.rs:91-94</code>).</li>
+<li><strong>What the header says.</strong> The matcher is meant to stop
+a misreading, a guess or a mix-up, and not a local process that can
+rewrite the transcript, <em>"shellを持つAgentを含む"</em>, including an
+agent with a shell (<code>crates/am-tools/src/utter.rs:3-4</code>).</li>
+</ul>
+<p>So the agent that wrote the proposal can clear it whenever the user
+has typed any eight consecutive characters the agent can quote. That is
+a provenance check on one field of a card and not an actor the agent
+cannot be. The committed test shows the gap without hiding it: a card
+titled <code>共有機能</code> is posted on the quote
+<code>徒競走のゲームを作りたい</code>, with a comment that the caller
+confirms intent
+(<code>crates/am-tools/tests/boundaries.rs:259-261</code>,
+<code>:301-303</code>). Work cards and ordinary records have no gate of
+any kind.</p>
+<p><strong>What does hold.</strong> Closing an overall card needs a
+second message: the posting utterance is refused, and the closing one
+must be dated after the posting, or sit on a later line of the same file
+when it has no timestamp
+(<code>crates/am-tools/src/utter.rs:41-60</code>). A tool result, a meta
+line, a compaction summary and text inside tag blocks are not accepted
+as user words (<code>crates/am-tools/src/utter.rs:82-94</code>,
+<code>:139-171</code>). An overall card cannot be renamed in place,
+though a note can be appended to its basis
+(<code>crates/am-store/src/lib.rs:687-689</code>,
+<code>:707-715</code>).</p>
+<p><strong>Anchors.</strong> A file anchor is re-resolved on each read:
+present, moved by a Git rename, same content elsewhere, recoverable from
+Git, or missing, and when present compared with the write-time blob hash
+and span fingerprint
+(<code>crates/am-anchor/src/resolve.rs:135-152</code>,
+<code>:188-261</code>,
+<code>crates/am-tools/src/anchorview.rs:79-95</code>). Each result is
+appended to <code>anchor_observations</code>. Excerpts are read only
+from inside the workspace root, because an anchor is a string an agent
+chose (<code>crates/am-tools/src/anchorview.rs:144-155</code>).</p>
+<p><strong>Usefulness is partly self-report.</strong> <code>cited</code>
+comes from ids the writing agent lists in <code>used</code> or from its
+own <code>verdict</code>, bounded by "read in this conversation within
+24 hours" (<code>crates/am-tools/src/useful.rs:141-161</code>). The
+bonus cap keeps the effect on ranking at 0.3 against a best score of
+1.0.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I installed, built and ran nothing. The Cargo manifests are inside
+the seven-day cooldown and <code>crates/am-cli/build.rs</code> executes
+at build time, so this is a static read of the test sources and no test
+is claimed to pass.</p>
+<p>There are 210 <code>#[test]</code> attributes: 106 in 17 files under
+<code>crates/*/tests</code> and 104 in source modules, one of them
+marked ignored. The integration tests build a <code>Store</code> in a
+temporary directory and call the tools through
+<code>am_tools::tools::call</code>, so they exercise the handlers, the
+store and SQLite without the daemon or IPC.
+<code>.github/workflows/test.yml</code> runs <code>cargo test</code>,
+clippy and <code>scripts/smoke_mcp.py</code> on Windows and Linux.</p>
+<p><strong>Negative assertions on the search path.</strong></p>
+<ul>
+<li><code>retracted_records_follow_the_normal_history_filter</code>
+retracts one of two records anchored to a file, asserts the path search
+omits it and returns the other, then asserts
+<code>include_history</code> returns it
+(<code>crates/am-tools/tests/changed_file.rs:118-125</code>).</li>
+<li><code>past_reads_respect_the_same_filter</code> archives a record
+that was read from a search, asserts a second conversation's search
+omits it, and that <code>include_hidden</code> returns it
+(<code>crates/am-tools/tests/boundaries.rs:417-433</code>).</li>
+<li><code>reading_then_rejecting_across_connections_stops_recall_without_touching_raw_or_other_terms</code>
+teaches a word that is not in the text, rejects it from another
+connection, and asserts the word's search omits the record while a
+second learned word returns it and the text is unchanged
+(<code>crates/am-tools/tests/routing_recall.rs:27-54</code>).</li>
+</ul>
+<p>Each pairs the absence with a presence on the same store, which is
+what keeps it from passing on an empty result.</p>
+<p><strong>Tests the nomination cites.</strong>
+<code>not_relevant_read_does_not_teach_the_query</code> asserts zero
+<code>recalled</code> and one <code>rejected</code> use
+(<code>crates/am-tools/tests/boundaries.rs:447-456</code>).
+<code>overall_goal_cannot_be_closed_with_its_posting_quote</code> writes
+a transcript file under a temporary home and covers the posting match,
+four refused closings and a closing found in another client's log
+(<code>crates/am-tools/tests/boundaries.rs:226-324</code>).
+<code>changed_file_path_leads_to_who_and_why_newest_first</code> asserts
+two records in newest-first order with both authors and excludes a
+record on another file
+(<code>crates/am-tools/tests/changed_file.rs:76-89</code>).
+<code>continuation_question_returns_newest_records_and_does_not_learn_the_word</code>
+asserts the order and that <code>learned_evidence</code> has no row for
+<code>続き</code> or <code>前回</code>
+(<code>crates/am-tools/tests/continuation.rs:38-61</code>); the
+assertion names two terms and not an empty table.</p>
+<p><strong>Store rules.</strong>
+<code>write_supersede_retract_restore</code> asserts a record's history
+kinds in order; <code>goal_rules</code> asserts an overall card is
+refused with an unverified quote and cannot close without an utterance;
+<code>learned_summary_counts_each_conversation_once</code> asserts 1.4
+from two citations in one scope plus a 0.4 in another
+(<code>crates/am-store/tests/commands.rs:92-126</code>,
+<code>:212-248</code>, <code>:272-291</code>).</p>
+<p><strong>The field report.</strong> <code>docs/FIELD_REPORT.md</code>
+is the author's count from one room over seven weeks: 1,833 records,
+1,600 searches, 522 attributed reads with 272 of them crossing from one
+agent to another, 3,061 learned record-word pairs. Its own limits
+section says there is no control group, one user, that 255 reads have no
+known reader for an untraced cause, and that 81% of 46,683 events are
+automatic <code>conversation_seen</code> rows. The database is not
+committed, so none of it can be recomputed from the repository. It is
+usage data and not an evaluation.</p>
+<p><code>docs/RELEASE_VALIDATION.md</code> states 204 tests passed and
+one was ignored on Windows on 15 December 2026, and lists what was not
+covered. There is no retrieval benchmark, which the nomination says in
+its own words.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Text rows that only INSERT, with state beside them.</strong>
+Splitting immutable <code>memories</code> from mutable
+<code>memory_state</code> makes "what did it say" and "may it be used"
+two questions with two tables, and makes a correction a new row by
+construction (<code>crates/am-store/src/schema.rs:17-44</code>).</li>
+<li><strong>One write function.</strong> Routing every change through
+<code>Store::apply</code> is what lets one grep establish that the event
+table is append-only
+(<code>crates/am-store/src/lib.rs:187-236</code>).</li>
+<li><strong>Recall and usefulness as separate signals.</strong> Opening
+a result is evidence a query led there, not that the record helped.
+Keeping the classes apart, taking one positive per conversation and the
+maximum over words stops one long session or one compound word from
+buying rank (<code>crates/am-store/src/lib.rs:953-991</code>,
+<code>crates/am-tools/src/useful.rs:69-75</code>).</li>
+<li><strong>A read reference that names its search.</strong>
+<code>id@search_id</code> makes the link from read to query explicit and
+checkable (<code>crates/am-tools/src/useful.rs:92-103</code>).</li>
+<li><strong>Empty terms for a time query.</strong> A "where were we"
+search records no terms, so reading its results teaches nothing
+(<code>crates/am-tools/src/search.rs:200-209</code>).</li>
+<li><strong>Anchors re-observed, never trusted.</strong> Store a
+fingerprint at write time and report same, changed, moved or missing at
+read time (<code>crates/am-tools/src/anchorview.rs:79-95</code>).</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Calling a substring match a review.</strong> If a gate is
+meant to say a person agreed, the thing compared has to be the thing
+admitted. Here the quote is checked and the title is free.</li>
+<li><strong>A gate the proposer re-submits.</strong> A proposal queue
+whose only drain is the proposing agent's next call records attempts; it
+does not hold anything back.</li>
+<li><strong>Attribution from an environment variable</strong> where two
+agents must not be able to pass as each other. Here it is acceptable
+because the stated model is one trusted user.</li>
+<li><strong>Scoring every vector per query</strong> past a few tens of
+thousands of records.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits a single developer running several coding agents in one
+repository who wants them to find each other's decisions, see what is in
+progress and trace a changed file back to the note about it, with every
+change kept. It does not fit more than one user, a deployment where
+agents are not trusted with each other's notes, or a requirement that a
+forgotten statement stays forgotten. The packaged build is Windows
+x64.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the provisional weights, the 0.1 coefficients and the 90-day
+half-life move ranking in the right direction. No committed experiment
+measures it.</li>
+<li>How many learned-only candidates enter results in a long-used room,
+and whether two slots is a help or noise.</li>
+<li>Which Claude Code, Codex and Antigravity transcript layouts the
+matcher accepts beyond the fixture shapes in the tests.
+<code>docs/RELEASE_VALIDATION.md</code> lists other log formats as not
+covered.</li>
+<li>What the unattributed reads in the field report are. The author
+records the cause as untraced.</li>
+<li>Whether the Linux build serves embeddings. The workflow runs the
+same steps on both systems, and <code>docs/RELEASE_VALIDATION.md</code>
+says Linux checks the core and BM25 path and not model inference.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Lines</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crates/am-store/src/schema.rs</code></td>
+<td>329</td>
+<td>tables, schema version 4</td>
+</tr>
+<tr>
+<td><code>crates/am-store/src/lib.rs</code></td>
+<td>1,210</td>
+<td><code>Store::apply</code>, every mutation, learned-word aggregation,
+v3 import</td>
+</tr>
+<tr>
+<td><code>crates/am-store/src/query.rs</code></td>
+<td>934</td>
+<td>read queries, <code>Filter</code></td>
+</tr>
+<tr>
+<td><code>crates/am-domain/src/command.rs</code></td>
+<td>209</td>
+<td><code>Command</code>, <code>Basis</code>, <code>ApplyCtx</code></td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/tools/catalog.rs</code></td>
+<td>127</td>
+<td>tool list and descriptions</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/tools/mod.rs</code></td>
+<td>476</td>
+<td>dispatch, labels, anchor budgets</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/tools/writing.rs</code></td>
+<td>341</td>
+<td>write, correct, retract, visibility</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/tools/reading.rs</code></td>
+<td>348</td>
+<td>read, list, history</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/tools/searching.rs</code></td>
+<td>372</td>
+<td><code>search_context</code></td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/tools/cards.rs</code></td>
+<td>509</td>
+<td>cards, proposals, board</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/search.rs</code></td>
+<td>559</td>
+<td>ranking</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/useful.rs</code></td>
+<td>256</td>
+<td>weights, caps, decay, use producers</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/utter.rs</code></td>
+<td>635</td>
+<td>transcript quote matcher</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/mcp.rs</code></td>
+<td>267</td>
+<td>JSON-RPC handling, quote check outside the lock</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/hooks.rs</code></td>
+<td>240</td>
+<td>client hook events</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/anchorview.rs</code></td>
+<td>308</td>
+<td>anchor re-observation</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/workspace.rs</code></td>
+<td>702</td>
+<td>workspace resolution and registry</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/ctx.rs</code></td>
+<td>330</td>
+<td><code>Workspace</code>, <code>Session</code></td>
+</tr>
+<tr>
+<td><code>crates/am-tools/src/terms.rs</code></td>
+<td>116</td>
+<td>query terms</td>
+</tr>
+<tr>
+<td><code>crates/am-anchor/src/resolve.rs</code>,
+<code>capture.rs</code></td>
+<td>460, 180</td>
+<td>Git resolution, fingerprints</td>
+</tr>
+<tr>
+<td><code>crates/am-cli/src/serve.rs</code>, <code>daemon.rs</code></td>
+<td>284, 671</td>
+<td>shim and daemon</td>
+</tr>
+<tr>
+<td><code>crates/am-cli/src/viewer.rs</code>,
+<code>maintain.rs</code></td>
+<td>469, 383</td>
+<td>read-only viewer, backups</td>
+</tr>
+<tr>
+<td><code>crates/am-store/tests/commands.rs</code></td>
+<td>335</td>
+<td>store rules</td>
+</tr>
+<tr>
+<td><code>crates/am-tools/tests/boundaries.rs</code>,
+<code>changed_file.rs</code>, <code>routing_recall.rs</code>,
+<code>continuation.rs</code>, <code>v6_room.rs</code></td>
+<td>581, 179, 189, 74, 371</td>
+<td>tool-level tests read</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read in part or by signature only:
+<code>crates/am-tools/src/board.rs</code>, <code>goals.rs</code>,
+<code>render.rs</code>, <code>hook_paths.rs</code>,
+<code>report_refs.rs</code>, <code>tools/shared_state.rs</code>,
+<code>crates/am-embed/src/lib.rs</code>,
+<code>crates/am-anchor/src/parse.rs</code>,
+<code>crates/am-cli/src/ipc.rs</code>, <code>hook.rs</code>,
+<code>main.rs</code>. Not read:
+<code>crates/am-cli/src/cutover.rs</code> and <code>migrate.rs</code>
+beyond their headers and SQL statements,
+<code>crates/am-store/src/v3read.rs</code> and <code>verify.rs</code>,
+the Python and Node scripts, the viewer's JavaScript, and
+<code>legacy/</code>.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git diff --stat 505016a dbc9a7cd646f1e83458eaa1017201a3d27e2b531</code>
+— five files, all documentation: <code>README.ja.md</code>,
+<code>README.md</code>, <code>docs/FIELD_REPORT.ja.md</code>,
+<code>docs/FIELD_REPORT.md</code>, <code>docs/UPGRADING.md</code>;
+<code>git rev-parse 'v6.0.0^{commit}'</code> resolves to
+<code>505016a</code>.</li>
+<li><code>git grep -n -E 'UPDATE( |$)|DO UPDATE' -- 'crates/*/src/*'</code>
+— 23 lines: 19 in <code>crates/am-store/src/lib.rs</code> on
+<code>meta</code>, <code>memory_state</code>, <code>state</code>,
+<code>goals</code>, <code>goal_proposals</code>,
+<code>conversations</code>, <code>learned_scope</code> and
+<code>learned_tags</code>, two in
+<code>crates/am-cli/src/cutover.rs</code> on v3-shaped tables, two in a
+test fixture in <code>crates/am-tools/src/utter.rs</code>; none names
+<code>events</code>, <code>memories</code>, <code>relations</code>,
+<code>uses</code>, <code>learned_evidence</code>,
+<code>utterances</code> or <code>anchor_observations</code>.</li>
+<li><code>git grep -n -i -E 'DELETE FROM|DROP TABLE' -- 'crates/*/src/*'</code>
+— three hits: <code>crates/am-store/src/lib.rs:139</code> rebuilds
+<code>memories_fts</code> in a schema upgrade, <code>:995-996</code>
+clear the derived <code>learned_scope</code> and
+<code>learned_tags</code> before a rebuild; control
+<code>git grep -c -E 'UPDATE memory_state' -- crates/am-store/src/lib.rs</code>
+— 4.</li>
+<li><code>git grep -n -E 'INSERT OR REPLACE' -- 'crates/*/src/*'</code>
+— nine hits: <code>meta</code> at
+<code>crates/am-store/src/lib.rs:148</code>, <code>:174</code> and
+<code>:1176</code>, <code>connections</code> at <code>:799</code>,
+<code>embeddings</code> at <code>:894</code>, and v3-shaped tables at
+<code>crates/am-cli/src/cutover.rs:490</code>, <code>:542</code>,
+<code>:607</code> and <code>:610</code>.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|valid_until|event_time|bitemporal|invalid_at|effective_(from|at)' -- crates docs README.md CHANGELOG.md scripts</code>
+— no match; control
+<code>git grep -c -i -E 'expires_at|said_at' -- crates/am-store/src/schema.rs</code>
+— 2.</li>
+<li><code>git grep -n -i -E 'tombstone|rejected_value|denylist|blocklist|never_again|do_not_store' -- crates docs README.md CHANGELOG.md scripts</code>
+— no match; control
+<code>git grep -c -E "'rejected'|\"rejected\"" -- crates/am-tools/src crates/am-store/src</code>
+— one line in each of four files.</li>
+<li><code>git grep -n -i -E 'workspace_id|tenant|user_id|org_id|namespace|project_id' -- crates/am-store/src</code>
+— no match; control
+<code>git grep -c -E 'scope_key' -- crates/am-store/src/schema.rs</code>
+— 9.</li>
+<li><code>git grep -n -i -E 'approve|approval|confirm_goal|accept_proposal|promote' -- crates/am-tools/src crates/am-store/src crates/am-cli/src crates/am-domain/src</code>
+— no match; control
+<code>git grep -c -E 'ResolveProposal' -- crates</code> — five lines in
+three files.</li>
+<li><code>git grep -n -E 'Command::PostGoal|Basis::Utterance' -- 'crates/*/src/*'</code>
+— nine lines; the tool layer constructs each once for a new card, at
+<code>crates/am-tools/src/tools/cards.rs:90</code> and
+<code>:187</code>; <code>crates/am-store/src/lib.rs:743</code> builds
+the closing basis inside the store; the rest match or render.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@inproceedings|doi\.org|CITATION\.cff' -- . ':!third_party' ':!legacy'</code>
+— no match; control
+<code>git grep -c -i 'FIELD_REPORT' -- README.md</code> — 1.</li>
+<li><code>git grep -l -i -E 'retract|supersed|include_history' -- 'crates/*/tests/*'</code>
+— eleven test files; the pathspec <code>'crates/*/tests'</code> without
+the trailing <code>/*</code> matches nothing in this tree.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-18</strong> — <a
+href="https://github.com/s9t2ksws87-jpg/ANTmemory/commit/dbc9a7cd646f1e83458eaa1017201a3d27e2b531"><code class="commit-id" title="dbc9a7cd646f1e83458eaa1017201a3d27e2b531">dbc9a7cd…</code></a>
+— first report, at the commit the author nominated in <a
+href="https://github.com/neoneye/agent-memory-atlas/issues/44">neoneye/agent-memory-atlas#44</a>:
+the v6.0.0 tag plus two documentation commits, checked by diff. Three
+marks: <code>trust_state</code>, <code>audit_log</code>,
+<code>negative_eval</code>. <code>human_review</code> is withheld on the
+overall-goal quote gate, with the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>;
+<code>scope_enforced</code>, <code>bitemporal</code> and
+<code>tombstone</code> are withheld there too. Screened before reading:
+no auto-run surface, five Cargo files inside the seven-day cooldown, one
+build-time execution point (<code>crates/am-cli/build.rs</code>), one
+floating range under <code>legacy/v2</code>. Read only; nothing
+installed, built or run. <code>legacy/</code> was not read, and the
+field report's counts were not recomputed.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

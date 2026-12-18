@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1077 reports.</strong></p>
+<p><strong>This page covers all 1078 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44743,6 +44743,58 @@ index.</li>
 <li>Do not copy when: projects need a boundary between them, privacy
 must hold against the model, or memory must say what is currently true
 rather than what was said.</li>
+</ul>
+<h3 id="antmemory"><a
+href="../systems/antmemory/"><code>antmemory</code></a></h3>
+<ul>
+<li>Best idea: <strong>recall and usefulness are learned as separate
+capped signals per record and search word.</strong> A read linked to a
+search adds a <code>recalled</code> use of 0.3 for that search's words;
+<code>cited</code>, <code>followed</code>, <code>anchored_outcome</code>
+and <code>goal_done</code> feed a second class. A positive counts once
+per conversation, the bonus takes the largest matching word and not the
+sum, and the useful bonus is capped at 0.3
+(<code>crates/am-tools/src/tools/reading.rs:55-72</code>,
+<code>crates/am-store/src/lib.rs:953-991</code>,
+<code>crates/am-tools/src/useful.rs:69-75</code>).</li>
+<li>Second idea: record text is INSERT-only with status in a separate
+row, and every change goes through one function that writes an event in
+the same transaction, so the append-only claim is checkable with one
+grep (<code>crates/am-store/src/schema.rs:17-44</code>,
+<code>crates/am-store/src/lib.rs:187-236</code>,
+<code>:262-273</code>).</li>
+<li>Biggest risk: <strong>the overall-goal gate proves that eight quoted
+characters exist in a user message, not that the user asked for the
+card.</strong> The title is not compared, any transcript of the
+workspace from three clients and 45 days qualifies, and the proposing
+agent re-submits or settles its own proposal
+(<code>crates/am-tools/src/utter.rs:17-19</code>, <code>:383-460</code>,
+<code>crates/am-tools/src/tools/cards.rs:262-267</code>).</li>
+<li>Second risk: <code>author</code> and the event <code>actor</code>
+are the client name the shim reads from its environment, and
+<code>cited</code> is the writing agent's own report, bounded only by a
+read in the same conversation within 24 hours
+(<code>crates/am-tools/src/ctx.rs:275-284</code>,
+<code>crates/am-tools/src/useful.rs:141-161</code>).</li>
+<li>Most reusable component: the usage ledger and its aggregation,
+<code>searches</code>, <code>reads</code>, <code>uses</code> and
+<code>learned_evidence</code> with <code>bump_learned_class</code> and
+<code>rebuild_learned</code>, which can re-derive every learned weight
+from the evidence rows
+(<code>crates/am-store/src/lib.rs:953-1008</code>).</li>
+<li>Maturity impression: MIT, no rider; 16,998 lines of Rust in six
+crates and 3,328 lines of integration tests; 11 commits by one author
+from 24 August to 15 December 2026, each release one large commit,
+version 6.0.0. 210 test attributes, and a workflow that runs them with
+clippy and two MCP smoke scripts on Windows and Linux. The packaged
+build is Windows x64. The only usage evidence is the author's count from
+one room, with no committed data. No paper.</li>
+<li>Study when: several coding agents share one repository and you want
+search to learn from what was opened and used without a model in the
+write path.</li>
+<li>Do not copy when: a goal or a memory must be approved by a person,
+agents must not read or retract each other's notes, or more than one
+user shares the store.</li>
 </ul>
         </article>
       </div>

@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1077 reports.**
+**This page covers all 1078 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10094,3 +10094,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, no rider; 14,463 lines of TypeScript and JavaScript under `core` and 14,683 lines of tests in 85 files; 31 commits by one author from 3 to 17 December 2026, each a squashed release from a private master, version 1.20.0. 80 test files run on release tags; the forget-parts test is in no runner, and the four mod tests use Claude Code's mod test API and are invoked by no script in the tree. The LongMemEval-S headline recomputes from its release CSV. No paper.
 - Study when: you index transcripts another program writes and need "forget that" to remove the text from the source as well as the index.
 - Do not copy when: projects need a boundary between them, privacy must hold against the model, or memory must say what is currently true rather than what was said.
+
+### [`antmemory`](../systems/antmemory/)
+- Best idea: **recall and usefulness are learned as separate capped signals per record and search word.** A read linked to a search adds a `recalled` use of 0.3 for that search's words; `cited`, `followed`, `anchored_outcome` and `goal_done` feed a second class. A positive counts once per conversation, the bonus takes the largest matching word and not the sum, and the useful bonus is capped at 0.3 (`crates/am-tools/src/tools/reading.rs:55-72`, `crates/am-store/src/lib.rs:953-991`, `crates/am-tools/src/useful.rs:69-75`).
+- Second idea: record text is INSERT-only with status in a separate row, and every change goes through one function that writes an event in the same transaction, so the append-only claim is checkable with one grep (`crates/am-store/src/schema.rs:17-44`, `crates/am-store/src/lib.rs:187-236`, `:262-273`).
+- Biggest risk: **the overall-goal gate proves that eight quoted characters exist in a user message, not that the user asked for the card.** The title is not compared, any transcript of the workspace from three clients and 45 days qualifies, and the proposing agent re-submits or settles its own proposal (`crates/am-tools/src/utter.rs:17-19`, `:383-460`, `crates/am-tools/src/tools/cards.rs:262-267`).
+- Second risk: `author` and the event `actor` are the client name the shim reads from its environment, and `cited` is the writing agent's own report, bounded only by a read in the same conversation within 24 hours (`crates/am-tools/src/ctx.rs:275-284`, `crates/am-tools/src/useful.rs:141-161`).
+- Most reusable component: the usage ledger and its aggregation, `searches`, `reads`, `uses` and `learned_evidence` with `bump_learned_class` and `rebuild_learned`, which can re-derive every learned weight from the evidence rows (`crates/am-store/src/lib.rs:953-1008`).
+- Maturity impression: MIT, no rider; 16,998 lines of Rust in six crates and 3,328 lines of integration tests; 11 commits by one author from 24 August to 15 December 2026, each release one large commit, version 6.0.0. 210 test attributes, and a workflow that runs them with clippy and two MCP smoke scripts on Windows and Linux. The packaged build is Windows x64. The only usage evidence is the author's count from one room, with no committed data. No paper.
+- Study when: several coding agents share one repository and you want search to learn from what was opened and used without a model in the write path.
+- Do not copy when: a goal or a memory must be approved by a person, agents must not read or retract each other's notes, or more than one user shares the store.
