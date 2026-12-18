@@ -24969,6 +24969,63 @@ Code plugin manifest, a plugin <code>.mcp.json</code> and
 cooldown, one build-time execution point, three unpinned dependency
 surfaces and a <code>CLAUDE.md</code> addressed to agents; nothing was
 installed, built or run.</li>
+<li><strong><code>krishyaid-coder/sluice</code> was examined and has no
+report: it is an MCP proxy that blocks a sensitive value from leaving
+through a second tool, and what it remembers of the session lives in
+process memory and ends with the process.</strong> At <a
+href="https://github.com/krishyaid-coder/sluice/commit/a60401de769f2b428d76c3d2bd371ae5661b342b"><code class="commit-id" title="a60401de769f2b428d76c3d2bd371ae5661b342b">a60401de…</code></a>
+it is version 0.6.0 under Apache-2.0, 8,489 lines of Python in 60 files
+under <code>sluice/</code> and 186 test functions in 30 files, with 36
+commits between 9 July and 17 December 2026. It is by the author of <a
+href="../systems/rakho/">Rakho</a>, which adapts it as
+<code>sluice-taint</code>. A detector hit on a tool response marks the
+value in a per-session <code>TaintStore</code>, and a later outbound
+call carrying it is refused as <code>taint_leak</code>.
+<code>SessionStore</code> holds those marks in a dictionary keyed by
+session id, or one process-wide store when <code>taint.scope</code> is
+<code>process</code>, capped at 4,096 marks with least-recently-used
+eviction (<code>sluice/session/store.py:22-49</code>,
+<code>sluice/config/schema.py:137-141</code>). Nothing writes the marks
+to disk or loads them back. PII pseudonyms are <em>"Session-scoped
+only"</em> by design (<code>sluice/session/pseudonym.py:14</code>).
+Three things do persist in <code>~/.sluice/audit.db</code>, and none is
+memory. <code>events</code> and <code>propagation_edges</code> record
+what crossed the gate and are pruned after 30 days
+(<code>sluice/audit/sqlite.py:28</code>, <code>:49</code>,
+<code>:169-172</code>); they record what happened and cannot turn out
+false. <code>benign</code> is an operator's allowlist of SHA-256 hashes,
+set with <code>sluice logs --mark-benign</code>, that only silences the
+high-entropy secrets detector
+(<code>sluice/audit/benign.py:39-43</code>,
+<code>sluice/cli/main.py:115-117</code>,
+<code>sluice/detectors/secrets.py:76</code>). <strong>Recorded for what
+a reader can take.</strong> An upstream configured as
+<code>kind: memory</code>, or a tool tagged <code>memory</code>, gets
+one extra check (<code>sluice/config/schema.py:28-29</code>,
+<code>sluice/policy/tags.py:83-88</code>). An instruction-shaped write
+to it is refused as <code>memory_poison</code>, because it <em>"would be
+stored and replayed on later turns"</em>
+(<code>sluice/proxy/pipeline.py:341-356</code>). Two tests cover it: the
+same write is blocked on a memory upstream and passes the rule on an
+ordinary one (<code>tests/test_memory_poison.py:22-58</code>). The gate
+filters writes into someone else's store and never sees that store's
+reads. Before a summarizer runs, <code>compact_text</code> swaps each
+remembered secret for a <code>SLUICE_TAINT_</code> marker and taints the
+marker too, so a copied marker still trips the leak rule
+(<code>sluice/session/compact.py:15-36</code>). Searches run at this pin
+with <code>/usr/bin/git grep</code>:
+<code>-n -i -E 'persist|sqlite|json\.dump|pickle|open\(' -- sluice/session</code>
+(one <code>json.dumps</code> in a decoder and the pseudonym docstring;
+no store); <code>-n -E 'CREATE TABLE' -- sluice</code> (seven tables:
+<code>benign</code>, <code>events</code>, <code>propagation_edges</code>
+and four dashboard sign-in tables, none holding taint marks);
+<code>-n -E 'propagation_edges' -- sluice</code> (one insert and one
+prune, with no reader that restores a mark);
+<code>-n -i -E 'arxiv|bibtex|@article|@misc|doi\.org|CITATION' -- .</code>
+(only DPOLens compliance citations, so no paper). Screened before
+reading: no auto-run or build-time surface; <code>pyproject.toml</code>
+declares dependencies with no lockfile and changed inside the seven-day
+cooldown, so nothing was installed, built or run.</li>
 <li><strong>Five published claims about <a
 href="../systems/bitterbot-desktop/">BitterBot Desktop</a> were wrong at
 <a
