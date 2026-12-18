@@ -13511,24 +13511,21 @@ href="../systems/claude-mem-sync/">claude-mem-sync</a>, its upgrade
 merges knowledge by id union, so a consumer's deletion of an upstream
 entry comes back. No mark.</p>
 <p><strong><a href="../systems/hermeneutic/">Hermeneutic</a> keeps a
-user's correction verbatim as the lesson, withheld until confirmed, and
-refuses a revoked one only when it returns byte for byte.</strong>
-Apache-2.0, 114 commits from 9 July to 13 December 2026, 5,006 lines of
-Python with 385 test functions, no runtime dependency. A host mines
-Codex or Claude Code logs for correction turns, names one episode, and
-<code>learn</code> copies its text into a <code>candidate</code> with
-the corpus and line SHA-256s; <code>context</code> returns only
-<code>active</code> lessons in an exact scope whose task examples share
-at least two terms with the instruction. Where <a
-href="../systems/presence/">presence</a> checks the agent's claims and
-leaves its notes unchecked, Hermeneutic checks the notes' admission and
-leaves the agent holding the verbs: <code>learn --lesson</code> writes
-<code>active</code> directly and <code>confirm</code> is on the CLI the
-agent is told to run. The revoked record blocks a re-learn through its
-content-addressed id, which hashes the whole mined corpus, so the next
-<code>mine</code> makes the same correction new. Its older prompt hook
-injects only eight fixed advice strings, so no log text reaches the
-prompt, from a corpus with no scope.</p>
+user's correction verbatim as the lesson, withheld until a reviewer
+signs it, and refuses a revoked value when the logs are mined
+again.</strong> Apache-2.0, 120 commits from 9 July to 15 December 2026,
+5,232 lines of Python with 408 test functions, no runtime dependency.
+<code>learn</code> copies one mined correction into a
+<code>candidate</code> with its source SHA-256s, and
+<code>context</code> returns only <code>active</code> lessons in an
+exact scope whose task examples share terms with the instruction.
+<code>confirm</code> needs an OpenSSH signature over the record and the
+store's digest, checked against a reviewer list beside it. That list and
+the unsigned status field are files in the directory <code>learn</code>
+writes, so the gate is the host's file permissions. A revocation is
+keyed on scope and normalised lesson text, so a re-mined copy needs a
+separately signed reinstatement. Its prompt hook reads a corpus with no
+scope and no revocation check.</p>
 <p><strong><a href="../systems/tsubasa/">tsubasa</a> keeps a team's
 engineering history as an event log committed to the repository, and
 labels every doubt instead of acting on it.</strong> An MIT Python CLI
@@ -13560,10 +13557,11 @@ Cursor and Claude Desktop, and 107 Vitest files. The agent writes lines
 with <code>crbro_learn</code>; <code>crbro_revise</code> marks one
 superseded or retracted, recall re-reads every hit from the file and
 drops it, and the same normalised text learned again in the same neuron
-returns <code>skipped_retired</code> with nothing written. Like <a
-href="../systems/hermeneutic/">Hermeneutic</a>, its block is exact text
-and the agent holds the verb that lifts it. Unlike Hermeneutic's revoked
-record, CRBRO's block does not survive the stronger correction:
+returns <code>skipped_retired</code> with nothing written. Its block is
+exact text and the agent holds the verb that lifts it, where <a
+href="../systems/hermeneutic/">Hermeneutic</a> lifts a revocation only
+on a reviewer's signature. Unlike Hermeneutic's revoked record, CRBRO's
+block does not survive the stronger correction:
 <code>crbro_forget</code> deletes the row and its status key, so a
 forgotten line is accepted the next time it arrives. The project scope
 is a 1.25 ranking boost unless the agent passes
@@ -13755,9 +13753,8 @@ href="../systems/symbion/">symbion</a> stamps a check with HEAD.
 Supersession and a task key filter recall; <code>hypothesis</code>
 labels and demotes, as <a href="../systems/tsubasa/">tsubasa</a>'s
 doubts do. The MCP tool refuses <code>verified</code> and the CLI takes
-it as a flag, the <a href="../systems/hermeneutic/">Hermeneutic</a>
-shape. Rules reach the prompt only from a Git ref that falls back to
-local <code>main</code>. Two marks, <code>scope_enforced</code> and
+it as a flag. Rules reach the prompt only from a Git ref that falls back
+to local <code>main</code>. Two marks, <code>scope_enforced</code> and
 <code>negative_eval</code>.</p>
 <p><strong><a href="../systems/cogiforge/">Cogiforge</a> checks the
 provenance of every memory line at commit and loads the file whether or
@@ -14003,9 +14000,9 @@ that are born <code>candidate</code>. The controller start packet reads
 only <code>approved</code>, unexpired, in-project records, and imports
 Claude or Codex note files by exact consented path as candidates again
 whenever they change. Where <a
-href="../systems/hermeneutic/">Hermeneutic</a> withholds an unconfirmed
-lesson on the same CLI the agent runs, Continuity puts
-<code>memory adopt</code> in one operation table with
+href="../systems/hermeneutic/">Hermeneutic</a> makes the
+<code>confirm</code> on its CLI demand a reviewer's signature,
+Continuity puts <code>memory adopt</code> in one operation table with
 <code>memory note</code>, closed to MCP by an environment variable and
 open on the CLI. Its second door is repository copies under
 <code>.continuity/knowledge</code>, injected with no status read and

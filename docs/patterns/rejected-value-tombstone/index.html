@@ -126,7 +126,7 @@ belief.</p>
 <blockquote>
 <p><strong>Reported:</strong> a durable record keyed on the rejected
 <em>value</em> rather than on the row, and consulted on the write path,
-recurs across the corpus. 102 systems of
+recurs across the corpus. 103 systems of
 1078 carry the mark, and <a
 href="#sorted-by-what-actually-stops-the-value">the table below</a>
 sorts the holders this page discusses by what actually stops the value.
@@ -292,7 +292,7 @@ near-miss, and the argument that the expensive half of the pattern is
 not the hard half.</li>
 </ul>
 <h3 id="every-instance">Every instance</h3>
-<p><strong>102 systems of
+<p><strong>103 systems of
 1078 in the atlas carry the mark.</strong> The
 entries below are the ones whose mechanism this page discusses.</p>
 <p><a href="../../systems/verel/">Verel</a> uses rejected memory records
@@ -1274,6 +1274,23 @@ new row (<code>core/readers/claude.ts:31</code>,
 by value, on shared runs of words, but only once, at the moment of
 deletion (<code>core/cascade.ts:48-60</code>). The tomb holds no text,
 only the hash.</p>
+<p><strong><a href="../../systems/hermeneutic/">Hermeneutic</a> keys the
+refusal on scope and normalised text, and checks it at review and at
+load.</strong> <code>revoke</code> keeps the record and marks every row
+whose lesson text matches after NFKC, case folding and removal of
+whitespace and most punctuation
+(<code>src/hermeneutic/lessons.py:477-489</code>,
+<code>:515-528</code>). The key leaves out the corpus hash and the
+evidence id, so the same correction learned after a re-mine is a
+candidate whose review request is refused, and an <code>active</code>
+row with a refused value reads as <code>revoked</code> on every load
+(<code>:537-540</code>, <code>:238-242</code>). The way back is a
+separately signed reinstatement of one id, which leaves the value
+refused for every other record; a test pins it with a restated variant
+(<code>tests/test_lessons.py:442-453</code>). <code>learn</code> stores
+each restated candidate before anything refuses it, under a 100-record
+cap that counts revoked rows. A paraphrase is a new value, and the mined
+corpus and its prompt hook never consult the refusal.</p>
 <h3 id="sorted-by-what-actually-stops-the-value">Sorted by what actually
 stops the value</h3>
 <p>The mark covers four different mechanisms. The table sorts the
@@ -2817,18 +2834,6 @@ as an active row the next time extraction produces it
 (<code>cc_memory/cli/mem.py:1581-1592</code>). One more lookup, over
 archived rows a person retired, would make the archive a refusal; the
 row records no actor, so that needs a column first.</p>
-<p><a href="../../systems/hermeneutic/">Hermeneutic</a> keys the refusal
-on the value and on the file it was read from. A revoked lesson keeps
-its record, and <code>learn</code> returns it unchanged when the same
-content-addressed id comes back, which a test pins
-(<code>src/hermeneutic/lessons.py:154-156</code>, <code>:355-358</code>;
-<code>tests/test_lessons.py:55-64</code>). The id hashes the lesson
-text, scope and examples, and also <code>corpus_sha256</code>, the
-digest of the whole mined corpus (<code>lessons.py:316</code>).
-<code>mine</code> rewrites that corpus, so the same correction learned
-after one more session is a new id and a new candidate, as the project's
-own docs say. Hashing <code>(scope, lesson)</code> alone would have made
-it a tombstone.</p>
 <p><a href="../../systems/love-house/">Love House</a> records what a
 person forgot rather than what a person rejected, and checks it where a
 replaying client would bring it back. <code>forget</code> stores the

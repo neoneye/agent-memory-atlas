@@ -41127,53 +41127,56 @@ change must keep a record out of what a task is served.</li>
 <h3 id="hermeneutic"><a
 href="../systems/hermeneutic/"><code>hermeneutic</code></a></h3>
 <ul>
-<li>Best idea: <strong>the user's own words are the default lesson, and
-a rewritten interpretation is a separate, attributed kind.</strong>
-<code>learn</code> without <code>--lesson</code> stores the correction
-verbatim as <code>source_verbatim</code> and <code>candidate</code>,
-with the corpus and record SHA-256 and a bounded episode snapshot, and
-<code>context</code> withholds it until <code>confirm</code>
-(<code>src/hermeneutic/lessons.py:291-364</code>,
-<code>:396</code>).</li>
-<li>Second idea: an id over the lesson's content that leaves status out,
-re-checked on every load, so a confirmed lesson cannot be edited into
-another and stay confirmed; and automatic injection limited to eight
-fixed advice strings, so nothing from a log reaches the prompt as text
-(<code>lessons.py:154-156</code>, <code>:201-202</code>;
-<code>src/hermeneutic/compile.py:40-57</code>,
-<code>:367-386</code>).</li>
-<li>Biggest risk: <strong>the revocation is keyed on the corpus file as
-well as the value.</strong> The id hashes <code>corpus_sha256</code>,
-<code>mine</code> rewrites the corpus, and <code>learn</code> never
-compares lesson text with revoked records, so a revoked correction
-returns as a new candidate after the next mining run, as
-<code>docs/lesson-memory.md:170-172</code> says
-(<code>lessons.py:316</code>, <code>:355-358</code>).</li>
-<li>Second risk: the agent holds the approval:
-<code>learn --lesson</code> writes <code>active</code> and
-<code>confirm</code> is a verb on the CLI agents are told to run, with
-no actor recorded. Revoked records count toward the 100-lesson cap with
-no delete, and the miner cuts corrections to 800 characters before the
-truncation guard on <code>confirm</code> can see it.</li>
-<li>Most reusable component: <code>_update</code>, <code>_parent</code>
-and <code>_read_at</code> in <code>src/hermeneutic/lessons.py</code>, a
+<li>Best idea: <strong>an approval is a signature over the record and
+the whole store.</strong> <code>review</code> prints the action, the
+record, the store's path, its revision and its SHA-256, a reviewer signs
+those bytes with an SSH key, and <code>confirm</code> verifies them
+against an allowed-signers file beside the store, so an approval cannot
+be replayed after any change and a reinstatement is a different signed
+action (<code>src/hermeneutic/lessons.py:531-545</code>,
+<code>:554-573</code>, <code>:576-588</code>).</li>
+<li>Second idea: a revocation keyed on scope and normalised lesson text,
+checked at review and on every load, so the same correction under a new
+id, from a re-mined corpus or with a hand-set status stays refused; and
+the user's own words as the default lesson, with a host interpretation a
+separate, attributed kind under the same review
+(<code>lessons.py:477-489</code>, <code>:537-540</code>,
+<code>:238-242</code>, <code>:378-382</code>).</li>
+<li>Biggest risk: <strong>the trust root sits in the directory the
+proposer writes.</strong> The reviewer list at
+<code>&lt;memory&gt;.reviewers</code> and the status field are plain
+files with no owner check, status is outside the content id and the
+signature is not kept, so a process that can run <code>learn</code> can
+also list its own key or set <code>active</code> by hand; the docs
+require a second account and the code cannot enforce one
+(<code>lessons.py:560</code>, <code>:159-161</code>,
+<code>:583-585</code>; <code>docs/lesson-memory.md:40-47</code>).</li>
+<li>Second risk: the store keeps no record of who approved or when;
+<code>revoke</code> needs no signature; revoked records and refused
+candidates count toward the 100-lesson cap with no delete; a correction
+over 800 characters cannot become a lesson; and the compile hook reads a
+corpus with no scope and no revocation check.</li>
+<li>Most reusable component: <code>_request</code> and
+<code>_verify_review</code> in <code>src/hermeneutic/lessons.py</code>,
+a review request bound to the store's revision and digest and verified
+by <code>ssh-keygen -Y verify</code> with no caller-chosen policy; and
+<code>_update</code>, <code>_parent</code> and <code>_read_at</code>, a
 single-file store with symlink, hard-link, size and identity checks and
-atomic replacement that detects a concurrent writer; and
-<code>recall_lessons</code>'s two-term, half-coverage abstention
-rule.</li>
-<li>Maturity impression: Apache-2.0; 5,006 lines of Python in 27
-modules, 114 commits from 9 July to 13 December 2026 almost all by one
-author, version 0.1.16a2 for the lesson preview; 385 test functions, 25
+atomic replacement that detects a concurrent writer.</li>
+<li>Maturity impression: Apache-2.0; 5,232 lines of Python in 27
+modules, 120 commits from 9 July to 15 December 2026 almost all by one
+author, version 0.1.18a1 for the lesson preview; 408 test functions, 33
 of them on the lesson memory. Evaluation receipts are committed and
-labelled synthetic or private, and report no uplift on the frozen
-positive pairs. Three marks: <code>trust_state</code>,
-<code>scope_enforced</code>, <code>negative_eval</code>.</li>
+labelled synthetic or private, report no uplift on the frozen positive
+pairs, and predate signed review. Five marks: <code>tombstone</code>,
+<code>trust_state</code>, <code>scope_enforced</code>,
+<code>human_review</code>, <code>negative_eval</code>.</li>
 <li>Study when: a correction should reach a later agent as the user's
-own words with its source, in one scope, and only after someone vouches
-for it.</li>
-<li>Do not copy when: "forget that" must survive re-ingesting the logs,
-confirmation must be a person's act the agent cannot perform, or the
-store must grow past a hundred corrections including retired ones.</li>
+own words with its source, in one scope, only after a listed key vouches
+for it, and "forget that" must survive re-mining the logs.</li>
+<li>Do not copy when: the agent and the store share one account, an
+approval must leave a record of who gave it, or the store must grow past
+a hundred corrections including retired ones.</li>
 </ul>
 <h3 id="tsubasa"><a
 href="../systems/tsubasa/"><code>tsubasa</code></a></h3>

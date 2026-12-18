@@ -640,6 +640,21 @@ cannot rerun the review, since no review artifact is committed
 <code>src/engram/merge_queue.py:122-130</code>). A gate the writer is
 asked to call is a checklist; the hook that sees the write is where it
 binds.</p>
+<p><a href="../../systems/hermeneutic/">Hermeneutic</a> makes the
+gateway a signature check with nothing for the caller to choose.
+<code>confirm</code> is the only writer of <code>active</code>: it
+rebuilds a request from the record, the store's absolute path, its
+revision and its SHA-256, then verifies a detached OpenSSH signature
+against the allowed-signers file at the store's path plus
+<code>.reviewers</code>, with the verifier, principal and namespace as
+literals (<code>src/hermeneutic/lessons.py:531-545</code>,
+<code>:554-573</code>, <code>:576-588</code>). A signature made before
+any other write fails, which a test pins
+(<code>tests/test_lessons.py:462-478</code>). The gateway covers
+activation only: <code>revoke</code> takes no signature, the status
+field is outside the content id, and the reviewer list is a file in the
+directory <code>learn</code> writes. <strong>A gate that verifies a key
+is as strong as the place the key list is kept.</strong></p>
 <h3 id="gates-on-something-other-than-a-write">Gates on something other
 than a write</h3>
 <p>These are analogies rather than instances. Each puts one gate, or one

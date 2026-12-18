@@ -17625,12 +17625,14 @@ can be saved until a summary source is enabled</td>
 <td>Two kinds. A lesson: a user's correction kept verbatim or as
 host-written text, with an exact scope, up to eight task examples that
 drive matching, a status and a provenance block holding the source
-episode and its SHA-256s. And a triple: one mined correction episode,
-prompt, assistant turn, correction and next turn, in a JSONL corpus</td>
+episode, its SHA-256s and the correction's recorded length. And a
+triple: one mined correction episode, prompt, assistant turn, correction
+and next turn, in a JSONL corpus</td>
 <td>Lessons in one JSON file at an explicit path, capped at 100 records
-and 1 MiB, replaced atomically under an O_EXCL lock file with mode 0600;
-triples in ~/.hermeneutic/triples.jsonl beside an embeddings.json index
-of Ollama nomic-embed-text vectors</td>
+and 1 MiB, replaced atomically under an O_EXCL lock file with mode 0600,
+beside a host-written allowed-signers file at the same path plus
+.reviewers; triples in ~/.hermeneutic/triples.jsonl beside an
+embeddings.json index of Ollama nomic-embed-text vectors</td>
 <td>Lessons: same-scope active records whose task examples share at
 least two terms and half of both term sets with the instruction, at most
 five. Triples: token overlap with IDF by default, cosine over the index
@@ -17638,37 +17640,39 @@ or reciprocal rank fusion of both; the compile hook maps semantic hits
 to eight fixed advice strings by regex bucket</td>
 <td>Explicit CLI or Python calls: mine rewrites the triples corpus from
 session logs by correction regexes; learn copies one episode into a
-candidate or stores a host interpretation as active; confirm and revoke
-change status. Nothing writes from a hook</td>
-<td>Lessons are never deleted or edited; revoke keeps the record as a
-tombstone and confirm refuses it; an identical re-learn returns the
-revoked record, any byte of difference makes a new one. Triples change
-only when the corpus is re-mined or edited by hand</td>
+candidate, verbatim or with a host interpretation; confirm activates it
+with a reviewer's signature; revoke needs none. Nothing writes from a
+hook</td>
+<td>Lessons are never deleted or edited; revoke keeps the record and
+refuses its normalised value in that scope for every later record, until
+a separately signed reinstatement of one id. Triples change only when
+the corpus is re-mined or edited by hand</td>
 <td>Lessons: an exact opaque scope string per record, compared by
 equality on the read path. Triples: none; one corpus per
 HERMENEUTIC_HOME, mined across every project directory the user points
 at</td>
-<td>A CLI the host agent runs through its shell, told to by project
-instructions; an optional Claude Code UserPromptSubmit hook that injects
-bucket advice from the triples corpus; Stop and after-agent hooks run
-only the draft gate</td>
+<td>A CLI run through a shell, told to by project instructions; the docs
+give learn and confirm to a trusted host and context to the agent; an
+optional Claude Code UserPromptSubmit hook injects bucket advice from
+the triples corpus; Stop and after-agent hooks run only the draft
+gate</td>
 <td>None</td>
-<td>Lessons carry candidate, active or revoked, filtered at read; a
-host-supplied interpretation enters active; context is wrapped in a
-usage note saying current instructions win and matches are not
-applicability</td>
-<td>A source-verbatim candidate withheld until confirmed; provenance
-with corpus and record SHA-256 and a bounded episode snapshot; an id
-over the lesson's content so confirm and revoke cannot change what was
-confirmed; careful file handling with symlink, size, identity and
-concurrent-writer checks; tests that pair each exclusion with the same
-call returning the record</td>
-<td>The revocation refuses only a byte-identical record, and mine
-rewrites the corpus whose hash is in the id; the agent that runs learn
-can supply --lesson and write active, and is told to run confirm;
-revoked lessons count toward the 100-record cap with no way to remove
-one; the compile hook injects across all projects with no scope or
-status</td>
+<td>Lessons carry candidate, active or revoked, filtered at read; both
+interpretations enter as candidate and activate only on a verified
+reviewer signature; context is wrapped in a usage note saying current
+instructions win and matches are not applicability</td>
+<td>Activation bound by signature to the exact record and the store's
+bytes; a revocation keyed on the scoped, normalised value that survives
+re-mining; a clipped or unknown-length correction cannot activate and is
+demoted at load; provenance with corpus and record SHA-256; file
+handling with symlink, size, identity and concurrent-writer checks;
+tests that pair each exclusion with a returned record</td>
+<td>The reviewer policy and the unsigned status field live in the
+directory learn writes, so the gate is as strong as the host's file
+permissions; no record of who approved or when; a correction over 800
+characters cannot become a lesson; revoked records fill the 100-record
+cap with no way to remove one; the compile hook injects across all
+projects with no scope, status or revocation check</td>
 </tr>
 <tr>
 <td><a
@@ -49731,7 +49735,7 @@ system that never claims to model belief.</li>
 <p><strong>Rejected-value tombstone</strong> — A durable record of a
 <em>rejected value</em>, keyed on the value, so later extraction cannot
 silently re-assert it.</p>
-<p><em>102 of 1078:</em> <a
+<p><em>103 of 1078:</em> <a
 href="../systems/aelfrice/"><code>aelfrice</code></a>, <a
 href="../systems/agent-memory-doctrine/"><code>agent-memory-doctrine</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -49757,6 +49761,7 @@ href="../systems/friday/"><code>friday</code></a>, <a
 href="../systems/gctrl-platform/"><code>gctrl-platform</code></a>, <a
 href="../systems/goodmemory/"><code>goodmemory</code></a>, <a
 href="../systems/graphiti-local/"><code>graphiti-local</code></a>, <a
+href="../systems/hermeneutic/"><code>hermeneutic</code></a>, <a
 href="../systems/hippo-memory/"><code>hippo-memory</code></a>, <a
 href="../systems/hive-mind/"><code>hive-mind</code></a>, <a
 href="../systems/inspeximus/"><code>inspeximus</code></a>, <a
@@ -51232,7 +51237,7 @@ href="../systems/zizkadb/"><code>zizkadb</code></a></p>
 <p><strong>Human review surface</strong> — A place where a person
 inspects, approves, or adjudicates memory content before or after it
 takes effect.</p>
-<p><em>135 of 1078:</em> <a
+<p><em>136 of 1078:</em> <a
 href="../systems/agent-mesh/"><code>agent-mesh</code></a>, <a
 href="../systems/agentic-graphrag/"><code>agentic-graphrag</code></a>,
 <a href="../systems/aimee/"><code>aimee</code></a>, <a
@@ -51269,6 +51274,7 @@ href="../systems/graphiti-local/"><code>graphiti-local</code></a>, <a
 href="../systems/graphium/"><code>graphium</code></a>, <a
 href="../systems/graphnosis/"><code>graphnosis</code></a>, <a
 href="../systems/halofy/"><code>halofy</code></a>, <a
+href="../systems/hermeneutic/"><code>hermeneutic</code></a>, <a
 href="../systems/hermes-agent/"><code>hermes-agent</code></a>, <a
 href="../systems/hestia/"><code>hestia</code></a>, <a
 href="../systems/hivedock/"><code>hivedock</code></a>, <a

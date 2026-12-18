@@ -19,7 +19,7 @@ Neither counts as screened.
 | --- | ---: |
 | Repositories with an auto-run surface (`RUNS`) | 524 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 478 |
-| Repositories with build-time execution (`EXEC`) | 764 |
+| Repositories with build-time execution (`EXEC`) | 765 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
