@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1084 reports.</strong></p>
+<p><strong>This page covers all 1085 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -45089,6 +45089,56 @@ and will correct rows in <code>psql</code>.</li>
 <li>Do not copy when: the assistant must be able to retract a fact, a
 family or second user must be kept away from the owner's memory, or
 deletion by name must remove exactly the entity named.</li>
+</ul>
+<h3 id="rememb"><a
+href="../systems/rememb/"><code>rememb</code></a></h3>
+<ul>
+<li>Best idea: <strong>every change keeps the prior state inside the
+entry.</strong> Edit, delete and restore each append a snapshot of
+section, content, tags and timestamps to the entry's
+<code>history</code> and bump its version, so the agent can list, diff
+and restore any revision, and a restore appends a new head
+(<code>src/rememb/store/crud.py:455-460</code>, <code>:1236-1252</code>,
+<code>:1255-1288</code>).</li>
+<li>Second idea: one helper excludes soft-deleted rows from every
+default read, with <code>include_deleted</code> as the only way past it,
+and a test asserts that a deleted entry matching the query is absent
+beside a live one that is returned
+(<code>src/rememb/store/crud.py:430-435</code>,
+<code>tests/test_store.py:135-152</code>).</li>
+<li>Biggest risk: <strong>the removal verbs leave no trace and reach
+deleted rows.</strong> <code>rememb_consolidate</code> and
+<code>rememb_clear</code> drop entries with their histories and record
+nothing, and consolidation never reads <code>deleted_at</code>, so a
+live entry whose lowercased text matches an earlier deleted one is
+folded into the deleted keeper
+(<code>src/rememb/store/crud.py:738-799</code>,
+<code>:874-897</code>).</li>
+<li>Second risk: <code>rememb_search</code> carries
+<code>readOnlyHint: True</code> and rewrites the whole store on every
+hit to bump access counts, and every other mutation also rewrites every
+entry, in place for the default JSON file
+(<code>src/rememb/mcp_server.py:750-777</code>,
+<code>src/rememb/store/crud.py:1132-1144</code>,
+<code>src/rememb/storage/json_backend.py:78-102</code>).</li>
+<li>Most reusable component: <code>_bump_revision</code> with
+<code>restore_entry_version</code> and <code>diff_entry_versions</code>,
+a per-record revision list that makes undo and diff a few lines over a
+plain JSON document (<code>src/rememb/store/crud.py:455-460</code>,
+<code>:1236-1288</code>).</li>
+<li>Maturity impression: MIT, no rider, with four bundled skill
+directories under an all-rights-reserved Anthropic licence that the
+package configuration ships. 5,139 lines of Python under
+<code>src/rememb</code> and 49 test functions in 9 files, run by CI with
+ruff on Python 3.11 to 3.14. 222 commits by one author and dependabot
+from 10 April to 15 November 2026, version 0.4.20. No benchmark. No
+paper.</li>
+<li>Study when: one developer wants a readable, hand-editable memory
+file the agent maintains with undo, across several IDEs on one machine,
+with no model and nothing to run.</li>
+<li>Do not copy when: projects must not see each other's memories, a
+removal must be accountable, a rejected fact must stay out, or the store
+will grow past what a full rewrite per search can carry.</li>
 </ul>
         </article>
       </div>

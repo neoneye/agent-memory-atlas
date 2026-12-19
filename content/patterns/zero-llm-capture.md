@@ -347,6 +347,9 @@ is the thing a deletion request has to survive.
 
 [memhole](../../systems/memhole/) has no capture path of its own and runs no language model at write time; a sweep parses five agents' transcript files into verbatim turns and embeds their chunks on the local CPU. Its README puts the claim into numbers: on LongMemEval-S, one 20 KiB `whole` search returns 888 labelled messages out of 896, and the per-question CSV on the v1.13.0 release recomputes the figure exactly. The questions were used during development, and a model graded the answers. Removing the write-time model moved the hard work to deletion. The stored turn is a copy of a file the harness owns, so `rm` rewrites the harness's JSONL line, saved tool output and prompt history, not only the index (`core/remove.ts:174-212`, `:343-373`).
 
+
+[rememb](../../systems/rememb/) captures every non-read tool call with no model and lets the duplicate check do the filtering. Its `post-tool` hook writes the tool name, working folder and 200 characters each of input and output into an `actions` entry, skipping its own tools and successful reads, greps, globs and listings (`src/rememb/hooks.py:123-140`). A repeated event is dropped as an exact duplicate rather than stored twice (`src/rememb/hooks.py:155-161`). The cost is on the handoff: a Stop payload carrying none of the keys the hook reads produces the same text for every stop in a folder, so only the first is kept and SessionStart leads with the oldest (`src/rememb/hooks.py:143-152`, `:164-212`). The captured output is stored as said, so a fetched page can reach the next session's injected block.
+
 ## Implementation checklist
 
 - Assign a stable event ID before acknowledging capture.

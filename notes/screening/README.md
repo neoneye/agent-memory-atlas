@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1083 of 1084 screened at the report's current pin.**
+**Progress: 1084 of 1085 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 527 |
+| Repositories with an auto-run surface (`RUNS`) | 528 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 478 |
-| Repositories with build-time execution (`EXEC`) | 769 |
+| Repositories with build-time execution (`EXEC`) | 770 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -449,6 +449,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`rekal`](../../content/systems/rekal.md) | `.claude-plugin/`, `.gitattributes`, `plugin/.claude-plugin/plugin.json` |
 | [`remem`](../../content/systems/remem.md) |  |
 | [`remem-mcp`](../../content/systems/remem-mcp.md) | `server.json` |
+| [`rememb`](../../content/systems/rememb.md) | `server.json` |
 | [`remembra`](../../content/systems/remembra.md) | `hooks/`, `server.json` |
 | [`rememora`](../../content/systems/rememora.md) | `.claude-plugin/`, `plugin/.claude-plugin/plugin.json`, `plugin/hooks/`, `plugin/hooks/hooks.json` |
 | [`remindb`](../../content/systems/remindb.md) | `.claude-plugin/`, `.githooks/`, `plugins/claude-code/.claude-plugin/plugin.json`, `plugins/claude-code/.mcp.json` |

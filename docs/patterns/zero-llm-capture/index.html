@@ -780,6 +780,20 @@ deletion. The stored turn is a copy of a file the harness owns, so
 <code>rm</code> rewrites the harness's JSONL line, saved tool output and
 prompt history, not only the index (<code>core/remove.ts:174-212</code>,
 <code>:343-373</code>).</p>
+<p><a href="../../systems/rememb/">rememb</a> captures every non-read
+tool call with no model and lets the duplicate check do the filtering.
+Its <code>post-tool</code> hook writes the tool name, working folder and
+200 characters each of input and output into an <code>actions</code>
+entry, skipping its own tools and successful reads, greps, globs and
+listings (<code>src/rememb/hooks.py:123-140</code>). A repeated event is
+dropped as an exact duplicate rather than stored twice
+(<code>src/rememb/hooks.py:155-161</code>). The cost is on the handoff:
+a Stop payload carrying none of the keys the hook reads produces the
+same text for every stop in a folder, so only the first is kept and
+SessionStart leads with the oldest
+(<code>src/rememb/hooks.py:143-152</code>, <code>:164-212</code>). The
+captured output is stored as said, so a fetched page can reach the next
+session's injected block.</p>
 <h2 id="implementation-checklist">Implementation checklist</h2>
 <ul>
 <li>Assign a stable event ID before acknowledging capture.</li>

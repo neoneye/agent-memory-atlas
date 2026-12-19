@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1084 reports.**
+**This page covers all 1085 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10164,3 +10164,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: MIT, no rider; 22,426 lines of TypeScript under `src` and 4,946 lines of hand-run SQL; 44 vitest files with 389 cases, the memory ones fully mocked, run by CI on pushes and pull requests. 563 commits from 31 December 2025 to 21 November 2026, 311 by Jeff Green and 239 under the author name Claude, version 0.4.1. A `claims` table with review and supersession states is declared and has no writer.
 - Study when: one person wants self-hosted hybrid search over their own email, PDFs and notes with a small fact graph an assistant adds to, and will correct rows in `psql`.
 - Do not copy when: the assistant must be able to retract a fact, a family or second user must be kept away from the owner's memory, or deletion by name must remove exactly the entity named.
+
+### [`rememb`](../systems/rememb/)
+- Best idea: **every change keeps the prior state inside the entry.** Edit, delete and restore each append a snapshot of section, content, tags and timestamps to the entry's `history` and bump its version, so the agent can list, diff and restore any revision, and a restore appends a new head (`src/rememb/store/crud.py:455-460`, `:1236-1252`, `:1255-1288`).
+- Second idea: one helper excludes soft-deleted rows from every default read, with `include_deleted` as the only way past it, and a test asserts that a deleted entry matching the query is absent beside a live one that is returned (`src/rememb/store/crud.py:430-435`, `tests/test_store.py:135-152`).
+- Biggest risk: **the removal verbs leave no trace and reach deleted rows.** `rememb_consolidate` and `rememb_clear` drop entries with their histories and record nothing, and consolidation never reads `deleted_at`, so a live entry whose lowercased text matches an earlier deleted one is folded into the deleted keeper (`src/rememb/store/crud.py:738-799`, `:874-897`).
+- Second risk: `rememb_search` carries `readOnlyHint: True` and rewrites the whole store on every hit to bump access counts, and every other mutation also rewrites every entry, in place for the default JSON file (`src/rememb/mcp_server.py:750-777`, `src/rememb/store/crud.py:1132-1144`, `src/rememb/storage/json_backend.py:78-102`).
+- Most reusable component: `_bump_revision` with `restore_entry_version` and `diff_entry_versions`, a per-record revision list that makes undo and diff a few lines over a plain JSON document (`src/rememb/store/crud.py:455-460`, `:1236-1288`).
+- Maturity impression: MIT, no rider, with four bundled skill directories under an all-rights-reserved Anthropic licence that the package configuration ships. 5,139 lines of Python under `src/rememb` and 49 test functions in 9 files, run by CI with ruff on Python 3.11 to 3.14. 222 commits by one author and dependabot from 10 April to 15 November 2026, version 0.4.20. No benchmark. No paper.
+- Study when: one developer wants a readable, hand-editable memory file the agent maintains with undo, across several IDEs on one machine, with no model and nothing to run.
+- Do not copy when: projects must not see each other's memories, a removal must be accountable, a rejected fact must stay out, or the store will grow past what a full rewrite per search can carry.

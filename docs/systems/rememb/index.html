@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A local Python MCP server and IDE
+hooks keeping agent memory as versioned, soft-deletable entries in a
+JSON or SQLite store, searched by keyword.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="rememb — Agent Memory Atlas">
+    <meta property="og:description" content="A local Python MCP server
+and IDE hooks keeping agent memory as versioned, soft-deletable entries
+in a JSON or SQLite store, searched by keyword.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="rememb — Agent Memory Atlas">
+    <meta name="twitter:description" content="A local Python MCP server
+and IDE hooks keeping agent memory as versioned, soft-deletable entries
+in a JSON or SQLite store, searched by keyword.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>rememb — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "rememb",
+      "description": "A local Python MCP server and IDE hooks keeping agent memory as versioned, soft-deletable entries in a JSON or SQLite store, searched by keyword.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">Agent-written entries searched by keyword,
+with a version history per entry, soft delete, and clipped tool calls
+written by hooks, in one home-directory store by default</p>
+          <h1>rememb</h1>
+          <p class="document-deck">A local Python MCP server and IDE
+hooks keeping agent memory as versioned, soft-deletable entries in a
+JSON or SQLite store, searched by keyword.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/LuizEduPP/Rememb">
+              <span>Source</span>
+              <strong>LuizEduPP/Rememb</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/LuizEduPP/Rememb/commit/f4e2413b1dc60c6ef72867b1caa63ddcb657746f" title="f4e2413b1dc60c6ef72867b1caa63ddcb657746f">
+              <span>Analyzed revision</span>
+              <code>f4e2413b…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                  </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; four bundled skill directories
+carry an all-rights-reserved Anthropic licence that bars redistribution,
+and the package configuration ships them; no rider against
+analysis</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>5,139
+lines of Python in 25 files under src/rememb plus a 1,586-line web UI
+script; 1,139 lines of tests in 9 files; src/rememb_skills holds 605
+files of bundled agent skills, read only for their licences and the
+rememb skill's opening</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>222
+commits from 10 April to 15 November 2026, 218 by the author under three
+git identities and 4 by dependabot; renamed from memdir on 11 April
+2026; pyproject version 0.4.20, 13 commits after tag
+v0.4.19</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>49
+pytest functions in 9 files; ci.yml runs them with ruff on Python 3.11
+to 3.14 for pushes to main and develop and on 3.14 for pull requests;
+the one Docker test is deselected by the default marker and skips
+without REMEMB_DOCKER_SMOKE</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>1</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>rememb is a local memory store for coding agents, exposed as an MCP
+server, a set of IDE hooks and a loopback web UI. A memory is an entry
+the agent writes with a section and tags. Editing appends the prior
+state to the entry's own history, deleting sets <code>deleted_at</code>,
+and the agent can list, diff and restore versions. The notable part is
+that correction surface, held on the agent's own tools. The weak part is
+that the surface is not a record: two verbs on the same surface remove
+entries and their histories with nothing kept.
+<code>rememb_search</code> is annotated read-only and rewrites the whole
+store on every hit. By default every project shares one store under the
+home directory.</p>
+<p>Retrieval is a lexical scan over every entry, with no index and no
+embedding. Hooks record each non-read tool call as a clipped entry and
+inject recent entries at session start. No paper is cited.</p>
+<p><strong>Licence.</strong> The root <code>LICENSE</code> grants MIT
+for the rememb code, and four of the 61 bundled skill directories bar
+the redistribution the package configuration performs.
+<code>src/rememb_skills/docx</code>, <code>pdf</code>, <code>pptx</code>
+and <code>xlsx</code>, 186 files in all, each carry a
+<code>LICENSE.txt</code> reserving all rights to Anthropic, PBC and
+barring users from copying, derivative works, and <em>"Distribute,
+sublicense, or transfer these materials to any third party"</em>.
+<code>pyproject.toml:98-100</code> packages every file under
+<code>rememb_skills</code> into the distribution, and neither
+<code>LICENSE</code> nor the README names the exception. Four more
+directories carry Apache-2.0 and 53 carry no licence file. Because a
+copy of the tree would reproduce those 186 files, the atlas holds no
+archive copy of this repository; the pinned commit is checkable only
+upstream.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>A memory is a short text the agent decided to keep.
+<code>write_entries</code> validates the section against the store's
+configured list, collapses whitespace in the content, normalises tags,
+and appends an entry with an eight-hex id, version 1, an empty
+<code>history</code> list and two timestamps
+(<code>src/rememb/store/crud.py:484-558</code>). Six sections ship by
+default: <code>project</code>, <code>actions</code>,
+<code>systems</code>, <code>requests</code>, <code>user</code> and
+<code>context</code> (<code>src/rememb/config.py:36-45</code>). Nothing
+extracts, summarises or verifies, and an entry carries no author, source
+or confidence. The installed rules tell the agent to treat rememb as
+<em>"the authoritative local memory layer"</em>
+(<code>src/rememb/agent_rules.py:10</code>).</p>
+<p>An entry holds one of two states, live or soft-deleted, and four
+transitions move it:</p>
+<ul>
+<li><strong>Edit.</strong> <code>_bump_revision</code> appends a
+snapshot of the current section, content, tags and timestamps to
+<code>history</code>, bumps <code>version</code> and stamps
+<code>updated_at</code>, then the new fields are applied
+(<code>src/rememb/store/crud.py:455-460</code>,
+<code>:962-985</code>).</li>
+<li><strong>Delete.</strong> <code>delete_entries</code> takes the same
+snapshot and sets <code>deleted_at</code>
+(<code>src/rememb/store/crud.py:829-856</code>).</li>
+<li><strong>Restore.</strong> <code>restore_deleted_entry</code>
+snapshots and clears <code>deleted_at</code>.
+<code>restore_entry_version</code> snapshots and copies an old
+revision's fields back into the head
+(<code>src/rememb/store/crud.py:859-871</code>,
+<code>:1236-1252</code>).</li>
+<li><strong>Removal.</strong> <code>consolidate_entries</code> merges
+entries whose section and normalised text match and drops the losers
+from the list. <code>clear_entries</code> empties the list
+(<code>src/rememb/store/crud.py:696-812</code>, <code>:874-897</code>).
+Neither keeps a snapshot, and both drop the history of what they
+remove.</li>
+</ul>
+<p>Every default read passes through <code>_active_entries</code>, which
+drops rows with <code>deleted_at</code>
+(<code>src/rememb/store/crud.py:430-435</code>). The agent's read,
+search, recent, get and tag tools take <code>include_deleted</code>, so
+soft-deleted text stays one argument away
+(<code>src/rememb/mcp_server.py:261-329</code>).</p>
+<p>Two side effects of the write path behave like correction and are not
+built as one. The duplicate guard builds its map from every row, deleted
+rows included. After a delete, writing the same text into the same
+section is refused with the deleted row's id in the error
+(<code>src/rememb/store/crud.py:520-532</code>). Consolidation also
+reads every row, so a live entry whose normalised text matches an
+earlier deleted one is removed and merged into the deleted keeper
+(<code>src/rememb/store/crud.py:738-799</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — An entry's lifecycle. Edit and delete keep the prior state in the entry's history; consolidate and clear remove the row and its history with no record</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: An entry&#39;s lifecycle. Edit and delete keep the prior state in the entry&#39;s history; consolidate and clear remove the row and its history with no record
+flowchart TD
+  w[&quot;rememb_write, or a&lt;br/&gt;post-tool or stop hook&quot;]
+  w --&gt; dup{&quot;same section and&lt;br/&gt;exact text in any row,&lt;br/&gt;deleted rows included?&quot;}
+  dup --&gt;|&quot;yes&quot;| refused[&quot;refused as duplicate;&lt;br/&gt;hooks drop it silently&quot;]
+  dup --&gt;|&quot;no&quot;| live[&quot;live entry&lt;br/&gt;version 1, history empty&quot;]
+  live --&gt;|&quot;rememb_edit&quot;| snap[&quot;prior state appended&lt;br/&gt;to history, version + 1&quot;]
+  snap --&gt; live
+  live --&gt;|&quot;rememb_delete&quot;| del[&quot;deleted_at set,&lt;br/&gt;snapshot appended&quot;]
+  del --&gt;|&quot;rememb_restore&quot;| live
+  del --&gt;|&quot;include_deleted true&quot;| seen[&quot;returned by search,&lt;br/&gt;read, recent and get&quot;]
+  live --&gt; gone[&quot;rememb_consolidate or&lt;br/&gt;rememb_clear: row and&lt;br/&gt;history removed,&lt;br/&gt;nothing recorded&quot;]
+  del --&gt; gone</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>One Python package, <code>rememb</code>, with a Typer CLI entry
+point. <code>rememb</code> with no command starts the web UI. The three
+subcommands are <code>mcp</code>, <code>hook</code> and
+<code>install</code> (<code>src/rememb/cli.py:106-123</code>,
+<code>:126</code>, <code>:201</code>, <code>:216</code>).</p>
+<ul>
+<li><strong>MCP server</strong> (<code>src/rememb/mcp_server.py</code>):
+the low-level <code>mcp</code> SDK server over stdio, or over SSE on
+127.0.0.1:8765 when started by hand from a terminal
+(<code>src/rememb/cli.py:169-177</code>,
+<code>src/rememb/mcp_server.py:1006-1033</code>). Eighteen tools.</li>
+<li><strong>Store registry</strong>
+(<code>src/rememb/mcp_stores.py</code>): the <code>global</code> store
+at the home directory plus one store per <code>--project</code>
+argument. The model picks one through a <code>store</code> enum on each
+tool (<code>src/rememb/mcp_stores.py:50-75</code>,
+<code>src/rememb/mcp_server.py:136-146</code>).</li>
+<li><strong>Hooks</strong> (<code>src/rememb/hooks.py</code>):
+<code>rememb hook post-tool</code>, <code>stop</code> and
+<code>session-start</code>, reading the host's JSON payload on
+stdin.</li>
+<li><strong>Installer</strong> (<code>src/rememb/install.py</code>):
+writes an MCP block, the rules text and, for Cursor and Claude Code, the
+three hook commands into eleven hosts' config files. It is a dry run
+unless <code>--apply</code> is given
+(<code>src/rememb/install.py:19-29</code>, <code>:97-117</code>,
+<code>:400-463</code>).</li>
+<li><strong>Web UI</strong> (<code>src/rememb/web/</code>,
+<code>src/rememb/static/</code>): FastAPI on 127.0.0.1:18181 over the
+global store only (<code>src/rememb/config.py:15-16</code>,
+<code>src/rememb/web/deps.py:17-19</code>).</li>
+</ul>
+<p>Storage sits behind a two-backend protocol
+(<code>src/rememb/storage/base.py:13-38</code>). The JSON backend keeps
+the list in <code>.rememb/entries.json</code> under an
+<code>flock</code>
+(<code>src/rememb/storage/json_backend.py:22-102</code>,
+<code>src/rememb/storage/locking.py:16-56</code>). The SQLite backend
+keeps one row per entry with the whole entry as a JSON
+<code>payload</code>, plus <code>section</code>, <code>content</code>
+and three timestamp columns
+(<code>src/rememb/storage/sqlite_backend.py:22-35</code>). Switching the
+config key to <code>sqlite</code> migrates the JSON file and renames it
+<code>entries.json.migrated</code>
+(<code>src/rememb/storage/sqlite_backend.py:144-162</code>).</p>
+<p>Both backends implement a mutation as read everything, modify the
+list, write everything. The JSON backend rewrites the file in place
+under the lock. The SQLite backend runs <code>DELETE FROM entries</code>
+and re-inserts every row inside <code>BEGIN IMMEDIATE</code>
+(<code>src/rememb/storage/json_backend.py:78-102</code>,
+<code>src/rememb/storage/sqlite_backend.py:79-82</code>,
+<code>:126-142</code>).</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>pip install rememb</code> and an IDE restart is the whole
+setup. Python 3.11 or later, no service, no API key and no model
+download. The store is human-readable JSON by default and repairable by
+hand. If <code>entries.json</code> stops parsing,
+<code>load_entries</code> copies it to
+<code>entries.json.corrupted</code> and recovers every object that has
+an <code>id</code>, then overwrites the file with what it recovered
+(<code>src/rememb/storage/json_backend.py:41-71</code>).</p>
+<p>Initialising a project store adds only
+<code>.rememb/entries.db</code> to the project's <code>.gitignore</code>
+(<code>src/rememb/store/crud.py:605-617</code>). The JSON backend is the
+default, so <code>.rememb/entries.json</code> is not ignored. There is
+no <code>init</code> command: <code>_assert_initialized</code> tells the
+user to run <code>rememb init</code>, and the CLI registers
+<code>mcp</code>, <code>hook</code> and <code>install</code>
+(<code>src/rememb/store/crud.py:84-86</code>). Stores are created on
+first use instead.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Agent write.</strong> The <code>rememb_write</code> handler
+fills a missing section with <code>context</code> when the store has
+one, then calls <code>write_entry</code> or <code>write_entries</code>
+with <code>skip_duplicates=True</code>
+(<code>src/rememb/mcp_server.py:377-411</code>, <code>:129-133</code>).
+<code>write_entries</code> refuses a batch past
+<code>max_entries</code>, 100,000 by default, then checks each
+<code>(section, content)</code> pair against every stored row and the
+rest of the batch (<code>src/rememb/store/crud.py:514-537</code>,
+<code>src/rememb/config.py:57</code>).</p>
+<p><strong>Hook write.</strong> <code>run_hook</code> resolves the store
+and dispatches on the event (<code>src/rememb/hooks.py:228-245</code>).
+<code>resolve_hook_root</code> walks up from the payload's
+<code>cwd</code> to the nearest initialised <code>.rememb</code> other
+than the home directory's, else the global store
+(<code>src/rememb/hooks.py:44-54</code>). <code>post-tool</code> skips
+tools named <code>rememb_*</code>, and <code>read</code>,
+<code>grep</code>, <code>glob</code> and <code>ls</code> unless they
+failed (<code>src/rememb/hooks.py:123-130</code>,
+<code>src/rememb/config.py:34</code>). It writes the tool name, the
+folder, and input and output clipped to 200 characters each into
+<code>actions</code>, tagged <code>hook</code> and <code>auto</code>
+(<code>src/rememb/hooks.py:133-140</code>,
+<code>src/rememb/config.py:27-33</code>). <code>stop</code> writes a
+handoff of <code>stopped</code>, <code>failed</code>, <code>open</code>
+and <code>cwd</code>, tagged <code>handoff</code> and <code>hook</code>
+(<code>src/rememb/hooks.py:143-152</code>). A duplicate is swallowed
+(<code>src/rememb/hooks.py:155-161</code>).</p>
+<p><strong>Retrieval.</strong> <code>search_entries</code> selects live
+entries, optionally filtered by section and exact tag, and calls
+<code>_keyword_search</code>. It then bumps <code>access_count</code>
+and <code>last_accessed</code> on every hit through a full-store
+mutation (<code>src/rememb/store/crud.py:1092-1146</code>).</p>
+<p><strong>Context injection.</strong>
+<code>build_session_start_block</code> writes store paths, counts per
+section and the top 50 tags. Then come every <code>handoff</code> entry,
+newest first, and the ten most recently updated entries, each clipped to
+160 characters. Non-handoff entries are dropped from the end until the
+block fits 2 KiB (<code>src/rememb/hooks.py:164-212</code>,
+<code>src/rememb/config.py:22-26</code>). The block goes out as Claude
+Code's <code>additionalContext</code>, Cursor's
+<code>additional_context</code>, or plain text
+(<code>src/rememb/hooks.py:215-225</code>).</p>
+<p><strong>Update, delete, restore.</strong> <code>edit_entries</code>,
+<code>delete_entries</code>, <code>restore_deleted_entry</code> and
+<code>restore_entry_version</code>, described in section 2, back
+<code>rememb_edit</code>, <code>rememb_delete</code> and
+<code>rememb_restore</code>
+(<code>src/rememb/mcp_server.py:350-363</code>, <code>:413-463</code>).
+<code>rememb_versions</code> and <code>rememb_diff</code> read the
+history (<code>src/rememb/store/crud.py:1225-1288</code>).</p>
+<p><strong>Removal.</strong> <code>rememb_consolidate</code> calls
+<code>consolidate_entries</code> on one section or all.
+<code>rememb_clear</code> calls <code>clear_entries</code> when the
+model passes <code>confirm: true</code>
+(<code>src/rememb/mcp_server.py:465-491</code>).</p>
+<p><strong>Schema.</strong> The entry dict is assembled at
+<code>src/rememb/store/crud.py:543-552</code>. The SQLite table is at
+<code>src/rememb/storage/sqlite_backend.py:22-35</code>.</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>An entry is <code>id</code>, <code>section</code>,
+<code>content</code>, <code>tags</code>, <code>version</code>,
+<code>history</code>, <code>created_at</code> and
+<code>updated_at</code>, with <code>deleted_at</code>,
+<code>access_count</code> and <code>last_accessed</code> added when they
+apply (<code>src/rememb/store/crud.py:543-552</code>, <code>:847</code>,
+<code>:1139-1140</code>). A <code>history</code> item is a snapshot of
+<code>version</code>, <code>section</code>, <code>content</code>,
+<code>tags</code>, <code>created_at</code>, <code>updated_at</code> and
+<code>deleted_at</code>. It records no operation name, actor or reason
+(<code>src/rememb/store/crud.py:372-381</code>). The history lives
+inside the entry, so it is exported, consolidated and cleared with
+it.</p>
+<p>Sections are the only built-in taxonomy and are per store. Removing a
+section from the config moves its entries to <code>uncategorized</code>
+and stamps <code>updated_at</code>
+(<code>src/rememb/store/crud.py:233-267</code>).</p>
+<p><strong>Scope.</strong> There is no scope field on an entry. A store
+is a directory, and the boundary is which directory a call reaches. Four
+paths reach a store, and they need not agree:</p>
+<ul>
+<li><strong>The installed MCP server</strong> runs
+<code>rememb mcp</code> with no arguments, so its only store is the
+global one (<code>src/rememb/install.py:16-17</code>,
+<code>:182-183</code>).</li>
+<li><strong>A manual MCP config</strong> with <code>--project</code>
+adds a store per path. The model chooses among them per call with
+<code>store</code>, default <code>global</code>
+(<code>src/rememb/cli.py:145-158</code>,
+<code>src/rememb/mcp_server.py:226-230</code>).</li>
+<li><strong>The hooks</strong> write to the nearest initialised project
+store above the working folder, else the global store
+(<code>src/rememb/hooks.py:44-54</code>).</li>
+<li><strong>The web UI</strong> reads and writes the global store only
+(<code>src/rememb/web/deps.py:17-19</code>).</li>
+</ul>
+<p>A project store is initialised on first use through
+<code>ensure_store_root</code>, whose only caller is the MCP tool
+dispatch for a <code>--project</code> store
+(<code>src/rememb/mcp_stores.py:103-116</code>,
+<code>src/rememb/mcp_server.py:101-103</code>). So with the installer's
+config every project shares the home-directory store, and SessionStart
+injects one project's recent entries into every other.</p>
+<p><strong>Time.</strong> <code>created_at</code> and
+<code>updated_at</code> are record times. <code>updated_at</code> moves
+on every edit, delete, restore and section migration. There is no
+validity time.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>_keyword_search</code> builds one string per entry from
+section, tags and content, lowercased with whitespace collapsed
+(<code>src/rememb/store/crud.py:116-124</code>). The score adds three
+terms (<code>src/rememb/store/crud.py:137-157</code>):</p>
+<ul>
+<li>1.0 when the whole normalised query is a substring of that
+string;</li>
+<li>the share of query tokens found among the string's tokens;</li>
+<li>the share of query tokens found among the tag tokens alone.</li>
+</ul>
+<p>Tokens are <code>[\w-]+</code> runs
+(<code>src/rememb/store/crud.py:58</code>). Entries scoring zero are
+dropped, the rest sorted and cut to <code>top_k</code>, five by default
+(<code>src/rememb/config.py:21</code>). A tag that matches counts twice,
+once in the document and once on its own. Ties keep storage order.</p>
+<p>The scan runs over every live entry in Python on each call, after
+loading the whole store
+(<code>src/rememb/store/crud.py:1123-1128</code>). There is no index, no
+stemming, no recency term and no vector arm. The agent rules hand
+relevance to the model: <em>"Apply your own semantic relevance judgment
+after keyword search"</em>
+(<code>src/rememb/agent_rules.py:25</code>).</p>
+<p>The MCP reply is markdown grouped by section, with id, score, tags
+and date, and content clipped to <code>search_excerpt_chars</code>, 160
+by default. <code>max_chars: 0</code> returns the full body
+(<code>src/rememb/mcp_server.py:189-195</code>,
+<code>src/rememb/store/crud.py:1337-1385</code>).
+<code>rememb_read</code> returns every live entry in a section or the
+store, and <code>rememb_read_page</code> pages them by storage order or
+recency (<code>src/rememb/store/crud.py:1008-1089</code>).</p>
+<p>Failure modes follow from the scorer. A query that shares no token
+with an entry returns nothing, so a synonym misses. A query word that
+appears in most entries, such as a hook entry's <code>tool:</code> or
+<code>cwd:</code> prefix, scores them all. Hook entries sit in the same
+pool as agent-written facts.</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>The agent writes memories explicitly through
+<code>rememb_write</code>, and the hooks write two kinds of record
+automatically. No language model is involved at any point. Deduplication
+is exact: the guard keys on section plus the content after whitespace
+collapse, case kept (<code>src/rememb/store/crud.py:168-184</code>,
+<code>:520-537</code>). <code>consolidate_entries</code> keys on
+lowercased text, so it merges entries the guard let through. It keeps
+the longer text, the union of tags, the earliest
+<code>created_at</code>, the latest <code>updated_at</code> and summed
+access counts (<code>src/rememb/store/crud.py:713-797</code>).</p>
+<p><code>rememb_edit</code> has no duplicate guard, so the agent can
+rewrite any entry to text that already exists elsewhere
+(<code>src/rememb/store/crud.py:934-985</code>).</p>
+<p>The hook dedup has a consequence for handoffs.
+<code>format_stop_entry</code> fills <code>stopped</code> with
+<em>"session stopped in"</em> and the folder, and <code>failed</code>
+and <code>open</code> with <code>none</code>, when the payload carries
+none of the keys it reads (<code>src/rememb/hooks.py:143-152</code>).
+Those entries are identical for every stop in one folder. The first is
+stored and each later one is dropped as a duplicate, so the handoff
+SessionStart puts first is the oldest.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Writes block the caller only for a local file write, and a new entry
+is searchable on return. The cost grows with the store, not the change.
+Every write, edit, delete, restore and search hit reads and rewrites
+every entry, history snapshots included
+(<code>src/rememb/storage/json_backend.py:78-102</code>,
+<code>src/rememb/storage/sqlite_backend.py:126-142</code>). Hook entries
+arrive once per non-read tool call. A search over N entries is O(N)
+tokenisation plus an O(N) rewrite. The JSON rewrite happens in place
+after <code>seek(0)</code>, unlike <code>save_entries</code>, which
+writes a temp file and renames it
+(<code>src/rememb/helpers.py:95-108</code>). A crash mid-write leaves a
+truncated file for the salvage path in section 3.</p>
+<p>On the read path the SessionStart block is bounded at 2 KiB and
+enters once per session as hook context. Search replies are bounded by
+<code>top_k</code> and the excerpt length. <code>rememb_read</code> with
+no section is unbounded.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>Eighteen MCP tools: <code>rememb_list_stores</code>,
+<code>rememb_get</code>, <code>rememb_recent</code>,
+<code>rememb_list_tags</code>, <code>rememb_read</code>,
+<code>rememb_read_page</code>, <code>rememb_search</code>,
+<code>rememb_versions</code>, <code>rememb_restore</code>,
+<code>rememb_diff</code>, <code>rememb_write</code>,
+<code>rememb_edit</code>, <code>rememb_delete</code>,
+<code>rememb_clear</code>, <code>rememb_stats</code>,
+<code>rememb_consolidate</code>, <code>rememb_list_skills</code> and
+<code>rememb_use_skill</code>
+(<code>src/rememb/mcp_server.py:523-542</code>). Each carries an
+annotation set: read-only, additive or destructive
+(<code>src/rememb/mcp_server.py:578-590</code>).</p>
+<p>The annotation on <code>rememb_search</code> is wrong. It is marked
+<code>readOnlyHint: True</code> and described as <em>"Safe,
+read-only"</em> (<code>src/rememb/mcp_server.py:750-777</code>), and
+<code>search_entries</code> writes <code>access_count</code> and
+<code>last_accessed</code> and rewrites the store on every hit
+(<code>src/rememb/store/crud.py:1132-1144</code>). The suite asserts
+both facts in different files: the annotation table at
+<code>tests/test_mcp_server.py:72</code> and <code>:116</code>, and the
+access count at <code>tests/test_store.py:156-165</code>. A host that
+auto-approves read-only tools runs a store-wide write without
+asking.</p>
+<p>The model has full agency over memory. It writes, edits, deletes,
+restores, reads deleted text, merges duplicates and wipes a store, all
+from one surface. <code>rememb_clear</code> is gated by a
+<code>confirm</code> argument the model supplies, and by a rule asking
+it to clear <em>"only when the user explicitly requests a full
+reset"</em> (<code>src/rememb/mcp_server.py:465-469</code>,
+<code>src/rememb/agent_rules.py:42</code>).</p>
+<p><code>rememb_list_skills</code> and <code>rememb_use_skill</code>
+serve the 61 bundled skill files as instruction text
+(<code>src/rememb/utils.py:152-190</code>, <code>:347-356</code>). They
+are procedural content shipped with the package, not memory the agent
+writes.</p>
+<p>Automatic injection is the SessionStart block. Compaction is not
+handled: the installer registers only SessionStart, PostToolUse and Stop
+(<code>src/rememb/install.py:25-29</code>). Adapting to another host
+means writing that host's hook registration. The hook payload parser
+already accepts several key spellings
+(<code>src/rememb/hooks.py:36-41</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Correction is reversible and unrecorded.</strong> The history
+list makes an edit or delete recoverable from inside the entry, and the
+agent can diff and restore it. Two things keep it from being a mutation
+audit. A snapshot names no operation, actor or reason, and
+<code>restore_entry_version</code> writes an ordinary snapshot, so a
+restore and an edit look the same afterwards
+(<code>src/rememb/store/crud.py:372-381</code>,
+<code>:1236-1252</code>). And <code>rememb_consolidate</code> and
+<code>rememb_clear</code> delete entries with their histories and write
+nothing (<code>src/rememb/store/crud.py:799</code>,
+<code>:891-895</code>). The README calls the store an <em>"audit
+trail"</em> (<code>README.md:7</code>), and the code keeps a revision
+list that the agent's own tools can erase. <code>audit_log</code> is
+withheld.</p>
+<p><strong>Consolidation can hide a live memory.</strong>
+<code>_consolidate</code> iterates every row and never consults
+<code>deleted_at</code> (<code>src/rememb/store/crud.py:738-751</code>).
+If a deleted entry precedes a live one with the same lowercased text,
+the live one is the loser. Its id and history are dropped and its text
+merged into the deleted keeper, which stays deleted. The tool
+description says losing entries are <em>"not restorable"</em>
+(<code>src/rememb/mcp_server.py:907-918</code>).</p>
+<p><strong>The near-tombstone is a side effect.</strong> The duplicate
+guard refuses a write whose section and exact text match a deleted row
+(<code>src/rememb/store/crud.py:520-532</code>). That stops the
+identical sentence in the identical section. It is the deleted record
+itself, not a record of the rejected value. A trailing period, another
+section or <code>rememb_edit</code> walks past it, and consolidate or
+clear removes it. The error names the deleted id, which
+<code>rememb_restore</code> accepts. The <code>tombstone</code> mark is
+withheld, and no test exercises the guard against a deleted row.</p>
+<p><strong>Scope.</strong> Isolation between projects is a directory
+boundary the default install does not use. The <code>store</code>
+argument is chosen by the model, and no read path filters on a stored
+key. <code>scope_enforced</code> is withheld: a physical partition is a
+real boundary and a different one.</p>
+<p><strong>Prompt injection persists.</strong> Clipped tool output is
+stored verbatim, and the hook skips only reads, greps, globs and
+listings (<code>src/rememb/hooks.py:123-140</code>). A fetched page or
+command output then sits in <code>actions</code> and can reach the next
+session's SessionStart block. Nothing labels an entry by source beyond
+the <code>hook</code> and <code>auto</code> tags.</p>
+<p><strong>Privacy.</strong> Delete is soft and the text stays in the
+store, readable by the agent with <code>include_deleted</code>.
+<code>clear_entries</code> empties the list. Under SQLite the freed
+pages are not overwritten, since the backend sets no
+<code>secure_delete</code>
+(<code>src/rememb/storage/sqlite_backend.py:47-59</code>).
+<code>SECURITY.md</code> states that hook output is stored as plaintext
+(<code>SECURITY.md:58</code>).</p>
+<p><strong>Concurrency.</strong> The JSON backend holds an exclusive
+<code>flock</code> across each read-modify-write, and SQLite uses
+<code>BEGIN IMMEDIATE</code> with a process-wide lock around one shared
+connection (<code>src/rememb/storage/json_backend.py:83-102</code>,
+<code>src/rememb/storage/sqlite_backend.py:41-59</code>). Two processes,
+such as a hook and the MCP server, serialise on the store. The suite's
+lock test checks cross-process exclusion for <code>r+</code>
+(<code>tests/test_storage.py:63-91</code>).</p>
+<p><strong>Uncertainty.</strong> None is representable. Entries are live
+or deleted, and the rules call the store authoritative.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the suite statically. Nothing was installed, built or run, and
+I make no claim that any test passes. The screen flagged
+<code>tests/conftest.py</code> as build-time execution and
+<code>server.json</code> as an MCP manifest, and found unpinned
+manifests under <code>src/rememb_skills</code>.</p>
+<p>The 49 test functions cover:</p>
+<ul>
+<li>the store (<code>tests/test_store.py</code>, 12): write, edit,
+history, batch writes, delete, versions, diff, restore, export,
+consolidate, section migration and clear;</li>
+<li>the MCP surface (<code>tests/test_mcp_server.py</code>, 8): the tool
+contract, annotations and each handler, with <code>_get_root</code>
+patched to a temporary store;</li>
+<li>hooks (<code>tests/test_hooks.py</code>, 8), the web API
+(<code>tests/test_web.py</code>, 4), storage backends and locking
+(<code>tests/test_storage.py</code>, 5), the installer
+(<code>tests/test_install.py</code>, 5), the CLI
+(<code>tests/test_cli.py</code>, 4), SSE routes
+(<code>tests/test_mcp_sse.py</code>, 2) and one opt-in Docker build
+(<code>tests/test_docker.py:11-14</code>).</li>
+</ul>
+<p><strong>Negative retrieval assertions.</strong>
+<code>test_recent_page_search_and_tags</code> writes two entries
+matching <code>alpha</code>, edits and deletes one, and asserts that
+default search returns exactly the live one. The same test asserts that
+<code>include_deleted=True</code> returns both
+(<code>tests/test_store.py:135-152</code>). The deleted entry matches on
+content and tag, so the exclusion is the filter and not a miss, and the
+exact-list equality cannot pass on an empty result.
+<code>test_entries_hide_deleted_and_support_history</code> asserts the
+same over the web list route (<code>tests/test_web.py:30-46</code>).
+That earns <code>negative_eval</code>, about soft-deleted content on the
+read path.</p>
+<p><strong>What is not tested.</strong> The store routing test writes to
+a project store and counts it, and asserts nothing about the global
+store (<code>tests/test_mcp_server.py:217-249</code>). No test covers a
+write refused by a deleted row, consolidation over a deleted row, the
+SessionStart block across two projects, or repeated Stop handoffs. The
+consolidate tests use only live duplicates
+(<code>tests/test_store.py:192-205</code>).</p>
+<p>There is no benchmark, eval harness or retrieval-quality test, and no
+paper.</p>
+<p>Tests I would want: a live entry and a deleted one with the same
+lowercased text through <code>rememb_consolidate</code>; a SessionStart
+from project B after writes from project A under the installed config;
+an assertion that a read-only tool leaves the store file unchanged.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Keep the prior state inside the record on every
+change.</strong> A snapshot list appended before each edit and delete
+makes <code>diff</code> and <code>restore</code> one function each, and
+a restore that appends a new head keeps the path back.</li>
+<li><strong>Exclude soft-deleted rows in one helper every read
+calls.</strong> A single <code>_active_entries</code> with an explicit
+opt-in flag is easy to test and hard to bypass by accident.</li>
+<li><strong>Capture tool calls without a model, clipped and
+deduplicated.</strong> A hook that writes the tool name, folder and a
+bounded slice of input and output costs nothing per call, and a
+duplicate check drops a retried call.</li>
+<li><strong>Mark the store a call reached in the reply.</strong>
+Prefixing each result with <code>[store=id]</code> when several stores
+are configured shows the model which boundary it read from
+(<code>src/rememb/mcp_server.py:149-153</code>).</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>A read-only annotation on a tool that writes.</strong> Hosts
+act on these hints. Record access counts in a separate append, or drop
+them, rather than rewriting the store from a search.</li>
+<li><strong>Removal verbs that bypass the history.</strong> If edits are
+recoverable, merge and wipe must leave at least a record of what they
+took, or the history covers only the safe operations.</li>
+<li><strong>Housekeeping that reads deleted rows.</strong> Dedup and
+merge passes should start from the same live-row helper the reads
+use.</li>
+<li><strong>Two components that resolve the store differently.</strong>
+An installer that configures the global store, beside hooks that prefer
+the nearest project store, splits one session's memory across two places
+once a project store exists.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>This suits one developer who wants an inspectable notebook the agent
+keeps, with undo, across IDEs on one machine, and who is content that
+every project shares it. The store is a JSON file you can read and edit,
+and there is nothing to run. It stops fitting as the store grows, since
+every write and every search hit rewrites all of it. It does not fit a
+team, a correction that must stick, or a store where removals must be
+accountable, since the agent holds every verb and two of them leave no
+trace.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Whether the duplicate guard's reach into deleted rows is intended as
+a block on re-assertion, or an accident of building the map from all
+rows.</li>
+<li>Whether committing <code>.rememb/entries.json</code> to a project
+repository is intended, since only <code>entries.db</code> is
+ignored.</li>
+<li>Whether the installer should pass <code>--project</code> for a
+project install, so the MCP server and the hooks address the same
+store.</li>
+<li>Which payload keys Cursor and Claude Code send to the Stop hook,
+which decides whether handoffs differ from one stop to the next.
+Answering that needs a run.</li>
+<li>Whether the four Anthropic-licensed skill directories reach the PyPI
+artifact. The package configuration includes them; the artifact was not
+inspected.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<ul>
+<li><strong>Storage and schema:</strong>
+<code>src/rememb/storage/base.py</code>,
+<code>src/rememb/storage/json_backend.py</code>,
+<code>src/rememb/storage/sqlite_backend.py</code>,
+<code>src/rememb/storage/locking.py</code>,
+<code>src/rememb/helpers.py</code>,
+<code>src/rememb/config.py</code>.</li>
+<li><strong>Write, update, delete, restore:</strong>
+<code>src/rememb/store/crud.py</code>.</li>
+<li><strong>Retrieval:</strong> <code>src/rememb/store/crud.py</code>
+(<code>_keyword_search</code>, <code>search_entries</code>,
+<code>read_entries_page</code>).</li>
+<li><strong>Context injection and capture:</strong>
+<code>src/rememb/hooks.py</code>.</li>
+<li><strong>MCP:</strong> <code>src/rememb/mcp_server.py</code>,
+<code>src/rememb/mcp_stores.py</code>.</li>
+<li><strong>Install and rules:</strong>
+<code>src/rememb/install.py</code>,
+<code>src/rememb/agent_rules.py</code>.</li>
+<li><strong>Web UI:</strong> <code>src/rememb/web/app.py</code>,
+<code>src/rememb/web/deps.py</code>,
+<code>src/rememb/web/routes/entries.py</code>,
+<code>src/rememb/web/routes/system.py</code>,
+<code>src/rememb/static/app.js</code> (API calls only).</li>
+<li><strong>CLI and paths:</strong> <code>src/rememb/cli.py</code>,
+<code>src/rememb/utils.py</code>.</li>
+<li><strong>Tests:</strong> <code>tests/test_store.py</code>,
+<code>tests/test_mcp_server.py</code>, <code>tests/test_hooks.py</code>,
+<code>tests/test_web.py</code>, <code>tests/test_storage.py</code>;
+headers and test names of the other four files.</li>
+</ul>
+<p>Not read: the bundled skills under <code>src/rememb_skills</code>
+beyond their <code>LICENSE.txt</code> files and the <code>rememb</code>
+skill's opening, the web UI's rendering code, <code>CHANGELOG.md</code>
+and <code>MCP_TOOLS.md</code>.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -i -E 'tombstone|rejected|denylist|blocklist' -- src/rememb tests</code>
+— one hit, the test name
+<code>test_duplicate_post_tool_is_rejected</code> at
+<code>tests/test_hooks.py:77</code>; control
+<code>git grep -c -E 'deleted_at' -- src/rememb/store/crud.py</code> —
+7.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|valid_until|event_time|bitemporal|as_of' -- src/rememb tests</code>
+— no match; control
+<code>git grep -c -E 'created_at' -- src/rememb/store/crud.py</code> —
+8.</li>
+<li><code>git grep -n -i -E 'candidate|verified|trust|confidence|pending|status' -- src/rememb/store src/rememb/storage src/rememb/mcp_server.py</code>
+— three hits, all <code>_batch_status_lines</code> in
+<code>src/rememb/mcp_server.py</code>; control
+<code>git grep -c -E '"version"' -- src/rememb/store/crud.py</code> —
+8.</li>
+<li><code>git grep -n -i -E 'project_id|user_id|tenant|namespace|agent_id|scope' -- src/rememb/store src/rememb/storage</code>
+— no match; control
+<code>git grep -c -E 'section' -- src/rememb/store/crud.py</code> —
+131.</li>
+<li><code>git grep -n -i -E 'audit|event_log|events' -- src/rememb</code>
+— hits only <code>HOOK_EVENTS</code>, <code>CURSOR_HOOK_EVENTS</code>,
+<code>CLAUDE_HOOK_EVENTS</code> and the installer's hook mutation;
+control
+<code>git grep -c -E 'history' -- src/rememb/store/crud.py</code> —
+10.</li>
+<li><code>git grep -n -i -E 'approve|approval|review|pending' -- src/rememb</code>
+— rule and tool-description text asking the model to review
+near-duplicates, the hook's <code>pending</code> payload key, the
+installer's change list and UI previews; no state; control
+<code>git grep -c -i 'confirm' -- src/rememb/mcp_server.py</code> —
+7.</li>
+<li><code>git grep -n -E '_is_deleted_entry|_deleted_at\(' -- src/rememb/store/crud.py</code>
+— definitions at 384-390 and uses at 435, 844, 865, 1138, 1159, 1219 and
+1231; none inside <code>consolidate_entries</code> at 696-812 or the
+duplicate map at 520-537.</li>
+<li><code>git grep -n -E '(^|[^_a-z])init\(' -- src/rememb</code> — the
+definition at <code>src/rememb/store/crud.py:563</code> and one caller,
+<code>src/rememb/mcp_stores.py:113</code>;
+<code>ensure_global_root</code> receives <code>init</code> as an
+argument; control
+<code>git grep -n '@app.command' -- src/rememb/cli.py</code> — three
+commands, <code>mcp</code>, <code>hook</code> and
+<code>install</code>.</li>
+<li><code>git grep -n -E 'embedding|vector|faiss|chroma' -- src/rememb</code>
+— no match; control
+<code>git grep -c -E '_keyword_search' -- src/rememb/store/crud.py</code>
+— 2.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|doi\.org|CITATION' -- . ':!src/rememb_skills'</code>
+— no match; control <code>git grep -c -i 'mcp' -- README.md</code> —
+30.</li>
+<li><code>git grep -n -i -E 'renamed|formerly|previously known' -- README.md CHANGELOG.md</code>
+— no match; <code>git log --oneline</code> lists <code>22bcba7</code>,
+<em>"rename project from memdir to rememb"</em>, dated 11 April
+2026.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/LuizEduPP/Rememb/commit/f4e2413b1dc60c6ef72867b1caa63ddcb657746f"><code class="commit-id" title="f4e2413b1dc60c6ef72867b1caa63ddcb657746f">f4e2413b…</code></a>
+— first report, at the head of <code>main</code>, a merge of pull
+request 29 dated 15 November 2026, 13 commits after tag
+<code>v0.4.19</code>. One mark, <code>negative_eval</code>, on
+soft-deleted entries (<a href="#10-tests-evals-and-benchmarks">section
+10</a>); <code>tombstone</code>, <code>audit_log</code> and
+<code>scope_enforced</code> are withheld with reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: one auto-run surface, <code>server.json</code>; one build-time
+execution point, <code>tests/conftest.py</code>; six unpinned surfaces,
+five of them under <code>src/rememb_skills</code>. Read only; nothing
+installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
