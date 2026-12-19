@@ -1733,6 +1733,18 @@ file is opened except in append mode. A correction line records what and
 when and no actor, and <code>project remove</code> leaves both logs in
 place, so the record cannot be pruned short of editing the file
 (<code>src/agentnavi/registry.py:104-113</code>).</p>
+<p><a href="../../systems/legends-empire/">legends-empire</a> records
+one directory per operation and keeps the bytes each one replaced.
+<code>apply_bundle</code> writes <code>bundle.json</code>, a journal of
+every path's original and new SHA-256 with the operation type and
+approval hash, <code>backups/</code> of the prior content, and
+<code>changed-paths.json</code> at commit; a reused operation id with a
+different bundle is refused, and no product code removes a completed
+record (<code>claude_empire/transaction.py:4050-4114</code>,
+<code>:5038-5042</code>, <code>:5163-5275</code>). The journal file is
+rewritten as the state advances, it names no actor, and an edit made in
+Obsidian never reaches it. Because no mode deletes a note, every
+superseded version stays in the backups, which nothing prunes.</p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Mutation and audit event commit or roll back together.</li>

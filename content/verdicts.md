@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1086 reports.**
+**This page covers all 1087 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10184,3 +10184,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: Apache-2.0, no rider; 81,007 lines of Python in the core and 14,760 across six packages; 2,902 test functions run by CI on three operating systems with a live PostgreSQL job; one principal author over three months, at 0.1.2 and labelled alpha.
 - Study when: a host owns identity, can register its predicates and source authorities, and would rather answer "unknown" than serve the wrong one of two facts.
 - Do not copy when: the agent itself is meant to curate its memory over MCP, a person must review pending facts in an interface, or forgetting must leave an append-only record of what was believed before.
+
+### [`legends-empire`](../systems/legends-empire/)
+- Best idea: **every write is pinned to the hash its draft was made against.** A bundle's creates and replaces each carry the target's expected prior SHA-256, re-checked under a vault lock after the file is backed up, so a person's concurrent edit in Obsidian turns the agent's write into a clean refusal and an interrupted one rolls back from the journal (`claude_empire/transaction.py:3587-3858`, `:4433-4504`).
+- Second idea: frontmatter facts carry a stored certification, and `ontology need` turns draft, stale, conflict and missing into distinct exit codes a script can refuse on; evidence-certified facts fall to stale when their hash-pinned source changes (`claude_empire/ontology.py:668-765`, `:1061-1150`).
+- Biggest risk: **review is a digest handed to the requester.** `transaction inspect` and `ontology certify` print the approval hash to the same caller that passes it to `apply`, and the owner digest a certification pins is any in-vault note, so the agent can certify its own facts (`claude_empire/cli.py:79-110`, `:552-557`, `claude_empire/ontology_grammar.py:1133-1192`).
+- Second risk: no bundle mode deletes a note, and every replace keeps the prior bytes under `.vault-meta/transactions/<id>/backups/` with no prune path, so a fact removed from the vault stays on disk; BM25 search ignores fact state and note status (`claude_empire/transaction.py:3720-3723`, `scripts/retrieve.py:300-327`).
+- Most reusable component: `apply_bundle` with `_prepare_writes` and `_restore_journal`, a standard-library transaction engine over a plain directory that locks, journals, backs up, writes atomically and recovers (`claude_empire/transaction.py:4915-5276`).
+- Maturity impression: MIT, no rider, upstream and fork copyright split across `LICENSE` and `NOTICE`. 27,606 lines of Python in the core, 886 test functions in 63 Python files run by CI on Linux and macOS for Python 3.11 to 3.14 and a subset on Windows; 101 commits by three author names over three months, version 0.4.4. No benchmark result committed. No paper.
+- Study when: one person wants a coding agent to keep a Markdown vault they also edit by hand, and losing a hand edit is the failure that matters most.
+- Do not copy when: the agent must be unable to approve or certify its own writes, several users share the vault, or a removed fact must be gone from disk.

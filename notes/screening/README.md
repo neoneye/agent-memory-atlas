@@ -9,7 +9,7 @@ A finding is a place execution can happen, not an accusation. Most are ordinary.
 The point is that the surface is now written down instead of discovered by
 typing `npm install`.
 
-**Progress: 1085 of 1086 screened at the report's current pin.**
+**Progress: 1086 of 1087 screened at the report's current pin.**
 
 0 further record(s) describe a revision the report has since moved
 off, and 1 report(s) have no record at all.
@@ -17,9 +17,9 @@ Neither counts as screened.
 
 | Result | Count |
 | --- | ---: |
-| Repositories with an auto-run surface (`RUNS`) | 528 |
+| Repositories with an auto-run surface (`RUNS`) | 529 |
 | Repositories with a dependency surface inside the cooldown (`FRESH`) | 478 |
-| Repositories with build-time execution (`EXEC`) | 770 |
+| Repositories with build-time execution (`EXEC`) | 771 |
 | Repositories where the screen saw nothing (`NOTHING SCANNED`) | 11 |
 | Repositories that could not be screened | 0 |
 
@@ -271,6 +271,7 @@ These execute without a command being typed. Read before opening the tree.
 | [`langchain`](../../content/systems/langchain.md) | `.devcontainer/devcontainer.json`, `.mcp.json`, `.vscode/settings.json` |
 | [`lcm-x`](../../content/systems/lcm-x.md) | `adapters/claude-code/.claude-plugin/plugin.json`, `adapters/claude-code/.mcp.json`, `adapters/claude-code/hooks/`, `adapters/claude-code/hooks/hooks.json` |
 | [`leankg`](../../content/systems/leankg.md) | `.claude-plugin/` |
+| [`legends-empire`](../../content/systems/legends-empire.md) | `.github/copilot-instructions.md`, `hooks/`, `hooks/hooks.json` |
 | [`leteo`](../../content/systems/leteo.md) | `.claude-plugin/`, `plugin/claude-code/.claude-plugin/plugin.json`, `plugin/claude-code/.mcp.json`, `plugin/claude-code/hooks/`, `plugin/claude-code/hooks/hooks.json`, `plugin/zcode/.mcp.json`, `plugin/zcode/hooks/`, `plugin/zcode/hooks/hooks.json` |
 | [`light-mem`](../../content/systems/light-mem.md) | `.claude-plugin/`, `.claude/settings.json`, `.github/copilot-instructions.md` |
 | [`lindahaviv-second-brain`](../../content/systems/lindahaviv-second-brain.md) | `.claude/settings.json` |

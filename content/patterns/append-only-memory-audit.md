@@ -682,6 +682,9 @@ outlives a person erasure in a table the erasure cannot change.
 
 [AgentNavi](../../systems/agentnavi/) makes its two logs the source of truth and the database the copy. Every task write and every human correction appends a JSON line with an event id and a project snapshot, fsynced by default, before the SQLite transaction opens, and replay by event id rebuilds a deleted database (`src/agentnavi/eventlog.py:113-143`, `src/agentnavi/semantic_overlays.py:96-120`, `tests/test_replay_benchmark_semantics.py:152-186`). Neither file is opened except in append mode. A correction line records what and when and no actor, and `project remove` leaves both logs in place, so the record cannot be pruned short of editing the file (`src/agentnavi/registry.py:104-113`).
 
+
+[legends-empire](../../systems/legends-empire/) records one directory per operation and keeps the bytes each one replaced. `apply_bundle` writes `bundle.json`, a journal of every path's original and new SHA-256 with the operation type and approval hash, `backups/` of the prior content, and `changed-paths.json` at commit; a reused operation id with a different bundle is refused, and no product code removes a completed record (`claude_empire/transaction.py:4050-4114`, `:5038-5042`, `:5163-5275`). The journal file is rewritten as the state advances, it names no actor, and an edit made in Obsidian never reaches it. Because no mode deletes a note, every superseded version stays in the backups, which nothing prunes.
+
 ## Tests to require
 
 - Mutation and audit event commit or roll back together.

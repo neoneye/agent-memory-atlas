@@ -1142,6 +1142,23 @@ gate on the agent's surface is a new pin, which needs a quote the prompt
 hook witnessed (<code>thor2/mcp/src/pins.rs:59-70</code>); a pin that
 stands passes at the first branch (<code>pins.rs:51-53</code>), so its
 text is revised without the owner.</p>
+<p><a href="../../systems/legends-empire/">legends-empire</a> makes the
+gateway a transaction engine and the operation type its authority
+boundary. Every product write is a bundle of creates and replaces, each
+pinned to the target's expected prior hash; <code>save</code>,
+<code>markdown</code> and <code>generic</code> may touch only
+<code>wiki/</code>, <code>capture</code> may only create
+content-addressed <code>.raw/captured/</code> files, and journals and
+indexes are reserved from every bundle
+(<code>claude_empire/transaction.py:80-114</code>,
+<code>:3363-3491</code>). <code>apply_bundle</code> re-checks every hash
+under a vault lock, journals and backs up before the first write, and
+rolls back on failure
+(<code>claude_empire/transaction.py:4915-5276</code>). The gap is who
+approves: <code>inspect</code> prints the approval hash to the caller
+that later passes it to <code>apply</code>
+(<code>claude_empire/cli.py:79-110</code>). <strong>A plan digest binds
+an approval to bytes; it does not say who approved them.</strong></p>
 <h2 id="tests-to-require">Tests to require</h2>
 <ul>
 <li>Exercise every adapter against the same invariant suite.</li>

@@ -397,6 +397,9 @@ rule is not, so a turn driven by connector content can add one, labelled
 
 [THOR](../../systems/thor-memory-bible-for-ai/) refuses at the gateway what the read path could never serve. `remember` and `revise` run a shape gate, a near-duplicate check against live items, a capacity check that refuses a binding which can never win one of four slots, and a trial that decides whether the item's check refuses a bad form, before `append_created_unless_live` or `append_mutate_checked` writes (`thor2/mcp/src/tools_declare.rs:6-40`, `thor2/model/src/store/declare.rs:174`, `:228`, `thor2/CONTRACT.md` R1). A stale parent comes back as a typed `MutateConflict` carrying the current heads. The one owner gate on the agent's surface is a new pin, which needs a quote the prompt hook witnessed (`thor2/mcp/src/pins.rs:59-70`); a pin that stands passes at the first branch (`pins.rs:51-53`), so its text is revised without the owner.
 
+
+[legends-empire](../../systems/legends-empire/) makes the gateway a transaction engine and the operation type its authority boundary. Every product write is a bundle of creates and replaces, each pinned to the target's expected prior hash; `save`, `markdown` and `generic` may touch only `wiki/`, `capture` may only create content-addressed `.raw/captured/` files, and journals and indexes are reserved from every bundle (`claude_empire/transaction.py:80-114`, `:3363-3491`). `apply_bundle` re-checks every hash under a vault lock, journals and backs up before the first write, and rolls back on failure (`claude_empire/transaction.py:4915-5276`). The gap is who approves: `inspect` prints the approval hash to the caller that later passes it to `apply` (`claude_empire/cli.py:79-110`). **A plan digest binds an approval to bytes; it does not say who approved them.**
+
 ## Tests to require
 
 - Exercise every adapter against the same invariant suite.

@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A standard-library Python vault
+engine: agent-composed Markdown writes applied as hash-locked, journaled
+transactions, BM25 search, and frontmatter facts gated by
+certification.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="legends-empire — Agent Memory Atlas">
+    <meta property="og:description" content="A standard-library Python
+vault engine: agent-composed Markdown writes applied as hash-locked,
+journaled transactions, BM25 search, and frontmatter facts gated by
+certification.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="legends-empire — Agent Memory Atlas">
+    <meta name="twitter:description" content="A standard-library Python
+vault engine: agent-composed Markdown writes applied as hash-locked,
+journaled transactions, BM25 search, and frontmatter facts gated by
+certification.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>legends-empire — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "legends-empire",
+      "description": "A standard-library Python vault engine: agent-composed Markdown writes applied as hash-locked, journaled transactions, BM25 search, and frontmatter facts gated by certification.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">A Markdown vault an agent writes only
+through hash-locked, journaled transactions, with frontmatter facts that
+stay draft until a bundle certifies them</p>
+          <h1>legends-empire</h1>
+          <p class="document-deck">A standard-library Python vault
+engine: agent-composed Markdown writes applied as hash-locked, journaled
+transactions, BM25 search, and frontmatter facts gated by
+certification.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/avalonreset/legends-empire">
+              <span>Source</span>
+              <strong>avalonreset/legends-empire</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/avalonreset/legends-empire/commit/93d24a513004c67f90394bd4a4aae2f472f9e745" title="93d24a513004c67f90394bd4a4aae2f472f9e745">
+              <span>Analyzed revision</span>
+              <code>93d24a51…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/avalonreset--legends-empire" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>avalonreset--legends-empire</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE with the copyright line of the claude-obsidian upstream,
+NOTICE naming the fork's author, agreeing with CITATION.cff and the
+marketplace manifest; no third-party runtime code; no
+rider</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>27,606
+lines of Python in 32 files under claude_empire, 4,294 in 18 files under
+legends_vault_steward and 6,612 in 19 files under scripts; 27,997 lines
+of tests in 67 files plus fixtures</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>101
+commits from 5 September to 10 December 2026, 63 by Benjamin Samar and
+38 under avalonreset or Avalon Reset; version 0.4.4, tagged v0.4.4 on 2
+December 2026, three README and funding commits before the
+pin</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>886
+test functions in 63 Python test files plus 4 shell test scripts, each
+file run in isolation by make test; test.yml runs make test on Ubuntu
+and macOS for Python 3.11 to 3.14 on pushes and pull requests to main,
+and a 24-file subset on Windows</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>3</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>legends-empire is a fork of <code>claude-obsidian</code> that turns a
+folder of Markdown into a vault a coding agent writes through one
+engine. The agent drafts a JSON bundle of whole-file creates and
+replaces, each pinned to the file's expected prior SHA-256. The engine
+locks the vault, journals the plan, backs up every file it replaces,
+writes atomically and rolls back on any failure. The notable part is
+that engine, and the fact layer built on it. Frontmatter facts are draft
+until a bundle lists them as owner- or evidence-certified, and
+<code>ontology need</code> refuses a draft, stale or conflicting fact
+with a distinct exit code. The weak part is that nothing in the code
+separates the agent from the person. The approval hash comes back from
+the command the agent runs, so review is a convention. No mode deletes a
+note, and every replaced version stays in the transaction store.</p>
+<p><strong>Licence.</strong> The MIT grant in <code>LICENSE</code> names
+only the upstream author, <code>AgriciDaniel (AI Marketing Hub)</code>,
+and the fork's own copyright sits in a separate <code>NOTICE</code>, so
+a redistributor needs both files. No rider restricts analysis, the
+package bundles no third-party runtime code, and the GPL-2.0 CSS
+snippets <code>ATTRIBUTION.md</code> lists are not in the tree.</p>
+<p>The core is standard-library Python 3.11 with no runtime dependency.
+Retrieval is a pure-Python BM25 index over paragraph chunks of wiki
+pages, optionally reranked by a local Ollama embedding model, and an
+LLM-written chunk prefix is available only behind
+<code>--allow-egress</code>. A large share of the tree serves the
+separate AI Marketing Hub Home layout and the release pipeline; neither
+was read in depth. <code>CITATION.cff</code> describes the software and
+no paper is cited.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>The vault is the memory and the agent is the only author the code
+expects. A <strong>note</strong> is a Markdown file under
+<code>wiki/</code> with flat frontmatter. A <strong>source</strong> is a
+byte-exact capture under <code>.raw/captured/</code>, named by its
+SHA-256 and never replaced
+(<code>claude_empire/transaction.py:3729-3737</code>). Between them sit
+two JSON ledgers: a source ledger with a review status per source, and a
+claim ledger with an assessment per falsifiable claim
+(<code>claude_empire/ledgers.py:39-48</code>).</p>
+<p>A note becomes a belief in one of two ways, and they are not
+connected. The first is by being in the vault: search returns any
+current wiki chunk, whatever the note's <code>status</code> says. The
+second is through the <strong>ontology</strong>. A note with
+<code>entity_id</code> or <code>about</code> contributes
+<code>fact.&lt;field&gt;</code> keys, and each key's state is derived on
+index from two frontmatter lists
+(<code>claude_empire/ontology.py:668-765</code>):</p>
+<pre class="text"><code>fact.x present, in no list               -&gt; draft
+fact.x in certified_owner                -&gt; certified-owner    (stale once review_after passes)
+fact.x in certified_evidence             -&gt; certified-evidence (stale if the evidence hash fails)
+two notes disagree, no certified primary -&gt; conflict
+certified primary disagrees with others  -&gt; others marked superseded in the index</code></pre>
+<p>A fact stops being one when its note is replaced without it. Nothing
+retracts a whole note: the engine has no delete mode, and the only
+removal in the product is rollback of a file the failed transaction
+itself created (<code>claude_empire/transaction.py:3720-3723</code>,
+<code>:4472-4483</code>).</p>
+<p>The claim ledger is a second, stricter vocabulary. An
+<code>accepted</code> claim needs a review date and fresh, active,
+non-synthetic support; a high-risk one needs two independent sources; a
+contradicted one needs <code>contested</code> or adjudication notes
+(<code>claude_empire/ledgers.py:1094-1166</code>). Those rules run when
+a transaction writes the ledger and when lint reads it. No retrieval or
+injection path reads an assessment.</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Every product write is a hash-pinned bundle the agent drafts; certification state lives in frontmatter and only the need gate reads it</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Every product write is a hash-pinned bundle the agent drafts; certification state lives in frontmatter and only the need gate reads it
+flowchart TD
+  agent[&quot;Agent drafts bundle:&lt;br/&gt;create or replace,&lt;br/&gt;expected prior hash&quot;]
+  agent --&gt; inspect[&quot;transaction inspect:&lt;br/&gt;validate, return&lt;br/&gt;approval_sha256&quot;]
+  inspect --&gt;|&quot;hash returned&lt;br/&gt;to the same caller&quot;| apply[&quot;transaction apply&lt;br/&gt;--approved-plan-sha256&quot;]
+  apply --&gt; lock[&quot;MutationLock on vault;&lt;br/&gt;re-check every hash&quot;]
+  lock --&gt; journal[&quot;bundle.json, journal.json,&lt;br/&gt;backups/ of old bytes&quot;]
+  journal --&gt; write[&quot;atomic writes;&lt;br/&gt;rollback on failure&quot;]
+  write --&gt; result[&quot;changed-paths.json:&lt;br/&gt;record of the operation&quot;]
+  write --&gt; notes[&quot;wiki/ notes with&lt;br/&gt;fact.* frontmatter&quot;]
+  write --&gt; raw[&quot;.raw/ captures:&lt;br/&gt;create-only&quot;]
+  notes --&gt; index[&quot;ontology index:&lt;br/&gt;draft, certified,&lt;br/&gt;stale, conflict&quot;]
+  index --&gt; need{&quot;ontology need&quot;}
+  need --&gt;|&quot;certified&quot;| ok[&quot;exit 0&quot;]
+  need --&gt;|&quot;draft, stale,&lt;br/&gt;conflict, missing&quot;| refuse[&quot;exit 10 to 13,&lt;br/&gt;ok false&quot;]
+  notes --&gt; chunks[&quot;chunks with&lt;br/&gt;page_body_hash&quot;]
+  chunks --&gt; bm25[&quot;BM25 query&quot;]
+  bm25 --&gt; cur{&quot;page hash&lt;br/&gt;matches disk?&quot;}
+  cur --&gt;|&quot;no&quot;| drop[&quot;skipped as stale&quot;]
+  cur --&gt;|&quot;yes&quot;| hits[&quot;hits, optional&lt;br/&gt;Ollama rerank&quot;]
+  notes --&gt; hot[&quot;wiki/hot.md&quot;]
+  hot --&gt;|&quot;only with&lt;br/&gt;env opt-in&quot;| ctx[&quot;SessionStart context,&lt;br/&gt;labelled data&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p>Three Python packages and a scripts directory.
+<code>claude_empire</code> is the core: the CLI, the transaction engine,
+capture, ledgers, the ontology, lint, checkpoint, hooks and the Home
+adapter. <code>legends_vault_steward</code> is a read-only audit tool
+for links, freshness and agent entry files. <code>scripts/</code> holds
+the retrieval pipeline (<code>contextual-prefix.py</code>,
+<code>bm25-index.py</code>, <code>rerank.py</code>,
+<code>retrieve.py</code>) and shell wrappers.
+<code>scripts/claude-empire.py</code> puts the repository root on
+<code>sys.path</code> and calls <code>claude_empire.cli.main</code>
+(<code>scripts/claude-empire.py:11-17</code>).</p>
+<p><strong>Vault selection.</strong> An explicit <code>--vault</code>,
+then <code>CLAUDE_EMPIRE_VAULT</code>, then the nearest
+<code>.claude-empire.json</code>
+(<code>claude_empire/paths.py:364-406</code>). Every command refuses the
+product checkout itself as a vault.</p>
+<p><strong>Transaction engine.</strong> <code>apply_bundle</code> is the
+one write primitive. It loads the bundle, checks a supplied approval
+hash against a fresh inspection, takes the vault's
+<code>MutationLock</code>, recovers any interrupted operation, prepares
+writes, journals them and applies them
+(<code>claude_empire/transaction.py:4915-5276</code>). The lock is a
+directory with an owner file, a random token and a one-hour stale
+threshold (<code>claude_empire/transaction.py:1705-1735</code>). Writes
+go through directory file descriptors so a symlink swap mid-operation is
+refused; Windows gets a separate confined-handle implementation in
+<code>claude_empire/windows_fs.py</code>, which was not read.</p>
+<p><strong>Operation types as write domains.</strong> Nineteen operation
+types exist (<code>claude_empire/transaction.py:55-75</code>).
+<code>save</code>, <code>lint-fix</code>, <code>markdown</code> and
+<code>generic</code> may write only under <code>wiki/</code>;
+<code>ingest</code> and <code>autoresearch</code> may also create under
+<code>.raw/</code>; <code>capture</code> may only create
+<code>.raw/captured/&lt;sha&gt;</code> files; <code>ontology</code> may
+only replace existing Markdown notes inside the ontology roots
+(<code>claude_empire/transaction.py:3363-3491</code>). Journals, locks,
+indexes and the capture queue are reserved from every bundle
+(<code>claude_empire/transaction.py:80-103</code>).</p>
+<p><strong>Retrieval scripts.</strong> <code>contextual-prefix.py</code>
+chunks wiki pages into <code>.vault-meta/chunks/</code>,
+<code>bm25-index.py</code> builds a JSON inverted index with k1 1.5 and
+b 0.75 (<code>scripts/bm25-index.py:121-122</code>), and
+<code>retrieve.py</code> queries it and calls <code>rerank.py</code>.
+The CLI has no <code>search</code> subcommand, although the README's
+reference table lists one; the scripts are run directly.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p>Nothing has to run. The store is a directory of Markdown and JSON
+that Obsidian or any editor opens, and the core needs only Python 3.11.
+No API key is needed to store or search. Rerank needs a local Ollama
+with an embedding model installed by the user, and a URL off localhost
+is refused unless <code>--allow-remote-ollama</code> is passed
+(<code>scripts/rerank.py:125-126</code>, <code>:339-354</code>). LLM
+chunk prefixes call the Anthropic API or <code>claude -p</code> only
+with <code>--allow-egress</code>; otherwise a synthetic prefix from
+frontmatter and the first paragraph is used
+(<code>scripts/contextual-prefix.py:721-740</code>).</p>
+<p>The documented install goes through the separate
+<code>cto-legends</code> router, which this report did not read.
+<code>.vault-meta/</code> is in the vault template's
+<code>.gitignore</code>, so journals and backups never enter a
+checkpoint commit (<code>templates/vault/.gitignore:1-2</code>). A
+person can repair the vault by hand; an edit made that way is outside
+the engine, and the next bundle that targets the file fails its
+expected-hash check.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Write.</strong> The agent writes a bundle
+(<code>schema</code>, <code>operation_id</code>,
+<code>operation_type</code>, <code>expected_hashes</code>,
+<code>writes</code>), runs <code>transaction inspect</code> and then
+<code>transaction apply</code> with the printed hash
+(<code>claude_empire/cli.py:189-205</code>, <code>:227-231</code>).
+<code>_prepare_writes</code> requires an expected hash for every write,
+accepts only <code>create</code> or <code>replace</code>, refuses a
+replace of a raw payload, verifies a declared content hash, and compares
+the current file with the expected hash twice, before and after reading
+it into a backup (<code>claude_empire/transaction.py:3587-3858</code>).
+The approval hash binds the vault path, the vault directory's identity,
+the expanded bundle and every prepared write's bytes and mode
+(<code>claude_empire/transaction.py:1337-1359</code>).</p>
+<p><strong>Apply.</strong> Under the lock, a prior completed operation
+with the same id and bundle is returned as is, and one with another
+bundle raises <code>OPERATION_ID_REUSED</code>
+(<code>claude_empire/transaction.py:5038-5042</code>). Otherwise the
+engine writes <code>bundle.json</code>, then <code>journal.json</code>
+in state <code>prepared</code> and then <code>applying</code>, re-checks
+hash, mode and permissions per file, writes atomically and appends each
+path to <code>applied</code>
+(<code>claude_empire/transaction.py:5163-5224</code>). A failure
+restores backups in reverse order and deletes files the operation
+created (<code>claude_empire/transaction.py:4433-4504</code>). Success
+writes <code>changed-paths.json</code> and sets the journal to
+<code>complete</code>
+(<code>claude_empire/transaction.py:5271-5275</code>).</p>
+<p><strong>Ingest metadata.</strong> <code>address_requests</code> and
+<code>source_manifest_updates</code> are expanded inside the lock into
+ordinary writes of page frontmatter, the address counter and
+<code>.raw/.manifest.json</code>, so all three share the operation's
+journal (<code>claude_empire/transaction.py:3062-3110</code>,
+<code>:2972-3012</code>).</p>
+<p><strong>Capture.</strong> <code>capture plan</code> hashes inbox
+files and plans <code>.raw/captured/&lt;sha&gt;.&lt;ext&gt;</code>; an
+existing capture with the same hash is reused and one with different
+bytes is a conflict (<code>claude_empire/capture.py:869-965</code>).
+<code>capture apply</code> turns the plan into a <code>capture</code>
+bundle behind the same approval
+(<code>claude_empire/cli.py:628-670</code>). Capture fills no ledger:
+source records are the agent's to write.</p>
+<p><strong>Retrieval.</strong> <code>retrieve.py</code> queries BM25 for
+20 candidates, loads each chunk, and keeps it only if its chunk id,
+chunk hash and page hash all match and the page on disk still hashes to
+the recorded value (<code>scripts/retrieve.py:191-223</code>,
+<code>:300-327</code>). Survivors go to rerank or straight through, are
+deduplicated by page and cut to five
+(<code>scripts/retrieve.py:329-363</code>).</p>
+<p><strong>Ontology.</strong> <code>ontology index</code> walks the
+roots, <code>wiki/</code> by default, and writes
+<code>.vault-meta/ontology/index.json</code>
+(<code>claude_empire/ontology.py:439-897</code>,
+<code>claude_empire/ontology_grammar.py:56-60</code>).
+<code>resolve</code>, <code>need</code> and <code>ask</code> read it.
+<code>propose</code> and <code>certify</code> write bundle files under
+<code>.vault-meta/ontology/bundles/</code> for
+<code>transaction apply</code>.</p>
+<p><strong>Context injection.</strong> The SessionStart hook prints
+<code>wiki/hot.md</code>, capped at 32 KiB, inside a
+<code>claude-empire-context</code> envelope marked
+<code>trust="local-data"</code> and <code>instructions="never"</code>,
+and only when <code>CLAUDE_EMPIRE_SESSION_CONTEXT=1</code>
+(<code>claude_empire/hook_adapter.py:29-34</code>,
+<code>:177-219</code>). The Stop hook reports locks and journals in
+<code>prepared</code>, <code>applying</code> or
+<code>rollback-failed</code>
+(<code>claude_empire/hook_adapter.py:222-324</code>). Neither
+writes.</p>
+<p><strong>Checkpoint.</strong>
+<code>checkpoint &lt;operation-id&gt;</code> reads that operation's
+<code>changed-paths.json</code> and commits exactly those paths through
+a temporary Git index
+(<code>claude_empire/checkpoint.py:650-670</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p><strong>Notes.</strong> <code>WIKI.md</code> documents the
+frontmatter (<code>type</code>, <code>title</code>, <code>status</code>,
+<code>created</code>, <code>updated</code>, <code>tags</code>, optional
+<code>aliases</code> and <code>address</code>) and a page-type
+vocabulary declared in <code>claude_empire/page_schema.py</code>. The
+engine checks only that a Markdown write's frontmatter fence is
+terminated (<code>claude_empire/transaction.py:3317-3333</code>).</p>
+<p><strong>Ontology keys.</strong> <code>entity_id</code> names a
+primary note and <code>about</code> attaches a secondary one. Facts are
+<code>fact.&lt;field&gt;</code> scalars, at most 40 per note, with
+<code>evidence.&lt;field&gt;</code> locators of three shapes:
+<code>raw:sha256:&lt;hex&gt;</code>,
+<code>bank:&lt;workspace&gt;/&lt;id&gt;</code> and
+<code>note:[[Target]]#&lt;heading&gt;</code>
+(<code>claude_empire/ontology.py:87-116</code>).
+<code>certified_owner</code> and <code>certified_evidence</code> list
+fact keys; <code>certified_on</code> and <code>review_after</code> are
+dates. An <code>ontology</code> bundle may change only these keys and
+must keep every other frontmatter block, the BOM, the newline style and
+the body bytes identical
+(<code>claude_empire/ontology_grammar.py:1322-1363</code>).</p>
+<p><strong>Ledgers.</strong> Sources carry origin kind and locator,
+content hash, authority, independence key, <code>retrieved_at</code>,
+<code>ingested_at</code>, <code>refresh_due</code> and
+<code>review_status</code> of <code>unreviewed</code>,
+<code>active</code>, <code>superseded</code> or <code>rejected</code>.
+Claims carry text, location path and anchor, risk, assessment,
+confidence, <code>reviewed_at</code>, <code>supersedes</code> and
+evidence items with <code>supports</code>, <code>contradicts</code> or
+<code>context</code> (<code>claude_empire/ledgers.py:25-49</code>,
+<code>:901-1166</code>).</p>
+<p><strong>Temporal fields.</strong> Every date in the model is a
+recording, review or refresh date. Nothing records when a fact held in
+the world, so a corrected value replaces the old one in the note; the
+old bytes survive only in the operation's <code>backups/</code>.</p>
+<p><strong>Scope.</strong> None on any record. A vault is one directory
+and one store, and the Home adapter's <code>project_id</code> names Home
+records, not memory scope
+(<code>claude_empire/home_profile.py:255-257</code>).</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p>Retrieval is application-driven: the agent runs
+<code>retrieve.py</code> and reads the returned paths. Chunks target
+2,000 characters, split hard at 4,000 with 200 of overlap, and prefixes
+are capped at 1,000 (<code>scripts/contextual-prefix.py:34-38</code>).
+BM25 is computed in Python over the contextualized text. Rerank embeds
+the query and each candidate with <code>nomic-embed-text-v2-moe</code>
+by default, applies the Nomic task prefixes, caches embeddings keyed on
+model and scheme, and keeps BM25 order when Ollama is unreachable
+(<code>scripts/rerank.py:125-126</code>, <code>:481-486</code>).</p>
+<p>The currency check is the part to note. A chunk is used only if its
+hash chain reaches the page on disk byte for byte, so a page edited or
+deleted since the last build is skipped and counted, not served from a
+stale index (<code>scripts/retrieve.py:191-223</code>).</p>
+<p>Retrieval does not consider the note's <code>status</code>, its
+ontology state or any claim assessment. The three retrieval scripts
+mention none of them, so a note marked <code>deprecated</code> ranks
+like any other. There is no token budget beyond <code>--top</code>; the
+agent reads the whole pages it is pointed at.</p>
+<p>The ontology side is lookup, not ranking. <code>resolve</code>
+matches an id, alias or title and exits 3 when ambiguous;
+<code>ask</code> tokenizes the question and returns every fact of each
+matched entity with its state, drafts included
+(<code>claude_empire/ontology.py:1013-1060</code>,
+<code>:1153-1214</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>No model runs in the core. Writes happen when the agent decides to
+make one and composes the bundle itself. <code>WIKI.md</code> describes
+the ingest, save, fold and query contracts in prose. The product code
+builds bundles only for capture, setup, migration, mode configuration,
+knowledge packs, the Home adapter and the ontology. Parallel workers are
+told to draft only; the code enforces one writer at a time through the
+lock, not who drafts.</p>
+<p><strong>Correction</strong> is a replace with the current hash.
+<strong>Conflict with a person's edit</strong> is the case the design is
+built for: if the file changed since the bundle was drafted, apply
+raises <code>EXPECTED_HASH_MISMATCH</code> before touching anything
+(<code>claude_empire/transaction.py:3783-3787</code>).
+<strong>Deletion</strong> is absent. No bundle mode removes a file,
+capture keeps inbox files, and <code>propose_deletion</code> returns a
+<code>review-required</code> proposal with <code>execute: False</code>
+and is called only by <code>tests/test_capture.py:1219</code>
+(<code>claude_empire/capture.py:2187-2233</code>).</p>
+<p><strong>Agent-generated facts</strong> enter as draft. Certification
+needs a <code>certify</code> bundle. The owner class pins a separate
+in-vault Markdown digest by hash in <code>read_preconditions</code>. The
+evidence class re-verifies every evidence-certified key against its
+hash-pinned locator on every ontology write
+(<code>claude_empire/ontology.py:1683-1889</code>,
+<code>claude_empire/ontology_grammar.py:1133-1182</code>,
+<code>:1238-1320</code>). Editing a value while it is owner-certified,
+or extending its <code>review_after</code>, requires the certification
+block again
+(<code>claude_empire/ontology_grammar.py:907-929</code>).</p>
+<p><strong>Noisy or injected input.</strong> Secret-like values in
+titles, aliases, facts and <code>fact_source</code> are redacted from
+the index or refused in an ontology bundle
+(<code>claude_empire/ontology.py:556-579</code>). Retrieved and injected
+text is framed as data. Nothing screens the prose of a note.</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>The write path is synchronous and local: hashing, a lock and fsynced
+writes, bounded at 150 writes and 128 MiB per operation
+(<code>claude_empire/transaction.py:163-165</code>). A new note is
+searchable only after the agent re-runs the chunker and
+<code>bm25-index.py build</code>, which rebuilds the whole index each
+time (<code>scripts/bm25-index.py:41</code>). The ontology index is
+rebuilt when its stat fingerprint changes. Injection is at most 32 KiB
+at session start and is off by default. No background pass reads the
+vault.</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p>The agent's surface is the CLI, reached through the
+<code>cto-legends</code> router's <code>run legends-empire --</code> or
+directly from the checkout. The vendored
+<code>skills/cto-legends/SKILL.md</code> is the only registered skill
+and routes requests for twenty-one tools, of which this module is one.
+The model has full agency: it chooses what to write, drafts the bundle,
+inspects it and applies it.</p>
+<p><code>hooks/hooks.json</code> registers a SessionStart hook for
+startup, resume, clear and compact, and a Stop hook, each with a
+five-second timeout (<code>hooks/hooks.json:3-36</code>). Both call
+<code>scripts/claude-empire.py hook</code>. The session-start hook
+refuses a vault chosen by a project's workspace config unless that vault
+is inside the project or
+<code>CLAUDE_EMPIRE_SESSION_CONTEXT_VAULT</code> names it exactly
+(<code>claude_empire/hook_adapter.py:157-174</code>).</p>
+<p>Adapting it to another agent means teaching that agent the bundle
+format and the inspect-then-apply sequence; no MCP server is in the
+tree.</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Crash safety is the strongest property.</strong> Every
+product-mediated mutation is journaled with backups before the first
+byte changes. An interrupted operation is rolled back by the next apply
+or by <code>transaction recover</code>, and the Stop hook tells the next
+session one is pending
+(<code>claude_empire/transaction.py:4626-4810</code>). The transaction
+runner includes a ten-way concurrent address test
+(<code>tests/test_transaction.py:2864</code>, called at
+<code>:2958</code>).</p>
+<p><strong>The review step is a convention.</strong>
+<code>inspect</code> prints <code>approval_sha256</code> to the caller,
+and <code>apply</code> checks that the same caller passes it back
+(<code>claude_empire/cli.py:79-110</code>). That binds approval to exact
+bytes and one vault, which stops a stale or altered plan. It does not
+stop the agent: <code>ontology certify</code> returns the approval hash
+in the output of the call that prepares the certification
+(<code>claude_empire/cli.py:552-557</code>). No code path checks for a
+terminal, a person or a second channel. <code>SECURITY.md</code> places
+an agent with the user's authority inside the trust boundary, and
+<code>docs/ontology.md</code> asks autonomous agents never to
+self-certify facts; that request is prose.</p>
+<p><strong>Human review: withheld.</strong> The owner digest a
+certification pins is any in-vault Markdown note other than the targets,
+verified by hash and not by author
+(<code>claude_empire/ontology_grammar.py:1133-1192</code>). The same
+agent can write that note, run <code>certify</code> and apply the
+result. By the rubric's one question, the agent that wrote the fact can
+also clear its review.</p>
+<p><strong>Trust state: awarded, on the ontology only.</strong> The
+state is discrete and stored in the note, and <code>need</code> refuses
+draft, stale and conflict with distinct codes
+(<code>claude_empire/ontology.py:1134-1150</code>). A certified primary
+value outranks others, which the index marks <code>superseded</code>
+(<code>claude_empire/ontology.py:806-831</code>). The mark does not
+reach the rest of the memory: BM25 search, <code>ask</code> and the hot
+cache carry no state, and <code>ask</code> returns drafts beside
+certified facts.</p>
+<p><strong>Claim assessments: the near-miss.</strong> The claim ledger's
+five-value assessment is enforced on write with real rules, and no read
+path consults it outside validation and lint
+(<code>claude_empire/lint_engine.py:987-1007</code>). It is a validated
+vocabulary for the agent to follow, as <code>WIKI.md</code>'s query
+contract asks.</p>
+<p><strong>Audit: awarded, with gaps.</strong> The per-operation record
+carries paths, prior and new hashes, the operation type and the approval
+hash, and keeps the prior bytes
+(<code>claude_empire/transaction.py:4050-4083</code>). It names no
+actor, sits in a gitignored local directory, and sees nothing done
+outside the engine, which includes every edit a person makes in
+Obsidian.</p>
+<p><strong>Privacy and deletion.</strong> A note cannot be removed
+through the product. Each replace leaves the old file in
+<code>backups/</code> and the new one in <code>bundle.json</code> under
+<code>.vault-meta/transactions/&lt;operation_id&gt;/</code>, with no
+prune path. Only an operation with no journal and no result, or a
+rolled-back one being retried, is removed
+(<code>claude_empire/transaction.py:4650-4660</code>,
+<code>:5076-5099</code>). Removing a fact from a note therefore leaves
+every version of it on disk. The chunk cache is not pruned
+automatically, though retrieval refuses stale chunks.</p>
+<p><strong>Tombstone, bitemporal, scope: withheld.</strong> No record
+keyed on a rejected value exists: a source's <code>rejected</code>
+status is an enum value read only by claim validation
+(<code>claude_empire/ledgers.py:1094-1107</code>). No field records when
+a fact held. No record carries a scope key; isolation is one directory
+per vault, which suits the stated single-user model.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I read the test sources and ran nothing: no install, build or test.
+The screen reported three auto-run surfaces and a Makefile, so the read
+was static, and no test is claimed to pass.</p>
+<p>There are 886 test functions in 63 Python files, plus four shell test
+scripts. Forty-eight files call <code>unittest.main()</code> and
+thirteen call each test from their own <code>main()</code>;
+<code>make test</code> runs every file in isolation. The suite is
+hermetic by its own rule: temporary vaults, no network, Ollama
+mocked.</p>
+<p><strong>Negative assertions.</strong></p>
+<ul>
+<li><code>test_retrieve_skips_page_deleted_after_index_build</code>
+builds a real BM25 index over one chunk, deletes its page, and asserts
+zero candidates and <code>stale_candidates_skipped == 1</code>
+(<code>tests/test_retrieve.py:980-1040</code>). The count is what makes
+it non-vacuous: an empty result alone would pass on a broken index.</li>
+<li><code>test_chunk_currency_rejects_hashless_or_malformed_legacy_records</code>
+asserts a current chunk passes before asserting three corrupted shapes
+fail (<code>tests/test_retrieve.py:1043-1078</code>).</li>
+<li><code>test_project_config_cannot_redirect_global_context_consent</code>
+asserts another vault's hot cache is not injected, then that it is with
+exact consent, then that a project-local vault is
+(<code>tests/test_hooks.py:104-158</code>). This one guards an injected
+preamble rather than a retrieval result.</li>
+</ul>
+<p><strong>State and audit.</strong>
+<code>test_need_keys_precedence</code> asserts exit 11 for a missing
+key, 13 for a stale one and 10 for a draft on one note
+(<code>tests/test_ontology.py:152-188</code>).
+<code>test_operation_id_cannot_hide_different_bundle</code> asserts the
+reuse refusal (<code>tests/test_transaction.py:1727-1742</code>).
+<code>tests/test_transaction_ontology.py</code> covers the certification
+rules by name: pinned digests, self-certification, unchanged certified
+keys, evidence pinning.</p>
+<p><strong>Benchmarks.</strong> <code>ontology bench</code> reports
+index counts and median resolve latency over the user's vault and scores
+an optional task file
+(<code>claude_empire/ontology.py:1892-1960</code>). No result file is
+committed. The README's sub-millisecond resolution and the
+contextual-retrieval gain have no committed measurement, and
+<code>scripts/contextual-prefix.py:7-9</code> says the gain needs
+evaluation per vault. <code>config/release-allowlist.json</code> names
+<code>scripts/baseline-v16.py</code> and
+<code>scripts/benchmark-runner.py</code>, which are not in the tree.</p>
+<p><strong>Missing.</strong> A retrieval test with a
+<code>deprecated</code> note, and any test of what survives in
+<code>.vault-meta/transactions</code> after a correction.</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Expected prior hash on every write.</strong> Pinning each
+target to the hash the draft was made against turns a concurrent human
+edit into a clean refusal instead of a lost update
+(<code>claude_empire/transaction.py:3783-3787</code>).</li>
+<li><strong>Approval bound to bytes and vault identity.</strong> Hashing
+the expanded plan with the vault's path and directory identity means an
+approval cannot be replayed against another vault or a changed file
+(<code>claude_empire/transaction.py:1337-1359</code>).</li>
+<li><strong>A journal written before the first byte.</strong> Backups
+plus a state field make recovery a function of what is on disk, not of
+the process that crashed.</li>
+<li><strong>A hash chain from index to page.</strong> Checking chunk,
+index and page hashes at query time makes a stale index degrade to fewer
+results, never to wrong ones
+(<code>scripts/retrieve.py:191-223</code>).</li>
+<li><strong>Distinct exit codes per epistemic state.</strong>
+<code>need</code> lets a script branch on draft, stale, conflict and
+missing without parsing prose.</li>
+<li><strong>Evidence pinned by content hash.</strong> A
+certified-evidence fact drops to stale the moment its cited capture or
+note changes.</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>An approval token handed to the requester.</strong> If
+review is the point, the hash has to reach a person by a channel the
+agent cannot read or replay.</li>
+<li><strong>A trust gate on one reader only.</strong> A state that only
+one command consults is a state the search path ignores.</li>
+<li><strong>No delete, plus full-content backups.</strong> A crash
+journal that keeps every prior version forever is a second store that
+forgetting never reaches.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>For one person who wants a coding agent to keep a Markdown vault they
+also edit by hand, and who values never losing a hand edit over
+everything else. It assumes the agent is trusted with the whole vault
+and that the person reads the plans it shows. It does not fit several
+users, an agent that must be prevented from certifying its own facts, or
+anyone who needs a removed fact gone from disk.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>How the <code>cto-legends</code> router presents plans and hashes to
+a person, and whether it holds the approval hash back from the model.
+The router is a separate repository and was not read.</li>
+<li>Whether real vaults use <code>certified_evidence</code>, given that
+every evidence change re-verifies all certified keys in the note.</li>
+<li>How large <code>.vault-meta/transactions</code> grows in a long-used
+vault, and whether a retention policy is intended.</li>
+<li>What the Home adapter's shared-root profile changes about ontology
+roots in practice; the qualified-pin files were not read.</li>
+<li>Whether the Windows confined-handle layer matches the POSIX
+guarantees; the Windows test subset was not read.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Lines</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude_empire/transaction.py</code></td>
+<td>5,276</td>
+<td>bundle schema, write domains, lock, prepare, journal, apply,
+recover</td>
+</tr>
+<tr>
+<td><code>claude_empire/cli.py</code></td>
+<td>1,800</td>
+<td>commands, approval fields, capture and ontology wiring</td>
+</tr>
+<tr>
+<td><code>claude_empire/ontology.py</code></td>
+<td>1,993</td>
+<td>index build, fact states, need, ask, propose, certify, bench</td>
+</tr>
+<tr>
+<td><code>claude_empire/ontology_grammar.py</code></td>
+<td>1,392</td>
+<td>ontology bundle rules, owner and evidence certification, roots</td>
+</tr>
+<tr>
+<td><code>claude_empire/ledgers.py</code></td>
+<td>1,365</td>
+<td>source and claim ledger schemas and validation</td>
+</tr>
+<tr>
+<td><code>claude_empire/capture.py</code></td>
+<td>2,257</td>
+<td>inbox capture, queue, deletion proposal</td>
+</tr>
+<tr>
+<td><code>claude_empire/hook_adapter.py</code></td>
+<td>370</td>
+<td>SessionStart context and Stop status</td>
+</tr>
+<tr>
+<td><code>claude_empire/checkpoint.py</code></td>
+<td>1,485</td>
+<td>Git commit of one completed operation</td>
+</tr>
+<tr>
+<td><code>claude_empire/paths.py</code></td>
+<td>416</td>
+<td>vault selection</td>
+</tr>
+<tr>
+<td><code>scripts/retrieve.py</code>, <code>bm25-index.py</code>,
+<code>rerank.py</code>, <code>contextual-prefix.py</code></td>
+<td>380, 871, 664, 1,141</td>
+<td>retrieval pipeline</td>
+</tr>
+<tr>
+<td><code>hooks/hooks.json</code></td>
+<td>37</td>
+<td>hook registration</td>
+</tr>
+<tr>
+<td><code>WIKI.md</code>, <code>docs/AGENT-RECIPE.md</code>,
+<code>docs/ontology.md</code>, <code>SECURITY.md</code></td>
+<td>260, 115, and two more</td>
+<td>contracts as prose, read as claims</td>
+</tr>
+<tr>
+<td><code>tests/test_retrieve.py</code>, <code>test_hooks.py</code>,
+<code>test_ontology.py</code>, <code>test_transaction.py</code>,
+<code>test_transaction_ontology.py</code></td>
+<td>1,334, 466, 806, 2,963, 691</td>
+<td>tests read in part</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read in part or by signature only:
+<code>claude_empire/lint_engine.py</code>, <code>vault_ops.py</code>,
+<code>knowledge.py</code>, <code>legends_vault_steward/digest.py</code>
+and <code>review.py</code>, and <code>scripts/bm25-index.py</code>
+beyond its parameters and query. Not read: the Home adapter modules
+beyond one schema line, <code>release.py</code>,
+<code>disclosure.py</code>, <code>package_validation.py</code>,
+<code>windows_fs.py</code>, <code>legacy_lock.py</code>,
+<code>research_evidence.py</code>, the steward package beyond two files,
+and most test files.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -i -E 'tombstone|denylist|blocklist|never_again|do_not_store' -- claude_empire scripts legends_vault_steward</code>
+— the <code>denylist</code> hits are the release disclosure scanner
+(<code>claude_empire/disclosure.py</code>, <code>release.py</code>,
+<code>cli.py</code>), plus one comment in
+<code>claude_empire/capture.py</code>; control
+<code>git grep -c -E 'SOURCE_STATUSES' -- claude_empire/ledgers.py</code>
+— 2.</li>
+<li><code>git grep -n -w -e rejected -e superseded -- '*.py' ':!tests'</code>
+— the source status enum in <code>claude_empire/ledgers.py</code>, the
+index's <code>superseded</code> label in
+<code>claude_empire/ontology.py</code>, and release and steward error
+strings; no reader of a rejected source outside claim validation.</li>
+<li><code>git grep -n -i -E 'valid_from|valid_to|valid_at|valid_until|invalid_at|event_time|bitemporal|effective_(from|at)' -- claude_empire scripts legends_vault_steward</code>
+— no match; control
+<code>git grep -c -E 'review_after' -- claude_empire/ontology.py</code>
+— 13.</li>
+<li><code>git grep -n -i -E 'tenant|user_id|org_id|agent_id|project_id|workspace_id' -- claude_empire scripts legends_vault_steward</code>
+— three lines in <code>claude_empire/home_profile.py</code>, a Home
+record id; control
+<code>git grep -c -E 'resolve_vault_root' -- scripts/retrieve.py</code>
+— 2.</li>
+<li><code>git grep -n -E 'isatty|getpass' -- claude_empire scripts legends_vault_steward</code>
+— no match; control
+<code>git grep -c -E 'approved_plan_sha256' -- claude_empire/cli.py</code>
+— 15.</li>
+<li><code>git grep -n -w 'assessment' -- claude_empire scripts legends_vault_steward</code>,
+filtered to drop <code>claude_empire/ledgers.py</code> — no match;
+control
+<code>git grep -c -w 'assessment' -- claude_empire/ledgers.py</code> —
+12.</li>
+<li><code>git grep -n 'propose_deletion' -- .</code> — the definition
+and <code>__all__</code> in <code>claude_empire/capture.py</code> and
+two lines in <code>tests/test_capture.py</code>.</li>
+<li><code>git grep -n -E 'remove_operation\(' -- claude_empire</code> —
+four lines in <code>claude_empire/transaction.py</code>: the definition
+and the three callers cited in section 9.</li>
+<li><code>git grep -n -i -E 'status|archived|deprecated' -- scripts/bm25-index.py scripts/contextual-prefix.py scripts/retrieve.py</code>
+— one log line in <code>scripts/retrieve.py</code>; control
+<code>git grep -c -E 'page_body_hash' -- scripts/contextual-prefix.py</code>
+— 6.</li>
+<li><code>git grep -n -E '"search"|add_parser\("search' -- claude_empire</code>
+— no match; control
+<code>git grep -c -E 'add_parser\(' -- claude_empire/cli.py</code> —
+55.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@inproceedings|doi\.org' -- .</code>
+— no match; control
+<code>git grep -c -i 'cff-version' -- CITATION.cff</code> — 1.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/avalonreset/legends-empire/commit/93d24a513004c67f90394bd4a4aae2f472f9e745"><code class="commit-id" title="93d24a513004c67f90394bd4a4aae2f472f9e745">93d24a51…</code></a>
+— first report, at the head of <code>main</code>, a revert restoring
+<code>.github/FUNDING.yml</code> dated 10 December 2026, three commits
+after the <code>v0.4.4</code> tag. Three marks: <code>trust_state</code>
+on the ontology fact states, <code>audit_log</code> on the per-operation
+transaction records, <code>negative_eval</code> on the deleted-page
+retrieval test. <code>human_review</code> is withheld because the
+approval hash returns to the calling agent; <code>tombstone</code>,
+<code>bitemporal</code> and <code>scope_enforced</code> are withheld in
+<a href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: three auto-run surfaces and one build-time execution point
+(<code>Makefile</code>). Read only; nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>

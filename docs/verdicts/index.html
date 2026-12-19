@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1086 reports.</strong></p>
+<p><strong>This page covers all 1087 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -45182,6 +45182,55 @@ wrong one of two facts.</li>
 over MCP, a person must review pending facts in an interface, or
 forgetting must leave an append-only record of what was believed
 before.</li>
+</ul>
+<h3 id="legends-empire"><a
+href="../systems/legends-empire/"><code>legends-empire</code></a></h3>
+<ul>
+<li>Best idea: <strong>every write is pinned to the hash its draft was
+made against.</strong> A bundle's creates and replaces each carry the
+target's expected prior SHA-256, re-checked under a vault lock after the
+file is backed up, so a person's concurrent edit in Obsidian turns the
+agent's write into a clean refusal and an interrupted one rolls back
+from the journal (<code>claude_empire/transaction.py:3587-3858</code>,
+<code>:4433-4504</code>).</li>
+<li>Second idea: frontmatter facts carry a stored certification, and
+<code>ontology need</code> turns draft, stale, conflict and missing into
+distinct exit codes a script can refuse on; evidence-certified facts
+fall to stale when their hash-pinned source changes
+(<code>claude_empire/ontology.py:668-765</code>,
+<code>:1061-1150</code>).</li>
+<li>Biggest risk: <strong>review is a digest handed to the
+requester.</strong> <code>transaction inspect</code> and
+<code>ontology certify</code> print the approval hash to the same caller
+that passes it to <code>apply</code>, and the owner digest a
+certification pins is any in-vault note, so the agent can certify its
+own facts (<code>claude_empire/cli.py:79-110</code>,
+<code>:552-557</code>,
+<code>claude_empire/ontology_grammar.py:1133-1192</code>).</li>
+<li>Second risk: no bundle mode deletes a note, and every replace keeps
+the prior bytes under
+<code>.vault-meta/transactions/&lt;id&gt;/backups/</code> with no prune
+path, so a fact removed from the vault stays on disk; BM25 search
+ignores fact state and note status
+(<code>claude_empire/transaction.py:3720-3723</code>,
+<code>scripts/retrieve.py:300-327</code>).</li>
+<li>Most reusable component: <code>apply_bundle</code> with
+<code>_prepare_writes</code> and <code>_restore_journal</code>, a
+standard-library transaction engine over a plain directory that locks,
+journals, backs up, writes atomically and recovers
+(<code>claude_empire/transaction.py:4915-5276</code>).</li>
+<li>Maturity impression: MIT, no rider, upstream and fork copyright
+split across <code>LICENSE</code> and <code>NOTICE</code>. 27,606 lines
+of Python in the core, 886 test functions in 63 Python files run by CI
+on Linux and macOS for Python 3.11 to 3.14 and a subset on Windows; 101
+commits by three author names over three months, version 0.4.4. No
+benchmark result committed. No paper.</li>
+<li>Study when: one person wants a coding agent to keep a Markdown vault
+they also edit by hand, and losing a hand edit is the failure that
+matters most.</li>
+<li>Do not copy when: the agent must be unable to approve or certify its
+own writes, several users share the vault, or a removed fact must be
+gone from disk.</li>
 </ul>
         </article>
       </div>
