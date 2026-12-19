@@ -6,7 +6,7 @@ root: ../..
 page_kind: system
 source_name: "LuizEduPP/Rememb"
 source_url: https://github.com/LuizEduPP/Rememb
-archive_name: ""
+archive_name: "LuizEduPP--Rememb"
 revision: f4e2413b1dc60c6ef72867b1caa63ddcb657746f
 revision_url: https://github.com/LuizEduPP/Rememb/commit/f4e2413b1dc60c6ef72867b1caa63ddcb657746f
 analyzed_at: 2026-12-19
@@ -58,9 +58,7 @@ barring users from copying, derivative works, and *"Distribute, sublicense, or
 transfer these materials to any third party"*. `pyproject.toml:98-100`
 packages every file under `rememb_skills` into the distribution, and neither
 `LICENSE` nor the README names the exception. Four more directories carry
-Apache-2.0 and 53 carry no licence file. Because a copy of the tree would
-reproduce those 186 files, the atlas holds no archive copy of this
-repository; the pinned commit is checkable only upstream.
+Apache-2.0 and 53 carry no licence file.
 
 ## 2. Mental Model
 
