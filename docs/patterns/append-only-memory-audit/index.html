@@ -1670,6 +1670,24 @@ neither the event count nor the evidence rows
 the client name the connecting process reports, so the log attributes a
 change to a label. <strong>Route every mutation through one function and
 the audit property becomes a grep.</strong></p>
+<p><a href="../../systems/mimir-memory/">Mímir (sandro1123)</a> puts the
+append-only rule in SQLite and loses coverage on the paths that skip its
+helper. <code>fact_versions</code> and <code>memory_events</code> carry
+<code>BEFORE UPDATE</code> and <code>BEFORE DELETE</code> triggers that
+abort, and each version snapshot stores its predecessor's hash
+(<code>mimir_v8/store.py:212-241</code>, <code>:888-906</code>). Create,
+update, supersede, tombstone and dispute write the event, the version,
+an audit row and the projector outbox through one helper
+(<code>mimir_v8/store.py:2134-2191</code>). Three writers go around it:
+the trust-score update rewrites confidence with no event
+(<code>mimir_v8/trust.py:141</code>), the decay archive writes an event
+and no version, and the tombstone restore raises
+<code>current_version</code> with an event and no version row
+(<code>mimir_v8/store.py:1702-1720</code>). The system's own verifier
+counts that last gap as a mismatch
+(<code>mimir_v8/operations.py:121-126</code>). <strong>An append-only
+table proves nothing was rewritten, not that every change was
+written.</strong></p>
 <p><a href="../../systems/cairn-remembers/">Cairn Remembers</a> puts
 immutability in the database, so the audit only has to cover one column.
 A <code>BEFORE UPDATE</code> trigger on <code>nodes</code> refuses any

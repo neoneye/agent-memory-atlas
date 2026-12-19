@@ -238,6 +238,9 @@ The gateway exists, and only the untrusted caller is routed through it.
 
 [Hermeneutic](../../systems/hermeneutic/) makes the gateway a signature check with nothing for the caller to choose. `confirm` is the only writer of `active`: it rebuilds a request from the record, the store's absolute path, its revision and its SHA-256, then verifies a detached OpenSSH signature against the allowed-signers file at the store's path plus `.reviewers`, with the verifier, principal and namespace as literals (`src/hermeneutic/lessons.py:531-545`, `:554-573`, `:576-588`). A signature made before any other write fails, which a test pins (`tests/test_lessons.py:462-478`). The gateway covers activation only: `revoke` takes no signature, the status field is outside the content id, and the reviewer list is a file in the directory `learn` writes. **A gate that verifies a key is as strong as the place the key list is kept.**
 
+
+[Mímir (sandro1123)](../../systems/mimir-memory/) builds a candidate queue with a model in front of it and leaves two doors around it. Agent remembers, corrections and hook captures enter `candidate_facts` as `review_required`, and governance applies deterministic rules and an LLM to route each to `auto_reject`, `provisional` or `human_review` (`mimir_v8/governance.py:225-288`). The review route needs the `review` scope and the right to act as the candidate's owner, which makes the proposing agent an eligible reviewer (`mimir_v8/api.py:1898-1918`). The MCP server registers `mimir_review_candidate` and `mimir_commit_candidate` for agents, and `mimir_write`, which creates an active fact with no candidate (`mimir_v8/mcp.py:103-104`, `:187-201`). Its Hermes plugin offers propose without approve. **A reviewer check that accepts the owner admits the producer.**
+
 ### Gates on something other than a write
 
 These are analogies rather than instances. Each puts one gate, or one stated

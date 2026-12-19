@@ -7,7 +7,7 @@ page_kind: methodology
 layout: wide
 ---
 
-Every one of the **1081 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
+Every one of the **1082 reports**, by name. Generated from each report's own frontmatter, so this list cannot drift from what the atlas actually holds — unlike the [verdicts](../verdicts/), which are hand-written, and where the difference between *complete by construction* and *complete as a fact about today* is drawn out.
 
 Looking for something else? The [capability index](../capabilities/) groups systems by the seven rubric mechanisms, the [comparative matrix](../compare/#2-comparative-matrix) puts eleven columns side by side, and the [pattern library](../patterns/) starts from the mechanism rather than the system.
 
@@ -765,6 +765,7 @@ Looking for something else? The [capability index](../capabilities/) groups syst
 <li><a class="az-row" href="../systems/muse-brain/"><span class="az-id">MUSE Brain</span><span class="az-what">Relational memory worker</span><code class="az-repo">falcoschaefer99-eng/muse-brain</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/mushroomdb/"><span class="az-id">mushroomdb</span><span class="az-what">A hidden node answers exactly like a node that was never there</span><code class="az-repo">MatthewSherlin/mushroomdb</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>
 <li><a class="az-row" href="../systems/mwe-mcp/"><span class="az-id">mwe-mcp</span><span class="az-what">A self-hosted Markdown wiki whose every fact carries its own subject, audience, author and validity window</span><code class="az-repo">Fr4nZ82/mwe-mcp</code><span class="az-caps"><span class="az-cap">Scope enforced</span><span class="az-cap">Negative evals</span></span></a></li>
+<li><a class="az-row" href="../systems/mimir-memory/"><span class="az-id">Mímir (sandro1123)</span><span class="az-what">An event-sourced SQLite memory service for a fleet of named agents, where every fact carries an owner, grants and a status, and most writes wait as candidates</span><code class="az-repo">sandro1123/mimir-memory</code><span class="az-caps"><span class="az-cap">Trust state</span><span class="az-cap">Bi-temporal</span><span class="az-cap">Scope enforced</span><span class="az-cap">Mutation audit</span><span class="az-cap">Negative evals</span></span></a></li>
 </ul>
 
 ## N

@@ -129,7 +129,7 @@ any one system is worth your time. Reading it end to end is not the
 point; find the system you are weighing.</p>
 <!-- BEGIN GENERATED VERDICT COUNT -->
 
-<p><strong>This page covers all 1081 reports.</strong></p>
+<p><strong>This page covers all 1082 reports.</strong></p>
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 
 <p>the biggest risk, the most reusable component, an impression of
@@ -44944,6 +44944,53 @@ every change and a model organising it in the background.</li>
 <li>Do not copy when: review decisions must come from a person, a
 replaced fact must stop being served, content must be erasable, or more
 than one user shares the vault.</li>
+</ul>
+<h3 id="mimir-memory"><a
+href="../systems/mimir-memory/"><code>mimir-memory</code></a></h3>
+<ul>
+<li>Best idea: <strong>the ledger is append-only by SQLite trigger, and
+one helper writes the version, audit row and projector outbox with every
+versioned change.</strong> <code>fact_versions</code> and
+<code>memory_events</code> abort any UPDATE or DELETE, each snapshot
+carries its predecessor's hash, and the projections are fed only from
+the outbox (<code>mimir_v8/store.py:888-906</code>,
+<code>:2134-2191</code>).</li>
+<li>Second idea: access is decided per fact at hydration, after ranking,
+from owner, aliases, one isolated tenant, a read-only team share and
+deny-winning grants, so no lane can return a fact <code>can_read</code>
+refuses (<code>mimir_v8/store.py:2302-2373</code>,
+<code>mimir_v8/query.py:508-513</code>).</li>
+<li>Biggest risk: <strong>the agents hold the approval.</strong> The MCP
+server registers <code>mimir_review_candidate</code> and
+<code>mimir_commit_candidate</code>, the review route accepts any
+reviewer who can act as the candidate's owner, and
+<code>mimir_write</code> creates an active fact with no candidate
+(<code>mimir_v8/mcp.py:103-104</code>, <code>:187-201</code>,
+<code>mimir_v8/api.py:1898-1918</code>).</li>
+<li>Second risk: forgetting keeps the text in <code>facts</code>, every
+version snapshot and <code>tombstone_snapshots</code>, and restoring a
+tombstone skips the version row and the outbox, so the projections stay
+empty and the system's own verifier counts a mismatch
+(<code>mimir_v8/store.py:1702-1720</code>,
+<code>mimir_v8/operations.py:121-126</code>).</li>
+<li>Most reusable component:
+<code>CanonicalStore._insert_version_and_side_effects</code> with the
+four triggers, a pattern for an event-sourced SQLite store whose
+projections cannot drift on the paths that use it
+(<code>mimir_v8/store.py:888-906</code>, <code>:2134-2191</code>).</li>
+<li>Maturity impression: MIT, no rider; 28,133 lines of Python under
+<code>mimir_v8</code> and 28,423 lines of tests in 173 files; 388
+commits from 18 August to 2 December 2026, almost all by one author,
+version 1.10.0 marked unreleased. CI runs pytest on two Python versions
+with ruff, bandit and pip-audit. LoCoMo session-retrieval figures in
+<code>docs/RESULTS.md</code> rest on an uncommitted dataset. No
+paper.</li>
+<li>Study when: several named agents on one host share a memory and you
+need owned facts, deny grants, an isolated tenant and a history the
+database will not let code rewrite.</li>
+<li>Do not copy when: a person must approve what agents write, "forget"
+must remove text, or scope must follow projects rather than
+principals.</li>
 </ul>
         </article>
       </div>

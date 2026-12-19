@@ -18,7 +18,7 @@ is worth your time. Reading it end to end is not the point; find the system you
 are weighing.
 
 <!-- BEGIN GENERATED VERDICT COUNT -->
-**This page covers all 1081 reports.**
+**This page covers all 1082 reports.**
 <!-- END GENERATED VERDICT COUNT --> Six judgements each: the best idea,
 the biggest risk, the most reusable component, an impression of maturity, and
 the two that matter most to a reader deciding — when to study it and when to
@@ -10134,3 +10134,13 @@ Disclosure: RainBox is the atlas author's own project; this verdict is a self-as
 - Maturity impression: AGPL-3.0, no rider; 42,062 lines of Python under `afair` and 42,319 lines of tests in 122 files with 1,629 test functions, run by CI with ruff, mypy and coverage on Python 3.12 and 3.13. 480 commits from 25 May to 6 December 2026, almost all by one author, version 0.1.33. A deterministic retrieval gate runs a committed fixture; a chronological replay harness has no committed provider result. No paper.
 - Study when: you want one durable, correctable memory shared by several AI clients for one person, with a database-enforced record of every change and a model organising it in the background.
 - Do not copy when: review decisions must come from a person, a replaced fact must stop being served, content must be erasable, or more than one user shares the vault.
+
+### [`mimir-memory`](../systems/mimir-memory/)
+- Best idea: **the ledger is append-only by SQLite trigger, and one helper writes the version, audit row and projector outbox with every versioned change.** `fact_versions` and `memory_events` abort any UPDATE or DELETE, each snapshot carries its predecessor's hash, and the projections are fed only from the outbox (`mimir_v8/store.py:888-906`, `:2134-2191`).
+- Second idea: access is decided per fact at hydration, after ranking, from owner, aliases, one isolated tenant, a read-only team share and deny-winning grants, so no lane can return a fact `can_read` refuses (`mimir_v8/store.py:2302-2373`, `mimir_v8/query.py:508-513`).
+- Biggest risk: **the agents hold the approval.** The MCP server registers `mimir_review_candidate` and `mimir_commit_candidate`, the review route accepts any reviewer who can act as the candidate's owner, and `mimir_write` creates an active fact with no candidate (`mimir_v8/mcp.py:103-104`, `:187-201`, `mimir_v8/api.py:1898-1918`).
+- Second risk: forgetting keeps the text in `facts`, every version snapshot and `tombstone_snapshots`, and restoring a tombstone skips the version row and the outbox, so the projections stay empty and the system's own verifier counts a mismatch (`mimir_v8/store.py:1702-1720`, `mimir_v8/operations.py:121-126`).
+- Most reusable component: `CanonicalStore._insert_version_and_side_effects` with the four triggers, a pattern for an event-sourced SQLite store whose projections cannot drift on the paths that use it (`mimir_v8/store.py:888-906`, `:2134-2191`).
+- Maturity impression: MIT, no rider; 28,133 lines of Python under `mimir_v8` and 28,423 lines of tests in 173 files; 388 commits from 18 August to 2 December 2026, almost all by one author, version 1.10.0 marked unreleased. CI runs pytest on two Python versions with ruff, bandit and pip-audit. LoCoMo session-retrieval figures in `docs/RESULTS.md` rest on an uncommitted dataset. No paper.
+- Study when: several named agents on one host share a memory and you need owned facts, deny grants, an isolated tenant and a history the database will not let code rewrite.
+- Do not copy when: a person must approve what agents write, "forget" must remove text, or scope must follow projects rather than principals.

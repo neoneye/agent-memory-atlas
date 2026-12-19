@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23101b2a%27/%3E%3Ccircle cx=%2712%27 cy=%2711%27 r=%273%27 fill=%27%234a5f4a%27/%3E%3Ccircle cx=%2721%27 cy=%2714%27 r=%273%27 fill=%27%23d8a24a%27/%3E%3Ccircle cx=%2714%27 cy=%2721%27 r=%273%27 fill=%27%23c4736a%27/%3E%3C/svg%3E">
+    <meta name="description" content="A self-hosted Python memory
+service for several named agents: one event-sourced SQLite store,
+outbox-fed FTS, graph and Chroma projections, and an LLM-triaged
+candidate queue.">
+    <meta name="theme-color" content="#101b2a">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Agent Memory Atlas">
+    <meta property="og:title" content="Mímir
+(sandro1123) — Agent Memory Atlas">
+    <meta property="og:description" content="A self-hosted Python memory
+service for several named agents: one event-sourced SQLite store,
+outbox-fed FTS, graph and Chroma projections, and an LLM-triaged
+candidate queue.">
+    <meta property="og:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mímir
+(sandro1123) — Agent Memory Atlas">
+    <meta name="twitter:description" content="A self-hosted Python
+memory service for several named agents: one event-sourced SQLite store,
+outbox-fed FTS, graph and Chroma projections, and an LLM-triaged
+candidate queue.">
+    <meta name="twitter:image" content="https://neoneye.github.io/agent-memory-atlas/assets/og.png">
+    <title>Mímir (sandro1123) — Agent Memory Atlas</title>
+    <!-- Schema.org, so an assistant summarising this page can tell a technical
+         article from a product page and cite it as one. `TechArticle` rather
+         than `Article` because every page here is a claim about code at a
+         commit, and `isBasedOn` points at the repository those claims were read
+         from — the provenance a citation should carry.
+
+         Deliberately not here: chunk-boundary comments and directives addressed
+         to whatever model parses the page. This atlas screens other people's
+         repositories for text aimed at a reading agent and records it as data
+         rather than as commands (screen_repo.py's AGENT finding), and two of its
+         own acceptance tests — prompt.recall_is_fenced_as_data and
+         prompt.model_ignores_embedded_instructions — exist because stored text
+         that executes as instruction is a defect. Writing such directives into
+         its own pages would be the thing it tests against. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "M\u00edmir (sandro1123)",
+      "description": "A self-hosted Python memory service for several named agents: one event-sourced SQLite store, outbox-fed FTS, graph and Chroma projections, and an LLM-triaged candidate queue.",
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "Agent Memory Atlas",
+        "url": "https://neoneye.github.io/agent-memory-atlas/"
+      },
+      "isBasedOn": "https://github.com/neoneye/agent-memory-atlas",
+      "license": "https://github.com/neoneye/agent-memory-atlas/blob/main/LICENSE",
+      "inLanguage": "en"
+    }
+    </script>
+    <!-- Google Analytics is NOT loaded here, deliberately. Nothing in this head
+         contacts Google, and the measurement id lives in assets/main.js, which
+         injects the tag only after a reader clicks Allow.
+
+         This was Consent Mode v2 with every signal defaulted to denied, which
+         still loaded gtag.js on the first paint. Google documents that a denied
+         analytics_storage sends cookieless pings anyway, so the banner's promise
+         — "Nothing is collected until you choose" — was false for every reader
+         who never chose. Basic consent mode is the only arrangement that makes
+         that sentence true, and a site arguing for scope-before-ranking does not
+         get to measure people while it decides whether it has to ask. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/main.css">
+  </head>
+  <body class="document-page" data-root="../..">
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">Agent Memory Atlas</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="../../#systems">Systems</a>
+        <a href="../../a-z/">A–Z</a>
+        <a href="../../build/">Build</a>
+        <a href="../../tensions/">Tensions</a>
+        <a href="../../patterns/">Patterns</a>
+        <a href="../../capabilities/">Capabilities</a>
+        <a href="../../verdicts/">Verdicts</a>
+        <a href="../../overview/">Overview</a>
+        <a href="../../compare/">Compare</a>
+        <a href="../../benchmarks/">Benchmarks</a>
+        <a href="../../methodology/atlas-rubric/">Rubric</a>
+        <a href="../../methodology/per-repo-report-format/">Method</a>
+        <a class="nav-source" href="https://github.com/neoneye/agent-memory-atlas">GitHub <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="document-hero">
+        <div class="document-hero-inner">
+          <p class="eyebrow">An event-sourced SQLite memory service for
+a fleet of named agents, where every fact carries an owner, grants and a
+status, and most writes wait as candidates</p>
+          <h1>Mímir (sandro1123)</h1>
+          <p class="document-deck">A self-hosted Python memory service
+for several named agents: one event-sourced SQLite store, outbox-fed
+FTS, graph and Chroma projections, and an LLM-triaged candidate
+queue.</p>
+                    <div class="document-meta">
+            <a class="meta-pill" href="https://github.com/sandro1123/mimir-memory">
+              <span>Source</span>
+              <strong>sandro1123/mimir-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+            <a class="meta-pill revision-pill" href="https://github.com/sandro1123/mimir-memory/commit/7ec2f4727d4dfbfa85e96bdb22b45af5c1f322b0" title="7ec2f4727d4dfbfa85e96bdb22b45af5c1f322b0">
+              <span>Analyzed revision</span>
+              <code>7ec2f472…</code>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                        <div class="meta-pill">
+              <span>Analyzed on</span>
+              <strong>2026-12-19</strong>
+            </div>
+                                    <a class="meta-pill" href="https://github.com/agent-memory-atlas-archive/sandro1123--mimir-memory" title="A fork of the source, taken by this atlas, so the reading stays checkable if the original moves or disappears">
+              <span>Archived fork</span>
+              <strong>sandro1123--mimir-memory</strong>
+              <svg class="ext-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.8 7.2 7.2 2.8M3.9 2.8h3.3v3.3"/></svg>
+            </a>
+                      </div>
+                              <div class="document-meta document-facts">
+            <div class="meta-pill fact-pill"><span>Licence</span><strong>MIT
+in LICENSE, agreeing with pyproject.toml; no NOTICE file and no rider;
+SECURITY.md asks for private reports</strong></div>
+            <div class="meta-pill fact-pill"><span>Size</span><strong>28,133
+lines of Python in 82 files under mimir_v8, 28,423 lines of tests in 173
+files, and about 9,100 lines across the dashboard, adapters, Hermes
+plugin and scripts</strong></div>
+            <div class="meta-pill fact-pill"><span>Activity</span><strong>388
+commits from 18 August to 2 December 2026, 377 by sandro1123 and 11
+under three other names; version 1.10.0, marked unreleased in the
+changelog, schema version 21</strong></div>
+            <div class="meta-pill fact-pill"><span>Tests</span><strong>1,480
+test functions in 173 files; CI runs pytest on Python 3.11 and 3.12 with
+ruff, bandit and pip-audit; one live evaluation file is skipped unless
+MIMIR_LIVE_EVAL=1</strong></div>
+          </div>
+                                        <div class="capability-strip"><p class="cap-legend">Carries <b>5</b> of 7 rubric mechanisms.<span> Most systems here carry none or one (40%), and a dash means the mechanism was not found at this commit — not that the system needed it. Each mark is one LLM reviewer's reading of the code at this commit rather than a run of it — <a href="../../methodology/atlas-rubric/#known-limits">known limits</a>.</span></p><ul class="cap-chips"><li class="cap-chip" title="Rejected-value tombstone — A durable record of a *rejected value*, keyed on the value, so later extraction cannot silently re-assert it."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Tombstone</span></li><li class="cap-chip is-present" title="Explicit trust state — Discrete epistemic status as a field rather than a confidence score, including at least one state that withholds a memory from being treated as true."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Trust state</span></li><li class="cap-chip is-present" title="Bi-temporal validity — When a fact was true tracked separately from when the system recorded or expired it."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Bi-temporal</span></li><li class="cap-chip is-present" title="Scope enforced in retrieval — A stored scope key (user, project, agent, tenant) applied as a filter on the read path, not merely available as a tag. This certifies that the key reaches the query — not that the boundary is authenticated, nor that a caller cannot widen it by passing a different argument."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Scope enforced</span></li><li class="cap-chip is-present" title="Append-only mutation audit — A named append-only event record of memory *mutations* in the system&#x27;s own store. Logs of retrieval or feedback are the other half of the pattern and do not count here, nor does git history."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Mutation audit</span></li><li class="cap-chip" title="Human review surface — A place where a person inspects, approves, or adjudicates memory content before or after it takes effect."><span class="cap-mark" aria-hidden="true">—</span><span class="cap-name">Human review</span></li><li class="cap-chip is-present" title="Negative retrieval assertion — Committed evaluation cases asserting that particular material must *not* be retrieved."><span class="cap-mark" aria-hidden="true">✓</span><span class="cap-name">Negative evals</span></li></ul></div>
+                  </div>
+        <div class="hero-contours" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <div class="document-shell">
+        <aside class="toc-shell" aria-label="On this page">
+          <div class="toc">
+            <p>On this page</p>
+            <nav id="table-of-contents"></nav>
+          </div>
+        </aside>
+        <article class="prose" id="article">
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<p>Mímir is a self-hosted memory service for a small fleet of named
+agents that share one operator. A FastAPI process owns one SQLite
+<code>canonical.db</code>. Every fact change appends an event, and
+versioned changes add an immutable snapshot. An outbox written in the
+same transaction drives an FTS5 trigram index, a graph file and a Chroma
+collection (<code>mimir_v8/runtime.py:216-219</code>,
+<code>mimir_v8/store.py:2134-2191</code>). Reads fuse those lanes, then
+hydrate each candidate from the canonical row, where status and access
+are decided (<code>mimir_v8/query.py:470-513</code>). Agents reach it
+over REST, an MCP server, a Hermes plugin and a Claude Code hook.</p>
+<p>Three mechanisms are worth studying. The event and version tables
+carry SQLite triggers that abort any update or delete
+(<code>mimir_v8/store.py:888-906</code>). Access is a function of owner,
+alias, an isolated tenant, a team share and per-fact grants with deny
+winning. It runs per fact on the query, get, recent, timeline, awareness
+and bootstrap paths (<code>mimir_v8/store.py:2302-2373</code>). A
+supersession can run on the caller's connection, so the API commits it
+with the new fact in one transaction
+(<code>mimir_v8/store.py:1928-1947</code>).</p>
+<p>The candidate queue is the weak point. The MCP server hands an agent
+<code>mimir_review_candidate</code> and
+<code>mimir_commit_candidate</code>, and <code>mimir_write</code>
+creates an active fact with no candidate at all
+(<code>mimir_v8/mcp.py:103-104</code>, <code>:187-201</code>). Restoring
+a tombstone writes an event and no version or outbox row
+(<code>mimir_v8/store.py:1702-1720</code>). No path removes forgotten
+text.</p>
+<h2 id="2-mental-model">2. Mental Model</h2>
+<p>Think of a ledger with an index beside it. A <strong>fact</strong> is
+one row in <code>facts</code>: content, summary, domain, fact type, an
+owner principal, a visibility, a sensitivity, an egress policy, a
+status, a <code>human_status</code> label, a confidence and an optional
+valid-time window (<code>mimir_v8/store.py:179-210</code>). The row is
+the current state. The history is in <code>memory_events</code>, one row
+per change, and in <code>fact_versions</code>, one canonical-JSON
+snapshot per version carrying the previous snapshot's hash
+(<code>mimir_v8/store.py:212-241</code>).</p>
+<p>A <strong>candidate</strong> is a proposed fact in
+<code>candidate_facts</code>. It starts as <code>review_required</code>,
+and governance or a reviewer moves it to <code>provisional</code>,
+<code>human_review</code>, <code>approved</code>, <code>rejected</code>
+or <code>committed</code> (<code>mimir_v8/store.py:417-443</code>). A
+committed candidate becomes a fact whose <code>human_status</code> is
+<code>confirmed</code> when the reviewer is not a <code>service:</code>
+principal (<code>mimir_v8/candidates.py:449-450</code>).</p>
+<p>A <strong>principal</strong> is a bearer-token identity such as
+<code>mentor</code>, <code>thor</code> or <code>jarvis</code>. Each fact
+gets default <strong>grants</strong> at creation: owner read and write,
+admin manage, and authenticated read when visibility is <code>all</code>
+(<code>mimir_v8/store.py:1428-1442</code>).</p>
+<figure class="diagram"><figcaption class="diagram-caption">Diagram — Writes enter as candidates or direct facts, each change lands as an event, a version and outbox rows, and reads hydrate every hit through status and ACL</figcaption><details class="diagram-source"><summary>Diagram source</summary><pre class="mermaid"><code>%% caption: Writes enter as candidates or direct facts, each change lands as an event, a version and outbox rows, and reads hydrate every hit through status and ACL
+flowchart TD
+  agent[&quot;Agent: MCP, Hermes,&lt;br/&gt;hook or REST&quot;]
+  agent --&gt;|&quot;remember, correct,&lt;br/&gt;session end&quot;| cand[&quot;candidate_facts:&lt;br/&gt;review_required&quot;]
+  agent --&gt;|&quot;mimir_write or&lt;br/&gt;POST /v8/facts&quot;| create[&quot;create_fact&quot;]
+  cand --&gt; gov{&quot;governance:&lt;br/&gt;rules, then LLM&quot;}
+  gov --&gt;|&quot;noise&quot;| rej[&quot;auto_rejected&quot;]
+  gov --&gt;|&quot;low risk&quot;| prov[&quot;provisional&quot;]
+  gov --&gt;|&quot;high risk or&lt;br/&gt;LLM down&quot;| hr[&quot;human_review&quot;]
+  prov --&gt; review[&quot;review_candidate:&lt;br/&gt;review scope and&lt;br/&gt;owner or alias&quot;]
+  hr --&gt; review
+  review --&gt; commit[&quot;commit_approved&quot;]
+  commit --&gt; create
+  create --&gt; tx[&quot;one transaction&quot;]
+  tx --&gt; fact[&quot;facts row&quot;]
+  tx --&gt; ev[&quot;memory_events:&lt;br/&gt;no UPDATE, no DELETE&quot;]
+  tx --&gt; ver[&quot;fact_versions:&lt;br/&gt;hash-linked snapshot&quot;]
+  tx --&gt; ob[&quot;outbox row&lt;br/&gt;per projector&quot;]
+  ob --&gt; proj[&quot;FTS5 trigram,&lt;br/&gt;graph, Chroma&quot;]
+  query[&quot;POST /v8/query&quot;] --&gt; lanes[&quot;RRF over vector,&lt;br/&gt;FTS, graph, anchor,&lt;br/&gt;layer sweep&quot;]
+  proj --&gt; lanes
+  lanes --&gt; hyd{&quot;hydrate: status&lt;br/&gt;active, then&lt;br/&gt;can_read&quot;}
+  fact --&gt; hyd
+  hyd --&gt; out[&quot;results with an&lt;br/&gt;untrusted-data wrap&quot;]</code></pre></details></figure>
+<h2 id="3-architecture">3. Architecture</h2>
+<p><code>build_runtime</code> opens four SQLite files and a Chroma
+directory under one data root: <code>canonical.db</code>,
+<code>fts.db</code>, <code>graph.db</code> and
+<code>core_memory.db</code>, with <code>BAAI/bge-m3</code> as the
+default embedding model (<code>mimir_v8/runtime.py:197-219</code>). The
+Chroma collection uses cosine distance
+(<code>mimir_v8/runtime.py:138-142</code>).
+<code>ProjectorSupervisor</code> polls the outbox every 0.25 seconds
+when idle (<code>mimir_v8/runtime.py:62</code>,
+<code>:112-121</code>).</p>
+<p><strong>Canonical store.</strong> <code>CanonicalStore</code> in
+<code>mimir_v8/store.py</code> owns the schema and every fact mutation.
+A fact write inserts the fact, an event, version 1 with an empty
+previous hash, grants, an audit row and one outbox row per projector
+(<code>mimir_v8/store.py:1290-1415</code>). Later versioned changes go
+through <code>_insert_version_and_side_effects</code>, which writes the
+version, the audit row and the outbox rows together
+(<code>mimir_v8/store.py:2134-2191</code>).</p>
+<p><strong>Projectors.</strong> The FTS projector deletes the fact's row
+and re-inserts it only when the status is <code>active</code>
+(<code>mimir_v8/projector.py:140-150</code>). The vector projector
+deletes the Chroma entry of any non-active fact
+(<code>mimir_v8/vector_projector.py:40-44</code>). The graph projector
+keeps nodes and edges for active facts only
+(<code>mimir_v8/graph_projector.py:92-120</code>).</p>
+<p><strong>API.</strong> <code>mimir_v8/api.py</code> is a FastAPI app
+with a bearer-token dependency per route, <code>scoped(...)</code>. The
+<code>X-Mimir-Agent</code> middleware only registers agent names and
+grants nothing (<code>mimir_v8/api.py:647-660</code>).</p>
+<p><strong>Workers.</strong> <code>mimir_v8/worker.py</code> is a CLI
+with subcommands for extraction, governance, fast-track commit, decay
+scan, trust update, review requeue and conflict detection
+(<code>mimir_v8/worker.py:50-150</code>). The architecture document
+describes timers for them; the two committed under
+<code>scripts/systemd</code> run capture jobs.</p>
+<h3 id="deployment-and-ergonomics">Deployment and ergonomics</h3>
+<p><code>scripts/init.sh</code> mints agent tokens with
+<code>read</code> and <code>write</code> and an admin token with every
+scope (<code>scripts/init.sh:72</code>, <code>:77</code>).
+<code>mint_principal</code> defaults to the same two scopes
+(<code>mimir_v8/auth.py:134</code>). The dashboard under
+<code>dashboard/</code> is a separate FastAPI backend and was read only
+where it touches review.</p>
+<p><code>docs/ops/ROLES.md</code> is the production roster. It gives
+<code>mentor</code> and <code>thor</code> the <code>review</code> scope
+beside <code>write</code> (<code>docs/ops/ROLES.md:13-14</code>). That
+is a document, not code, and section 9 returns to it.</p>
+<h2 id="4-essential-implementation-paths">4. Essential Implementation
+Paths</h2>
+<p><strong>Remember.</strong> <code>POST /v8/learning/remember</code>
+requires <code>write</code> and the right to act as the owner, then
+creates a candidate (<code>mimir_v8/api.py:1701-1707</code>,
+<code>mimir_v8/learning.py:289-302</code>).
+<code>create_candidate_in_transaction</code> checks idempotency and
+applies a lineage rule: a candidate that supersedes a fact inherits that
+fact's stricter visibility, sensitivity and egress values. It stores a
+duplicate hint that fails open and inserts the row as
+<code>review_required</code>
+(<code>mimir_v8/candidates.py:126-314</code>).</p>
+<p><strong>Govern.</strong> <code>run_governance_once</code> takes up to
+50 <code>review_required</code> candidates, oldest first
+(<code>mimir_v8/governance.py:291-294</code>).
+<code>assess_candidate</code> applies deterministic noise and
+sensitivity rules, then an LLM, then an echo guard on the model's
+reasoning (<code>mimir_v8/governance.py:225-269</code>).
+<code>make_decision</code> maps the result to <code>auto_reject</code>,
+<code>human_review</code>, or <code>provisional</code> for low risk at
+confidence 0.7 or above (<code>mimir_v8/governance.py:275-288</code>).
+The status is set by a direct UPDATE with no memory event
+(<code>mimir_v8/governance.py:360</code>, <code>:364</code>).</p>
+<p><strong>Review and commit.</strong> <code>review_candidate</code>
+accepts <code>approve</code>, <code>reject</code> or
+<code>needs_more_evidence</code> on a candidate in one of four open
+statuses, consults the duplicate gate, and writes an event and a
+<code>review_actions</code> row
+(<code>mimir_v8/candidates.py:316-428</code>).
+<code>commit_approved</code> creates the fact and, for a correction, two
+<code>relations</code> rows stamped with the commit time
+(<code>mimir_v8/candidates.py:430-516</code>).
+<code>fast_track_commit_all</code> commits provisional candidates only
+when <code>MIMIR_GOVERNANCE_AUTO_APPROVE=1</code>
+(<code>mimir_v8/governance.py:72</code>, <code>:377-378</code>).</p>
+<p><strong>Direct write.</strong> <code>POST /v8/facts</code> requires
+<code>write</code>, refuses a non-admin who asks for
+<code>human_status="confirmed"</code>, and creates an active fact
+(<code>mimir_v8/api.py:1489-1498</code>). With <code>supersedes</code>,
+the API runs the flips inside the same transaction as the insert
+(<code>mimir_v8/api.py:1538</code>).</p>
+<p><strong>Forget.</strong> <code>POST /v8/learning/forget</code>
+requires <code>delete</code> and calls <code>tombstone_fact</code>
+(<code>mimir_v8/api.py:1709-1715</code>,
+<code>mimir_v8/learning.py:304-311</code>). <code>tombstone_fact</code>
+snapshots the row into <code>tombstone_snapshots</code> with a 30-day
+<code>expires_at</code>, sets the status and writes a version
+(<code>mimir_v8/store.py:1783-1823</code>).</p>
+<p><strong>Query.</strong> <code>POST /v8/query</code> builds a
+<code>QueryRequest</code> and calls <code>QueryKernel.search</code>
+(<code>mimir_v8/api.py:1334</code>,
+<code>mimir_v8/query.py:344</code>).</p>
+<h2 id="5-memory-data-model">5. Memory Data Model</h2>
+<p>The <code>facts</code> table is <code>STRICT</code>, with
+<code>CHECK</code> constraints on status, visibility, sensitivity,
+egress policy, human status and decay tier, and one cross-field rule: a
+<code>restricted</code> fact must be <code>local_only</code>
+(<code>mimir_v8/store.py:179-210</code>). <code>valid_from</code> and
+<code>valid_to</code> sit beside <code>recorded_at</code> and
+<code>updated_at</code> (<code>mimir_v8/store.py:195-198</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Role</th>
+<th>Written by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>facts</code></td>
+<td>current state</td>
+<td>create, update, supersede, tombstone, restore, dispute, decay,
+trust, evolve</td>
+</tr>
+<tr>
+<td><code>fact_versions</code></td>
+<td>snapshot per version, hash-linked</td>
+<td>every versioned change except tombstone restore</td>
+</tr>
+<tr>
+<td><code>memory_events</code></td>
+<td>event per change, with payload hash</td>
+<td>every fact change except the trust-score update</td>
+</tr>
+<tr>
+<td><code>resource_grants</code></td>
+<td>allow or deny per principal or role</td>
+<td>creation defaults, explicit grants</td>
+</tr>
+<tr>
+<td><code>audit_log</code></td>
+<td>request-level record</td>
+<td>create and versioned changes</td>
+</tr>
+<tr>
+<td><code>outbox</code></td>
+<td>projector work queue</td>
+<td>create and versioned changes</td>
+</tr>
+<tr>
+<td><code>candidate_facts</code>, <code>review_actions</code></td>
+<td>proposals and decisions</td>
+<td>candidate service, governance</td>
+</tr>
+<tr>
+<td><code>tombstone_snapshots</code></td>
+<td>pre-delete copy</td>
+<td><code>tombstone_fact</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The table definitions are at <code>mimir_v8/store.py:212-340</code>,
+<code>:417-453</code> and <code>:788-810</code>.</p>
+<p>Two declared fields carry less than they say. <code>can_access</code>
+never reads <code>visibility</code>. It acts only through the grants
+made with the fact, and <code>shared</code> grants the role
+<code>federated_agents</code>, which no committed code assigns
+(<code>mimir_v8/store.py:1439-1442</code>). A <code>shared</code> fact
+therefore reads as an <code>owner_only</code> one does.
+<code>project_id</code> is stored, indexed and copied into the
+projections, and no read path filters on it
+(<code>mimir_v8/store.py:852</code>).</p>
+<p><code>expires_at</code> on <code>tombstone_snapshots</code> is
+written and indexed (<code>mimir_v8/store.py:1783-1786</code>,
+<code>:811-812</code>). <code>restore_fact</code> takes the newest
+snapshot without reading it (<code>mimir_v8/store.py:1686-1693</code>),
+and nothing deletes from the table.</p>
+<h2 id="6-retrieval-mechanics">6. Retrieval Mechanics</h2>
+<p><code>search</code> runs up to five lanes into one ranked map. Vector
+and FTS run first. The graph lane expands from the current top seeds.
+The anchor lane pulls active iron rules and user preferences straight
+from the canonical table, and the layer sweep pulls the depth's fact
+types the same way (<code>mimir_v8/query.py:399-445</code>). Lane
+weights are vector 1.0, FTS 0.85, graph 0.6 and anchor 0.5, fused by
+reciprocal rank with <code>k</code> 60
+(<code>mimir_v8/query.py:201</code>, <code>:238</code>).</p>
+<p>Hydration decides what returns. For each ranked id the kernel loads
+the fact, keeps it only if its status is <code>active</code>, applies
+caller filters, drops layer-1 atoms at standard depth, then calls
+<code>can_read</code> (<code>mimir_v8/query.py:470-513</code>). The
+final score multiplies the fused rank by confidence, freshness and a
+decay factor (<code>mimir_v8/query.py:514-521</code>). The decay factor
+halves a fact past its <code>valid_to</code>, decays by the tier's
+half-life and adds a recall boost
+(<code>mimir_v8/query.py:1230-1296</code>). The response carries an
+<code>injection_safe_wrap</code> instruction
+(<code>mimir_v8/query.py:116</code>, <code>:640</code>).</p>
+<p><strong>The capped lanes fill before the ACL.</strong>
+<code>_layer_sweep_ids</code> and <code>_anchor_fact_ids</code> select
+active facts of the given types across every owner, order by
+<code>updated_at</code> descending and stop at 10 and 20 rows
+(<code>mimir_v8/query.py:1085-1116</code>, <code>:1118-1163</code>). The
+ACL runs only at hydration. When other principals hold newer iron rules
+or patterns, they take the budget and are then dropped, so the caller's
+own anchors can be missing. The Hermes plugin's query sends no
+<code>owner_principal</code>
+(<code>hermes-plugin/mimir_memory_provider/tools.py:153</code>). The
+pending-recall scan has the same shape over 2,000 rows
+(<code>mimir_v8/pending_recall.py:82-105</code>), and so does the
+awareness feed over four times its limit
+(<code>mimir_v8/api.py:853-875</code>).</p>
+<p><code>include_provisional</code> adds <code>provisional</code> to the
+visible statuses (<code>mimir_v8/query.py:477-478</code>). No fact can
+hold that status under the table's <code>CHECK</code>
+(<code>mimir_v8/store.py:183</code>), so the flag changes nothing.</p>
+<p><code>include_pending</code> is off by default. It returns open
+candidates and the last 24 hours of redacted conversation messages,
+filtered by <code>default_read_allowed</code>, a copy of
+<code>can_access</code> without grants
+(<code>mimir_v8/pending_recall.py:43-59</code>, <code>:82-147</code>;
+<code>mimir_v8/api.py:917</code>).</p>
+<h2 id="7-write-mechanics">7. Write Mechanics</h2>
+<p>Several doors write facts. The candidate path runs through governance
+and review. <code>POST /v8/facts</code> and the MCP
+<code>mimir_write</code> create an active fact for any token with
+<code>write</code> (<code>mimir_v8/api.py:1489-1498</code>,
+<code>mimir_v8/mcp.py:424-429</code>). <code>mimir_write</code> defaults
+visibility to <code>all</code>, which grants every authenticated
+principal read (<code>mimir_v8/mcp.py:428</code>,
+<code>mimir_v8/store.py:1439-1440</code>). Internal crystallisation and
+autoskill create facts with <code>human_status="confirmed"</code>
+(<code>mimir_v8/crystallize.py:407</code>,
+<code>mimir_v8/autoskill.py:286</code>).</p>
+<p><strong>Update.</strong> <code>update_fact</code> refuses a
+tombstoned fact, merges changed fields, bumps the version and writes an
+event and a version through the shared helper
+(<code>mimir_v8/store.py:1463-1607</code>). PATCH
+<code>/v8/facts/{id}</code> reaches it for an owner with
+<code>write</code> (<code>mimir_v8/api.py:1550-1560</code>).</p>
+<p><strong>Supersede.</strong> <code>_supersede_fact_on</code> refuses
+cross-domain pairs, a version mismatch, and a fact already superseded or
+tombstoned. It then writes an event, flips the status and adds a version
+(<code>mimir_v8/store.py:1948-2030</code>).</p>
+<p><strong>Conflict.</strong> <code>ConflictDetector.detect</code>
+compares active facts pairwise by token Jaccard at 0.6 and stores open
+conflicts (<code>mimir_v8/conflict.py:55-90</code>). Resolving marks the
+loser <code>disputed</code> with a version, an event and outbox rows
+(<code>mimir_v8/conflict.py:159-213</code>, <code>:236-281</code>). The
+conflict detect and resolve routes require <code>manage</code>
+(<code>mimir_v8/api.py:2341-2343</code>, <code>:2390</code>,
+<code>:2407</code>).</p>
+<p><strong>Writes outside the helper.</strong> Three paths change a fact
+without <code>_insert_version_and_side_effects</code>.
+<code>TrustScorer.update_from_signals</code> rewrites
+<code>confidence_score</code> and <code>updated_at</code> with no event
+(<code>mimir_v8/trust.py:141</code>). <code>decay_scan</code> archives a
+fact after three half-lives with an event and no version or outbox row
+(<code>mimir_v8/worker.py:1041-1063</code>), leaving it in the
+projections for hydration to drop. The tombstone branch of
+<code>restore_fact</code> writes an event and an UPDATE only
+(<code>mimir_v8/store.py:1702-1720</code>).</p>
+<h3 id="operational-cost">Operational cost</h3>
+<p>Governance makes one LLM call per candidate in batches of 50, and
+extraction calls a model per ingested conversation. Conflict detection
+is quadratic in the number of active facts. Every query hydrates each
+ranked id with its own <code>get_fact</code> and <code>can_read</code>,
+and <code>can_access</code> opens its own connection
+(<code>mimir_v8/query.py:470-513</code>,
+<code>mimir_v8/store.py:2316</code>).</p>
+<h2 id="8-agent-integration">8. Agent Integration</h2>
+<p><strong>MCP.</strong> <code>mimir_v8/mcp.py</code> registers tools
+for search, timeline, write, remember, forget, correct, feedback,
+candidate listing, review, commit and conflict resolution, among others
+(<code>mimir_v8/mcp.py:103-280</code>). The client sends the agent's own
+token.</p>
+<p><strong>Hermes plugin.</strong> <code>mimir_memory_provider</code>
+exposes five tools: search, remember, recent, reflect and feedback
+(<code>hermes-plugin/mimir_memory_provider/__init__.py:74-143</code>).
+It prefetches five results at <code>depth="deep"</code> on each turn and
+reads a token file named for exactly one principal, with no fallback
+(<code>hermes-plugin/mimir_memory_provider/__init__.py:45</code>,
+<code>:212-219</code>;
+<code>hermes-plugin/mimir_memory_provider/tools.py:75-87</code>). Its
+remember goes to the candidate queue.</p>
+<p><strong>Claude Code hook.</strong>
+<code>adapters/claude-code/mimir_auto_capture.py</code> calls
+<code>/v8/hooks/session-start</code> to inject iron rules and
+preferences and posts the transcript tail to
+<code>/v8/hooks/session-end</code>
+(<code>adapters/claude-code/mimir_auto_capture.py:203</code>,
+<code>:418</code>). The session-end route requires <code>ingest</code>
+and creates a candidate (<code>mimir_v8/api.py:1640-1662</code>,
+<code>mimir_v8/learning.py:228-262</code>). The bootstrap filters each
+row by status and <code>can_read</code>
+(<code>mimir_v8/api.py:979-990</code>).</p>
+<p><strong>Shipped skill.</strong>
+<code>adapters/hermes-skill/mimir-system/SKILL.md</code> tells the agent
+to call the REST API with the admin token for deletion and verification
+(<code>adapters/hermes-skill/mimir-system/SKILL.md:118</code>,
+<code>:176</code>). It also says <code>visibility</code> takes no part
+in read authorisation (<code>:100</code>). The code disagrees for
+<code>all</code>, which adds an authenticated read grant
+(<code>mimir_v8/store.py:1439-1440</code>).</p>
+<h2 id="9-reliability-safety-and-trust">9. Reliability, Safety, and
+Trust</h2>
+<p><strong>Scope.</strong> <code>can_access</code> returns early for
+admins. It denies everything but an owner's delete on a tombstoned fact,
+and walls off an isolated principal unless a principal grant allows. It
+lets team members read each other's non-restricted facts and any
+authenticated agent read technical-domain references, then applies
+grants with deny winning (<code>mimir_v8/store.py:2313-2373</code>). The
+technical-domain share overrides <code>owner_only</code>, and a test
+pins that as intended
+(<code>tests/test_p15b_cross_agent_sharing.py:23-34</code>). The mark
+covers reads only.</p>
+<p><strong>Trust state.</strong> <code>facts.status</code> withholds
+five of six values from default search
+(<code>mimir_v8/query.py:477-489</code>). <code>human_status</code> is a
+second axis that no agent read path consults; the dashboard uses it to
+list unreviewed facts (<code>dashboard/backend/main.py:1854</code>).
+Confidence is a ranking float.</p>
+<p><strong>Human review is withheld.</strong> Candidates wait in a
+state, and the review route needs the <code>review</code> scope plus the
+right to act as the candidate's owner
+(<code>mimir_v8/api.py:1898-1918</code>). That owner check makes the
+producing agent the one principal besides an admin who may clear the
+candidate. The MCP server gives every agent
+<code>mimir_review_candidate</code> and
+<code>mimir_commit_candidate</code>
+(<code>mimir_v8/mcp.py:187-201</code>), so an agent holding
+<code>review</code>, as the roster gives <code>mentor</code> and
+<code>thor</code>, approves its own proposal. <code>mimir_write</code>
+skips the queue (<code>mimir_v8/mcp.py:424-429</code>), and governance
+resolves most candidates by model. The Hermes plugin path is the
+near-miss: its agent can propose and cannot approve.</p>
+<p><strong>Tombstone is withheld.</strong> The status is keyed on the
+fact. The duplicate check consults active facts and
+<code>committed</code> candidates by content
+(<code>mimir_v8/dedup.py:49-81</code>), so a forgotten fact whose
+candidate was committed raises a strong warning when proposed again. It
+blocks only under <code>MIMIR_DEDUP_GATE=block_strong</code>
+(<code>mimir_v8/dedup.py:86-104</code>). Rejected candidates are never
+consulted, and the direct write path skips the check.</p>
+<p><strong>Forgetting keeps the text.</strong> A tombstone leaves
+content in <code>facts</code>, in every <code>fact_versions</code>
+snapshot and in <code>tombstone_snapshots</code>. The triggers forbid
+deleting versions, and the retention job tombstones facts rather than
+purging them (<code>mimir_v8/retention.py:127-130</code>).</p>
+<p><strong>Restore desynchronises.</strong> The tombstone branch of
+<code>restore_fact</code> raises <code>current_version</code> with no
+<code>fact_versions</code> row and no outbox rows
+(<code>mimir_v8/store.py:1702-1720</code>). The FTS, vector and graph
+entries removed at tombstone are not rebuilt until a later write.
+<code>verify_canonical</code> counts facts whose version differs from
+their newest snapshot (<code>mimir_v8/operations.py:121-126</code>). By
+reading, one restored fact makes it fail, and <code>online_backup</code>
+then raises (<code>mimir_v8/operations.py:155-157</code>). No test calls
+<code>verify_canonical</code> after a restore.</p>
+<p><strong>Injection.</strong> Results carry an instruction to treat
+content as data (<code>mimir_v8/query.py:116</code>), and governance
+runs an echo guard on the model's reasoning
+(<code>mimir_v8/governance.py:269</code>). Neither filters stored
+text.</p>
+<h2 id="10-tests-evals-and-benchmarks">10. Tests, Evals, and
+Benchmarks</h2>
+<p>I installed, built and ran nothing. This is a static read of the test
+sources with <code>git grep</code> and <code>sed</code>, and no test is
+claimed to pass. The screen found no auto-run surface and four
+requirement files with floating ranges.</p>
+<p>There are 1,480 test functions in 173 files.
+<code>.github/workflows/ci.yml</code> runs <code>pytest tests/ -q</code>
+on Python 3.11 and 3.12, ruff over <code>mimir_v8</code>, bandit and
+pip-audit (<code>.github/workflows/ci.yml:18</code>, <code>:40</code>,
+<code>:54</code>, <code>:67</code>). <code>tests/test_r9_eval.py</code>
+is skipped unless <code>MIMIR_LIVE_EVAL=1</code> and a live API answers
+(<code>tests/test_r9_eval.py:78-79</code>).</p>
+<p><strong>Negative assertions.</strong>
+<code>test_default_search_drops_the_superseded_record</code> writes two
+facts, supersedes one, and asserts the successor present and the old
+fact absent (<code>tests/test_p44_supersede.py:242-252</code>). The
+presence assertion keeps the absence from passing on an empty result.
+<code>test_query_endpoint_hides_superseded_by_default</code> does the
+same through <code>POST /v8/query</code> and checks that
+<code>include_superseded</code> returns the old fact as
+<code>superseded</code>
+(<code>tests/test_p44_supersede.py:340-358</code>). Two tests assert
+<code>can_read</code> is false for another agent on a personal and a
+restricted fact
+(<code>tests/test_p15b_cross_agent_sharing.py:36-58</code>). They test
+the predicate, not a query result.</p>
+<p><strong>Ledger.</strong>
+<code>test_immutability_trigger_blocks_inline_tamper</code> asserts that
+an UPDATE on <code>fact_versions</code> raises
+(<code>tests/test_lineage_hash_chain.py:120-129</code>). The
+tamper-detection tests drop the trigger first and expect verification to
+notice (<code>tests/test_lineage_hash_chain.py:131-160</code>).</p>
+<p><strong>Restore.</strong>
+<code>tests/test_c1_tombstone_restore.py</code> checks the round trip
+and the event order
+(<code>tests/test_c1_tombstone_restore.py:57-88</code>). It checks
+neither a version row nor <code>verify_canonical</code>.</p>
+<p><strong>Benchmarks.</strong> <code>docs/RESULTS.md</code> reports
+LoCoMo session retrieval on 1,977 questions: FTS-only hit@10 of 0.7461
+with MRR 0.1802, and vector plus FTS hit@10 of 0.9560 with MRR 0.7137
+(<code>docs/RESULTS.md:94-115</code>, <code>:166-180</code>). The
+dataset is not committed and neither is a result file, so neither figure
+can be recomputed. The golden run targets the live production API
+(<code>docs/RESULTS.md:75</code>).</p>
+<p>There is no paper. One roadmap names an outside paper as an influence
+(<code>docs/plans/2026-08-23-mimir-evolution-roadmap-v12-to-v14.md:72</code>).</p>
+<h2 id="11-for-your-own-build">11. For Your Own Build</h2>
+<h3 id="steal">Steal</h3>
+<ul>
+<li><strong>Triggers on the ledger.</strong> <code>BEFORE UPDATE</code>
+and <code>BEFORE DELETE</code> triggers that <code>RAISE(ABORT)</code>
+make append-only a property of the file and not of the code
+(<code>mimir_v8/store.py:888-906</code>).</li>
+<li><strong>One helper for version, audit and outbox.</strong> Every
+versioned change that calls
+<code>_insert_version_and_side_effects</code> keeps the projections in
+step (<code>mimir_v8/store.py:2134-2191</code>). The paths that skip it
+are where this system drifts.</li>
+<li><strong>ACL at hydration, deny wins.</strong> Ranking may see
+anything; nothing is returned until <code>can_read</code> agrees on the
+canonical row (<code>mimir_v8/query.py:508-513</code>).</li>
+<li><strong>Lineage strictness.</strong> A correction inherits the
+stricter of its parent's and its own visibility, sensitivity and egress
+(<code>mimir_v8/candidates.py:196-213</code>).</li>
+</ul>
+<h3 id="avoid">Avoid</h3>
+<ul>
+<li><strong>Approve verbs on the agent's tool surface.</strong> A review
+scope means nothing if the tool that uses it is registered for the agent
+that proposed the memory.</li>
+<li><strong>A direct write beside the queue.</strong> If one door
+creates active facts, the queue governs only the agents that choose the
+other door.</li>
+<li><strong>Capped candidate pools ordered across tenants.</strong>
+Filter by the caller's scope inside the <code>LIMIT</code>, not after
+it.</li>
+<li><strong>Grants for a role nobody holds.</strong> <code>shared</code>
+reads like a widening and acts as <code>owner_only</code>.</li>
+</ul>
+<h3 id="fit">Fit</h3>
+<p>Fits one operator running several named agents on one host who wants
+every fact owned, every change kept, and an isolated tenant for outside
+users. It does not fit a requirement that "forget" removes text, an
+approval the proposing agent cannot clear, or scoping by project.</p>
+<h2 id="12-open-questions">12. Open Questions</h2>
+<ul>
+<li>Which worker subcommands run where the system is deployed, and how
+often. The timers are described and not committed.</li>
+<li>Whether <code>MIMIR_GOVERNANCE_AUTO_APPROVE</code> is set in
+deployment. A code comment says the production unit sets it
+(<code>mimir_v8/governance.py:71</code>).</li>
+<li>How often the anchor and layer budgets drop a caller's own anchors
+in a fleet with several active writers.</li>
+<li>Whether the LoCoMo figures hold with the graph lane on. The reported
+runs disable it.</li>
+</ul>
+<h2 id="appendix-file-index">Appendix: File Index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Lines</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mimir_v8/store.py</code></td>
+<td>3,321</td>
+<td>schema, triggers, every fact mutation, <code>can_access</code></td>
+</tr>
+<tr>
+<td><code>mimir_v8/api.py</code></td>
+<td>2,779</td>
+<td>REST routes, scopes, bootstrap, hooks</td>
+</tr>
+<tr>
+<td><code>mimir_v8/query.py</code></td>
+<td>1,313</td>
+<td>lanes, fusion, hydration, decay</td>
+</tr>
+<tr>
+<td><code>mimir_v8/candidates.py</code></td>
+<td>539</td>
+<td>candidate create, review, commit</td>
+</tr>
+<tr>
+<td><code>mimir_v8/governance.py</code></td>
+<td>431</td>
+<td>triage rules, LLM decision, fast track</td>
+</tr>
+<tr>
+<td><code>mimir_v8/mcp.py</code></td>
+<td>549</td>
+<td>MCP tool registry and dispatch</td>
+</tr>
+<tr>
+<td><code>mimir_v8/auth.py</code></td>
+<td>272</td>
+<td>principals, aliases, team share, isolation, tokens</td>
+</tr>
+<tr>
+<td><code>mimir_v8/schema.py</code></td>
+<td>428</td>
+<td>commands and enumerations</td>
+</tr>
+<tr>
+<td><code>mimir_v8/learning.py</code></td>
+<td>464</td>
+<td>remember, forget, correct, session end</td>
+</tr>
+<tr>
+<td><code>mimir_v8/dedup.py</code></td>
+<td>304</td>
+<td>duplicate tiers and gate</td>
+</tr>
+<tr>
+<td><code>mimir_v8/conflict.py</code></td>
+<td>281</td>
+<td>detection and resolution</td>
+</tr>
+<tr>
+<td><code>mimir_v8/worker.py</code></td>
+<td>1,377</td>
+<td>worker subcommands, decay, requeue</td>
+</tr>
+<tr>
+<td><code>mimir_v8/pending_recall.py</code></td>
+<td>147</td>
+<td>pending candidates and conversations</td>
+</tr>
+<tr>
+<td><code>mimir_v8/projector.py</code>,
+<code>vector_projector.py</code>, <code>graph_projector.py</code></td>
+<td>398, 87, 156</td>
+<td>projections</td>
+</tr>
+<tr>
+<td><code>mimir_v8/runtime.py</code>, <code>operations.py</code></td>
+<td>281, 363</td>
+<td>runtime wiring, verify and backup</td>
+</tr>
+<tr>
+<td><code>mimir_v8/retention.py</code>, <code>trust.py</code>,
+<code>evolve.py</code></td>
+<td>228, 158, 274</td>
+<td>retention, trust score, feedback counters</td>
+</tr>
+<tr>
+<td><code>hermes-plugin/mimir_memory_provider/__init__.py</code>,
+<code>tools.py</code></td>
+<td>265, 219</td>
+<td>Hermes provider</td>
+</tr>
+<tr>
+<td><code>tests/test_p44_supersede.py</code></td>
+<td>453</td>
+<td>supersession and the default filter</td>
+</tr>
+<tr>
+<td><code>tests/test_c1_tombstone_restore.py</code>,
+<code>test_lineage_hash_chain.py</code></td>
+<td>107, 210</td>
+<td>restore and version chain</td>
+</tr>
+<tr>
+<td><code>tests/test_p15b_cross_agent_sharing.py</code>,
+<code>test_197_authz_read_acl.py</code>,
+<code>test_205_query_include_pending.py</code></td>
+<td>62, 257, 345</td>
+<td>ACL tests</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read in part or by signature only:
+<code>mimir_v8/migration.py</code>, <code>mimir_v8/extraction.py</code>,
+<code>mimir_v8/crystallize.py</code>,
+<code>mimir_v8/autoskill.py</code>,
+<code>mimir_v8/review_backlog.py</code>,
+<code>mimir_v8/federation/</code>,
+<code>dashboard/backend/main.py</code>,
+<code>adapters/claude-code/mimir_auto_capture.py</code> and
+<code>adapters/pi/mimir.ts</code>. Not read: the dashboard frontend,
+<code>mimir_v8/benchmarks_external.py</code>,
+<code>mimir_v8/mex.py</code>, the document-publication and knowledge
+tables, and most of <code>docs/</code>.</p>
+<h3 id="recorded-searches">Recorded searches</h3>
+<p>Checked against the checkout at the pinned revision, from the tree
+root.</p>
+<ul>
+<li><code>git grep -n -i -E 'rejected_value|denylist|blocklist|never_again|do_not_store|forbidden_values' -- mimir_v8</code>
+— no match; control
+<code>git grep -c -i 'tombstone' -- mimir_v8/store.py</code> — 40.</li>
+<li><code>git grep -n -E 'human_status' -- mimir_v8/query.py mimir_v8/knowledge.py mimir_v8/relevance.py mimir_v8/projection.py mimir_v8/pending_recall.py</code>
+— no match; control
+<code>git grep -c 'human_status' -- mimir_v8/store.py</code> — 9.</li>
+<li><code>git grep -n -E 'project_id[[:space:]]*(=|IN)[[:space:]]*\?' -- mimir_v8</code>
+— no match; control
+<code>git grep -c 'owner_principal' -- mimir_v8/api.py</code> — 68.</li>
+<li><code>git grep -n -i -E 'DELETE FROM (tombstone_snapshots|memory_events|fact_versions)' -- .</code>
+— no match; control
+<code>git grep -c -E 'DELETE FROM' -- mimir_v8/core_memory.py</code> —
+2.</li>
+<li><code>git grep -n 'federated_agents' -- .</code> — one code line,
+<code>mimir_v8/store.py:1442</code>, plus a changelog entry and an issue
+note; control
+<code>git grep -c '"authenticated"' -- mimir_v8/store.py</code> —
+3.</li>
+<li><code>git grep -n 'expires_at' -- 'mimir_v8/*.py'</code> — the
+tombstone snapshot column appears only in its definition, index and
+insert in <code>mimir_v8/store.py</code>; the other hits are the
+federation grant table and an API body field.</li>
+<li><code>git grep -n -E 'UPDATE facts' -- 'mimir_v8/*.py'</code> —
+eleven lines: <code>mimir_v8/conflict.py:240</code>;
+<code>mimir_v8/evolve.py:151</code>, <code>:161</code>,
+<code>:268</code>; <code>mimir_v8/store.py:1555</code>,
+<code>:1661</code>, <code>:1716</code>, <code>:1805</code>,
+<code>:2009</code>; <code>mimir_v8/trust.py:141</code>;
+<code>mimir_v8/worker.py:1043</code>.</li>
+<li><code>git grep -n -E 'valid_from|valid_to' -- dashboard adapters hermes-plugin scripts mimir_v8/client.py</code>
+— only <code>scripts/run_benchmarks.py</code>; control
+<code>git grep -c -E 'valid_until' -- mimir_v8/candidates.py</code> —
+3.</li>
+<li><code>git grep -n 'confirmed' -- mimir_v8/api.py</code> — one line,
+<code>mimir_v8/api.py:1494</code>.</li>
+<li><code>git grep -n -i -E 'arxiv|bibtex|@article|@inproceedings|doi\.org|CITATION' -- .</code>
+— one roadmap line; control
+<code>git grep -c -i 'locomo' -- docs/RESULTS.md</code> — 5.</li>
+</ul>
+<h2 id="history">History</h2>
+<p><strong>2026-12-19</strong> — <a
+href="https://github.com/sandro1123/mimir-memory/commit/7ec2f4727d4dfbfa85e96bdb22b45af5c1f322b0"><code class="commit-id" title="7ec2f4727d4dfbfa85e96bdb22b45af5c1f322b0">7ec2f472…</code></a>
+— first report, at the head of <code>main</code>: the merge of the
+1.10.0 release-preparation pull request, dated 2 December 2026. Five
+marks: <code>trust_state</code>, <code>bitemporal</code>,
+<code>scope_enforced</code>, <code>audit_log</code>,
+<code>negative_eval</code>; <code>human_review</code> and
+<code>tombstone</code> are withheld, with the reasons in <a
+href="#9-reliability-safety-and-trust">section 9</a>. Screened before
+reading: no auto-run surface, nothing inside the cooldown, no build-time
+execution, four requirement files with floating ranges. Read only;
+nothing installed, built or run.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <a class="brand footer-brand" href="../../">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">Agent Memory Atlas</span>
+        </a>
+        <p>Code-grounded notes for people building agents that remember.</p>
+      </div>
+      <div class="footer-links">
+        <a href="../../patterns/">Design patterns</a>
+        <a href="../../capabilities/">Capability index</a>
+        <a href="../../verdicts/">Repo-by-repo verdicts</a>
+        <a href="../../overview/">Comparative report</a>
+        <a href="../../compare/">Comparative matrix</a>
+        <a href="../../families/">System families</a>
+        <a href="../../appendix/">Pins and known limitations</a>
+        <a href="../../benchmarks/">Benchmarking memory</a>
+        <a href="../../methodology/per-repo-report-format/">Review method</a>
+        <a href="../../contributing/">Contributing</a>
+        <button class="footer-consent" type="button" data-consent-reopen>Cookie choice</button>
+        <a href="../../discord.html">Discord</a>
+        <a href="https://github.com/neoneye/agent-memory-atlas">Source</a>
+      </div>
+    </footer>
+
+    <script type="module">
+      // Pinned exactly, not to `mermaid@11`. Every diagram in this atlas is
+      // rendered in the reader's browser by whatever the CDN serves, and a
+      // floating major-version range meant a minor release upstream could break
+      // hundreds of diagrams hours after a green build here, with nothing in
+      // the repository having changed. `check_mermaid.py` cannot catch that: it
+      // is two regexes for syntax errors already seen once, not a parser, so
+      // the renderer is the only thing that knows and it runs after publish.
+      // A pin turns "the CDN changed" into a diff.
+      //
+      // Raising it is a deliberate edit: bump the version, rebuild, and open a
+      // report page with a state diagram and one with a flowchart before
+      // pushing.
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.16.1/dist/mermaid.esm.min.mjs";
+      const diagrams = document.querySelectorAll("pre.mermaid");
+      diagrams.forEach((pre) => {
+        const holder = document.createElement("div");
+        holder.className = "mermaid";
+        holder.textContent = pre.textContent;
+        // The build folds the source into a <details> inside the figure so an
+        // unrendered page reads as a captioned diagram rather than as loose
+        // edge labels. With a renderer available the rendered diagram takes
+        // that slot, and the source disclosure goes away.
+        const source = pre.closest("details.diagram-source");
+        if (source) {
+          source.replaceWith(holder);
+        } else {
+          pre.replaceWith(holder);
+        }
+      });
+      if (diagrams.length) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: "base",
+          themeVariables: {
+            fontFamily: "Manrope, sans-serif",
+            primaryColor: "#e7efe9",
+            primaryTextColor: "#101b2a",
+            primaryBorderColor: "#3d6b59",
+            lineColor: "#739080",
+            secondaryColor: "#f4e2bd",
+            tertiaryColor: "#f7f4ec"
+          }
+        });
+      }
+    </script>
+    <script src="../../assets/main.js"></script>
+  </body>
+</html>
